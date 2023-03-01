@@ -1,0 +1,232 @@
+@extends('layouts/layoutMaster')
+
+@section('title', 'Daily Performance - Edit')
+
+@section('vendor-style')
+@endsection
+
+@section('vendor-script')
+@endsection
+
+@section('page-style')
+    <link rel="stylesheet" href="{{ asset('css/jquery.fancybox.css') }}">
+    <style>
+        .image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            transition: all 0.3s ease-in-out;
+        }
+
+        .image:hover {
+            box-shadow: 0 0 20px 0 rgba(0, 0, 0, 0.1);
+        }
+    </style>
+@endsection
+
+@section('page-script')
+    <script src="{{ asset('js/jquery.fancybox.js') }}"></script>
+    <script>
+        $(document).ready(function() {
+            $(".add-activity").click(function() {
+                $("#activityModalLabel").html("Add Activity");
+                $("#activityModal form")[0].reset();
+                $("#activityModal .invalid-feedback").html("");
+                $("#activityModal .form-control").removeClass("is-invalid");
+            });
+
+            $(".edit-activity").click(function() {
+                $("#activityModalLabel").html("Ubah Activity");
+                $("#id").val($(this).data("id"));
+                $("#activity").val($(this).data("activity"));
+                $("#volume").val($(this).data("volume"));
+                $("#description").val($(this).data("description"));
+                $("#activityModal .invalid-feedback").html("");
+                $("#activityModal .form-control").removeClass("is-invalid");
+            });
+
+            ajax_submit('#activityModal form', function(response) {
+                if (response.success) {
+                    toastr.success(response.message);
+                    $("#activityModal").modal("hide");
+                    setTimeout(function() {
+                        location.reload();
+                    }, 1000);
+                }
+            });
+
+            if ($("#revision").val() == "") {
+                $('.revision').hide();
+            } else {
+                $('.revision').show();
+            }
+            $('input[type=radio][name=acc]').change(function() {
+                if (this.value == 2) {
+                    $("#revision").val(1);
+                    $('.revision').show();
+                } else {
+                    $("#revision").val("");
+                    $('.revision').hide();
+                }
+            });
+
+            ajax_submit('#form-performance-report', function(response) {});
+        });
+    </script>
+@endsection
+
+@section('content')
+    <form id="form-performance-report" class="mb-2"
+        action="{{ route('performance-reports.update', $performance_report->id) }}" method="post"
+        enctype="multipart/form-data">
+        @csrf @method('PUT')
+        <div class="card card-primary">
+            <div class="card-body">
+                <div class="form-group">
+                    <label for="date">Date</label>
+                    <input @if ($performance_report->created_by->id != session('user')->id) readonly @endif type="date" class="form-control"
+                        id="date" name="date" value="{{ $performance_report->date }}">
+                    <div class="invalid-feedback"></div>
+                </div>
+                @role('Pimpinan')
+                    <div class="form-group">
+                        <div class="custom-control custom-radio custom-control-inline">
+                            <input type="radio" id="acc1" name="acc" class="custom-control-input" value="1">
+                            <label class="custom-control-label" for="acc1">Accept</label>
+                        </div>
+                        <div class="custom-control custom-radio custom-control-inline">
+                            <input type="radio" id="acc2" name="acc" class="custom-control-input" value="2">
+                            <label class="custom-control-label" for="acc2">Decline</label>
+                        </div>
+                    </div>
+                    <div class="form-group revision">
+                        <input type="hidden" id="revision" name="revision" value="{{ $performance_report->revision }}">
+                        <label for="revision_description">Revision</label>
+                        <textarea type="text" class="form-control" id="revision_description" name="revision_description"
+                            placeholder="Entry Revision">{{ $performance_report->revision_description }}</textarea>
+                        <span class="invalid-feedback"></span>
+                    </div>
+                @endrole
+            </div>
+            <div class="card-footer">
+                <button type="submit" class="btn btn-primary">Save</button>
+                <a class="btn btn-danger" href="{{ route('performance-reports.index') }}">Back</a>
+            </div>
+        </div>
+    </form>
+    <div class="card mb-2">
+        <div class="card-header">
+            <a href="#activityModal" data-toggle="modal" class="btn btn-primary btn-sm add-activity"><i
+                    class="fas fa-plus"></i> Add Activity</a>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped table-hover table-bordered">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Activity</th>
+                            <th>Output</th>
+                            <th>Volume</th>
+                            <th>Description</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse ($performance_report->activities as $activity)
+                            <tr>
+                                <td>{{ $loop->iteration }}</td>
+                                <td>{{ $activity->activity }}</td>
+                                <td>
+                                    @if ($activity->attachment)
+                                        <div class="text center">
+                                            <embed src="{{ $activity->attachment }}" type="application/pdf" width="100%"
+                                                height="200px"></embed>
+                                            <form action="{{ route('activities.destroy_attachment', $activity->id) }}"
+                                                method="post" class="d-inline">
+                                                @csrf @method('DELETE')
+                                                <button type="submit" class="btn btn-outline-danger btn-sm"
+                                                    onclick="return confirm('Are you sure want to delete this attachment?')"><i
+                                                        class="fas fa-trash"></i> Attachment</button>
+                                            </form>
+                                            <a href="{{ $activity->attachment }}" data-fancybox="attachment"
+                                                class="btn btn-outline-primary btn-sm"><i class="fas fa-eye"></i>
+                                                Attachment</a>
+                                        </div>
+                                    @endif
+                                </td>
+                                <td>{{ $activity->volume }}</td>
+                                <td>{{ $activity->description }}</td>
+                                <td>
+                                    <a href="#activityModal" class="btn btn-warning btn-sm edit-activity mb-2"
+                                        data-toggle="modal" data-id="{{ $activity->id }}"
+                                        data-activity="{{ $activity->activity }}" data-volume="{{ $activity->volume }}"
+                                        data-description="{{ $activity->description }}"><i class="fas fa-pen"></i> Edit
+                                    </a>
+                                    <form action="{{ route('activities.destroy', $activity->id) }}" method="post"
+                                        class="mb-2">
+                                        @csrf @method('DELETE')
+                                        <button type="submit" class="btn btn-danger btn-sm"
+                                            onclick="return confirm('Are you sure?')"><i class="fas fa-trash"></i>
+                                            Activity</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="6" class="text-center">Data Not Found</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="activityModal" tabindex="-1" aria-labelledby="activityModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form action="{{ route('activities.store') }}" method="post">
+                    @csrf
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="activityModalLabel"></h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <input type="hidden" name="performance_report_id" value="{{ $performance_report->id }}">
+                        <input type="hidden" id="id" name="id">
+                        <div class="form-group">
+                            <label for="activity">Activity</label>
+                            <input type="text" name="activity" id="activity" class="form-control"
+                                placeholder="Entry Activity">
+                            <span class="invalid-feedback"></span>
+                        </div>
+                        <div class="form-group">
+                            <label for="volume">Volume</label>
+                            <input type="text" name="volume" id="volume" class="form-control"
+                                placeholder="Entry Volume">
+                            <span class="invalid-feedback"></span>
+                        </div>
+                        <div class="form-group">
+                            <label for="attachment">Attachment</label>
+                            <input type="file" accept=".pdf" name="attachment" id="attachment" class="form-control"
+                                placeholder="Entry Attachment">
+                            <span class="invalid-feedback"></span>
+                        </div>
+                        <div class="form-group">
+                            <label for="description">Description</label>
+                            <textarea name="description" id="description" class="form-control" placeholder="Entry Description"></textarea>
+                            <span class="invalid-feedback"></span>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="reset" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                        <button type="submit" class="btn btn-primary">Save</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+@endsection
+
