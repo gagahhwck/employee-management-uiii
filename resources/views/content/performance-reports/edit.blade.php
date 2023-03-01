@@ -80,39 +80,47 @@
         action="{{ route('performance-reports.update', $performance_report->id) }}" method="post"
         enctype="multipart/form-data">
         @csrf @method('PUT')
-        <div class="card card-primary">
-            <div class="card-body">
-                <div class="form-group">
-                    <label for="date">Date</label>
-                    <input @if ($performance_report->created_by->id != session('user')->id) readonly @endif type="date" class="form-control"
-                        id="date" name="date" value="{{ $performance_report->date }}">
-                    <div class="invalid-feedback"></div>
+        <div class="card">
+            <div class="card mb-3">
+                <div class="card-header d-flex justify-content-between align-items-baseline">
+                    <div class="">
+                        <h5>
+                            Daily Performance - Edit
+                        </h5>
+                    </div>
                 </div>
-                @role('Pimpinan')
+                <div class="card-body">
                     <div class="form-group">
-                        <div class="custom-control custom-radio custom-control-inline">
-                            <input type="radio" id="acc1" name="acc" class="custom-control-input" value="1">
-                            <label class="custom-control-label" for="acc1">Accept</label>
-                        </div>
-                        <div class="custom-control custom-radio custom-control-inline">
-                            <input type="radio" id="acc2" name="acc" class="custom-control-input" value="2">
-                            <label class="custom-control-label" for="acc2">Decline</label>
-                        </div>
+                        <label for="date">Date</label>
+                        <input @if ($performance_report->created_by->id != session('user')->id) readonly @endif type="date" class="form-control"
+                            id="date" name="date" value="{{ $performance_report->date }}">
+                        <div class="invalid-feedback"></div>
                     </div>
-                    <div class="form-group revision">
-                        <input type="hidden" id="revision" name="revision" value="{{ $performance_report->revision }}">
-                        <label for="revision_description">Revision</label>
-                        <textarea type="text" class="form-control" id="revision_description" name="revision_description"
-                            placeholder="Entry Revision">{{ $performance_report->revision_description }}</textarea>
-                        <span class="invalid-feedback"></span>
-                    </div>
-                @endrole
+                    @role('Pimpinan')
+                        <div class="form-group">
+                            <div class="custom-control custom-radio custom-control-inline">
+                                <input type="radio" id="acc1" name="acc" class="custom-control-input" value="1">
+                                <label class="custom-control-label" for="acc1">Accept</label>
+                            </div>
+                            <div class="custom-control custom-radio custom-control-inline">
+                                <input type="radio" id="acc2" name="acc" class="custom-control-input" value="2">
+                                <label class="custom-control-label" for="acc2">Decline</label>
+                            </div>
+                        </div>
+                        <div class="form-group revision">
+                            <input type="hidden" id="revision" name="revision" value="{{ $performance_report->revision }}">
+                            <label for="revision_description">Revision</label>
+                            <textarea type="text" class="form-control" id="revision_description" name="revision_description"
+                                placeholder="Entry Revision">{{ $performance_report->revision_description }}</textarea>
+                            <span class="invalid-feedback"></span>
+                        </div>
+                    @endrole
+                </div>
+                <div class="card-footer">
+                    <button type="submit" class="btn btn-primary">Save</button>
+                    <a class="btn btn-danger" href="{{ route('performance-reports.index') }}">Back</a>
+                </div>
             </div>
-            <div class="card-footer">
-                <button type="submit" class="btn btn-primary">Save</button>
-                <a class="btn btn-danger" href="{{ route('performance-reports.index') }}">Back</a>
-            </div>
-        </div>
     </form>
     <div class="card mb-2">
         <div class="card-header">
@@ -227,4 +235,3 @@
         </div>
     </div>
 @endsection
-

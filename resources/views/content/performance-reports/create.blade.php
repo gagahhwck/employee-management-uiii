@@ -11,7 +11,14 @@
 @section('content')
 <form action="{{ route('performance-reports.store') }}" method="post" enctype="multipart/form-data">
     @csrf
-    <div class="card card-primary">
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-baseline">
+            <div class="">
+                <h5>
+                    Daily Performance - Create
+                </h5>
+            </div>
+        </div>
         <div class="card-body">
             <div class="mb-3">
                 <label for="date">Date</label>
@@ -38,7 +45,7 @@
     $(document).ready(function() {
         $("#add-activity").click(function () {
             $(".kegiatan").append(`
-                <div class="card">
+                <div class="card mb-3">
                     <div class="card-body">
                         <div class="row">
                             <div class="col-lg-3 col-md-6">
