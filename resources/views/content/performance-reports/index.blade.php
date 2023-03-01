@@ -3,16 +3,17 @@
 @section('title', 'Daily Performance')
 
 @section('vendor-style')
+<link href="{{ asset('assets/vendor/libs/select2/select2.css') }}" rel="stylesheet" />
 @endsection
 
 @section('vendor-script')
+<script src="{{ asset('assets/vendor/libs/select2/select2.js') }}"></script>
 @endsection
 
 @section('page-style')
-    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
     <style>
         .pdf-body {
-            background-image: url('/img/loading.gif');
+            background-image: url('/assets/img/loading.gif');
             background-repeat: no-repeat;
             background-position: center;
         }
@@ -42,7 +43,6 @@
 @endsection
 
 @section('page-script')
-    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
     @permission('performance-report-archive')
         <script>
             $(document).ready(function() {
@@ -63,7 +63,10 @@
                     width: '100%',
                     parent: $('#archiveModal'),
                     ajax: {
-                        url: $("meta[name='base-url']").attr('content') + "/api/staff-list",
+                        url: apiUrl + "/staff-list",
+                        headers: {
+                          key: apiKey
+                        },
                         dataType: 'json',
                         delay: 250,
                         processResults: function(data) {
@@ -78,6 +81,7 @@
                         },
                         cache: true
                     },
+                    minimumInputLength: 3,
                 });
             });
         </script>
@@ -89,6 +93,9 @@
                 var url = button.data('url')
                 var modal = $(this)
                 modal.find('#embed-pdf').attr('src', url)
+            });
+            $("#pdfModal").on('hidden.bs.modal', function() {
+                $("#embed-pdf").attr('src', '');
             });
             $(".remove").click(function(event) {
                 event.preventDefault();
@@ -145,7 +152,7 @@
                     </a>
                 @endpermission
                 @permission('performance-report-archive')
-                    <a class="btn btn-success" href="#archiveModal" data-toggle="modal">
+                    <a class="btn btn-success" href="#archiveModal" data-bs-toggle="modal">
                         <i class="fas fa-archive"></i> Create Archive Performance Report
                     </a>
                 @endpermission
@@ -191,9 +198,9 @@
                                         href="{{ route('performance-reports.show', $item->id) }}"><i
                                             class="fas fa-eye"></i></a>
 
-                                    <button type="button" class="mb-1 btn btn-info" data-toggle="modal"
-                                        data-target="#pdfModal"
-                                        data-url="{{ route('performance-reports.pdf', $item->id) }}">
+                                    <button type="button" class="mb-1 btn btn-info" data-bs-toggle="modal"
+                                        data-bs-target="#pdfModal"
+                                        data-url="{{ url('storage/performance-reports/Laporan Kinerja - ' . $item->created_by->username .' - ' . $item->created_by->name . ' - ' . $item->date . '.pdf') }}">
                                         <i class="fas fa-file-pdf"></i>
                                     </button>
 
@@ -236,14 +243,12 @@
         </div>
     </div>
 
-    <div class="modal fade" id="pdfModal" tabindex="-1" aria-labelledby="pdfModalLabel" aria-hidden="true">
+    <div class="modal fade" id="pdfModal" aria-labelledby="pdfModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-xl">
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title" id="pdfModalLabel">Daily Performance Report</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
                     <div class="pdf-body">
@@ -254,38 +259,38 @@
         </div>
     </div>
 
-    <div class="modal fade" id="archiveModal" aria-labelledby="archiveModalLabel" aria-hidden="true">
+    <div class="modal fade" tabindex="-1" id="archiveModal" aria-labelledby="archiveModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-xl">
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title" id="archiveModalLabel">Archive Performance Report</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
                     <form id="formArchive" action="{{ route('performance-reports.archive') }}" method="get">
                         <div class="row">
                             <div class="col-lg-4 col-md-6">
-                                <div class="form-group">
+                                <div class="mb-3">
                                     <label for="created_by">Employee</label>
                                     <select class="form-control" name="created_by" id="created_by" required></select>
                                 </div>
                             </div>
                             <div class="col-lg-4 col-md-6">
-                                <div class="form-group">
+                                <div class="mb-3">
                                     <label for="date_start">Date Start</label>
                                     <input type="date" class="form-control" name="date_start" id="date_start" required>
                                 </div>
                             </div>
                             <div class="col-lg-4 col-md-6">
-                                <div class="form-group">
+                                <div class="mb-3">
                                     <label for="date_end">Date End</label>
                                     <input type="date" class="form-control" name="date_end" id="date_end" required>
                                 </div>
                             </div>
                             <div class="col-12">
-                                <button type="submit" class="btn btn-primary btn-block">Create Archive</button>
+                                <div class="d-grid gap-2">
+                                    <button type="submit" class="btn btn-primary btn-block">Create Archive</button>
+                                </div>
                             </div>
                         </div>
                     </form>

@@ -86,7 +86,7 @@
         /** Define the footer rules **/
         footer {
             position: fixed;
-            bottom: 2cm;
+            bottom: 0cm;
             left: 0cm;
             right: 0cm;
             font-size: 14px;
@@ -95,7 +95,7 @@
 </head>
 <body>
     <header>
-        <img src="{{ public_path('img/header.png') }}" alt="Header">
+        <img src="{{ public_path('assets/img/header.png') }}" alt="Header">
     </header>
     <div class="text-center mt-3">
         <h4>LAPORAN KINERJA HARIAN<br>PEGAWAI UNIVERSITAS ISLAM INTERNASIONAL INDONESIA</h4>
@@ -125,7 +125,6 @@
                 <tr>
                     <th>No</th>
                     <th>Kegiatan</th>
-                    <th>Output</th>
                     <th>Volume</th>
                     <th>Keterangan</th>
                 </tr>
@@ -135,7 +134,6 @@
                     <tr>
                         <td class="text-center">{{ $loop->iteration }}</td>
                         <td>{{ $item->activity }}</td>
-                        <td>{{ $item->output }}</td>
                         <td>{{ $item->volume }}</td>
                         <td>{{ $item->description }}</td>
                     </tr>
