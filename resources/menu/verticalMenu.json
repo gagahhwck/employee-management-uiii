@@ -10,7 +10,7 @@
       "name": "Daily Performance",
       "icon": "menu-icon tf-icons fas fa-exchange-alt",
       "slug": "performance-reports.index",
-      "permission": ["performance-report-list"],
+      "permission": "performance-report-list",
       "url": "/performance-reports"
     }
   ]

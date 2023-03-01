@@ -1,7 +1,6 @@
 <ul class="menu-sub">
   @if (isset($menu))
     @foreach ($menu as $submenu)
-
     {{-- active menu method --}}
     @php
       $activeClass = null;
@@ -10,8 +9,7 @@
 
       if ($currentRouteName === $submenu->slug) {
           $activeClass = 'active';
-      }
-      elseif (count($submenu->submenu) > 0) {
+      } elseif (isset($submenu->submenu) && count($submenu->submenu) > 0) {
         if (gettype($submenu->slug) === 'array') {
           foreach($submenu->slug as $slug){
             if (str_contains($currentRouteName,$slug) and strpos($currentRouteName,$slug) === 0) {
@@ -29,7 +27,7 @@
 
       @if (isset($submenu->permission) ? in_array($submenu->permission, session('user')->permission_names) : true)
         <li class="menu-item {{$activeClass}}">
-          <a href="{{ isset($submenu->url) ? url($submenu->url) : 'javascript:void(0)' }}" class="{{ count($submenu->submenu) > 0 ? 'menu-link menu-toggle' : 'menu-link' }}" @if (isset($submenu->target) and !empty($submenu->target)) target="_blank" @endif>
+          <a href="{{ isset($submenu->url) ? url($submenu->url) : 'javascript:void(0)' }}" class="{{ isset($submenu->submenu) && count($submenu->submenu) > 0 ? 'menu-link menu-toggle' : 'menu-link' }}" @if (isset($submenu->target) and !empty($submenu->target)) target="_blank" @endif>
             @if (isset($submenu->icon))
             <i class="{{ $submenu->icon }}"></i>
             @endif
@@ -37,7 +35,7 @@
           </a>
 
           {{-- submenu --}}
-          @if (count($submenu->submenu) > 0)
+          @if (isset($submenu->submenu) && count($submenu->submenu) > 0)
             @include('layouts.sections.menu.submenu',['menu' => $submenu->submenu])
           @endif
         </li>

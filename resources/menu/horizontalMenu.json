@@ -4,43 +4,14 @@
       "name": "Dashboard",
       "icon": "menu-icon tf-icons bx bx-home-circle",
       "slug": "dashboard",
-      "submenu" : [
-        {
-          "name": "Daily Performance",
-          "icon": "menu-icon tf-icons fas fa-exchange-alt",
-          "slug": "dashboard.daily-performance",
-          "permission": ["performance-report-list"],
-          "url": "/performance-report"
-        }
-      ]
+      "url": "/"
     },
     {
-      "name": "Settings",
-      "icon": "menu-icon tf-icons fas fa-cog",
-      "slug": "settings",
-      "submenu" : [
-        {
-          "name": "Users",
-          "icon": "menu-icon tf-icons fas fa-users",
-          "slug": "users",
-          "permission": ["user-list"],
-          "url": "/users"
-        },
-        {
-          "name": "Roles",
-          "icon": "menu-icon tf-icons fas fa-user-tag",
-          "slug": "roles",
-          "permission": ["role-list"],
-          "url": "/roles"
-        },
-        {
-          "name": "Permissions",
-          "icon": "menu-icon tf-icons fas fa-user-lock",
-          "slug": "permissions",
-          "permission": ["permission-list"],
-          "url": "/permissions"
-        }
-      ]
+      "name": "Daily Performance",
+      "icon": "menu-icon tf-icons fas fa-exchange-alt",
+      "slug": "performance-reports.index",
+      "permission": "performance-report-list",
+      "url": "/performance-reports"
     }
   ]
 }
