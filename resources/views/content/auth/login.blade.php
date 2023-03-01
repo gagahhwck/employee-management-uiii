@@ -52,7 +52,7 @@
                 <div class="flex-row mx-auto">
                     <div class="mx-auto">
                         <h1 class="text-white">Welcome to</h1>
-                        <h1 class="text-white">Universitas Islam Internasional Indonesia</h1>
+                        <h1 class="text-white">Employee Management Application</h1>
                     </div>
                 </div>
                 <div class="bg-dark"></div>
