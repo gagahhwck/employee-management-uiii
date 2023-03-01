@@ -1,10 +1,125 @@
 {
   "menu": [
     {
-      "name": "Dashboard",
+      "name": "Home",
       "icon": "menu-icon tf-icons bx bx-home-circle",
       "slug": "dashboard",
       "url": "/"
+    },
+    {
+      "name": "Employee Data",
+      "icon": "menu-icon tf-icons fas fa-users",
+      "slug": "employee-data",
+      "submenu" : [
+        {
+          "name": "Manage Employees",
+          "slug": "",
+          "url": ""
+        },
+        {
+          "name": "Employee Data Approval",
+          "slug": "",
+          "url": ""
+        },
+        {
+          "name": "Employee Personal Data",
+          "slug": "",
+          "url": ""
+        }
+      ]
+    },
+    {
+      "name": "Organizational Structure",
+      "icon": "menu-icon tf-icons fas fa-layer-group",
+      "slug": "organization-struktur",
+      "submenu" : [
+        {
+          "name": "SOTK Data",
+          "slug": "",
+          "url": ""
+        },
+        {
+          "name": "Manage Employee Positions",
+          "slug": "",
+          "url": ""
+        },
+        {
+          "name": "Employee SOTK Data",
+          "slug": "",
+          "url": ""
+        }
+      ]
+    },
+    {
+      "name": "Employment Status",
+      "icon": "menu-icon tf-icons fas fa-users",
+      "slug": "organization-struktur",
+      "submenu" : [
+        {
+          "name": "Status Data",
+          "slug": "",
+          "url": ""
+        },
+        {
+          "name": "Manage Employee Status",
+          "slug": "",
+          "url": ""
+        },
+        {
+          "name": "Historical Data Approval",
+          "slug": "",
+          "url": ""
+        },
+        {
+          "name": "Employee Classification Details Data",
+          "slug": "",
+          "url": ""
+        }
+      ]
+    },
+    {
+      "name": "Employment Documents",
+      "icon": "menu-icon tf-icons fas fa-folder-open",
+      "slug": "organization-struktur",
+      "submenu" : [
+        {
+          "name": "Manage Employee Documents",
+          "slug": "",
+          "url": ""
+        },
+        {
+          "name": "Manage Document Types",
+          "slug": "",
+          "url": ""
+        },
+        {
+          "name": "Manage Supporting Document Types",
+          "slug": "",
+          "url": ""
+        },
+        {
+          "name": "Manage Personal Documents",
+          "slug": "",
+          "url": ""
+        }
+      ]
+    },
+    {
+      "name": "Discharge",
+      "icon": "menu-icon tf-icons fas fa-file-signature",
+      "slug": "organization-struktur",
+      "submenu" : [
+        {
+          "name": "Manage Discharge",
+          "slug": "",
+          "url": ""
+        },
+        {
+          "name": "Discharge History",
+          "slug": "",
+          "url": ""
+        }
+      ]
     },
     {
       "name": "Daily Performance",
