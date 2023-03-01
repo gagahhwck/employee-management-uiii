@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Storage;
 use setasign\Fpdi\Fpdi;
 use setasign\Fpdi\PdfParser\StreamReader;
 
@@ -52,7 +54,7 @@ class PerformanceReportController extends Controller
 
         $response_pr = http_request('post', '/performance-reports', ['date' => $request->date]);
         $result_pr = json_decode($response_pr->getBody());
-
+        $performance_report = $result_pr->data;
         try {
             if ($result_pr->success) {
                 if ($request->activity) {
@@ -79,6 +81,9 @@ class PerformanceReportController extends Controller
                     }
                 }
             }
+            $fpdi = new Fpdi();
+            $this->generate_pdf($fpdi, $performance_report);
+            Storage::put('public/performance-reports/Laporan Kinerja - ' . $performance_report->created_by->username . ' - ' . $performance_report->created_by->name . ' - ' . $performance_report->date . '.pdf', $fpdi->Output('Laporan kinerja ' . $performance_report->created_by->name . ' - ' . $performance_report->date . '.pdf', 'S'));
             return response()->json($result_pr, $response_pr->status());
         } catch (\Throwable $th) {
             $destroy = http_request('delete', '/performance-reports/' . $result_pr->data->id);
@@ -89,25 +94,7 @@ class PerformanceReportController extends Controller
     public function show($id)
     {
         $performance_report = json_decode(http_request('get', '/performance-reports/' . $id, ['include' => 'created_by,updated_by,activities']))->data;
-        return view('content.performance-reports.show', [
-            'title' => 'Daily Reports',
-            'subtitle' => 'Detail',
-            'performance_report' => $performance_report,
-        ]);
-    }
-
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function pdf($id)
-    {
-        $performance_report = json_decode(http_request('get', '/performance-reports/'. $id, ['pdf' => 'true']))->data;
-        $fpdi = new Fpdi();
-        $this->generate_pdf($fpdi, $performance_report);
-        $fpdi->Output('Laporan kinerja ' . $performance_report->created_by->name . ' - ' . $performance_report->date . '.pdf', 'I');
+        return view('content.performance-reports.show', compact('performance_report'));
     }
 
     public function archive(Request $request)
@@ -148,6 +135,10 @@ class PerformanceReportController extends Controller
     {
         $response = http_request('post', '/performance-reports/' . $id, $request->all());
         $result = json_decode($response->getBody());
+        $performance_report = $result->data;
+        $fpdi = new Fpdi();
+        $this->generate_pdf($fpdi, $performance_report);
+        Storage::put('public/performance-reports/Laporan Kinerja - ' . $performance_report->created_by->username . ' - ' . $performance_report->created_by->name . ' - ' . $performance_report->date . '.pdf', $fpdi->Output('Laporan kinerja ' . $performance_report->created_by->name . ' - ' . $performance_report->date . '.pdf', 'S'));
         return response()->json($result, $response->status());
     }
 
@@ -165,7 +156,7 @@ class PerformanceReportController extends Controller
 
     private function generate_pdf($fpdi, $performance_report)
     {
-        $pdf = Pdf::loadView('performance-reports.pdf', ['data' => $performance_report]);
+        $pdf = Pdf::loadView('content.performance-reports.pdf', ['data' => $performance_report]);
         $fpdi->setSourceFile(StreamReader::createByString($pdf->output()));
         $tplIdx = $fpdi->importPage(1);
         $fpdi->addPage();
@@ -192,9 +183,7 @@ class PerformanceReportController extends Controller
                             $fpdi->_out('Q');
                         }
                     }
-                } catch (\Throwable $th) {
-                    dd($th->getMessage(), $th->getLine(), $th->getFile());
-                }
+                } catch (\Throwable $th) {}
             }
         }
     }

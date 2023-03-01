@@ -6,11 +6,11 @@
 @endsection
 
 @section('vendor-script')
-  <script src="{{ asset('js/jquery.fancybox.js') }}"></script>
+  <script src="{{ asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.js') }}"></script>
 @endsection
 
 @section('page-style')
-    <link rel="stylesheet" href="{{ asset('css/jquery.fancybox.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.css') }}">
     <style>
         .image {
             width: 100%;
@@ -26,33 +26,37 @@
 @endsection
 
 @section('content')
-    <div class="card card-primary">
+    <div class="card mb-3">
+        <div class="card-header d-flex justify-content-between align-items-baseline">
+            <div class="">
+                <h5>
+                    Daily Performance - Detail
+                </h5>
+            </div>
+        </div>
         <div class="card-body">
-            <div class="form-group">
+            <div class="mb-3">
                 <label for="date">Date</label>
-                <input readonly type="date" class="form-control" id="date" name="date"
-                    value="{{ $performance_report->date }}">
-                <div class="invalid-feedback"></div>
+                <input readonly type="date" class="form-control" id="date" name="date" value="{{ $performance_report->date }}">
+                <span class="invalid-feedback"></span>
             </div>
             {!! $performance_report->display_status !!}
-            <div class="form-group {{ $performance_report->revision ? '' : 'd-none' }}">
-                <input type="hidden" id="revision" name="revision"
-                    value="{{ old('revision', $performance_report->revision) }}">
+            <div class="mb-3 {{ $performance_report->revision ? '' : 'd-none' }}">
+                <input type="hidden" id="revision" name="revision" value="{{ old('revision', $performance_report->revision) }}">
                 <label for="revision_description">Revision</label>
-                <textarea type="text" class="form-control" id="revision_description" name="revision_description"
-                    placeholder="Entry Revision">{{ old('revision_description', $performance_report->revision_description) }}</textarea>
+                <textarea type="text" class="form-control" id="revision_description" name="revision_description" placeholder="Entry Revision">{{ old('revision_description', $performance_report->revision_description) }}</textarea>
             </div>
         </div>
-        <div class="card-footer">
-            <a class="btn btn-danger" href="{{ route('performance-reports.index') }}">Back</a>
-            <a class="btn btn-primary" target="_blank"
-                href="{{ route('performance-reports.pdf', $performance_report->id) }}"><i class="fas fa-file-pdf"></i></a>
+        <div class="card-footer text-end">
+            <a class="btn btn-outline-dark" href="{{ route('performance-reports.index') }}">Back</a>
+            <a class="btn btn-primary" target="_blank" href="{{ url('storage/performance-reports/Laporan Kinerja - ' . $performance_report->created_by->username . ' - ' . $performance_report->created_by->name . ' - ' . $performance_report->date . '.pdf') }}"><i class="fas fa-file-pdf"></i></a>
         </div>
     </div>
-    <div class="card mb-2">
-        <div class="card-body">
+
+    <div class="card mb-3">
+        <div class="card-datatable table-responsive">
             <div class="table-responsive">
-                <table class="table table-striped table-hover table-bordered">
+                <table class="table table-striped table-hover border-top">
                     <thead>
                         <tr>
                             <th>#</th>
