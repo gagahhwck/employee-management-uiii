@@ -116,7 +116,7 @@
     </form>
     <div class="card mb-2">
         <div class="card-header">
-            <a href="#activityModal" data-toggle="modal" class="btn btn-primary btn-sm add-activity"><i
+            <a href="#activityModal" data-bs-toggle="modal" class="btn btn-primary btn-sm add-activity"><i
                     class="fas fa-plus"></i> Add Activity</a>
         </div>
         <div class="card-body">
@@ -159,7 +159,7 @@
                                 <td>{{ $activity->description }}</td>
                                 <td>
                                     <a href="#activityModal" class="btn btn-warning btn-sm edit-activity mb-2"
-                                        data-toggle="modal" data-id="{{ $activity->id }}"
+                                        data-bs-toggle="modal" data-id="{{ $activity->id }}"
                                         data-activity="{{ $activity->activity }}" data-volume="{{ $activity->volume }}"
                                         data-description="{{ $activity->description }}"><i class="fas fa-pen"></i> Edit
                                     </a>
@@ -189,9 +189,7 @@
                     @csrf
                     <div class="modal-header">
                         <h5 class="modal-title" id="activityModalLabel"></h5>
-                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                            <span aria-hidden="true">&times;</span>
-                        </button>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body">
                         <input type="hidden" name="performance_report_id" value="{{ $performance_report->id }}">
@@ -221,7 +219,7 @@
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button type="reset" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                        <button type="reset" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
                         <button type="submit" class="btn btn-primary">Save</button>
                     </div>
                 </form>

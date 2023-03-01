@@ -36,17 +36,14 @@
             </div>
             {!! $performance_report->display_status !!}
             <div class="form-group {{ $performance_report->revision ? '' : 'd-none' }}">
-                <input type="hidden" id="revision" name="revision"
-                    value="{{ old('revision', $performance_report->revision) }}">
+                <input type="hidden" id="revision" name="revision" value="{{ old('revision', $performance_report->revision) }}">
                 <label for="revision_description">Revision</label>
-                <textarea type="text" class="form-control" id="revision_description" name="revision_description"
-                    placeholder="Entry Revision">{{ old('revision_description', $performance_report->revision_description) }}</textarea>
+                <textarea type="text" class="form-control" id="revision_description" name="revision_description" placeholder="Entry Revision">{{ old('revision_description', $performance_report->revision_description) }}</textarea>
             </div>
         </div>
         <div class="card-footer">
-            <a class="btn btn-danger" href="{{ route('performance-reports.index') }}">Back</a>
-            <a class="btn btn-primary" target="_blank"
-                href="{{ route('performance-reports.pdf', $performance_report->id) }}"><i class="fas fa-file-pdf"></i></a>
+            <a class="btn btn-outline-dark" href="{{ route('performance-reports.index') }}">Back</a>
+            <a class="btn btn-primary" target="_blank" href="{{ url('storage/performance-reports/Laporan Kinerja - ' . $performance_report->created_by->username . ' - ' . $performance_report->created_by->name . ' - ' . $performance_report->date . '.pdf') }}"><i class="fas fa-file-pdf"></i></a>
         </div>
     </div>
     <div class="card mb-2">
