@@ -11,8 +11,7 @@
 @section('content')
     <div class="card">
         <div class="card-body">
-          Welcome To {{ config('variables.templateSuffix') }}
-            {{-- <ul class="nav nav-tabs" id="myTab" role="tablist">
+            <ul class="nav nav-tabs" id="myTab" role="tablist">
                 <li class="nav-item" role="presentation">
                     <button class="nav-link active" id="home-tab" data-bs-toggle="tab" data-bs-target="#home" type="button"
                         role="tab" aria-controls="home" aria-selected="true">
@@ -30,16 +29,18 @@
             </ul>
             <div class="tab-content" id="myTabContent">
                 <div class="tab-pane fade show active" id="home" role="tabpanel" aria-labelledby="home-tab">
-                    <img class="img-fluid" src="{{ asset('image/probis-new.jpg') }}">
+                    {{-- <img class="img-fluid" src="{{ asset('image/probis-new.jpg') }}"> --}}
+                    No Data
                 </div>
                 <div class="tab-pane fade" id="contact" role="tabpanel" aria-labelledby="contact-tab">
                     <div class="embed-responsive embed-responsive-1by1">
-                        <iframe class="embed-responsive-item"
+                        {{-- <iframe class="embed-responsive-item"
                             src="{{ asset('files/User-Manual-Employee-Management_old-admin-sdm.pdf') }}" width="100%"
-                            height="800px"></iframe>
+                            height="800px"></iframe> --}}
+                            No Data
                     </div>
                 </div>
-            </div> --}}
+            </div>
         </div>
     </div>
 @endsection

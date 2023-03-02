@@ -52,7 +52,7 @@
                 <div class="flex-row mx-auto">
                     <div class="mx-auto">
                         <h1 class="text-white">Welcome to</h1>
-                        <h1 class="text-white">Employee Management Application</h1>
+                        <h1 class="text-white">Daily Performance UIII</h1>
                     </div>
                 </div>
                 <div class="bg-dark"></div>
@@ -90,8 +90,7 @@
                                     aria-describedby="password" />
                                 <span class="input-group-text cursor-pointer"><i class="bx bx-hide"></i></span>
                             </div>
-                            <span class="invalid-feedback
-                              "></span>
+                            <span class="invalid-feedback"></span>
                         </div>
                         <div class="mb-3">
                             <div class="form-check">

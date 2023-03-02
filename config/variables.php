@@ -4,7 +4,7 @@ return [
   "creatorName" => "...",
   "creatorUrl" => "",
   "templateName" => "Universitas Islam Internasional Indonesia",
-  "templateSuffix" => "EMA UIII",
+  "templateSuffix" => "LKH UIII",
   "templateVersion" => "1.0.0",
   "templateFree" => false,
   "templateDescription" => "Employee Management Universitas Islam Internasional Indonesia",
