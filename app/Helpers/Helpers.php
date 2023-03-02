@@ -1,10 +1,12 @@
 <?php
 
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Illuminate\Support\Str;
+use setasign\Fpdi\PdfParser\StreamReader;
 
 if (! function_exists('appClasses')) {
   function appClasses()
@@ -239,6 +241,41 @@ if (! function_exists('http_request')) {
         }
         return $response;
     }
+}
+if (! function_exists('generate_pdf')) {
+  function generate_pdf($fpdi, $performance_report)
+  {
+      $pdf = Pdf::loadView('content.performance-reports.pdf', ['data' => $performance_report]);
+      $fpdi->setSourceFile(StreamReader::createByString($pdf->output()));
+      $tplIdx = $fpdi->importPage(1);
+      $fpdi->addPage();
+      $fpdi->useTemplate($tplIdx, 0, 0);
+      foreach ($performance_report->activities as $key => $activity) {
+          if ($activity->attachment && substr($activity->attachment, -3) == 'pdf') {
+              try {
+                  preg_match('/storage\/(.*)/', $activity->attachment, $matches);
+                  if (isset($matches[1])) {
+                      $fpdi->setSourceFile(storage_path('app/public/'.$matches[1]));
+                      $count = $fpdi->setSourceFile(storage_path('app/public/'.$matches[1]));
+                      for ($i = 1; $i <= $count; $i++) {
+                          $tplIdx = $fpdi->importPage($i);
+                          $size = $fpdi->getTemplateSize($tplIdx);
+                          if ($size[0] > $size[1]) {
+                              $fpdi->AddPage('L', array($size[0], $size[1]));
+                          } else {
+                              $fpdi->AddPage('P', array($size[0], $size[1]));
+                          }
+                          $fpdi->useTemplate($tplIdx);
+                          $fpdi->SetFont('Helvetica', 'B', 10);
+                          $fpdi->SetTextColor(0, 0, 0);
+                          $fpdi->Text(10, 10, 'Lampiran Kegiatan ' . ($key + 1));
+                          $fpdi->_out('Q');
+                      }
+                  }
+              } catch (\Throwable $th) {}
+          }
+      }
+  }
 }
 if (! function_exists('hasRole')) {
     function hasRole($role)

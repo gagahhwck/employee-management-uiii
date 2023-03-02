@@ -3,13 +3,14 @@
 @section('title', 'Daily Performance - Edit')
 
 @section('vendor-style')
+<link rel="stylesheet" href="{{ asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.css') }}">
 @endsection
 
 @section('vendor-script')
+<script src="{{ asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.js') }}"></script>
 @endsection
 
 @section('page-style')
-    <link rel="stylesheet" href="{{ asset('css/jquery.fancybox.css') }}">
     <style>
         .image {
             width: 100%;
@@ -25,7 +26,6 @@
 @endsection
 
 @section('page-script')
-    <script src="{{ asset('js/jquery.fancybox.js') }}"></script>
     <script>
         $(document).ready(function() {
             $(".add-activity").click(function() {
@@ -47,7 +47,6 @@
 
             ajax_submit('#activityModal form', function(response) {
                 if (response.success) {
-                    toastr.success(response.message);
                     $("#activityModal").modal("hide");
                     setTimeout(function() {
                         location.reload();
@@ -80,56 +79,74 @@
         action="{{ route('performance-reports.update', $performance_report->id) }}" method="post"
         enctype="multipart/form-data">
         @csrf @method('PUT')
-        <div class="card">
-            <div class="card mb-3">
-                <div class="card-header d-flex justify-content-between align-items-baseline">
-                    <div class="">
-                        <h5>
-                            Daily Performance - Edit
-                        </h5>
-                    </div>
-                </div>
-                <div class="card-body">
-                    <div class="form-group">
-                        <label for="date">Date</label>
-                        <input @if ($performance_report->created_by->id != session('user')->id) readonly @endif type="date" class="form-control"
-                            id="date" name="date" value="{{ $performance_report->date }}">
-                        <div class="invalid-feedback"></div>
-                    </div>
-                    @role('Pimpinan')
-                        <div class="form-group">
-                            <div class="custom-control custom-radio custom-control-inline">
-                                <input type="radio" id="acc1" name="acc" class="custom-control-input" value="1">
-                                <label class="custom-control-label" for="acc1">Accept</label>
-                            </div>
-                            <div class="custom-control custom-radio custom-control-inline">
-                                <input type="radio" id="acc2" name="acc" class="custom-control-input" value="2">
-                                <label class="custom-control-label" for="acc2">Decline</label>
-                            </div>
-                        </div>
-                        <div class="form-group revision">
-                            <input type="hidden" id="revision" name="revision" value="{{ $performance_report->revision }}">
-                            <label for="revision_description">Revision</label>
-                            <textarea type="text" class="form-control" id="revision_description" name="revision_description"
-                                placeholder="Entry Revision">{{ $performance_report->revision_description }}</textarea>
-                            <span class="invalid-feedback"></span>
-                        </div>
-                    @endrole
-                </div>
-                <div class="card-footer">
-                    <button type="submit" class="btn btn-primary">Save</button>
-                    <a class="btn btn-danger" href="{{ route('performance-reports.index') }}">Back</a>
+        <div class="card mb-3">
+            <div class="card-header d-flex justify-content-between align-items-baseline">
+                <div class="">
+                    <h5>
+                        Daily Performance - Edit
+                    </h5>
                 </div>
             </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label for="date">Date</label>
+                    <input @if ($performance_report->created_by->id != session('user')->id) readonly @endif type="date" class="form-control"
+                        id="date" name="date" value="{{ $performance_report->date }}">
+                    <div class="invalid-feedback"></div>
+                </div>
+                @role('Pimpinan')
+                    <div class="mb-3">
+                        <div class="custom-control custom-radio custom-control-inline">
+                            <input type="radio" id="acc1" name="acc" class="custom-control-input" value="1">
+                            <label class="custom-control-label" for="acc1">Accept</label>
+                        </div>
+                        <div class="custom-control custom-radio custom-control-inline">
+                            <input type="radio" id="acc2" name="acc" class="custom-control-input" value="2">
+                            <label class="custom-control-label" for="acc2">Decline</label>
+                        </div>
+                    </div>
+                    <div class="mb-3 revision">
+                        <input type="hidden" id="revision" name="revision" value="{{ $performance_report->revision }}">
+                        <label for="revision_description">Revision</label>
+                        <textarea type="text" class="form-control" id="revision_description" name="revision_description"
+                            placeholder="Entry Revision">{{ $performance_report->revision_description }}</textarea>
+                        <span class="invalid-feedback"></span>
+                    </div>
+                @endrole
+            </div>
+            <div class="card-footer text-end">
+                <a class="btn btn-outline-dark" href="{{ route('performance-reports.index') }}">Back</a>
+                <button type="submit" class="btn btn-primary">Save</button>
+            </div>
+        </div>
     </form>
     <div class="card mb-2">
-        <div class="card-header">
-            <a href="#activityModal" data-bs-toggle="modal" class="btn btn-primary btn-sm add-activity"><i
-                    class="fas fa-plus"></i> Add Activity</a>
+        <div class="card-header d-flex justify-content-between align-items-baseline">
+            <div class="">
+                <h5>
+                    Activity Daily Performance
+                </h5>
+            </div>
+            <div class="">
+                <form>
+                    <div class="input-group">
+                        <input type="text" class="form-control" name="q" placeholder="Search"
+                            value="{{ request()->q }}">
+                        <div class="input-group-append">
+                            <button class="btn btn-outline-secondary" type="submit">
+                                <i class="fas fa-search"></i>
+                            </button>
+                            @permission('activity-create')
+                                <a href="#activityModal" data-bs-toggle="modal" class="btn btn-primary add-activity"><i class="fas fa-plus"></i></a>
+                            @endpermission
+                        </div>
+                    </div>
+                </form>
+            </div>
         </div>
-        <div class="card-body">
+        <div class="card-datatable table-responsive">
             <div class="table-responsive">
-                <table class="table table-striped table-hover table-bordered">
+                <table class="table table-striped table-hover border-top">
                     <thead>
                         <tr>
                             <th>#</th>
@@ -153,30 +170,27 @@
                                             <form action="{{ route('activities.destroy_attachment', $activity->id) }}"
                                                 method="post" class="d-inline">
                                                 @csrf @method('DELETE')
-                                                <button type="submit" class="btn btn-outline-danger btn-sm"
+                                                <button type="submit" class="btn btn-outline-icon" title="Delete output"
                                                     onclick="return confirm('Are you sure want to delete this attachment?')"><i
-                                                        class="fas fa-trash"></i> Attachment</button>
+                                                        class="text-danger fas fa-trash"></i> </button>
                                             </form>
-                                            <a href="{{ $activity->attachment }}" data-fancybox="attachment"
-                                                class="btn btn-outline-primary btn-sm"><i class="fas fa-eye"></i>
-                                                Attachment</a>
+                                            <a href="{{ $activity->attachment }}" data-fancybox="attachment" title="View output"
+                                                class="btn btn-outline-icon"><i class="text-primary fas fa-eye"></i>
+                                                </a>
                                         </div>
                                     @endif
                                 </td>
                                 <td>{{ $activity->volume }}</td>
                                 <td>{{ $activity->description }}</td>
                                 <td>
-                                    <a href="#activityModal" class="btn btn-warning btn-sm edit-activity mb-2"
+                                    <a href="#activityModal" class="btn btn-icon edit-activity mb-2" title="Edit Activity"
                                         data-bs-toggle="modal" data-id="{{ $activity->id }}"
                                         data-activity="{{ $activity->activity }}" data-volume="{{ $activity->volume }}"
-                                        data-description="{{ $activity->description }}"><i class="fas fa-pen"></i> Edit
+                                        data-description="{{ $activity->description }}"><i class="text-warning fas fa-pen"></i>
                                     </a>
-                                    <form action="{{ route('activities.destroy', $activity->id) }}" method="post"
-                                        class="mb-2">
+                                    <form action="{{ route('activities.destroy', $activity->id) }}" method="post" class="d-inline">
                                         @csrf @method('DELETE')
-                                        <button type="submit" class="btn btn-danger btn-sm"
-                                            onclick="return confirm('Are you sure?')"><i class="fas fa-trash"></i>
-                                            Activity</button>
+                                        <button type="submit" class="btn btn-icon mb-2" title="Delete Activity" onclick="return confirm('Are you sure?')"><i class="text-danger fas fa-trash"></i></button>
                                     </form>
                                 </td>
                             </tr>
@@ -202,25 +216,25 @@
                     <div class="modal-body">
                         <input type="hidden" name="performance_report_id" value="{{ $performance_report->id }}">
                         <input type="hidden" id="id" name="id">
-                        <div class="form-group">
+                        <div class="mb-3">
                             <label for="activity">Activity</label>
                             <input type="text" name="activity" id="activity" class="form-control"
                                 placeholder="Entry Activity">
                             <span class="invalid-feedback"></span>
                         </div>
-                        <div class="form-group">
+                        <div class="mb-3">
                             <label for="volume">Volume</label>
                             <input type="text" name="volume" id="volume" class="form-control"
                                 placeholder="Entry Volume">
                             <span class="invalid-feedback"></span>
                         </div>
-                        <div class="form-group">
+                        <div class="mb-3">
                             <label for="attachment">Attachment</label>
                             <input type="file" accept=".pdf" name="attachment" id="attachment" class="form-control"
                                 placeholder="Entry Attachment">
                             <span class="invalid-feedback"></span>
                         </div>
-                        <div class="form-group">
+                        <div class="mb-3">
                             <label for="description">Description</label>
                             <textarea name="description" id="description" class="form-control" placeholder="Entry Description"></textarea>
                             <span class="invalid-feedback"></span>

@@ -3,9 +3,13 @@
 @section('title', 'Daily Performance')
 
 @section('vendor-style')
+<link rel="stylesheet" href="{{ asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.css') }}">
+<link rel="stylesheet" href="{{ asset('assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
 @endsection
 
 @section('vendor-script')
+<script src="{{ asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.js') }}"></script>
+<script src="{{ asset('assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
 @endsection
 
 @section('page-style')
@@ -142,11 +146,10 @@
                                         href="{{ route('performance-reports.show', $item->id) }}"><i
                                             class="text-primary fas fa-eye"></i></a>
 
-                                    <button type="button" class="mb-1 btn btn-icon" title="Display PDF" data-bs-toggle="modal"
-                                        data-bs-target="#pdfModal"
-                                        data-url="{{ url('storage/performance-reports/Laporan Kinerja - ' . $item->created_by->username . ' - ' . $item->created_by->name . ' - ' . $item->date . '.pdf') }}">
+                                    <a class="mb-1 btn btn-icon" title="Display PDF" data-fancybox="pdf"
+                                        href="{{ url('storage/performance-reports/Laporan Kinerja - ' . $item->created_by->username . ' - ' . $item->created_by->name . ' - ' . $item->date . '.pdf') }}">
                                         <i class="text-info fas fa-file-pdf"></i>
-                                    </button>
+                                    </a>
 
                                     @permission('performance-report-edit')
                                         @if ((hasRole('Staff') || $item->created_by->id == session('user')->id) && $item->status == 0)

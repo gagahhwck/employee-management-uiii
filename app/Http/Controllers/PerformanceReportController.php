@@ -6,6 +6,7 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Validator;
 use setasign\Fpdi\Fpdi;
 use setasign\Fpdi\PdfParser\StreamReader;
 
@@ -48,47 +49,9 @@ class PerformanceReportController extends Controller
      */
     public function store(Request $request)
     {
-        $data = $request->validate([
-            'attachment.*'  => ['nullable', 'file', 'mimeTypes:application/pdf', 'max:8048'],
-        ]);
-
-        $response_pr = http_request('post', '/performance-reports', ['date' => $request->date]);
-        $result_pr = json_decode($response_pr->getBody());
-        $performance_report = $result_pr->data;
-        try {
-            if ($result_pr->success) {
-                if ($request->activity) {
-                    foreach ($request->activity as $key => $item) {
-                        $data = [
-                            'performance_report_id' => $result_pr->data->id,
-                            'activity'              => $item,
-                            'volume'                => $request->volume[$key],
-                            'description'           => $request->description[$key],
-                        ];
-                        if ($request->attachment[$key] != null) {
-                            $response = http_request('post', '/activities', $data, [
-                                'attachment' => $request->attachment[$key]
-                            ]);
-                        } else {
-                            $response = http_request('post', '/activities', $data);
-                        }
-
-                        if ($response->status() != 200) {
-                            $destroy = http_request('delete', '/performance-reports/' . $result_pr->data->id);
-                            $result = json_decode($response->getBody());
-                            return response()->json($result, $response->status());
-                        }
-                    }
-                }
-            }
-            $fpdi = new Fpdi();
-            $this->generate_pdf($fpdi, $performance_report);
-            Storage::put('public/performance-reports/Laporan Kinerja - ' . $performance_report->created_by->username . ' - ' . $performance_report->created_by->name . ' - ' . $performance_report->date . '.pdf', $fpdi->Output('Laporan kinerja ' . $performance_report->created_by->name . ' - ' . $performance_report->date . '.pdf', 'S'));
-            return response()->json($result_pr, $response_pr->status());
-        } catch (\Throwable $th) {
-            $destroy = http_request('delete', '/performance-reports/' . $result_pr->data->id);
-            return response()->json(['success' => false, 'message' => $th->getMessage()], 500);
-        }
+        $response = http_request('post', '/performance-reports', ['date' => $request->date]);
+        $result = json_decode($response->getBody());
+        return response()->json($result, $response->status());
     }
 
     public function show($id)
@@ -137,7 +100,7 @@ class PerformanceReportController extends Controller
         $result = json_decode($response->getBody());
         $performance_report = $result->data;
         $fpdi = new Fpdi();
-        $this->generate_pdf($fpdi, $performance_report);
+        generate_pdf($fpdi, $performance_report);
         Storage::put('public/performance-reports/Laporan Kinerja - ' . $performance_report->created_by->username . ' - ' . $performance_report->created_by->name . ' - ' . $performance_report->date . '.pdf', $fpdi->Output('Laporan kinerja ' . $performance_report->created_by->name . ' - ' . $performance_report->date . '.pdf', 'S'));
         return response()->json($result, $response->status());
     }
@@ -150,41 +113,9 @@ class PerformanceReportController extends Controller
      */
     public function destroy($id)
     {
+        $performance_report = json_decode(http_request('get', '/performance-reports/' . $id, ['include' => 'created_by,updated_by,activities']))->data;
+        Storage::delete('public/performance-reports/Laporan Kinerja - ' . $performance_report->created_by->username . ' - ' . $performance_report->created_by->name . ' - ' . $performance_report->date . '.pdf');
         $response = http_request('delete', '/performance-reports/' . $id);
         return response()->json($response->json(), $response->status());
-    }
-
-    private function generate_pdf($fpdi, $performance_report)
-    {
-        $pdf = Pdf::loadView('content.performance-reports.pdf', ['data' => $performance_report]);
-        $fpdi->setSourceFile(StreamReader::createByString($pdf->output()));
-        $tplIdx = $fpdi->importPage(1);
-        $fpdi->addPage();
-        $fpdi->useTemplate($tplIdx, 0, 0);
-        foreach ($performance_report->activities as $key => $activity) {
-            if ($activity->attachment && substr($activity->attachment, -3) == 'pdf') {
-                try {
-                    preg_match('/storage\/(.*)/', $activity->attachment, $matches);
-                    if (isset($matches[1])) {
-                        $fpdi->setSourceFile(storage_path('app/public/'.$matches[1]));
-                        $count = $fpdi->setSourceFile(storage_path('app/public/'.$matches[1]));
-                        for ($i = 1; $i <= $count; $i++) {
-                            $tplIdx = $fpdi->importPage($i);
-                            $size = $fpdi->getTemplateSize($tplIdx);
-                            if ($size[0] > $size[1]) {
-                                $fpdi->AddPage('L', array($size[0], $size[1]));
-                            } else {
-                                $fpdi->AddPage('P', array($size[0], $size[1]));
-                            }
-                            $fpdi->useTemplate($tplIdx);
-                            $fpdi->SetFont('Helvetica', 'B', 10);
-                            $fpdi->SetTextColor(0, 0, 0);
-                            $fpdi->Text(10, 10, 'Lampiran Kegiatan ' . ($key + 1));
-                            $fpdi->_out('Q');
-                        }
-                    }
-                } catch (\Throwable $th) {}
-            }
-        }
     }
 }
