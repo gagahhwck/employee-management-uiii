@@ -2,16 +2,155 @@
   "menu": [
     {
       "name": "Home",
-      "icon": "menu-icon tf-icons bx bx-home-circle",
-      "slug": "dashboard",
+      "icon": "menu-icon tf-icons fas fa-house",
+      "slug": "home",
       "url": "/"
     },
     {
+      "name": "Employee Data",
+      "icon": "menu-icon tf-icons fas fa-users",
+      "slug": "employee-data.index",
+      "submenu" : [
+        {
+          "name": "Manage Employees",
+          "slug": "data-pegawai.index",
+          "url": "/data-pegawai"
+        },
+        {
+          "name": "Employee Data Approval",
+          "slug": "approval.index",
+          "url": "/approval"
+        },
+        {
+          "name": "Employee Personal Data",
+          "slug": "data-pribadi-pegawai.index",
+          "url": "/data-pribadi-pegawai"
+        }
+      ]
+    },
+    {
+      "name": "Employee Data Salary",
+      "icon": "menu-icon tf-icons fas fa-money-check-dollar",
+      "slug": "employee-data.index",
+      "submenu" : [
+        {
+          "name": "Manage Salary",
+          "slug": "kelola-penggajian.index",
+          "url": "/kelola-penggajian"
+        },
+        {
+          "name": "Reports Salary",
+          "slug": "report-penggajian.index",
+          "url": "/report-penggajian"
+        }
+      ]
+    },
+    {
+      "name": "Organizational Structure",
+      "icon": "menu-icon tf-icons fas fa-layer-group",
+      "slug": "performance-reports.index",
+      "submenu" : [
+        {
+          "name": "SOTK Data",
+          "slug": "data-sotk.index",
+          "url": "/data-sotk"
+        },
+        {
+          "name": "Manage Employee Positions",
+          "slug": "kelola-posisi.index",
+          "url": "/kelola-posisi"
+        },
+        {
+          "name": "Employee SOTK Data",
+          "slug": "sotk-pegawai.index",
+          "url": "/sotk-pegawai"
+        }
+      ]
+    },
+    {
+      "name": "Employment Status",
+      "icon": "menu-icon tf-icons fas fa-users-gear",
+      "slug": "employment.index",
+      "submenu" : [
+        {
+          "name": "Status Data",
+          "slug": "data-status.index",
+          "url": "/data-status"
+        },
+        {
+          "name": "Manage Employee Status",
+          "slug": "kelola-status.index",
+          "url": "/kelola-status"
+        },
+        {
+          "name": "Historical Data Approval",
+          "slug": "persetujuan-data-history.index",
+          "url": "/persetujuan-data-history"
+        },
+        {
+          "name": "Employee Status Data",
+          "slug": "data-status-pegawai.index",
+          "url": "/data-status-pegawai"
+        }
+      ]
+    },
+    {
+      "name": "Employee Documents",
+      "icon": "menu-icon tf-icons fas fa-folder-open",
+      "slug": "employee-document.index",
+      "submenu" : [
+        {
+          "name": "Manage Employee Documents",
+          "slug": "dokumen-pegawai.index",
+          "url": "/dokumen-pegawai"
+        },
+        {
+          "name": "Manage Document Types",
+          "slug": "kategori-dokumen.index",
+          "url": "/kategori-dokumen"
+        },
+        {
+          "name": "Manage Supporting Document Types",
+          "slug": "kategori-dokumen-penunjang.index",
+          "url": "/kategori-dokumen-penunjang"
+        },
+        {
+          "name": "Manage Personal Documents",
+          "slug": "manage-dokumen-pribadi.index",
+          "url": "/manage-dokumen-pribadi"
+        }
+      ]
+    },
+    {
+      "name": "Discharge",
+      "icon": "menu-icon tf-icons fas fa-file-signature",
+      "slug": "discharge.index",
+      "submenu" : [
+        {
+          "name": "Manage Discharge",
+          "slug": "kelola-pemberhentian.index",
+          "url": "/kelola-pemberhentian"
+        },
+        {
+          "name": "Discharge History",
+          "slug": "riwayat-pemberhentian.index",
+          "url": "/riwayat-pemberhentian"
+        }
+      ]
+    },
+    {
       "name": "Daily Performance",
-      "icon": "menu-icon tf-icons fas fa-exchange-alt",
+      "icon": "menu-icon tf-icons fas fa-laptop-file",
       "slug": "performance-reports.index",
       "permission": "performance-report-list",
       "url": "/performance-reports"
+    },
+    {
+      "name": "Attendance",
+      "icon": "menu-icon tf-icons fas fa-clipboard-user",
+      "slug": "performance-reports.index",
+      "permission": "attendance-list",
+      "url": "/attendance"
     }
   ]
 }

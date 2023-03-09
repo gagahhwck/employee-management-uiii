@@ -7,6 +7,27 @@
       "url": "/"
     },
     {
+      "name": "Employee Data",
+      "icon": "menu-icon tf-icons fas fa-exchange-alt",
+      "slug": "performance-reports.index",
+      "permission": "performance-report-list",
+      "submenu" : [
+        {
+          "name": "Manage Employees",
+          "slug": "data-pegawai.index",
+          "permission": "manage-employees-list",
+          "url": "/"
+        },
+        {
+          "name": "Employee Data Approval",
+          "slug": "approval.index",
+          "permission": "approval-employees-list",
+          "url": "/"
+        }
+
+      ]
+    },
+    {
       "name": "Daily Performance",
       "icon": "menu-icon tf-icons fas fa-exchange-alt",
       "slug": "performance-reports.index",
