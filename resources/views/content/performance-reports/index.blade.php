@@ -152,7 +152,7 @@
                                     </a>
 
                                     @permission('performance-report-edit')
-                                        @if ((hasRole('Staff') || $item->created_by->id == session('user')->id) && $item->status == 0)
+                                        @if ((hasRole('Staff|Super Admin') || $item->created_by->id == session('user')->id) && $item->status == 0)
                                             <a class="mb-1 btn btn-icon" title="Edit"
                                                 href="{{ route('performance-reports.edit', $item->id) }}"><i
                                                     class="text-warning fas fa-pen"></i></a>
