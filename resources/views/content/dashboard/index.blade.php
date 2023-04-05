@@ -1,5 +1,5 @@
 @extends('layouts/layoutMaster')
-@section('title', 'Dashboard')
+@section('title', 'Home')
 
 @section('vendor-style')
 
@@ -29,15 +29,14 @@
             </ul>
             <div class="tab-content" id="myTabContent">
                 <div class="tab-pane fade show active" id="home" role="tabpanel" aria-labelledby="home-tab">
-                    {{-- <img class="img-fluid" src="{{ asset('image/probis-new.jpg') }}"> --}}
-                    No Data
+                    <h4></h4>
+                    <img class="img-fluid" src="{{ asset('image/probis-new.jpg') }}">
                 </div>
                 <div class="tab-pane fade" id="contact" role="tabpanel" aria-labelledby="contact-tab">
                     <div class="embed-responsive embed-responsive-1by1">
-                        {{-- <iframe class="embed-responsive-item"
+                        <iframe class="embed-responsive-item"
                             src="{{ asset('files/User-Manual-Employee-Management_old-admin-sdm.pdf') }}" width="100%"
-                            height="800px"></iframe> --}}
-                            No Data
+                            height="800px"></iframe>
                     </div>
                 </div>
             </div>

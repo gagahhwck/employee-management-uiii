@@ -28,8 +28,6 @@ class AuthController extends Controller
             session(['token' => $response->token], $response->expires_in);
             $response = json_decode(http_request('get', '/profile')->getBody());
             session(['user' => $response->data]);
-            $response = json_decode(http_request('get', '/menu')->getBody());
-            session(['menu' => $response->data]);
             return response()->json([
                 'success' => true,
                 'message' => 'Welcome back, ' .  session('user')->name,
