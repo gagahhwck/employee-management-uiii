@@ -35,7 +35,7 @@
                 <div class="tab-pane fade" id="contact" role="tabpanel" aria-labelledby="contact-tab">
                     <div class="embed-responsive embed-responsive-1by1">
                         <iframe class="embed-responsive-item"
-                            src="{{ asset('files/User-Manual-Employee-Management_old-admin-sdm.pdf') }}" width="100%"
+                            src="{{ asset('files/tutorial bikin lkh.pdf') }}" width="100%"
                             height="800px"></iframe>
                     </div>
                 </div>
