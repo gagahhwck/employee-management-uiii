@@ -56,16 +56,20 @@
 
             if ($("#revision").val() == "") {
                 $('.revision').hide();
+                $('.passphrase').show();
             } else {
                 $('.revision').show();
+                $('.passphrase').hide();
             }
             $('input[type=radio][name=acc]').change(function() {
                 if (this.value == 2) {
                     $("#revision").val(1);
                     $('.revision').show();
+                    $('.passphrase').hide();
                 } else {
                     $("#revision").val("");
                     $('.revision').hide();
+                    $('.passphrase').show();
                 }
             });
 
@@ -96,13 +100,16 @@
                 </div>
                 @role('Pimpinan')
                     <div class="mb-3">
-                        <div class="custom-control custom-radio custom-control-inline">
-                            <input type="radio" id="acc1" name="acc" class="custom-control-input" value="1">
-                            <label class="custom-control-label" for="acc1">Accept</label>
-                        </div>
-                        <div class="custom-control custom-radio custom-control-inline">
-                            <input type="radio" id="acc2" name="acc" class="custom-control-input" value="2">
-                            <label class="custom-control-label" for="acc2">Decline</label>
+                        <label for="status">Approval Status</label>
+                        <div class="mt-3">
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="acc" id="acc1" value="2" {{ $performance_report->status == 2 ? 'checked' : '' }} />
+                                <label class="form-check-label" for="acc1">Reject</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="acc" id="acc2" value="1" {{ $performance_report->status == 1 ? 'checked' : '' }} />
+                                <label class="form-check-label" for="acc2">Approve</label>
+                            </div>
                         </div>
                     </div>
                     <div class="mb-3 revision">
@@ -112,10 +119,16 @@
                             placeholder="Entry Revision">{{ $performance_report->revision_description }}</textarea>
                         <span class="invalid-feedback"></span>
                     </div>
+                    <div class="mb-3 passphrase">
+                        <label for="passphrase">Passphrase</label>
+                        <input type="password" class="form-control" name="passphrase" id="passphrase" placeholder="************"/>
+                        <span class="invalid-feedback"></span>
+                    </div>
                 @endrole
             </div>
             <div class="card-footer text-end">
                 <a class="btn btn-outline-dark" href="{{ route('performance-reports.index') }}">Back</a>
+                <a class="btn btn-outline-primary" target="_blank" href="{{ url('storage/performance-reports/Laporan Kinerja - ' . $performance_report->created_by->username . ' - ' . $performance_report->created_by->name . ' - ' . $performance_report->date . '.pdf') }}"><i class="fas fa-file-pdf"></i></a>
                 <button type="submit" class="btn btn-primary">Save</button>
             </div>
         </div>
@@ -137,7 +150,9 @@
                                 <i class="fas fa-search"></i>
                             </button>
                             @permission('activity-create')
-                                <a href="#activityModal" data-bs-toggle="modal" class="btn btn-primary add-activity"><i class="fas fa-plus"></i></a>
+                                @role('Staff')
+                                    <a href="#activityModal" data-bs-toggle="modal" class="btn btn-primary add-activity"><i class="fas fa-plus"></i></a>
+                                @endrole
                             @endpermission
                         </div>
                     </div>
@@ -165,15 +180,17 @@
                                 <td>
                                     @if ($activity->attachment)
                                         <div class="text center">
-                                            <embed src="{{ $activity->attachment }}" type="application/pdf" width="100%"
-                                                height="200px"></embed>
-                                            <form action="{{ route('activities.destroy_attachment', $activity->id) }}"
-                                                method="post" class="d-inline">
-                                                @csrf @method('DELETE')
-                                                <button type="submit" class="btn btn-outline-icon" title="Delete output"
-                                                    onclick="return confirm('Are you sure want to delete this attachment?')"><i
-                                                        class="text-danger fas fa-trash"></i> </button>
-                                            </form>
+                                            <embed src="{{ $activity->attachment }}" type="application/pdf" width="100%" height="200px"></embed>
+                                            @role('Staff')
+                                                <form action="{{ route('activities.destroy_attachment', $activity->id) }}"
+                                                    method="post" class="d-inline">
+                                                    @csrf @method('DELETE')
+                                                    <button type="submit" class="btn btn-outline-icon" title="Delete output"
+                                                        onclick="return confirm('Are you sure want to delete this attachment?')"><i
+                                                            class="text-danger fas fa-trash"></i> </button>
+                                                </form>
+                                            @endrole
+
                                             <a href="{{ $activity->attachment }}" data-fancybox="attachment" title="View output"
                                                 class="btn btn-outline-icon"><i class="text-primary fas fa-eye"></i>
                                                 </a>
@@ -183,6 +200,7 @@
                                 <td>{{ $activity->volume }}</td>
                                 <td>{{ $activity->description }}</td>
                                 <td>
+                                    @role('Staff')
                                     <a href="#activityModal" class="btn btn-icon edit-activity mb-2" title="Edit Activity"
                                         data-bs-toggle="modal" data-id="{{ $activity->id }}"
                                         data-activity="{{ $activity->activity }}" data-volume="{{ $activity->volume }}"
@@ -192,6 +210,7 @@
                                         @csrf @method('DELETE')
                                         <button type="submit" class="btn btn-icon mb-2" title="Delete Activity" onclick="return confirm('Are you sure?')"><i class="text-danger fas fa-trash"></i></button>
                                     </form>
+                                    @endrole
                                 </td>
                             </tr>
                         @empty
