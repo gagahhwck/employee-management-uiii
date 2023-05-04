@@ -245,7 +245,8 @@ if (! function_exists('http_request')) {
 if (! function_exists('generate_pdf')) {
   function generate_pdf($fpdi, $performance_report)
   {
-      $pdf = Pdf::loadView('content.performance-reports.pdf', ['data' => $performance_report]);
+      $qrcode = '<img src="data:image/png;base64,' . http_request('get', '/generate-qr-code', ['text' => route('performance-reports.pdf', $performance_report->id)])->json() . '" alt="QR Code" />';
+      $pdf = Pdf::loadView('content.performance-reports.pdf', ['data' => $performance_report, 'qrcode' => $qrcode]);
       $fpdi->setSourceFile(StreamReader::createByString($pdf->output()));
       $tplIdx = $fpdi->importPage(1);
       $fpdi->addPage();

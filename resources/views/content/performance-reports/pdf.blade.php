@@ -10,9 +10,32 @@
             page-break-after: always;
         }
 
+        @font-face {
+            font-family: "Halyard Text";
+            src: url({{ storage_path("fonts/halyard/HalyardText-Reg 2.otf") }}) format("truetype");
+        }
+
+
+        @font-face {
+          font-family: "Halyard Text";
+          src: url({{ storage_path("fonts/halyard/HalyardText-Bd 2.otf") }}) format("truetype");
+          font-weight: bold;
+        }
+
+        @font-face {
+          font-family: "Halyard Text";
+          src: url({{ storage_path("fonts/halyard/HalyardText-It 2.otf") }}) format("truetype");
+          font-style: italic, oblique;
+        }
+
+        @font-face {
+          font-family: "Halyard Text";
+          src: url({{ storage_path("fonts/halyard/HalyardText-Bd-It 2.otf") }}) format("truetype");
+          font-weight: bold;
+          font-style: italic, oblique;
+        }
+
         html {
-            font-family: sans-serif;
-            line-height: 1.5;
             -webkit-text-size-adjust: 100%;
             -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
         }
@@ -21,6 +44,9 @@
             margin-top: 2.5cm;
             margin-left: 1cm;
             margin-right: 1cm;
+            font-family: "Halyard Text";
+            line-height: 1;
+            font-size: 11pt;
         }
 
         /** Define the header rules **/
@@ -89,7 +115,9 @@
             bottom: 0cm;
             left: 0cm;
             right: 0cm;
-            font-size: 14px;
+            margin-left: 1cm;
+            margin-right: 1cm;
+            font-size: 11px;
         }
     </style>
 </head>
@@ -145,18 +173,24 @@
         <table class="w-100">
             <tr>
                 <td width="50%"></td>
-                <td width="50%" class="text-center"><br>Pemimpin Penilai<br>
-                    @if ($data->status == 1)
-                        <img src="{{ config('setting.qr_code_url') . route('performance-reports.pdf', $data->id) }}" alt=""><br>
-                    @endif
-                    {{ $data->created_by->employee->head ? $data->created_by->employee->head->name : '' }}
-                    {{-- {{ $data->created_by->head->position }} --}}
-                </td>
+                @if ($data->status == 1)
+                    <td width="50%" class="text-center"><br>
+                        Pemimpin Penilai<br>
+                        {{ $data->created_by->employee->head ? $data->created_by->employee->head->employee->position->name : '' }}<br>
+                        <p>{!! $qrcode !!}</p>
+                        <b><u>{{ $data->created_by->employee->head ? $data->created_by->employee->head->name : '' }}</u></b>
+                    </td>
+                @endif
             </tr>
         </table>
     </div>
     @if ($data->status == 1)
-        <footer>Dokumen ini telah terverifikasi oleh Balai Sertifikasi Elektronik (BSrE) Badan Sandi dan Siber Negara (BSSN) Republik Indonesia </footer>
+        <footer>
+            <img src="{{ public_path('/logo/bsre-logo-full.png') }}" style="width: 100px; float: left; padding-right: 10px;" alt="">
+            <p style="margin-top: 0; margin-bottom: 0; margin-left: 10px;">
+                Dokumen ini telah terverifikasi oleh Balai Sertifikasi Elektronik (BSrE) Badan Sandi dan Siber Negara (BSSN) Republik Indonesia
+            </p>
+        </footer>
     @endif
 </body>
 </html>

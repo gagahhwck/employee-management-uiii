@@ -105,6 +105,12 @@
                                 type="submit">Login</button>
                         </div>
                     </form>
+                    <div class="text-center mt-5">
+                        <div class="text-muted">- Powered By -</div>
+                        <a href="https://bsre.bssn.go.id/" target="_blank">
+                            <img src="{{ asset('logo/bsre-logo-full.png') }}" class="w-50" alt="">
+                        </a>
+                    </div>
                 </div>
             </div>
             <!-- /Login -->

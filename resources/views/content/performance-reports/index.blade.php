@@ -157,11 +157,10 @@
                                                 href="{{ route('performance-reports.edit', $item->id) }}"><i
                                                     class="text-warning fas fa-pen"></i></a>
                                         @endif
-
                                         @role('Pimpinan')
-                                            <a class="mb-1 btn btn-icon" title="Edit"
-                                                href="{{ route('performance-reports.edit', $item->id) }}"><i
-                                                    class="text-warning fas fa-pen"></i></a>
+                                            <a class="mb-1 btn btn-icon" title="Edit" href="{{ route('performance-reports.edit', $item->id) }}"><i
+                                                class="text-warning fas fa-pen"></i>
+                                            </a>
                                         @endrole
                                     @endpermission
 
