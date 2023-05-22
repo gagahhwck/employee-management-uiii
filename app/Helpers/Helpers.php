@@ -221,7 +221,7 @@ if (! function_exists('http_request')) {
                 $data[$key] = asset(Storage::url($filename));
             }
         }
-        $response = $response->$method(config('setting.api_url') . $url, $data);
+        $response = $response->$method(config('setting.api_url') . $url, array_merge($data, ['log_name' => config('app.name'), 'ip_address' => request()->ip(), 'user_agent' => request()->userAgent()]));
         if ($response->status() == 403) {
             throw new HttpException(403, $response->json()['message']);
         }
@@ -267,7 +267,7 @@ if (! function_exists('generate_pdf')) {
                               $fpdi->AddPage('P', array($size[0], $size[1]));
                           }
                           $fpdi->useTemplate($tplIdx);
-                          $fpdi->SetFont('Helvetica', 'B', 10);
+                          $fpdi->SetFont('Halyard Text', 'B', 10);
                           $fpdi->SetTextColor(0, 0, 0);
                           $fpdi->Text(10, 10, 'Lampiran Kegiatan ' . ($key + 1));
                           $fpdi->_out('Q');
