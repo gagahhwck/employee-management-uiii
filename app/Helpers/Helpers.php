@@ -215,13 +215,23 @@ if (! function_exists('http_request')) {
     {
         $response = Http::withOptions(['verify' => false])->withToken(session('token'))->withHeaders(['key' => config('setting.api_key')]);
         foreach ($file as $key => $item) {
-            if ($item != null) {
-                $filename = str_replace(' ','_','public/' . $key . '/'. pathinfo($item->getClientOriginalName(), PATHINFO_FILENAME) . ' - ' . date('YmdHis') . '.' . $item->getClientOriginalExtension());
-                Storage::put($filename, file_get_contents($item->getRealPath()));
-                $data[$key] = asset(Storage::url($filename));
+            if (is_array($item)) {
+              foreach ($item as $key2 => $item2) {
+                if ($item2 != null) {
+                  $filename = str_replace(' ','_','public/' . $key . '/'. pathinfo($item2->getClientOriginalName(), PATHINFO_FILENAME) . ' - ' . date('YmdHis') . '.' . $item2->getClientOriginalExtension());
+                  Storage::put($filename, file_get_contents($item2->getRealPath()));
+                  $data[$key][$key2] = asset(Storage::url($filename));
+                }
+              }
+            } else {
+              if ($item != null) {
+                  $filename = str_replace(' ','_','public/' . $key . '/'. pathinfo($item->getClientOriginalName(), PATHINFO_FILENAME) . ' - ' . date('YmdHis') . '.' . $item->getClientOriginalExtension());
+                  Storage::put($filename, file_get_contents($item->getRealPath()));
+                  $data[$key] = asset(Storage::url($filename));
+              }
             }
         }
-        $response = $response->$method(config('setting.api_url') . $url, $data);
+        $response = $response->$method(config('setting.api_url') . $url, array_merge($data, ['log_name' => config('app.name'), 'ip_address' => request()->ip(), 'user_agent' => request()->userAgent()]));
         if ($response->status() == 403) {
             throw new HttpException(403, $response->json()['message']);
         }
@@ -324,6 +334,14 @@ if (! function_exists('hasPosition')) {
         } else {
             return session('user')->employee && session('user')->employee->position->name == $position;
         }
+    }
+}
+if (! function_exists('lang')) {
+    function lang($lang)
+    {
+      $trans = file_get_contents(lang_path((session('locale') ?? 'en') . '.json'));
+      $trans = json_decode($trans, true);
+      return $trans[$lang] ?? $lang;
     }
 }
 if (! function_exists('bulan')) {

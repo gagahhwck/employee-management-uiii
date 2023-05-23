@@ -24,27 +24,12 @@ use App\Http\Controllers\ResetPasswordController;
 
 Route::group(['middleware' => ['web', 'guest']], function () {
     Route::get('/login', [AuthController::class, 'index'])->name('login');
-    Route::post('/login', [AuthController::class, 'login'])->name('login.login');
-    Route::get('/register', [AuthController::class, 'register'])->name('register');
-    Route::get('/forgot-password', [ResetPasswordController::class, 'index'])->name('password.request');
-    Route::post('/forgot-password', [ResetPasswordController::class, 'send'])->name('password.email');
-    Route::get('/reset-password', [ResetPasswordController::class, 'reset'])->name('password.reset');
-    Route::post('/reset-password', [ResetPasswordController::class, 'submit'])->name('password.update');
 });
 
 Route::group(['middleware' => ['web', 'auth']], function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('lang/{locale}', [LocalizationController::class, 'index']);
-
-    Route::get('/profile/account', [ProfileController::class, 'account'])->name('profile.account');
-    Route::get('/profile/security', [ProfileController::class, 'security'])->name('profile.security');
-    Route::post('/profile/change-password', [ProfileController::class, 'change_password'])->name('profile.change-password');
-    Route::post('/profile/change-avatar', [ProfileController::class, 'change_avatar'])->name('profile.change-avatar');
-    Route::put('/profile/change-profile', [ProfileController::class, 'changeName']);
-
-    Route::get('/contact-us', [ContactUsController::class, 'index'])->name('contact');
-    Route::post('/contact-us', [ContactUsController::class, 'send'])->name('send.email');
 
     Route::get('/performance-reports/archive', [PerformanceReportController::class, 'archive'])->name('performance-reports.archive');
     Route::get('/performance-reports/{id}/pdf', [PerformanceReportController::class, 'pdf'])->name('performance-reports.pdf');

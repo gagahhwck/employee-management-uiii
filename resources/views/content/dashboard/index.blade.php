@@ -1,5 +1,5 @@
 @extends('layouts/layoutMaster')
-@section('title', 'Home')
+@section('title', lang('Home'))
 
 @section('vendor-style')
 
