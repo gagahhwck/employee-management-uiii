@@ -23,8 +23,7 @@ class AuthController extends Controller
 
     public function logout(Request $request)
     {
-        http_request('post', '/logout');
         session()->flush();
-        return redirect(config('app_link.sso'));
+        return redirect(sso(config('app_link.sso') . '/logout-sso'));
     }
 }
