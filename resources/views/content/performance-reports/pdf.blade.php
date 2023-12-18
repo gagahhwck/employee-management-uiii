@@ -138,7 +138,7 @@
             <tr>
                 <td style="width: 100px">Jabatan</td>
                 <td style="width: 5px">:</td>
-                <td>{{ $data->created_by->employee->position ? $data->created_by->employee->position->name : '' }}</td>
+                <td>{{ $data->created_by->mapping_employee_user->employee->position_history->position ? $data->created_by->mapping_employee_user->employee->position_history->position->detail_name : '' }}</td>
             </tr>
             <tr>
                 <td style="width: 100px">Hari, Tanggal</td>
@@ -174,11 +174,10 @@
             <tr>
                 <td width="50%"></td>
                 @if ($data->status == 1)
-                    <td width="50%" class="text-center"><br>
-                        Pemimpin Penilai<br>
-                        {{ $data->created_by->employee->head ? $data->created_by->employee->head->employee->position->name : '' }}<br>
+                    <td width="50%" class="text-center"><br>Pemimpin Penilai<br>
+                        {{ $data->created_by->mapping_employee_user->employee->position_history->position->position_parent ? $data->created_by->mapping_employee_user->employee->position_history->position->position_parent->employees[0]->fullname : '' }}<br>
                         <p>{!! $qrcode !!}</p>
-                        <b><u>{{ $data->created_by->employee->head ? $data->created_by->employee->head->name : '' }}</u></b>
+                        <b><u>{{ $data->created_by->mapping_employee_user->employee->position_history->position->position_parent ? $data->created_by->mapping_employee_user->employee->position_history->position->position_parent->detail_name : '' }}</u></b>
                     </td>
                 @endif
             </tr>

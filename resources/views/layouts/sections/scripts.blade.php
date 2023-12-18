@@ -326,6 +326,70 @@
     const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]')
     const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl))
 </script>
+
+@if (session('token'))
+    <script>
+        $.ajax({
+            url: apiUrl + '/notification',
+            type: 'GET',
+            headers: {
+                'Authorization': 'Bearer ' + authorization,
+                'key' : apiKey
+            },
+            success: function(response) {
+                if (response.success) {
+                    if (response.data.length > 0) {
+                        let count_notification = 0;
+                        $.each(response.data, function(key, item) {
+                          if (item.type == 'App\\Notifications\\PerformanceReportNotification') {
+                              count_notification++;
+                              $('#list-notification').append(`
+                                  <li class="list-group-item list-group-item-action dropdown-notifications-item">
+                                    <div class="d-flex">
+                                        <div class="flex-shrink-0 me-3">
+                                            <div class="avatar">
+                                                ${item.data.avatar}
+                                            </div>
+                                        </div>
+                                        <a href="${item.data.url}" class="flex-grow-1 text-dark mark-as-read" data-id="${item.id}">
+                                            <h6 class="mb-1">${item.data.title}</h6>
+                                            <p class="mb-0">${item.data.message}</p>
+                                            <small class="text-muted">${item.created_at}</small>
+                                        </a>
+                                    </div>
+                                  </li>
+                              `);
+                            }
+                        });
+                        $('.notification-count').html(count_notification);
+                        $('.notification-count').show();
+                    }
+                }
+            }
+        });
+
+        $(document).on('click','.mark-as-read', function (event) {
+            event.preventDefault();
+            let btn = $(this);
+            $.ajax({
+                url: apiUrl + '/mark-notification',
+                type: 'POST',
+                headers: {
+                    'Authorization': 'Bearer ' + authorization,
+                    'key' : apiKey
+                },
+                data: {
+                    id: $(btn).data('id')
+                },
+                success: function(response) {
+                    if (response.success) {
+                        location.href = $(btn).attr('href');
+                    }
+                }
+            })
+        });
+    </script>
+@endif
 <!-- END: Theme JS-->
 <!-- Pricing Modal JS-->
 @stack('pricing-script')

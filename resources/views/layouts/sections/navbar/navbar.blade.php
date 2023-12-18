@@ -181,7 +181,7 @@
                 <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);"
                     data-bs-toggle="dropdown">
                     <div class="avatar avatar-online">
-                        <img src="{{ session('user')->avatar ?? asset(Storage::url('noavatar.png')) }}" alt
+                        <img src="{{ isset(session('user')->avatar) ? minio_url(session('user')->avatar) : asset(Storage::url('noavatar.png')) }}" alt
                             class="rounded-circle">
                     </div>
                 </a>
@@ -191,7 +191,7 @@
                             <div class="d-flex">
                                 <div class="flex-shrink-0 me-3">
                                     <div class="avatar avatar-online">
-                                        <img src="{{ session('user')->avatar ?? asset(Storage::url('noavatar.png')) }}"
+                                        <img src="{{ isset(session('user')->avatar) ? minio_url(session('user')->avatar) : asset(Storage::url('noavatar.png')) }}"
                                             alt class="rounded-circle">
                                     </div>
                                 </div>
@@ -200,8 +200,8 @@
                                         {{ session('user')->name }}
                                     </span>
                                     <small class="text-muted">
-                                        @if (session('user')->employee)
-                                            {{ session('user')->employee->position->name }}
+                                        @if (session('user')->mapping_employee_user)
+                                            {{ session('user')->mapping_employee_user->employee->position_history->position->detail_name }}
                                         @endif
                                         @if (session('user')->student)
                                             {{ session('user')->student->program_study->faculty->name }}
