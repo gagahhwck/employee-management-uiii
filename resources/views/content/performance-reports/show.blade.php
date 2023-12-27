@@ -74,10 +74,10 @@
                                 <td>
                                     @if ($activity->attachment)
                                         <div class="text center">
-                                            <embed src="{{ $activity->attachment }}" type="application/pdf" width="100%"
+                                            <embed src="{{ minio_url($activity->attachment) }}" type="application/pdf" width="100%"
                                                 height="200px"></embed>
-                                            <a href="{{ $activity->attachment }}" data-fancybox="attachment"
-                                                class="btn btn-outline-primary btn-sm"><i class="fas fa-eye"></i>
+                                            <a href="{{ minio_url($activity->attachment) }}" data-fancybox="attachment"
+                                                class="btn btn-outline-primary btn-sm"><i class="fas fa-circle-info"></i>
                                                 Attachment</a>
                                         </div>
                                     @endif
