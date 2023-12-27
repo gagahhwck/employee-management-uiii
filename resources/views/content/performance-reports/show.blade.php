@@ -49,7 +49,7 @@
         </div>
         <div class="card-footer text-end">
             <a class="btn btn-outline-dark" href="{{ route('performance-reports.index') }}">Back</a>
-            <a class="btn btn-primary" target="_blank" href="{{ minio_url('LKH UIII/performance-reports/Laporan Kinerja - ' . $performance_report->created_by->username . ' - ' . $performance_report->created_by->name . ' - ' . $performance_report->date . '.pdf') }}"><i class="fas fa-file-pdf"></i></a>
+            <a class="btn btn-primary" target="_blank" href="{{ minio_url('LKH UIII/performance-reports/Laporan Kinerja - ' . $performance_report->report_created_by->username . ' - ' . $performance_report->report_created_by->name . ' - ' . $performance_report->date . '.pdf') }}"><i class="fas fa-file-pdf"></i></a>
         </div>
     </div>
 
