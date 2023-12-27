@@ -213,13 +213,13 @@ if (!function_exists('sso')) {
 if (!function_exists('api_url')) {
   function api_url($value)
   {
-    return config('setting.api_url_js') . (substr($value, 1) == '/' ? $value : '/'. $value);
+    return config('setting.api_url_js') . (substr($value, 0, 1) == '/' ? $value : '/'. $value);
   }
 }
 if (!function_exists('minio_url')) {
   function minio_url($value)
   {
-    return config('filesystems.disks.s3.endpoint') . '/' . config('filesystems.disks.s3.bucket') . '/' . $value;
+    return config('filesystems.disks.s3.endpoint') . '/' . config('filesystems.disks.s3.bucket') . (substr($value, 0, 1) == '/' ? $value : '/'. $value);
   }
 }
 if (!function_exists('http_request')) {
