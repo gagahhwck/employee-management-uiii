@@ -147,7 +147,7 @@
                                             class="text-primary fas fa-circle-info"></i></a>
 
                                     <a class="mb-1 btn btn-icon" title="Display PDF" data-fancybox="pdf"
-                                        href="{{ minio_url('/performance-reports/Laporan Kinerja - ' . $item->created_by->username . ' - ' . $item->created_by->name . ' - ' . $item->date . '.pdf') }}">
+                                        href="{{ minio_url('LKH UIII/performance-reports/Laporan Kinerja - ' . $item->created_by->username . ' - ' . $item->created_by->name . ' - ' . $item->date . '.pdf') }}">
                                         <i class="text-info fas fa-file-pdf"></i>
                                     </a>
 
