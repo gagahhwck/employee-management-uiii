@@ -15,6 +15,16 @@
 <script src="{{ asset(mix('assets/js/main.js')) }}"></script>
 @include('_partials.alerts')
 <script>
+    const apiUrl = "{{ config('setting.api_url_js') }}";
+    const apiKey = "{{ config('setting.api_key') }}";
+    const authorization = "{{ session('token') }}";
+    const csrfToken = "{{ csrf_token() }}";
+    $.ajaxSetup({
+        headers: {
+            'key': apiKey,
+            'Authorization': 'Bearer ' + authorization
+        }
+    });
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
             navigator.serviceWorker.register('/sw.js');
