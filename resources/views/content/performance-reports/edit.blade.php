@@ -45,15 +45,6 @@
                 $("#activityModal .form-control").removeClass("is-invalid");
             });
 
-            ajax_submit('#activityModal form', function(response) {
-                if (response.success) {
-                    $("#activityModal").modal("hide");
-                    setTimeout(function() {
-                        location.reload();
-                    }, 1000);
-                }
-            });
-
             if ($("#revision").val() == "") {
                 $('.revision').hide();
                 $('.passphrase').show();
@@ -73,15 +64,16 @@
                 }
             });
 
-            ajax_submit('#form-performance-report', function(response) {});
+            ajax_submit('#form-performance-report', response => location.reload());
+            ajax_submit('#form-activity', response => location.reload());
+            ajax_remove('.remove-activity', response => location.reload());
+            ajax_remove('.remove-attachment', response => location.reload());
         });
     </script>
 @endsection
 
 @section('content')
-    <form id="form-performance-report" class="mb-2"
-        action="{{ route('performance-reports.update', $performance_report->id) }}" method="post"
-        enctype="multipart/form-data">
+    <form id="form-performance-report" class="mb-2" action="{{ api_url('performance-reports/'. $performance_report->id) }}" method="post" enctype="multipart/form-data">
         @csrf @method('PUT')
         <div class="card mb-3">
             <div class="card-header d-flex justify-content-between align-items-baseline">
@@ -94,7 +86,7 @@
             <div class="card-body">
                 <div class="mb-3">
                     <label for="date">Date</label>
-                    <input @if ($performance_report->created_by->id != session('user')->id) readonly @endif type="date" class="form-control"
+                    <input @if ($performance_report->report_created_by->id != session('user')->id) readonly @endif type="date" class="form-control"
                         id="date" name="date" value="{{ $performance_report->date }}">
                     <div class="invalid-feedback"></div>
                 </div>
@@ -128,7 +120,7 @@
             </div>
             <div class="card-footer text-end">
                 <a class="btn btn-outline-dark" href="{{ route('performance-reports.index') }}">Back</a>
-                <a class="btn btn-outline-primary" target="_blank" href="{{ url('storage/performance-reports/Laporan Kinerja - ' . $performance_report->created_by->username . ' - ' . $performance_report->created_by->name . ' - ' . $performance_report->date . '.pdf') }}"><i class="fas fa-file-pdf"></i></a>
+                <a class="btn btn-outline-primary" target="_blank" href="{{ minio_url('LKH UIII/performance-reports/Laporan Kinerja - ' . $performance_report->report_created_by->username . ' - ' . $performance_report->report_created_by->name . ' - ' . $performance_report->date . '.pdf') }}"><i class="fas fa-file-pdf"></i></a>
                 <button type="submit" class="btn btn-primary">Save</button>
             </div>
         </div>
@@ -182,13 +174,10 @@
                                         <div class="text center">
                                             <embed src="{{ minio_url($activity->attachment) }}" type="application/pdf" width="100%" height="200px"></embed>
                                             @role('Staff')
-                                                <form action="{{ route('activities.destroy_attachment', $activity->id) }}"
-                                                    method="post" class="d-inline">
-                                                    @csrf @method('DELETE')
-                                                    <button type="submit" class="btn btn-outline-icon" title="Delete output"
-                                                        onclick="return confirm('Are you sure want to delete this attachment?')"><i
-                                                            class="text-danger fas fa-trash"></i> </button>
-                                                </form>
+                                                <a href="#" class="mb-1 btn btn-icon remove-attachment" title="Delete"
+                                                    data-url="{{ api_url('activities/' . $activity->id. '/attachment') }}">
+                                                    <i class="text-danger fas fa-trash"></i>
+                                                </a>
                                             @endrole
 
                                             <a href="{{ minio_url($activity->attachment) }}" data-fancybox="attachment" title="View output"
@@ -206,10 +195,10 @@
                                         data-activity="{{ $activity->activity }}" data-volume="{{ $activity->volume }}"
                                         data-description="{{ $activity->description }}"><i class="text-warning fas fa-pen"></i>
                                     </a>
-                                    <form action="{{ route('activities.destroy', $activity->id) }}" method="post" class="d-inline">
-                                        @csrf @method('DELETE')
-                                        <button type="submit" class="btn btn-icon mb-2" title="Delete Activity" onclick="return confirm('Are you sure?')"><i class="text-danger fas fa-trash"></i></button>
-                                    </form>
+                                    <a href="#" class="mb-1 btn btn-icon remove-activity" title="Delete"
+                                        data-url="{{ api_url('activities/' . $activity->id) }}">
+                                        <i class="text-danger fas fa-trash"></i>
+                                    </a>
                                     @endrole
                                 </td>
                             </tr>
@@ -226,7 +215,7 @@
     <div class="modal fade" id="activityModal" tabindex="-1" aria-labelledby="activityModalLabel" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">
-                <form action="{{ route('activities.store') }}" method="post">
+                <form id="form-activity" action="{{ route('activities.store') }}" method="post" enctype="multipart/form-data">
                     @csrf
                     <div class="modal-header">
                         <h5 class="modal-title" id="activityModalLabel"></h5>
@@ -249,8 +238,7 @@
                         </div>
                         <div class="mb-3">
                             <label for="attachment">Attachment</label>
-                            <input type="file" accept=".pdf" name="attachment" id="attachment" class="form-control"
-                                placeholder="Entry Attachment">
+                            <input type="file" accept=".pdf" name="attachment" id="attachment" class="form-control" placeholder="Entry Attachment">
                             <span class="invalid-feedback"></span>
                         </div>
                         <div class="mb-3">

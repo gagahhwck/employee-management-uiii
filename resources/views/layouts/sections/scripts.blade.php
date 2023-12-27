@@ -8,6 +8,7 @@
 <script src="{{ asset(mix('assets/vendor/libs/typeahead-js/typeahead.js')) }}"></script>
 <script src="{{ asset(mix('assets/vendor/js/menu.js')) }}"></script>
 <script src="{{ asset('assets/vendor/libs/toastr/toastr.js') }}"></script>
+<script src="{{ asset('assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
 
 @yield('vendor-script')
 <!-- END: Page Vendor JS-->
@@ -179,11 +180,64 @@
         };
     }
 
+    function ajax_remove(element, callback) {
+        $(element).click(function(event) {
+            event.preventDefault();
+            let btn = $(this).closest('.btn-group').find('.button-dropdown');
+            let text = $(btn).html();
+            let url = $(this).data('url');
+            Swal.fire({
+                title: "Are you sure delete?",
+                text: "You won't be able to revert this!",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonColor: '#163a59',
+                cancelButtonColor: '#d33',
+                confirmButtonText: 'Yes, delete it!'
+            }).then((confirm) => {
+                if (confirm.value) {
+                    $.ajax({
+                        url: url,
+                        type: 'DELETE',
+                        data: {
+                            _token: csrfToken,
+                        },
+                        beforeSend: function() {
+                            Swal.fire({
+                                title: 'Please Wait !',
+                                html: 'Deleting...',
+                                allowOutsideClick: false,
+                                allowEscapeKey: false,
+                                didOpen: () => {
+                                    Swal.showLoading();
+                                },
+                            });
+                        },
+                        success: function(response) {
+                            if (response.success) {
+                                toastr.success(response.message);
+                                callback(response, btn);
+                            } else {
+                                toastr.error(response.message);
+                            }
+                        },
+                        error: function(xhr, status, error) {
+                            toastr.error(xhr.message);
+                        },
+                        complete: function() {
+                            Swal.close();
+                            btn.html(text);
+                        }
+                    });
+                }
+            });
+        });
+    }
+
     function ajax_submit(form, callback) {
         $(document).on('submit', form, function(event) {
             event.preventDefault();
             const form = $(this);
-            const btn_text = $(form).find('button[type="submit"]').html();
             const url = $(this).attr('action');
             $.ajax({
                 url: url,
@@ -194,20 +248,18 @@
                 cache: false,
                 processData: false,
                 beforeSend: function() {
-                    $(form).find('button[type="submit"]').attr('disabled', 'disabled');
-                    $(form).find('button[type="submit"]').html(
-                        `<div class="sk-chase">
-                          <div class="sk-chase-dot"></div>
-                          <div class="sk-chase-dot"></div>
-                          <div class="sk-chase-dot"></div>
-                          <div class="sk-chase-dot"></div>
-                          <div class="sk-chase-dot"></div>
-                          <div class="sk-chase-dot"></div>
-                        </div>`);
+                    Swal.fire({
+                        title: 'Please Wait !',
+                        html: 'Processing ...',
+                        allowOutsideClick: false,
+                        allowEscapeKey: false,
+                        didOpen: () => {
+                            Swal.showLoading();
+                        },
+                    });
                 },
                 success: function(response) {
-                    $(form).find('button[type="submit"]').html(btn_text);
-                    $(form).find('button[type="submit"]').removeAttr('disabled');
+                    Swal.close();
                     if (response.success) {
                         toastr.success(response.message);
                         callback(response);
@@ -219,21 +271,28 @@
                                 toastr.error(e);
                                 if (!$(form).find("[name='" + i + "']").hasClass(
                                         'is-invalid')) {
-                                    $(form).find("[name='" + i + "']").addClass('is-invalid');
+                                    $(form).find("[name='" + i + "']").addClass(
+                                        'is-invalid');
                                     $(form).find("[name='" + i + "']").siblings(
                                         '.invalid-feedback').html(e);
-                                    if ($(form).find("[name='" + i + "']").is(':radio')) {
-                                        $(form).find("[name='" + i + "']").parent().parent()
+                                    if ($(form).find("[name='" + i + "']").is(
+                                            ':radio')) {
+                                        $(form).find("[name='" + i + "']").parent()
+                                            .parent()
                                             .siblings(
                                                 '.invalid-feedback').html(e);
                                     }
-                                    if ($(form).find("[name='" + i + "']").is(':checkbox')) {
-                                        $(form).find("[name='" + i + "']").parent().parent()
+                                    if ($(form).find("[name='" + i + "']").is(
+                                            ':checkbox')) {
+                                        $(form).find("[name='" + i + "']").parent()
+                                            .parent()
                                             .siblings(
                                                 '.invalid-feedback').html(e);
                                     }
-                                    if ($(form).find("[name='" + i + "']").is('select')) {
-                                        $(form).find("[name='" + i + "']").siblings('.select2')
+                                    if ($(form).find("[name='" + i + "']").is(
+                                            'select')) {
+                                        $(form).find("[name='" + i + "']").siblings(
+                                                '.select2')
                                             .children(
                                                 '.selection').children(
                                                 '.select2-selection').css(
@@ -250,8 +309,7 @@
                 },
                 error: function(response) {
                     console.clear();
-                    $(form).find('button[type="submit"]').html(btn_text);
-                    $(form).find('button[type="submit"]').removeAttr('disabled');
+                    Swal.close();
                     let focus = true;
                     toastr.error(response.responseJSON.message);
                     $.each(response.responseJSON.errors, function(i, e) {
@@ -260,22 +318,140 @@
                             $(form).find("[name='" + i + "']").addClass('is-invalid');
                             $(form).find("[name='" + i + "']").siblings('.invalid-feedback').html(e);
                             if ($(form).find("[name='" + i + "']").is(':radio')) {
-                                $(form).find("[name='" + i + "']").parent().parent().siblings(
-                                    '.invalid-feedback').html(e);
+                                $(form).find("[name='" + i + "']").parent().parent()
+                                    .siblings(
+                                        '.invalid-feedback').html(e);
                             }
                             if ($(form).find("[name='" + i + "']").is(':checkbox')) {
-                                $(form).find("[name='" + i + "']").parent().parent().siblings(
-                                    '.invalid-feedback').html(e);
-                            }
-                            if ($(form).find("[name='" + i + "']").is('select')) {
-                                $(form).find("[name='" + i + "']").siblings('.select2').children(
-                                    '.selection').children('.select2-selection').css(
-                                    'border-color', '#FF5370');
+                                $(form).find("[name='" + i + "']").parent().parent()
+                                    .siblings(
+                                        '.invalid-feedback').html(e);
                             }
                             if (focus) {
                                 $(form).find("[name='" + i + "']").focus();
                                 focus = false;
                             }
+                        }
+                    });
+                }
+            });
+        });
+    }
+
+    function ajax_submit_confirmation(form, callback) {
+        $(document).on('submit', form, function(event) {
+            event.preventDefault();
+            const form = $(this);
+            const btn_text = $(form).find('button[type="submit"]').html();
+            const url = $(this).attr('action');
+            Swal.fire({
+                title: "Are you sure?",
+                text: "You won't be able to revert this!",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText: 'Yakin!',
+                cancelButtonText: 'Tidak'
+            }).then((confirm) => {
+                if (confirm.value) {
+                    $.ajax({
+                        url: url,
+                        type: 'POST',
+                        data: new FormData(this),
+                        dataType: 'json',
+                        contentType: false,
+                        cache: false,
+                        processData: false,
+                        beforeSend: function() {
+                            Swal.fire({
+                                title: 'Please Wait!',
+                                html: 'Processing Data...',
+                                allowOutsideClick: false,
+                                allowEscapeKey: false,
+                                didOpen: () => {
+                                    Swal.showLoading();
+                                },
+                            });
+                        },
+                        success: function(response) {
+                            if (response.success) {
+                                toastr.success(response.message);
+                                $(form).find('is-invalid').removeClass('is-invalid');
+                                $(form).find('invalid-feedback').html('');
+                                callback(response);
+                            } else {
+                                toastr.error(response.message);
+                                let focus = true;
+                                $.each(response.errors, function(key, value) {
+                                    $.each(value, function(i, e) {
+                                        toastr.error(e);
+                                        if (!$(form).find("[name='" + i + "']").hasClass(
+                                                'is-invalid')) {
+                                            $(form).find("[name='" + i + "']").addClass(
+                                                'is-invalid');
+                                            $(form).find("[name='" + i + "']").siblings(
+                                                '.invalid-feedback').html(e);
+                                            if ($(form).find("[name='" + i + "']").is(
+                                                    ':radio')) {
+                                                $(form).find("[name='" + i + "']").parent()
+                                                    .parent()
+                                                    .siblings(
+                                                        '.invalid-feedback').html(e);
+                                            }
+                                            if ($(form).find("[name='" + i + "']").is(
+                                                    ':checkbox')) {
+                                                $(form).find("[name='" + i + "']").parent()
+                                                    .parent()
+                                                    .siblings(
+                                                        '.invalid-feedback').html(e);
+                                            }
+                                            if ($(form).find("[name='" + i + "']").is(
+                                                    'select')) {
+                                                $(form).find("[name='" + i + "']").siblings(
+                                                        '.select2')
+                                                    .children(
+                                                        '.selection').children(
+                                                        '.select2-selection').css(
+                                                        'border-color', '#FF5370');
+                                            }
+                                            if (focus) {
+                                                $(form).find("[name='" + i + "']").focus();
+                                                focus = false;
+                                            }
+                                        }
+                                    });
+                                });
+                            }
+                        },
+                        error: function(response) {
+                            let focus = true;
+                            if (!response.responseJSON.errors) toastr.error(response.responseJSON.message);
+                            $.each(response.responseJSON.errors, function(i, e) {
+                                toastr.error(e);
+                                if (!$(form).find("[name='" + i + "']").hasClass('is-invalid')) {
+                                    $(form).find("[name='" + i + "']").addClass('is-invalid');
+                                    $(form).find("[name='" + i + "']").siblings('.invalid-feedback')
+                                        .html(e);
+                                    if ($(form).find("[name='" + i + "']").is(':radio')) {
+                                        $(form).find("[name='" + i + "']").parent().parent()
+                                            .siblings(
+                                                '.invalid-feedback').html(e);
+                                    }
+                                    if ($(form).find("[name='" + i + "']").is(':checkbox')) {
+                                        $(form).find("[name='" + i + "']").parent().parent()
+                                            .siblings(
+                                                '.invalid-feedback').html(e);
+                                    }
+                                    if (focus) {
+                                        $(form).find("[name='" + i + "']").focus();
+                                        focus = false;
+                                    }
+                                }
+                            });
+                        },
+                        complete: function() {
+                            Swal.close();
                         }
                     });
                 }
