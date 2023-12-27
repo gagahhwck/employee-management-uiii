@@ -34,47 +34,7 @@
             $("#pdfModal").on('hidden.bs.modal', function() {
                 $("#embed-pdf").attr('src', '');
             });
-            $(".remove").click(function(event) {
-                event.preventDefault();
-                let text = $(this).html();
-                let btn = $(this);
-                Swal.fire({
-                    title: "Are you sure delete?",
-                    text: "You won't be able to revert this!",
-                    icon: "warning",
-                    showCancelButton: true,
-                    confirmButtonColor: '#3085d6',
-                    cancelButtonColor: '#d33',
-                    confirmButtonText: 'Yes, delete it!'
-                }).then((confirm) => {
-                    if (confirm) {
-                        $.ajax({
-                            url: baseUrl + '/performance-reports/' + btn.data('id'),
-                            type: 'DELETE',
-                            data: {
-                                _token: csrfToken
-                            },
-                            beforeSend: function() {
-                                btn.html('<i class="fas fa-spinner fa-spin"></i>');
-                            },
-                            success: function(response) {
-                                if (response.success) {
-                                    toastr.success(response.message);
-                                    btn.closest('tr').remove();
-                                } else {
-                                    toastr.error(response.message);
-                                }
-                            },
-                            error: function(xhr, status, error) {
-                                toastr.error(xhr.message);
-                            },
-                            complete: function() {
-                                btn.html(text);
-                            }
-                        });
-                    }
-                });
-            });
+            ajax_remove('.remove', response => location.reload());
         });
     </script>
 @endsection
@@ -147,12 +107,12 @@
                                             class="text-primary fas fa-circle-info"></i></a>
 
                                     <a class="mb-1 btn btn-icon" title="Display PDF" data-fancybox="pdf"
-                                        href="{{ minio_url('LKH UIII/performance-reports/Laporan Kinerja - ' . $item->created_by->username . ' - ' . $item->created_by->name . ' - ' . $item->date . '.pdf') }}">
+                                        href="{{ minio_url('LKH UIII/performance-reports/Laporan Kinerja - ' . $item->report_created_by->username . ' - ' . $item->report_created_by->name . ' - ' . $item->date . '.pdf') }}">
                                         <i class="text-info fas fa-file-pdf"></i>
                                     </a>
 
                                     @permission('performance-report-edit')
-                                        @if ((hasRole('Staff') || $item->created_by->id == session('user')->id) && $item->status == 0)
+                                        @if ((hasRole('Staff') || $item->report_created_by->id == session('user')->id) && $item->status == 0)
                                             <a class="mb-1 btn btn-icon" title="Edit"
                                                 href="{{ route('performance-reports.edit', $item->id) }}"><i
                                                     class="text-warning fas fa-pen"></i></a>
@@ -166,10 +126,10 @@
 
                                     @permission('performance-report-delete')
                                         @if ($item->status == 0)
-                                            <button type="button" class="mb-1 btn btn-icon remove" title="Delete"
-                                                data-id="{{ $item->id }}">
+                                            <a href="#" class="mb-1 btn btn-icon remove" title="Delete"
+                                                data-url="{{ api_url('performance-reports/' . $item->id) }}">
                                                 <i class="text-danger fas fa-trash"></i>
-                                            </button>
+                                            </a>
                                         @endif
                                     @endpermission
                                 </td>

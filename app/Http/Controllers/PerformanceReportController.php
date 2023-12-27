@@ -27,7 +27,7 @@ class PerformanceReportController extends Controller
      */
     public function index(Request $request)
     {
-        $response = json_decode(http_request('get', '/performance-reports', array_merge($request->all(), ['include' => 'created_by,updated_by,activities'])));
+        $response = json_decode(http_request('get', '/performance-reports', array_merge($request->all(), ['include' => 'report_created_by,report_updated_by,activities'])));
         return view('content.performance-reports.index', compact('response'));
     }
 
@@ -41,22 +41,9 @@ class PerformanceReportController extends Controller
         return view('content.performance-reports.create', ['title' => 'Daily Reports', 'subtitle' => 'Tambah']);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function store(Request $request)
-    {
-        $response = http_request('post', '/performance-reports', ['date' => $request->date]);
-        $result = json_decode($response->getBody());
-        return response()->json($result, $response->status());
-    }
-
     public function show($id)
     {
-        $performance_report = json_decode(http_request('get', '/performance-reports/' . $id, ['include' => 'created_by,updated_by,activities']))->data;
+        $performance_report = json_decode(http_request('get', '/performance-reports/' . $id))->data;
         return view('content.performance-reports.show', compact('performance_report'));
     }
 
@@ -67,9 +54,9 @@ class PerformanceReportController extends Controller
         if (count($performance_reports) > 0) {
             $fpdi = new Fpdi();
             foreach ($performance_reports as $performance_report) {
-                $this->generate_pdf($fpdi, $performance_report);
+                generate_pdf($fpdi, $performance_report);
             }
-            return $fpdi->Output('Laporan kinerja ' . $performance_reports[0]->created_by->name . ' - ' . $performance_reports[0]->date . ' - ' . $performance_reports[count($performance_reports) - 1]->date . '.pdf', 'I');
+            return $fpdi->Output('Laporan kinerja ' . $performance_reports[0]->report_created_by->name . ' - ' . $performance_reports[0]->date . ' - ' . $performance_reports[count($performance_reports) - 1]->date . '.pdf', 'I');
         }
 
         return abort(404);
@@ -101,21 +88,7 @@ class PerformanceReportController extends Controller
         $performance_report = $result->data;
         $fpdi = new Fpdi();
         generate_pdf($fpdi, $performance_report);
-        Storage::put('public/performance-reports/Laporan Kinerja - ' . $performance_report->created_by->username . ' - ' . $performance_report->created_by->name . ' - ' . $performance_report->date . '.pdf', $fpdi->Output('Laporan kinerja ' . $performance_report->created_by->name . ' - ' . $performance_report->date . '.pdf', 'S'));
+        Storage::put('public/performance-reports/Laporan Kinerja - ' . $performance_report->report_created_by->username . ' - ' . $performance_report->report_created_by->name . ' - ' . $performance_report->date . '.pdf', $fpdi->Output('Laporan kinerja ' . $performance_report->report_created_by->name . ' - ' . $performance_report->date . '.pdf', 'S'));
         return response()->json($result, $response->status());
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy($id)
-    {
-        $performance_report = json_decode(http_request('get', '/performance-reports/' . $id, ['include' => 'created_by,updated_by,activities']))->data;
-        Storage::delete('public/performance-reports/Laporan Kinerja - ' . $performance_report->created_by->username . ' - ' . $performance_report->created_by->name . ' - ' . $performance_report->date . '.pdf');
-        $response = http_request('delete', '/performance-reports/' . $id);
-        return response()->json($response->json(), $response->status());
     }
 }

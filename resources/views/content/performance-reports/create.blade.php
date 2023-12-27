@@ -9,7 +9,7 @@
 @endsection
 
 @section('content')
-<form action="{{ route('performance-reports.store') }}" method="post" enctype="multipart/form-data">
+<form action="{{ api_url('performance-reports') }}" method="post" enctype="multipart/form-data">
     @csrf
     <div class="card">
         <div class="card-header d-flex justify-content-between align-items-baseline">
