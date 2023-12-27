@@ -144,10 +144,10 @@
                                 <td>
                                     <a class="mb-1 btn btn-icon" title="Detail"
                                         href="{{ route('performance-reports.show', $item->id) }}"><i
-                                            class="text-primary fas fa-eye"></i></a>
+                                            class="text-primary fas fa-circle-info"></i></a>
 
                                     <a class="mb-1 btn btn-icon" title="Display PDF" data-fancybox="pdf"
-                                        href="{{ url('storage/performance-reports/Laporan Kinerja - ' . $item->created_by->username . ' - ' . $item->created_by->name . ' - ' . $item->date . '.pdf') }}">
+                                        href="{{ minio_url('/performance-reports/Laporan Kinerja - ' . $item->created_by->username . ' - ' . $item->created_by->name . ' - ' . $item->date . '.pdf') }}">
                                         <i class="text-info fas fa-file-pdf"></i>
                                     </a>
 
