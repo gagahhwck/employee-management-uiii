@@ -180,7 +180,7 @@
                                 <td>
                                     @if ($activity->attachment)
                                         <div class="text center">
-                                            <embed src="{{ $activity->attachment }}" type="application/pdf" width="100%" height="200px"></embed>
+                                            <embed src="{{ minio_url($activity->attachment) }}" type="application/pdf" width="100%" height="200px"></embed>
                                             @role('Staff')
                                                 <form action="{{ route('activities.destroy_attachment', $activity->id) }}"
                                                     method="post" class="d-inline">
@@ -191,7 +191,7 @@
                                                 </form>
                                             @endrole
 
-                                            <a href="{{ $activity->attachment }}" data-fancybox="attachment" title="View output"
+                                            <a href="{{ minio_url($activity->attachment) }}" data-fancybox="attachment" title="View output"
                                                 class="btn btn-outline-icon"><i class="text-primary fas fa-eye"></i>
                                                 </a>
                                         </div>
