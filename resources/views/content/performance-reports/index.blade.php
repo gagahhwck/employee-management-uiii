@@ -117,11 +117,11 @@
                                                 href="{{ route('performance-reports.edit', $item->id) }}"><i
                                                     class="text-warning fas fa-pen"></i></a>
                                         @endif
-                                        @role('Pimpinan')
+                                        @if(hasRole('Pimpinan') || hasPosition('KEPALA TATA USAHA DIREKTORAT ORGANISASI, KEPEGAWAIAN, DAN HUKUM'))
                                             <a class="mb-1 btn btn-icon" title="Edit" href="{{ route('performance-reports.edit', $item->id) }}"><i
                                                 class="text-warning fas fa-pen"></i>
                                             </a>
-                                        @endrole
+                                        @endif
                                     @endpermission
 
                                     @permission('performance-report-delete')
