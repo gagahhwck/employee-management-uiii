@@ -17,23 +17,51 @@
 <link rel="stylesheet" href="{{ asset(mix('assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.css')) }}" />
 <link rel="stylesheet" href="{{ asset(mix('assets/vendor/libs/typeahead-js/typeahead.css')) }}" />
 <link rel="stylesheet" href="{{ asset('assets/vendor/libs/toastr/toastr.css') }}" />
-<link rel="stylesheet" href="{{ asset('assets/vendor/libs/spinkit/spinkit.css') }}" />
 <link rel="stylesheet" href="{{ asset('assets/vendor/libs/sweetalert2/sweetalert2.css') }}" />
+<link rel="stylesheet" href="{{ asset('assets/vendor/libs/spinkit/spinkit.css') }}" />
 
 <!-- flag-icon-css -->
 <link rel="stylesheet" href="{{ asset('assets/vendor/libs/flag-icon-css/css/flag-icon.min.css') }}">
 <style>
-  /* Chrome, Safari, Edge, Opera */
-  input::-webkit-outer-spin-button,
-  input::-webkit-inner-spin-button {
-    -webkit-appearance: none;
-    margin: 0;
-  }
+    /* Chrome, Safari, Edge, Opera */
+    input::-webkit-outer-spin-button,
+    input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
 
-  /* Firefox */
-  input[type=number] {
-    -moz-appearance: textfield;
-  }
+    /* Firefox */
+    input[type=number] {
+      -moz-appearance: textfield;
+    }
+
+    @font-face {
+        font-family: "Halyard Text";
+        src: url("/assets/vendor/fonts/halyard/HalyardText-It 2.otf") format("opentype");
+        font-style: italic, oblique;
+    }
+
+    @font-face {
+        font-family: "Halyard Text";
+        src: url("/assets/vendor/fonts/halyard/HalyardTextBd-It 2.otf") format("opentype");
+        font-weight: bold;
+        font-style: italic, oblique;
+    }
+
+    @font-face {
+        font-family: "Halyard Text";
+        src: url("/assets/vendor/fonts/halyard/HalyardText-Bd 2.otf") format("opentype");
+        font-weight: bold;
+    }
+
+    @font-face {
+        font-family: "Halyard Text";
+        src: url("/assets/vendor/fonts/halyard/HalyardText-Reg 2.otf") format("opentype");
+    }
+
+    body {
+      font-family: "Halyard Text";
+    }
 </style>
 <!-- Vendor Styles -->
 @yield('vendor-style')
