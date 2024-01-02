@@ -90,7 +90,7 @@
                         id="date" name="date" value="{{ $performance_report->date }}">
                     <div class="invalid-feedback"></div>
                 </div>
-                @role('Pimpinan')
+                @if(hasRole('Pimpinan') || hasPosition('KEPALA TATA USAHA DIREKTORAT ORGANISASI, KEPEGAWAIAN, DAN HUKUM'))
                     <div class="mb-3">
                         <label for="status">Approval Status</label>
                         <div class="mt-3">
@@ -116,7 +116,7 @@
                         <input type="password" class="form-control" name="passphrase" id="passphrase" placeholder="************"/>
                         <span class="invalid-feedback"></span>
                     </div>
-                @endrole
+                @endif
             </div>
             <div class="card-footer text-end">
                 <a class="btn btn-outline-dark" href="{{ route('performance-reports.index') }}">Back</a>
