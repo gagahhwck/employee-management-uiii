@@ -71,9 +71,7 @@
                 <table class="table table-striped table-hover border-top">
                     <thead>
                         <tr>
-                            @if (!hasRole('Staff'))
-                                <th>Employee</th>
-                            @endif
+                            <th>{{ lang('Employee') }}</th>
                             <th>{{ lang('Date') }}</th>
                             <th>{{ lang('Activity') }}</th>
                             <th>{{ lang('Status') }}</th>
@@ -85,9 +83,7 @@
                     <tbody>
                         @forelse ($response->data as $item)
                             <tr>
-                                @if (!hasRole('Staff'))
-                                    <td>{{ isset($item->created_by) ? $item->created_by->name : '' }}</td>
-                                @endif
+                                <td>{{ isset($item->report_created_by) ? $item->report_created_by->name : '' }}</td>
                                 <td>{{ hari(date('N', strtotime($item->date))) }}, {{ tgl($item->date) }}</td>
                                 <td>
                                     <ul class="pl-4">
