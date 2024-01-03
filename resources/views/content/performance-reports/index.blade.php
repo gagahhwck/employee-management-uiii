@@ -44,7 +44,7 @@
         <div class="card-header d-flex justify-content-between align-items-baseline">
             <div class="">
                 <h5>
-                    Daily Performance
+                    {{ lang('Daily Performance') }}
                 </h5>
             </div>
             <div class="">
@@ -71,23 +71,19 @@
                 <table class="table table-striped table-hover border-top">
                     <thead>
                         <tr>
-                            @if (!hasRole('Staff'))
-                                <th>Employee</th>
-                            @endif
-                            <th>Date</th>
-                            <th>Activity</th>
-                            <th>Status</th>
-                            <th>Created At</th>
-                            <th>Updated At</th>
-                            <th>Action</ths>
+                            <th>{{ lang('Employee') }}</th>
+                            <th>{{ lang('Date') }}</th>
+                            <th>{{ lang('Activity') }}</th>
+                            <th>{{ lang('Status') }}</th>
+                            <th>{{ lang('Created At') }}</th>
+                            <th>{{ lang('Updated At') }}</th>
+                            <th>{{ lang('Action') }}</ths>
                         </tr>
                     </thead>
                     <tbody>
                         @forelse ($response->data as $item)
                             <tr>
-                                @if (!hasRole('Staff'))
-                                    <td>{{ isset($item->report_created_by) ? $item->report_created_by->name : '' }}</td>
-                                @endif
+                                <td>{{ isset($item->report_created_by) ? $item->report_created_by->name : '' }}</td>
                                 <td>{{ hari(date('N', strtotime($item->date))) }}, {{ tgl($item->date) }}</td>
                                 <td>
                                     <ul class="pl-4">
@@ -136,7 +132,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="10" class="text-center">Data Not Found</td>
+                                <td colspan="10" class="text-center">{{ lang('Data Not Found') }}</td>
                             </tr>
                         @endforelse
                     </tbody>
@@ -152,7 +148,7 @@
         <div class="modal-dialog modal-xl">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="pdfModalLabel">Daily Performance Report</h5>
+                    <h5 class="modal-title" id="pdfModalLabel">{{ lang('Daily Performance Report') }}</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">

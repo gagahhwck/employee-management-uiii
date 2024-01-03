@@ -53,6 +53,59 @@
         "thousands": "."
     };
 
+    function data_select2(object) {
+        object = object || {
+            placeholder: 'Select',
+            dropdownParent: null,
+            url: null,
+            callback: null
+        };
+        return {
+            placeholder: object.placeholder,
+            dropdownParent: object.dropdownParent,
+            allowClear: true,
+            ajax: {
+                url: object.url,
+                headers: {
+                  key: apiKey
+                },
+                dataType: 'json',
+                delay: 250,
+                data: function(params) {
+                    return {
+                        q: params.term,
+                        page: params.page || 1
+                    }
+                },
+                processResults: function(response, params) {
+                    params.page = params.page || 1;
+                    return {
+                        results:  object.callback ? object.callback(response) : response.data.map(function(item) {
+                            return {
+                                id: item.id,
+                                text: item.name
+                            }
+                        }),
+                        pagination: {
+                            more: (params.page * 10) < response.total
+                        }
+                    };
+                },
+                cache: true
+            },
+            escapeMarkup: function(markup) {
+                return markup;
+            },
+            templateResult: function(data) {
+                if (data.loading) return data.text;
+                return data.text;
+            },
+            templateSelection: function(data) {
+                return data.text;
+            }
+        };
+    }
+
     function buttons(title, columns = [], className) {
         return {
             extend: 'collection',
@@ -180,11 +233,272 @@
         };
     }
 
+    function tiny_editor(element) {
+        var default_font = "Halyard Text"
+        tinymce.init({
+            selector: element,
+            style_formats: [
+                {
+                    title: 'First Line',
+                    selector: 'p',
+                    styles: {
+                        'text-indent': '0.5in'
+                    }
+                },
+                {
+                    title: 'Add Space After',
+                    selector: 'p',
+                    styles: {
+                        'margin-bottom': '1.5rem'
+                    }
+                },
+                {
+                    title: 'Remove Space After',
+                    selector: 'p',
+                    styles: {
+                        'margin-bottom': '0rem'
+                    }
+                },
+                {
+                    title: 'Add Space Before',
+                    selector: 'p',
+                    styles: {
+                        'margin-top': '1.5rem'
+                    }
+                },
+                {
+                    title: 'Remove Space Before',
+                    selector: 'p',
+                    styles: {
+                        'margin-top': '0rem'
+                    }
+                },
+            ],
+            style_formats_merge: true,
+            table_sizing_mode: 'relative',
+            height: "700",
+            theme: 'silver',
+            content_style: `
+                @font-face {
+                    font-family: "Halyard Text";
+                    src: url("/assets/vendor/fonts/halyard/HalyardText-Reg 2.otf") format("opentype");
+                }
+                body {
+                  font-family: ${default_font};
+                  font-size: 11pt;
+                }
+            `,
+            plugins: 'template autoresize anchor autolink charmap codesample emoticons image link lists media searchreplace table visualblocks wordcount code',
+            toolbar: 'template undo redo | blocks fontfamily fontsize | bold italic underline strikethrough | link image media table | align lineheight | numlist bullist indent outdent | emoticons charmap | removeformat',
+            templates: [
+                {
+                    title: 'Header Internal Memo',
+                    description: 'Header Logo UIII with Internal Memo',
+                    content: `
+                        <header>
+                            <table style="border-collapse: collapse; width: 100%;" border="0" cellspacing="0" cellpadding="0">
+                                <tbody>
+                                    <tr>
+                                        <td width="50%">
+                                            <img class="image_resized" style="height: 75.4375px; width: 292.966px;" src="/logo/logo-uiii.png">
+                                        </td>
+                                        <td style="text-align: right;" valign="middle" width="50%">
+                                            <h2 style="color: grey; font-size: 28pt;">Internal Memo</h2>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </header>
+                        <p></p>
+                    `
+                },
+                {
+                    title: 'Header Address',
+                    description: 'Header Logo UIII with Address',
+                    content: `
+                        <header style="text-align: center;">
+                            <img width="100%" src="/assets/img/header.png" alt="header">
+                        </header>
+                        <p></p>
+                    `
+                },
+                {
+                    title: 'Title Center With Number Letter',
+                    description: 'Title Center With Number Letter',
+                    content: `
+                        <p style="margin-bottom: 1rem; text-align: center;">
+                            <strong style="font-size: 14pt; text-transform: uppercase;">
+                                <u>[letter_name]</u>
+                            </strong><br>
+                            Nomor : [classification_code]-[sequence_number]/[position_code]/UIII/[letter_code]/[month]/[year]
+                        </p>
+                        <p style="margin-bottom: 0rem;">Kepada Yth.<br><strong>..........</strong></p>
+                        <p style="margin-top: 0rem; margin-bottom: 0rem;">di</p>
+                        <p style="margin-top: 0rem; text-indent: 0.5in;">..........</p>
+                        <p></p>
+                    `
+                },
+                {
+                    title: 'Form Header 1',
+                    description: 'Form Header 1',
+                    content: `
+                        <p>
+                            <table style="border-collapse: collapse; width: 100%;" border="0" cellspacing="0" cellpadding="0">
+                                <tbody>
+                                    <tr>
+                                        <td style="vertical-align: top;" width="60%">
+                                            <table style="border-collapse: collapse; width: 100%;" border="0" cellspacing="0" cellpadding="0">
+                                                <tbody>
+                                                    <tr>
+                                                        <td style="vertical-align: top;" width="100px">Nomor</td>
+                                                        <td style="vertical-align: top;" width="15px">:</td>
+                                                        <td style="text-align: justify; vertical-align: top;">
+                                                            [classification_code]-[sequence_number]/[position_code]/UIII/[letter_code]/[month]/[year]
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td style="vertical-align: top;" width="100px">Lampiran</td>
+                                                        <td style="vertical-align: top;" width="15px">:</td>
+                                                        <td style="text-align: justify; vertical-align: top;">......</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td style="vertical-align: top;" width="100px">Hal</td>
+                                                        <td style="vertical-align: top;" width="15px">:</td>
+                                                        <td style="text-align: justify; vertical-align: top;">[subject]</td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </td>
+                                        <td style="vertical-align: top;" width="40%">
+                                            <table style="border-collapse: collapse; width: 100%;" border="0" cellspacing="0" cellpadding="0">
+                                                <tbody>
+                                                    <tr>
+                                                        <td style="text-align: right; vertical-align: top;">[letter_date]</td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </p>
+                        <p></p>
+                    `
+                },
+                {
+                    title: 'Form Header 2',
+                    description: 'Form Header 2',
+                    content: `
+                        <p>
+                            <table style="border-collapse: collapse; width: 100%;" border="0" cellspacing="0" cellpadding="0">
+                                <tbody>
+                                    <tr>
+                                        <td style="vertical-align: top;" width="80px">Yth</td>
+                                        <td style="vertical-align: top;" width="5px">:</td>
+                                        <td style="text-align: justify; vertical-align: top;">.........</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="vertical-align: top;" width="80px">Dari</td>
+                                        <td style="vertical-align: top;" width="5px">:</td>
+                                        <td style="text-align: justify; vertical-align: top;">[position_name]</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="vertical-align: top;" width="80px">Perihal</td>
+                                        <td style="vertical-align: top;" width="5px">:</td>
+                                        <td style="text-align: justify; vertical-align: top;">[subject]</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="vertical-align: top;" width="80px">Lampiran</td>
+                                        <td style="vertical-align: top;" width="5px">:</td>
+                                        <td style="text-align: justify; vertical-align: top;">..........</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="vertical-align: top;" width="80px">Tanggal</td>
+                                        <td style="vertical-align: top;" width="5px">:</td>
+                                        <td style="text-align: justify; vertical-align: top;">[letter_date]</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </p>
+                        <p></p>
+                    `
+                },
+                {
+                    title: 'Body Letter',
+                    description: 'Body Letter',
+                    content: `
+                        <p style="margin-top:1.5rem; margin-bottom:1,5rem;"><em>Assalamu’alaikum w. w.,</em></p>
+                        <p style="text-indent: 0.5in;">..........</p>
+                        <p style="margin-top:1.5rem; margin-bottom:1,5rem;"><em>Wassalamu’alaikum w. w.,</em></p>
+                        <p></p>
+                    `
+                },
+                {
+                    title: 'Form',
+                    description: 'Form',
+                    content: `
+                        <table style="border-collapse: collapse; width: 100%;" border="0" cellspacing="0" cellpadding="0">
+                            <tbody>
+                                <tr>
+                                    <td style="vertical-align: top;" width="48px">&emsp;</td>
+                                    <td style="vertical-align: top;" width="100px">Hari, Tanggal</td>
+                                    <td style="vertical-align: top;" width="15px">:</td>
+                                    <td style="text-align: justify; vertical-align: top;">......</td>
+                                </tr>
+                                <tr>
+                                    <td style="vertical-align: top;" width="48px">&emsp;</td>
+                                    <td style="vertical-align: top;" width="100px">Waktu</td>
+                                    <td style="vertical-align: top;" width="15px">:</td>
+                                    <td style="text-align: justify; vertical-align: top;">......</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <p></p>
+                    `
+                },
+                {
+                    title: 'Signature',
+                    description: 'Signature',
+                    content: `
+                        <p>
+                            <table style="border-collapse: collapse; width: 100%;" border="0" cellspacing="0" cellpadding="0">
+                                <tbody>
+                                    <tr>
+                                        <td style="text-align: center; vertical-align: top;" width="50%"> </td>
+                                        <td style="text-align: center; vertical-align: top;" width="50%">
+                                            <p style="margin-top: 0px;">Hormat Kami<br>[position_name]</p>
+                                            <p><strong>[qrcode]</strong></p>
+                                            <p><strong><u>[user_name]</u></strong></p>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </p>
+                        <p></p>
+                    `
+                },
+            ],
+            autoresize_on_init: true,
+            image_advtab: true ,
+            relative_urls: false,
+            remove_script_host: false,
+            entity_encoding: 'raw',
+            forced_root_block: false,
+            font_family_formats: "Halyard Text=Halyard Text;Andale Mono=andale mono,times; Arial=arial,helvetica,sans-serif; Arial Black=arial black; Bookman Old Style=bookman old style; Comic Sans MS=comic sans ms,sans-serif; Courier New=courier new,courier; Georgia=georgia,palatino; Helvetica=helvetica; Impact=impact,chicago; Tahoma=tahoma,arial,helvetica,sans-serif; Times New Roman=times new roman,times; Trebuchet MS=trebuchet ms,geneva; Verdana=verdana,geneva;",
+            font_size_formats: '8pt 10pt 11pt 12pt 14pt 16pt 18pt 24pt 36pt 48pt',
+            setup: function(ed) {
+                ed.on('init', function(e) {
+                    ed.execCommand("fontName", false, `${default_font}`);
+                });
+            }
+        });
+    }
+
     function ajax_remove(element, callback) {
         $(element).click(function(event) {
             event.preventDefault();
-            let btn = $(this).closest('.btn-group').find('.button-dropdown');
-            let text = $(btn).html();
+            let text = $(this).html();
+            let btn = $(this);
             let url = $(this).data('url');
             Swal.fire({
                 title: "Are you sure delete?",
@@ -311,7 +625,7 @@
                     console.clear();
                     Swal.close();
                     let focus = true;
-                    toastr.error(response.responseJSON.message);
+                    toastr.error(response.responseJSON.message + ('data' in response.responseJSON ? ('error_desc' in response.responseJSON.data  ? '<br> ' + response.responseJSON.data.error_desc : '') : ''));
                     $.each(response.responseJSON.errors, function(i, e) {
                         toastr.error(e);
                         if (!$(form).find("[name='" + i + "']").hasClass('is-invalid')) {
@@ -331,127 +645,6 @@
                                 $(form).find("[name='" + i + "']").focus();
                                 focus = false;
                             }
-                        }
-                    });
-                }
-            });
-        });
-    }
-
-    function ajax_submit_confirmation(form, callback) {
-        $(document).on('submit', form, function(event) {
-            event.preventDefault();
-            const form = $(this);
-            const btn_text = $(form).find('button[type="submit"]').html();
-            const url = $(this).attr('action');
-            Swal.fire({
-                title: "Are you sure?",
-                text: "You won't be able to revert this!",
-                icon: "warning",
-                showCancelButton: true,
-                confirmButtonColor: '#3085d6',
-                cancelButtonColor: '#d33',
-                confirmButtonText: 'Yakin!',
-                cancelButtonText: 'Tidak'
-            }).then((confirm) => {
-                if (confirm.value) {
-                    $.ajax({
-                        url: url,
-                        type: 'POST',
-                        data: new FormData(this),
-                        dataType: 'json',
-                        contentType: false,
-                        cache: false,
-                        processData: false,
-                        beforeSend: function() {
-                            Swal.fire({
-                                title: 'Please Wait!',
-                                html: 'Processing Data...',
-                                allowOutsideClick: false,
-                                allowEscapeKey: false,
-                                didOpen: () => {
-                                    Swal.showLoading();
-                                },
-                            });
-                        },
-                        success: function(response) {
-                            if (response.success) {
-                                toastr.success(response.message);
-                                $(form).find('is-invalid').removeClass('is-invalid');
-                                $(form).find('invalid-feedback').html('');
-                                callback(response);
-                            } else {
-                                toastr.error(response.message);
-                                let focus = true;
-                                $.each(response.errors, function(key, value) {
-                                    $.each(value, function(i, e) {
-                                        toastr.error(e);
-                                        if (!$(form).find("[name='" + i + "']").hasClass(
-                                                'is-invalid')) {
-                                            $(form).find("[name='" + i + "']").addClass(
-                                                'is-invalid');
-                                            $(form).find("[name='" + i + "']").siblings(
-                                                '.invalid-feedback').html(e);
-                                            if ($(form).find("[name='" + i + "']").is(
-                                                    ':radio')) {
-                                                $(form).find("[name='" + i + "']").parent()
-                                                    .parent()
-                                                    .siblings(
-                                                        '.invalid-feedback').html(e);
-                                            }
-                                            if ($(form).find("[name='" + i + "']").is(
-                                                    ':checkbox')) {
-                                                $(form).find("[name='" + i + "']").parent()
-                                                    .parent()
-                                                    .siblings(
-                                                        '.invalid-feedback').html(e);
-                                            }
-                                            if ($(form).find("[name='" + i + "']").is(
-                                                    'select')) {
-                                                $(form).find("[name='" + i + "']").siblings(
-                                                        '.select2')
-                                                    .children(
-                                                        '.selection').children(
-                                                        '.select2-selection').css(
-                                                        'border-color', '#FF5370');
-                                            }
-                                            if (focus) {
-                                                $(form).find("[name='" + i + "']").focus();
-                                                focus = false;
-                                            }
-                                        }
-                                    });
-                                });
-                            }
-                        },
-                        error: function(response) {
-                            let focus = true;
-                            if (!response.responseJSON.errors) toastr.error(response.responseJSON.message);
-                            $.each(response.responseJSON.errors, function(i, e) {
-                                toastr.error(e);
-                                if (!$(form).find("[name='" + i + "']").hasClass('is-invalid')) {
-                                    $(form).find("[name='" + i + "']").addClass('is-invalid');
-                                    $(form).find("[name='" + i + "']").siblings('.invalid-feedback')
-                                        .html(e);
-                                    if ($(form).find("[name='" + i + "']").is(':radio')) {
-                                        $(form).find("[name='" + i + "']").parent().parent()
-                                            .siblings(
-                                                '.invalid-feedback').html(e);
-                                    }
-                                    if ($(form).find("[name='" + i + "']").is(':checkbox')) {
-                                        $(form).find("[name='" + i + "']").parent().parent()
-                                            .siblings(
-                                                '.invalid-feedback').html(e);
-                                    }
-                                    if (focus) {
-                                        $(form).find("[name='" + i + "']").focus();
-                                        focus = false;
-                                    }
-                                }
-                            });
-                        },
-                        complete: function() {
-                            Swal.close();
                         }
                     });
                 }
@@ -527,7 +720,7 @@
                     if (response.data.length > 0) {
                         let count_notification = 0;
                         $.each(response.data, function(key, item) {
-                          if (item.type == 'App\\Notifications\\PerformanceReportNotification') {
+                          if (item.type == 'App\\Notifications\\WriteLetterNotification') {
                               count_notification++;
                               $('#list-notification').append(`
                                   <li class="list-group-item list-group-item-action dropdown-notifications-item">

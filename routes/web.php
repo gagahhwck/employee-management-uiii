@@ -9,7 +9,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\AdditionalController;
 use App\Http\Controllers\LocalizationController;
 use App\Http\Controllers\PerformanceReportController;
-use App\Http\Controllers\ResetPasswordController;
+use App\Http\Controllers\PersonalEmployeeController;
 
 /*
 |--------------------------------------------------------------------------
@@ -28,14 +28,15 @@ Route::group(['middleware' => ['web', 'guest']], function () {
 
 Route::group(['middleware' => ['web', 'auth']], function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
-    Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/', [DashboardController::class, 'index'])->name('home');
     Route::get('lang/{locale}', [LocalizationController::class, 'index']);
 
     Route::get('/performance-reports/archive', [PerformanceReportController::class, 'archive'])->name('performance-reports.archive');
     Route::get('/performance-reports/{id}/pdf', [PerformanceReportController::class, 'pdf'])->name('performance-reports.pdf');
     Route::resource('performance-reports', PerformanceReportController::class);
+    Route::resource('data-pribadi-pegawai', PersonalEmployeeController::class);
     Route::delete('/activites/{id}/attachment', [ActivityController::class, 'destroy_attachment'])->name('activities.destroy_attachment');
     Route::resource('activities', ActivityController::class);
-    Route::delete('additional-reports/{additional_report}', [AdditionalReportController::class, 'destroy'])->name('additional-reports.destroy');
-    Route::delete('additionals/{additional}', [AdditionalController::class, 'destroy'])->name('additionals.destroy');
+    // Route::delete('additional-reports/{additional_report}', [AdditionalReportController::class, 'destroy'])->name('additional-reports.destroy');
+    // Route::delete('additionals/{additional}', [AdditionalController::class, 'destroy'])->name('additionals.destroy');
 });

@@ -16,14 +16,14 @@
                     <button class="nav-link active" id="home-tab" data-bs-toggle="tab" data-bs-target="#home" type="button"
                         role="tab" aria-controls="home" aria-selected="true">
                         <i class="fas fa-chalkboard-teacher"></i>
-                        business process
+                        {{ lang('business process') }}
                     </button>
                 </li>
                 <li class="nav-item" role="presentation">
                     <button class="nav-link" id="contact-tab" data-bs-toggle="tab" data-bs-target="#contact" type="button"
                         role="tab" aria-controls="contact" aria-selected="false">
                         <i class="fas fa-question-circle"></i>
-                        Guide
+                        {{ lang('Guide') }}
                     </button>
                 </li>
             </ul>

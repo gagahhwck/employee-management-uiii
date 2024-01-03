@@ -59,6 +59,7 @@
                             }
                         }
                     }
+                    // dd(lang($menu->name));
                 @endphp
 
                 {{-- main menu --}}
@@ -70,7 +71,7 @@
                             @isset($menu->icon)
                                 <i class="{{ $menu->icon }}"></i>
                             @endisset
-                            <div>{{ isset($menu->name) ? $menu->name : '' }}</div>
+                            <div>{{ isset($menu->name) ? lang($menu->name) : '' }}</div>
                         </a>
 
                         {{-- submenu --}}

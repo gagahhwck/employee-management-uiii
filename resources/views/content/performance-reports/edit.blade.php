@@ -79,34 +79,34 @@
             <div class="card-header d-flex justify-content-between align-items-baseline">
                 <div class="">
                     <h5>
-                        Daily Performance - Edit
+                        {{ lang('Daily Performance') }} - {{ lang('Edit') }}
                     </h5>
                 </div>
             </div>
             <div class="card-body">
                 <div class="mb-3">
-                    <label for="date">Date</label>
+                    <label for="date">{{ lang('Date') }}</label>
                     <input @if ($performance_report->report_created_by->id != session('user')->id) readonly @endif type="date" class="form-control"
                         id="date" name="date" value="{{ $performance_report->date }}">
                     <div class="invalid-feedback"></div>
                 </div>
                 @if(hasRole('Pimpinan') || hasPosition('KEPALA TATA USAHA DIREKTORAT ORGANISASI, KEPEGAWAIAN, DAN HUKUM'))
                     <div class="mb-3">
-                        <label for="status">Approval Status</label>
+                        <label for="status">{{ lang('Approval Status') }}</label>
                         <div class="mt-3">
                             <div class="form-check form-check-inline">
                                 <input class="form-check-input" type="radio" name="acc" id="acc1" value="2" {{ $performance_report->status == 2 ? 'checked' : '' }} />
-                                <label class="form-check-label" for="acc1">Reject</label>
+                                <label class="form-check-label" for="acc1">{{ lang('Reject') }}</label>
                             </div>
                             <div class="form-check form-check-inline">
                                 <input class="form-check-input" type="radio" name="acc" id="acc2" value="1" {{ $performance_report->status == 1 ? 'checked' : '' }} />
-                                <label class="form-check-label" for="acc2">Approve</label>
+                                <label class="form-check-label" for="acc2">{{ lang('Approve') }}</label>
                             </div>
                         </div>
                     </div>
                     <div class="mb-3 revision">
                         <input type="hidden" id="revision" name="revision" value="{{ $performance_report->revision }}">
-                        <label for="revision_description">Revision</label>
+                        <label for="revision_description">{{ lang('Revision') }}</label>
                         <textarea type="text" class="form-control" id="revision_description" name="revision_description"
                             placeholder="Entry Revision">{{ $performance_report->revision_description }}</textarea>
                         <span class="invalid-feedback"></span>
@@ -121,7 +121,7 @@
             <div class="card-footer text-end">
                 <a class="btn btn-outline-dark" href="{{ route('performance-reports.index') }}">Back</a>
                 <a class="btn btn-outline-primary" target="_blank" href="{{ minio_url('LKH UIII/performance-reports/Laporan Kinerja - ' . $performance_report->report_created_by->username . ' - ' . $performance_report->report_created_by->name . ' - ' . $performance_report->date . '.pdf') }}"><i class="fas fa-file-pdf"></i></a>
-                <button type="submit" class="btn btn-primary">Save</button>
+                <button type="submit" class="btn btn-primary">{{ lang('Save') }}</button>
             </div>
         </div>
     </form>
@@ -129,7 +129,7 @@
         <div class="card-header d-flex justify-content-between align-items-baseline">
             <div class="">
                 <h5>
-                    Activity Daily Performance
+                    {{ lang('Activity') }} {{ lang('Daily Performance') }}
                 </h5>
             </div>
             <div class="">
@@ -157,11 +157,11 @@
                     <thead>
                         <tr>
                             <th>#</th>
-                            <th>Activity</th>
-                            <th>Output</th>
-                            <th>Volume</th>
-                            <th>Description</th>
-                            <th>Action</th>
+                            <th>{{ lang('Activity') }}</th>
+                            <th>{{ lang('Output') }}</th>
+                            <th>{{ lang('Volume') }}</th>
+                            <th>{{ lang('Description') }}</th>
+                            <th>{{ lang('Action') }}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -204,7 +204,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="6" class="text-center">Data Not Found</td>
+                                <td colspan="6" class="text-center">{{ lang('Data Not Found') }}</td>
                             </tr>
                         @endforelse
                     </tbody>
@@ -225,7 +225,7 @@
                         <input type="hidden" name="performance_report_id" value="{{ $performance_report->id }}">
                         <input type="hidden" id="id" name="id">
                         <div class="mb-3">
-                            <label for="activity">Activity</label>
+                            <label for="activity">{{ lang('Activity') }}</label>
                             <input type="text" name="activity" id="activity" class="form-control"
                                 placeholder="Entry Activity">
                             <span class="invalid-feedback"></span>
@@ -237,19 +237,19 @@
                             <span class="invalid-feedback"></span>
                         </div>
                         <div class="mb-3">
-                            <label for="attachment">Attachment</label>
+                            <label for="attachment">{{ lang('Attachment') }}</label>
                             <input type="file" accept=".pdf" name="attachment" id="attachment" class="form-control" placeholder="Entry Attachment">
                             <span class="invalid-feedback"></span>
                         </div>
                         <div class="mb-3">
-                            <label for="description">Description</label>
+                            <label for="description">{{ lang('Description') }}</label>
                             <textarea name="description" id="description" class="form-control" placeholder="Entry Description"></textarea>
                             <span class="invalid-feedback"></span>
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button type="reset" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                        <button type="submit" class="btn btn-primary">Save</button>
+                        <button type="reset" class="btn btn-secondary" data-bs-dismiss="modal">{{ lang('Close') }}</button>
+                        <button type="submit" class="btn btn-primary">{{ lang('Save') }}</button>
                     </div>
                 </form>
             </div>

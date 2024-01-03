@@ -1,7 +1,6 @@
 @extends('layouts/layoutMaster')
 
-@section('title', 'Daily Performance - Create')
-
+@section('title', lang('Daily Performance'))
 @section('vendor-style')
 @endsection
 
@@ -15,20 +14,20 @@
         <div class="card-header d-flex justify-content-between align-items-baseline">
             <div class="">
                 <h5>
-                    Daily Performance - Create
+                    {{ lang('Daily Performance') }} - {{ lang('Create') }}
                 </h5>
             </div>
         </div>
         <div class="card-body">
             <div class="mb-3">
-                <label for="date">Date</label>
+                <label for="date">{{ lang('Date') }}</label>
                 <input type="date" class="form-control " id="date" name="date">
                 <div class="invalid-feedback"></div>
             </div>
         </div>
         <div class="card-footer text-end">
-            <a class="btn btn-outline-dark" href="{{ route('performance-reports.index') }}">Back</a>
-            <button type="submit" class="btn btn-primary">Next</button>
+            <a class="btn btn-outline-dark" href="{{ route('performance-reports.index') }}">{{ lang('Back') }}</a>
+            <button type="submit" class="btn btn-primary">{{ lang('Next') }}</button>
         </div>
     </form>
 </div>

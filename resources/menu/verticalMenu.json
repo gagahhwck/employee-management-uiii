@@ -6,26 +6,31 @@
             "url": "/"
         },
         {
+          "name": "Daily Performance",
+          "icon": "menu-icon tf-icons fas fa-dashboard",
+          "slug": "performance-reports.index",
+          "permission": "performance-report-list",
+          "url": "/performance-reports"
+        },
+        {
             "name": "Employee Data",
             "icon": "menu-icon tf-icons fas fa-users",
             "slug": "employee-data.index",
-            "permission": "employee-list",
             "submenu": [{
                     "name": "Manage Employees",
                     "slug": "data-pegawai.index",
-                    "permission": "employee-list",
+                    "permission": "admin",
                     "url": "/data-pegawai"
                 },
                 {
                     "name": "Employee Data Approval",
                     "slug": "approval.index",
-                    "permission": "employee-aproval-list",
+                    "permission": "admin",
                     "url": "/approval"
                 },
                 {
                     "name": "Employee Personal Data",
                     "slug": "data-pribadi-pegawai.index",
-                    "permission": "data-pribadi-pegawai",
                     "url": "/data-pribadi-pegawai"
                 }
             ]
@@ -53,7 +58,7 @@
             "name": "Organizational Structure",
             "icon": "menu-icon tf-icons fas fa-layer-group",
             "slug": "performance-reports.index",
-            "permission": "performance-reports.index",
+            "permission" : "admin",
             "submenu": [{
                     "name": "SOTK Data",
                     "slug": "data-sotk.index",
@@ -137,6 +142,32 @@
             ]
         },
         {
+            "name": "Employee Absents",
+            "icon": "menu-icon tf-icons fas fa-clock",
+            "slug": "absents.index",
+            "submenu": [{
+                    "name": "Attendance",
+                    "slug": "absensi.index",
+                    "url": "/absensi"
+                },
+                {
+                    "name": "Absences",
+                    "slug": "ketidakhadiran.index",
+                    "url": "/ketidakhadiran"
+                },
+                {
+                  "name": "Application Problem",
+                  "slug": "laporan-aplikasi-bermasalah.index",
+                  "url": "/laporan-aplikasi-bermasalah"
+                },
+                {
+                  "name": "Approval of Absence",
+                  "slug": "persetujuan-ketidakhadiran.index",
+                  "url": "/persetujuan-ketidakhadiran"
+                }
+            ]
+        },
+        {
             "name": "Discharge",
             "icon": "menu-icon tf-icons fas fa-file-signature",
             "slug": "discharge.index",
@@ -154,20 +185,6 @@
                     "url": "/riwayat-pemberhentian"
                 }
             ]
-        },
-        {
-            "name": "Daily Performance",
-            "icon": "menu-icon tf-icons fas fa-laptop-file",
-            "slug": "performance-reports.index",
-            "permission": "performance-report-list",
-            "url": "/performance-reports"
-        },
-        {
-            "name": "Attendance",
-            "icon": "menu-icon tf-icons fas fa-clipboard-user",
-            "slug": "attendance.index",
-            "permission": "attendance.index",
-            "url": "/attendance"
         }
     ]
 }
