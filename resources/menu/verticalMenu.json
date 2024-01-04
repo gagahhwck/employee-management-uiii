@@ -15,10 +15,10 @@
         {
             "name": "Employee Data",
             "icon": "menu-icon tf-icons fas fa-users",
-            "slug": "employee-data.index",
+            "slug": "employee-data",
             "submenu": [{
                     "name": "Manage Employees",
-                    "slug": "data-pegawai.index",
+                    "slug": "employee-data.data-pegawai",
                     "permission": "admin",
                     "url": "/data-pegawai"
                 },
@@ -30,7 +30,7 @@
                 },
                 {
                     "name": "Employee Personal Data",
-                    "slug": "data-pribadi-pegawai.index",
+                    "slug": "employee-data.personal-data",
                     "url": "/data-pribadi-pegawai"
                 }
             ]
@@ -144,10 +144,10 @@
         {
             "name": "Employee Absents",
             "icon": "menu-icon tf-icons fas fa-clock",
-            "slug": "absents.index",
+            "slug": "absents",
             "submenu": [{
                     "name": "Attendance",
-                    "slug": "absensi.index",
+                    "slug": "absents.attendance",
                     "url": "/absensi"
                 },
                 {

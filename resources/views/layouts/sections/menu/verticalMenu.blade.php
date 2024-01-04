@@ -8,10 +8,9 @@
     @if (!isset($navbarFull))
         <div class="app-brand demo">
             <a href="{{ url('/') }}" class="app-brand-link">
-                <span class="app-brand-logo demo">
-                    <img src="{{ asset('/logo/128x128.png') }}" alt="Logo" class="img-fluid">
+                <span class="demo">
+                    <img src="{{ asset('/logo/logo-uiii.png') }}" alt="Logo" class="img-fluid">
                 </span>
-                <span class="app-brand-text demo menu-text fw-bold ms-2">{{ config('variables.templateSuffix') }}</span>
             </a>
 
             {{-- <a href="javascript:void(0);" class="layout-menu-toggle menu-link text-large ms-auto">
@@ -22,10 +21,10 @@
     @endif
 
     <!-- ! Hide menu divider if navbar-full -->
-    {{-- @if (!isset($navbarFull))
+    @if (!isset($navbarFull))
         <div class="menu-divider mt-0 ">
         </div>
-    @endif --}}
+    @endif
 
     <div class="menu-inner-shadow"></div>
 

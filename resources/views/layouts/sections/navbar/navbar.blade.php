@@ -197,15 +197,10 @@
                                     </div>
                                     <div class="flex-grow-1">
                                         <span class="fw-semibold d-block">
-                                            {{ session('user')->name }}
+                                            {{ session('user')->mapping_employee_user->employee->fullname ?? '-' }}
                                         </span>
                                         <small class="text-muted">
-                                            @if (session('user')->employee)
-                                                {{ session('user')->employee->position->name }}
-                                            @endif
-                                            @if (session('user')->student)
-                                                {{ session('user')->student->program_study->faculty->name }}
-                                            @endif
+                                          {{ session('user')->mapping_employee_user->employee->position_history->position->detail_name ?? '-' }}
                                         </small>
                                     </div>
                                 </div>

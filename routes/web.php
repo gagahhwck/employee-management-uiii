@@ -7,6 +7,7 @@ use App\Http\Controllers\ActivityController;
 use App\Http\Controllers\ContactUsController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\AdditionalController;
+use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\LocalizationController;
 use App\Http\Controllers\PerformanceReportController;
 use App\Http\Controllers\PersonalEmployeeController;
@@ -33,10 +34,17 @@ Route::group(['middleware' => ['web', 'auth']], function () {
 
     Route::get('/performance-reports/archive', [PerformanceReportController::class, 'archive'])->name('performance-reports.archive');
     Route::get('/performance-reports/{id}/pdf', [PerformanceReportController::class, 'pdf'])->name('performance-reports.pdf');
-    Route::resource('performance-reports', PerformanceReportController::class);
+    Route::resource('performance-reports', PerformanceReportController::class)->name('index', 'employee-data.personal-data');
     Route::resource('data-pribadi-pegawai', PersonalEmployeeController::class);
     Route::delete('/activites/{id}/attachment', [ActivityController::class, 'destroy_attachment'])->name('activities.destroy_attachment');
     Route::resource('activities', ActivityController::class);
+    Route::get('/absensi', [AttendanceController::class, 'show'])->name('absents.attendance');
+    Route::get('/absensi/reports', [AttendanceController::class, 'reports'])->name('attendance.reports');
+    Route::get('/absensi/reports-excel', [AttendanceController::class, 'reports_excel'])->name('attendance.reports-excel');
+    Route::get('/absensi/{user}/cari', [AttendanceController::class, 'cari'])->name('attendance.cari');
+    Route::get('/absensi/excel-users', [AttendanceController::class, 'excelUsers'])->name('attendance.excel-users');
+    Route::get('/absensi/{user}/excel-user', [AttendanceController::class ,'excelUser'])->name('attendance.excel-user');
+    Route::get('/absensi/user/{id}', [AttendanceController::class , 'user'])->name('presents.user');
     // Route::delete('additional-reports/{additional_report}', [AdditionalReportController::class, 'destroy'])->name('additional-reports.destroy');
     // Route::delete('additionals/{additional}', [AdditionalController::class, 'destroy'])->name('additionals.destroy');
 });
