@@ -162,7 +162,7 @@
                 },
                 {
                   "name": "Approval of Absence",
-                  "slug": "persetujuan-ketidakhadiran.index",
+                  "slug": "absents.approval",
                   "url": "/persetujuan-ketidakhadiran"
                 }
             ]

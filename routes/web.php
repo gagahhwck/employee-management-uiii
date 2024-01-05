@@ -50,6 +50,7 @@ Route::group(['middleware' => ['web', 'auth']], function () {
     Route::get('/laporan-aplikasi-bermasalah', [AbsencesController::class, 'problem'])->name('absents.problem');
     Route::get('/laporan-aplikasi-bermasalah/create', [AbsencesController::class , 'problem_create'])->name('absents.problem.create');
     Route::get('/laporan-aplikasi-bermasalah/{id}/edit', [AbsencesController::class, 'problem_edit'])->name('absents.problem.edit');
+    Route::get('/persetujuan-ketidakhadiran', [AbsencesController::class, 'application'])->name('absents.approval');
     // Route::delete('additional-reports/{additional_report}', [AdditionalReportController::class, 'destroy'])->name('additional-reports.destroy');
     // Route::delete('additionals/{additional}', [AdditionalController::class, 'destroy'])->name('additionals.destroy');
 });

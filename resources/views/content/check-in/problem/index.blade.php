@@ -27,8 +27,8 @@
 <script src="{{ asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.js') }}"></script>
 <script>
     $('document').ready(function(){
-        ajax_submit("#form-absents", (response) => location.href = baseUrl + '/ketidakhadiran');
-        ajax_remove('.remove', (response) => location.href = baseUrl + '/ketidakhadiran');
+        ajax_submit("#form-absents", (response) => location.href = baseUrl + '/laporan-aplikasi-bermasalah');
+        ajax_remove('.remove', (response) => location.href = baseUrl + '/laporan-aplikasi-bermasalah');
     });
 </script>
 @endsection
