@@ -73,6 +73,19 @@
 @endsection
 
 @section('content')
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb breadcrumb-style1">
+    <li class="breadcrumb-item">
+      <a href="{{ route('home') }}">{{ lang('Home') }}</a>
+    </li>
+    <li class="breadcrumb-item">
+      <a href="{{ route('performance-reports.index') }}">{{ lang('Daily Performance') }}</a>
+    </li>
+    <li class="breadcrumb-item active">
+      <a href="{{ route('performance-reports.edit', $performance_report->id) }}">{{ lang('Activity') }}</a>
+    </li>
+  </ol>
+</nav>
     <form id="form-performance-report" class="mb-2" action="{{ api_url('performance-reports/'. $performance_report->id) }}" method="post" enctype="multipart/form-data">
         @csrf @method('PUT')
         <div class="card mb-3">
