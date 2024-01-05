@@ -24,13 +24,13 @@
                 },
                 {
                     "name": "Employee Data Approval",
-                    "slug": "approval.index",
+                    "slug": "employee-data.approval",
                     "permission": "admin",
                     "url": "/approval"
                 },
                 {
                     "name": "Employee Personal Data",
-                    "slug": "employee-data.personal-data",
+                    "slug": "employee-data.personal",
                     "url": "/data-pribadi-pegawai"
                 }
             ]
@@ -152,12 +152,12 @@
                 },
                 {
                     "name": "Absences",
-                    "slug": "ketidakhadiran.index",
+                    "slug": "absents.Absences",
                     "url": "/ketidakhadiran"
                 },
                 {
                   "name": "Application Problem",
-                  "slug": "laporan-aplikasi-bermasalah.index",
+                  "slug": "absents.problem",
                   "url": "/laporan-aplikasi-bermasalah"
                 },
                 {

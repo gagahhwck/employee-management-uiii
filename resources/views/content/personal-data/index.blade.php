@@ -370,17 +370,25 @@
                             <th>{{ lang('Action') }}</th>
                         </tr>
                     </thead>
-                    {{-- <tbody class="table-border-bottom-0">
-                      @foreach ($get_address as $item)
+                    <tbody class="table-border-bottom-0">
+                      @foreach ($get_education as $item)
                       <tr>
-                        <td>{{ $item->address_type_name }}</td>
-                        <td>{{ $item->address }}</td>
-                        <td>{{ $item->city_region_name }}</td>
-                        <td>{{ $item->postal_code }}</td>
+                        <td>{{ $item->school_name }}</td>
+                        <td>{{ $item->program_name }}</td>
+                        <td>{{ $item->final_score }}</td>
+                        <td>{{ date('d F Y', strtotime($item->start_date)) }}</td>
+                        <td>{{ date('d F Y', strtotime($item->end_date)) }}</td>
+                        <td>{{ $item->durasi }}</td>
+                        <td>{{ '-' }}</td>
                         <td class="text-center">{!! $item->active_status == '1' ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}</td>
+                        <td>
+                          <a class="btn-sm btn-primary" href="">
+                            <i class="fa-solid fa-eye"></i>
+                          </a>
+                        </td>
                       </tr>
                       @endforeach
-                    </tbody> --}}
+                    </tbody>
                 </table>
               </div>
             </div>
@@ -418,22 +426,139 @@
                             <th>{{ lang('Owner Name') }}</th>
                             <th>{{ lang('Main Status') }}</th>
                             <th>{{ lang('Active Status') }}</th>
-                            <th>{{ lang('Duration') }}</th>
                             <th>{{ lang('Approval Status') }}</th>
                             <th>{{ lang('Action') }}</th>
                         </tr>
                     </thead>
-                    {{-- <tbody class="table-border-bottom-0">
-                      @foreach ($get_address as $item)
+                    <tbody class="table-border-bottom-0">
+                      @foreach ($get_bank as $item)
                       <tr>
-                        <td>{{ $item->address_type_name }}</td>
-                        <td>{{ $item->address }}</td>
-                        <td>{{ $item->city_region_name }}</td>
-                        <td>{{ $item->postal_code }}</td>
+                        <td>{{ $item->bank_name }}</td>
+                        <td>{{ $item->account_number }}</td>
+                        <td>{{ $item->account_name }}</td>
+                        <td class="text-center">{!! $item->main_priority_status == '1' ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}</td>
                         <td class="text-center">{!! $item->active_status == '1' ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}</td>
+                        <td class="text-center">{!! $item->approvement_status == '1' ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}</td>
+                        <td>
+                          <a class="btn-sm btn-primary" href="">
+                            <i class="fa-solid fa-eye"></i>
+                          </a>
+                        </td>
                       </tr>
                       @endforeach
-                    </tbody> --}}
+                    </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="tab-pane fade" id="navs-tabs-family" role="tabpanel">
+          <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-baseline">
+                <div class="">
+                    <h5>
+                        {{ lang('Marital Status') }}
+                    </h5>
+                </div>
+                <div class="">
+                  <form>
+                    <div class="input-group">
+                        <input type="text" class="form-control" name="q" placeholder="Search"
+                            value="{{ request()->q }}">
+                        <div class="input-group-append">
+                          <button class="btn btn-outline-secondary" type="submit">
+                              <i class="fas fa-search"></i>
+                          </button>
+                        </div>
+                    </div>
+                  </form>
+                </div>
+            </div>
+            <div class="card-datatable table-responsive">
+              <div class="table-responsive">
+                <table class="table">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>{{ lang('Married Status') }}</th>
+                            <th>{{ lang('Date') }}</th>
+                            <th>{{ lang('Document') }}</th>
+                            <th>{{ lang('Approval Status') }}</th>
+                            <th>{{ lang('Active Status') }}</th>
+                            <th>{{ lang('Action') }}</th>
+                        </tr>
+                    </thead>
+                    <tbody class="table-border-bottom-0">
+                      @forelse ($get_marital as $item)
+                      <tr>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                      </tr>
+                      @empty
+                      <tr>
+                        <td class="text-center" colspan="6">{{ lang('Data Not Found') }}</td>
+                      </tr>
+                      @endforelse
+                    </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-baseline">
+                <div class="">
+                    <h5>
+                        {{ lang('Family Members') }}
+                    </h5>
+                </div>
+                <div class="">
+                  <form>
+                    <div class="input-group">
+                        <input type="text" class="form-control" name="q" placeholder="Search"
+                            value="{{ request()->q }}">
+                        <div class="input-group-append">
+                          <button class="btn btn-outline-secondary" type="submit">
+                              <i class="fas fa-search"></i>
+                          </button>
+                        </div>
+                    </div>
+                  </form>
+                </div>
+            </div>
+            <div class="card-datatable table-responsive">
+              <div class="table-responsive">
+                <table class="table">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>{{ lang('Family Status') }}</th>
+                            <th>{{ lang('Fullname') }}</th>
+                            <th>{{ lang('Gender') }}</th>
+                            <th>{{ lang('Age') }}</th>
+                            <th>{{ lang('Approval Status') }}</th>
+                            <th>{{ lang('Active Status') }}</th>
+                            <th>{{ lang('Action') }}</th>
+                        </tr>
+                    </thead>
+                    <tbody class="table-border-bottom-0">
+                      @forelse ($get_family as $item)
+                      <tr>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                      </tr>
+                      @empty
+                      <tr>
+                        <td class="text-center" colspan="7">{{ lang('Data Not Found') }}</td>
+                      </tr>
+                      @endforelse
+                    </tbody>
                 </table>
               </div>
             </div>

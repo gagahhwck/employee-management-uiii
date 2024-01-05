@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AbsencesController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ProfileController;
@@ -34,8 +35,8 @@ Route::group(['middleware' => ['web', 'auth']], function () {
 
     Route::get('/performance-reports/archive', [PerformanceReportController::class, 'archive'])->name('performance-reports.archive');
     Route::get('/performance-reports/{id}/pdf', [PerformanceReportController::class, 'pdf'])->name('performance-reports.pdf');
-    Route::resource('performance-reports', PerformanceReportController::class)->name('index', 'employee-data.personal-data');
-    Route::resource('data-pribadi-pegawai', PersonalEmployeeController::class);
+    Route::resource('performance-reports', PerformanceReportController::class);
+    Route::resource('data-pribadi-pegawai', PersonalEmployeeController::class)->name('index', 'employee-data.personal');
     Route::delete('/activites/{id}/attachment', [ActivityController::class, 'destroy_attachment'])->name('activities.destroy_attachment');
     Route::resource('activities', ActivityController::class);
     Route::get('/absensi', [AttendanceController::class, 'show'])->name('absents.attendance');
@@ -45,6 +46,10 @@ Route::group(['middleware' => ['web', 'auth']], function () {
     Route::get('/absensi/excel-users', [AttendanceController::class, 'excelUsers'])->name('attendance.excel-users');
     Route::get('/absensi/{user}/excel-user', [AttendanceController::class ,'excelUser'])->name('attendance.excel-user');
     Route::get('/absensi/user/{id}', [AttendanceController::class , 'user'])->name('presents.user');
+    Route::resource('/ketidakhadiran', AbsencesController::class)->name('index', 'absents.Absences')->except('store','update','destroy','show');
+    Route::get('/laporan-aplikasi-bermasalah', [AbsencesController::class, 'problem'])->name('absents.problem');
+    Route::get('/laporan-aplikasi-bermasalah/create', [AbsencesController::class , 'problem_create'])->name('absents.problem.create');
+    Route::get('/laporan-aplikasi-bermasalah/{id}/edit', [AbsencesController::class, 'problem_edit'])->name('absents.problem.edit');
     // Route::delete('additional-reports/{additional_report}', [AdditionalReportController::class, 'destroy'])->name('additional-reports.destroy');
     // Route::delete('additionals/{additional}', [AdditionalController::class, 'destroy'])->name('additionals.destroy');
 });

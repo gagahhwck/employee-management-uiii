@@ -73,28 +73,28 @@
               </thead>
               <tbody>
                   @if (count($response->presents) == 0)
-                      <tr>
-                          <td colspan="5" class="text-center">No data available</td>
-                      </tr>
+                    <tr>
+                        <td colspan="5" class="text-center">No data available</td>
+                    </tr>
                   @else
-                      @foreach ($response->presents as $present)
-                          <tr>
-                              <td>{{ date('d/m/Y', strtotime($present->date)) }}</td>
-                              <td>{{ $present->present_status->name }}</td>
-                              @if ($present->check_in)
-                                  <td>{{ date('H:i:s', strtotime($present->check_in)) }}</td>
-                              @else
-                                  <td>-</td>
-                              @endif
-                              @if($present->check_out)
-                                  <td>{{ date('H:i:s', strtotime($present->check_out)) }}</td>
-                                  <td>{{ $present->working_hours_frmtd }}</td>
-                              @else
-                                  <td>-</td>
-                                  <td>-</td>
-                              @endif
-                          </tr>
-                      @endforeach
+                    @foreach ($response->presents as $present)
+                    <tr>
+                        <td>{{ date('d/m/Y', strtotime($present->date)) }}</td>
+                        <td>{{ $present->present_status->name }}</td>
+                        @if ($present->check_in)
+                            <td>{{ date('H:i:s', strtotime($present->check_in)) }}</td>
+                        @else
+                            <td>-</td>
+                        @endif
+                        @if($present->check_out)
+                            <td>{{ date('H:i:s', strtotime($present->check_out)) }}</td>
+                            <td>{{ $present->working_hours_frmtd }}</td>
+                        @else
+                            <td>-</td>
+                            <td>-</td>
+                        @endif
+                    </tr>
+                    @endforeach
                   @endif
               </tbody>
           </table>
