@@ -175,9 +175,9 @@
                 <td width="50%"></td>
                 @if ($data->status == 1)
                     <td width="50%" class="text-center"><br>Pemimpin Penilai<br>
-                        {{ $data->created_by->mapping_employee_user->employee->position_history->position->position_parent ? $data->created_by->mapping_employee_user->employee->position_history->position->position_parent->employees[0]->fullname : '' }}<br>
+                        {{ $data->created_by->mapping_employee_user->employee->position_history->position->position_parent ? (isset($data->created_by->mapping_employee_user->employee->position_history->position->position_parent->employees[0]) ? $data->created_by->mapping_employee_user->employee->position_history->position->position_parent->employees[0]->fullname : ($data->created_by->mapping_employee_user->employee->position_history->position->position_parent->position_delgation_history ? $data->created_by->mapping_employee_user->employee->position_history->position->position_parent->position_delegation_history->employee->fullname : '')) : '' }}<br>
                         <p>{!! $qrcode !!}</p>
-                        <b><u>{{ $data->created_by->mapping_employee_user->employee->position_history->position->position_parent ? $data->created_by->mapping_employee_user->employee->position_history->position->position_parent->detail_name : '' }}</u></b>
+                        <b><u>{{ $data->created_by->mapping_employee_user->employee->position_history->position->position_parent ? (isset($data->created_by->mapping_employee_user->employee->position_history->position->position_parent->employees[0]) ? $data->created_by->mapping_employee_user->employee->position_history->position->position_parent->employees[0]->fullname : ($data->created_by->mapping_employee_user->employee->position_history->position->position_parent->position_delgation_history ? $data->created_by->mapping_employee_user->employee->position_history->position->position_parent->position_delegation_history->position_type->abbreviation . '. ' : '')) : '' }}{{ $data->created_by->mapping_employee_user->employee->position_history->position->position_parent ? $data->created_by->mapping_employee_user->employee->position_history->position->position_parent->detail_name : '' }}</u></b>
                     </td>
                 @endif
             </tr>
