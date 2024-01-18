@@ -124,7 +124,7 @@
                             placeholder="Entry Revision">{{ $performance_report->revision_description }}</textarea>
                         <span class="invalid-feedback"></span>
                     </div>
-                    <div class="mb-3 passphrase">
+                    <div class="mb-3 passphrase d-none">
                         <label for="passphrase">Passphrase</label>
                         <input type="password" class="form-control" name="passphrase" id="passphrase" placeholder="************"/>
                         <span class="invalid-feedback"></span>
