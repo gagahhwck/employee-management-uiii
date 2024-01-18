@@ -60,7 +60,7 @@
                 } else {
                     $("#revision").val("");
                     $('.revision').hide();
-                    $('.passphrase').show();
+                    // $('.passphrase').show();
                 }
             });
 
