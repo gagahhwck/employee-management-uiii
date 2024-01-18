@@ -62,6 +62,12 @@ class PerformanceReportController extends Controller
         return abort(404);
     }
 
+    public function pdf($id)
+    {
+      $performance_report = json_decode(http_request('get', '/performance-reports/'. $id))->data;
+      return view('content.performance-reports.pdf', compact('performance_report'));
+    }
+
     /**
      * Show the form for editing the specified resource.
      *
