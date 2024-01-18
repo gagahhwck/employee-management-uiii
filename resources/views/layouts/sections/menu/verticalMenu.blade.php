@@ -8,16 +8,15 @@
     @if (!isset($navbarFull))
         <div class="app-brand demo">
             <a href="{{ url('/') }}" class="app-brand-link">
-                <span class="app-brand-logo demo">
-                    <img src="{{ asset('/logo/128x128.png') }}" alt="Logo" class="img-fluid">
+                <span class="demo">
+                    <img src="{{ asset('/logo/logo-uiii.png') }}" alt="Logo" class="img-fluid">
                 </span>
-                <span class="app-brand-text demo menu-text fw-bold ms-2">{{ config('variables.templateSuffix') }}</span>
             </a>
 
-            <a href="javascript:void(0);" class="layout-menu-toggle menu-link text-large ms-auto">
+            {{-- <a href="javascript:void(0);" class="layout-menu-toggle menu-link text-large ms-auto">
                 <i class="bx menu-toggle-icon d-none d-xl-block fs-4 align-middle"></i>
                 <i class="bx bx-x d-block d-xl-none bx-sm align-middle"></i>
-            </a>
+            </a> --}}
         </div>
     @endif
 
@@ -29,6 +28,11 @@
 
     <div class="menu-inner-shadow"></div>
 
+    <div class="container-fluid profile-container text-center">
+      <img src="{{ (session('user')->mapping_employee_user->employee->photo_url) }}" alt="Profile Picture" class="profile-img" style="width: 80px; height: 80px;">
+      <p class="mb-0">{{ session('user')->mapping_employee_user->employee->identify_number }}</p>
+      <p>{{ session('user')->mapping_employee_user->employee->fullname }}</p>
+    </div>
     <ul class="menu-inner py-1">
         @foreach ($menuData[0]->menu as $menu)
             {{-- adding active and open class if child is active --}}

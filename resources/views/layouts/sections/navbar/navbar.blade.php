@@ -28,7 +28,7 @@
         @if (!isset($navbarHideToggle))
             <div
                 class="layout-menu-toggle navbar-nav align-items-xl-center me-3 me-xl-0{{ isset($menuHorizontal) ? ' d-xl-none ' : '' }} {{ isset($contentNavbar) ? ' d-xl-none ' : '' }}">
-                <a class="nav-item nav-link px-0 me-xl-4" href="javascript:void(0)">
+                <a class="nav-item nav-link px-0 me-xl-4 text-white" href="javascript:void(0)">
                     <i class="bx bx-menu bx-sm"></i>
                 </a>
             </div>
@@ -197,15 +197,10 @@
                                     </div>
                                     <div class="flex-grow-1">
                                         <span class="fw-semibold d-block">
-                                            {{ session('user')->name }}
+                                            {{ session('user')->mapping_employee_user->employee->fullname ?? '-' }}
                                         </span>
                                         <small class="text-muted">
-                                            @if (session('user')->employee)
-                                                {{ session('user')->employee->position->name }}
-                                            @endif
-                                            @if (session('user')->student)
-                                                {{ session('user')->student->program_study->faculty->name }}
-                                            @endif
+                                          {{ session('user')->mapping_employee_user->employee->position_history->position->detail_name ?? '-' }}
                                         </small>
                                     </div>
                                 </div>

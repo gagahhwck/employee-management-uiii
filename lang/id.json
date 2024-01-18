@@ -94,5 +94,24 @@
     "Enter Classification Code": "Masukkan Kode Klasifikasi",
     "Enter Classification Name": "Masukkan Nama Klasifikasi",
     "Enter the letter body here": "Masukkan isi surat disini",
-    "Enter Letter Type Name": "Masukkan Nama Jenis Surat"
+    "Enter Letter Type Name": "Masukkan Nama Jenis Surat",
+    "Personal Data" : "Data Pribadi",
+    "Contact" : "Kontak",
+    "Education" : "Pendidikan",
+    "Bank Account" : "Akun Bank",
+    "Family" : "Keluarga",
+    "Identity Card" : "NIK",
+    "Civil Servant NIP" : "NIP PNS",
+    "Date of Birth" : "Tempat & Tanggal Lahir",
+    "Religion" : "Agama",
+    "Height" : "Tinggi",
+    "Nationality" : "Kewarganegaraan",
+    "BPJS Number" : "Nomor BPJS",
+    "Blood Type" : "Tipe Darah",
+    "Weight" : "Berat",
+    "Gender" : "Kelamin",
+    "Ethnic" : "Suku",
+    "Hobby" : "Hobi"
+
+
 }

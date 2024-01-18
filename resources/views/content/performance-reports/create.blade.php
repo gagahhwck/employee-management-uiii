@@ -8,6 +8,16 @@
 @endsection
 
 @section('content')
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb breadcrumb-style1">
+    <li class="breadcrumb-item">
+      <a href="{{ route('home') }}">{{ lang('Home') }}</a>
+    </li>
+    <li class="breadcrumb-item active">
+      <a href="{{ route('performance-reports.store') }}">{{ lang('Daily Performance') }}</a>
+    </li>
+  </ol>
+</nav>
 <form action="{{ api_url('performance-reports') }}" method="post" enctype="multipart/form-data">
     @csrf
     <div class="card">

@@ -11,7 +11,7 @@
     {{ config('variables.templateSuffix') ? config('variables.templateSuffix') : 'TemplateSuffix' }}</title>
   <meta name="description" content="{{ config('variables.templateDescription') ? config('variables.templateDescription') : '' }}" />
   <meta name="keywords" content="{{ config('variables.templateKeyword') ? config('variables.templateKeyword') : '' }}">
-  <meta name="author" content="Maulana Kevin Pradana" />
+  <meta name="author" content="Maulana Kevin Pradana, Nur Alief Gagah Wicaksono" />
   <meta name="theme-color" content="#283144" />
   <!-- Mendeklarasikan ikon untuk iOS -->
   <meta name="apple-mobile-web-app-capable" content="yes" />

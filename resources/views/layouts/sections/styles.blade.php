@@ -43,7 +43,7 @@
 
     @font-face {
         font-family: "Halyard Text";
-        src: url("/assets/vendor/fonts/halyard/HalyardTextBd-It 2.otf") format("opentype");
+        src: url("/assets/vendor/fonts/halyard/HalyardText-It 2.otf") format("opentype");
         font-weight: bold;
         font-style: italic, oblique;
     }
@@ -62,6 +62,14 @@
     body {
       font-family: "Halyard Text";
     }
+
+  .profile-img {
+    width: 200px;
+    height: 200px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 2px solid #fff;
+  }
 </style>
 <!-- Vendor Styles -->
 @yield('vendor-style')

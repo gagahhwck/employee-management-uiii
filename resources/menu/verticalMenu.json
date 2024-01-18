@@ -15,22 +15,21 @@
         {
             "name": "Employee Data",
             "icon": "menu-icon tf-icons fas fa-users",
-            "slug": "employee-data.index",
+            "slug": "employee-data",
             "submenu": [{
                     "name": "Manage Employees",
-                    "slug": "data-pegawai.index",
-                    "permission": "admin",
+                    "slug": "employee-data.data-pegawai",
                     "url": "/data-pegawai"
                 },
                 {
                     "name": "Employee Data Approval",
-                    "slug": "approval.index",
+                    "slug": "employee-data.approval",
                     "permission": "admin",
                     "url": "/approval"
                 },
                 {
                     "name": "Employee Personal Data",
-                    "slug": "data-pribadi-pegawai.index",
+                    "slug": "employee-data.personal",
                     "url": "/data-pribadi-pegawai"
                 }
             ]
@@ -144,25 +143,25 @@
         {
             "name": "Employee Absents",
             "icon": "menu-icon tf-icons fas fa-clock",
-            "slug": "absents.index",
+            "slug": "absents",
             "submenu": [{
                     "name": "Attendance",
-                    "slug": "absensi.index",
+                    "slug": "absents.attendance",
                     "url": "/absensi"
                 },
                 {
                     "name": "Absences",
-                    "slug": "ketidakhadiran.index",
+                    "slug": "absents.Absences",
                     "url": "/ketidakhadiran"
                 },
                 {
                   "name": "Application Problem",
-                  "slug": "laporan-aplikasi-bermasalah.index",
+                  "slug": "absents.problem",
                   "url": "/laporan-aplikasi-bermasalah"
                 },
                 {
                   "name": "Approval of Absence",
-                  "slug": "persetujuan-ketidakhadiran.index",
+                  "slug": "absents.approval",
                   "url": "/persetujuan-ketidakhadiran"
                 }
             ]
