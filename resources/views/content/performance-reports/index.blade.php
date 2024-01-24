@@ -35,6 +35,60 @@
                 $("#embed-pdf").attr('src', '');
             });
             ajax_remove('.remove', response => location.reload());
+
+            $(".form-approve").on('submit',function(event) {
+                event.preventDefault();
+                form = $(this);
+                Swal.fire({
+                    title: 'Are you sure want to approve this?',
+                    html: `
+                        <div class="mb-3">
+                            <label for="reason">Passphrase</label>
+                            <input type="password" autocomplete="off" class="form-control" id="passphrase" placeholder="Enter Passphrase">
+                        </div>
+                        <div class="mb-3">
+                            <label for="reason">Reason</label>
+                            <textarea class="form-control" id="reason" placeholder="Enter Reason"></textarea>
+                        </div>
+                    `,
+                    showCancelButton: true,
+                    confirmButtonText: 'Approve',
+                    showLoaderOnConfirm: true,
+                    preConfirm: (passphrase) => {
+                        return fetch($(form).attr('action'), {
+                            method: 'PUT',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                Authorization: 'Bearer ' + authorization,
+                                'key': apiKey,
+                            },
+                            body: JSON.stringify({
+                                passphrase: $("#passphrase").val(),
+                                notes: $("#reason").html(),
+                            })
+                        }).then(response => response.json()).then(response => {
+                            if (!response.success) {
+                                throw new Error(response.message)
+                            }
+                            return response;
+                        }).catch(error => {
+                            Swal.showValidationMessage(
+                                `${error.message}`
+                            )
+                        })
+                    },
+                    allowOutsideClick: () => !Swal.isLoading()
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        Swal.fire({
+                            icon: result.value.success ? 'success' : 'error',
+                            title: result.value.success ? 'Success' : 'Failed',
+                            text: result.value.message
+                        })
+                        location.reload();
+                    }
+                });
+            });
         });
     </script>
 @endsection
@@ -117,17 +171,19 @@
                                     <i class="text-info fas fa-file-pdf"></i>
                                 </a>
 
+                                @if ($item->status == 0 && hasRole('Pimpinan'))
+                                    <form autocomplete="off" action="{{ api_url('/performance-reports/'. $item->id . '/approve') }}" class="pt-0 d-inline form-approve" method="POST" enctype="multipart/form-data">
+                                        @csrf @method('PUT')
+                                        <button type="submit" data-bs-toggle="tooltip" title="Approve" class="btn btn-sm"><i class="fas fa-check text-success"></i></button>
+                                    </form>
+                                @endif
+
                                 @permission('performance-report-edit')
                                     @if ((hasRole('Staff') || $item->report_created_by->id == session('user')->id) && $item->status == 0)
                                         <a class="mb-1 btn btn-icon" title="Edit"
                                             href="{{ route('performance-reports.edit', $item->id) }}"><i
                                                 class="text-warning fas fa-pen"></i></a>
                                     @endif
-                                    @role('Pimpinan')
-                                        <a class="mb-1 btn btn-icon" title="Edit" href="{{ route('performance-reports.edit', $item->id) }}"><i
-                                            class="text-warning fas fa-pen"></i>
-                                        </a>
-                                    @endrole
                                 @endpermission
 
                                 @permission('performance-report-delete')
