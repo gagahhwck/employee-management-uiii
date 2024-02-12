@@ -140,14 +140,12 @@
                         <th>{{ lang('Activity') }}</th>
                         <th>{{ lang('Status') }}</th>
                         <th>{{ lang('Created At') }}</th>
-                        <th>{{ lang('Updated At') }}</th>
-                        <th>{{ lang('Action') }}</ths>
                     </tr>
                 </thead>
                 <tbody>
                     @forelse ($response->data as $item)
                         <tr>
-                            <td>{{ isset($item->report_created_by) ? $item->report_created_by->name : '' }}</td>
+                            <td>{{ isset($item->create_by) ? $item->create_by->name : '' }}</td>
                             <td>{{ hari(date('N', strtotime($item->date))) }}, {{ tgl($item->date) }}</td>
                             <td>
                                 <ul class="pl-4">
@@ -156,10 +154,10 @@
                                     @endforeach
                                 </ul>
                             </td>
-                            <td>{!! $item->display_status !!}</td>
-                            <td>{{ tgl(date('Y-m-d', strtotime($item->created_at))) . ' - ' . date('H:i', strtotime($item->created_at)) }}
-                            </td>
-                            <td>{{ tgl(date('Y-m-d', strtotime($item->updated_at))) . ' - ' . date('H:i', strtotime($item->updated_at)) }}
+                            {{-- <td>{!! $item->status_display !!}</td> --}}
+                            <td></td>
+                            <td>
+                              {{ tgl(date('Y-m-d', strtotime($item->created_at))) . ' - ' . date('H:i', strtotime($item->created_at)) }}
                             </td>
                             <td>
                                 <a class="mb-1 btn btn-icon" title="Detail"
@@ -167,7 +165,7 @@
                                         class="text-primary fas fa-circle-info"></i></a>
 
                                 <a class="mb-1 btn btn-icon" title="Display PDF" data-fancybox="pdf"
-                                    href="{{ minio_url('LKH UIII/performance-reports/Laporan Kinerja - ' . $item->report_created_by->username . ' - ' . $item->report_created_by->name . ' - ' . $item->date . '.pdf') }}">
+                                    href="{{ minio_url('LKH UIII/performance-reports/Laporan Kinerja - ' . $item->create_by->username . ' - ' . $item->create_by->name . ' - ' . $item->date . '.pdf') }}">
                                     <i class="text-info fas fa-file-pdf"></i>
                                 </a>
 
@@ -179,7 +177,7 @@
                                 @endif
 
                                 @permission('performance-report-edit')
-                                    @if ((hasRole('Staff') || $item->report_created_by->id == session('user')->id) && $item->status == 0)
+                                    @if ((hasRole('Staff') || $item->create_by->id == session('user')->id) && $item->status == 0)
                                         <a class="mb-1 btn btn-icon" title="Edit"
                                             href="{{ route('performance-reports.edit', $item->id) }}"><i
                                                 class="text-warning fas fa-pen"></i></a>

@@ -99,7 +99,7 @@
             <div class="card-body">
                 <div class="mb-3">
                     <label for="date">{{ lang('Date') }}</label>
-                    <input @if ($performance_report->report_created_by->id != session('user')->id) readonly @endif type="date" class="form-control"
+                    <input @if ($performance_report->create_by->id != session('user')->id) readonly @endif type="date" class="form-control"
                         id="date" name="date" value="{{ $performance_report->date }}">
                     <div class="invalid-feedback"></div>
                 </div>
@@ -133,7 +133,7 @@
             </div>
             <div class="card-footer text-end">
                 <a class="btn btn-outline-dark" href="{{ route('performance-reports.index') }}">Back</a>
-                <a class="btn btn-outline-primary" target="_blank" href="{{ minio_url('LKH UIII/performance-reports/Laporan Kinerja - ' . $performance_report->report_created_by->username . ' - ' . $performance_report->report_created_by->name . ' - ' . $performance_report->date . '.pdf') }}"><i class="fas fa-file-pdf"></i></a>
+                <a class="btn btn-outline-primary" target="_blank" href="{{ minio_url('LKH UIII/performance-reports/Laporan Kinerja - ' . $performance_report->create_by->username . ' - ' . $performance_report->create_by->name . ' - ' . $performance_report->date . '.pdf') }}"><i class="fas fa-file-pdf"></i></a>
                 <button type="submit" class="btn btn-primary">{{ lang('Save') }}</button>
             </div>
         </div>
@@ -174,6 +174,7 @@
                             <th>{{ lang('Output') }}</th>
                             <th>{{ lang('Volume') }}</th>
                             <th>{{ lang('Description') }}</th>
+                            <th>{{ lang('Status') }}</th>
                             <th>{{ lang('Action') }}</th>
                         </tr>
                     </thead>
@@ -192,27 +193,37 @@
                                                     <i class="text-danger fas fa-trash"></i>
                                                 </a>
                                             @endrole
-
+                                            @if (session('user')->email == $performance_report->approved_by)
+                                                <a href="#" class="mb-1 btn btn-icon remove-attachment" title="Delete"
+                                                    data-url="{{ api_url('activities/' . $activity->id. '/attachment') }}">
+                                                    <i class="text-danger fas fa-trash"></i>
+                                                </a>
+                                                <a href="#" class="mb-1 btn btn-icon remove-attachment" title="Delete"
+                                                    data-url="{{ api_url('activities/' . $activity->id. '/attachment') }}">
+                                                    <i class="text-danger fas fa-trash"></i>
+                                                </a>
+                                            @endif
                                             <a href="{{ minio_url($activity->attachment) }}" data-fancybox="attachment" title="View output"
-                                                class="btn btn-outline-icon"><i class="text-primary fas fa-eye"></i>
+                                                class="btn btn-outline-icon"><i class="text-primary fas fa-circle-info"></i>
                                                 </a>
                                         </div>
                                     @endif
                                 </td>
                                 <td>{{ $activity->volume }}</td>
                                 <td>{{ $activity->description }}</td>
+                                <td>{!! $activity->status == null ? '<span class="badge bg-info">Draft</span>' : ($activity->status == 0 ? '<span class="badge bg-danger">Rejected</span>' : '<span class="badge bg-success">Approved</span>') !!}</td>
                                 <td>
-                                    @role('Staff')
-                                    <a href="#activityModal" class="btn btn-icon edit-activity mb-2" title="Edit Activity"
-                                        data-bs-toggle="modal" data-id="{{ $activity->id }}"
-                                        data-activity="{{ $activity->activity }}" data-volume="{{ $activity->volume }}"
-                                        data-description="{{ $activity->description }}"><i class="text-warning fas fa-pen"></i>
-                                    </a>
-                                    <a href="#" class="mb-1 btn btn-icon remove-activity" title="Delete"
-                                        data-url="{{ api_url('activities/' . $activity->id) }}">
-                                        <i class="text-danger fas fa-trash"></i>
-                                    </a>
-                                    @endrole
+                                    @if ($performance_report->created_by == session('user')->email)
+                                        <a href="#activityModal" class="btn btn-icon edit-activity mb-2" title="Edit Activity"
+                                            data-bs-toggle="modal" data-id="{{ $activity->id }}"
+                                            data-activity="{{ $activity->activity }}" data-volume="{{ $activity->volume }}"
+                                            data-description="{{ $activity->description }}"><i class="text-warning fas fa-pen"></i>
+                                        </a>
+                                        <a href="#" class="mb-1 btn btn-icon remove-activity" title="Delete"
+                                            data-url="{{ api_url('activities/' . $activity->id) }}">
+                                            <i class="text-danger fas fa-trash"></i>
+                                        </a>
+                                    @endif
                                 </td>
                             </tr>
                         @empty
@@ -228,7 +239,7 @@
     <div class="modal fade" id="activityModal" tabindex="-1" aria-labelledby="activityModalLabel" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">
-                <form id="form-activity" action="{{ route('activities.store') }}" method="post" enctype="multipart/form-data">
+                <form id="form-activity" action="{{ api_url('activities') }}" method="post" enctype="multipart/form-data">
                     @csrf
                     <div class="modal-header">
                         <h5 class="modal-title" id="activityModalLabel"></h5>
@@ -251,7 +262,9 @@
                         </div>
                         <div class="mb-3">
                             <label for="attachment">{{ lang('Attachment') }}</label>
-                            <input type="file" accept=".pdf" name="attachment" id="attachment" class="form-control" placeholder="Entry Attachment">
+                            <input type="hidden" name="attachments[0][name]" value="attachment">
+                            <input type="hidden" name="attachments[0][path]" value="lkh/attachments">
+                            <input accept=".pdf" type="file" name="attachments[0][file]" id="attachment" class="form-control">
                             <span class="invalid-feedback"></span>
                         </div>
                         <div class="mb-3">
@@ -261,8 +274,8 @@
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button type="reset" class="btn btn-secondary" data-bs-dismiss="modal">{{ lang('Close') }}</button>
                         <button type="submit" class="btn btn-primary">{{ lang('Save') }}</button>
+                        <button type="reset" class="btn btn-secondary" data-bs-dismiss="modal">{{ lang('Close') }}</button>
                     </div>
                 </form>
             </div>

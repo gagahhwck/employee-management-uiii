@@ -181,7 +181,7 @@
                                             @endrole
 
                                             <a href="{{ minio_url($activity->attachment) }}" data-fancybox="attachment" title="View output"
-                                                class="btn btn-outline-icon"><i class="text-primary fas fa-eye"></i>
+                                                class="btn btn-outline-icon"><i class="text-primary fas fa-circle-info"></i>
                                                 </a>
                                         </div>
                                     @endif

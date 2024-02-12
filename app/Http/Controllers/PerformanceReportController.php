@@ -12,14 +12,6 @@ use setasign\Fpdi\PdfParser\StreamReader;
 
 class PerformanceReportController extends Controller
 {
-    public function __construct()
-    {
-        $this->middleware('user_permission:performance-report-list|performance-report-create|performance-report-edit|performance-report-delete', ['only' => ['index', 'store']]);
-        $this->middleware('user_permission:performance-report-create', ['only' => ['create', 'store']]);
-        $this->middleware('user_permission:performance-report-edit', ['only' => ['edit']]);
-        $this->middleware('user_permission:performance-report-delete', ['only' => ['destroy']]);
-    }
-
     /**
      * Display a listing of the resource.
      *
@@ -27,7 +19,7 @@ class PerformanceReportController extends Controller
      */
     public function index(Request $request)
     {
-        $response = json_decode(http_request('get', '/performance-reports', array_merge($request->all(), ['include' => 'report_created_by,report_updated_by,activities'])));
+        $response = json_decode(http_request('get', '/performance-reports', array_merge($request->all(), ['include' => 'create_by,activities'])));
         return view('content.performance-reports.index', compact('response'));
     }
 
@@ -56,7 +48,7 @@ class PerformanceReportController extends Controller
             foreach ($performance_reports as $performance_report) {
                 generate_pdf($fpdi, $performance_report);
             }
-            return $fpdi->Output('Laporan kinerja ' . $performance_reports[0]->report_created_by->name . ' - ' . $performance_reports[0]->date . ' - ' . $performance_reports[count($performance_reports) - 1]->date . '.pdf', 'I');
+            return $fpdi->Output('Laporan kinerja ' . $performance_reports[0]->create_by->name . ' - ' . $performance_reports[0]->date . ' - ' . $performance_reports[count($performance_reports) - 1]->date . '.pdf', 'I');
         }
 
         return abort(404);
@@ -94,7 +86,7 @@ class PerformanceReportController extends Controller
         $performance_report = $result->data;
         $fpdi = new Fpdi();
         generate_pdf($fpdi, $performance_report);
-        Storage::put('public/performance-reports/Laporan Kinerja - ' . $performance_report->report_created_by->username . ' - ' . $performance_report->report_created_by->name . ' - ' . $performance_report->date . '.pdf', $fpdi->Output('Laporan kinerja ' . $performance_report->report_created_by->name . ' - ' . $performance_report->date . '.pdf', 'S'));
+        Storage::put('public/performance-reports/Laporan Kinerja - ' . $performance_report->create_by->username . ' - ' . $performance_report->create_by->name . ' - ' . $performance_report->date . '.pdf', $fpdi->Output('Laporan kinerja ' . $performance_report->create_by->name . ' - ' . $performance_report->date . '.pdf', 'S'));
         return response()->json($result, $response->status());
     }
 }
