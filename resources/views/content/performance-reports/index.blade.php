@@ -154,8 +154,7 @@
                                     @endforeach
                                 </ul>
                             </td>
-                            {{-- <td>{!! $item->status_display !!}</td> --}}
-                            <td></td>
+                            <td>{!! $item->status_display !!}</td>
                             <td>
                               {{ tgl(date('Y-m-d', strtotime($item->created_at))) . ' - ' . date('H:i', strtotime($item->created_at)) }}
                             </td>
