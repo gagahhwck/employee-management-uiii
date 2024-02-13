@@ -92,7 +92,7 @@
               <td class="align-middle">
                   @if ($item->status == 0 || $item->status == 3)
                       @permission('absent-edit')
-                          <a href="{{ route('absents.edit', $item->id) }}" class="mx-2" title="Edit" data-toggle="tooltip">
+                          <a href="{{ route('ketidakhadiran.edit', $item->id) }}" class="mx-2" title="Edit" data-toggle="tooltip">
                               <i class="fas fa-edit text-success"></i>
                           </a>
                       @endpermission

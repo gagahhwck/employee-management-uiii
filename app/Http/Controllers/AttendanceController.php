@@ -12,8 +12,8 @@ class AttendanceController extends Controller
 {
     public function index(Request $request)
     {
-        $response = json_decode(http_request('get', '/presents', $request->all()));
-        return view('content.attendance.index', compact('response'));
+      $response = json_decode(http_request('get', '/presents', $request->all()));
+      return view('content.attendance.index', compact('response'));
     }
 
     public function reports(Request $request)

@@ -49,7 +49,6 @@
                     <h5 class="card-title text-uppercase text-muted mb-0">{{ $item->name }}</h5>
                     <span class="h2 font-weight-bold mb-0">{{ $item->count }}</span>
                 </div>
-                <div class="col-auto">{!! $item->icon !!}</div>
             </div>
         </div>
     </div>
