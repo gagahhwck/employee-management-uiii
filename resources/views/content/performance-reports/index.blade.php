@@ -136,6 +136,7 @@
                     <th>{{ lang('Employee') }}</th>
                     <th>{{ lang('Date') }}</th>
                     <th>{{ lang('Activity') }}</th>
+                    <th>{{ lang('Status') }}</th>
                     <th>{{ lang('Created At') }}</th>
                     <th>{{ lang('Updated At') }}</th>
                 </tr>
@@ -152,6 +153,7 @@
                                 @endforeach
                             </ul>
                         </td>
+                        <td>{!! $item->status_display !!}</td>
                         <td>{{ tgl(date('Y-m-d', strtotime($item->created_at))) . ' - ' . date('H:i', strtotime($item->created_at)) }}</td>
                         <td>{{ tgl(date('Y-m-d', strtotime($item->updated_at))) . ' - ' . date('H:i', strtotime($item->updated_at)) }}</td>
                         <td>

@@ -15,7 +15,7 @@ class PerformanceReportController extends Controller
      */
     public function index(Request $request)
     {
-        $response = json_decode(http_request('get', '/performance-reports', array_merge($request->all(), ['include' => 'created_by,approve_by,activities'])));
+        $response = json_decode(http_request('get', '/performance-reports', array_merge($request->all(), ['include' => 'create_by,activities', 'attributes' => 'status_display'])));
         return view('content.performance-reports.index', compact('response'));
     }
 
