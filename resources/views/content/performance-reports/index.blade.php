@@ -144,7 +144,7 @@
             <tbody>
                 @forelse ($response->data as $item)
                     <tr>
-                        <td>{{ isset($item->created_by) ? $item->created_by->name : '' }}</td>
+                        <td>{{ isset($item->create_by) ? $item->create_by->name : '' }}</td>
                         <td>{{ hari(date('N', strtotime($item->date))) }}, {{ tgl($item->date) }}</td>
                         <td>
                             <ul class="pl-4">
@@ -175,7 +175,7 @@
                                 </form>
                             @endif --}}
                             @permission('performance-report-edit')
-                            @if (($item->created_by->email == session('user')->email) || $item->approved_by == session('user')->email && $item->status == 0)
+                            @if (($item->create_by->email == session('user')->email) || $item->approved_by == session('user')->email && $item->status == 0)
                             <a class="mb-1 btn btn-icon" title="Edit"
                                         href="{{ route('performance-reports.edit', $item->id) }}"><i
                                             class="text-warning fas fa-pen"></i></a>
@@ -183,7 +183,7 @@
                             @endpermission
 
                             @permission('performance-report-delete')
-                                  @if (($item->created_by->email == session('user')->email) && $item->status == 0)
+                                  @if (($item->create_by->email == session('user')->email) && $item->status == 0)
                                     <a href="#" class="mb-1 btn btn-icon remove" title="Delete"
                                         data-url="{{ api_url('performance-reports/' . $item->id) }}">
                                         <i class="text-danger fas fa-trash"></i>

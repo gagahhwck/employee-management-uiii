@@ -158,7 +158,7 @@
             <div class="card-body">
                 <div class="mb-3">
                     <label for="date">{{ lang('Date') }}</label>
-                    <input @if ($performance_report->created_by->id != session('user')->id) readonly @endif type="date" class="form-control"
+                    <input @if ($performance_report->create_by->id != session('user')->id) readonly @endif type="date" class="form-control"
                         id="date" name="date" value="{{ $performance_report->date }}">
                     <div class="invalid-feedback"></div>
                 </div>
@@ -257,7 +257,7 @@
                                 <td>{{ $activity->description }}</td>
                                 <td>{!! $activity->status == null ? '<span class="badge bg-secondary">Submitted</span>' : ($activity->status == 0 ? '<span class="badge bg-danger">Rejected</span>' : '<span class="badge bg-success">Approved</span>') !!}</td>
                                 <td>
-                                    @if ($performance_report->created_by->email == session('user')->email)
+                                    @if ($performance_report->create_by->email == session('user')->email)
                                         <a href="#activityModal" class="btn btn-icon edit-activity mb-2" title="Edit Activity"
                                             data-bs-toggle="modal" data-id="{{ $activity->id }}"
                                             data-activity="{{ $activity->activity }}" data-volume="{{ $activity->volume }}"

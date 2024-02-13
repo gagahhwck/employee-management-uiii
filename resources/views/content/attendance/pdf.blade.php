@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>Laporan Kinerja Harian - {{ $data->created_by->name }} - {{ tgl($data->date) }}</title>
+    <title>Laporan Kinerja Harian - {{ $data->create_by->name }} - {{ tgl($data->date) }}</title>
     <style>
         .page-break {
             page-break-after: always;
@@ -133,12 +133,12 @@
             <tr>
                 <td style="width: 100px">Nama</td>
                 <td style="width: 5px">:</td>
-                <td>{{ $data->created_by->name }}</td>
+                <td>{{ $data->create_by->name }}</td>
             </tr>
             <tr>
                 <td style="width: 100px">Jabatan</td>
                 <td style="width: 5px">:</td>
-                <td>{{ $data->created_by->mapping_employee_user->employee->position_history->position ? $data->created_by->mapping_employee_user->employee->position_history->position->detail_name : '' }}</td>
+                <td>{{ $data->create_by->mapping_employee_user->employee->position_history->position ? $data->create_by->mapping_employee_user->employee->position_history->position->detail_name : '' }}</td>
             </tr>
             <tr>
                 <td style="width: 100px">Hari, Tanggal</td>
@@ -175,9 +175,9 @@
                 <td width="50%"></td>
                 @if ($data->status == 1)
                     <td width="50%" class="text-center"><br>Pemimpin Penilai<br>
-                        {{ $data->created_by->mapping_employee_user->employee->position_history->position->position_parent ? $data->created_by->mapping_employee_user->employee->position_history->position->position_parent->employees[0]->fullname : '' }}<br>
+                        {{ $data->create_by->mapping_employee_user->employee->position_history->position->position_parent ? $data->create_by->mapping_employee_user->employee->position_history->position->position_parent->employees[0]->fullname : '' }}<br>
                         <p>{!! $qrcode !!}</p>
-                        <b><u>{{ $data->created_by->mapping_employee_user->employee->position_history->position->position_parent ? $data->created_by->mapping_employee_user->employee->position_history->position->position_parent->detail_name : '' }}</u></b>
+                        <b><u>{{ $data->create_by->mapping_employee_user->employee->position_history->position->position_parent ? $data->create_by->mapping_employee_user->employee->position_history->position->position_parent->detail_name : '' }}</u></b>
                     </td>
                 @endif
             </tr>
