@@ -9,23 +9,20 @@
             "name": "Employee Data",
             "icon": "menu-icon tf-icons fas fa-users",
             "slug": "employee-data.index",
-            "permission": "employee-list",
+            "permission": "no-access",
             "submenu": [{
                     "name": "Manage Employees",
                     "slug": "data-pegawai.index",
-                    "permission": "employee-list",
                     "url": "/data-pegawai"
                 },
                 {
                     "name": "Employee Data Approval",
                     "slug": "approval.index",
-                    "permission": "employee-aproval-list",
                     "url": "/approval"
                 },
                 {
                     "name": "Employee Personal Data",
                     "slug": "data-pribadi-pegawai.index",
-                    "permission": "data-pribadi-pegawai",
                     "url": "/data-pribadi-pegawai"
                 }
             ]

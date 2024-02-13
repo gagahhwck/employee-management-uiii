@@ -30,7 +30,7 @@
 
     <div class="container-fluid profile-container text-center">
       <img src="{{ (session('user')->mapping_employee_user->employee->photo_url) }}" alt="Profile Picture" class="profile-img" style="width: 80px; height: 80px;">
-      <p class="mb-0">{{ session('user')->mapping_employee_user->employee->identify_number }}</p>
+      <p class="mb-0">{{ session('user')->username }}</p>
       <p>{{ session('user')->mapping_employee_user->employee->fullname }}</p>
     </div>
     <ul class="menu-inner py-1">

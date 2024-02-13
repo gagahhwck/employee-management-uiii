@@ -3,11 +3,8 @@
 use App\Http\Controllers\AbsencesController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
-use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ActivityController;
-use App\Http\Controllers\ContactUsController;
 use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\AdditionalController;
 use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\LocalizationController;
 use App\Http\Controllers\ManagementEmployeeController;

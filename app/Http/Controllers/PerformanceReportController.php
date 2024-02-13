@@ -2,13 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Facades\Validator;
 use setasign\Fpdi\Fpdi;
-use setasign\Fpdi\PdfParser\StreamReader;
 
 class PerformanceReportController extends Controller
 {
@@ -19,7 +15,7 @@ class PerformanceReportController extends Controller
      */
     public function index(Request $request)
     {
-        $response = json_decode(http_request('get', '/performance-reports', array_merge($request->all(), ['include' => 'create_by,activities'])));
+        $response = json_decode(http_request('get', '/performance-reports', array_merge($request->all(), ['include' => 'created_by,approve_by,activities'])));
         return view('content.performance-reports.index', compact('response'));
     }
 
@@ -35,8 +31,8 @@ class PerformanceReportController extends Controller
 
     public function show($id)
     {
-        $performance_report = json_decode(http_request('get', '/performance-reports/' . $id))->data;
-        return view('content.performance-reports.show', compact('performance_report'));
+        // $performance_report = json_decode(http_request('get', '/performance-reports/' . $id))->data;
+        // return view('content.performance-reports.show', compact('performance_report'));
     }
 
     public function archive(Request $request)

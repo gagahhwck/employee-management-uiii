@@ -24,7 +24,6 @@ class PersonalEmployeeController extends Controller
       $get_bank = json_decode(http_request('get', '/149662757a4ffa04448303b4b4715ede/'. session('user')->username))->Data;
       $get_marital = json_decode(http_request('get', '/ce615625f27ad8a56a45037ab2364141/'. session('user')->username))->Data;
       $get_family = json_decode(http_request('get', '/9a01bca1e20f48f736f8238943518334/'. session('user')->username))->Data;
-      // dd($get_address);
       return view('content.personal-data.index', compact('personal_data','nationality_data','hobbies_data','employee_status','get_email','get_address','get_education','get_bank','get_marital','get_family'));
     }
 
