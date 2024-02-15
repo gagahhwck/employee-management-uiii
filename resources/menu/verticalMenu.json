@@ -16,7 +16,6 @@
             "name": "Employee Data",
             "icon": "menu-icon tf-icons fas fa-users",
             "slug": "employee-data",
-            "permission": "maintenance",
             "submenu": [{
                     "name": "Manage Employees",
                     "slug": "employee-data.data-pegawai",
@@ -139,6 +138,12 @@
                     "url": "/absensi"
                 },
                 {
+                  "name": "Attendances",
+                  "slug": "absents.attendances",
+                  "permission":"old-admin-sdm",
+                  "url": "/absensi"
+                },
+                {
                     "name": "Absences",
                     "slug": "absents.Absences",
                     "url": "/ketidakhadiran"
@@ -151,6 +156,7 @@
                 {
                   "name": "Approval of Absence",
                   "slug": "absents.approval",
+                  "permission":"approval-absence",
                   "url": "/persetujuan-ketidakhadiran"
                 }
             ]

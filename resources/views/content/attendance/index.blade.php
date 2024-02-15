@@ -53,7 +53,7 @@
     </li>
   </ol>
 </nav>
-<div class="card shadow h-100">
+<div class="card">
   <div class="card-header">
     <h5>
       {{ lang('Attendance') }}
@@ -77,40 +77,43 @@
           <table class="table">
               <thead class="table-dark">
                   <tr>
-                      <th>{{ lang('Date') }}</th>
-                      <th>{{ lang('Status') }}</th>
+                      <th>{{ lang('NRP') }}</th>
+                      <th>{{ lang('Name') }}</th>
+                      <th>{{ lang('status') }}</th>
                       <th>{{ lang('Check In') }}</th>
                       <th>{{ lang('Check Out') }}</th>
-                      <th>{{ lang('Count Hours') }}</th>
+                      <th>{{ lang('working Count') }}</th>
                   </tr>
               </thead>
-              {{-- <tbody>
-                  @if (count($response->presents) == 0)
-                      <tr>
-                          <td colspan="5" class="text-center">No data available</td>
-                      </tr>
+              <tbody>
+              @forelse ($response->data as $present)
+                <tr>
+                  <td><a href="{{ route('presents.user', $present->user->email) }}">{{ $present->user->username }}</a></td>
+                  <td>{{ $present->user->name }}</td>
+                  <td>{{ $present->present_status->name }}</td>
+                  @if ($present->check_in)
+                    <td>{{ date('H:i:s', strtotime($present->check_in)) }}</td>
                   @else
-                      @foreach ($response->presents as $present)
-                          <tr>
-                              <td>{{ date('d/m/Y', strtotime($present->date)) }}</td>
-                              <td>{{ $present->present_status->name }}</td>
-                              @if ($present->check_in)
-                                  <td>{{ date('H:i:s', strtotime($present->check_in)) }}</td>
-                              @else
-                                  <td>-</td>
-                              @endif
-                              @if($present->check_out)
-                                  <td>{{ date('H:i:s', strtotime($present->check_out)) }}</td>
-                                  <td>{{ $present->working_hours_frmtd }}</td>
-                              @else
-                                  <td>-</td>
-                                  <td>-</td>
-                              @endif
-                          </tr>
-                      @endforeach
+                    <td>-</td>
                   @endif
-              </tbody> --}}
+                  @if($present->check_out)
+                    <td>{{ date('H:i:s', strtotime($present->check_out)) }}</td>
+                    <td>{{ $present->working_hours_frmtd }}</td>
+                  @else
+                    <td>-</td>
+                    <td>-</td>
+                  @endif
+                </tr>
+              @empty
+                <tr>
+                  <td colspan="6" class="text-center">{{ lang("No Data Available") }}</td>
+                </tr>
+              @endforelse
+              </tbody>
           </table>
+      </div>
+      <div class="card-footer">
+        @include('_partials.pagination', ['paginator' => $response])
       </div>
   </div>
 </div>

@@ -34,11 +34,13 @@ Route::group(['middleware' => ['web', 'auth']], function () {
     Route::get('/performance-reports/archive', [PerformanceReportController::class, 'archive'])->name('performance-reports.archive');
     Route::get('/performance-reports/{id}/pdf', [PerformanceReportController::class, 'pdf'])->name('performance-reports.pdf');
     Route::resource('performance-reports', PerformanceReportController::class);
-    Route::resource('data-pribadi-pegawai', PersonalEmployeeController::class)->name('index', 'employee-data.personal');
+
     Route::resource('data-pegawai', ManagementEmployeeController::class)->name('index', 'employee-data.data-pegawai');
     Route::delete('/activites/{id}/attachment', [ActivityController::class, 'destroy_attachment'])->name('activities.destroy_attachment');
     Route::resource('activities', ActivityController::class);
-    Route::get('/absensi', [AttendanceController::class, 'show'])->name('absents.attendance');
+    Route::get('/data-pribadi-pegawai', [PersonalEmployeeController::class, 'index'])->name("employee-data.personal");
+    Route::get('/absensi', [AttendanceController::class, 'index'])->name('absents.index');
+    Route::get('/absensi/show', [AttendanceController::class, 'show'])->name('absents.attendance');
     Route::get('/absensi/reports', [AttendanceController::class, 'reports'])->name('attendance.reports');
     Route::get('/absensi/reports-excel', [AttendanceController::class, 'reports_excel'])->name('attendance.reports-excel');
     Route::get('/absensi/{user}/cari', [AttendanceController::class, 'cari'])->name('attendance.cari');

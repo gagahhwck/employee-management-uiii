@@ -16,9 +16,11 @@
     </li>
   </ol>
 </nav>
-<div class="card">
+<div class="card mb-3">
     <div class="card-body">
-        <ul class="nav nav-tabs" id="myTab" role="tablist">
+      <span class="fs-3">Welcome to Employee Application</span>
+      <p style="text-align:justify ">Application to manage main data for Education Staff and Lecturer employees at the Indonesian International Islamic University. This application includes personal data, employee work location, employment status, personal documents, filling in daily performance reports, and submitting leave and official travel documents. To use this application, we will immediately enter the method.</p>
+        {{-- <ul class="nav nav-tabs" id="myTab" role="tablist">
             <li class="nav-item" role="presentation">
                 <button class="nav-link active" id="home-tab" data-bs-toggle="tab" data-bs-target="#home" type="button"
                     role="tab" aria-controls="home" aria-selected="true">
@@ -46,9 +48,27 @@
                         height="800px"></iframe>
                 </div>
             </div>
-        </div>
+        </div> --}}
     </div>
 </div>
+{{-- <div class="row">
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-body">
+        <span class="fs-3">{{ lang("News UIII") }}</span>
+        <p>{{ lang("No Data Available") }}</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-body">
+        <span class="fs-3">{{ lang("regulations that apply at UIII") }}</span>
+        <p>{{ lang("No Data Available") }}</p>
+      </div>
+    </div>
+  </div>
+</div> --}}
 @endsection
 
 
