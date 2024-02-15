@@ -219,7 +219,8 @@ if (!function_exists('api_url')) {
 if (!function_exists('minio_url')) {
   function minio_url($value)
   {
-    return config('filesystems.disks.s3.endpoint') . '/' . config('filesystems.disks.s3.bucket') . (substr($value, 0, 1) == '/' ? $value : '/'. $value);
+    $encodedString = implode('/', array_map('rawurlencode', explode('/', $value)));
+    return config('filesystems.disks.s3.endpoint') . '/' . config('filesystems.disks.s3.bucket') .'/'. $encodedString;
   }
 }
 if (!function_exists('http_request')) {
@@ -259,6 +260,10 @@ if (!function_exists('http_request')) {
           Http::withOptions(['verify' => false])->withToken(session('token'))->withHeaders(['key' => config('setting.api_key')])
               ->delete(config('setting.api_url') . '/file', ['path' => $item])->json()['data'];
         }
+    }
+    if ($response->status() == 401) {
+      session()->flush();
+      return redirect('login');
     }
     if ($response->status() == 403) {
       throw new HttpException(403, $response->json()['message']);

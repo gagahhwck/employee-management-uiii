@@ -162,21 +162,6 @@
                         id="date" name="date" value="{{ $performance_report->date }}">
                     <div class="invalid-feedback"></div>
                 </div>
-                {{-- @if ($performance_report->approved_by == session('user')->email)
-                <div class="mb-3">
-                    <label for="status">{{ lang('Approval Status') }}</label>
-                    <div class="mt-3">
-                        <div class="form-check form-check-inline">
-                            <input class="form-check-input" type="radio" name="acc" id="acc1" value="2" {{ $performance_report->status == 2 ? 'checked' : '' }} />
-                            <label class="form-check-label" for="acc1">{{ lang('Reject') }}</label>
-                        </div>
-                        <div class="form-check form-check-inline">
-                            <input class="form-check-input" type="radio" name="acc" id="acc2" value="1" {{ $performance_report->status == 1 ? 'checked' : '' }} />
-                            <label class="form-check-label" for="acc2">{{ lang('Approve') }}</label>
-                        </div>
-                    </div>
-                </div>
-                @endif --}}
             </div>
             <div class="card-footer text-end">
                 <a class="btn btn-outline-dark" href="{{ route('performance-reports.index') }}">Back</a>
@@ -231,22 +216,11 @@
                                 <td>
                                     @if ($activity->attachment)
                                         <div class="text center">
-                                            {{-- @if (session('user')->email == $performance_report->created_by)
-                                              <a href="#" class="mb-1 btn btn-icon remove-attachment" title="Delete"
-                                              data-url="{{ api_url('activities/' . $activity->id. '/attachment') }}">
-                                              <i class="text-danger fas fa-trash"></i>
+                                            @if (session('user')->email == $performance_report->created_by && $performance_report->status == 0)
+                                              <a href="#" class="mb-1 btn btn-icon remove-attachment" title="Delete Attachment" data-url="{{ api_url('activities/' . $activity->id. '/attachment') }}">
+                                                <i class="text-danger fas fa-trash"></i>
                                               </a>
                                             @endif
-                                            @if (session('user')->email == $performance_report->approved_by)
-                                                <a href="#" class="mb-1 btn btn-icon remove-attachment" title="Delete"
-                                                    data-url="{{ api_url('activities/' . $activity->id. '/attachment') }}">
-                                                    <i class="text-danger fas fa-trash"></i>
-                                                </a>
-                                                <a href="#" class="mb-1 btn btn-icon remove-attachment" title="Delete"
-                                                    data-url="{{ api_url('activities/' . $activity->id. '/attachment') }}">
-                                                    <i class="text-danger fas fa-trash"></i>
-                                                </a>
-                                            @endif --}}
                                             <a href="{{ minio_url($activity->attachment) }}" data-fancybox="attachment" title="View output"
                                                 class="btn btn-ou`tline-icon"><i class="text-primary fas fa-circle-info"></i>
                                             </a>
@@ -255,9 +229,9 @@
                                 </td>
                                 <td>{{ $activity->volume }}</td>
                                 <td>{{ $activity->description }}</td>
-                                <td>{!! $activity->status == null ? '<span class="badge bg-secondary">Submitted</span>' : ($activity->status == 0 ? '<span class="badge bg-danger">Rejected</span>' : '<span class="badge bg-success">Approved</span>') !!}</td>
+                                <td>{!! $activity->status == null ? '<span class="badge bg-secondary">Draft</span>' : ($activity->status == 0 ? '<span class="badge bg-danger">Rejected</span>' : '<span class="badge bg-success">Approved</span>') !!}</td>
                                 <td>
-                                    @if ($performance_report->create_by->email == session('user')->email)
+                                    @if ($performance_report->create_by->email == session('user')->email && $performance_report->status != 2)
                                         <a href="#activityModal" class="btn btn-icon edit-activity mb-2" title="Edit Activity"
                                             data-bs-toggle="modal" data-id="{{ $activity->id }}"
                                             data-activity="{{ $activity->activity }}" data-volume="{{ $activity->volume }}"
@@ -268,15 +242,13 @@
                                             <i class="text-danger fas fa-trash"></i>
                                         </a>
                                     @endif
-                                    @if ($performance_report->approved_by == session('user')->email && $activity->status != 1)
-                                    <a href="#" class="mb-1 btn btn-icon" title="Approved"
-                                      data-url="">
-                                      <i class="text-success fas fa-check"></i>
-                                    </a>
-                                    <a href="#" class="mb-1 btn btn-icon" title="Decline"
-                                      data-url="">
-                                      <i class="text-danger fas fa-x"></i>
-                                    </a>
+                                    @if ($performance_report->approved_by == session('user')->email)
+                                      <a href="#" class="mb-1 btn btn-icon" title="Approved" data-url="{{ api_url('activites/' . $activity->id . '/approve') }}">
+                                        <i class="text-success fas fa-check"></i>
+                                      </a>
+                                      <a href="#" class="mb-1 btn btn-icon" title="Reject" data-url="{{ api_url('activites/' . $activity->id . '/reject') }}">
+                                        <i class="text-danger fas fa-x"></i>
+                                      </a>
                                     @endif
                                 </td>
                             </tr>
@@ -290,15 +262,8 @@
             </div>
           </div>
           @if(count($performance_report->activities) > 0)
-            @php $allApproved = true; @endphp
-            @foreach($performance_report->activities as $item)
-                @if($item->status != 1)
-                    @php $allApproved = false; @endphp
-                    @break
-                @endif
-            @endforeach
             <div class="card-footer text-end">
-              <button class="btn btn-success" {{ $allApproved ? '' : 'disabled' }} id="submitAll" type="button">{{ session('user')->email == $performance_report->approved_by ? 'Approve' : 'Submit'  }}</button>
+                <button class="btn btn-success" {{ $performance_report->status != 2 ? '' : 'disabled' }} id="submitAll" type="button">Submit</button>
             </div>
           @endif
     </div>
