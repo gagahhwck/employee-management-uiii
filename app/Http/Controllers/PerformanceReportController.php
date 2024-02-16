@@ -52,6 +52,7 @@ class PerformanceReportController extends Controller
 
     public function pdf($id)
     {
+      $id = base64_decode($id);
       $performance_report = json_decode(http_request('get', '/performance-reports/'. $id))->data;
       return view('content.performance-reports.pdf', compact('performance_report'));
     }

@@ -6,10 +6,13 @@
 
     <!-- ! Hide app brand if navbar-full -->
     @if (!isset($navbarFull))
-        <div class="app-brand demo">
+        <div class="app-brand demo" style="background-color: #003B5C !important; height: 62px;">
             <a href="{{ url('/') }}" class="app-brand-link">
                 <span class="demo">
-                    <img src="{{ asset('/logo/logo-uiii.png') }}" alt="Logo" class="img-fluid">
+                    <img src="{{ asset('/logo/72x72.png') }}" alt="Logo" style="height: 45px">
+                </span>
+                <span class="fw-bold ms-3 text-white">
+                    Employee Management
                 </span>
             </a>
 
@@ -28,7 +31,7 @@
 
     <div class="menu-inner-shadow"></div>
 
-    <div class="container-fluid profile-container text-center">
+    <div class="container-fluid profile-container text-center mt-3">
       <img src="{{ (session('user')->mapping_employee_user->employee->photo_url) }}" alt="Profile Picture" class="profile-img" style="width: 80px; height: 80px;">
       <p class="mb-0">{{ session('user')->username }}</p>
       <p>{{ session('user')->mapping_employee_user->employee->fullname }}</p>

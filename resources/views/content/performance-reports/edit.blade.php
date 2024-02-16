@@ -215,15 +215,15 @@
                                 <td>{{ $activity->activity }}</td>
                                 <td>
                                     @if ($activity->attachment)
-                                        <div class="text center">
+                                        <div class="text-center">
+                                            <a href="{{ minio_url($activity->attachment) }}" data-fancybox="attachment" title="View output"
+                                                class="btn btn-outline-icon"><i class="text-primary fas fa-circle-info"></i>
+                                            </a>
                                             @if (session('user')->email == $performance_report->created_by && $performance_report->status == 0)
                                               <a href="#" class="mb-1 btn btn-icon remove-attachment" title="Delete Attachment" data-url="{{ api_url('activities/' . $activity->id. '/attachment') }}">
                                                 <i class="text-danger fas fa-trash"></i>
                                               </a>
                                             @endif
-                                            <a href="{{ minio_url($activity->attachment) }}" data-fancybox="attachment" title="View output"
-                                                class="btn btn-ou`tline-icon"><i class="text-primary fas fa-circle-info"></i>
-                                            </a>
                                         </div>
                                     @endif
                                 </td>
