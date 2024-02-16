@@ -90,6 +90,7 @@
                 });
             });
         });
+        sort_table();
     </script>
 @endsection
 
@@ -134,11 +135,11 @@
             <thead>
                 <tr>
                     <th>{{ lang('Employee') }}</th>
-                    <th>{{ lang('Date') }}</th>
+                    <th><a href="#" class="th-link" data-sort="date">{{ lang('Date') }}</a></th>
                     <th>{{ lang('Activity') }}</th>
                     <th>{{ lang('Status') }}</th>
-                    <th>{{ lang('Created At') }}</th>
-                    <th>{{ lang('Updated At') }}</th>
+                    <th><a href="#" class="th-link" data-sort="created_at">{{ lang('Created At') }}</a></th>
+                    <th><a href="#" class="th-link" data-sort="updated_at">{{ lang('Updated At') }}</a></th>
                 </tr>
             </thead>
             <tbody>
