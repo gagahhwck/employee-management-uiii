@@ -136,10 +136,11 @@
                 <tr>
                     <th>{{ lang('Employee') }}</th>
                     <th><a href="#" class="th-link" data-sort="date">{{ lang('Date') }}</a></th>
-                    <th>{{ lang('Activity') }}</th>
-                    <th>{{ lang('Status') }}</th>
-                    <th><a href="#" class="th-link" data-sort="created_at">{{ lang('Created At') }}</a></th>
-                    <th><a href="#" class="th-link" data-sort="updated_at">{{ lang('Updated At') }}</a></th>
+                    <th class="text-center">{{ lang('Activity') }}</th>
+                    <th class="text-center">{{ lang('Status') }}</th>
+                    <th class="text-center"><a href="#" class="th-link" data-sort="created_at">{{ lang('Created At') }}</a></th>
+                    <th class="text-center"><a href="#" class="th-link" data-sort="updated_at">{{ lang('Updated At') }}</a></th>
+                    <th class="text-center">Action</th>
                 </tr>
             </thead>
             <tbody>
@@ -157,44 +158,30 @@
                           </div>
                         </td>
                         <td>{{ hari(date('N', strtotime($item->date))) }}, {{ tgl($item->date) }}</td>
+                        <td class="text-center"><span class="badge {{ count($item->activities) == 0 ? 'bg-danger' : 'bg-info' }} rounded-circle">{{ count($item->activities) }}</span></td>
+                        <td class="text-center">{!! $item->status_display !!}</td>
+                        <td class="text-center">{{ tgl(date('Y-m-d', strtotime($item->created_at))) }}<br>{{ date('H:i', strtotime($item->created_at)) }}</td>
+                        <td class="text-center">{{ tgl(date('Y-m-d', strtotime($item->updated_at))) }}<br>{{ date('H:i', strtotime($item->updated_at)) }}</td>
                         <td>
-                            <ul class="pl-4">
-                                @foreach ($item->activities as $activity)
-                                    <li>{{ $activity->activity }}</li>
-                                @endforeach
-                            </ul>
-                        </td>
-                        <td>{!! $item->status_display !!}</td>
-                        <td>{{ tgl(date('Y-m-d', strtotime($item->created_at))) . ' - ' . date('H:i', strtotime($item->created_at)) }}</td>
-                        <td>{{ tgl(date('Y-m-d', strtotime($item->updated_at))) . ' - ' . date('H:i', strtotime($item->updated_at)) }}</td>
-                        <td>
-                            {{-- <a class="mb-1 btn btn-icon" title="Detail"
-                                href="{{ route('performance-reports.show', $item->id) }}"><i
-                                    class="text-primary fas fa-circle-info"></i></a> --}}
 
                             @if ($item->file_pdf)
-                            <a class="mb-1 btn btn-icon" title="Display PDF" data-fancybox="pdf"
+                            <a class="mb-1 btn btn-icon" title="Display PDF" data-bs-toggle="tooltip" data-fancybox="pdf"
                                 href="{{ minio_url($item->file_pdf) }}">
                                 <i class="text-info fas fa-file-pdf"></i>
                             </a>
                             @endif
 
-                            @permission('performance-report-edit')
-                            @if (($item->create_by->email == session('user')->email) || $item->approved_by == session('user')->email && $item->status == 0)
-                            <a class="mb-1 btn btn-icon" title="Edit"
-                                        href="{{ route('performance-reports.edit', $item->id) }}"><i
-                                            class="text-warning fas fa-pen"></i></a>
-                                @endif
-                            @endpermission
+                            @if (($item->create_by->email == session('user')->email && $item->status != 2) || ($item->approved_by == session('user')->email && $item->status == 1))
+                                <a class="mb-1 btn btn-icon" title="Edit" data-bs-toggle="tooltip" href="{{ route('performance-reports.edit', $item->id) }}">
+                                  <i class="text-warning fas fa-pen"></i>
+                                </a>
+                            @endif
 
-                            @permission('performance-report-delete')
-                                  @if (($item->create_by->email == session('user')->email) && $item->status == 0)
-                                    <a href="#" class="mb-1 btn btn-icon remove" title="Delete"
-                                        data-url="{{ api_url('performance-reports/' . $item->id) }}">
-                                        <i class="text-danger fas fa-trash"></i>
-                                    </a>
-                                  @endif
-                            @endpermission
+                            @if (($item->create_by->email == session('user')->email) && $item->status != 2)
+                                <a href="#" class="mb-1 btn btn-icon remove" title="Delete" data-bs-toggle="tooltip" data-url="{{ api_url('performance-reports/' . $item->id) }}">
+                                    <i class="text-danger fas fa-trash"></i>
+                                </a>
+                            @endif
                         </td>
                     </tr>
                 @empty
