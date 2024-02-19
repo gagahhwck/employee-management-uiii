@@ -102,6 +102,8 @@
             $(".add-activity").click(function() {
                 $("#activityModalLabel").html("Add Activity");
                 $("#activityModal form")[0].reset();
+                $("#attachment-preview").attr('href', '');
+                $("#attachment-preview").addClass('d-none');
                 $("#activityModal .invalid-feedback").html("");
                 $("#activityModal .form-control").removeClass("is-invalid");
             });
@@ -113,6 +115,14 @@
                 $("#activity").val($(this).data("activity"));
                 $("#volume").val($(this).data("volume"));
                 $("#description").val($(this).data("description"));
+                if ($(this).data('attachment')) {
+                  $("#attachment-preview").attr('href',$(this).data("attachment"));
+                  $("#attachment-preview").removeClass('d-none');
+                } else {
+                  $("#attachment-preview").attr('href', '');
+                  $("#attachment-preview").addClass('d-none');
+                }
+
                 $("#activityModal .invalid-feedback").html("");
                 $("#activityModal .form-control").removeClass("is-invalid");
             });
@@ -126,9 +136,52 @@
 
             ajax_submit('#form-performance-report', response => location.reload());
             ajax_submit('#form-activity', response => location.reload());
-            ajax_submit('.approval', response => location.reload());
+            ajax_submit('.approve', response => location.reload());
             ajax_remove('.remove-activity', response => location.reload());
             ajax_remove('.remove-attachment', response => location.reload());
+
+            $(".reject").click(function () {
+                const url = $(this).data('url');
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Are you sure?',
+                    html: `<label class="mb-1">Reason Reject Activity <span class="text-danger">*</span></label><textarea class="form-control" name="reason_reject" id="reason_reject" placeholder="Enter Reason Reject Activity "></textarea>`,
+                    inputAttributes: {
+                        autocapitalize: 'off'
+                    },
+                    showCancelButton: true,
+                    confirmButtonText: 'Reject',
+                    showLoaderOnConfirm: true,
+                    preConfirm: () => {
+                        return fetch(url, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'key': apiKey,
+                                'Authorization': 'Bearer ' + authorization
+                            },
+                            body: JSON.stringify({
+                                reason_reject: $("#reason_reject").val(),
+                            })
+                        }).then(response => {
+                            if (!response.ok) {
+                                throw new Error(response.json())
+                            }
+                            return response.json()
+                        }).catch(error => {
+                            Swal.showValidationMessage(
+                                `Request failed`
+                            )
+                        })
+                    },
+                    allowOutsideClick: () => !Swal.isLoading()
+                }).then((result) => {
+                    if(result.isConfirmed){
+                        toastr.success('Reject Activity Successful');
+                        location.reload();
+                    }
+                })
+            });
         });
     </script>
 @endsection
@@ -203,10 +256,10 @@
                         <tr>
                             <th>#</th>
                             <th>{{ lang('Activity') }}</th>
-                            <th>{{ lang('Output') }}</th>
+                            <th class="text-center">{{ lang('Output') }}</th>
                             <th>{{ lang('Volume') }}</th>
                             <th>{{ lang('Description') }}</th>
-                            <th>{{ lang('Status') }}</th>
+                            <th class="text-center">{{ lang('Status') }}</th>
                             <th>{{ lang('Action') }}</th>
                         </tr>
                     </thead>
@@ -215,7 +268,7 @@
                             <tr>
                                 <td>{{ $loop->iteration }}</td>
                                 <td>{{ $activity->activity }}</td>
-                                <td>
+                                <td class="text-center">
                                     @if ($activity->attachment)
                                         <div class="text-center">
                                             <a href="{{ minio_url($activity->attachment) }}" data-fancybox="attachment" title="View output"
@@ -231,12 +284,13 @@
                                 </td>
                                 <td>{{ $activity->volume }}</td>
                                 <td>{{ $activity->description }}</td>
-                                <td>{!! $activity->status == null ? '<span class="badge bg-secondary">Draft</span>' : ($activity->status == 0 ? '<span class="badge bg-danger">Rejected</span>' : '<span class="badge bg-success">Approved</span>') !!}</td>
+                                <td class="text-center">{!! $activity->status == null ? '<span class="badge bg-secondary">Draft</span>' : ($activity->status == 0 ? '<span class="badge bg-danger">Rejected</span><span class="">'. $activity->reason_reject .'</span>' : '<span class="badge bg-success">Approved</span>') !!}</td>
                                 <td>
                                     @if ($performance_report->create_by->email == session('user')->email && $performance_report->status != 2)
                                         <a href="#activityModal" class="btn btn-icon edit-activity mb-2" title="Edit Activity" data-bs-toggle="tooltip"
                                             data-id="{{ $activity->id }}"
                                             data-activity="{{ $activity->activity }}" data-volume="{{ $activity->volume }}"
+                                            data-attachment="{{ $activity->attachment != null ? minio_url($activity->attachment) : '' }}"
                                             data-description="{{ $activity->description }}"><i class="text-warning fas fa-pen"></i>
                                         </a>
                                         <a href="#" class="mb-1 btn btn-icon remove-activity" title="Delete" data-bs-toggle="tooltip"
@@ -245,16 +299,14 @@
                                         </a>
                                     @endif
                                     @if ($performance_report->approved_by == session('user')->email)
-                                        <form class="approval d-inline" action="{{ api_url('activities/' . $activity->id . '/approve') }}" method="post">
+                                        <form class="approve d-inline" action="{{ api_url('activities/' . $activity->id . '/approve') }}" method="post">
                                             <button type="submit" class="mb-1 btn btn-icon" title="Approved" data-bs-toggle="tooltip">
                                                 <i class="text-success fas fa-check"></i>
                                             </button>
                                         </form>
-                                        <form class="approval d-inline" action="{{ api_url('activities/' . $activity->id . '/reject') }}" method="post">
-                                            <button type="submit" class="mb-1 btn btn-icon" title="Reject" data-bs-toggle="tooltip">
-                                                <i class="text-danger fas fa-x"></i>
-                                            </button>
-                                        </form>
+                                        <a href="#" data-url="{{ api_url('/activities/' . $activity->id . '/reject') }}" class="mx-1 btn btn-icon btn-sm reject" title="Reject" data-toggle="tooltip">
+                                            <i class="text-danger fas fa-x"></i>
+                                        </a>
                                     @endif
                                 </td>
                             </tr>
@@ -302,22 +354,24 @@
                         <input type="hidden" name="performance_report_id" value="{{ $performance_report->id }}">
                         <input type="hidden" id="id" name="id">
                         <div class="mb-3">
-                            <label for="activity">{{ lang('Activity') }}</label>
+                            <label for="activity">{{ lang('Activity') }} <span class="text-danger">*</span></label>
                             <input type="text" name="activity" id="activity" class="form-control"
                                 placeholder="Entry Activity" autocomplete="off">
                             <span class="invalid-feedback"></span>
                         </div>
                         <div class="mb-3">
                             <label for="volume">Volume</label>
-                            <input type="text" name="volume" id="volume" class="form-control"
-                                placeholder="Entry Volume" autocomplete="off">
+                            <input type="text" name="volume" id="volume" class="form-control" placeholder="Entry Volume" autocomplete="off">
                             <span class="invalid-feedback"></span>
                         </div>
                         <div class="mb-3">
                             <label for="attachment">{{ lang('Attachment') }}</label>
                             <input type="hidden" name="attachments[0][name]" value="attachment">
                             <input type="hidden" name="attachments[0][path]" value="lkh/attachments">
-                            <input accept=".pdf,.jpg,.jpeg,.png" type="file" name="attachments[0][file]" id="attachment" class="form-control">
+                            <div class="input-group">
+                              <input accept=".pdf,.jpg,.jpeg,.png" type="file" name="attachments[0][file]" id="attachment" class="form-control">
+                              <a href="#" id="attachment-preview" class="d-none btn btn-label-primary" data-fancybox><i class="fas fa-circle-info"></i></a>
+                            </div>
                             <span class="invalid-feedback"></span>
                         </div>
                         <div class="mb-3">
