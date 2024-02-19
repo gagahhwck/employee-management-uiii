@@ -13,6 +13,6 @@ deploy_development:
     - echo -e "Host *\n\tStrictHostKeyChecking no\n\n" > ~/.ssh/config
     - echo "$PRIVATE_KEY_DEV" > ~/.ssh/id_rsa
     - chmod 600 ~/.ssh/id_rsa
-    - ssh gagah@192.168.74.103 "sh ~/update.sh"
+    - ssh gagah@192.168.74.97 "sh ~/update-dev.sh"
   only:
     - development
