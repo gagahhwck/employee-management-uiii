@@ -43,6 +43,11 @@
                             <td class="align-top text-white border-0 text-start" width="5px">:</td>
                             <td class="align-top text-white border-0 text-start">{{ hari(date('N', strtotime($performance_report->date))) }}, {{ tgl($performance_report->date) }}</td>
                         </tr>
+                        <tr>
+                            <td class="align-top text-white border-0 text-start" width="110px">Status</td>
+                            <td class="align-top text-white border-0 text-start" width="5px">:</td>
+                            <td class="align-top text-white border-0 text-start text-wrap">{!! $performance_report->status_display !!}</td>
+                        </tr>
                     </table>
                     <a href="{{ minio_url($performance_report->file_pdf) }}" data-fancybox class="btn btn-primary w-100 mt-3">View Document</a>
                 </div>
