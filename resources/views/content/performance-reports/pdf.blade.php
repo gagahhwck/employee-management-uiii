@@ -51,50 +51,54 @@
                         </tr>
                     </table>
                     <a href="{{ minio_url($performance_report->file_pdf) }}" data-fancybox class="btn btn-primary mt-3">View Document</a>
-                    <a href="#modal-signature-informations" data-bs-toggle="modal" class="btn btn-success mt-3">Signature Informations</a>
+                    @if ($performance_report->sign)
+                        <a href="#modal-signature-informations" data-bs-toggle="modal" class="btn btn-success mt-3">Signature Informations</a>
+                    @endif
                 </div>
             </div>
         </div>
     </div>
 
-    <div class="modal fade" id="modal-signature-informations" tabindex="-1" aria-labelledby="modal-signature-informationsLabel" aria-hidden="true">
-      <div class="modal-dialog modal-xl modal-dialog-centered">
-          <div class="modal-content">
-              <div class="modal-header">
-                  <h5 class="modal-title" id="modal-signature-informationsLabel">Signature Informations</h5>
-                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-              </div>
-              <div class="modal-body">
-                  <div class="table-responsive">
-                      <table class="table table-hover table-striped">
-                          <thead>
-                              <tr>
-                                  <th class="text-center">No</th>
-                                  <th class="text-center">Signer Name</th>
-                                  <th class="text-center">Signature Date</th>
-                                  <th class="text-center">Server Timestamp</th>
-                                  <th class="text-center">Reason</th>
-                                  <th class="text-center">Subject</th>
-                                  <th class="text-center">Publisher</th>
-                              </tr>
-                          </thead>
-                          <tbody>
-                              @foreach ($performance_report->sign->signatureInformations as $item)
-                                  <tr>
-                                      <td class="text-center">{{ $loop->iteration }}</td>
-                                      <td class="text-center">{{ $item->signerName }}</td>
-                                      <td class="text-center">{{ tgl(date('Y-m-d',strtotime($item->signatureDate))) }} <br> {{ date('H:i:s',strtotime($item->signatureDate)) }}</td>
-                                      <td class="text-center">{{ tgl(date('Y-m-d',strtotime($item->timestampInfomation->timestampDate))) }} <br> {{ date('H:i:s',strtotime($item->timestampInfomation->timestampDate)) }}</td>
-                                      <td class="text-center">{{ $item->reason ?? '' }}</td>
-                                      <td class="text-center">{{ $item->certificateDetails[0]->issuerName }}</td>
-                                      <td class="text-center">{{ $item->certificateDetails[1]->issuerName }}</td>
-                                  </tr>
-                              @endforeach
-                          </tbody>
-                      </table>
-                  </div>
-              </div>
-          </div>
-      </div>
-  </div>
+    @if ($performance_report->sign)
+        <div class="modal fade" id="modal-signature-informations" tabindex="-1" aria-labelledby="modal-signature-informationsLabel" aria-hidden="true">
+            <div class="modal-dialog modal-xl modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="modal-signature-informationsLabel">Signature Informations</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover table-striped">
+                                <thead>
+                                    <tr>
+                                        <th class="text-center">No</th>
+                                        <th class="text-center">Signer Name</th>
+                                        <th class="text-center">Signature Date</th>
+                                        <th class="text-center">Server Timestamp</th>
+                                        <th class="text-center">Reason</th>
+                                        <th class="text-center">Subject</th>
+                                        <th class="text-center">Publisher</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach ($performance_report->sign->signatureInformations as $item)
+                                        <tr>
+                                            <td class="text-center">{{ $loop->iteration }}</td>
+                                            <td class="text-center">{{ $item->signerName }}</td>
+                                            <td class="text-center">{{ tgl(date('Y-m-d',strtotime($item->signatureDate))) }} <br> {{ date('H:i:s',strtotime($item->signatureDate)) }}</td>
+                                            <td class="text-center">{{ tgl(date('Y-m-d',strtotime($item->timestampInfomation->timestampDate))) }} <br> {{ date('H:i:s',strtotime($item->timestampInfomation->timestampDate)) }}</td>
+                                            <td class="text-center">{{ $item->reason ?? '' }}</td>
+                                            <td class="text-center">{{ $item->certificateDetails[0]->issuerName }}</td>
+                                            <td class="text-center">{{ $item->certificateDetails[1]->issuerName }}</td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endif
 @endsection
