@@ -369,8 +369,8 @@
                             <input type="hidden" name="attachments[0][name]" value="attachment">
                             <input type="hidden" name="attachments[0][path]" value="lkh/attachments">
                             <div class="input-group">
-                              <input accept=".pdf,.jpg,.jpeg,.png" type="file" name="attachments[0][file]" id="attachment" class="form-control">
-                              <a href="#" id="attachment-preview" class="d-none btn btn-label-primary" data-fancybox><i class="fas fa-circle-info"></i></a>
+                                <input accept=".pdf,.jpg,.jpeg,.png" type="file" name="attachments[0][file]" id="attachment" class="form-control">
+                                <a href="#" id="attachment-preview" class="d-none btn btn-label-primary" data-fancybox><i class="fas fa-circle-info"></i></a>
                             </div>
                             <span class="invalid-feedback"></span>
                         </div>
