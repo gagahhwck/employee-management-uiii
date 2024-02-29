@@ -702,6 +702,47 @@
         $(this).next('.custom-file-label').addClass("selected").html(fileName);
     });
 
+    $(document).on('change', '.per-page', function () {
+        let url = new URL(window.location.href);
+        if ($(this).val() == 'all') {
+            url.searchParams.delete('per_page');
+            url.searchParams.set('get_all', 'true');
+            window.location.href = url.href;
+        } else {
+            url.searchParams.delete('get_all');
+            url.searchParams.set('per_page', $(this).val());
+            window.location.href = url.href;
+        }
+    });
+
+    $(document).on('change', '.page-pagination', function () {
+        let url = new URL(window.location.href);
+        url.searchParams.set('page', $(this).val());
+        window.location.href = url.href;
+    });
+
+    $(document).on('click', '.th-link', function (event) {
+        event.preventDefault();
+        let url = new URL(window.location.href);
+        url.searchParams.set('sort', $(this).data('sort'));
+        url.searchParams.set('order', url.searchParams.get('order') == 'asc' ? 'desc' : 'asc');
+        window.location.href = url.href;
+    });
+
+    function sort_table() {
+        let url = new URL(window.location.href);
+        let sort = url.searchParams.get("sort");
+        let order = url.searchParams.get("order");
+        if (sort && order) {
+            let th = $("a[data-sort='" + sort + "']");
+            th.addClass("text-warning");
+            if (order == "asc") {
+                th.append('<i class="ms-1 fa-solid fa-arrow-up-wide-short"></i>');
+            } else {
+                th.append('<i class="ms-1 fa-solid fa-arrow-down-wide-short"></i>');
+            }
+        }
+    }
     const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]')
     const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl))
 </script>

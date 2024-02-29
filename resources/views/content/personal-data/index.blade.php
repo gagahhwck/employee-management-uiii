@@ -3,21 +3,17 @@
 
 @section('page-style')
 <style>
-  .profile-container {
-    justify-content: center;
-    align-items: center;
+  .profile-pic {
+    width: 150px; /* adjust as needed */
+    height: 150px; /* adjust as needed */
+    border-radius: 50%;
+    object-fit: cover;
   }
 
-  .btn-circle {
-  width: 50px;
-  height: 50px;
-  padding: 10px 16px;
-  font-size: 18px;
-  line-height: 1.33;
-  border-radius: 25px;
-}
+  .radius-10 {
+    border-radius: 10px;
+  }
 </style>
-
 @endsection
 
 
@@ -34,6 +30,21 @@
   </ol>
 </nav>
 <div class="card">
+  <div class="card-body">
+    <div class="row">
+      <div class="col-md-2 text-center">
+        <img src="{{ $data->mapping_employee_user->employee->photo_url }}" alt="{{ $data->mapping_employee_user->employee->photo_url }}" class="img-fluid profile-pic">
+      </div>
+      <div class="col-md-6">
+        <p class="fs-3 fw-bold mb-0">{{ $data->name }}</p>
+        <p class="mb-0">{{ $data->username }}</p>
+        <p>{{ $data->mapping_employee_user->employee->position_history->position->detail_name }}</p>
+      </div>
+      <div class="col-md-3"></div>
+    </div>
+  </div>
+</div>
+{{-- <div class="card">
   <div class="card-body">
     <div class="row g-0">
       <div class="col-3">
@@ -567,5 +578,5 @@
       </div>
     </div>
   </div>
-</div>
+</div> --}}
 @endsection

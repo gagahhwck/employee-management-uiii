@@ -13,8 +13,7 @@ class AbsencesController extends Controller
      */
     public function index(Request $request)
     {
-      $response = json_decode(http_request('get', '/absents', array_merge(['include' => 'present_status', 'attributes' => 'status_display'],$request->all())));
-      // dd($response);
+      $response = json_decode(http_request('get', '/absents', array_merge(['include' => 'present_status,detail_present_status', 'attributes' => 'status_display'],$request->all())));
       return view('content.absences.index', compact('response'));
     }
 

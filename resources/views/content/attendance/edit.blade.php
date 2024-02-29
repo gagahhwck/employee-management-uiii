@@ -86,7 +86,7 @@
             <div class="card-body">
                 <div class="mb-3">
                     <label for="date">{{ lang('Date') }}</label>
-                    <input @if ($performance_report->report_created_by->id != session('user')->id) readonly @endif type="date" class="form-control"
+                    <input @if ($performance_report->report_create_by->id != session('user')->id) readonly @endif type="date" class="form-control"
                         id="date" name="date" value="{{ $performance_report->date }}">
                     <div class="invalid-feedback"></div>
                 </div>
@@ -120,7 +120,7 @@
             </div>
             <div class="card-footer text-end">
                 <a class="btn btn-outline-dark" href="{{ route('performance-reports.index') }}">Back</a>
-                <a class="btn btn-outline-primary" target="_blank" href="{{ minio_url('LKH UIII/performance-reports/Laporan Kinerja - ' . $performance_report->report_created_by->username . ' - ' . $performance_report->report_created_by->name . ' - ' . $performance_report->date . '.pdf') }}"><i class="fas fa-file-pdf"></i></a>
+                <a class="btn btn-outline-primary" target="_blank" href="{{ minio_url('LKH UIII/performance-reports/Laporan Kinerja - ' . $performance_report->report_create_by->username . ' - ' . $performance_report->report_create_by->name . ' - ' . $performance_report->date . '.pdf') }}"><i class="fas fa-file-pdf"></i></a>
                 <button type="submit" class="btn btn-primary">{{ lang('Save') }}</button>
             </div>
         </div>
@@ -181,7 +181,7 @@
                                             @endrole
 
                                             <a href="{{ minio_url($activity->attachment) }}" data-fancybox="attachment" title="View output"
-                                                class="btn btn-outline-icon"><i class="text-primary fas fa-eye"></i>
+                                                class="btn btn-outline-icon"><i class="text-primary fas fa-circle-info"></i>
                                                 </a>
                                         </div>
                                     @endif

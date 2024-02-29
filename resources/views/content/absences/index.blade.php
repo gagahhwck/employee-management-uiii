@@ -73,45 +73,50 @@
         <table class="table">
             <thead class="table-dark">
                 <tr>
-                  <th>{{ lang('Status') }}</th>
-                  <th>{{ lang('Date') }}</th>
+                  <th>Letter Number</th>
+                  <th class="text-center">Absent Status</th>
+                  <th class="text-center">{{ lang('Date') }}</th>
                   <th>{{ lang('Reason') }}</th>
-                  <th>{{ lang('Approval') }}</th>
+                  <th class="text-center">{{ lang('Status') }}</th>
                   <th>{{ lang('Action') }}</th>
                 </tr>
             </thead>
             <tbody>
-              @forelse ($response->data as $item)
-                <tr>
-                  <td>{{ $item->present_status->name }}</td>
-                  <td>{{ date('d/m/Y',strtotime($item->date_start)) }} {{ $item->date_end != $item->date_start ? ' to ' . date('d/m/Y',strtotime($item->date_end)) : '' }}</td>
-                  <td class="" style="text-wrap: wrap">{{ $item->reason }}</td>
-                  <td class="" style="text-wrap: wrap">{{ $item->status_display }} {{ $item->reason_rejected_head ? ' - ' . $item->reason_rejected_head : '' }} {{ $item->reason_rejected_okh ? ' - ' . $item->reason_rejected_okh : '' }}</td>
-                  <td>
-                      @if ($item->evidence)
-                          <a href="{{ minio_url($item->evidence) }}" class="btn btn-sm btn-primary" data-fancybox title="Evidence" data-toggle="tooltip">
-                              <i class="fas fa-file-alt"></i>
+            @forelse ($response->data as $item)
+            <tr>
+              <td>{{ $item->letter_number }}</td>
+              <td class="align-middle text-center">{{ $item->detail_present_status_id ? $item->detail_present_status->name : $item->present_status->name }}</td>
+              <td class="align-middle text-center">{{ date('d/m/Y',strtotime($item->date_start)) }} {{ $item->date_end != $item->date_start ? ' - ' . date('d/m/Y',strtotime($item->date_end)) : '' }}</td>
+              <td class="align-middle" style="text-wrap: wrap">{{ $item->reason }}</td>
+              <td class="align-middle text-center">{!! $item->status_display !!}</td>
+              <td class="align-middle">
+                  @if ($item->status == 0 || $item->status == 3)
+                      @permission('absent-edit')
+                          <a href="{{ route('ketidakhadiran.edit', $item->id) }}" class="mx-2" title="Edit" data-toggle="tooltip">
+                              <i class="fas fa-edit text-success"></i>
                           </a>
-                      @endif
-                      @if ($item->status == 0)
-                          @permission('absent-edit')
-                              <a href="{{ route('ketidakhadiran.edit', $item->id) }}" class="btn btn-sm btn-success" title="Edit" data-toggle="tooltip">
-                                  <i class="fas fa-edit"></i>
-                              </a>
-                          @endpermission
-                          @permission('absent-delete')
-                              <a href="#" data-url="{{ api_url('/absents/'. $item->id) }}" class="btn btn-sm btn-danger remove" title="Delete" data-toggle="tooltip">
-                                  <i class="fas fa-trash"></i>
-                              </a>
-                          @endpermission
-                      @endif
-                  </td>
-                </tr>
-              @empty
-                <tr>
-                    <td colspan="5" class="text-center">No data available</td>
-                </tr>
-              @endforelse
+                      @endpermission
+                      @permission('absent-delete')
+                          {{-- <a href="#" data-url="{{ api_url('/absents/'. $item->id) }}" class="mx-2 remove" title="Delete" data-toggle="tooltip">
+                              <i class="fas fa-trash text-danger"></i>
+                          </a> --}}
+                      @endpermission
+                  @endif
+                  <a href="{{ minio_url($item->file_pdf) }}" class="mx-2" data-fancybox title="Surat {{ $item->present_status->name }}" data-toggle="tooltip">
+                      <i class="fas fa-file-alt text-info"></i>
+                  </a>
+                  @if ($item->evidence)
+                      <a href="{{ minio_url($item->evidence) }}" class="mx-2" data-fancybox title="Evidence" data-toggle="tooltip">
+                          <i class="fas fa-file-alt"></i>
+                      </a>
+                  @endif
+              </td>
+          </tr>
+          @empty
+          <tr>
+              <td colspan="6" class="text-center">{{ lang('No Data Available') }}</td>
+          </tr>
+          @endforelse
           </tbody>
         </table>
     </div>
