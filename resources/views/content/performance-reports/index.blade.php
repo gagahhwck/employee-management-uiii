@@ -163,12 +163,10 @@
                         <td class="text-center">{{ tgl(date('Y-m-d', strtotime($item->created_at))) }}<br>{{ date('H:i', strtotime($item->created_at)) }}</td>
                         <td class="text-center">{{ tgl(date('Y-m-d', strtotime($item->updated_at))) }}<br>{{ date('H:i', strtotime($item->updated_at)) }}</td>
                         <td>
-
-                            @if ($item->file_pdf)
-                            <a class="mb-1 btn btn-icon" title="Display PDF" data-bs-toggle="tooltip" data-fancybox="pdf"
-                                href="{{ minio_url($item->file_pdf) }}">
-                                <i class="text-info fas fa-file-pdf"></i>
-                            </a>
+                            @if ($item->file_pdf && $item->status == 2)
+                                <a class="mb-1 btn btn-icon" title="Display PDF" data-bs-toggle="tooltip" data-fancybox="pdf" href="{{ minio_url($item->file_pdf) }}">
+                                    <i class="text-info fas fa-file-pdf"></i>
+                                </a>
                             @endif
 
                             @if (($item->create_by->email == session('user')->email && $item->status != 2) || ($item->approved_by == session('user')->email && $item->status == 1))
