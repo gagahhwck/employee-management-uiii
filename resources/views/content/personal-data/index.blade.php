@@ -47,13 +47,20 @@
           </div>
           <div class="col">
             <div class="d-inline-block">
-              <a href="">{{ lang('Show History') }}</a>
+              <a href="{{ route('data-status-pegawai.index') }}">{{ lang('Show History') }}</a>
             </div>
           </div>
         </div>
         <p>{{ lang('PERIOD OF EMPLOYMENT').' '. $personal->lamakerja }}</p>
       </div>
-      <div class="col-md-3"></div>
+      <div class="col-md-4 text-end">
+        <a href="" data-bs-toggle="tooltip" title="Open CV">
+          <i class="text-primary fas fa-file fa-2xl me-3"></i>
+        </a>
+        <a href="{{ route('data-pribadi-pegawai.edit', $personal->employee_identity_number) }}" data-bs-toggle="tooltip" title="Edit">
+          <i class="text-warning fas fa-user-cog fa-2xl"></i>
+        </a>
+      </div>
     </div>
     <hr>
     <div class="row">

@@ -13,9 +13,14 @@ class StatusEmployeeController extends Controller
      */
     public function index()
     {
-      $data = json_decode(http_request('get', '/profile', request()->all()))->data;
-      $graduates = json_decode(http_request('get', '/2e029f22248e8141d6cdb669198d51be/'.$data->username, request()->all()))->Data;
-      return view('content.employee-status.index', compact('data','graduates'));
+      $data = session('user');
+      $avatar = $data->mapping_employee_user->employee->photo_url;
+      $identify_number = $data->mapping_employee_user->employee->identity_card_number;
+      $graduates = json_decode(http_request('get', '/2e029f22248e8141d6cdb669198d51be/'.$identify_number, request()->all()))->Data;
+      $personal = json_decode(http_request('get', '/77a5b48a29591d1639eb4d02ed7fc07b/'.$identify_number, request()->all()))->Data[0];
+      $graduate = json_decode(http_request('get', '/2e029f22248e8141d6cdb669198d51be/'.$identify_number, request()->all()))->Data[0];
+      $response = json_decode(http_request('get', '/d07209edfe3cc7eff70dee0985469658/'.$identify_number, request()->all()))->data;
+      return view('content.employee-status.index', compact('data','graduates','avatar','personal','graduate','response'));
     }
 
     /**

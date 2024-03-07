@@ -118,5 +118,10 @@
     "PERIOD OF EMPLOYMENT" : "MASA KERJA PEGAWAI",
     "Show History" : "Lihat Histori",
     "Years": "Tahun",
-    "Employee Status" : "Status Pegawai"
+    "Employee Status" : "Status Pegawai",
+    "Employee Classification Details" : "Detail Klasifikasi Pegawai",
+    "Academic Position": "Jabatan Akademik",
+    "Functional Position": "Jabatan Fungsional",
+    "History of Employee Classification Details" : "Riwayat Detail Klasifikasi Pegawai",
+    "Identity Card or Passport": "NIK"
 }

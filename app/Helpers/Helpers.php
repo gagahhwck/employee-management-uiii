@@ -274,6 +274,17 @@ if (!function_exists('http_request')) {
     return $response;
   }
 }
+
+if (!function_exists('no')) {
+  function no($response, $loop)
+  {
+    if (isset($response->current_page) && $response->current_page != 'all') {
+      return ($response->current_page - 1) * $response->per_page + $loop->iteration;
+    }
+    return $loop->iteration;
+  }
+}
+
 if (!function_exists('generate_pdf')) {
   function generate_pdf($fpdi, $performance_report)
   {
