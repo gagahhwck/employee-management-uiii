@@ -9,11 +9,11 @@
         <div class="app-brand demo" style="background-color: #003B5C !important; height: 62px;">
             <a href="{{ url('/') }}" class="app-brand-link">
                 <span class="demo">
-                    <img src="{{ asset('/logo/72x72.png') }}" alt="Logo" style="height: 45px">
+                    <img src="{{ asset('assets/img/logo/Employee-Management.png') }}" alt="Logo" style="height: 45px">
                 </span>
-                <span class="fw-bold ms-3 text-white">
+                {{-- <span class="fw-bold ms-3 text-white">
                     Employee Management
-                </span>
+                </span> --}}
             </a>
 
             {{-- <a href="javascript:void(0);" class="layout-menu-toggle menu-link text-large ms-auto">
@@ -32,7 +32,7 @@
     <div class="menu-inner-shadow"></div>
 
     <div class="container-fluid profile-container text-center mt-3">
-      <img src="{{ session('user')->mapping_employee_user ? session('user')->mapping_employee_user->employee->photo_url : asset(Storage::url('noavatar.png')) }}" alt="Profile Picture" class="profile-img" style="width: 80px; height: 80px;">
+      <img src="{{ session('user')->avatar ? minio_url(session('user')->avatar) : asset(Storage::url('noavatar.png')) }}" alt="Profile Picture" class="profile-img" style="width: 80px; height: 80px;">
       <p class="mb-0">{{ session('user')->username }}</p>
       <p>{{ session('user')->mapping_employee_user ? session('user')->mapping_employee_user->employee->fullname : 'NO NRP' }}</p>
     </div>
