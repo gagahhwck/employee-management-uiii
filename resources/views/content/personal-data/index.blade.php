@@ -31,70 +31,47 @@
 </nav>
 <div class="card">
   <div class="card-body">
-    <div class="row">
+    <div class="row mb-5">
       <div class="col-md-2 text-center">
-        <img src="{{ $data->mapping_employee_user->employee->photo_url }}" alt="{{ $data->mapping_employee_user->employee->photo_url }}" class="img-fluid profile-pic">
+        <img src="{{ $data->avatar ? minio_url($data->avatar) : asset(Storage::url('noavatar.png'))}}" alt="{{ $data->avatar ? minio_url($data->avatar) : asset(Storage::url('noavatar.png')) }}" class="img-fluid profile-pic">
       </div>
       <div class="col-md-6">
         <p class="fs-3 fw-bold mb-0">{{ $data->name }}</p>
         <p class="mb-0">{{ $data->username }}</p>
-        <p>{{ $data->mapping_employee_user->employee->position_history->position->detail_name }}</p>
+        <p class="mb-0">{{ $data->mapping_employee_user->employee->position_history->position->detail_name }}</p>
+        <div class="row mb-2">
+          <div class="col">
+            <div class="d-inline-block">
+              {{ $personal->employee_status }}
+            </div>
+          </div>
+          <div class="col">
+            <div class="d-inline-block">
+              <a href="">{{ lang('Show History') }}</a>
+            </div>
+          </div>
+        </div>
+        <p>{{ lang('PERIOD OF EMPLOYMENT').' '. $personal->lamakerja }}</p>
       </div>
       <div class="col-md-3"></div>
     </div>
-  </div>
-</div>
-{{-- <div class="card">
-  <div class="card-body">
-    <div class="row g-0">
-      <div class="col-3">
-          <!-- Your content for column 1 goes here -->
-          <div style="padding: 15px;">
-            <div class="container-fluid">
-              <img src="{{ $personal_data->photo_url }}" alt="Profile Picture" class="profile-img">
-            </div>
-          </div>
-      </div>
-      <div class="col-7">
-          <!-- Your content for column 2 goes here -->
-          <div style="padding: 15px;">
-            <p class="fs-4 fw-bold mb-0">{{ $personal_data->fronttitle ??  '' }} {{ $personal_data->name  ??  '' }} {{ $personal_data->backtitle  ?  ',' : '' }} {{ $personal_data->backtitle  ?? '' }}</p>
-            <p class="fs-4 fw-light mb-0">{{ $personal_data->employee_identity_number ??  '-' }}</p>
-            <p class="fs-5 fw-light mb-0">{{ $personal_data->positionname ?? '-' }}</p>
-            <span class="fs-5 fw-light">{{ $personal_data->employee_status }}</span>
-            <a href=""><i>{{ lang('Show History') }}</i></a>
-            <p class="fs-5 fw-light">{{ lang('PERIOD OF EMPLOYEMENT') .' '. $personal_data->lamakerja }}</p>
-          </div>
-      </div>
-      <div class="col-2">
-          <!-- Your content for column 3 goes here -->
-          <div style="padding: 15px;">
-            <a class="btn btn-primary btn-circle" href="">
-              <i class="fa-solid fa-file"></i>
-            </a>
-            <a class="btn btn-warning btn-circle" href="">
-              <i class="fa-solid fa-wrench"></i>
-            </a>
-          </div>
-      </div>
-    </div>
     <hr>
-    <div class="row text-center">
-      <div class="col">
-        <i class="fa-solid fa-cake-candles"></i>
-        <p>{{ $personal_data->age }} {{ lang('Year') }}</p>
+    <div class="row">
+      <div class="col-md-4 text-center" data-bs-toggle="tooltip" title="{{ lang('Years') }}">
+        <i class="fa-solid fa-cake-candles fa-2xl"></i>
+        <p class="fs-normal my-2">{{ $personal->age ? $personal->age .' '. lang('Years') : '-'}}</p>
       </div>
-      <div class="col">
-        <i class="fa-solid fa-users"></i>
-        <p>{{ $employee_status->detail_name ?? '-' }}</p>
+      <div class="col-md-4 text-center" data-bs-toggle="tooltip" title="{{ lang('Employee Status') }}">
+        <i class="fa-solid fa-users fa-2xl"></i>
+        <p class="fs-normal my-2">{{ $personal->employmentcategoryname ? $personal->employmentcategoryname : '-' }}</p>
       </div>
-      <div class="col">
-        <i class="fa-solid fa-user-graduate"></i>
-        <p>{{ '-' }}</p>
+      <div class="col-md-4 text-center" data-bs-toggle="tooltip" title="{{ lang('Employee Status') }}">
+        <i class="fa-solid fa-user-graduate fa-2xl"></i>
+        <p class="fs-normal my-2">{{ $graduate->school_name .' - '. ucwords(strtoupper($graduate->program_name)) }}</p>
       </div>
     </div>
     <hr class="border-bottom border-1">
-    <div class="">
+    <div>
       <ul class="nav nav-tabs tabs-line" role="tablist">
         <li class="nav-item">
           <button type="button" class="nav-link active" role="tab" data-bs-toggle="tab" data-bs-target="#navs-tabs-line-card-active">{{ lang('Personal Data') }}</button>
@@ -121,25 +98,25 @@
                         <label class="form-label mb-0 f-w-600">{{ lang('Identity Card') }}</label>
                         <div class="py-2">
                             <label class="form-label" style="color: gray;">
-                                {{$personal_data ? ($personal_data->identifynumber ? $personal_data->identifynumber:"-"):"-"}}
+                                {{$personal ? ($personal->identifynumber ? $personal->identifynumber:"-"):"-"}}
                             </label>
                         </div>
                     </div>
-                    <div *ngIf="$personal_data && $personal_data->employment_type === 'DOSEN'"
+                    <div *ngIf="$personal && $personal->employment_type === 'DOSEN'"
                         class="form-group smb-2">
                         <label class="form-label mb-0 f-w-600">NIDN/NIDK</label>
                         <div class="py-2">
                             <label class="form-label" style="color: gray;">
-                                {{$personal_data ? ($personal_data->nidn ? $personal_data->nidn:"-"):"-"}}
+                                {{$personal ? ($personal->nidn ? $personal->nidn:"-"):"-"}}
                             </label>
                         </div>
                     </div>
-                    <div *ngIf="$personal_data && $personal_data->employment_type !== 'DOSEN'"
+                    <div *ngIf="$personal && $personal->employment_type !== 'DOSEN'"
                         class="form-group smb-2">
                         <label class="form-label mb-0 f-w-600">NITK</label>
                         <div class="py-2">
                             <label class="form-label" style="color: gray;">
-                                {{$personal_data ? ($personal_data->instidentitynumber ? $personal_data->instidentitynumber:"-"):"-"}}
+                                {{$personal ? ($personal->instidentitynumber ? $personal->instidentitynumber:"-"):"-"}}
                             </label>
                         </div>
                     </div>
@@ -147,7 +124,7 @@
                         <label class="form-label mb-0 f-w-600">{{ lang('Civil Servant NIP')}}</label>
                         <div class="py-2">
                             <label class="form-label" style="color: gray;">
-                                {{$personal_data ? ($personal_data->telkom_identify_number ? $personal_data->telkom_identify_number:"-"):"-"}}
+                                {{$personal ? ($personal->telkom_identify_number ? $personal->telkom_identify_number:"-"):"-"}}
                             </label>
                         </div>
                     </div>
@@ -155,20 +132,20 @@
                         <label class="form-label mb-0 f-w-600">{{lang('Date of Birth')}}</label>
                         <div class="py-2">
                             <label class="form-label" style="color: gray;">
-                                {{$personal_data ? ($personal_data->ttl ? $personal_data->ttl:"-"):"-"}}
+                                {{$personal ? ($personal->ttl ? $personal->ttl:"-"):"-"}}
                             </label>
                         </div>
                     </div>
                     <div class="form-group smb-2">
                         <label class="form-label mb-0 f-w-600">{{lang('Religion')}}</label>
                         <div class="py-2">
-                            <label class="form-label" style="color: gray;">{{$personal_data && $personal_data->religion ? $personal_data->religion :"-"}}</label>
+                            <label class="form-label" style="color: gray;">{{$personal && $personal->religion ? $personal->religion :"-"}}</label>
                         </div>
                     </div>
                     <div class="form-group smb-2">
                         <label class="form-label mb-0 f-w-600">{{lang('Height')}}</label>
                         <div class="py-2">
-                            <label class="form-label" style="color: gray;">{{$personal_data && $personal_data->height  ? $personal_data->height . " cm" : "-"}}</label>
+                            <label class="form-label" style="color: gray;">{{$personal && $personal->height  ? $personal->height . " cm" : "-"}}</label>
                         </div>
                     </div>
                     <div class="form-group smb-2">
@@ -185,7 +162,7 @@
                         <label class="form-label mb-0 f-w-600">NPWP</label>
                         <div class="py-2">
                             <label class="form-label" style="color: gray;">
-                                {{$personal_data ? ($personal_data->npwp ? $personal_data->npwp:"-"):"-"}}
+                                {{$personal ? ($personal->npwp ? $personal->npwp:"-"):"-"}}
                             </label>
                         </div>
                     </div>
@@ -193,7 +170,7 @@
                         <label class="form-label mb-0 f-w-600">{{lang('BPJS Number')}}</label>
                         <div class="py-2">
                             <label class="form-label" style="color: gray;">
-                                {{$personal_data ? ($personal_data->healthinsurancenumber ? $personal_data->healthinsurancenumber:"-"):"-"}}
+                                {{$personal ? ($personal->healthinsurancenumber ? $personal->healthinsurancenumber:"-"):"-"}}
                             </label>
                         </div>
                     </div>
@@ -201,7 +178,7 @@
                         <label class="form-label mb-0 f-w-600">{{lang('Blood Type')}}</label>
                         <div class="py-2">
                             <label class="form-label" style="color: gray;">
-                                {{$personal_data ? ($personal_data->blood_type ? $personal_data->blood_type:"-"):"-"}}{{$personal_data ? ($personal_data->blood_rhesus_type ? ($personal_data->blood_rhesus_type==='Positive' ? "
+                                {{$personal ? ($personal->blood_type ? $personal->blood_type:"-"):"-"}}{{$personal ? ($personal->blood_rhesus_type ? ($personal->blood_rhesus_type==='Positive' ? "
                                 + ":" - "):""):""}}
                             </label>
                         </div>
@@ -209,15 +186,15 @@
                     <div class="form-group smb-2">
                         <label class="form-label mb-0 f-w-600">{{lang('Gender')}}</label>
                         <div class="py-2">
-                            <label class="form-label" style="color: gray;">{{$personal_data && $personal_data->gender ?
-                                $personal_data->gender: "-"}}</label>
+                            <label class="form-label" style="color: gray;">{{$personal && $personal->gender ?
+                                $personal->gender: "-"}}</label>
                         </div>
                     </div>
                     <div class="form-group smb-2">
                         <label class="form-label mb-0 f-w-600">{{lang('Weight')}}</label>
                         <div class="py-2">
-                            <label class="form-label" style="color: gray;">{{$personal_data && $personal_data->weight  ?
-                                $personal_data->weight ." Kg" : "-"}}
+                            <label class="form-label" style="color: gray;">{{$personal && $personal->weight  ?
+                                $personal->weight ." Kg" : "-"}}
                             </label>
                         </div>
                     </div>
@@ -236,8 +213,8 @@
                         <div class="py-2">
                             <div class="py-2">
                                 <div *ngFor="let ls of chipHobby; let i = index;" class="pb-1">
-                                  @foreach ($hobbies_data as $hobby_data)
-                                  <button class="btn btn-secondary btn-sm btn-border-radius-lg">{{$hobby_data->hobby_name}}</button>
+                                  @foreach ($hobbies as $hobby)
+                                  <button class="btn btn-secondary btn-sm btn-border-radius-lg">{{$hobby->hobby_name}}</button>
                                   @endforeach
                                 </div>
                             </div>
@@ -282,7 +259,7 @@
                         </tr>
                     </thead>
                     <tbody class="table-border-bottom-0">
-                      @foreach ($get_address as $item)
+                      @foreach ($addresses as $item)
                       <tr>
                         <td>{{ $item->address_type_name }}</td>
                         <td>{{ $item->address }}</td>
@@ -329,7 +306,7 @@
                       </tr>
                   </thead>
                   <tbody class="table-border-bottom-0">
-                    @foreach ($get_email as $data)
+                    @foreach ($contacts as $data)
                     <tr>
                       <td>{{ $data->contacttype }}</td>
                       <td>{{ $data->priority }}</td>
@@ -382,7 +359,7 @@
                         </tr>
                     </thead>
                     <tbody class="table-border-bottom-0">
-                      @foreach ($get_education as $item)
+                      @foreach ($educations as $item)
                       <tr>
                         <td>{{ $item->school_name }}</td>
                         <td>{{ $item->program_name }}</td>
@@ -442,7 +419,7 @@
                         </tr>
                     </thead>
                     <tbody class="table-border-bottom-0">
-                      @foreach ($get_bank as $item)
+                      @foreach ($banks as $item)
                       <tr>
                         <td>{{ $item->bank_name }}</td>
                         <td>{{ $item->account_number }}</td>
@@ -499,14 +476,18 @@
                         </tr>
                     </thead>
                     <tbody class="table-border-bottom-0">
-                      @forelse ($get_marital as $item)
+                      @forelse ($maritals as $item)
                       <tr>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
+                        <td>{{ $item->marital_status }}</td>
+                        <td>{{ date('d-m-Y', strtotime($item->marital_status_time)) }}</td>
+                        <td>{{ minio_url($item->document_url) }}</td>
+                        <td>{!! $item->approval_status == 1 ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}</td>
+                        <td>{!! $item->active_status == 1 ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}</td>
+                        <td>
+                          <a class="btn-sm btn-primary" href="">
+                            <i class="fa-solid fa-info-circle"></i>
+                          </a>
+                        </td>
                       </tr>
                       @empty
                       <tr>
@@ -554,15 +535,19 @@
                         </tr>
                     </thead>
                     <tbody class="table-border-bottom-0">
-                      @forelse ($get_family as $item)
+                      @forelse ($families as $item)
                       <tr>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
+                        <td>{{ $item->relations }}</td>
+                        <td>{{ $item->fullname }}</td>
+                        <td>{{ $item->gender }}</td>
+                        <td>{{ $item->usia }}</td>
+                        <td>{!! $item->approved_date == 1 ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}</td>
+                        <td>{!! $item->active_status == 1 ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}</td>
+                        <td>
+                          <a class="btn-sm btn-primary" href="">
+                            <i class="fa-solid fa-info-circle"></i>
+                          </a>
+                        </td>
                       </tr>
                       @empty
                       <tr>
@@ -578,5 +563,5 @@
       </div>
     </div>
   </div>
-</div> --}}
+</div>
 @endsection

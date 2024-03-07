@@ -31,6 +31,7 @@
                 {
                     "name": "Employee Personal Data",
                     "slug": "employee-data.personal",
+                    "permission": "old-pegawai",
                     "url": "/data-pribadi-pegawai"
                 }
             ]
@@ -55,7 +56,7 @@
         {
             "name": "Organizational Structure",
             "icon": "menu-icon tf-icons fas fa-layer-group",
-            "slug": "performance-reports.index",
+            "slug": "organizational-structure.index",
             "permission": "old-admin-sdm",
             "submenu": [{
                     "name": "SOTK Data",
@@ -132,17 +133,8 @@
             "name": "Employee Absents",
             "icon": "menu-icon tf-icons fas fa-clock",
             "slug": "absents",
-            "submenu": [{
-                    "name": "Attendance",
-                    "slug": "absents.attendance",
-                    "url": "/absensi"
-                },
-                {
-                  "name": "Attendances",
-                  "slug": "absents.attendances",
-                  "permission":"old-admin-sdm",
-                  "url": "/absensi"
-                },
+            "permission": "maintenis",
+            "submenu": [
                 {
                     "name": "Absences",
                     "slug": "absents.Absences",
