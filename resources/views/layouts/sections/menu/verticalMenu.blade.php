@@ -9,11 +9,11 @@
         <div class="app-brand demo" style="background-color: #003B5C !important; height: 62px;">
             <a href="{{ url('/') }}" class="app-brand-link">
                 <span class="demo">
-                    <img src="{{ asset('/logo/72x72.png') }}" alt="Logo" style="height: 45px">
+                    <img src="{{ asset('assets/img/logo/Employee-Management.png') }}" alt="Logo" style="height: 45px">
                 </span>
-                <span class="fw-bold ms-3 text-white">
+                {{-- <span class="fw-bold ms-3 text-white">
                     Employee Management
-                </span>
+                </span> --}}
             </a>
 
             {{-- <a href="javascript:void(0);" class="layout-menu-toggle menu-link text-large ms-auto">
