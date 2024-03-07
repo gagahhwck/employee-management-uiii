@@ -33,7 +33,7 @@
   <div class="card-body">
     <div class="row mb-5">
       <div class="col-md-2 text-center">
-        <img src="{{ $data->avatar ? minio_url($data->avatar) : asset(Storage::url('noavatar.png'))}}" alt="{{ $data->avatar ? minio_url($data->avatar) : asset(Storage::url('noavatar.png')) }}" class="img-fluid profile-pic">
+        <img src="{{ $avatar ? $avatar : asset(Storage::url('noavatar.png'))}}" alt="{{ $avatar ? minio_url($avatar) : asset(Storage::url('noavatar.png')) }}" class="img-fluid profile-pic">
       </div>
       <div class="col-md-6">
         <p class="fs-3 fw-bold mb-0">{{ $data->name }}</p>

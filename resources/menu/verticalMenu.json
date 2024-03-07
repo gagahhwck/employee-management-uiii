@@ -56,21 +56,20 @@
         {
             "name": "Organizational Structure",
             "icon": "menu-icon tf-icons fas fa-layer-group",
-            "slug": "organizational-structure.index",
-            "permission": "old-admin-sdm",
+            "slug": "organizational-structure",
             "submenu": [{
                     "name": "SOTK Data",
-                    "slug": "data-sotk.index",
+                    "slug": "organizational-structure.data-sotk.index",
                     "url": "/data-sotk"
                 },
                 {
                     "name": "Manage Employee Positions",
-                    "slug": "kelola-posisi.index",
+                    "slug": "organizational-structure.kelola-posisi.index",
                     "url": "/kelola-posisi"
                 },
                 {
                     "name": "Employee SOTK Data",
-                    "slug": "sotk-pegawai.index",
+                    "slug": "organizational-structure.sotk-pegawai.index",
                     "url": "/sotk-pegawai"
                 }
             ]
