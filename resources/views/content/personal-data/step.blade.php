@@ -1,0 +1,8 @@
+<div class="step" data-target="#{{ $id }}">
+  <button type="button" class="step-trigger" data-id="{{ $no }}">
+    <div class="outer-circle">
+      {!! $logo !!}
+    </div>
+    <span class="bs-stepper-label m-0">{{ $title }}</span>
+  </button>
+</div>

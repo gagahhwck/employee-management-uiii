@@ -123,5 +123,19 @@
     "Academic Position": "Jabatan Akademik",
     "Functional Position": "Jabatan Fungsional",
     "History of Employee Classification Details" : "Riwayat Detail Klasifikasi Pegawai",
-    "Identity Card or Passport": "NIK"
+    "previous upload": "Dokumen Sebelumnya",
+    "Identity Card or Passport": "NIK",
+    "ID Card Document": "Dokumen KTP",
+    "Taxpayer ID Document": "Dokumen NPWP",
+    "Document BPJS Health": "Dokumen BPJS Kesehatan",
+    "Document BPJS Insurance": "Dokumen BPJS Ketenagakerjaan",
+    "Document Number": "Nomor Dokumen",
+    "Document Date" : "Tanggal Dokumen",
+    "Upload Evidance": "Unggah Bukti",
+    "Full Name" : "Nama Lengkap",
+    "Place & Date of Birth": "Tempat & Tanggal Lahir",
+    "Rhesus": "Rhesus",
+    "Choose Image": "Pilih Foto",
+    "Work Start Date": "Tanggal Mulai Bekerja",
+    "Active Status": "Status Aktif"
 }
