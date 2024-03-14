@@ -19,13 +19,11 @@
             "submenu": [{
                     "name": "Manage Employees",
                     "slug": "employee-data.data-pegawai",
-                    "permission": "old-admin-sdm",
                     "url": "/data-pegawai"
                 },
                 {
                     "name": "Employee Data Approval",
                     "slug": "employee-data.approval",
-                    "permission": "old-admin-sdm",
                     "url": "/approval"
                 },
                 {
@@ -40,15 +38,17 @@
             "name": "Employee Data Salary",
             "icon": "menu-icon tf-icons fas fa-money-check-dollar",
             "slug": "employee-data.index",
-            "permission": "old-admin-sdm",
+            "permission":"maintenis",
             "submenu": [{
                     "name": "Manage Salary",
                     "slug": "kelola-penggajian.index",
+                    "permission": "old-admin-sdm",
                     "url": "/kelola-penggajian"
                 },
                 {
                     "name": "Reports Salary",
                     "slug": "report-penggajian.index",
+                    "permission": "old-pegawai",
                     "url": "/report-penggajian"
                 }
             ]
@@ -56,48 +56,59 @@
         {
             "name": "Organizational Structure",
             "icon": "menu-icon tf-icons fas fa-layer-group",
-            "slug": "organizational-structure.index",
-            "permission": "old-admin-sdm",
+            "slug": "organizational-structure",
             "submenu": [{
                     "name": "SOTK Data",
-                    "slug": "data-sotk.index",
+                    "slug": "organizational-structure.data-sotk.index",
+                    "permission": "old-admin-sdm",
                     "url": "/data-sotk"
                 },
                 {
                     "name": "Manage Employee Positions",
-                    "slug": "kelola-posisi.index",
+                    "slug": "organizational-structure.kelola-posisi.index",
+                    "permission": "old-admin-sdm",
                     "url": "/kelola-posisi"
                 },
                 {
                     "name": "Employee SOTK Data",
-                    "slug": "sotk-pegawai.index",
+                    "slug": "organizational-structure.sotk-pegawai.index",
+                    "permission": "old-admin-sdm",
                     "url": "/sotk-pegawai"
-                }
+                },
+                {
+                  "name": "Employee Position Data",
+                  "slug": "organizational-structure.employee-position.index",
+                  "permission": "old-pegawai",
+                  "url": "/employee-position-data"
+              }
             ]
         },
         {
             "name": "Employment Status",
             "icon": "menu-icon tf-icons fas fa-users-gear",
             "slug": "employment.index",
-            "permission": "old-admin-sdm",
             "submenu": [{
                     "name": "Status Data",
                     "slug": "data-status.index",
+                    "permission": "old-admin-sdm",
                     "url": "/data-status"
                 },
                 {
                     "name": "Manage Employee Status",
                     "slug": "kelola-status.index",
+                    "permission": "old-admin-sdm",
                     "url": "/kelola-status"
                 },
                 {
                     "name": "Historical Data Approval",
                     "slug": "persetujuan-data-history.index",
+                    "permission": "old-admin-sdm",
                     "url": "/persetujuan-data-history"
                 },
                 {
                     "name": "Employee Status Data",
                     "slug": "data-status-pegawai.index",
+                    "permission" : "old-pegawai",
                     "url": "/data-status-pegawai"
                 }
             ]
@@ -106,25 +117,28 @@
             "name": "Employee Documents",
             "icon": "menu-icon tf-icons fas fa-folder-open",
             "slug": "employee-document.index",
-            "permission": "old-admin-sdm",
             "submenu": [{
                     "name": "Manage Employee Documents",
                     "slug": "dokumen-pegawai.index",
+                    "permission": "old-admin-sdm",
                     "url": "/dokumen-pegawai"
                 },
                 {
                     "name": "Manage Document Types",
                     "slug": "kategori-dokumen.index",
+                    "permission": "old-admin-sdm",
                     "url": "/kategori-dokumen"
                 },
                 {
                     "name": "Manage Supporting Document Types",
                     "slug": "kategori-dokumen-penunjang.index",
+                    "permission": "old-admin-sdm",
                     "url": "/kategori-dokumen-penunjang"
                 },
                 {
                     "name": "Manage Personal Documents",
                     "slug": "manage-dokumen-pribadi.index",
+                    "permission": "old-pegawai",
                     "url": "/manage-dokumen-pribadi"
                 }
             ]

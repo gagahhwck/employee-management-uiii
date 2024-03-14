@@ -6,19 +6,110 @@ use Illuminate\Http\Request;
 
 class PersonalEmployeeController extends Controller
 {
-  public function index()
-  {
-    $data = json_decode(http_request('get', '/profile', request()->all()))->data;
-    $personal = json_decode(http_request('get', '/77a5b48a29591d1639eb4d02ed7fc07b/'.$data->username, request()->all()))->Data[0];
-    $graduate = json_decode(http_request('get', '/2e029f22248e8141d6cdb669198d51be/'.$data->username, request()->all()))->Data[0];
-    $hobbies = json_decode(http_request('get', '/f22bd21e471eb02a44dbc85600ba82a7/'. $data->username, request()->all()))->Data;
-    $contacts = json_decode(http_request('get', '/8386c04d4c9a631ead065bf69e16227f/'. $data->username, request()->all()))->Data;
-    $addresses = json_decode(http_request('get', '/5b3b899da475e8e90ba819b93b8000ed/'. $data->username, request()->all()))->Data;
-    $educations = json_decode(http_request('get', '/2e029f22248e8141d6cdb669198d51be/'. $data->username, request()->all()))->Data;
-    $banks = json_decode(http_request('get', '/149662757a4ffa04448303b4b4715ede/'. $data->username, request()->all()))->Data;
-    $maritals = json_decode(http_request('get', '/ce615625f27ad8a56a45037ab2364141/'. $data->username, request()->all()))->Data;
-    $families = json_decode(http_request('get', '/9a01bca1e20f48f736f8238943518334/'. $data->username, request()->all()))->Data;
-    // dd($addresses);
-    return view('content.personal-data.index',compact('data','personal','graduate','hobbies','contacts','addresses','educations','banks','families','maritals'));
-  }
+    /**
+     * Display a listing of the resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function index()
+    {
+      $data = session('user');
+      $avatar = $data->mapping_employee_user->employee->photo_url;
+      $identify_number = $data->mapping_employee_user->employee->identity_card_number;
+      $personal = json_decode(http_request('get', '/77a5b48a29591d1639eb4d02ed7fc07b/'.$identify_number, request()->all()))->Data[0];
+      $graduate = json_decode(http_request('get', '/2e029f22248e8141d6cdb669198d51be/'.$identify_number, request()->all()))->Data[0];
+      $hobbies = json_decode(http_request('get', '/f22bd21e471eb02a44dbc85600ba82a7/'. $identify_number, request()->all()))->Data;
+      $contacts = json_decode(http_request('get', '/8386c04d4c9a631ead065bf69e16227f/'. $identify_number, request()->all()))->Data;
+      $addresses = json_decode(http_request('get', '/5b3b899da475e8e90ba819b93b8000ed/'. $identify_number, request()->all()))->Data;
+      $educations = json_decode(http_request('get', '/2e029f22248e8141d6cdb669198d51be/'. $identify_number, request()->all()))->Data;
+      $banks = json_decode(http_request('get', '/149662757a4ffa04448303b4b4715ede/'. $identify_number, request()->all()))->Data;
+      $maritals = json_decode(http_request('get', '/ce615625f27ad8a56a45037ab2364141/'. $identify_number, request()->all()))->Data;
+      $families = json_decode(http_request('get', '/9a01bca1e20f48f736f8238943518334/'. $identify_number, request()->all()))->Data;
+      return view('content.personal-data.index',compact('data','avatar','personal','graduate','hobbies','contacts','addresses','educations','banks','families','maritals'));
+    }
+
+    /**
+     * Show the form for creating a new resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function create()
+    {
+        //
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function store(Request $request)
+    {
+        //
+    }
+
+    /**
+     * Display the specified resource.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function show($id)
+    {
+        //
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function edit($employee_identity_number)
+    {
+      $personal = json_decode(http_request('get', '/77a5b48a29591d1639eb4d02ed7fc07b/'.$employee_identity_number, request()->all()))->Data[0];
+      $nationality = json_decode(http_request('get', '/6a26431bf91938ba604b384480f623d1/' .$employee_identity_number, request()->all()))->Data;
+      $ethics = json_decode(http_request('get', '/10915aaf7ce6bf62e60107364dd058e3/' .$employee_identity_number, request()->all()))->Data;
+      $hobbies = json_decode(http_request('get', '/f22bd21e471eb02a44dbc85600ba82a7/' .$employee_identity_number, request()->all()))->Data;
+      $id_card = json_decode(http_request('get', '/20764598aa9148dd2e81dff88ab7e247/' .$employee_identity_number.'/1/11', request()->all()))->Data[0];
+      $tax_card = json_decode(http_request('get', '/20764598aa9148dd2e81dff88ab7e247/' .$employee_identity_number.'/1/13', request()->all()))->Data[0];
+      $health_card = json_decode(http_request('get', '/20764598aa9148dd2e81dff88ab7e247/' .$employee_identity_number.'/1/14', request()->all()))->Data[0];
+      $health_emp_card = json_decode(http_request('get', '/20764598aa9148dd2e81dff88ab7e247/' .$employee_identity_number.'/1/34', request()->all()))->Data[0];
+      $addresses = json_decode(http_request('get', '/5b3b899da475e8e90ba819b93b8000ed/'. $employee_identity_number, request()->all()))->Data;
+      $contacts = json_decode(http_request('get', '/8386c04d4c9a631ead065bf69e16227f/'. $employee_identity_number, request()->all()))->Data;
+      $educations = json_decode(http_request('get', '/2e029f22248e8141d6cdb669198d51be/'. $employee_identity_number, request()->all()))->Data;
+      $banks = json_decode(http_request('get', '/149662757a4ffa04448303b4b4715ede/'. $employee_identity_number, request()->all()))->Data;
+      $maritals = json_decode(http_request('get', '/ce615625f27ad8a56a45037ab2364141/'. $employee_identity_number, request()->all()))->Data;
+      $families = json_decode(http_request('get', '/9a01bca1e20f48f736f8238943518334/'. $employee_identity_number, request()->all()))->Data;
+      return view('content.personal-data.edit', compact('personal','nationality','ethics','hobbies','id_card','tax_card','health_card','health_emp_card','addresses','contacts','educations','banks','maritals','families'));
+    }
+
+    /**
+     * Update the specified resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function update(Request $request, $id)
+    {
+        //
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function destroy($id)
+    {
+        //
+    }
+
+    public function curriculum_vitae($id)
+    {
+      //
+    }
 }

@@ -33,12 +33,12 @@
   <div class="card-body">
     <div class="row mb-5">
       <div class="col-md-2 text-center">
-        <img src="{{ $data->avatar ? minio_url($data->avatar) : asset(Storage::url('noavatar.png'))}}" alt="{{ $data->avatar ? minio_url($data->avatar) : asset(Storage::url('noavatar.png')) }}" class="img-fluid profile-pic">
+        <img src="{{ $avatar ? $avatar : asset(Storage::url('noavatar.png'))}}" alt="{{ $avatar ? minio_url($avatar) : asset(Storage::url('noavatar.png')) }}" class="img-fluid profile-pic">
       </div>
       <div class="col-md-6">
-        <p class="fs-3 fw-bold mb-0">{{ $data->name }}</p>
-        <p class="mb-0">{{ $data->username }}</p>
-        <p class="mb-0">{{ $data->mapping_employee_user->employee->position_history->position->detail_name }}</p>
+        <p class="fs-3 fw-bold mb-0">{{strtolower(ucwords($personal->fronttitle ?? ''.' '.$personal->name.' '.$personal->backtitle ?? ''))}}</p>
+        <p class="mb-0">{{ $personal->employee_identity_number }}</p>
+        <p class="mb-0">{{ $personal->positionname }}</p>
         <div class="row mb-2">
           <div class="col">
             <div class="d-inline-block">
@@ -47,13 +47,20 @@
           </div>
           <div class="col">
             <div class="d-inline-block">
-              <a href="">{{ lang('Show History') }}</a>
+              <a href="{{ route('data-status-pegawai.index') }}">{{ lang('Show History') }}</a>
             </div>
           </div>
         </div>
         <p>{{ lang('PERIOD OF EMPLOYMENT').' '. $personal->lamakerja }}</p>
       </div>
-      <div class="col-md-3"></div>
+      <div class="col-md-4 text-end">
+        {{-- <a href="" data-bs-toggle="tooltip" title="Open CV">
+          <i class="text-primary fas fa-file fa-2xl me-3"></i>
+        </a> --}}
+        {{-- <a href="{{ route('data-pribadi-pegawai.edit', $personal->employee_identity_number) }}" data-bs-toggle="tooltip" title="Edit">
+          <i class="text-warning fas fa-user-cog fa-2xl"></i>
+        </a> --}}
+      </div>
     </div>
     <hr>
     <div class="row">

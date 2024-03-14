@@ -528,7 +528,7 @@
                             });
                         },
                         success: function(response) {
-                            if (response.success) {
+                            if (response.success || response.status == 'Success') {
                                 toastr.success(response.message);
                                 callback(response, btn);
                             } else {
@@ -574,7 +574,7 @@
                 },
                 success: function(response) {
                     Swal.close();
-                    if (response.success) {
+                    if (response.success || response.status == 'Success') {
                         toastr.success(response.message);
                         callback(response);
                     } else {

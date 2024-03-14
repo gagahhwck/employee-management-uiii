@@ -24,7 +24,7 @@ class ManagementEmployeeController extends Controller
      */
     public function create()
     {
-        return ('hello world');
+        return view('content.employees.create');
     }
 
     /**
@@ -57,7 +57,7 @@ class ManagementEmployeeController extends Controller
      */
     public function edit($id)
     {
-        //
+        return ('hello world');
     }
 
     /**

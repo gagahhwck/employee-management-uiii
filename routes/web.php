@@ -10,6 +10,7 @@ use App\Http\Controllers\LocalizationController;
 use App\Http\Controllers\ManagementEmployeeController;
 use App\Http\Controllers\PerformanceReportController;
 use App\Http\Controllers\PersonalEmployeeController;
+use App\Http\Controllers\StatusEmployeeController;
 
 /*
 |--------------------------------------------------------------------------
@@ -38,7 +39,7 @@ Route::group(['middleware' => ['web', 'auth']], function () {
     Route::resource('data-pegawai', ManagementEmployeeController::class)->name('index', 'employee-data.data-pegawai');
     Route::delete('/activites/{id}/attachment', [ActivityController::class, 'destroy_attachment'])->name('activities.destroy_attachment');
     Route::resource('activities', ActivityController::class);
-    Route::get('/data-pribadi-pegawai', [PersonalEmployeeController::class, 'index'])->name("employee-data.personal");
+    Route::resource('/data-pribadi-pegawai', PersonalEmployeeController::class)->name("index","employee-data.personal");
     Route::get('/absensi', [AttendanceController::class, 'index'])->name('absents.index');
     Route::get('/absensi/show', [AttendanceController::class, 'show'])->name('absents.attendance');
     Route::get('/absensi/reports', [AttendanceController::class, 'reports'])->name('attendance.reports');
@@ -52,6 +53,7 @@ Route::group(['middleware' => ['web', 'auth']], function () {
     Route::get('/laporan-aplikasi-bermasalah/create', [AbsencesController::class , 'problem_create'])->name('absents.problem.create');
     Route::get('/laporan-aplikasi-bermasalah/{id}/edit', [AbsencesController::class, 'problem_edit'])->name('absents.problem.edit');
     Route::get('/persetujuan-ketidakhadiran', [AbsencesController::class, 'application'])->name('absents.approval');
+    Route::resource('/data-status-pegawai', StatusEmployeeController::class);
     // Route::delete('additional-reports/{additional_report}', [AdditionalReportController::class, 'destroy'])->name('additional-reports.destroy');
     // Route::delete('additionals/{additional}', [AdditionalController::class, 'destroy'])->name('additionals.destroy');
 });
