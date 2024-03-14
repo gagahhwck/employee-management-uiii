@@ -31,7 +31,6 @@
                 {
                     "name": "Employee Personal Data",
                     "slug": "employee-data.personal",
-                    "permission": "old-pegawai",
                     "url": "/data-pribadi-pegawai"
                 }
             ]
