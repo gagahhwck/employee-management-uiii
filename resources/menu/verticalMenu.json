@@ -19,17 +19,18 @@
             "submenu": [{
                     "name": "Manage Employees",
                     "slug": "employee-data.data-pegawai",
+                    "permission":"admin-p3i",
                     "url": "/data-pegawai"
                 },
                 {
                     "name": "Employee Data Approval",
                     "slug": "employee-data.approval",
+                    "permission":"admin-p3i",
                     "url": "/approval"
                 },
                 {
                     "name": "Employee Personal Data",
                     "slug": "employee-data.personal",
-                    "permission": "old-pegawai",
                     "url": "/data-pribadi-pegawai"
                 }
             ]
@@ -38,7 +39,7 @@
             "name": "Employee Data Salary",
             "icon": "menu-icon tf-icons fas fa-money-check-dollar",
             "slug": "employee-data.index",
-            "permission":"maintenis",
+            "permission":"admin-p3i",
             "submenu": [{
                     "name": "Manage Salary",
                     "slug": "kelola-penggajian.index",
@@ -57,6 +58,7 @@
             "name": "Organizational Structure",
             "icon": "menu-icon tf-icons fas fa-layer-group",
             "slug": "organizational-structure",
+            "permission":"admin-p3i",
             "submenu": [{
                     "name": "SOTK Data",
                     "slug": "organizational-structure.data-sotk.index",
@@ -87,6 +89,7 @@
             "name": "Employment Status",
             "icon": "menu-icon tf-icons fas fa-users-gear",
             "slug": "employment.index",
+            "permission":"admin-p3i",
             "submenu": [{
                     "name": "Status Data",
                     "slug": "data-status.index",
@@ -117,6 +120,7 @@
             "name": "Employee Documents",
             "icon": "menu-icon tf-icons fas fa-folder-open",
             "slug": "employee-document.index",
+            "permission":"admin-p3i",
             "submenu": [{
                     "name": "Manage Employee Documents",
                     "slug": "dokumen-pegawai.index",
@@ -147,7 +151,7 @@
             "name": "Employee Absents",
             "icon": "menu-icon tf-icons fas fa-clock",
             "slug": "absents",
-            "permission": "maintenis",
+            "permission":"admin-p3i",
             "submenu": [
                 {
                     "name": "Absences",
@@ -171,7 +175,7 @@
             "name": "Discharge",
             "icon": "menu-icon tf-icons fas fa-file-signature",
             "slug": "discharge.index",
-            "permission": "discharge.index",
+            "permission":"admin-p3i",
             "submenu": [{
                     "name": "Manage Discharge",
                     "slug": "kelola-pemberhentian.index",
