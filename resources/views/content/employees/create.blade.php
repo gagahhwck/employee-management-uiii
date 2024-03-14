@@ -1,17 +1,31 @@
 @extends('layouts/layoutMaster')
-@section('title', lang('Employee Data'))
+
+@section('title', 'Manage Employees')
+
+@section('vendor-style')
+<link rel="stylesheet" href="{{asset('assets/vendor/libs/select2/select2.css')}}" />
+<link rel="stylesheet" href="{{ asset('assets/vendor/libs/tagify/tagify.css') }}"/>
+{{-- <link rel="stylesheet" href="{{asset('assets/vendor/libs/bs-stepper/bs-stepper.css')}}" />
+<link rel="stylesheet" href="{{asset('assets/vendor/libs/rateyo/rateyo.css')}}" />
+<link rel="stylesheet" href="{{asset('assets/vendor/libs/formvalidation/dist/css/formValidation.min.css')}}" /> --}}
+@endsection
+
 @section('vendor-script')
 <script src="{{asset('assets/vendor/libs/select2/select2.js')}}"></script>
 <script src="{{ asset('assets/vendor/libs/tagify/tagify.js') }}"></script>
-<script src="{{ asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.js') }}"></script>
+{{-- <script src="{{asset('assets/vendor/libs/bs-stepper/bs-stepper.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/rateyo/rateyo.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/cleavejs/cleave.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/cleavejs/cleave-phone.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/formvalidation/dist/js/FormValidation.min.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/formvalidation/dist/js/plugins/Bootstrap5.min.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/formvalidation/dist/js/plugins/AutoFocus.min.js')}}"></script> --}}
 @endsection
-@section('vendor-style')
-<link rel="stylesheet" href="{{ asset('assets/vendor/libs/tagify/tagify.css') }}"/>
-<link rel="stylesheet" href="{{ asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.css') }}">
-<link rel="stylesheet" href="{{asset('assets/vendor/libs/select2/select2.css')}}" />
-@endsection
+
 @section('page-style')
+{{-- <link rel="stylesheet" href="{{asset('assets/vendor/css/pages/wizard-ex-checkout.css')}}" /> --}}
 <style>
+
   .profile-pic {
     width: 150px; /* adjust as needed */
     height: 150px; /* adjust as needed */
@@ -25,90 +39,92 @@
   .custom-file-label {
     cursor: pointer;
   }
+  .circle {
+    width: 80px; /* adjust as needed */
+    height: 80px; /* adjust as needed */
+    border-radius: 50%;
+    background-color: #003B5C;
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
 </style>
 @endsection
+
 @section('page-script')
+{{-- <script src="{{asset('assets/js/wizard-employee-data.js')}}"></script> --}}
 <script>
   $(document).ready(function(){
-    ajax_submit('#form-personal-data', (response) => location.href = baseUrl + '/data-pegawai/'+response.identity_card_number+'/edit?form-id=2'  );
-    ajax_submit('#form-contact', (response) => location.href = baseUrl + '/data-pegawai/'+response.identity_card_number+'/edit?form-id=3'  );
-    ajax_submit('#form-education', (response) => location.href = baseUrl + '/data-pegawai/'+response.identity_card_number+'/edit?form-id=4'  );
-    ajax_submit('#form-bank-account', (response) => location.href = baseUrl + '/data-pegawai/'+response.identity_card_number+'/edit?form-id=5'  );
-    ajax_submit('#form-family', (response) => location.href = baseUrl + '/data-pegawai');
+    ajax_submit('#form-employee-data', (response) => location.href = baseUrl + '/data-pegawai/'+response.identity_card_number+'/edit?form-id=2');
+
+    $('#gender').select2(data_select2({
+      placeholder: 'Select',
+      url: apiUrl + '/4dca921574decc447fe18547a9121db7',
+      callback: (response) => response.Data.map(function(item) {
+          return {
+              id: item.id,
+              text: item.nameen,
+          }
+      })
+    }));
+
+    $('#religion').select2(data_select2({
+      placeholder: 'Select',
+      url: apiUrl + '/6176ad706c225e80e4731d477f318026',
+      callback: (response) => response.Data.map(function(item) {
+          return {
+              id: item.id,
+              text: item.religionen,
+          }
+      })
+    }));
 
     $('#bloodType').select2(data_select2({
-        placeholder: 'Select',
-        url: apiUrl + '/5c2545d4cc76ebfd7923d61d28f0f638',
-        callback: (response) => response.Data.map(function(item) {
-            return {
-                id: item,
-                text: item,
-            }
+      placeholder: 'Select',
+      url: apiUrl + '/5c2545d4cc76ebfd7923d61d28f0f638',
+      callback: (response) => response.Data.map(function(item) {
+          return {
+              id: item,
+              text: item,
+          }
         })
     }));
 
     $('#rhesusType').select2(data_select2({
-        placeholder: 'Select',
-        url: apiUrl + '/e0255455c96bdc1a691fa833cd9b9ece',
-        callback: (response) => response.Data.map(function(item) {
-            return {
-                id: item,
-                text: item,
-            }
-        })
-    }));
-
-    $('#gender').select2(data_select2({
-        placeholder: 'Select',
-        url: apiUrl + '/4dca921574decc447fe18547a9121db7',
-        callback: (response) => response.Data.map(function(item) {
-            return {
-                id: item.id,
-                text: item.nameen,
-            }
-        })
-    }));
-
-    $('#religion').select2(data_select2({
-        placeholder: 'Select',
-        url: apiUrl + '/6176ad706c225e80e4731d477f318026',
-        callback: (response) => response.Data.map(function(item) {
-            return {
-                id: item.id,
-                text: item.religionen,
-            }
-        })
-    }));
-
-    $('#nationality').select2(data_select2({
-        placeholder: 'Select',
-        url: apiUrl + '/656e4f66e3d64b398e28f32c5a364466',
-        callback: (response) => response.Data.map(function(item) {
-            return {
-                id: item.id,
-                text: item.nationality,
-            }
-        })
-    }));
-
-    $('#ethnicGroup').select2(data_select2({
-        placeholder: 'Select',
-        url: apiUrl + '/6b974aa602b4717eb37af61a4091ce28',
-        callback: (response) => response.Data.map(function(item) {
-            return {
-                id: item.id,
-                text: item.detail_name,
-            }
-        })
+      placeholder: 'Select',
+      url: apiUrl + '/e0255455c96bdc1a691fa833cd9b9ece',
+      callback: (response) => response.Data.map(function(item) {
+          return {
+              id: item,
+              text: item,
+          }
+      })
     }));
   });
 
+  function previewFile() {
+    var preview = document.getElementById('previewImage');
+    var file = document.querySelector('input[type=file]').files[0];
+    var reader = new FileReader();
 
-  var inputElm = document.querySelector('#hobbies'),
+    reader.onloadend = function () {
+        preview.src = reader.result;
+    }
+
+    if (file) {
+        reader.readAsDataURL(file);
+    } else {
+        preview.src = "{{ asset(Storage::url('noavatar.png')) }}";
+    }
+  }
+
+  // tagify nationality
+  var inputElm = document.querySelector('#nationality'),
     whitelist = [];
-    $.get(apiUrl + '/24b55a78e8bd6d4740986c3b474a9ae2', function(response){
+    $.get(apiUrl + '/656e4f66e3d64b398e28f32c5a364466', function(response){
       $.each(response.Data, function(key,item){
-        whitelist.push(item.name)
+        whitelist.push(item.nationality)
       });
     });
 
@@ -154,23 +170,6 @@ function onInput(e){
         })
         .catch(err => tagify.dropdown.hide())
 }
-
-function previewSelectedImage(event) {
-  const preview = document.getElementById('previewImage');
-  const file = event.target.files[0];
-  const reader = new FileReader();
-
-  reader.onloadend = function() {
-      preview.src = reader.result;
-  }
-
-  if (file) {
-      reader.readAsDataURL(file);
-  } else {
-      preview.src = "{{ asset(Storage::url('noavatar.png')) }}";
-  }
-}
-
 </script>
 @endsection
 
@@ -184,28 +183,78 @@ function previewSelectedImage(event) {
       <a href="javascript:void(0);">{{ lang('Employee Data') }}</a>
     </li>
     <li class="breadcrumb-item">
-      <a href="{{ route('employee-data.personal') }}">{{ lang('Manage Employees') }}</a>
+      <a href="{{ route('employee-data.data-pegawai') }}">{{ lang('Manage Employee Data') }}</a>
     </li>
     <li class="breadcrumb-item active">{{ lang('Create') }}</li>
   </ol>
 </nav>
+{{-- <!-- Checkout Wizard -->
+<div id="wizard-checkout" class="bs-stepper wizard-icons wizard-icons-example mt-2">
+  <div class="bs-stepper-header m-auto border-0">
+    @include('content.employees.step', ['id' => 'employee-data', 'no' => '1', 'icon' => '<i class="fa-solid fa-1"></i>','title' => 'Employee Data'])
+    <div class="line">
+      <i class="bx bx-chevron-right"></i>
+    </div>
+    @include('content.employees.step', ['id' => 'employee-contact', 'no' => '2', 'icon' => '<i class="fa-solid fa-2"></i>','title' => 'Contact'])
+    <div class="line">
+      <i class="bx bx-chevron-right"></i>
+    </div>
+    @include('content.employees.step', ['id' => 'employee-education', 'no' => '3', 'icon' => '<i class="fa-solid fa-3"></i>','title' => 'Education'])
+    <div class="line">
+      <i class="bx bx-chevron-right"></i>
+    </div>
+    @include('content.employees.step', ['id' => 'employee-bank', 'no' => '4', 'icon' => '<i class="fa-solid fa-4"></i>','title' => 'Bank Account'])
+    <div class="line">
+      <i class="bx bx-chevron-right"></i>
+    </div>
+    @include('content.employees.step', ['id' => 'employee-family', 'no' => '5', 'icon' => '<i class="fa-solid fa-5"></i>','title' => 'Family'])
+  </div>
+
+  <div id="wizard-checkout-form" class="bs-stepper-content border-top">
+      <!-- employee -->
+      <div id="employee-data" class="content">
+        @include('content.employees.steps.employee-data')
+      </div>
+
+      <!-- contact & Address -->
+      <div id="employee-contact" class="content">
+        @include('content.employees.steps.employee-contact')
+      </div>
+
+      <!-- education -->
+      <div id="employee-education" class="content">
+        education
+      </div>
+
+      <!-- bank -->
+      <div id="employee-bank" class="content">
+        employee bank
+      </div>
+
+      <div id="employee-family" class="content">
+        famlily
+      </div>
+  </div>
+</div>
+<!--/ Checkout Wizard --> --}}
 <div class="card">
-  <form action="" method="post">
   <div class="card-body">
+    <form id="form-employee-data" action="{{ api_url('96b9ee5518d176d29048e326de47cc76') }}" method="post">
+      @csrf
       <div class="text-center">
-        <img id="previewImage" src="{{ asset(Storage::url('noavatar.png'))}}" alt="{{ asset(Storage::url('noavatar.png')) }}" class="img-fluid profile-pic">
+        <img id="previewImage" src="{{ asset(Storage::url('noavatar.png')) }}" alt="{{ asset(Storage::url('noavatar.png')) }}" class="img-fluid profile-pic">
         <div class="form-group">
             <label for="imageUpload" class="custom-file-label">{{ lang('Choose Image') }}</label>
-            <input class="custom-file-input" type="file" id="imageUpload" name="photourl" accept="image/*" onchange="previewSelectedImage(event)">
+            <input class="custom-file-input" type="file" id="imageUpload" name="photourl" accept="image/*" onchange="previewFile()">
         </div>
       </div>
       <div class="mb-3">
         <label class="form-label">{{ lang('Identity Card or Passport') }} <span class="text-danger">*</span></label>
-        <input type="number" class="form-control" name="identitycardnumber">
+        <input type="number" class="form-control" name="identitycardnumber" placeholder="{{ lang('identity card number') }}" autofocus autocomplete="off">
       </div>
       <div class="mb-3">
         <label class="form-label">{{ lang('Full Name') }} <span class="text-danger">*</span></label>
-        <input type="text" class="form-control" name="fullname">
+        <input type="text" class="form-control" name="fullname" placeholder="{{ lang('fullname') }}" autocomplete="off">
       </div>
       <div class="mb-3">
         <label class="form-label">{{ lang('Gender') }} <span class="text-danger">*</span></label>
@@ -215,10 +264,10 @@ function previewSelectedImage(event) {
         <label class="form-label">{{ lang('Religion') }} <span class="text-danger">*</span></label>
         <select class="form-select select2" name="religion" id="religion"></select>
       </div>
-      {{-- <div class="mb-3">
+      <div class="mb-3">
         <label class="form-label">{{ lang('Place & Date of Birth') }}</label>
         <div class="input-group">
-          <input class="form-control" type="text" name="birthplace"/>
+          <input class="form-control" type="text" name="birthplace" placeholder="{{ lang('birthplace') }}"/>
           <input class="form-control" type="date" name="birthdate"/>
         </div>
       </div>
@@ -245,13 +294,29 @@ function previewSelectedImage(event) {
             <input class="form-control" type="number" name="weight">
           </div>
         </div>
-      </div> --}}
-
-    </div>
-    <div class="card-footer text-center">
-      <a class="btn btn-sm btn-outline-danger" href="{{ route('employee-data.data-pegawai') }}">Cancel</a>
-      <button class="btn btn-sm btn-primary" type="submit">Next</button>
-    </div>
-  </form>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">{{ lang('Nationality') }}</label>
+        <input type="text" name="nationality" class="form-control" id="nationality">
+      </div>
+      <div class="mb-3">
+        <label class="form-label">{{ lang('Work Start Date') }}</label>
+        <input class="form-control" type="date" name="workstartdate">
+      </div>
+      <div class="mb-3">
+        <label class="form-label">{{ lang('Status Active') }}</label>
+        <select class="form-select" name="activestatus">
+          <option value="">Select</option>
+          <option value="1">YES</option>
+          <option value="0">NO</option>
+        </select>
+      </div>
+      <div class="text-center">
+        <a class="btn btn-sm btn-outline-danger" href="{{ route('employee-data.data-pegawai') }}">Cancel</a>
+        <button class="btn btn-sm btn-success" type="submit">next</button>
+      </div>
+    </form>
+  </div>
 </div>
+
 @endsection
