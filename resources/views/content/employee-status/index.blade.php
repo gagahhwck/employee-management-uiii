@@ -24,9 +24,9 @@
       <a href="{{ route('home') }}">{{ lang('Home') }}</a>
     </li>
     <li class="breadcrumb-item">
-      <a href="javascript:void(0);">{{ lang('Employee Data') }}</a>
+      <a href="javascript:void(0);">{{ lang('Employee Status') }}</a>
     </li>
-    <li class="breadcrumb-item active">{{ lang('Employee Personal Data') }}</li>
+    <li class="breadcrumb-item active">{{ lang('Employee Status Data') }}</li>
   </ol>
 </nav>
 <div class="card">

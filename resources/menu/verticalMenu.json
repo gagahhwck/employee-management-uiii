@@ -88,29 +88,28 @@
         {
             "name": "Employment Status",
             "icon": "menu-icon tf-icons fas fa-users-gear",
-            "slug": "employment.index",
-            "permission":"admin-p3i",
+            "slug": "employment-status",
             "submenu": [{
                     "name": "Status Data",
                     "slug": "data-status.index",
-                    "permission": "old-admin-sdm",
+                    "permission":"admin-p3i",
                     "url": "/data-status"
                 },
                 {
                     "name": "Manage Employee Status",
                     "slug": "kelola-status.index",
-                    "permission": "old-admin-sdm",
+                    "permission":"admin-p3i",
                     "url": "/kelola-status"
                 },
                 {
                     "name": "Historical Data Approval",
                     "slug": "persetujuan-data-history.index",
-                    "permission": "old-admin-sdm",
+                    "permission":"admin-p3i",
                     "url": "/persetujuan-data-history"
                 },
                 {
                     "name": "Employee Status Data",
-                    "slug": "data-status-pegawai.index",
+                    "slug": "employment-status.data-status-pegawai.index",
                     "permission" : "old-pegawai",
                     "url": "/data-status-pegawai"
                 }

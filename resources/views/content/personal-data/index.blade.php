@@ -48,7 +48,7 @@
           </div>
           <div class="col">
             <div class="d-inline-block">
-              <a href="{{ route('data-status-pegawai.index') }}">{{ lang('Show History') }}</a>
+              <a href="{{ route('employment-status.data-status-pegawai.index') }}">{{ lang('Show History') }}</a>
             </div>
           </div>
         </div>
@@ -67,7 +67,7 @@
     <div class="row">
       <div class="col-md-4 text-center" data-bs-toggle="tooltip" title="{{ lang('Years') }}">
         <i class="fa-solid fa-cake-candles fa-2xl"></i>
-        <p class="fs-normal my-2">{{ $personal->age ? $personal->age .' '. lang('Years') : '-'}}</p>
+        <p class="fs-normal my-2">{{ $personal->age ? $personal->age .' '. strtoupper(lang('Years')) : '-'}}</p>
       </div>
       <div class="col-md-4 text-center" data-bs-toggle="tooltip" title="{{ lang('Employee Status') }}">
         <i class="fa-solid fa-users fa-2xl"></i>
@@ -103,61 +103,61 @@
             <div class="row">
                 <div class="col-12 col-sm-4">
                     <div class="form-group smb-2">
-                        <label class="form-label mb-0 f-w-600">{{ lang('Identity Card') }}</label>
+                        <label class="mb-0">{{ lang('Identity Card') }}</label>
                         <div class="py-2">
-                            <label class="form-label" style="color: gray;">
+                            <label style="color: gray;">
                                 {{$personal ? ($personal->identifynumber ? $personal->identifynumber:"-"):"-"}}
                             </label>
                         </div>
                     </div>
                     <div *ngIf="$personal && $personal->employment_type === 'DOSEN'"
                         class="form-group smb-2">
-                        <label class="form-label mb-0 f-w-600">NIDN/NIDK</label>
+                        <label class="mb-0">NIDN/NIDK</label>
                         <div class="py-2">
-                            <label class="form-label" style="color: gray;">
+                            <label style="color: gray;">
                                 {{$personal ? ($personal->nidn ? $personal->nidn:"-"):"-"}}
                             </label>
                         </div>
                     </div>
                     <div *ngIf="$personal && $personal->employment_type !== 'DOSEN'"
                         class="form-group smb-2">
-                        <label class="form-label mb-0 f-w-600">NITK</label>
+                        <label class="mb-0">NITK</label>
                         <div class="py-2">
-                            <label class="form-label" style="color: gray;">
+                            <label style="color: gray;">
                                 {{$personal ? ($personal->instidentitynumber ? $personal->instidentitynumber:"-"):"-"}}
                             </label>
                         </div>
                     </div>
                     <div class="form-group smb-2">
-                        <label class="form-label mb-0 f-w-600">{{ lang('Civil Servant NIP')}}</label>
+                        <label class="mb-0">{{ lang('Civil Servant NIP')}}</label>
                         <div class="py-2">
-                            <label class="form-label" style="color: gray;">
+                            <label style="color: gray;">
                                 {{$personal ? ($personal->telkom_identify_number ? $personal->telkom_identify_number:"-"):"-"}}
                             </label>
                         </div>
                     </div>
                     <div class="form-group smb-2">
-                        <label class="form-label mb-0 f-w-600">{{lang('Date of Birth')}}</label>
+                        <label class="mb-0">{{lang('Date of Birth')}}</label>
                         <div class="py-2">
-                            <label class="form-label" style="color: gray;">
+                            <label style="color: gray;">
                                 {{$personal ? ($personal->ttl ? $personal->ttl:"-"):"-"}}
                             </label>
                         </div>
                     </div>
                     <div class="form-group smb-2">
-                        <label class="form-label mb-0 f-w-600">{{lang('Religion')}}</label>
+                        <label class="mb-0">{{lang('Religion')}}</label>
                         <div class="py-2">
-                            <label class="form-label" style="color: gray;">{{$personal && $personal->religion ? $personal->religion :"-"}}</label>
+                            <label style="color: gray;">{{$personal && $personal->religion ? $personal->religion :"-"}}</label>
                         </div>
                     </div>
                     <div class="form-group smb-2">
-                        <label class="form-label mb-0 f-w-600">{{lang('Height')}}</label>
+                        <label class="mb-0">{{lang('Height')}}</label>
                         <div class="py-2">
-                            <label class="form-label" style="color: gray;">{{$personal && $personal->height  ? $personal->height . " cm" : "-"}}</label>
+                            <label style="color: gray;">{{$personal && $personal->height  ? $personal->height . " cm" : "-"}}</label>
                         </div>
                     </div>
                     <div class="form-group smb-2">
-                        <label class="form-label mb-0 f-w-600">{{lang('Nationality')}}</label>
+                        <label class="mb-0">{{lang('Nationality')}}</label>
                         <div *ngIf="dataNationality" id="nationality-chips">
                             <span *ngFor="let ls of dataNationality; let i = index;" class="pr-2 pb-2">
                                 <label class="badge badge-dark border-light f-14">{{$nationality_data->nationality_name ?? '-'}}</label>
@@ -167,47 +167,47 @@
                 </div>
                 <div class="col-12 col-sm-4">
                     <div class="form-group smb-2">
-                        <label class="form-label mb-0 f-w-600">NPWP</label>
+                        <label class="mb-0">NPWP</label>
                         <div class="py-2">
-                            <label class="form-label" style="color: gray;">
+                            <label style="color: gray;">
                                 {{$personal ? ($personal->npwp ? $personal->npwp:"-"):"-"}}
                             </label>
                         </div>
                     </div>
                     <div class="form-group smb-2">
-                        <label class="form-label mb-0 f-w-600">{{lang('BPJS Number')}}</label>
+                        <label class="mb-0">{{lang('BPJS Number')}}</label>
                         <div class="py-2">
-                            <label class="form-label" style="color: gray;">
+                            <label style="color: gray;">
                                 {{$personal ? ($personal->healthinsurancenumber ? $personal->healthinsurancenumber:"-"):"-"}}
                             </label>
                         </div>
                     </div>
                     <div class="form-group smb-2">
-                        <label class="form-label mb-0 f-w-600">{{lang('Blood Type')}}</label>
+                        <label class="mb-0">{{lang('Blood Type')}}</label>
                         <div class="py-2">
-                            <label class="form-label" style="color: gray;">
+                            <label style="color: gray;">
                                 {{$personal ? ($personal->blood_type ? $personal->blood_type:"-"):"-"}}{{$personal ? ($personal->blood_rhesus_type ? ($personal->blood_rhesus_type==='Positive' ? "
                                 + ":" - "):""):""}}
                             </label>
                         </div>
                     </div>
                     <div class="form-group smb-2">
-                        <label class="form-label mb-0 f-w-600">{{lang('Gender')}}</label>
+                        <label class="mb-0">{{lang('Gender')}}</label>
                         <div class="py-2">
-                            <label class="form-label" style="color: gray;">{{$personal && $personal->gender ?
+                            <label style="color: gray;">{{$personal && $personal->gender ?
                                 $personal->gender: "-"}}</label>
                         </div>
                     </div>
                     <div class="form-group smb-2">
-                        <label class="form-label mb-0 f-w-600">{{lang('Weight')}}</label>
+                        <label class="mb-0">{{lang('Weight')}}</label>
                         <div class="py-2">
-                            <label class="form-label" style="color: gray;">{{$personal && $personal->weight  ?
+                            <label style="color: gray;">{{$personal && $personal->weight  ?
                                 $personal->weight ." Kg" : "-"}}
                             </label>
                         </div>
                     </div>
                     <div class="form-group smb-2">
-                        <label class="form-label mb-0 f-w-600">{{lang('Ethnic')}}</label>
+                        <label class="mb-0">{{lang('Ethnic')}}</label>
                         <div *ngIf="dataEthnic" id="ethnic-chips">
                             <span class="pr-2 pb-2">
                                 <label class="badge badge-dark border-light f-14">{{$nationality_data->nationality_name ?? '-'}}</label>
@@ -217,7 +217,7 @@
                 </div>
                 <div class="col-12 col-sm">
                     <div class="form-group mb-2">
-                        <label class="form-label mb-0 f-w-600">{{lang('Hobby')}}</label>
+                        <label class="mb-0">{{lang('Hobby')}}</label>
                         <div class="py-2">
                             <div class="py-2">
                                 <div *ngFor="let ls of chipHobby; let i = index;" class="pb-1">
