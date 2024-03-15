@@ -94,7 +94,7 @@
                 <td>{{ no($response, $loop) }}</td>
                 <td>{{ $item->employmentstatusname }}</td>
                 <td>{{ $item->employmentcategoryname }}</td>
-                <td>{{ date('Y-m-d', strtotime($item->startdate)) }}</td>
+                <td>{{ $item->startdate ? date('Y-m-d', strtotime($item->startdate)) : '' }}</td>
                 <td>{{ $item->duration }}</td>
                 <td class="text-center">{!! $item->approvalstatus == '1' ? '<span class="badge bg-success">Approved</span>' : '<span class="badge bg-danger">Decline</span>'!!}</td>
                 <td class="text-center">{!! $item->activestatus == '1' ? '<span class="badge bg-success">Active</span>' : '<span class="badge bg-danger">Non-Active</span>'!!}</td>
