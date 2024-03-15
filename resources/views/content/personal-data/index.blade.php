@@ -8,6 +8,7 @@
     height: 150px; /* adjust as needed */
     border-radius: 50%;
     object-fit: cover;
+    object-position: top;
   }
 
   .radius-10 {
