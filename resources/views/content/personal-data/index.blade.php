@@ -52,7 +52,7 @@
             </div>
           </div>
         </div>
-        <p>{{ lang('PERIOD OF EMPLOYMENT').' '. $personal->lamakerja }}</p>
+        <p>{{ lang('PERIOD OF EMPLOYMENT').' '. (session('locale') == 'id' ? strtoupper($personal->lamakerja) : strtoupper(str_replace('Hari', 'Day', str_replace('Bulan','Month',str_replace('Tahun','Year',$personal->lamakerja))))) }}</p>
       </div>
       <div class="col-md-4 text-end">
         {{-- <a href="" data-bs-toggle="tooltip" title="Open CV">
