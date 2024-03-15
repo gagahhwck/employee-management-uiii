@@ -40,7 +40,7 @@
         <p class="mb-0">{{ $data->username }}</p>
         <p class="mb-0">{{ $data->mapping_employee_user->employee->position_history ? $data->mapping_employee_user->employee->position_history->position->detail_name : '-' }}</p>
         <p>{{ $personal->employee_status }}</p>
-        <p>{{ lang('PERIOD OF EMPLOYMENT').' '. $personal->lamakerja }}</p>
+        <p>{{ lang('PERIOD OF EMPLOYMENT').' '. (session('locale') == 'id' ? strtoupper($personal->lamakerja) : strtoupper(str_replace('Hari', 'Day', str_replace('Bulan','Month',str_replace('Tahun','Year',$personal->lamakerja))))) }}</p>
       </div>
       <div class="col-md-3"></div>
     </div>
