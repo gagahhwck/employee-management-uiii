@@ -38,7 +38,7 @@
       <div class="col-md-6">
         <p class="fs-3 fw-bold mb-0">{{ $data->name }}</p>
         <p class="mb-0">{{ $data->username }}</p>
-        <p class="mb-0">{{ $data->mapping_employee_user->employee->position_history->position->detail_name }}</p>
+        <p class="mb-0">{{ $data->mapping_employee_user->employee->position_history ? $data->mapping_employee_user->employee->position_history->position->detail_name : '-' }}</p>
         <p>{{ $personal->employee_status }}</p>
         <p>{{ lang('PERIOD OF EMPLOYMENT').' '. $personal->lamakerja }}</p>
       </div>
