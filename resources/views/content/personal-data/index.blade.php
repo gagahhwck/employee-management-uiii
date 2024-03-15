@@ -36,7 +36,7 @@
         <img src="{{ $avatar ? $avatar : asset(Storage::url('noavatar.png'))}}" alt="{{ $avatar ? minio_url($avatar) : asset(Storage::url('noavatar.png')) }}" class="img-fluid profile-pic">
       </div>
       <div class="col-md-6">
-        <p class="fs-3 fw-bold mb-0">{{strtolower(ucwords($personal->fronttitle ?? ''.' '.$personal->name.' '.$personal->backtitle ?? ''))}}</p>
+        <p class="fs-3 fw-bold mb-0">{{ ($personal->fronttitle ?? ''). ' '. ucwords(strtolower($personal->name)) . ' '. ($personal->backtitle ?? '')}}</p>
         <p class="mb-0">{{ $personal->employee_identity_number }}</p>
         <p class="mb-0">{{ $personal->positionname }}</p>
         <div class="row mb-2">
