@@ -181,7 +181,7 @@
                     <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);"
                         data-bs-toggle="dropdown">
                         <div class="avatar avatar-online">
-                            <img src="{{ session('user')->mapping_employee_user ? session('user')->mapping_employee_user->employee->photo_url : asset(Storage::url('noavatar.png')) }}" class="rounded-circle">
+                            <img src="{{ session('user')->mapping_employee_user ? session('user')->mapping_employee_user->employee->photo_url : asset(Storage::url('noavatar.png')) }}" class="rounded-circle" style="object-fit: cover; object-position: top;">
                         </div>
                     </a>
                     <ul class="dropdown-menu dropdown-menu-end">
