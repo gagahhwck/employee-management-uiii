@@ -52,7 +52,7 @@
       </div>
       <div class="col-md-6 text-center" data-bs-toggle="tooltip" title="{{ lang('Employee Status') }}">
         <i class="fa-solid fa-user-graduate fa-2xl"></i>
-        <p class="fs-normal my-2">{{ $graduate->education_categories .' - '. ucwords(strtoupper($graduate->program_name)) }}</p>
+        <p class="fs-normal my-2">@if($graduate){{ $graduate->education_categories .' - '. ucwords(strtoupper($graduate->program_name)) }}@endif</p>
       </div>
     </div>
     <hr class="border-bottom border-1">
