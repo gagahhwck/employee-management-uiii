@@ -84,7 +84,7 @@
       </div>
       <div class="mb-3">
         <label class="form-label">{{ lang('Document Type') }} <span class="text-danger">*</span></label>
-        <select class="form-select" name="" id="documentType"></select>
+        <select class="form-select" name="" id="documentTyp~e"></select>
       </div>
       <div class="mb-3">
         <label class="form-label">{{ lang('Document Number') }} <span class="text-danger">*</span></label>
