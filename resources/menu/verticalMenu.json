@@ -58,23 +58,23 @@
             "name": "Organizational Structure",
             "icon": "menu-icon tf-icons fas fa-layer-group",
             "slug": "organizational-structure",
-            "permission":"admin-p3i",
+            "permission": "admin-p3i",
             "submenu": [{
                     "name": "SOTK Data",
                     "slug": "organizational-structure.data-sotk.index",
-                    "permission": "old-admin-sdm",
+                    "permission": "admin-p3i",
                     "url": "/data-sotk"
                 },
                 {
                     "name": "Manage Employee Positions",
                     "slug": "organizational-structure.kelola-posisi.index",
-                    "permission": "old-admin-sdm",
+                    "permission": "admin-p3i",
                     "url": "/kelola-posisi"
                 },
                 {
                     "name": "Employee SOTK Data",
                     "slug": "organizational-structure.sotk-pegawai.index",
-                    "permission": "old-admin-sdm",
+                    "permission": "admin-p3i",
                     "url": "/sotk-pegawai"
                 },
                 {
@@ -118,29 +118,28 @@
         {
             "name": "Employee Documents",
             "icon": "menu-icon tf-icons fas fa-folder-open",
-            "slug": "employee-document.index",
-            "permission":"admin-p3i",
+            "slug": "employee-document",
             "submenu": [{
                     "name": "Manage Employee Documents",
                     "slug": "dokumen-pegawai.index",
-                    "permission": "old-admin-sdm",
+                    "permission":"admin-p3i",
                     "url": "/dokumen-pegawai"
                 },
                 {
                     "name": "Manage Document Types",
                     "slug": "kategori-dokumen.index",
-                    "permission": "old-admin-sdm",
+                    "permission":"admin-p3i",
                     "url": "/kategori-dokumen"
                 },
                 {
                     "name": "Manage Supporting Document Types",
                     "slug": "kategori-dokumen-penunjang.index",
-                    "permission": "old-admin-sdm",
+                    "permission":"admin-p3i",
                     "url": "/kategori-dokumen-penunjang"
                 },
                 {
                     "name": "Manage Personal Documents",
-                    "slug": "manage-dokumen-pribadi.index",
+                    "slug": "employee-document.manage-dokumen-pribadi.index",
                     "permission": "old-pegawai",
                     "url": "/manage-dokumen-pribadi"
                 }
