@@ -32,7 +32,7 @@
     <div class="menu-inner-shadow"></div>
 
     <div class="container-fluid profile-container text-center mt-3">
-      <img src="{{ session('user')->mapping_employee_user ? minio_url(session('user')->mapping_employee_user->employee->photo_url) : asset(Storage::url('noavatar.png')) }}" alt="Profile Picture" class="profile-img" style="width: 80px; height: 80px;">
+      <img src="{{ session('user')->mapping_employee_user ? session('user')->mapping_employee_user->employee->photo_url : asset(Storage::url('noavatar.png')) }}" alt="Profile Picture" class="profile-img" style="width: 80px; height: 80px;">
       <p class="mb-0">{{ session('user')->username }}</p>
       <p>{{ session('user')->mapping_employee_user ? session('user')->mapping_employee_user->employee->fullname : 'NO NRP' }}</p>
     </div>
