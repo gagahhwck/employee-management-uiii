@@ -8,6 +8,7 @@
     height: 150px; /* adjust as needed */
     border-radius: 50%;
     object-fit: cover;
+    object-position: top;
   }
 
   .radius-10 {
@@ -48,7 +49,7 @@
     <div class="row">
       <div class="col-md-6 text-center" data-bs-toggle="tooltip" title="{{ lang('Years') }}">
         <i class="fa-solid fa-cake-candles fa-2xl"></i>
-        <p class="fs-normal my-2">{{ $personal->age ? $personal->age .' '. lang('Years') : '-'}}</p>
+        <p class="fs-normal my-2">{{ $personal->age ? $personal->age .' '. strtoupper(lang('Years')) : '-'}}</p>
       </div>
       <div class="col-md-6 text-center" data-bs-toggle="tooltip" title="{{ lang('Employee Status') }}">
         <i class="fa-solid fa-user-graduate fa-2xl"></i>
@@ -71,9 +72,9 @@
             <div>
               <span>{{ lang('History of Employee Classification Details') }}</span>
             </div>
-            <div>
+            {{-- <div>
               <a class="btn btn-success" href="#">{{ lang('Add Data') }}</a>
-            </div>
+            </div> --}}
           </div>
           <table class="table table-responsive table-bordered">
             <thead class="table-dark">
