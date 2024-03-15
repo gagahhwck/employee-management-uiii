@@ -204,7 +204,7 @@
     </div>
     <div class="text-center">
       <a class="btn btn-danger" href="{{ route('employee-data.personal') }}">{{ lang('Back') }}</a>
-      <button class="btn btn-success" type="submit">{{ lang('Next') }}</button>
+      <button class="btn btn-success" type="submit" disabled>{{ lang('Next') }}</button>
     </div>
   </form>
 </div>

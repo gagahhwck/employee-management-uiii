@@ -122,9 +122,9 @@
             <div>
               <span>{{ lang('Position History') }}</span>
             </div>
-            <div>
+            {{-- <div>
               <a class="btn btn-success" href="#">{{ lang('Add Data') }}</a>
-            </div>
+            </div> --}}
           </div>
           <table class="table table-responsive table-bordered">
             <thead class="table-dark">

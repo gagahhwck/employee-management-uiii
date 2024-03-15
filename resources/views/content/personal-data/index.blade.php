@@ -34,7 +34,7 @@
   <div class="card-body">
     <div class="row mb-5">
       <div class="col-md-2 text-center">
-        <img src="{{ $avatar ? $avatar : asset(Storage::url('noavatar.png'))}}" alt="{{ $avatar ? minio_url($avatar) : asset(Storage::url('noavatar.png')) }}" class="img-fluid profile-pic">
+        <img src="{{ $personal->photo_url ? $personal->photo_url : asset(Storage::url('noavatar.png'))}}" alt="{{ $personal->photo_url ? minio_url($personal->photo_url) : asset(Storage::url('noavatar.png')) }}" class="img-fluid profile-pic">
       </div>
       <div class="col-md-6">
         <p class="fs-3 fw-bold mb-0">{{ ($personal->fronttitle ?? ''). ' '. ucwords(strtolower($personal->name)) . ' '. ($personal->backtitle ?? '')}}</p>
@@ -58,9 +58,9 @@
         {{-- <a href="" data-bs-toggle="tooltip" title="Open CV">
           <i class="text-primary fas fa-file fa-2xl me-3"></i>
         </a> --}}
-        {{-- <a href="{{ route('data-pribadi-pegawai.edit', $personal->employee_identity_number) }}" data-bs-toggle="tooltip" title="Edit">
-          <i class="text-warning fas fa-user-cog fa-2xl"></i>
-        </a> --}}
+        <a href="{{ route('data-pribadi-pegawai.edit', $personal->employee_identity_number) }}" data-bs-toggle="tooltip" title="Edit">
+          <i class="text-warning fas fa-user-cog fa-xl"></i>
+        </a>
       </div>
     </div>
     <hr>
