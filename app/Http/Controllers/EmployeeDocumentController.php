@@ -26,7 +26,9 @@ class EmployeeDocumentController extends Controller
      */
     public function create()
     {
-        return view('content.employee-document.create');
+        $data = session('user');
+        $identify_number = $data->mapping_employee_user->employee->identity_card_number;
+        return view('content.employee-document.create', compact('identify_number'));
     }
 
     /**
