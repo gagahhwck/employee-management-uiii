@@ -58,6 +58,49 @@
   $(document).ready(function(){
     ajax_submit('#form-employee-data', (response) => location.href = baseUrl + '/data-pegawai/'+response.identity_card_number+'/edit?form-id=2');
 
+    ajax_submit('#form-address', (response) => location.reload());
+
+    $(".add-address").click(function() {
+      $("#employeeidentitynumber").val($(this).data('id'));
+      $("#addressType").html('');
+      $("#address").html('');
+      $("#city").val('');
+      $("#postalcode").val('');
+      $("#form-address").attr('action', $(this).data('action'));
+      $("[name='_method']").val("POST");
+      $("#title-modal").html('Add Employee Address');
+      $('#button').addClass('btn btn-primary');
+      $('#button').html('Submit');
+    });
+
+    $('.edit-address').click(function() {
+      $("#id").val($(this).data('id'));
+      $("#employeeidentitynumber").val($(this).data('employee'));
+      $("#addressType").html('<option value="'+$(this).data('address_type_id')+'" selected>'+$(this).data('address_type')+'<option>');
+      $("#address").html($(this).data('address'));
+      $("#city").html('<option value="'+$(this).data('city_id')+'" selected>'+$(this).data('city')+'<option>');
+      $("#postalcode").val($(this).data('postal_code'));
+      $("#status").val($(this).data('status'));
+      $("#form-address").attr('action', $(this).data('action'));
+      $("[name='_method']").val("PUT");
+      $("#title-modal").html('Edit Employee Address');
+      $('#button').addClass('btn btn-warning');
+      $('#button').html('Update')
+    });
+
+    $(".add-contact").click(function() {
+      $("#employeeidentitynumber").val($(this).data('id'));
+      $("#addressType").html('');
+      $("#address").html('');
+      $("#city").val('');
+      $("#postalcode").val('');
+      $("#form-address").attr('action', $(this).data('action'));
+      $("[name='_method']").val("POST");
+      $("#title-modal").html('Add Contact Address');
+      $('#button').addClass('btn btn-primary');
+      $('#button').html('Submit');
+    });
+
     $('#gender').select2(data_select2({
       placeholder: 'Select',
       url: apiUrl + '/4dca921574decc447fe18547a9121db7',
@@ -101,6 +144,65 @@
           }
       })
     }));
+
+    $('#addressType').select2(data_select2({
+      placeholder: 'Select',
+      dropdownParent: '#addressModal',
+      url: apiUrl + '/80b547d161bb166ec6c32e97bf639ef7',
+      callback: (response) => response.Data.map(function(item) {
+          return {
+              id: item.id,
+              text: item.detail_name,
+          }
+      })
+    }));
+
+    // address
+    $('#country').select2(data_select2({
+      placeholder: 'Select Country',
+      dropdownParent: '#addressModal',
+      url: apiUrl + '/06438e76eea47b9bf69ba2fcb1e2cb58',
+      callback: (response) => response.Data.map(function(item) {
+        return {
+            id: item.countryid,
+            text: item.countryname,
+        }
+      })
+    }));
+
+    $("#country").change(function () {
+      $('#province').val(null).trigger('change');
+      $('#province').select2(data_select2({
+          placeholder: 'Select Province',
+          dropdownParent: '#addressModal',
+          url: apiUrl + '/6149250ac4ddaeec48682e5dd95e97ba/' + $('#country').val(),
+          callback: (response) => response.Data.map(function(item) {
+            return {
+                id: item.provinceid,
+                text: item.provincename,
+            }
+          })
+      }));
+    });
+
+    $("#province").change(function () {
+      $('#city').val(null).trigger('change');
+      $('#city').select2(data_select2({
+          placeholder: 'Select City',
+          dropdownParent: '#addressModal',
+          url: apiUrl + '/f4968a236a3e8567e6997f48bbf47410/' + $('#country').val() + '/' + $('#province').val() ,
+          callback: (response) => response.Data.map(function(item) {
+            return {
+                id: item.cityregionid,
+                text: item.cityregionname,
+            }
+          })
+      }));
+    });
+
+    // end address
+
+
   });
 
   function previewFile() {

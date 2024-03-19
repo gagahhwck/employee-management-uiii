@@ -67,13 +67,13 @@ $(function () {
 
     wizardCheckoutNext.forEach(item => {
       item.addEventListener('click', event => {
-
+        validationStepper.next();
       });
     });
 
     wizardCheckoutPrev.forEach(item => {
       item.addEventListener('click', event => {
-
+        validationStepper.previous();
       });
     });
 
