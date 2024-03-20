@@ -11,15 +11,7 @@
                 <span class="demo">
                     <img src="{{ asset('assets/img/logo/Employee-Management.png') }}" alt="Logo" style="height: 45px">
                 </span>
-                {{-- <span class="fw-bold ms-3 text-white">
-                    Employee Management
-                </span> --}}
             </a>
-
-            {{-- <a href="javascript:void(0);" class="layout-menu-toggle menu-link text-large ms-auto">
-                <i class="bx menu-toggle-icon d-none d-xl-block fs-4 align-middle"></i>
-                <i class="bx bx-x d-block d-xl-none bx-sm align-middle"></i>
-            </a> --}}
         </div>
     @endif
 

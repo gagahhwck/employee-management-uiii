@@ -140,5 +140,8 @@
     "Rhesus": "Rhesus",
     "Choose Image": "Pilih Foto",
     "Work Start Date": "Tanggal Mulai Bekerja",
-    "Active Status": "Status Aktif"
+    "Active Status": "Status Aktif",
+    "Employee Documents": "Dokumen Pegawai",
+    "Employee Personal Documents" : "Dokumen Pribadi Pegawai",
+    "Manage Personal Documents": "Kelola Dokumen Pribadi"
 }

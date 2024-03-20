@@ -6,6 +6,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ActivityController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\AttendanceController;
+use App\Http\Controllers\EmployeeDocumentController;
 use App\Http\Controllers\LocalizationController;
 use App\Http\Controllers\ManagementEmployeeController;
 use App\Http\Controllers\PerformanceReportController;
@@ -53,7 +54,8 @@ Route::group(['middleware' => ['web', 'auth']], function () {
     Route::get('/laporan-aplikasi-bermasalah/create', [AbsencesController::class , 'problem_create'])->name('absents.problem.create');
     Route::get('/laporan-aplikasi-bermasalah/{id}/edit', [AbsencesController::class, 'problem_edit'])->name('absents.problem.edit');
     Route::get('/persetujuan-ketidakhadiran', [AbsencesController::class, 'application'])->name('absents.approval');
-    Route::resource('/data-status-pegawai', StatusEmployeeController::class);
+    Route::resource('/data-status-pegawai', StatusEmployeeController::class)->name('index', 'employment-status.data-status-pegawai.index');
+    Route::resource('/manage-dokumen-pribadi', EmployeeDocumentController::class)->name('index', 'employee-document.manage-dokumen-pribadi.index');
     // Route::delete('additional-reports/{additional_report}', [AdditionalReportController::class, 'destroy'])->name('additional-reports.destroy');
     // Route::delete('additionals/{additional}', [AdditionalController::class, 'destroy'])->name('additionals.destroy');
 });
