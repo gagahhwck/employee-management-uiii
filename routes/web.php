@@ -31,6 +31,7 @@ Route::group(['middleware' => ['web', 'guest']], function () {
 Route::group(['middleware' => ['web', 'auth']], function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/', [DashboardController::class, 'index'])->name('home');
+    Route::get('/reset-session', [AuthCOntroller::class, 'reset_session'])->name('reset-session');
     Route::get('lang/{locale}', [LocalizationController::class, 'index']);
 
     Route::get('/performance-reports/archive', [PerformanceReportController::class, 'archive'])->name('performance-reports.archive');
