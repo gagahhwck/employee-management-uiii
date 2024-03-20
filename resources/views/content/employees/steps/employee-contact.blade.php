@@ -71,7 +71,7 @@
       <form>
         <div class="input-group">
           <button
-            type="button" class="btn btn-sm btn-primary add-contact" data-action="" data-bs-toggle="modal" data-bs-target="#contactModal">
+            type="button" class="btn btn-sm btn-primary add-contact" data-id="{{ $data->employee_identity_number }}" data-action="{{ api_url('d67caa8b9c91f3c21b33455cc8418137') }}" data-bs-toggle="modal" data-bs-target="#contactModal">
             <i class="fas fa-plus"></i> {{ lang('Add Data') }}
           </button>
         </div>
@@ -84,18 +84,33 @@
         <thead class="table-dark">
             <tr>
                 <th>{{ lang('Contact Type') }}</th>
-                <th>{{ lang('Priority') }}</th>
+                {{-- <th>{{ lang('Priority') }}</th> --}}
                 <th>{{ lang('Description') }}</th>
                 <th>{{ lang('Active Status') }}</th>
+                <th>{{ lang('Action') }}</th>
             </tr>
         </thead>
         <tbody class="table-border-bottom-0">
           @forelse ($contacts as $item)
           <tr>
             <td>{{ $item->contacttype }}</td>
-            <td>{{ $item->priority }}</td>
             <td>{{ $item->account_value }}</td>
-            <td class="text-center">{!! $item->active_status == 'Y' ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}</td>
+            <td class="text-center">
+              {!! $item->active_status == 'Y' ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}
+            </td>
+            <td>
+              <button
+                type="button" class="btn edit-contact"
+                data-id_contact="{{ $item->id_contact }}"
+                data-employee_contact="{{ $item->employee_identity_number }}"
+                data-contact_type_id="{{ $item->id_contacttype }}"
+                data-contact_type="{{ $item->contacttype }}"
+                data-account_value="{{ $item->account_value }}"
+                data-action="{{ api_url('/ab51236db79dee3ce8e9e4851d505f81') }}"
+                data-bs-toggle="modal" data-bs-target="#contactModal">
+                <i class="text-warning fas fa-pen"></i>
+              </button>
+            </td>
           </tr>
           @empty
           <tr>
@@ -105,8 +120,8 @@
         </tbody>
       </table>
       <div class="text-center">
-        <button class="btn btn-sm btn-primary btn-prev" data-id="1" type="button">Back</button>
-        <button class="btn btn-sm btn-primary btn-next" data-id="3" type="button">Next</button>
+        <button class="btn btn-sm btn-primary btn-prev" data-id="1" type="button">{{ lang('Back') }}</button>
+        <button class="btn btn-sm btn-primary btn-next" data-id="3" type="button">{{ lang('Next') }}</button>
       </div>
     </div>
   </div>
@@ -116,13 +131,13 @@
         <div class="modal-content bg-body">
             <div class="modal-body">
                 <div class="mb-2">
-                    <h5 id="title-modal"></h5>
+                    <h5 id="title-address"></h5>
                 </div>
                 <form id="form-address">
                     @csrf
                     @method('post')
-                    <input type="hidden" name="id" id="id">
-                    <input type="hidden" name="employeeidentitynumber" id="employeeidentitynumber">
+                    <input type="text" name="id" id="id">
+                    <input type="text" name="employeeidentitynumber" id="employeeidentitynumber">
                     <div class="mb-3">
                         <label class="form-label">{{ lang('Address Type') }} <span class="text-danger">*</span></label>
                         <select class="form-select" name="addresstypeid" id="addressType"></select>
@@ -149,13 +164,13 @@
                       <span class="invalid-feedback"></span>
                     </div>
                     <div class="mb-3">
-                      <label class="form-label">Postal Code <span class="text-danger">*</span></label>
+                      <label class="form-label">{{ lang('Postal Code') }} <span class="text-danger">*</span></label>
                       <input type="number" class="form-control" name="postalcode" id="postalcode">
                       <span class="invalid-feedback"></span>
                     </div>
                     <div class="text-end">
-                        <button class="btn" id="button" type="submit"></button>
-                        <button type="button" class="btn btn-outline-dark" data-bs-dismiss="modal" aria-label="Close">Close</button>
+                        <button class="btn" id="button-address" type="submit"></button>
+                        <button type="button" class="btn btn-outline-dark" data-bs-dismiss="modal" aria-label="Close">{{ lang('Close') }}</button>
                     </div>
                 </form>
             </div>
@@ -168,46 +183,35 @@
       <div class="modal-content bg-body">
           <div class="modal-body">
               <div class="mb-2">
-                  <h5 id="title-modal"></h5>
+                  <h5 id="title-contact"></h5>
               </div>
-              <form id="form-address">
+              <form id="form-contact">
                   @csrf
                   @method('post')
-                  <input type="hidden" name="id" id="id">
-                  <input type="hidden" name="employeeidentitynumber" id="employeeidentitynumber">
+                  <input type="text" name="id" id="idContact">
+                  <input type="text" name="employeeidentitynumber" id="employeeIdentityContact">
                   <div class="mb-3">
-                      <label class="form-label">{{ lang('Address Type') }} <span class="text-danger">*</span></label>
-                      <select class="form-select" name="addresstypeid" id="addressType"></select>
+                      <label class="form-label">{{ lang('Contact Type') }} <span class="text-danger">*</span></label>
+                      <select class="form-select" name="contacttypeid" id="contactType"></select>
                       <span class="invalid-feedback"></span>
                   </div>
-                  <div class="mb-3">
-                      <label class="form-label">{{ lang('Postal Address') }} <span class="text-danger">*</span></label>
-                      <textarea class="form-control" name="address" id="address" cols="30" rows="10"></textarea>
+                  {{-- <div class="mb-3">
+                      <label class="form-label">{{ lang('Priority') }} <span class="text-danger">*</span></label>
+                      <select class="form-select" name="mainprioritystatus" id="mainPriority">
+                        <option value="">{{ lang('Select') }}</option>
+                        <option value="1">{{ lang('Main') }}</option>
+                        <option value="2">{{ lang('Alternatives') }}</option>
+                      </select>
                       <span class="invalid-feedback"></span>
-                  </div>
+                  </div> --}}
                   <div class="mb-3">
-                      <label class="form-label">{{ lang('Country') }} <span class="text-danger">*</span></label>
-                      <select class="form-select" id="country"></select>
-                      <span class="invalid-feedback"></span>
-                  </div>
-                  <div class="mb-3">
-                    <label class="form-label">{{ lang('Province') }} <span class="text-danger">*</span></label>
-                    <select class="form-select" id="province"></select>
-                    <span class="invalid-feedback"></span>
-                  </div>
-                  <div class="mb-3">
-                    <label class="form-label">{{ lang('City') }} <span class="text-danger">*</span></label>
-                    <select class="form-select" name="cityregionid" id="city"></select>
-                    <span class="invalid-feedback"></span>
-                  </div>
-                  <div class="mb-3">
-                    <label class="form-label">Postal Code <span class="text-danger">*</span></label>
-                    <input type="number" class="form-control" name="postalcode" id="postalcode">
+                    <label class="form-label">{{ lang('Account Name') }} <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" name="accountvalue" id="accountValue">
                     <span class="invalid-feedback"></span>
                   </div>
                   <div class="text-end">
-                      <button class="btn" id="button" type="submit"></button>
-                      <button type="button" class="btn btn-outline-dark" data-bs-dismiss="modal" aria-label="Close">Close</button>
+                      <button class="btn" id="button-contact" type="submit"></button>
+                      <button type="button" class="btn btn-outline-dark" data-bs-dismiss="modal" aria-label="Close">{{ lang('Close') }}</button>
                   </div>
               </form>
           </div>

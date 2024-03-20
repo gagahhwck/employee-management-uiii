@@ -31,6 +31,7 @@
     height: 150px; /* adjust as needed */
     border-radius: 50%;
     object-fit: cover;
+    object-position: top;
   }
 
   .custom-file-input {
@@ -56,9 +57,10 @@
 <script src="{{asset('assets/js/wizard-employee-data.js')}}"></script>
 <script>
   $(document).ready(function(){
-    ajax_submit('#form-employee-data', (response) => location.href = baseUrl + '/data-pegawai/'+response.identity_card_number+'/edit?form-id=2');
+    ajax_submit('#form-employee-data', (response) => location.href = baseUrl + '/data-pegawai/{{ $data->employee_identity_number }}/edit?form-id=2');
 
     ajax_submit('#form-address', (response) => location.reload());
+    ajax_submit('#form-contact', (response) => location.reload());
 
     $(".add-address").click(function() {
       $("#employeeidentitynumber").val($(this).data('id'));
@@ -68,9 +70,9 @@
       $("#postalcode").val('');
       $("#form-address").attr('action', $(this).data('action'));
       $("[name='_method']").val("POST");
-      $("#title-modal").html('Add Employee Address');
-      $('#button').addClass('btn btn-primary');
-      $('#button').html('Submit');
+      $("#title-address").html('Add Employee Address');
+      $('#button-address').addClass('btn btn-primary');
+      $('#button-address').html('Submit');
     });
 
     $('.edit-address').click(function() {
@@ -83,22 +85,32 @@
       $("#status").val($(this).data('status'));
       $("#form-address").attr('action', $(this).data('action'));
       $("[name='_method']").val("PUT");
-      $("#title-modal").html('Edit Employee Address');
-      $('#button').addClass('btn btn-warning');
-      $('#button').html('Update')
+      $("#title-address").html('Edit Employee Address');
+      $('#button-address').addClass('btn btn-warning');
+      $('#button-address').html('Update')
     });
 
     $(".add-contact").click(function() {
-      $("#employeeidentitynumber").val($(this).data('id'));
-      $("#addressType").html('');
-      $("#address").html('');
-      $("#city").val('');
-      $("#postalcode").val('');
-      $("#form-address").attr('action', $(this).data('action'));
+      $("#employeeIdentityContact").val($(this).data('id'));
+      $("#contactType").html('');
+      $("#accountValue").val('');
+      $("#form-contact").attr('action', $(this).data('action'));
       $("[name='_method']").val("POST");
-      $("#title-modal").html('Add Contact Address');
-      $('#button').addClass('btn btn-primary');
-      $('#button').html('Submit');
+      $("#title-contact").html('Add Employee Contacts and Social Media');
+      $('#button-contact').addClass('btn btn-primary');
+      $('#button-contact').html('Submit');
+    });
+
+    $('.edit-contact').click(function() {
+      $("#idContact").val($(this).data('id_contact'));
+      $("#employeeIdentityContact").val($(this).data('employee_contact'));
+      $("#contactType").html('<option value="'+$(this).data('contact_type_id')+'" selected>'+$(this).data('contact_type')+'<option>');
+      $("#accountValue").val($(this).data('account_value'));
+      $("#form-contact").attr('action', $(this).data('action'));
+      $("[name='_method']").val("PUT");
+      $("#title-contact").html('Edit Employee Contacts and Social Media');
+      $('#button-contact').addClass('btn btn-warning');
+      $('#button-contact').html('Update')
     });
 
     $('#gender').select2(data_select2({
@@ -202,6 +214,19 @@
 
     // end address
 
+    // contact and social media
+    $('#contactType').select2(data_select2({
+      placeholder: 'Select Contact',
+      dropdownParent: '#contactModal',
+      url: apiUrl + '/1e7ef12e1fc3b04caa971cd07cb2e0d4',
+      callback: (response) => response.Data.map(function(item) {
+        return {
+            id: item.id,
+            text: item.type,
+        }
+      })
+    }));
+
 
   });
 
@@ -287,7 +312,7 @@ function onInput(e){
     <li class="breadcrumb-item">
       <a href="{{ route('employee-data.data-pegawai') }}">{{ lang('Manage Employee Data') }}</a>
     </li>
-    <li class="breadcrumb-item active">{{ lang('Create') }}</li>
+    <li class="breadcrumb-item active">{{ lang('Edit') }}</li>
   </ol>
 </nav>
 <!-- Checkout Wizard -->
