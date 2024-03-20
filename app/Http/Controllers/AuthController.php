@@ -21,6 +21,15 @@ class AuthController extends Controller
         return redirect(config('app_link.sso') . '/login?redirect=' . url('/login'));
     }
 
+    public function reset_session(Request $request)
+    {
+      $response = json_decode(Http::withOptions(['verify' => false])->withHeaders(['key' => config('setting.api_key')])->withToken(session('token'))->get(config('setting.api_url') . '/profile', ['log_name' => config('app.name')])->getBody());
+      if (isset($response->data)) {
+          session(['user' => $response->data]);
+        }
+        return redirect(request('redirect', '/'));
+    }
+
     public function logout(Request $request)
     {
         $redirect = sso(config('app_link.sso') . '/logout-sso') . '&redirect=' . url('/login');
