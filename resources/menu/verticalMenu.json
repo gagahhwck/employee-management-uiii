@@ -6,11 +6,11 @@
             "url": "/"
         },
         {
-          "name": "Daily Performance",
-          "icon": "menu-icon tf-icons fas fa-dashboard",
-          "slug": "performance-reports.index",
-          "permission": "performance-report-list",
-          "url": "/performance-reports"
+            "name": "Daily Performance",
+            "icon": "menu-icon tf-icons fas fa-dashboard",
+            "slug": "performance-reports.index",
+            "permission": "performance-report-list",
+            "url": "/performance-reports"
         },
         {
             "name": "Employee Data",
@@ -19,12 +19,13 @@
             "submenu": [{
                     "name": "Manage Employees",
                     "slug": "employee-data.data-pegawai",
+                    "permission": "admin-p3i",
                     "url": "/data-pegawai"
                 },
                 {
                     "name": "Employee Data Approval",
                     "slug": "employee-data.approval",
-                    "permission":"admin-p3i",
+                    "permission": "admin-p3i",
                     "url": "/approval"
                 },
                 {
@@ -38,7 +39,7 @@
             "name": "Employee Data Salary",
             "icon": "menu-icon tf-icons fas fa-money-check-dollar",
             "slug": "employee-data.index",
-            "permission":"admin-p3i",
+            "permission": "admin-p3i",
             "submenu": [{
                     "name": "Manage Salary",
                     "slug": "kelola-penggajian.index",
@@ -77,11 +78,11 @@
                     "url": "/sotk-pegawai"
                 },
                 {
-                  "name": "Employee Position Data",
-                  "slug": "organizational-structure.employee-position.index",
-                  "permission": "old-pegawai",
-                  "url": "/employee-position-data"
-              }
+                    "name": "Employee Position Data",
+                    "slug": "organizational-structure.employee-position.index",
+                    "permission": "old-pegawai",
+                    "url": "/employee-position-data"
+                }
             ]
         },
         {
@@ -91,25 +92,25 @@
             "submenu": [{
                     "name": "Status Data",
                     "slug": "data-status.index",
-                    "permission":"admin-p3i",
+                    "permission": "admin-p3i",
                     "url": "/data-status"
                 },
                 {
                     "name": "Manage Employee Status",
                     "slug": "kelola-status.index",
-                    "permission":"admin-p3i",
+                    "permission": "admin-p3i",
                     "url": "/kelola-status"
                 },
                 {
                     "name": "Historical Data Approval",
                     "slug": "persetujuan-data-history.index",
-                    "permission":"admin-p3i",
+                    "permission": "admin-p3i",
                     "url": "/persetujuan-data-history"
                 },
                 {
                     "name": "Employee Status Data",
                     "slug": "employment-status.data-status-pegawai.index",
-                    "permission" : "old-pegawai",
+                    "permission": "old-pegawai",
                     "url": "/data-status-pegawai"
                 }
             ]
@@ -121,19 +122,19 @@
             "submenu": [{
                     "name": "Manage Employee Documents",
                     "slug": "dokumen-pegawai.index",
-                    "permission":"admin-p3i",
+                    "permission": "admin-p3i",
                     "url": "/dokumen-pegawai"
                 },
                 {
                     "name": "Manage Document Types",
                     "slug": "kategori-dokumen.index",
-                    "permission":"admin-p3i",
+                    "permission": "admin-p3i",
                     "url": "/kategori-dokumen"
                 },
                 {
                     "name": "Manage Supporting Document Types",
                     "slug": "kategori-dokumen-penunjang.index",
-                    "permission":"admin-p3i",
+                    "permission": "admin-p3i",
                     "url": "/kategori-dokumen-penunjang"
                 },
                 {
@@ -148,23 +149,22 @@
             "name": "Employee Absents",
             "icon": "menu-icon tf-icons fas fa-clock",
             "slug": "absents",
-            "permission":"admin-p3i",
-            "submenu": [
-                {
+            "permission": "admin-p3i",
+            "submenu": [{
                     "name": "Absences",
                     "slug": "absents.Absences",
                     "url": "/ketidakhadiran"
                 },
                 {
-                  "name": "Application Problem",
-                  "slug": "absents.problem",
-                  "url": "/laporan-aplikasi-bermasalah"
+                    "name": "Application Problem",
+                    "slug": "absents.problem",
+                    "url": "/laporan-aplikasi-bermasalah"
                 },
                 {
-                  "name": "Approval of Absence",
-                  "slug": "absents.approval",
-                  "permission":"approval-absence",
-                  "url": "/persetujuan-ketidakhadiran"
+                    "name": "Approval of Absence",
+                    "slug": "absents.approval",
+                    "permission": "approval-absence",
+                    "url": "/persetujuan-ketidakhadiran"
                 }
             ]
         },
@@ -172,7 +172,7 @@
             "name": "Discharge",
             "icon": "menu-icon tf-icons fas fa-file-signature",
             "slug": "discharge.index",
-            "permission":"admin-p3i",
+            "permission": "admin-p3i",
             "submenu": [{
                     "name": "Manage Discharge",
                     "slug": "kelola-pemberhentian.index",

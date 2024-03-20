@@ -124,6 +124,12 @@
                         </li>
                         @if (session('token'))
                             <li>
+                                <a class="dropdown-item" href="{{ config('app_link.sso') }}">
+                                    <i class='bx bx-user me-2'></i>
+                                    <span class="align-middle">{{ lang('SSO') }}</span>
+                                </a>
+                            </li>
+                            <li>
                                 <a class="dropdown-item" href="{{ route('logout') }}"
                                     onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
                                     <i class='bx bx-power-off me-2'></i>
