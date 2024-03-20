@@ -230,7 +230,7 @@
                     </div>
                     <div class="mb-3">
                         <label class="form-label">{{ lang('Full Name') }} <span class="text-danger">*</span></label>
-                        <input type="text" class="form-control" name="name" value="{{ $personal->fullname }}">
+                        <input type="text" class="form-control" name="name" value="{{ $personal->name }}">
                     </div>
                     <div class="mb-3">
                         <label class="form-label">{{ lang('Place & Date of Birth') }} <span
