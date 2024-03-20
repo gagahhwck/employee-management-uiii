@@ -123,6 +123,10 @@
                 })
             }));
 
+            $(".profile-pic").click(function () {
+              $("#photo_url").click();
+            });
+
             $('#photo_url').change(function(event) {
                 var reader = new FileReader();
                 reader.onload = function() {
@@ -212,11 +216,9 @@
                     @csrf
                     @method('put')
                     <div class="text-center">
-                        <label for="photo_url">
-                            <img src="{{ $personal->photo_url ? $personal->photo_url : asset(Storage::url('noavatar.png')) }}"
-                                alt="{{ $personal->photo_url ? $personal->photo_url : asset(Storage::url('noavatar.png')) }}"
-                                class="img-fluid profile-pic">
-                        </label>
+                        <img src="{{ $personal->photo_url ? $personal->photo_url : asset(Storage::url('noavatar.png')) }}"
+                            alt="{{ $personal->photo_url ? $personal->photo_url : asset(Storage::url('noavatar.png')) }}"
+                            class="img-fluid profile-pic">
                         <input class="d-none" type="file" id="photo_url" name="photourl" accept="image/*">
                     </div>
                     <input type="hidden" name="identifynumber" value="{{ $personal->identify_number }}">
