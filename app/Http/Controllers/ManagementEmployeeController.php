@@ -60,7 +60,8 @@ class ManagementEmployeeController extends Controller
       $data = json_decode(http_request('get', '/77a5b48a29591d1639eb4d02ed7fc07b/'.$id, request()->all()))->Data[0];
       $address = json_decode(http_request('get', '/5b3b899da475e8e90ba819b93b8000ed/'. $id, request()->all()))->Data;
       $contacts = json_decode(http_request('get', '/8386c04d4c9a631ead065bf69e16227f/'. $id, request()->all()))->Data;
-      return view('content.employees.edit',compact('data', 'address','contacts'));
+      $educations = json_decode(http_request('get', '/2e029f22248e8141d6cdb669198d51be/'. $id, request()->all()))->Data;
+      return view('content.employees.edit',compact('data', 'address','contacts','educations'));
     }
 
     /**

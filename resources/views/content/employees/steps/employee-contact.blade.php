@@ -64,7 +64,7 @@
   <div class="d-flex justify-content-between align-items-baseline">
     <div class="">
         <h5>
-            {{ lang('Employee Contacts and Social Media') }}
+            {{ lang('Contacts, Social Media and Scientic Profile') }}
         </h5>
     </div>
     <div class="">
@@ -84,7 +84,6 @@
         <thead class="table-dark">
             <tr>
                 <th>{{ lang('Contact Type') }}</th>
-                {{-- <th>{{ lang('Priority') }}</th> --}}
                 <th>{{ lang('Description') }}</th>
                 <th>{{ lang('Active Status') }}</th>
                 <th>{{ lang('Action') }}</th>
@@ -136,8 +135,8 @@
                 <form id="form-address">
                     @csrf
                     @method('post')
-                    <input type="text" name="id" id="id">
-                    <input type="text" name="employeeidentitynumber" id="employeeidentitynumber">
+                    <input type="hidden" name="id" id="id">
+                    <input type="hidden" name="employeeidentitynumber" id="employeeidentitynumber">
                     <div class="mb-3">
                         <label class="form-label">{{ lang('Address Type') }} <span class="text-danger">*</span></label>
                         <select class="form-select" name="addresstypeid" id="addressType"></select>
@@ -188,8 +187,8 @@
               <form id="form-contact">
                   @csrf
                   @method('post')
-                  <input type="text" name="id" id="idContact">
-                  <input type="text" name="employeeidentitynumber" id="employeeIdentityContact">
+                  <input type="hidden" name="id" id="idContact">
+                  <input type="hidden" name="employeeidentitynumber" id="employeeIdentityContact">
                   <div class="mb-3">
                       <label class="form-label">{{ lang('Contact Type') }} <span class="text-danger">*</span></label>
                       <select class="form-select" name="contacttypeid" id="contactType"></select>

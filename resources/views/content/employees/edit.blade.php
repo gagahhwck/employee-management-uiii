@@ -113,6 +113,20 @@
       $('#button-contact').html('Update')
     });
 
+    $(".add-education").click(function() {
+      $("#employeeIdentityEdu").val($(this).data('id'));
+      $("#eduType").html('');
+      $("#gpaEdu").val('');
+      $("#startDateEdu").val('');
+      $("#startDateEdu").val('');
+      $("#fullnameEdu").val($(this).data('fullname-edu'));
+      $("#form-edu").attr('action', $(this).data('action'));
+      $("[name='_method']").val("POST");
+      $("#title-edu").html('Add Education History');
+      $('#button-edu').addClass('btn btn-primary');
+      $('#button-edu').html('Submit');
+    });
+
     $('#gender').select2(data_select2({
       placeholder: 'Select',
       url: apiUrl + '/4dca921574decc447fe18547a9121db7',
@@ -226,6 +240,31 @@
         }
       })
     }));
+    // end contact and social media
+
+    // education
+    $('#eduCategory').select2(data_select2({
+      placeholder: 'Select Category',
+      dropdownParent: '#educationModal',
+      url: apiUrl + '/87db2096cef82b7759f23a7961a01962',
+      callback: (response) => response.Data.map(function(item) {
+        return {
+          id: item.id,
+          text: item.description,
+        }
+      })
+    }));
+
+    $("#eduCategory").change(function () {
+      // console.log($('#eduCategory').val());
+      // if (item.id == 1 || item.id == 2) {
+      //   $('.sd-smp').removeClass('d-none');
+      // }
+      // if (item.id == 3) {
+      //   $('.sd-smp').addClass('d-none');
+      //   $('.sma').removeClass('d-none');
+      // }
+    });
 
 
   });
@@ -350,7 +389,7 @@ function onInput(e){
 
       <!-- education -->
       <div id="employee-education" class="content">
-        education
+        @include('content.employees.steps.employee-education')
       </div>
 
       <!-- bank -->
