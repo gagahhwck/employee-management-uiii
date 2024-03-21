@@ -8,7 +8,7 @@
       <form>
           <div class="input-group">
             <button
-                type="button" class="btn btn-sm btn-primary add-education" data-bs-toggle="modal" data-id="{{ $data->employee_identity_number }}" data-fullname-edu="{{ strtoupper($data->fullname) }}" data-action="{{ api_url('/81b365d7cbd61e2520cbfb734380825e') }}" data-bs-target="#educationModal">
+                type="button" class="btn btn-sm btn-primary add-education" data-bs-toggle="modal" data-id="{{ $data->employee_identity_number }}" data-fullname-edu="{{ strtoupper($data->name) }}" data-front-title="{{ $data->fronttitle }}" data-back-title="{{ $data->backtitle }}" data-action="{{ api_url('/30e33c31b666c068ec302d7e7d895833') }}" data-bs-target="#educationModal">
                 <i class="fas fa-plus"></i> {{ lang('Add Data') }}
             </button>
           </div>
@@ -21,7 +21,7 @@
             <tr>
                 <th>{{ lang('Institution') }}</th>
                 <th>{{ lang('Study Program') }}</th>
-                <th>{{ lang('GPA') }}</th>
+                <th>{{ lang('Final Score') }}</th>
                 <th>{{ lang('Start Date') }}</th>
                 <th>{{ lang('End Date') }}</th>
                 <th>{{ lang('Duration') . ' ('. lang('Years') . ')' }}</th>
@@ -39,23 +39,17 @@
             <td>{{ date('d-F-Y', strtotime($item->end_date)) }}</td>
             <td>{{ $item->durasi }}</td>
             <td class="text-center">
-              {!! $item->active_status == 1 ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}
+              {!! $item->active_status == 0 ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}
             </td>
             <td>
-              {{-- <button
+              <button
                 type="button" class="btn edit-education"
-                data-id="{{ $item->employee_address_id }}"
-                data-employee="{{ $item->employee_identity_number }}"
-                data-address_type_id="{{ $item->address_type_id }}"
-                data-address_type="{{ $item->address_type_name }}"
-                data-address="{{ $item->address }}"
-                data-city_id="{{ $item->city_region_id }}"
-                data-city="{{ $item->city_region_name }}"
-                data-postal_code="{{ $item->postal_code }}"
+                data-url_education="{{ api_url('/2e029f22248e8141d6cdb669198d51be/'.$item->employee_identity_number) }}"
+                data-url_education_doc="{{ api_url('/4d445686022c1896439b81fd6fb2a6c5/'.$item->employee_identity_number) }}"
                 data-action="{{ api_url('/8fc9070f7524bd116db7d089a3e605dc') }}"
                 data-bs-toggle="modal" data-bs-target="#educationModal">
                 <i class="text-warning fas fa-pen"></i>
-              </button> --}}
+              </button>
             </td>
           </tr>
           @empty
@@ -68,7 +62,7 @@
   </div>
 
 <div class="modal fade" id="educationModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-xl">
+    <div class="modal-dialog modal-lg">
         <div class="modal-content bg-body">
             <div class="modal-body">
                 <div class="mb-2">
@@ -85,63 +79,69 @@
                             <label class="form-label">{{ lang('Education Category') }} <span class="text-danger">*</span></label>
                             <select class="form-select" name="educationcategoryid" id="eduCategory"></select>
                         </div>
-                        <div class="sd-smp d-none">
+                        <div id="sd-smp" class="d-none">
                           <div class="mb-2">
-                            <label class="form-label">{{ lang('Istitution') }} <span class="text-danger">*</span></label>
-                            <input class="form-control" type="text" name="" id="">
+                            <label class="form-label">{{ lang('School Name') }} <span class="text-danger">*</span></label>
+                            <input class="form-control" type="text" name="schoolname" id="eduInstitution">
                           </div>
                         </div>
-                        <div class="sma d-none">
+                        <div id="sma" class="d-none">
                           <div class="mb-2">
-                            <label class="form-label">{{ lang('Country') }} <span class="text-danger">*</span></label>
-                            <select class="form-select" id="country"></select>
+                            <label class="form-label">{{ lang('Country') }}</label>
+                            <select class="form-select" id="countryEdu"></select>
                           </div>
                           <div class="mb-2">
-                            <label class="form-label">{{ lang('Province') }} <span class="text-danger">*</span></label>
-                            <select class="form-select" id="province"></select>
+                            <label class="form-label">{{ lang('Province') }}</label>
+                            <select class="form-select" id="provinceEdu"></select>
                           </div>
                           <div class="mb-2">
-                            <label class="form-label">{{ lang('City') }} <span class="text-danger">*</span></label>
-                            <select class="form-select" name="cityregionid" id="city"></select>
+                            <label class="form-label">{{ lang('City') }}</label>
+                            <select class="form-select" id="cityEdu"></select>
+                          </div>
+                          <div class="mb-2">
+                            <label class="form-label">{{ lang('School Name') }} <span class="text-danger">*</span></label>
+                            <button class="btn btn-link btn-other px-0" type="button">({{ lang('Other School') }})</button>
+                            <input class="form-control d-none other-input" name="schoolname" id="schoolName" type="text" placeholder="{{ lang('Other School') }}">
+                            <select class="form-select other-select" name="schoolid" id="HighSchoolEdu"></select>
                           </div>
                         </div>
                         <div class="sarjana d-none">
                           <div class="mb-2">
                             <label class="form-label">{{ lang('Istitution') }} <span class="text-danger">*</span></label>
-                            <a href="#" type="button">({{ lang('Other Istitution') }})</a>
-                            <input class="form-control d-none other-istitution" type="text">
-                            <select class="form-select" name="" id=""></select>
+                            <button class="btn btn-link btn-other px-0" type="button">({{ lang('Other Institution') }})</button>
+                            <input class="form-control d-none other-input" name="schoolname" type="text" placeholder="{{ lang('Other Institution') }}">
+                            <select class="form-select other-select" name="school_id" id="institutionList"></select>
                           </div>
                           <div class="mb-2">
                             <label class="form-label">{{ lang('Study Program') }} <span class="text-danger">*</span></label>
-                            <a href="#" type="button">({{ lang('Other Study Program') }})</a>
-                            <input class="form-control d-none other-study-program" type="text">
-                            <select class="form-select" name="" id=""></select>
+                            <button class="btn btn-link btn-other-study px-0" type="button">({{ lang('Other Study Program') }})</button>
+                            <input class="form-control d-none other-input-study" name="program_name" type="text" placeholder="{{ lang('Other Study Program') }}">
+                            <select class="form-select other-select-study" name="educationprogramid" id="eduProgramList"></select>
                           </div>
                         </div>
                       </div>
                       <div class="col-md-6">
                         <div class="mb-2">
-                          <label class="form-label">{{ lang('GPA') }} <span class="text-danger">*</span></label>
-                          <input class="form-control" type="text">
+                          <label class="form-label">{{ lang('Final Score') }} <span class="text-danger">*</span></label>
+                          <input class="form-control" type="text" name="finalscore" id="finalScore">
                         </div>
                         <div class="mb-2">
                           <label class="form-label">{{ lang('Start Date') }} <span class="text-danger">*</span></label>
-                          <input class="form-control" type="date" name="" id="">
+                          <input class="form-control" type="date" name="startdate" id="startDate">
                         </div>
                         <div class="mb-2">
                           <label class="form-label">{{ lang('End Date') }} <span class="text-danger">*</span></label>
-                          <input class="form-control" type="date" name="" id="">
+                          <input class="form-control" type="date" name="enddate" id="endDate">
                         </div>
                       </div>
                     </div>
-                    <div class="row sarjana d-none">
+                    <div class="sarjana row d-none">
                       <div class="mb-2">
                         <label class="form-label">{{ lang('Academic Degree') }} <span class="text-danger">*</span></label>
                         <div class="input-group">
-                          <input class="form-control" type="text">
+                          <input class="form-control" type="text" id="frontTitle" placeholder="{{ lang('Front Title') }}">
                           <input class="form-control text-center" type="text" id="fullnameEdu" disabled>
-                          <input class="form-control" type="text" id="">
+                          <input class="form-control" type="text" id="backTitle" placeholder="{{ lang('Back Title') }}">
                         </div>
                       </div>
                     </div>

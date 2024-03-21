@@ -61,6 +61,7 @@
 
     ajax_submit('#form-address', (response) => location.reload());
     ajax_submit('#form-contact', (response) => location.reload());
+    ajax_submit('#form-edu', (response) => location.reload());
 
     $(".add-address").click(function() {
       $("#employeeidentitynumber").val($(this).data('id'));
@@ -115,16 +116,103 @@
 
     $(".add-education").click(function() {
       $("#employeeIdentityEdu").val($(this).data('id'));
-      $("#eduType").html('');
+      $("#eduCategory").html('');
+      $("#eduInstitution").val('');
+      $("#countryEdu").html('');
+      $("#provinceEdu").html('');
+      $("#cityEdu").html('');
+      $('#schoolName').val('');
+      $('#institutionList').html('');
+      $('#eduProgramList').html('');
+      $("#finalScore").val('');
+      $("#startDate").val('');
+      $("#endDate").val('');
+      $("#frontTitle").val('');
+      $("#backTitle").val('');
       $("#gpaEdu").val('');
       $("#startDateEdu").val('');
       $("#startDateEdu").val('');
+      $("#sd-smp").addClass('d-none');
+      $("#sma").addClass('d-none');
+      $(".sarjana").addClass('d-none');
+      $('#frontTitle').val($(this).data('front-title'));
+      $('#backTitle').val($(this).data('back-title'));
       $("#fullnameEdu").val($(this).data('fullname-edu'));
       $("#form-edu").attr('action', $(this).data('action'));
       $("[name='_method']").val("POST");
       $("#title-edu").html('Add Education History');
       $('#button-edu').addClass('btn btn-primary');
       $('#button-edu').html('Submit');
+    });
+
+    $(".edit-education").click(function() {
+      $("#employeeIdentityEdu").val($(this).data('id'));
+      Swal.fire({
+          title: 'Please Wait !',
+          html: 'Loading...',
+          allowOutsideClick: false,
+          allowEscapeKey: false,
+          didOpen: () => {
+              Swal.showLoading();
+          },
+      });
+      $.get($(this).data('url_education_doc'), function(response){
+        console.log(response);
+      });
+      $.get($(this).data('url_education'), function(response){
+        console.log(response);
+        Swal.close();
+      });
+
+      $("#eduCategory").html('<option value="'+$(this).data('edu_category_id')+'" selected>'+$(this).data('edu_category')+'<option>');
+      $("#eduInstitution").val('');
+      $("#countryEdu").html('');
+      $("#provinceEdu").html('');
+      $("#cityEdu").html('');
+      $('#schoolName').val('');
+      $('#institutionList').html('');
+      $('#eduProgramList').html('');
+      $("#finalScore").val('');
+      $("#startDate").val('');
+      $("#endDate").val('');
+      $("#frontTitle").val($(this).data('front_title'));
+      $("#backTitle").val($(this).data('back_title'));
+      $("#gpaEdu").val($(this).data('gpa'));
+      $("#startDateEdu").val('');
+      $("#startDateEdu").val('');
+      $("#sd-smp").removeClass('d-none');
+      $("#sma").removeClass('d-none');
+      $(".sarjana").removeClass('d-none');
+      $("#fullnameEdu").val($(this).data('fullname-edu'));
+      $("#form-edu").attr('action', $(this).data('action'));
+      $("[name='_method']").val("POST");
+      $("#title-edu").html('Edit Education History');
+      $('#button-edu').addClass('btn btn-warning');
+      $('#button-edu').html('Submit');
+    });
+
+    $(".btn-other").click(function(){
+      if ($(".other-input").hasClass("d-none")) {
+        $('.other-input').removeClass('d-none');
+        $('.other-select').addClass('d-none');
+        $('.other-select').siblings('span').addClass('d-none');
+      } else {
+        $('.other-input').addClass('d-none');
+        $('.other-select').removeClass('d-none');
+        $('.other-select').siblings('span').removeClass('d-none');
+      }
+    });
+
+    $(".btn-other-study").click(function(){
+      if ($(".other-input-study").hasClass("d-none")) {
+        $('.other-input-study').removeClass('d-none');
+        $('.other-select-study').addClass('d-none');
+        $('.other-select-study').siblings('span').addClass('d-none');
+      } else {
+        $('.other-input-study').addClass('d-none');
+        $('.other-select-study').removeClass('d-none');
+        $('.other-select-study').siblings('span').removeClass('d-none');
+      }
     });
 
     $('#gender').select2(data_select2({
@@ -255,15 +343,105 @@
       })
     }));
 
+    // school
+    $('#countryEdu').select2(data_select2({
+      placeholder: 'Select Country',
+      dropdownParent: '#educationModal',
+      url: apiUrl + '/06438e76eea47b9bf69ba2fcb1e2cb58',
+      callback: (response) => response.Data.map(function(item) {
+        return {
+            id: item.countryid,
+            text: item.countryname,
+        }
+      })
+    }));
+
+    $("#countryEdu").change(function () {
+      $('#provinceEdu').val(null).trigger('change');
+      $('#provinceEdu').select2(data_select2({
+          placeholder: 'Select Province',
+          dropdownParent: '#educationModal',
+          url: apiUrl + '/6149250ac4ddaeec48682e5dd95e97ba/' + $('#countryEdu').val(),
+          callback: (response) => response.Data.map(function(item) {
+            return {
+                id: item.provinceid,
+                text: item.provincename,
+            }
+          })
+      }));
+    });
+
+    $("#provinceEdu").change(function () {
+      $('#cityEdu').val(null).trigger('change');
+      $('#cityEdu').select2(data_select2({
+          placeholder: 'Select City',
+          dropdownParent: '#educationModal',
+          url: apiUrl + '/f4968a236a3e8567e6997f48bbf47410/' + $('#countryEdu').val() + '/' + $('#provinceEdu').val() ,
+          callback: (response) => response.Data.map(function(item) {
+            return {
+                id: item.cityregionid,
+                text: item.cityregionname,
+            }
+          })
+      }));
+    });
+
+    $("#cityEdu").change(function () {
+      $('#HighSchoolEdu').val(null).trigger('change');
+      $('#HighSchoolEdu').select2(data_select2({
+          placeholder: 'Select School',
+          dropdownParent: '#educationModal',
+          url: apiUrl + '/df26ad9a308fe26a0d6dfce02570b7b3/0/' + $('#cityEdu').val() ,
+          callback: (response) => response.Data.map(function(item) {
+            return {
+                id: item.id,
+                text: item.name,
+            }
+          })
+      }));
+    });
+
+    // end school
+
+    $('#institutionList').select2(data_select2({
+      placeholder: 'Select Institution',
+      dropdownParent: '#educationModal',
+      url: apiUrl + '/d6b065e96d3522465cabd7ab2587b3dd',
+      callback: (response) => response.Data.map(function(item) {
+        return {
+          id: item.id,
+          text: item.name,
+        }
+      })
+    }));
+
+    $('#eduProgramList').select2(data_select2({
+      placeholder: 'Select Program',
+      dropdownParent: '#educationModal',
+      url: apiUrl + '/a9ca61237fc671767eb6b0626dd64ea2',
+      callback: (response) => response.Data.map(function(item) {
+        return {
+          id: item.id,
+          text: item.program_name+' - '+item.acronim,
+        }
+      })
+    }));
+
     $("#eduCategory").change(function () {
-      // console.log($('#eduCategory').val());
-      // if (item.id == 1 || item.id == 2) {
-      //   $('.sd-smp').removeClass('d-none');
-      // }
-      // if (item.id == 3) {
-      //   $('.sd-smp').addClass('d-none');
-      //   $('.sma').removeClass('d-none');
-      // }
+    var id = $('#eduCategory').val();
+    if (id == 1 || id == 2) {
+      $("#sd-smp").removeClass('d-none');
+      $('#sma').addClass('d-none');
+      $('.sarjana').addClass('d-none');
+    } else if (id == 3) {
+      $("#sd-smp").addClass('d-none');
+      $('#sma').removeClass('d-none');
+      $('.sarjana').addClass('d-none');
+    } else if (id > 3 && id < 15) {
+      $("#sd-smp").addClass('d-none');
+      $('#sma').addClass('d-none');
+      $('.sarjana').removeClass('d-none');
+    }
     });
 
 

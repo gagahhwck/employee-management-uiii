@@ -143,7 +143,7 @@
               <td>{{ $item->employee_status }}</td>
               <td>{{ $item->lamakerja }}</td>
               <td>{{ $item->age }}</td>
-              <td class="text-center">{!! $item->active_status == '1' ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}</td>
+              <td class="text-center">{!! $item->active_status == 1 ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}</td>
               <td>
                 <a href="{{ route('data-pegawai.show', $item->employee_identity_number) }}" data-bs-toggle="tooltip" title="detail">
                   <i class="text-info fas fa-circle-info mx-2"></i>
@@ -162,23 +162,5 @@
     </div>
   </div>
 </div>
-{{-- <div class="card">
-  <div class="card-datatable table-responsive">
-    <table class="datatables-basic table table-bordered" id="employee-table">
-      <thead class="table-dark">
-        <tr>
-          <th>{{ lang('NRP') }}</th>
-          <th>{{ lang('Fullname') }}</th>
-          <th>{{ lang('Employee Classification Detail') }}</th>
-          <th>{{ lang('Periode of Employment') }}</th>
-          <th>{{ lang('Age') }}</th>
-          <th>{{ lang('Active Status') }}</th>
-          <th>{{ lang('Action') }}</th>
-        </tr>
-      </thead>
-      <tbody></tbody>
-    </table>
-  </div>
-</div> --}}
 
 @endsection

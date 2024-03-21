@@ -91,7 +91,7 @@
             "submenu": [{
                     "name": "Status Data",
                     "slug": "data-status.index",
-                    "permission": "admin-p3i",
+                    "permission": "old-admin-sdm",
                     "url": "/data-status"
                 },
                 {
