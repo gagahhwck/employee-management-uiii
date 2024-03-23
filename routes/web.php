@@ -59,4 +59,5 @@ Route::group(['middleware' => ['web', 'auth']], function () {
     Route::resource('/manage-dokumen-pribadi', EmployeeDocumentController::class)->name('index', 'employee-document.manage-dokumen-pribadi.index');
     // Route::delete('additional-reports/{additional_report}', [AdditionalReportController::class, 'destroy'])->name('additional-reports.destroy');
     // Route::delete('additionals/{additional}', [AdditionalController::class, 'destroy'])->name('additionals.destroy');
+    Route::post('/bank-store', [ManagementEmployeeController::class, 'store_bank_doc'])->name('store-bank');
 });

@@ -1,6 +1,7 @@
 <?php
 
 use Barryvdh\DomPDF\Facade\Pdf;
+use GuzzleHttp\Exception\GuzzleException;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
@@ -272,6 +273,60 @@ if (!function_exists('http_request')) {
       throw new HttpException(404, $response->json()['message']);
     }
     return $response;
+  }
+}
+
+if (!function_exists('http_post')) {
+  function http_post($url, $request)
+  {
+    $http = new \GuzzleHttp\Client;
+    $headers =[
+      'key'       => config('setting.api_key'),
+      'user-agent'=> request()->userAgent(),
+      'ip'        => request()->ip(),
+      'log-name'  => config('app.name')
+    ];
+    $multipart = [];
+    try {
+        $i = 0;
+        foreach ($request->all() as $key => $item) {
+            if (is_array($item)) {
+                foreach($item as $multiKey => $multiValue){
+                    if (is_array($multiValue)) {
+                        foreach ($multiValue as $tripleKey => $tripleValue) {
+                            $multipart[$i]['name']      = $key . '['. $multiKey .']['. $tripleKey .']';
+                            $multipart[$i]['contents']  = (is_array($tripleValue) ? reset($tripleValue) : $tripleValue);
+                            $i++;
+                        }
+                    } else {
+                        $multipart[$i]['name']  = $key . '['. $multiKey .']';
+                        if ($request->hasFile($key)){
+                            $multipart[$i]['contents'] = fopen($request->file($key[$multiKey])->getPathname(), 'r');
+                            $multipart[$i]['filename'] = $request->file($key[$multiKey])->getClientOriginalName();
+                        } else {
+                            $multipart[$i]['contents'] = $multiValue;
+                        }
+                        $i++;
+                    }
+                }
+            } else {
+                $multipart[$i]['name'] = $key;
+                if ($request->hasFile($key)){
+                    $multipart[$i]['contents'] = fopen($request->file($key)->getPathname(), 'r');
+                    $multipart[$i]['filename'] = $request->file($key)->getClientOriginalName();
+                } else {
+                    $multipart[$i]['contents'] = $item;
+                }
+                $i++;
+            }
+        }
+        $send = $http->request('POST', config('setting.api_url') . $url, ['multipart' => $multipart, 'headers'  => $headers]);
+        $get = $send->getBody();
+        $res = json_decode($get, true);
+        return $res;
+    } catch (GuzzleException $e) {
+      return response()->make($e->getResponse()->getBody(true), $e->getCode());
+    }
   }
 }
 

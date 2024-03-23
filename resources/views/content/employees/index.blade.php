@@ -38,69 +38,58 @@
 @section('page-script')
 <script>
   $(document).ready(function() {
-  // let table = $('#employee-table').DataTable({
-  //         data: @json($response),
-  //         columns: [
-  //             {data: 'employee_identity_number', name: 'employee_identity_number'},
-  //             {data: 'fullname', name: 'fullname'},
-  //             {data: 'employee_status', name: 'employee_status'},
-  //             {data: 'lamakerja', name: 'lamakerja'},
-  //             {data: 'age', name: 'age'},
-  //             {data: 'active_status', name: 'active_status'},
-  //             {data: 'action', name: 'action', orderable: false, searchable: false},
-  //         ],
-  //         columnDefs: [{
-  //             "defaultContent": "-",
-  //             "targets": "_all"
-  //         }],
-  //         // show entries on table
-  //         lengthMenu: [
-  //             [25, 50, 100, -1],
-  //             [25, 50, 100, "All"]
-  //         ],
-  //         order: [[0, 'asc']],
-  //         dom: 'Bfrtip',
-  //         // buttons: [
-  //         //     // {
-  //         //     //     text: "{{ lang('Add') }}",
-  //         //     //     className: "btn btn-primary",
-  //         //     //     action: function (e, dt, node, config) {
-  //         //     //         window.location.href = baseUrl + "/data-pegawai/create";
-  //         //     //     }
-  //         //     // },
-  //         //     // {
-  //         //     //     text: "{{ lang('Edit') }}",
-  //         //     //     className: "btn btn-warning",
-  //         //     //     action: function (e, dt, node, config) {
-  //         //     //         window.location.href = baseUrl + "/data-pegawai/" + $response.employee_identity_number + '/edit';
-  //         //     //     }
-  //         //     // },
-  //         //     // {
-  //         //     //     extend: 'collection',
-  //         //     //     text: "{{ lang('Export') }}",
-  //         //     //     className: "btn btn-secondary",
-  //         //     //     buttons: [
-  //         //     //         'copy',
-  //         //     //         'excel',
-  //         //     //         'csv',
-  //         //     //         'print'
-  //         //     //     ]
-  //         //     // },
-  //         // ],
-  //         responsive: true,
-  //         // language: {
-  //         //     searchPlaceholder: "{{ lang('Search') }}",
-  //         //     search: "",
-  //         //     lengthMenu: "MENU",
-  //         //     paginate: {
-  //         //         previous: "<i class='fa-solid fa-less-than'></i>",
-  //         //         next: "<i class='fa-solid fa-greater-than'></i>"
-  //         //     }
-  //         // },
-  //     });
+  let table = $('#table-employees').DataTable({
+          lengthMenu: [
+              [25, 50, 100, -1],
+              [25, 50, 100, "All"]
+          ],
+          order: [[0, 'desc']],
+          dom: 'Bfrtip',
+          // buttons: [
+              // {
+              //     text: "{{ lang('Add') }}",
+              //     className: "btn btn-primary",
+              //     action: function (e, dt, node, config) {
+              //         window.location.href = baseUrl + "/data-pegawai/create";
+              //     }
+              // },
+              // {
+              //     text: "{{ lang('Edit') }}",
+              //     className: "btn btn-warning",
+              //     action: function (e, dt, node, config) {
+              //         window.location.href = baseUrl + "/data-pegawai/" + $response.employee_identity_number + '/edit';
+              //     }
+              // },
+              // {
+              //     extend: 'collection',
+              //     text: "{{ lang('Export') }}",
+              //     className: "btn btn-secondary",
+                  // buttons: [
+                  //     'copy',
+                  //     'excel',
+                  //     'csv',
+                  //     'print'
+                  // ]
+              // },
+          // ],
+          responsive: true,
+          // language: {
+          //     searchPlaceholder: "{{ lang('Search') }}",
+          //     search: "",
+          //     lengthMenu: "MENU",
+          //     paginate: {
+          //         previous: "<i class='fa-solid fa-less-than'></i>",
+          //         next: "<i class='fa-solid fa-greater-than'></i>"
+          //     }
+          // },
+      });
 
       setTimeout(() => {
           $(".dt-button").removeClass('dt-button');
+          $(".buttons-html5").addClass('btn');
+          $(".buttons-html5").addClass('btn-secondary');
+          $(".buttons-print").addClass('btn');
+          $(".buttons-print").addClass('btn-secondary');
       }, 100);
   });
 </script>
@@ -127,11 +116,6 @@
     <div>
       <form>
         <div class="input-group">
-          <input type="text" class="form-control" name="q" placeholder="Search"
-              value="{{ request()->q }}">
-            <button class="btn btn-outline-secondary" type="submit">
-                <i class="fas fa-search"></i>
-            </button>
             <a class="btn btn-primary" href="{{ route('data-pegawai.create') }}"><i class="fas fa-plus"></i> {{ lang('Add Data') }}</a>
         </div>
       </form>
@@ -139,7 +123,7 @@
   </div>
     <div class="card-body">
       <div class="table-responsive">
-        <table class="table table-responsive table-borderless">
+        <table class="table table-hover table-striped" id="table-employees">
           <thead class="table-dark">
             <tr>
               <th>{{ lang('NRP') }}</th>
@@ -159,12 +143,12 @@
               <td>{{ $item->employee_status }}</td>
               <td>{{ $item->lamakerja }}</td>
               <td>{{ $item->age }}</td>
-              <td class="text-center">{!! $item->active_status == '1' ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}</td>
+              <td class="text-center">{!! $item->active_status == 1 ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}</td>
               <td>
-                <a href="{{ route('data-pegawai.show', $item->employee_identity_number) }}" data-bs-toggle="tooltip" title="Edit">
+                <a href="{{ route('data-pegawai.show', $item->employee_identity_number) }}" data-bs-toggle="tooltip" title="detail">
                   <i class="text-info fas fa-circle-info mx-2"></i>
                 </a>
-                <a href="{{ route('data-pribadi-pegawai.edit', $item->employee_identity_number) }}" data-bs-toggle="tooltip" title="Edit">
+                <a href="{{ route('data-pegawai.edit', $item->employee_identity_number) }}" data-bs-toggle="tooltip" title="Edit">
                   <i class="text-warning fas fa-pen"></i>
                 </a>
               </td>
@@ -178,23 +162,5 @@
     </div>
   </div>
 </div>
-{{-- <div class="card">
-  <div class="card-datatable table-responsive">
-    <table class="datatables-basic table table-bordered" id="employee-table">
-      <thead class="table-dark">
-        <tr>
-          <th>{{ lang('NRP') }}</th>
-          <th>{{ lang('Fullname') }}</th>
-          <th>{{ lang('Employee Classification Detail') }}</th>
-          <th>{{ lang('Periode of Employment') }}</th>
-          <th>{{ lang('Age') }}</th>
-          <th>{{ lang('Active Status') }}</th>
-          <th>{{ lang('Action') }}</th>
-        </tr>
-      </thead>
-      <tbody></tbody>
-    </table>
-  </div>
-</div> --}}
 
 @endsection
