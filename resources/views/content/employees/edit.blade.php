@@ -640,7 +640,7 @@ function onInput(e){
     <li class="breadcrumb-item">
       <a href="{{ route('employee-data.data-pegawai') }}">{{ lang('Manage Employee Data') }}</a>
     </li>
-    <li class="breadcrumb-item active">{{ lang('Edit') }}</li>
+    <li class="breadcrumb-item active">{{ lang('Edit').' - '. $data->name.' ('.$data->employee_identity_number.')' }}</li>
   </ol>
 </nav>
 <!-- Checkout Wizard -->

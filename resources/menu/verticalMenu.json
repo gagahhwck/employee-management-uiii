@@ -19,6 +19,7 @@
             "submenu": [{
                     "name": "Manage Employees",
                     "slug": "employee-data.data-pegawai",
+                    "permission":"old-admin-sdm",
                     "url": "/data-pegawai"
                 },
                 {
