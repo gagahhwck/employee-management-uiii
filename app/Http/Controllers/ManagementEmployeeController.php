@@ -114,5 +114,36 @@ class ManagementEmployeeController extends Controller
         return response()->json($document, 400);
       }
 
+      // Mengirim data ke '/account-data'
+      // $response = Http::post('http://example.com/account-data', [
+      //   'idemployee' => $request->idemployee,
+      //   'nama' => $request->nama,
+      //   'email' => $request->email,
+      //   'password' => $request->password,
+      // ]);
+
+      // Mendapatkan respons dari '/account-data'
+      // $responseData = $response->json();
+
+      // Jika respons berhasil, kirim data kedua ke '/account-data-document'
+      // if ($response->successful()) {
+      //     $file = $request->file('file');
+
+      //     // Mengirim data kedua ke '/account-data-document'
+      //     $documentResponse = Http::attach(
+      //         'file',
+      //         file_get_contents($file),
+      //         $file->getClientOriginalName()
+      //     )->post('http://example.com/account-data-document', [
+      //         'idemployee' => $responseData['idemployee'],
+      //     ]);
+
+      //     // Mengembalikan respons dari '/account-data-document'
+      //     return $documentResponse;
+      // } else {
+      //     // Jika respons dari '/account-data' tidak berhasil, kembalikan pesan error
+      //     return response()->json(['error' => 'Failed to send data to /account-data'], 500);
+      // }
+
     }
 }
