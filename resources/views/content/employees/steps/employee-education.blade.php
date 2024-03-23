@@ -1,3 +1,4 @@
+  {{-- EDUCATION --}}
   <div class="d-flex justify-content-between align-items-baseline">
     <div>
       <h5>
@@ -8,8 +9,15 @@
       <form>
           <div class="input-group">
             <button
-                type="button" class="btn btn-sm btn-primary add-education" data-bs-toggle="modal" data-id="{{ $data->employee_identity_number }}" data-fullname-edu="{{ strtoupper($data->name) }}" data-front-title="{{ $data->fronttitle }}" data-back-title="{{ $data->backtitle }}" data-action="{{ api_url('/30e33c31b666c068ec302d7e7d895833') }}" data-bs-target="#educationModal">
-                <i class="fas fa-plus"></i> {{ lang('Add Data') }}
+                type="button" class="btn btn-sm btn-primary add-education"
+                data-bs-toggle="modal"
+                data-id="{{ $data->employee_identity_number }}"
+                data-fullname-edu="{{ strtoupper($data->name) }}"
+                data-front-title="{{ $data->fronttitle }}"
+                data-back-title="{{ $data->backtitle }}"
+                data-action="{{ api_url('/30e33c31b666c068ec302d7e7d895833') }}"
+                data-bs-target="#educationModal">
+                  <i class="fas fa-plus"></i> {{ lang('Add Data') }}
             </button>
           </div>
       </form>
@@ -25,7 +33,7 @@
                 <th>{{ lang('Start Date') }}</th>
                 <th>{{ lang('End Date') }}</th>
                 <th>{{ lang('Duration') . ' ('. lang('Years') . ')' }}</th>
-                <th>{{ lang('Approval Status') }}</th>
+                <th class="text-center">{{ lang('Approval Status') }}</th>
                 <th>{{ lang('Action') }}</th>
             </tr>
         </thead>
@@ -39,7 +47,7 @@
             <td>{{ date('d-F-Y', strtotime($item->end_date)) }}</td>
             <td>{{ $item->durasi }}</td>
             <td class="text-center">
-              {!! $item->active_status == 0 ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}
+              {!! $item->active_status == 1 ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}
             </td>
             <td>
               <button
@@ -59,8 +67,13 @@
           @endforelse
         </tbody>
     </table>
+    <div class="text-center">
+      <button class="btn btn-sm btn-primary btn-prev" data-id="2" type="button">{{ lang('Back') }}</button>
+      <button class="btn btn-sm btn-primary btn-next" data-id="4" type="button">{{ lang('Next') }}</button>
+    </div>
   </div>
 
+{{-- EDUCATION MODAL --}}
 <div class="modal fade" id="educationModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg">
         <div class="modal-content bg-body">
@@ -71,8 +84,8 @@
                 <form id="form-edu">
                     @csrf
                     @method('post')
-                    <input type="text" name="id" id="id">
-                    <input type="text" name="employeeidentitynumber" id="employeeIdentityEdu">
+                    <input type="hidden" name="id" id="id">
+                    <input type="hidden" name="employeeidentitynumber" id="employeeIdentityEdu">
                     <div class="row">
                       <div class="col-md-6">
                         <div class="mb-2">
@@ -101,7 +114,7 @@
                           <div class="mb-2">
                             <label class="form-label">{{ lang('School Name') }} <span class="text-danger">*</span></label>
                             <button class="btn btn-link btn-other px-0" type="button">({{ lang('Other School') }})</button>
-                            <input class="form-control d-none other-input" name="schoolname" id="schoolName" type="text" placeholder="{{ lang('Other School') }}">
+                            <input class="form-control d-none other-input" name="schoolname" id="highSchool" type="text" placeholder="{{ lang('Other School') }}">
                             <select class="form-select other-select" name="schoolid" id="HighSchoolEdu"></select>
                           </div>
                         </div>
@@ -109,13 +122,13 @@
                           <div class="mb-2">
                             <label class="form-label">{{ lang('Istitution') }} <span class="text-danger">*</span></label>
                             <button class="btn btn-link btn-other px-0" type="button">({{ lang('Other Institution') }})</button>
-                            <input class="form-control d-none other-input" name="schoolname" type="text" placeholder="{{ lang('Other Institution') }}">
+                            <input class="form-control d-none other-input" name="schoolname" id="diplomaSchool" type="text" placeholder="{{ lang('Other Institution') }}">
                             <select class="form-select other-select" name="school_id" id="institutionList"></select>
                           </div>
                           <div class="mb-2">
                             <label class="form-label">{{ lang('Study Program') }} <span class="text-danger">*</span></label>
                             <button class="btn btn-link btn-other-study px-0" type="button">({{ lang('Other Study Program') }})</button>
-                            <input class="form-control d-none other-input-study" name="program_name" type="text" placeholder="{{ lang('Other Study Program') }}">
+                            <input class="form-control d-none other-input-study" name="program_name" id="programName" type="text" placeholder="{{ lang('Other Study Program') }}">
                             <select class="form-select other-select-study" name="educationprogramid" id="eduProgramList"></select>
                           </div>
                         </div>

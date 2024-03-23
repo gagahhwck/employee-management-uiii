@@ -1,3 +1,4 @@
+  {{-- ADDRESS --}}
   <div class="d-flex justify-content-between align-items-baseline">
     <div>
       <h5>
@@ -16,14 +17,14 @@
     </div>
   </div>
   <div class="table-responsive">
-    <table class="table">
+    <table class="table table-striped table-hover">
         <thead class="table-dark">
             <tr>
                 <th>{{ lang('Address Type') }}</th>
                 <th>{{ lang('Postal Adress') }}</th>
                 <th>{{ lang('City') }}</th>
                 <th>{{ lang('Postal Code') }}</th>
-                <th>{{ lang('Active Status') }}</th>
+                <th class="text-center">{{ lang('Active Status') }}</th>
                 <th>{{ lang('Action') }}</th>
             </tr>
         </thead>
@@ -54,12 +55,13 @@
           </tr>
           @empty
           <tr>
-            <td class="text-center" colspan="5">{{ lang('No Data Available') }}</td>
+            <td class="text-center" colspan="6">{{ lang('No Data Available') }}</td>
           </tr>
           @endforelse
         </tbody>
     </table>
   </div>
+  {{-- CONTACT --}}
   <hr>
   <div class="d-flex justify-content-between align-items-baseline">
     <div class="">
@@ -85,7 +87,7 @@
             <tr>
                 <th>{{ lang('Contact Type') }}</th>
                 <th>{{ lang('Description') }}</th>
-                <th>{{ lang('Active Status') }}</th>
+                <th class="text-center">{{ lang('Active Status') }}</th>
                 <th>{{ lang('Action') }}</th>
             </tr>
         </thead>
@@ -125,6 +127,7 @@
     </div>
   </div>
 
+{{-- ADDRESS MODAL --}}
 <div class="modal fade" id="addressModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content bg-body">
@@ -177,6 +180,7 @@
     </div>
 </div>
 
+{{-- CONTACT MODAL --}}
 <div class="modal fade" id="contactModal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog">
       <div class="modal-content bg-body">

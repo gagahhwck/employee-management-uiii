@@ -36,7 +36,7 @@
     <label class="form-label">{{ lang('Place & Date of Birth') }}</label>
     <div class="input-group">
       <input class="form-control" type="text" name="birthplace" placeholder="{{ lang('birthplace') }}" value="{{ $data->birthplace }}"/>
-      <input class="form-control" type="date" name="birthdate" value="{{ date('d-m-Y', strtotime($data->birthdate)) }}"/>
+      <input class="form-control" type="date" name="birthdate" value="{{ $data->birthdate }}"/>
     </div>
   </div>
   <div class="mb-3">
