@@ -64,7 +64,6 @@
     ajax_submit('#form-address', (response) => location.reload());
     ajax_submit('#form-contact', (response) => location.reload());
     ajax_submit('#form-edu', (response) => location.reload());
-    ajax_submit('#form-family', (response) => location.href = baseUrl + '/data-pegawai');
 
     // WIZARD CONTACT START
     $(".add-address").click(function() {
@@ -496,6 +495,66 @@
     }));
 
     // WIZARD BANK END
+
+    // WIZARD FAMILY MARTIAL START
+
+    $('.upload-family-card').click(function(){
+      console.log('berhasil');
+    });
+
+    $(".add-family").click(function() {
+      $("#employeeIdentityFamily").val($(this).data('id'));
+      $('#familyStatus').html('');
+      $('#identityCardFamily').val('');
+      $('#nameFamily').val('');
+      $('#birthPlaceFamily').val('');
+      $('#birthDateFamily').val('');
+      $('#genderFamily').html('');
+      $('#livingStatus').val('');
+      $("#title-family").html('Add Family Members');
+      $('#btn-family').addClass('btn btn-primary');
+      $('#btn-family').html('Submit');
+    });
+
+    $(".edit-family").click(function() {
+      $("#employeeIdentityFamily").val($(this).data('id'));
+      $('#familyStatus').html('');
+      $('#identityCardFamily').val('');
+      $('#nameFamily').val('');
+      $('#birthPlaceFamily').val('');
+      $('#birthDateFamily').val('');
+      $('#genderFamily').html('');
+      $('#livingStatus').val('');
+      $("#title-family").html('Edit Family Members');
+      $('#btn-family').addClass('btn btn-warning');
+      $('#btn-family').html('Submit');
+    });
+
+    $('#familyStatus').select2(data_select2({
+      placeholder: 'Select',
+      dropdownParent: '#familyModal',
+      url: apiUrl + '/2e1975e6ba12b258c7710296120ac20c',
+      callback: (response) => response.Data.map(function(item) {
+        return {
+          id: item.id,
+          text: item.relations,
+        }
+      })
+    }));
+
+    $('#genderFamily').select2(data_select2({
+      placeholder: 'Select',
+      dropdownParent : '#familyModal',
+      url: apiUrl + '/4dca921574decc447fe18547a9121db7',
+      callback: (response) => response.Data.map(function(item) {
+          return {
+              id: item.id,
+              text: item.nameen,
+          }
+      })
+    }));
+
+    // WIZARD FAMILY MARTIAL END
 
   });
 
