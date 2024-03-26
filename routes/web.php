@@ -1,19 +1,20 @@
 <?php
 
-use App\Http\Controllers\AbsencesController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\HolidayController;
+use App\Http\Controllers\AbsencesController;
 use App\Http\Controllers\ActivityController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\AttendanceController;
-use App\Http\Controllers\EmployeeDataApprovalController;
-use App\Http\Controllers\EmployeeDocumentController;
-use App\Http\Controllers\HolidayController;
+use App\Http\Controllers\ResetDeviceController;
 use App\Http\Controllers\LocalizationController;
-use App\Http\Controllers\ManagementEmployeeController;
-use App\Http\Controllers\PerformanceReportController;
-use App\Http\Controllers\PersonalEmployeeController;
 use App\Http\Controllers\StatusEmployeeController;
+use App\Http\Controllers\EmployeeDocumentController;
+use App\Http\Controllers\PersonalEmployeeController;
+use App\Http\Controllers\PerformanceReportController;
+use App\Http\Controllers\ManagementEmployeeController;
+use App\Http\Controllers\EmployeeDataApprovalController;
 
 /*
 |--------------------------------------------------------------------------
@@ -62,4 +63,6 @@ Route::group(['middleware' => ['web', 'auth']], function () {
     Route::resource('/hari-libur', HolidayController::class)->name('index','absents.holiday');
     Route::post('/bank-store', [ManagementEmployeeController::class, 'store_bank_doc'])->name('store-bank');
     Route::get('/approval', [EmployeeDataApprovalController::class, 'index'])->name('employee-data.approval');
+    Route::get('/reset-device', [ResetDeviceController::class, 'index'])->name('absents.reset-device');
+    Route::post('/reset-device', [ResetDeviceController::class, 'store'])->name('absents.reset-device.store');
 });

@@ -150,6 +150,11 @@
             "slug": "absents",
             "submenu": [
                 {
+                  "name": "Report Reset Device",
+                  "slug": "absents.reset-device",
+                  "url": "/reset-device"
+                },
+                {
                     "name": "Holiday",
                     "slug": "absents.holiday",
                     "url": "/hari-libur"

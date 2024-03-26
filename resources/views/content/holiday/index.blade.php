@@ -55,6 +55,9 @@
     <li class="breadcrumb-item">
       <a href="{{ route('home') }}">{{ lang('Home') }}</a>
     </li>
+    <li class="breadcrumb-item">
+      <a href="javascript:void(0)">{{ lang('Employee Absents') }}</a>
+    </li>
     <li class="breadcrumb-item active">
       <a href="{{ route('absents.holiday') }}">{{ lang('Holiday') }}</a>
     </li>
