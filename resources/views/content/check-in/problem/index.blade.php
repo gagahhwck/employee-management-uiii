@@ -1,6 +1,6 @@
 @extends('layouts/layoutMaster')
 
-@section('title', lang('Apps Problem Report'))
+@section('title', lang('Application Error'))
 
 @section('vendor-style')
 <link rel="stylesheet" href="{{ asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.css') }}">
@@ -27,8 +27,8 @@
 <script src="{{ asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.js') }}"></script>
 <script>
     $('document').ready(function(){
-        ajax_submit("#form-absents", (response) => location.href = baseUrl + '/laporan-aplikasi-bermasalah');
-        ajax_remove('.remove', (response) => location.href = baseUrl + '/laporan-aplikasi-bermasalah');
+        ajax_submit("#form-absents", (response) => location.href = baseUrl + '/aplikasi-error');
+        ajax_remove('.remove', (response) => location.href = baseUrl + '/aplikasi-error');
     });
 </script>
 @endsection
@@ -43,7 +43,7 @@
       <a href="javascript:void(0);">{{ lang('Employee Absents') }}</a>
     </li>
     <li class="breadcrumb-item active">
-      <a href="{{ route('absents.problem') }}">{{ lang('Apps Problem Report') }}</a>
+      <a href="{{ route('absents.problem') }}">{{ lang('Application Error') }}</a>
     </li>
   </ol>
 </nav>
@@ -51,7 +51,7 @@
   <div class="card-header d-flex justify-content-between align-items-baseline">
     <div class="">
         <h5>
-            {{ lang('Apps Problem Report') }}
+            {{ lang('Application Error') }}
         </h5>
     </div>
     <div class="">
@@ -62,7 +62,6 @@
                     <button class="btn btn-outline-secondary" type="submit">
                       <i class="fas fa-search"></i>
                   </button>
-                  <a href="{{ route('absents.problem') }}" class="btn btn-outline-info" data-toggle="tooltip" title="Reset" style="z-index: 0;"><i class="fas fa-undo"></i></a>
                   <a href="{{ route('absents.problem.create') }}" class="btn btn-primary" data-toggle="tooltip" title="Add New Absent" style="z-index: 0;"><i class="fas fa-plus"></i></a>
             </div>
         </form>

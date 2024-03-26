@@ -13,7 +13,7 @@ class AbsencesController extends Controller
      */
     public function index(Request $request)
     {
-      $response = json_decode(http_request('get', '/absents', array_merge(['include' => 'present_status,detail_present_status', 'attributes' => 'status_display'],$request->all())));
+      $response = json_decode(http_request('get', '/absents', array_merge(['include' => 'present_status,detail_present_status,user.mapping_employee_user.employee', 'attributes' => 'status_display'],$request->all())));
       return view('content.absences.index', compact('response'));
     }
 
@@ -109,6 +109,7 @@ class AbsencesController extends Controller
     public function application(Request $request)
     {
         $response = json_decode(http_request('get', '/absents/applications', array_merge(['include' => 'present_status,user', 'attributes' => 'status_display'],$request->all())));
+        dd($response);
         return view('content.absences.application', compact('response'));
     }
 }

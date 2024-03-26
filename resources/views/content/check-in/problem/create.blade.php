@@ -89,7 +89,7 @@
                         title: result.value.success ? 'Success' : 'Failed',
                         text: result.value.message
                     });
-                    location.href = baseUrl + '/laporan-aplikasi-bermasalah';
+                    location.href = baseUrl + '/aplikasi-error';
                 }
             });
         });

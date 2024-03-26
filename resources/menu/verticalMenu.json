@@ -24,7 +24,6 @@
                 {
                     "name": "Employee Data Approval",
                     "slug": "employee-data.approval",
-                    "permission": "admin-p3i",
                     "url": "/approval"
                 },
                 {
@@ -97,7 +96,7 @@
                 {
                     "name": "Manage Employee Status",
                     "slug": "kelola-status.index",
-                    "permission": "admin-p3i",
+                    "permission": "old-admin-sdm",
                     "url": "/kelola-status"
                 },
                 {
@@ -148,21 +147,25 @@
             "name": "Employee Absents",
             "icon": "menu-icon tf-icons fas fa-clock",
             "slug": "absents",
-            "permission": "admin-p3i",
-            "submenu": [{
-                    "name": "Absences",
+            "submenu": [
+                {
+                    "name": "Holiday",
+                    "slug": "absents.holiday",
+                    "url": "/hari-libur"
+                },
+                {
+                    "name": "Leave",
                     "slug": "absents.Absences",
                     "url": "/ketidakhadiran"
                 },
                 {
-                    "name": "Application Problem",
+                    "name": "Application Error",
                     "slug": "absents.problem",
-                    "url": "/laporan-aplikasi-bermasalah"
+                    "url": "/aplikasi-error"
                 },
                 {
-                    "name": "Approval of Absence",
+                    "name": "Approval Leave",
                     "slug": "absents.approval",
-                    "permission": "approval-absence",
                     "url": "/persetujuan-ketidakhadiran"
                 }
             ]
