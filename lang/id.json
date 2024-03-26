@@ -13,7 +13,7 @@
     "Guide" : "Panduan",
     "Employee Absents" : "Absensi Pegawai",
     "Absences" : "Ketidakhadiran",
-    "Application Problem" : "Aplikasi Bermasalah",
+    "Application Error" : "Aplikasi Bermasalah",
     "Approval of Absence" : "Persetujuan Ketidakhadiran",
     "Attendance" : "Absensi Kehadiran",
     "Letter": "Surat",
@@ -144,5 +144,8 @@
     "Active Status": "Status Aktif",
     "Employee Documents": "Dokumen Pegawai",
     "Employee Personal Documents" : "Dokumen Pribadi Pegawai",
-    "Manage Personal Documents": "Kelola Dokumen Pribadi"
+    "Manage Personal Documents": "Kelola Dokumen Pribadi",
+    "Holiday": "Hari Libur",
+    "Leave": "Cuti/Ketidakhadiran",
+    "Approval Leave": "Approval Cuti/Ketidakhadiran"
 }

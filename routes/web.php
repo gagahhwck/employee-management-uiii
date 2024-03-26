@@ -1,17 +1,21 @@
 <?php
 
-use App\Http\Controllers\AbsencesController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\HolidayController;
+use App\Http\Controllers\AbsencesController;
 use App\Http\Controllers\ActivityController;
+use App\Http\Controllers\AttendanceConfigController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\AttendanceController;
-use App\Http\Controllers\EmployeeDocumentController;
+use App\Http\Controllers\ResetDeviceController;
 use App\Http\Controllers\LocalizationController;
-use App\Http\Controllers\ManagementEmployeeController;
-use App\Http\Controllers\PerformanceReportController;
-use App\Http\Controllers\PersonalEmployeeController;
 use App\Http\Controllers\StatusEmployeeController;
+use App\Http\Controllers\EmployeeDocumentController;
+use App\Http\Controllers\PersonalEmployeeController;
+use App\Http\Controllers\PerformanceReportController;
+use App\Http\Controllers\ManagementEmployeeController;
+use App\Http\Controllers\EmployeeDataApprovalController;
 
 /*
 |--------------------------------------------------------------------------
@@ -51,13 +55,16 @@ Route::group(['middleware' => ['web', 'auth']], function () {
     Route::get('/absensi/{user}/excel-user', [AttendanceController::class ,'excelUser'])->name('attendance.excel-user');
     Route::get('/absensi/user/{id}', [AttendanceController::class , 'user'])->name('presents.user');
     Route::resource('/ketidakhadiran', AbsencesController::class)->name('index', 'absents.Absences')->except('store','update','destroy','show');
-    Route::get('/laporan-aplikasi-bermasalah', [AbsencesController::class, 'problem'])->name('absents.problem');
-    Route::get('/laporan-aplikasi-bermasalah/create', [AbsencesController::class , 'problem_create'])->name('absents.problem.create');
-    Route::get('/laporan-aplikasi-bermasalah/{id}/edit', [AbsencesController::class, 'problem_edit'])->name('absents.problem.edit');
+    Route::get('/aplikasi-error', [AbsencesController::class, 'problem'])->name('absents.problem');
+    Route::get('/aplikasi-error/create', [AbsencesController::class , 'problem_create'])->name('absents.problem.create');
+    Route::get('/aplikasi-error/{id}/edit', [AbsencesController::class, 'problem_edit'])->name('absents.problem.edit');
     Route::get('/persetujuan-ketidakhadiran', [AbsencesController::class, 'application'])->name('absents.approval');
     Route::resource('/data-status-pegawai', StatusEmployeeController::class)->name('index', 'employment-status.data-status-pegawai.index');
     Route::resource('/manage-dokumen-pribadi', EmployeeDocumentController::class)->name('index', 'employee-document.manage-dokumen-pribadi.index');
-    // Route::delete('additional-reports/{additional_report}', [AdditionalReportController::class, 'destroy'])->name('additional-reports.destroy');
-    // Route::delete('additionals/{additional}', [AdditionalController::class, 'destroy'])->name('additionals.destroy');
+    Route::resource('/hari-libur', HolidayController::class)->name('index','absents.holiday');
     Route::post('/bank-store', [ManagementEmployeeController::class, 'store_bank_doc'])->name('store-bank');
+    Route::get('/approval', [EmployeeDataApprovalController::class, 'index'])->name('employee-data.approval');
+    Route::get('/reset-device', [ResetDeviceController::class, 'index'])->name('absents.reset-device');
+    Route::post('/reset-device', [ResetDeviceController::class, 'store'])->name('absents.reset-device.store');
+    Route::get('/pengaturan', [AttendanceConfigController::class, 'index'])->name('absents.configuration');
 });

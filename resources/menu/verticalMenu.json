@@ -25,7 +25,6 @@
                 {
                     "name": "Employee Data Approval",
                     "slug": "employee-data.approval",
-                    "permission": "admin-p3i",
                     "url": "/approval"
                 },
                 {
@@ -98,7 +97,7 @@
                 {
                     "name": "Manage Employee Status",
                     "slug": "kelola-status.index",
-                    "permission": "admin-p3i",
+                    "permission": "old-admin-sdm",
                     "url": "/kelola-status"
                 },
                 {
@@ -149,23 +148,40 @@
             "name": "Employee Absents",
             "icon": "menu-icon tf-icons fas fa-clock",
             "slug": "absents",
-            "permission": "admin-p3i",
-            "submenu": [{
-                    "name": "Absences",
+            "submenu": [
+                {
+                  "name": "Report Reset Device",
+                  "slug": "absents.reset-device",
+                  "permission":"old-admin-sdm",
+                  "url": "/reset-device"
+                },
+                {
+                    "name": "Holiday",
+                    "slug": "absents.holiday",
+                    "url": "/hari-libur"
+                },
+                {
+                    "name": "Leave",
                     "slug": "absents.Absences",
                     "url": "/ketidakhadiran"
                 },
                 {
-                    "name": "Application Problem",
+                    "name": "Application Error",
                     "slug": "absents.problem",
-                    "url": "/laporan-aplikasi-bermasalah"
+                    "url": "/aplikasi-error"
                 },
                 {
-                    "name": "Approval of Absence",
-                    "slug": "absents.approval",
-                    "permission": "approval-absence",
+                    "name": "Approval Leave",
+                    "slug": "absent.approval",
+                    "permission": "absent.approval",
                     "url": "/persetujuan-ketidakhadiran"
-                }
+                },
+                {
+                  "name": "Attendance Configuration",
+                  "slug": "absents.configuration",
+                  "permission":"old-admin-sdm",
+                  "url": "/pengaturan"
+              }
             ]
         },
         {
