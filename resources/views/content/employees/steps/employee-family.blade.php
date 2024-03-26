@@ -6,14 +6,21 @@
       </h5>
     </div>
     <div>
+      @if ($family_doc == null)
+      <button class="btn btn-sm btn-primary upload-family-card"
+      data-bs-toggle="modal"
+      data-bs-target="#familyCardModal">
+      {{ lang('Upload Family Card') }}</button>
+      @else
       <button
-          type="button" class="btn btn-sm btn-primary add-family"
-          data-bs-toggle="modal"
-          data-id="{{ $data->employee_identity_number }}"
-          data-action="" data-bs-target="#familyModal">
-          <i class="fas fa-plus"></i> {{ lang('Add Data') }}
+        type="button" class="btn btn-sm btn-primary add-family"
+        data-bs-toggle="modal"
+        data-id="{{ $data->employee_identity_number }}"
+        data-action="" data-bs-target="#familyModal">
+        <i class="fas fa-plus"></i> {{ lang('Add Data') }}
       </button>
-      <a class="btn btn-sm btn-primary" data-fancybox="pdf" href="{{ $family_doc->url }}">
+      @endif
+      <a class="btn btn-sm btn-primary {{ $family_doc == null ? 'disabled' : '' }}" data-fancybox="pdf" href="{{ $family_doc ? $family_doc->url : '' }}">
         {{ lang('View Family Card') }}
       </a>
     </div>
@@ -43,6 +50,8 @@
             <td>
               <button
                 type="button" class="btn edit-family"
+                data-relation_id="{{ $item->family_relationship_id }}"
+                data-relation="{{ $item->relations }}"
                 data-bs-toggle="modal" data-bs-target="#familyModal">
                 <i class="text-warning fas fa-pen"></i>
               </button>
@@ -68,7 +77,7 @@
       <form>
         <div class="input-group">
           <button
-            type="button" class="btn btn-sm btn-primary add-martial"
+            type="button" class="btn btn-sm btn-primary add-martial {{ $family_doc == null ? 'disabled' : '' }}"
             data-id="{{ $data->employee_identity_number }}"
             data-action=""
             data-bs-toggle="modal"
@@ -112,15 +121,15 @@
             </td>
             <td>
               <button
-                type="button" class="btn edit-martial"
-                data-bs-toggle="modal" data-bs-target="#martialModal">
+                type="button" class="btn edit-family"
+                data-bs-toggle="modal" data-bs-target="#familyModal">
                 <i class="text-warning fas fa-pen"></i>
               </button>
             </td>
           </tr>
           @empty
           <tr>
-            <td class="text-center" colspan="4">{{ lang('No Data Available') }}</td>
+            <td class="text-center" colspan="6">{{ lang('No Data Available') }}</td>
           </tr>
           @endforelse
         </tbody>
@@ -132,51 +141,87 @@
     </div>
   </div>
 
-{{-- ADDRESS MODAL --}}
+{{-- FAMILY MODAL --}}
 <div class="modal fade" id="familyModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content bg-body">
             <div class="modal-body">
                 <div class="mb-2">
-                    <h5 id="title-address"></h5>
+                    <h5 id="title-family"></h5>
                 </div>
-                <form id="form-address">
+                <form id="form-family">
                     @csrf
                     @method('post')
                     <input type="hidden" name="id" id="id">
-                    <input type="hidden" name="employeeidentitynumber" id="employeeidentitynumber">
-                    <div class="mb-3">
-                        <label class="form-label">{{ lang('Address Type') }} <span class="text-danger">*</span></label>
-                        <select class="form-select" name="addresstypeid" id="addressType"></select>
-                        <span class="invalid-feedback"></span>
+                    <input type="hidden" name="employeeidentitynumber" id="employeeIdentityFamily">
+                    <div class="mb-2">
+                        <label class="form-label">{{ lang('Family Status') }} <span class="text-danger">*</span></label>
+                        <select class="form-select" name="" id="familyStatus"></select>
                     </div>
-                    <div class="mb-3">
-                        <label class="form-label">{{ lang('Postal Address') }} <span class="text-danger">*</span></label>
-                        <textarea class="form-control" name="address" id="address" cols="30" rows="10"></textarea>
-                        <span class="invalid-feedback"></span>
+                    <div class="mb-2">
+                        <label class="form-label">{{ lang('Identity Card or Passport') }} <span class="text-danger">*</span></label>
+                        <input class="form-control" type="number" id="identityCardFamily">
                     </div>
-                    <div class="mb-3">
-                        <label class="form-label">{{ lang('Country') }} <span class="text-danger">*</span></label>
-                        <select class="form-select" id="country"></select>
-                        <span class="invalid-feedback"></span>
+                    <div class="mb-2">
+                        <label class="form-label">{{ lang('Full Name') }} <span class="text-danger">*</span></label>
+                        <input class="form-control" type="text" id="nameFamily">
                     </div>
-                    <div class="mb-3">
-                      <label class="form-label">{{ lang('Province') }} <span class="text-danger">*</span></label>
-                      <select class="form-select" id="province"></select>
-                      <span class="invalid-feedback"></span>
+                    <div class="mb-2">
+                      <label class="form-label">{{ lang('Birthplace') }} <span class="text-danger">*</span></label>
+                      <input class="form-control" type="text" id="birthPlaceFamily">
                     </div>
-                    <div class="mb-3">
-                      <label class="form-label">{{ lang('City') }} <span class="text-danger">*</span></label>
-                      <select class="form-select" name="cityregionid" id="city"></select>
-                      <span class="invalid-feedback"></span>
+                    <div class="mb-2">
+                      <label class="form-label">{{ lang('Date of Birth') }} <span class="text-danger">*</span></label>
+                      <input class="form-control" type="date" name="" id="birthDateFamily">
                     </div>
-                    <div class="mb-3">
-                      <label class="form-label">{{ lang('Postal Code') }} <span class="text-danger">*</span></label>
-                      <input type="number" class="form-control" name="postalcode" id="postalcode">
-                      <span class="invalid-feedback"></span>
+                    <div class="mb-2">
+                      <label class="form-label">{{ lang('Gender') }} <span class="text-danger">*</span></label>
+                      <select class="form-select" name="" id="genderFamily"></select>
                     </div>
-                    <div class="text-end">
-                        <button class="btn" id="button-address" type="submit"></button>
+                    <div class="mb-2">
+                      <label class="form-label">{{ lang('Living Status') }} <span class="text-danger">*</span></label>
+                      <select class="form-select" name="" id="livingStatus">
+                        <option value="">Select</option>
+                        <option value="1">{{ lang('Alive') }}</option>
+                        <option value="0">{{ lang('Dead') }}</option>
+                      </select>
+                    </div>
+                    {{-- <div class="row">
+                      <div class="col-md-6">
+                        <span>{{ lang('Birth Certificate Document') }}</span>
+                        <hr class="m-0">
+                        <div class="mb-2">
+                          <label class="form-label">{{ lang('Document Number') }} <span class="text-danger">*</span></label>
+                          <input class="form-control" type="number" name="" id="documentBirthFamily">
+                        </div>
+                        <div class="mb-2">
+                          <label class="form-label">{{ lang('Document Date') }} <span class="text-danger">*</span></label>
+                          <input class="form-control" type="text" name="" id="documentDateFamily">
+                        </div>
+                        <div class="mb-2">
+                          <label class="form-label">{{ lang('Upload Evidance') }} <span class="text-danger">*</span></label>
+                          <input class="form-control" type="file" name="" id="documentFileFamily">
+                        </div>
+                      </div>
+                      <div class="col-md-6">
+                        <span>{{ lang('ID Card Document') }}</span>
+                        <hr class="m-0">
+                        <div class="mb-2">
+                          <label class="form-label">{{ lang('Document Number') }} <span class="text-danger">*</span></label>
+                          <input class="form-control" type="number" name="" id="documenttBirthFamily">
+                        </div>
+                        <div class="mb-2">
+                          <label class="form-label">{{ lang('Document Date') }} <span class="text-danger">*</span></label>
+                          <input class="form-control" type="text" name="" id="documenttDateFamily">
+                        </div>
+                        <div class="mb-2">
+                          <label class="form-label">{{ lang('Upload Evidance') }} <span class="text-danger">*</span></label>
+                          <input class="form-control" type="file" name="" id="documenttFileFamily">
+                        </div>
+                      </div>
+                    </div> --}}
+                    <div class="mt-3 text-end">
+                        <button class="btn" id="btn-family" type="submit"></button>
                         <button type="button" class="btn btn-outline-dark" data-bs-dismiss="modal" aria-label="Close">{{ lang('Close') }}</button>
                     </div>
                 </form>
@@ -221,6 +266,35 @@
                       <button class="btn" id="button-contact" type="submit"></button>
                       <button type="button" class="btn btn-outline-dark" data-bs-dismiss="modal" aria-label="Close">{{ lang('Close') }}</button>
                   </div>
+              </form>
+          </div>
+      </div>
+  </div>
+</div>
+
+{{-- DOCUMENT MODAL --}}
+<div class="modal fade" id="familyCardModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+      <div class="modal-content bg-body">
+          <div class="modal-body">
+              <div class="mb-2">
+                  <h5>{{ lang('Upload Family Card') }}</h5>
+              </div>
+              <form id="formFamilyCard">
+                @csrf
+                @method('post')
+                <div class="mb-2">
+                  <label class="form-label">{{ lang('Document Date') }} <span class="text-danger">*</span></label>
+                  <input class="form-control" type="date" name="" id="dateFamilyCard">
+                </div>
+                <div class="mb-2">
+                  <label class="form-label">{{ lang('Upload Evidance') }} <span class="text-danger">*</span></label>
+                  <input class="form-control" type="file" name="" id="fileFamilyCard">
+                </div>
+                <div class="mt-3 text-end">
+                  <button class="btn btn-primary" type="submit">{{ lang('Submit') }}</button>
+                  <button type="button" class="btn btn-outline-dark" data-bs-dismiss="modal" aria-label="Close">{{ lang('Close') }}</button>
+                </div>
               </form>
           </div>
       </div>
