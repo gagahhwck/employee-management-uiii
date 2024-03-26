@@ -165,7 +165,7 @@
                 },
                 {
                     "name": "Approval Leave",
-                    "slug": "absents.approval",
+                    "slug": "absent.approval",
                     "url": "/persetujuan-ketidakhadiran"
                 }
             ]

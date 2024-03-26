@@ -1,6 +1,6 @@
 @extends('layouts/layoutMaster')
 
-@section('title', lang('Absences Approval'))
+@section('title', lang('Approval Leave'))
 
 @section('vendor-style')
 <link rel="stylesheet" href="{{ asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.css') }}">
@@ -25,50 +25,119 @@
 @section('page-script')
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <script>
-    $('document').ready(function(){
-        ajax_submit('.approve', response => location.reload());
-        $(".reject").click(function () {
-            const url = $(this).data('url');
-            Swal.fire({
-                title: 'Enter Reason Reject Absent',
-                input: 'text',
-                inputAttributes: {
-                    autocapitalize: 'off'
-                },
-                showCancelButton: true,
-                confirmButtonText: 'Reject',
-                showLoaderOnConfirm: true,
-                preConfirm: (reason_rejected) => {
-                    return fetch(url, {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'key': apiKey,
-                            'Authorization': 'Bearer ' + authorization
-                        },
-                        body: JSON.stringify({
-                            reason_rejected: reason_rejected,
-                        })
-                    }).then(response => {
-                        if (!response.ok) {
-                            throw new Error(response.statusText)
-                        }
-                        return response.json()
-                    }).catch(error => {
-                        Swal.showValidationMessage(
-                            `Request failed: ${error}`
-                        )
-                    })
-                },
-                allowOutsideClick: () => !Swal.isLoading()
-            }).then((result) => {
-                if(result.isConfirmed){
-                    toastr.success('Reject Absent Successful');
-                    location.reload();
-                }
-            })
-        });
-    });
+  $('document').ready(function(){
+      let passphrase = true;
+      $(document).on("click","#btn-passphrase-eye",function (event) {
+          event.preventDefault();
+          passphrase = !passphrase;
+          if (passphrase) {
+              $("#passphrase").attr('type', 'password');
+              $("#btn-passphrase-eye").html('<i class="fas fa-eye"></i>');
+          } else {
+              $("#passphrase").attr('type', 'text');
+              $("#btn-passphrase-eye").html('<i class="fas fa-eye-slash"></i>');
+          }
+      })
+      $(".approve").on('click', function (event) {
+          const form = $(this);
+          Swal.fire({
+              title: 'Are you sure you want to submit this?',
+              html: `
+                  <div class="mb-3">
+                      <label for="passphrase">Passphrase</label>
+                      <div class="input-group">
+                          <input type="password" autocomplete="off" class="form-control" id="passphrase" placeholder="Enter Passphrase">
+                          <div class="input-group-append">
+                              <a href="#" class="input-group-text" id="btn-passphrase-eye"><i class="fas fa-eye"></i></a>
+                          </div>
+                      </div>
+                  </div>
+                  <div class="mb-3">
+                      <label for="notes">Notes</label>
+                      <textarea class="form-control" id="notes" placeholder="Enter Notes"></textarea>
+                  </div>
+              `,
+              showCancelButton: true,
+              confirmButtonText: 'Submit',
+              showLoaderOnConfirm: true,
+              preConfirm: () => {
+                  const formData = new FormData();
+                  formData.append('passphrase', $("#passphrase").val());
+                  formData.append('notes', $("#notes").val());
+                  return fetch($(form).data('url'), {
+                      method: 'POST',
+                      headers: {
+                          Authorization: 'Bearer ' + authorization
+                      },
+                      body: formData
+                  })
+                  .then(response => response.json())
+                  .then(response => {
+                      if (!response.success) {
+                          throw new Error(response.message);
+                      }
+                      return response;
+                  })
+                  .catch(error => {
+                      Swal.showValidationMessage(
+                          `${error.message}`
+                      );
+                  });
+              },
+              allowOutsideClick: () => !Swal.isLoading()
+          }).then((result) => {
+              if (result.isConfirmed) {
+                  Swal.fire({
+                      icon: result.value.success ? 'success' : 'error',
+                      title: result.value.success ? 'Success' : 'Failed',
+                      text: result.value.message
+                  });
+                  location.reload();
+              }
+          });
+      });
+      $(".reject").click(function () {
+          const url = $(this).data('url');
+          Swal.fire({
+              title: 'Enter Reason Reject Absent',
+              input: 'text',
+              inputAttributes: {
+                  autocapitalize: 'off'
+              },
+              showCancelButton: true,
+              confirmButtonText: 'Reject',
+              showLoaderOnConfirm: true,
+              preConfirm: (reason_rejected) => {
+                  return fetch(url, {
+                      method: 'POST',
+                      headers: {
+                          'Content-Type': 'application/json',
+                          'key': apiKey,
+                          'Authorization': 'Bearer ' + authorization
+                      },
+                      body: JSON.stringify({
+                          reason_rejected: reason_rejected,
+                      })
+                  }).then(response => {
+                      if (!response.ok) {
+                          throw new Error(response.statusText)
+                      }
+                      return response.json()
+                  }).catch(error => {
+                      Swal.showValidationMessage(
+                          `Request failed: ${error}`
+                      )
+                  })
+              },
+              allowOutsideClick: () => !Swal.isLoading()
+          }).then((result) => {
+              if(result.isConfirmed){
+                  toastr.success('Reject Absent Successful');
+                  location.reload();
+              }
+          })
+      });
+  });
 </script>
 @endsection
 
@@ -82,13 +151,13 @@
       <a href="javascript:void(0);">{{ lang('Employee Absents') }}</a>
     </li>
     <li class="breadcrumb-item active">
-      <a href="{{ route('absents.problem') }}">{{ lang('Absences Approval') }}</a>
+      <a href="{{ route('absents.problem') }}">{{ lang('Approval Leave') }}</a>
     </li>
   </ol>
 </nav>
 <div class="card">
   <div class="card-header">
-      <h5 class="m-0 pt-1">{{ lang('Absences Approval') }}</h5>
+      <h5 class="m-0 pt-1">{{ lang('Approval Leave') }}</h5>
   </div>
   <div class="card-body">
       <form autocomplete="off">
@@ -104,59 +173,66 @@
       <div class="table-responsive mt-3">
           <table class="table">
               <thead class="table-dark">
-                  <tr>
-                      <th>{{ lang('Name') }}</th>
-                      <th>{{ lang('Present Status') }}</th>
-                      <th>{{ lang('Date') }}</th>
-                      <th>{{ lang('Reason') }}</th>
-                      <th>{{ lang('Status') }}</th>
-                      <th>{{ lang('Action') }}</th>
-                  </tr>
+                <tr>
+                  <th>Employee</th>
+                  <th>Letter Number</th>
+                  <th class="text-center">Absence Status</th>
+                  <th class="text-center">Date</th>
+                  <th class="text-center">Total Day</th>
+                  <th>Reason</th>
+                  <th class="text-center">Status</th>
+                  <th class="text-center">Action</th>
+                </tr>
               </thead>
               <tbody>
-                  @forelse ($response->data as $item)
-                      <tr>
-                          <td class="align-middle" style="text-wrap: wrap">{{ $item->user->name }}</td>
-                          <td class="align-middle">{{ $item->present_status->name }}</td>
-                          <td class="align-middle">
-                              @if (in_array($item->present_status_id, [9,11]))
-                                  {{ date('d/m/Y',strtotime($item->date_start)) }} ({{ date('H:i', strtotime($item->check_in)) }}{{ $item->check_out ? ' - '. date('H:i', strtotime($item->check_out)) : '' }})
-                              @else
-                                  {{ date('d/m/Y',strtotime($item->date_start)) }} to {{ date('d/m/Y',strtotime($item->date_end)) }}
-                              @endif
-                          </td>
-                          <td class="align-middle" style="text-wrap: wrap">{{ $item->reason }}</td>
-                          <td class="align-middle" style="text-wrap: wrap">{{ $item->status_display }} {{ $item->reason_rejected_head ? ' - ' . $item->reason_rejected_head : '' }} {{ $item->reason_rejected_okh ? ' - ' . $item->reason_rejected_okh : '' }}</td>
-                          <td>
-                              @if ($item->evidence)
-                                  <a href="{{ minio_url($item->evidence) }}" class="mx-2 btn btn-icon btn-sm" data-fancybox title="Evidence" data-toggle="tooltip">
-                                      <i class="fas fa-file-alt"></i>
-                                  </a>
-                              @endif
-                              @if (($item->status == 1 && (session('user')->employee && isset(session('user')->employee->position) && session('user')->employee->position->code == 'KTU.Dir.OKH')) ||
-                                  ($item->status == 0 && (session('user')->employee && isset(session('user')->employee->position) && session('user')->employee->position->code != 'KTU.Dir.OKH'))
-                              )
-                                  @permission('absent-approve')
-                                      <form action="{{ api_url('/absents/'. $item->id . '/approve') }}" method="post" class="d-inline approve">
-                                          @csrf
-                                          <button type="submit" class="mx-2 btn btn-icon btn-sm" title="Approve" data-toggle="tooltip">
-                                              <i class="fas fa-check text-success"></i>
-                                          </button>
-                                      </form>
-                                  @endpermission
-                                  @permission('absent-reject')
-                                      <a href="#" data-url="{{ api_url('/absents/'. $item->id . '/reject') }}" class="mx-2 btn btn-icon btn-sm reject" title="Reject" data-toggle="tooltip">
-                                          <i class="fas fa-times-circle text-danger"></i>
-                                      </a>
-                                  @endpermission
-                              @endif
-                          </td>
-                      </tr>
-                  @empty
-                      <tr>
-                          <td colspan="6" class="text-center">No data available</td>
-                      </tr>
-                  @endforelse
+                @forelse ($response->data as $item)
+                <tr>
+                    <td class="align-middle" style="text-wrap: wrap">
+                        <div class="media align-items-center">
+                            <div class="media-body">
+                                <span class="name mb-0 text-sm">{{ $item->absent->user->name }}</span><br>
+                                <span class="name mb-0 text-muted" style="font-size: 10pt">{{ $item->absent->user->username }}</span>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="align-middle text-center">{{ $item->absent->letter_number }}</td>
+                    <td class="align-middle text-center">{{ $item->absent->detail_present_status_id != null ? $item->absent->detail_present_status->name : ($item->absent->present_status->name ?? '-')  }}</td>
+                    <td class="align-middle text-center">
+                        @if (in_array($item->absent->present_status_id, [9,11]))
+                            {{ date('F j, Y',strtotime($item->absent->date_start)) }} <br> ({{ date('H:i', strtotime($item->absent->check_in)) }}{{ $item->absent->check_out ? ' - '. date('H:i', strtotime($item->absent->check_out)) : '' }})
+                        @else
+                            {{ date('F j, Y',strtotime($item->absent->date_start)) }} @if($item->absent->date_start != $item->absent->date_end)<br>to<br>{{ date('F j, Y',strtotime($item->absent->date_end)) }}@endif
+                        @endif
+                    </td>
+                    <td class="align-middle text-center">{{ day_work($item->absent->date_start,$item->absent->date_end) }}</td>
+                    <td class="align-middle" style="text-wrap: wrap">{{ $item->absent->reason }}</td>
+                    <td class="align-middle text-center" style="text-wrap: wrap">{!! $item->status_display !!} <div>{{ $item->notes }}</div></td>
+                    <td class="align-middle text-center">
+                        @if ($item->status == 0)
+                            <a href="#modal-approve" data-url="{{ api_url('/absents/'. $item->id . '/approve') }}" data-pdf="{{ minio_url($item->absent->file_pdf) }}" class="mx-1 btn btn-icon btn-sm approve" title="Approve" data-toggle="tooltip">
+                                <i class="fas fa-check text-success"></i>
+                            </a>
+                            <a href="#" data-url="{{ api_url('/absents/'. $item->id . '/reject') }}" class="mx-1 btn btn-icon btn-sm reject" title="Reject" data-toggle="tooltip">
+                                <i class="fas fa-times-circle text-danger"></i>
+                            </a>
+                        @endif
+                        @if ($item->absent->file_pdf)
+                            <a href="{{ minio_url($item->absent->file_pdf) }}" class="mx-1 btn btn-icon btn-sm" data-fancybox title="Surat {{ $item->absent->present_status->name }}" data-toggle="tooltip">
+                                <i class="fas fa-file-alt text-info"></i>
+                            </a>
+                        @endif
+                        @if ($item->absent->evidence)
+                            <a href="{{ minio_url($item->absent->evidence) }}" class="mx-1 btn btn-icon btn-sm" data-fancybox title="Evidence" data-toggle="tooltip">
+                                <i class="fas fa-file-alt"></i>
+                            </a>
+                        @endif
+                    </td>
+                </tr>
+            @empty
+                <tr>
+                    <td colspan="10" class="text-center">No data available</td>
+                </tr>
+            @endforelse
               </tbody>
           </table>
       </div>
