@@ -152,6 +152,7 @@
                 {
                   "name": "Report Reset Device",
                   "slug": "absents.reset-device",
+                  "permission":"old-admin-sdm",
                   "url": "/reset-device"
                 },
                 {
@@ -172,8 +173,15 @@
                 {
                     "name": "Approval Leave",
                     "slug": "absent.approval",
+                    "permission": "absent.approval",
                     "url": "/persetujuan-ketidakhadiran"
-                }
+                },
+                {
+                  "name": "Attendance Configuration",
+                  "slug": "absents.configuration",
+                  "permission":"old-admin-sdm",
+                  "url": "/pengaturan"
+              }
             ]
         },
         {

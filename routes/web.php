@@ -5,6 +5,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\HolidayController;
 use App\Http\Controllers\AbsencesController;
 use App\Http\Controllers\ActivityController;
+use App\Http\Controllers\AttendanceConfigController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\ResetDeviceController;
@@ -65,4 +66,5 @@ Route::group(['middleware' => ['web', 'auth']], function () {
     Route::get('/approval', [EmployeeDataApprovalController::class, 'index'])->name('employee-data.approval');
     Route::get('/reset-device', [ResetDeviceController::class, 'index'])->name('absents.reset-device');
     Route::post('/reset-device', [ResetDeviceController::class, 'store'])->name('absents.reset-device.store');
+    Route::get('/pengaturan', [AttendanceConfigController::class, 'index'])->name('absents.configuration');
 });

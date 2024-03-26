@@ -174,6 +174,20 @@ if (!function_exists('updatePageConfig')) {
   }
 }
 
+if (!function_exists('setting')) {
+  function setting()
+  {
+      return json_decode(http_request('get', '/setting-present'))->data;
+  }
+}
+
+if (!function_exists('setting')) {
+  function setting()
+  {
+      return json_decode(http_request('get', '/setting-present'))->data;
+  }
+}
+
 if (!function_exists('tgl')) {
   function tgl($tanggal)
   {
