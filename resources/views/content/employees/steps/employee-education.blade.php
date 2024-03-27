@@ -15,7 +15,8 @@
                 data-fullname-edu="{{ strtoupper($data->name) }}"
                 data-front-title="{{ $data->fronttitle }}"
                 data-back-title="{{ $data->backtitle }}"
-                data-action="{{ api_url('/30e33c31b666c068ec302d7e7d895833') }}"
+                {{-- data-action="{{ api_url('/30e33c31b666c068ec302d7e7d895833') }}" --}}
+                data-action="{{ route('employee-education.store') }}"
                 data-bs-target="#educationModal">
                   <i class="fas fa-plus"></i> {{ lang('Add Data') }}
             </button>

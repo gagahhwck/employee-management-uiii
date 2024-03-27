@@ -173,4 +173,9 @@ class ManagementEmployeeController extends Controller
       // }
 
     }
+
+    public function employee_education(Request $request)
+    {
+      //
+    }
 }
