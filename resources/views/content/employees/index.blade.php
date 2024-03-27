@@ -151,6 +151,7 @@
                 <a href="{{ route('data-pegawai.edit', $item->employee_identity_number) }}" data-bs-toggle="tooltip" title="Edit">
                   <i class="text-warning fas fa-pen"></i>
                 </a>
+                <a href="{{ api_url('/') }}"></a>
               </td>
             </tr>
             @empty
