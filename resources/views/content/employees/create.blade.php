@@ -3,16 +3,18 @@
 @section('title', 'Manage Employees')
 
 @section('vendor-style')
+<link rel="stylesheet" href="{{ asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.css') }}">
 <link rel="stylesheet" href="{{asset('assets/vendor/libs/select2/select2.css')}}" />
-<link rel="stylesheet" href="{{ asset('assets/vendor/libs/tagify/tagify.css') }}"/>
+<link rel="stylesheet" href="{{asset('assets/vendor/libs/tagify/tagify.css') }}"/>
 <link rel="stylesheet" href="{{asset('assets/vendor/libs/bs-stepper/bs-stepper.css')}}" />
 <link rel="stylesheet" href="{{asset('assets/vendor/libs/rateyo/rateyo.css')}}" />
 <link rel="stylesheet" href="{{asset('assets/vendor/libs/formvalidation/dist/css/formValidation.min.css')}}" />
 @endsection
 
 @section('vendor-script')
+<script src="{{asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.js') }}"></script>
 <script src="{{asset('assets/vendor/libs/select2/select2.js')}}"></script>
-<script src="{{ asset('assets/vendor/libs/tagify/tagify.js') }}"></script>
+<script src="{{asset('assets/vendor/libs/tagify/tagify.js') }}"></script>
 <script src="{{asset('assets/vendor/libs/bs-stepper/bs-stepper.js')}}"></script>
 <script src="{{asset('assets/vendor/libs/rateyo/rateyo.js')}}"></script>
 <script src="{{asset('assets/vendor/libs/cleavejs/cleave.js')}}"></script>
@@ -54,32 +56,10 @@
 @endsection
 
 @section('page-script')
-{{-- <script src="{{asset('assets/js/wizard-employee-data.js')}}"></script> --}}
+<script src="{{asset('assets/js/wizard-employee-data.js')}}"></script>
 <script>
-  $(document).ready(function(){
-    ajax_submit('#form-employee-data', (response) => location.href = baseUrl + '/data-pegawai/'+response.identity_card_number+'/edit?form-id=2');
-
-    $('#gender').select2(data_select2({
-      placeholder: 'Select',
-      url: apiUrl + '/4dca921574decc447fe18547a9121db7',
-      callback: (response) => response.Data.map(function(item) {
-          return {
-              id: item.id,
-              text: item.nameen,
-          }
-      })
-    }));
-
-    $('#religion').select2(data_select2({
-      placeholder: 'Select',
-      url: apiUrl + '/6176ad706c225e80e4731d477f318026',
-      callback: (response) => response.Data.map(function(item) {
-          return {
-              id: item.id,
-              text: item.religionen,
-          }
-      })
-    }));
+  $('document').ready(function(){
+    ajax_submit('#create-form-personal-data', (response) => location.href = baseUrl + '/data-pegawai/'+response.identity_card_number+'/edit?form-id=2');
 
     $('#bloodType').select2(data_select2({
       placeholder: 'Select',
@@ -102,6 +82,29 @@
           }
       })
     }));
+
+    $('#gender').select2(data_select2({
+      placeholder: 'Select',
+      url: apiUrl + '/4dca921574decc447fe18547a9121db7',
+      callback: (response) => response.Data.map(function(item) {
+        return {
+            id: item.id,
+            text: item.nameen,
+        }
+      })
+    }));
+
+    $('#religion').select2(data_select2({
+      placeholder: 'Select',
+      url: apiUrl + '/6176ad706c225e80e4731d477f318026',
+      callback: (response) => response.Data.map(function(item) {
+          return {
+              id: item.id,
+              text: item.religionen,
+          }
+      })
+    }));
+
   });
 
   function previewFile() {
@@ -192,29 +195,29 @@ function onInput(e){
 <!-- Checkout Wizard -->
 <div id="wizard-checkout" class="bs-stepper wizard-icons wizard-icons-example mt-2">
   <div class="bs-stepper-header m-auto border-0">
-    @include('content.employees.step', ['id' => 'create-employee-data', 'no' => '1', 'icon' => '<i class="fa-solid fa-1"></i>','title' => 'Employee Data', 'is_active' => true])
+    @include('content.employees.create-step', ['id' => 'create-personal-data', 'no' => '1', 'icon' => '<i class="fa-solid fa-1"></i>','title' => 'Personal Data'])
     <div class="line">
       <i class="bx bx-chevron-right"></i>
     </div>
-    @include('content.employees.step', ['id' => 'create-employee-contact', 'no' => '2', 'icon' => '<i class="fa-solid fa-2"></i>','title' => 'Contact'])
+    @include('content.employees.create-step', ['id' => 'create-employee-contact', 'no' => '2', 'icon' => '<i class="fa-solid fa-2"></i>','title' => 'Contact'])
     <div class="line">
       <i class="bx bx-chevron-right"></i>
     </div>
-    @include('content.employees.step', ['id' => 'create-employee-education', 'no' => '3', 'icon' => '<i class="fa-solid fa-3"></i>','title' => 'Education'])
+    @include('content.employees.create-step', ['id' => 'create-employee-education', 'no' => '3', 'icon' => '<i class="fa-solid fa-3"></i>','title' => 'Education'])
     <div class="line">
       <i class="bx bx-chevron-right"></i>
     </div>
-    @include('content.employees.step', ['id' => 'create-employee-bank', 'no' => '4', 'icon' => '<i class="fa-solid fa-4"></i>','title' => 'Bank Account'])
+    @include('content.employees.create-step', ['id' => 'create-employee-bank', 'no' => '4', 'icon' => '<i class="fa-solid fa-4"></i>','title' => 'Bank Account'])
     <div class="line">
       <i class="bx bx-chevron-right"></i>
     </div>
-    @include('content.employees.step', ['id' => 'create-employee-family', 'no' => '5', 'icon' => '<i class="fa-solid fa-5"></i>','title' => 'Family'])
+    @include('content.employees.create-step', ['id' => 'create-employee-family', 'no' => '5', 'icon' => '<i class="fa-solid fa-5"></i>','title' => 'Family'])
   </div>
-  <div class="p-4">
-    <div class="card shadow-none border-1 p-4">
-      <div class="card-body">
-        {{-- <form id="form-employee-data" action="{{ api_url('96b9ee5518d176d29048e326de47cc76') }}" method="post"> --}}
-          <form id="form-employee-data" action="{{ route('data-pegawai.store') }}" method="post">
+
+  <div id="wizard-checkout-form" class="bs-stepper-content border-top">
+      <!-- employee -->
+      <div id="create-personal-data" class="content">
+        <form id="create-form-personal-data" action="{{ api_url('96b9ee5518d176d29048e326de47cc76') }}" method="post">
           @csrf
           <div class="text-center">
             <img id="previewImage" src="{{ asset(Storage::url('noavatar.png')) }}" alt="{{ asset(Storage::url('noavatar.png')) }}" class="img-fluid profile-pic">
@@ -309,10 +312,27 @@ function onInput(e){
           </div>
         </form>
       </div>
-    </div>
+
+      <!-- contact & Address -->
+      <div id="create-employee-contact" class="content">
+
+      </div>
+
+      <!-- education -->
+      <div id="create-employee-education" class="content">
+
+      </div>
+
+      <!-- bank -->
+      <div id="create-employee-bank" class="content">
+
+      </div>
+
+      <div id="create-employee-family" class="content">
+
+      </div>
   </div>
 </div>
 <!--/ Checkout Wizard -->
-
 
 @endsection

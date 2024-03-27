@@ -57,14 +57,11 @@ class ManagementEmployeeController extends Controller
           'activestatus'        => ['required'],
         ]);
 
-        $personal_document = json_decode(http_post('/852691340a60f4cf23c00d3b8a2ea007', $request));
-        if ($personal_document->status == 'Success') {
-          $data['personal_document_id'] = $personal_document->id;
-          $personal = http_request('post','/96b9ee5518d176d29048e326de47cc76', $data);
-          return response()->json($personal->json(), $personal->status());
-        }else{
-          return response()->json($personal_document, 400);
-        }
+        return response()->json([
+          'success' => false,
+          'message' => 'testing',
+          'data' => $data
+        ]);
 
     }
 
