@@ -35,7 +35,37 @@ class ManagementEmployeeController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $data = $request->validate([
+          'photourl'            => ['required'],
+          'identitycardnumber'  => ['required'],
+          'fullname'            => ['required'],
+          'birthplace'          => ['nullable'],
+          'birthdate'           => ['nullable'],
+          'bloodtype'           => ['nullable'],
+          'rhesustype'          => ['nullable'],
+          'gender'              => ['required'],
+          'religion'            => ['required'],
+          'height'              => ['nullable'],
+          'weight'              => ['nullable'],
+          'detailname'          => ['required'],
+          'documentcategoryid'  => ['required'],
+          'documenttypeid'      => ['required'],
+          'letternumber'        => ['nullable','integer'],
+          'documentdate'        => ['nullable'],
+          'url'                 => ['nullable'],
+          'workstartdate'       => ['required'],
+          'activestatus'        => ['required'],
+        ]);
+
+        $personal_document = json_decode(http_post('/852691340a60f4cf23c00d3b8a2ea007', $request));
+        if ($personal_document->status == 'Success') {
+          $data['personal_document_id'] = $personal_document->id;
+          $personal = http_request('post','/96b9ee5518d176d29048e326de47cc76', $data);
+          return response()->json($personal->json(), $personal->status());
+        }else{
+          return response()->json($personal_document, 400);
+        }
+
     }
 
     /**

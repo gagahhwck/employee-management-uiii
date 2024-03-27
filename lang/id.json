@@ -133,9 +133,7 @@
     "Document Date" : "Tanggal Dokumen",
     "Upload Evidance": "Unggah Bukti",
     "Full Name" : "Nama Lengkap",
-    "fullname" : "nama lengkap",
     "birthplace": "tempat lahir",
-    "Birthplace": "Tempat Lahir",
     "identity card number": "nomor kartu indentitas",
     "Place & Date of Birth": "Tempat & Tanggal Lahir",
     "Rhesus": "Rhesus",
@@ -147,5 +145,7 @@
     "Manage Personal Documents": "Kelola Dokumen Pribadi",
     "Holiday": "Hari Libur",
     "Leave": "Cuti/Ketidakhadiran",
-    "Approval Leave": "Approval Cuti/Ketidakhadiran"
+    "Approval Leave": "Approval Cuti/Ketidakhadiran",
+    "Health Insurance (BPJS) Document": "Kartu BPJS Kesehatan",
+    "document format is jpeg, png and maximum size per document is 2MB" : "format dokumen adalah jpeg, png dan maximum ukuran per dokumen 2MB"
 }
