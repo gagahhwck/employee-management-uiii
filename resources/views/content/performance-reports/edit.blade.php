@@ -284,7 +284,7 @@
                                 </td>
                                 <td>{{ $activity->volume }}</td>
                                 <td>{{ $activity->description }}</td>
-                                <td class="text-center">{!! $activity->status == null ? '<span class="badge bg-secondary">Draft</span>' : ($activity->status == 0 ? '<span class="badge bg-danger">Rejected</span><span class="">'. $activity->reason_reject .'</span>' : '<span class="badge bg-success">Approved</span>') !!}</td>
+                                <td class="text-center">{!! $activity->status == null ? '<span class="badge bg-secondary">Draft</span>' : ($activity->status == 0 ? '<span class="badge bg-danger">Rejected</span><br><span class="">'. $activity->reason_reject .'</span>' : '<span class="badge bg-success">Approved</span>') !!}</td>
                                 <td>
                                     @if ($performance_report->create_by->email == session('user')->email && $performance_report->status != 2)
                                         <a href="#activityModal" class="btn btn-icon edit-activity mb-2" title="Edit Activity" data-bs-toggle="tooltip"
