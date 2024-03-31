@@ -74,8 +74,12 @@
                 <form id="form-bank" action="{{ route('store-bank') }}" method="post">
                     @csrf
                     @method('post')
-                    <input type="text" name="id" id="id">
-                    <input type="text" name="employeeidentitynumber" id="employeeIdentityBank">
+                    <input type="hidden" name="id" id="id">
+                    <input type="hidden" name="employeeidentitynumber" id="employeeidentitynumber" value="{{ $data->employee_identity_number }}">
+                    <input type="hidden" name="documenttypeid" id="documenttypeid" value="8">
+                    <input type="hidden" name="detailname" id="detailname" value="BUKU TABUNGAN-{{ $data->employee_identity_number }}-{{ $data->name }}">
+                    <input type="hidden" name="documentcategoryid" id="documentcategoryid" value="1">
+                    <input type="hidden" name="identitynumber" id="identitynumber" value="{{ $data->employee_identity_number }}">
                     <div class="row">
                       <div class="col-md-6">
                         <div class="mb-2">
@@ -102,7 +106,7 @@
                         </div>
                       </div>
                     </div>
-                    <span>{{ lang('Saving Account Document').''.lang('Customer Data Page') }}</span>
+                    <span>{{ lang('Saving Account Document').' '.lang('Customer Data Page') }}</span>
                     <hr class="m-0">
                     <div class="mb-2">
                       <label class="form-label">{{ lang('Document Number') }}</label>

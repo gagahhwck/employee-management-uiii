@@ -61,6 +61,7 @@
   $(document).ready(function(){
     ajax_submit('#form-employee-data', (response) => location.href = baseUrl + '/data-pegawai/{{ $data->employee_identity_number }}/edit?form-id=2');
 
+    ajax_submit('#form-bank', (response) => location.reload());
     ajax_submit('#form-address', (response) => location.reload());
     ajax_submit('#form-contact', (response) => location.reload());
     ajax_submit('#form-edu', (response) => location.reload());
