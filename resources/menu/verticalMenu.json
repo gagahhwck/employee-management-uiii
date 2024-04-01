@@ -90,8 +90,8 @@
             "slug": "employment-status",
             "submenu": [{
                     "name": "Status Data",
-                    "slug": "data-status.index",
-                    "permission": "old-admin-sdm",
+                    "slug": "employment-status.data-status.index",
+                    "permission": "old-pegawai",
                     "url": "/data-status"
                 },
                 {

@@ -7,6 +7,8 @@ use App\Http\Controllers\ActivityController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\EmployeeDocumentController;
+use App\Http\Controllers\EmployementStatusController;
+use App\Http\Controllers\EmploymentStatusController;
 use App\Http\Controllers\LocalizationController;
 use App\Http\Controllers\ManagementEmployeeController;
 use App\Http\Controllers\PerformanceReportController;
@@ -25,38 +27,41 @@ use App\Http\Controllers\StatusEmployeeController;
 */
 
 Route::group(['middleware' => ['web', 'guest']], function () {
-    Route::get('/login', [AuthController::class, 'index'])->name('login');
+  Route::get('/login', [AuthController::class, 'index'])->name('login');
 });
 
 Route::group(['middleware' => ['web', 'auth']], function () {
-    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
-    Route::get('/', [DashboardController::class, 'index'])->name('home');
-    Route::get('/reset-session', [AuthCOntroller::class, 'reset_session'])->name('reset-session');
-    Route::get('lang/{locale}', [LocalizationController::class, 'index']);
+  Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+  Route::get('/', [DashboardController::class, 'index'])->name('home');
+  Route::get('/reset-session', [AuthCOntroller::class, 'reset_session'])->name('reset-session');
+  Route::get('lang/{locale}', [LocalizationController::class, 'index']);
 
-    Route::get('/performance-reports/archive', [PerformanceReportController::class, 'archive'])->name('performance-reports.archive');
-    Route::get('/performance-reports/{id}/pdf', [PerformanceReportController::class, 'pdf'])->name('performance-reports.pdf');
-    Route::resource('performance-reports', PerformanceReportController::class);
+  Route::get('/performance-reports/archive', [PerformanceReportController::class, 'archive'])->name('performance-reports.archive');
+  Route::get('/performance-reports/{id}/pdf', [PerformanceReportController::class, 'pdf'])->name('performance-reports.pdf');
+  Route::resource('performance-reports', PerformanceReportController::class);
 
-    Route::resource('data-pegawai', ManagementEmployeeController::class)->name('index', 'employee-data.data-pegawai');
-    Route::delete('/activites/{id}/attachment', [ActivityController::class, 'destroy_attachment'])->name('activities.destroy_attachment');
-    Route::resource('activities', ActivityController::class);
-    Route::resource('/data-pribadi-pegawai', PersonalEmployeeController::class)->name("index","employee-data.personal");
-    Route::get('/absensi', [AttendanceController::class, 'index'])->name('absents.index');
-    Route::get('/absensi/show', [AttendanceController::class, 'show'])->name('absents.attendance');
-    Route::get('/absensi/reports', [AttendanceController::class, 'reports'])->name('attendance.reports');
-    Route::get('/absensi/reports-excel', [AttendanceController::class, 'reports_excel'])->name('attendance.reports-excel');
-    Route::get('/absensi/{user}/cari', [AttendanceController::class, 'cari'])->name('attendance.cari');
-    Route::get('/absensi/excel-users', [AttendanceController::class, 'excelUsers'])->name('attendance.excel-users');
-    Route::get('/absensi/{user}/excel-user', [AttendanceController::class ,'excelUser'])->name('attendance.excel-user');
-    Route::get('/absensi/user/{id}', [AttendanceController::class , 'user'])->name('presents.user');
-    Route::resource('/ketidakhadiran', AbsencesController::class)->name('index', 'absents.Absences')->except('store','update','destroy','show');
-    Route::get('/laporan-aplikasi-bermasalah', [AbsencesController::class, 'problem'])->name('absents.problem');
-    Route::get('/laporan-aplikasi-bermasalah/create', [AbsencesController::class , 'problem_create'])->name('absents.problem.create');
-    Route::get('/laporan-aplikasi-bermasalah/{id}/edit', [AbsencesController::class, 'problem_edit'])->name('absents.problem.edit');
-    Route::get('/persetujuan-ketidakhadiran', [AbsencesController::class, 'application'])->name('absents.approval');
-    Route::resource('/data-status-pegawai', StatusEmployeeController::class)->name('index', 'employment-status.data-status-pegawai.index');
-    Route::resource('/manage-dokumen-pribadi', EmployeeDocumentController::class)->name('index', 'employee-document.manage-dokumen-pribadi.index');
-    // Route::delete('additional-reports/{additional_report}', [AdditionalReportController::class, 'destroy'])->name('additional-reports.destroy');
-    // Route::delete('additionals/{additional}', [AdditionalController::class, 'destroy'])->name('additionals.destroy');
+  Route::resource('data-pegawai', ManagementEmployeeController::class)->name('index', 'employee-data.data-pegawai');
+  Route::delete('/activites/{id}/attachment', [ActivityController::class, 'destroy_attachment'])->name('activities.destroy_attachment');
+  Route::resource('activities', ActivityController::class);
+  Route::resource('/data-pribadi-pegawai', PersonalEmployeeController::class)->name("index", "employee-data.personal");
+  Route::get('/absensi', [AttendanceController::class, 'index'])->name('absents.index');
+  Route::get('/absensi/show', [AttendanceController::class, 'show'])->name('absents.attendance');
+  Route::get('/absensi/reports', [AttendanceController::class, 'reports'])->name('attendance.reports');
+  Route::get('/absensi/reports-excel', [AttendanceController::class, 'reports_excel'])->name('attendance.reports-excel');
+  Route::get('/absensi/{user}/cari', [AttendanceController::class, 'cari'])->name('attendance.cari');
+  Route::get('/absensi/excel-users', [AttendanceController::class, 'excelUsers'])->name('attendance.excel-users');
+  Route::get('/absensi/{user}/excel-user', [AttendanceController::class, 'excelUser'])->name('attendance.excel-user');
+  Route::get('/absensi/user/{id}', [AttendanceController::class, 'user'])->name('presents.user');
+  Route::resource('/ketidakhadiran', AbsencesController::class)->name('index', 'absents.Absences')->except('store', 'update', 'destroy', 'show');
+  Route::get('/laporan-aplikasi-bermasalah', [AbsencesController::class, 'problem'])->name('absents.problem');
+  Route::get('/laporan-aplikasi-bermasalah/create', [AbsencesController::class, 'problem_create'])->name('absents.problem.create');
+  Route::get('/laporan-aplikasi-bermasalah/{id}/edit', [AbsencesController::class, 'problem_edit'])->name('absents.problem.edit');
+  Route::get('/persetujuan-ketidakhadiran', [AbsencesController::class, 'application'])->name('absents.approval');
+
+  Route::resource('/data-status-pegawai', StatusEmployeeController::class)->name('index', 'employment-status.data-status-pegawai.index');
+  Route::resource('/data-status', EmploymentStatusController::class)->name('index', 'employment-status.data-status.index');
+
+  Route::resource('/manage-dokumen-pribadi', EmployeeDocumentController::class)->name('index', 'employee-document.manage-dokumen-pribadi.index');
+  // Route::delete('additional-reports/{additional_report}', [AdditionalReportController::class, 'destroy'])->name('additional-reports.destroy');
+  // Route::delete('additionals/{additional}', [AdditionalController::class, 'destroy'])->name('additionals.destroy');
 });

@@ -143,5 +143,14 @@
     "Active Status": "Status Aktif",
     "Employee Documents": "Dokumen Pegawai",
     "Employee Personal Documents" : "Dokumen Pribadi Pegawai",
-    "Manage Personal Documents": "Kelola Dokumen Pribadi"
+    "Manage Personal Documents": "Kelola Dokumen Pribadi",
+    "Employment Status": "Status Kepegawaian",
+    "Status Data": "Data Status",
+    "Employee Status Data": "Data Status Pegawai",
+    "Add Employee Classificarion Details": "Tambah Detail Klasifikasi Pegawai",
+    "Academic Position Master Data": "Data Master Jabatan Akademik",
+    "Data Master Inpassing and Promotion": "Data Master Inpassing dan Kenaikan Pangkat",
+    "Add Academic Position": "Tambah Jabatan Akademik",
+    "Add Inpassing": "Tambah Inpassing",
+    "An error occurred while saving employee classification details": "Terjadi kesalahan saat menyimpan rincian klasifikasi karyawan"
 }
