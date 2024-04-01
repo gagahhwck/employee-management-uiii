@@ -164,6 +164,9 @@
         <a href="" data-bs-toggle="tooltip" title="Open CV">
           <i class="text-primary fas fa-file fa-xl me-3"></i>
         </a>
+        <a href="{{ route('data-pribadi-pegawai.edit', $personal->employee_identity_number) }}" data-bs-toggle="tooltip" title="Edit Personal Data">
+          <i class="text-warning fas fa-user-edit fa-xl me-3"></i>
+        </a>
       </div>
     </div>
     <hr>
@@ -202,19 +205,19 @@
       </ul>
       <div class="tab-content">
         <div class="tab-pane fade show active" id="navs-personal-data" role="tabpanel">
-          @include('content.personal-data.steps.personal-data')
+          @include('content.personal-employee.tabs.personal-data')
         </div>
         <div class="tab-pane fade" id="navs-contact" role="tabpanel">
-          @include('content.personal-data.steps.contact-data')
+          @include('content.personal-employee.tabs.contact-data')
         </div>
         <div class="tab-pane fade" id="navs-education" role="tabpanel">
-          @include('content.personal-data.steps.education-data')
+          @include('content.personal-employee.tabs.education-data')
         </div>
         <div class="tab-pane fade" id="navs-bank-account" role="tabpanel">
-          @include('content.personal-data.steps.bank-account-data')
+          @include('content.personal-employee.tabs.bank-account-data')
         </div>
         <div class="tab-pane fade" id="navs-family" role="tabpanel">
-          @include('content.personal-data.steps.family-data')
+          @include('content.personal-employee.tabs.family-data')
         </div>
       </div>
     </div>
