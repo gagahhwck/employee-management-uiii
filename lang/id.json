@@ -13,7 +13,7 @@
     "Guide" : "Panduan",
     "Employee Absents" : "Absensi Pegawai",
     "Absences" : "Ketidakhadiran",
-    "Application Problem" : "Aplikasi Bermasalah",
+    "Application Error" : "Aplikasi Bermasalah",
     "Approval of Absence" : "Persetujuan Ketidakhadiran",
     "Attendance" : "Absensi Kehadiran",
     "Letter": "Surat",
@@ -102,7 +102,7 @@
     "Family" : "Keluarga",
     "Identity Card" : "NIK",
     "Civil Servant NIP" : "NIP PNS",
-    "Date of Birth" : "Tempat & Tanggal Lahir",
+    "Date of Birth" : "Tanggal Lahir",
     "Religion" : "Agama",
     "Height" : "Tinggi",
     "Nationality" : "Kewarganegaraan",
@@ -133,7 +133,6 @@
     "Document Date" : "Tanggal Dokumen",
     "Upload Evidance": "Unggah Bukti",
     "Full Name" : "Nama Lengkap",
-    "fullname" : "nama lengkap",
     "birthplace": "tempat lahir",
     "identity card number": "nomor kartu indentitas",
     "Place & Date of Birth": "Tempat & Tanggal Lahir",
@@ -152,5 +151,10 @@
     "Data Master Inpassing and Promotion": "Data Master Inpassing dan Kenaikan Pangkat",
     "Add Academic Position": "Tambah Jabatan Akademik",
     "Add Inpassing": "Tambah Inpassing",
-    "An error occurred while saving employee classification details": "Terjadi kesalahan saat menyimpan rincian klasifikasi karyawan"
+    "An error occurred while saving employee classification details": "Terjadi kesalahan saat menyimpan rincian klasifikasi karyawan",
+    "Holiday": "Hari Libur",
+    "Leave": "Cuti/Ketidakhadiran",
+    "Approval Leave": "Approval Cuti/Ketidakhadiran",
+    "Health Insurance (BPJS) Document": "Kartu BPJS Kesehatan",
+    "document format is jpeg, png and maximum size per document is 2MB" : "format dokumen adalah jpeg, png dan maximum ukuran per dokumen 2MB"
 }

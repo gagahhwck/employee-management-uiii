@@ -1,12 +1,14 @@
 <?php
 
-use Barryvdh\DomPDF\Facade\Pdf;
-use Illuminate\Support\Facades\Config;
-use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Storage;
-use Symfony\Component\HttpKernel\Exception\HttpException;
 use Illuminate\Support\Str;
+use Illuminate\Support\Carbon;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Storage;
+use GuzzleHttp\Exception\GuzzleException;
 use setasign\Fpdi\PdfParser\StreamReader;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 if (!function_exists('appClasses')) {
   function appClasses()
@@ -172,6 +174,20 @@ if (!function_exists('updatePageConfig')) {
   }
 }
 
+if (!function_exists('setting')) {
+  function setting()
+  {
+      return json_decode(http_request('get', '/setting-present'))->data;
+  }
+}
+
+if (!function_exists('setting')) {
+  function setting()
+  {
+      return json_decode(http_request('get', '/setting-present'))->data;
+  }
+}
+
 if (!function_exists('tgl')) {
   function tgl($tanggal)
   {
@@ -202,6 +218,54 @@ if (!function_exists('setting')) {
   function setting()
   {
     return json_decode(Http::withOptions(['verify' => false])->withHeaders(['key' => config('setting.api_key')])->post(config('setting.api_url') . '/setting')->getBody())->data;
+  }
+}
+if (!function_exists('is_holiday')) {
+  function is_holiday($date = null)
+  {
+      if (date('l', strtotime($date)) == 'Saturday' || date('l', strtotime($date)) == 'Sunday') {
+          return true;
+      }
+      $response = json_decode(http_request('get',"/holidays/$date"));
+      if ($response->success) {
+          return true;
+      }
+      return false;
+  }
+}
+if (!function_exists('day_work')) {
+  function day_work($date_start, $date_end)
+  {
+      $date_start = Carbon::parse($date_start);
+      $date_end = Carbon::parse($date_end);
+      $day_work = 0;
+      while ($date_start <= $date_end) {
+          if (!is_holiday($date_start->toDateString())) {
+              $day_work++;
+          }
+          $date_start->addDay();
+      }
+      return $day_work;
+  }
+}
+if (!function_exists('kehadiran_by_keterangan')) {
+  function kehadiran_by_keterangan($keterangan)
+  {
+      $data = explode('-', request('bulan', date('Y-m')));
+      return Present::whereUserId(session('user')->id)->whereMonth('tanggal', $data[1])->whereYear('tanggal', $data[0])->whereKeterangan($keterangan)->count();
+  }
+}
+if (!function_exists('user_hadir_by_keterangan')) {
+  function user_hadir_by_keterangan($keterangan, $user_id)
+  {
+      $data = explode('-', request('bulan', date('Y-m')));
+      return Present::whereUserId($user_id)->whereMonth('tanggal', $data[1])->whereYear('tanggal', $data[0])->whereKeterangan($keterangan)->count();
+  }
+}
+if (!function_exists('all_kehadiran_by_keterangan')) {
+  function all_kehadiran_by_keterangan($keterangan)
+  {
+      return Present::whereTanggal(request('tanggal', date('Y-m-d')))->whereKeterangan($keterangan)->count();
   }
 }
 if (!function_exists('sso')) {
@@ -272,6 +336,65 @@ if (!function_exists('http_request')) {
       throw new HttpException(404, $response->json()['message']);
     }
     return $response;
+  }
+}
+
+if (!function_exists('http_post')) {
+  function http_post($url, $request)
+  {
+    $http = new \GuzzleHttp\Client(['verify'=>false]);
+    $headers =[
+      'key'           => config('setting.api_key'),
+      'Authorization' => 'Bearer '. session('token'),
+      'user-agent'    => request()->userAgent(),
+      'user'          => session('user') ? session('user')->email : '',
+      'ip'            => request()->ip(),
+      'log-name'      => config('app.name')
+    ];
+    $multipart = [];
+    try {
+        $i = 0;
+        foreach ($request->all() as $key => $item) {
+            if (is_array($item)) {
+                foreach($item as $multiKey => $multiValue){
+                    if (is_array($multiValue)) {
+                        foreach ($multiValue as $tripleKey => $tripleValue) {
+                            $multipart[$i]['name']      = $key . '['. $multiKey .']['. $tripleKey .']';
+                            $multipart[$i]['contents']  = (is_array($tripleValue) ? reset($tripleValue) : $tripleValue);
+                            $i++;
+                        }
+                    } else {
+                        $multipart[$i]['name']  = $key . '['. $multiKey .']';
+                        if ($request->hasFile($key)){
+                            $multipart[$i]['contents'] = fopen($request->file($key[$multiKey])->getPathname(), 'r');
+                            $multipart[$i]['filename'] = $request->file($key[$multiKey])->getClientOriginalName();
+                        } else {
+                            $multipart[$i]['contents'] = $multiValue;
+                        }
+                        $i++;
+                    }
+                }
+            } else {
+                $multipart[$i]['name'] = $key;
+                if ($request->hasFile($key)){
+                    $multipart[$i]['contents'] = fopen($request->file($key)->getPathname(), 'r');
+                    $multipart[$i]['filename'] = $request->file($key)->getClientOriginalName();
+                } else {
+                    $multipart[$i]['contents'] = $item;
+                }
+                $i++;
+            }
+        }
+        $send = $http->request('POST', config('setting.api_url') . $url, ['multipart' => $multipart, 'headers'  => $headers]);
+        return $send->getBody();
+    } catch (GuzzleException $e) {
+      if ($e->getCode() == 401) {
+        session()->flush();
+        return redirect('login');
+      } else {
+        throw new HttpException($e->getCode(), $e->getResponse()->getBody(true));
+      }
+    }
   }
 }
 

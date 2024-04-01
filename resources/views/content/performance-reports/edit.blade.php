@@ -28,77 +28,118 @@
 @section('page-script')
     <script>
         $(document).ready(function() {
-          let passphrase = true;
-          $(document).on("click","#btn-passphrase-eye",function (event) {
-              event.preventDefault();
-              passphrase = !passphrase;
-              if (passphrase) {
-                  $("#passphrase").attr('type', 'password');
-                  $("#btn-passphrase-eye").html('<i class="fas fa-eye"></i>');
-              } else {
-                  $("#passphrase").attr('type', 'text');
-                  $("#btn-passphrase-eye").html('<i class="fas fa-eye-slash"></i>');
-              }
-          });
-          $(".submitAll").on('click', function (event) {
-              event.preventDefault();
-              const form = $(this);
-              Swal.fire({
-                  icon: 'warning',
-                  title: 'Are you sure you want to '+ $(form).html() +' this?',
-                  html: `
-                      <div class="mb-3">
-                          <label for="passphrase">Passphrase</label>
-                          <div class="input-group">
-                              <input type="password" autocomplete="off" class="form-control" id="passphrase" placeholder="Enter Passphrase">
-                                  <a href="#" class="input-group-text" id="btn-passphrase-eye"><i class="fas fa-eye"></i></a>
-                          </div>
-                      </div>
-                      <div class="mb-3">
-                          <label for="notes">Notes</label>
-                          <textarea class="form-control" id="notes" placeholder="Enter Notes"></textarea>
-                      </div>
-                  `,
-                  showCancelButton: true,
-                  confirmButtonText: 'Submit',
-                  showLoaderOnConfirm: true,
-                  preConfirm: () => {
-                      const formData = new FormData();
-                      formData.append('passphrase', $("#passphrase").val() ?? "");
-                      formData.append('notes', $("#notes").val() ?? "");
+            let passphrase = true;
+            $(document).on("click","#btn-passphrase-eye",function (event) {
+                event.preventDefault();
+                passphrase = !passphrase;
+                if (passphrase) {
+                    $("#passphrase").attr('type', 'password');
+                    $("#btn-passphrase-eye").html('<i class="fas fa-eye"></i>');
+                } else {
+                    $("#passphrase").attr('type', 'text');
+                    $("#btn-passphrase-eye").html('<i class="fas fa-eye-slash"></i>');
+                }
+            });
+            $(".submitAll").on('click', function (event) {
+                event.preventDefault();
+                const form = $(this);
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Are you sure you want to '+ $(form).html() +' this?',
+                    html: `
+                        <div class="mb-3">
+                            <label for="passphrase">Passphrase</label>
+                            <div class="input-group">
+                                <input type="password" autocomplete="off" class="form-control" id="passphrase" placeholder="Enter Passphrase">
+                                    <a href="#" class="input-group-text" id="btn-passphrase-eye"><i class="fas fa-eye"></i></a>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="notes">Notes</label>
+                            <textarea class="form-control" id="notes" placeholder="Enter Notes"></textarea>
+                        </div>
+                    `,
+                    showCancelButton: true,
+                    confirmButtonText: 'Submit',
+                    showLoaderOnConfirm: true,
+                    preConfirm: () => {
+                        const formData = new FormData();
+                        formData.append('passphrase', $("#passphrase").val() ?? "");
+                        formData.append('notes', $("#notes").val() ?? "");
 
-                      return fetch($(form).data('url'), {
-                          method: 'POST',
-                          headers: {
-                              Authorization: 'Bearer ' + authorization
-                          },
-                          body: formData
-                      })
-                          .then(response => response.json())
-                          .then(response => {
-                              if (!response.success) {
-                                  throw new Error(response.message);
-                              }
-                              return response;
-                          })
-                          .catch(error => {
-                              Swal.showValidationMessage(
-                                  `${error.message}`
-                              );
-                          });
-                  },
-                  allowOutsideClick: () => !Swal.isLoading()
-              }).then((result) => {
-                  if (result.isConfirmed) {
-                      Swal.fire({
-                          icon: result.value.success ? 'success' : 'error',
-                          title: result.value.success ? 'Success' : 'Failed',
-                          text: result.value.message
-                      });
-                      location.href = baseUrl + '/performance-reports'
-                  }
-              });
-          });
+                        return fetch($(form).data('url'), {
+                            method: 'POST',
+                            headers: {
+                                Authorization: 'Bearer ' + authorization
+                            },
+                            body: formData
+                        })
+                            .then(response => response.json())
+                            .then(response => {
+                                if (!response.success) {
+                                    throw new Error(response.message);
+                                }
+                                return response;
+                            })
+                            .catch(error => {
+                                Swal.showValidationMessage(
+                                    `${error.message}`
+                                );
+                            });
+                    },
+                    allowOutsideClick: () => !Swal.isLoading()
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        Swal.fire({
+                            icon: result.value.success ? 'success' : 'error',
+                            title: result.value.success ? 'Success' : 'Failed',
+                            text: result.value.message
+                        });
+                        location.href = baseUrl + '/performance-reports'
+                    }
+                });
+            });
+            $(".approveAll").on('click', function (event) {
+                event.preventDefault();
+                const form = $(this);
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Are you sure you want to approve all this?',
+                    showCancelButton: true,
+                    confirmButtonText: 'Submit',
+                    showLoaderOnConfirm: true,
+                    preConfirm: () => {
+                        return fetch($(form).data('url'), {
+                            method: 'POST',
+                            headers: {
+                                Authorization: 'Bearer ' + authorization
+                            },
+                        })
+                        .then(response => response.json())
+                        .then(response => {
+                            if (!response.success) {
+                                throw new Error(response.message);
+                            }
+                            return response;
+                        })
+                        .catch(error => {
+                            Swal.showValidationMessage(
+                                `${error.message}`
+                            );
+                        });
+                    },
+                    allowOutsideClick: () => !Swal.isLoading()
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        Swal.fire({
+                            icon: result.value.success ? 'success' : 'error',
+                            title: result.value.success ? 'Success' : 'Failed',
+                            text: result.value.message
+                        });
+                        location.reload();
+                    }
+                });
+            });
             $(".add-activity").click(function() {
                 $("#activityModalLabel").html("Add Activity");
                 $("#activityModal form")[0].reset();
@@ -116,11 +157,11 @@
                 $("#volume").val($(this).data("volume"));
                 $("#description").val($(this).data("description"));
                 if ($(this).data('attachment')) {
-                  $("#attachment-preview").attr('href',$(this).data("attachment"));
-                  $("#attachment-preview").removeClass('d-none');
+                    $("#attachment-preview").attr('href',$(this).data("attachment"));
+                    $("#attachment-preview").removeClass('d-none');
                 } else {
-                  $("#attachment-preview").attr('href', '');
-                  $("#attachment-preview").addClass('d-none');
+                    $("#attachment-preview").attr('href', '');
+                    $("#attachment-preview").addClass('d-none');
                 }
 
                 $("#activityModal .invalid-feedback").html("");
@@ -187,19 +228,19 @@
 @endsection
 
 @section('content')
-<nav aria-label="breadcrumb">
-  <ol class="breadcrumb breadcrumb-style1">
-    <li class="breadcrumb-item">
-      <a href="{{ route('home') }}">{{ lang('Home') }}</a>
-    </li>
-    <li class="breadcrumb-item">
-      <a href="{{ route('performance-reports.index') }}">{{ lang('Daily Performance') }}</a>
-    </li>
-    <li class="breadcrumb-item active">
-      <a href="{{ route('performance-reports.edit', $performance_report->id) }}">{{ lang('Activity') }} </a>
-    </li>
-  </ol>
-</nav>
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb breadcrumb-style1">
+            <li class="breadcrumb-item">
+            <a href="{{ route('home') }}">{{ lang('Home') }}</a>
+            </li>
+            <li class="breadcrumb-item">
+            <a href="{{ route('performance-reports.index') }}">{{ lang('Daily Performance') }}</a>
+            </li>
+            <li class="breadcrumb-item active">
+            <a href="{{ route('performance-reports.edit', $performance_report->id) }}">{{ lang('Activity') }} </a>
+            </li>
+        </ol>
+    </nav>
     <form id="form-performance-report" class="mb-2" action="{{ api_url('performance-reports/'. $performance_report->id) }}" method="post" enctype="multipart/form-data">
         @csrf @method('PUT')
         <div class="card mb-3">
@@ -275,16 +316,16 @@
                                                 class="btn btn-outline-icon"><i class="text-primary fas fa-circle-info"></i>
                                             </a>
                                             @if (session('user')->email == $performance_report->created_by && $performance_report->status != 2)
-                                              <a href="#" class="mb-1 btn btn-icon remove-attachment" title="Delete Attachment" data-url="{{ api_url('activities/' . $activity->id. '/attachment') }}">
-                                                <i class="text-danger fas fa-trash"></i>
-                                              </a>
+                                                <a href="#" class="mb-1 btn btn-icon remove-attachment" title="Delete Attachment" data-url="{{ api_url('activities/' . $activity->id. '/attachment') }}">
+                                                    <i class="text-danger fas fa-trash"></i>
+                                                </a>
                                             @endif
                                         </div>
                                     @endif
                                 </td>
                                 <td>{{ $activity->volume }}</td>
                                 <td>{{ $activity->description }}</td>
-                                <td class="text-center">{!! $activity->status == null ? '<span class="badge bg-secondary">Draft</span>' : ($activity->status == 0 ? '<span class="badge bg-danger">Rejected</span><span class="">'. $activity->reason_reject .'</span>' : '<span class="badge bg-success">Approved</span>') !!}</td>
+                                <td class="text-center">{!! $activity->status == null ? '<span class="badge bg-secondary">Draft</span>' : ($activity->status == 0 ? '<span class="badge bg-danger">Rejected</span><br><span class="">'. $activity->reason_reject .'</span>' : '<span class="badge bg-success">Approved</span>') !!}</td>
                                 <td>
                                     @if ($performance_report->create_by->email == session('user')->email && $performance_report->status != 2)
                                         <a href="#activityModal" class="btn btn-icon edit-activity mb-2" title="Edit Activity" data-bs-toggle="tooltip"
@@ -304,7 +345,7 @@
                                                 <i class="text-success fas fa-check"></i>
                                             </button>
                                         </form>
-                                        <a href="#" data-url="{{ api_url('/activities/' . $activity->id . '/reject') }}" class="mx-1 btn btn-icon btn-sm reject" title="Reject" data-toggle="tooltip">
+                                        <a href="#" data-url="{{ api_url('/activities/' . $activity->id . '/reject') }}" class="mx-1 btn btn-icon btn-sm reject" title="Reject" data-bs-toggle="tooltip">
                                             <i class="text-danger fas fa-x"></i>
                                         </a>
                                     @endif
@@ -318,28 +359,28 @@
                     </tbody>
                 </table>
             </div>
-          </div>
-          @if(count($performance_report->activities) > 0)
+        </div>
+        @if(count($performance_report->activities) > 0)
             <div class="card-footer text-end">
                 @if ($performance_report->created_by == session('user')->email)
-                  <button class="btn btn-success submitAll" {{ $performance_report->status != 2 ? '' : 'disabled' }} data-url="{{api_url('performance-reports/'. $performance_report->id.'/submit') }}" type="button">Submit</button>
+                    <button class="btn btn-success submitAll" {{ $performance_report->status != 2 ? '' : 'disabled' }} data-url="{{api_url('performance-reports/'. $performance_report->id.'/submit') }}" type="button">Submit</button>
                 @endif
                 @if ($performance_report->approved_by == session('user')->email)
                     @php
-                      $allApproved = true;
-                      foreach($performance_report->activities as $item){
-                          if($item->status != 1){
-                            $allApproved = false;
-                            break;
-                          }
-                      }
+                        $allApproved = true;
+                        foreach($performance_report->activities as $item){
+                            if($item->status != 1){
+                                $allApproved = false;
+                                break;
+                            }
+                        }
                     @endphp
-                  <button class="btn btn-success submitAll" {{ $allApproved ? '' : 'disabled' }} data-url="{{api_url('performance-reports/'. $performance_report->id.'/approve') }}" type="button">Approve</button>
+                    <button class="btn btn-success submitAll" {{ $allApproved ? '' : 'disabled' }} data-url="{{api_url('performance-reports/'. $performance_report->id.'/approve') }}" type="button">Approve</button>
+                    <button class="btn btn-primary approveAll" data-url="{{api_url('performance-reports/'. $performance_report->id.'/approve-all-activity') }}" type="button">Approve All Activity</button>
                 @endif
             </div>
-          @endif
+        @endif
     </div>
-
 
     <div class="modal fade" id="activityModal" tabindex="-1" aria-labelledby="activityModalLabel" aria-hidden="true">
         <div class="modal-dialog">
@@ -366,12 +407,12 @@
                         </div>
                         <div class="mb-3">
                             <label for="attachment">{{ lang('Attachment') }}</label>
-                            <input type="hidden" name="attachments[0][name]" value="attachment">
-                            <input type="hidden" name="attachments[0][path]" value="lkh/attachments">
                             <div class="input-group">
-                              <input accept=".pdf,.jpg,.jpeg,.png" type="file" name="attachments[0][file]" id="attachment" class="form-control">
-                              {{-- <input accept=".pdf,.jpg,.jpeg,.png" type="file" name="attachment" id="attachment" class="form-control"> --}}
-                              <a href="#" id="attachment-preview" class="d-none btn btn-label-primary" data-fancybox><i class="fas fa-circle-info"></i></a>
+                                {{-- <input type="hidden" name="attachments[0][name]" value="attachment">
+                                <input type="hidden" name="attachments[0][path]" value="lkh/attachments">
+                                <input accept=".pdf,.jpg,.jpeg,.png" type="file" name="attachments[0][file]" id="attachment" class="form-control"> --}}
+                                <input accept=".pdf,.jpg,.jpeg,.png" type="file" name="attachment" id="attachment" class="form-control">
+                                <a href="#" id="attachment-preview" class="d-none btn btn-label-primary" data-fancybox><i class="fas fa-circle-info"></i></a>
                             </div>
                             <span class="invalid-feedback"></span>
                         </div>

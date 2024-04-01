@@ -3,16 +3,18 @@
 @section('title', 'Manage Employees')
 
 @section('vendor-style')
+<link rel="stylesheet" href="{{ asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.css') }}">
 <link rel="stylesheet" href="{{asset('assets/vendor/libs/select2/select2.css')}}" />
-<link rel="stylesheet" href="{{ asset('assets/vendor/libs/tagify/tagify.css') }}"/>
+<link rel="stylesheet" href="{{asset('assets/vendor/libs/tagify/tagify.css') }}"/>
 <link rel="stylesheet" href="{{asset('assets/vendor/libs/bs-stepper/bs-stepper.css')}}" />
 <link rel="stylesheet" href="{{asset('assets/vendor/libs/rateyo/rateyo.css')}}" />
 <link rel="stylesheet" href="{{asset('assets/vendor/libs/formvalidation/dist/css/formValidation.min.css')}}" />
 @endsection
 
 @section('vendor-script')
+<script src="{{asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.js') }}"></script>
 <script src="{{asset('assets/vendor/libs/select2/select2.js')}}"></script>
-<script src="{{ asset('assets/vendor/libs/tagify/tagify.js') }}"></script>
+<script src="{{asset('assets/vendor/libs/tagify/tagify.js') }}"></script>
 <script src="{{asset('assets/vendor/libs/bs-stepper/bs-stepper.js')}}"></script>
 <script src="{{asset('assets/vendor/libs/rateyo/rateyo.js')}}"></script>
 <script src="{{asset('assets/vendor/libs/cleavejs/cleave.js')}}"></script>
@@ -59,10 +61,12 @@
   $(document).ready(function(){
     ajax_submit('#form-employee-data', (response) => location.href = baseUrl + '/data-pegawai/{{ $data->employee_identity_number }}/edit?form-id=2');
 
+    ajax_submit('#form-bank', (response) => location.reload());
     ajax_submit('#form-address', (response) => location.reload());
     ajax_submit('#form-contact', (response) => location.reload());
     ajax_submit('#form-edu', (response) => location.reload());
 
+    // WIZARD CONTACT START
     $(".add-address").click(function() {
       $("#employeeidentitynumber").val($(this).data('id'));
       $("#addressType").html('');
@@ -113,6 +117,66 @@
       $('#button-contact').addClass('btn btn-warning');
       $('#button-contact').html('Update')
     });
+
+      // address
+    $('#country').select2(data_select2({
+      placeholder: 'Select Country',
+      dropdownParent: '#addressModal',
+      url: apiUrl + '/06438e76eea47b9bf69ba2fcb1e2cb58',
+      callback: (response) => response.Data.map(function(item) {
+        return {
+            id: item.countryid,
+            text: item.countryname,
+        }
+      })
+    }));
+
+    $("#country").change(function () {
+      $('#province').val(null).trigger('change');
+      $('#province').select2(data_select2({
+          placeholder: 'Select Province',
+          dropdownParent: '#addressModal',
+          url: apiUrl + '/6149250ac4ddaeec48682e5dd95e97ba/' + $('#country').val(),
+          callback: (response) => response.Data.map(function(item) {
+            return {
+                id: item.provinceid,
+                text: item.provincename,
+            }
+          })
+      }));
+    });
+
+    $("#province").change(function () {
+      $('#city').val(null).trigger('change');
+      $('#city').select2(data_select2({
+          placeholder: 'Select City',
+          dropdownParent: '#addressModal',
+          url: apiUrl + '/f4968a236a3e8567e6997f48bbf47410/' + $('#country').val() + '/' + $('#province').val() ,
+          callback: (response) => response.Data.map(function(item) {
+            return {
+                id: item.cityregionid,
+                text: item.cityregionname,
+            }
+          })
+      }));
+    });
+      // end address
+
+      // contact and social media
+    $('#contactType').select2(data_select2({
+      placeholder: 'Select Contact',
+      dropdownParent: '#contactModal',
+      url: apiUrl + '/1e7ef12e1fc3b04caa971cd07cb2e0d4',
+      callback: (response) => response.Data.map(function(item) {
+        return {
+            id: item.id,
+            text: item.type,
+        }
+      })
+    }));
+      // end contact and social media
+
+    // WIZARD CONTACT END
 
     $(".add-education").click(function() {
       $("#employeeIdentityEdu").val($(this).data('id'));
@@ -271,65 +335,6 @@
       })
     }));
 
-    // address
-    $('#country').select2(data_select2({
-      placeholder: 'Select Country',
-      dropdownParent: '#addressModal',
-      url: apiUrl + '/06438e76eea47b9bf69ba2fcb1e2cb58',
-      callback: (response) => response.Data.map(function(item) {
-        return {
-            id: item.countryid,
-            text: item.countryname,
-        }
-      })
-    }));
-
-    $("#country").change(function () {
-      $('#province').val(null).trigger('change');
-      $('#province').select2(data_select2({
-          placeholder: 'Select Province',
-          dropdownParent: '#addressModal',
-          url: apiUrl + '/6149250ac4ddaeec48682e5dd95e97ba/' + $('#country').val(),
-          callback: (response) => response.Data.map(function(item) {
-            return {
-                id: item.provinceid,
-                text: item.provincename,
-            }
-          })
-      }));
-    });
-
-    $("#province").change(function () {
-      $('#city').val(null).trigger('change');
-      $('#city').select2(data_select2({
-          placeholder: 'Select City',
-          dropdownParent: '#addressModal',
-          url: apiUrl + '/f4968a236a3e8567e6997f48bbf47410/' + $('#country').val() + '/' + $('#province').val() ,
-          callback: (response) => response.Data.map(function(item) {
-            return {
-                id: item.cityregionid,
-                text: item.cityregionname,
-            }
-          })
-      }));
-    });
-
-    // end address
-
-    // contact and social media
-    $('#contactType').select2(data_select2({
-      placeholder: 'Select Contact',
-      dropdownParent: '#contactModal',
-      url: apiUrl + '/1e7ef12e1fc3b04caa971cd07cb2e0d4',
-      callback: (response) => response.Data.map(function(item) {
-        return {
-            id: item.id,
-            text: item.type,
-        }
-      })
-    }));
-    // end contact and social media
-
     // education
     $('#eduCategory').select2(data_select2({
       placeholder: 'Select Category',
@@ -432,18 +437,125 @@
     if (id == 1 || id == 2) {
       $("#sd-smp").removeClass('d-none');
       $('#sma').addClass('d-none');
+      $('#highSchool').val('');
+      $('#highSchool').attr('disabled',true);
+      $('#HighSchoolEdu').html();
+      $('#HighSchoolEdu').attr('disabled',true);
       $('.sarjana').addClass('d-none');
+      $('#diplomaSchool').val('');
+      $('#diplomaSchool').attr('disabled',true);
+      $('#programName').val('');
+      $('#programName').attr('disabled',true);
+      $('#eduProgramList').html('');
+      $('#eduProgramList').attr('disabled',true);
     } else if (id == 3) {
       $("#sd-smp").addClass('d-none');
+      $('#eduInstitution').val('');
+      $('#eduInstitution').attr('disabled',true);
       $('#sma').removeClass('d-none');
       $('.sarjana').addClass('d-none');
+      $('#diplomaSchool').val('');
+      $('#diplomaSchool').attr('disabled',true);
+      $('#programName').val('');
+      $('#programName').attr('disabled',true);
+      $('#eduProgramList').html('');
+      $('#eduProgramList').attr('disabled',true);
+      $('#institutionList').html('');
+      $('#institutionList').attr('disabled',true);
     } else if (id > 3 && id < 15) {
       $("#sd-smp").addClass('d-none');
+      $('#eduInstitution').val('');
+      $('#eduInstitution').attr('disabled',true);
       $('#sma').addClass('d-none');
+      $('#highSchool').val('');
+      $('#highSchool').attr('disabled',true);
+      $('#HighSchoolEdu').html();
+      $('#HighSchoolEdu').attr('disabled',true);
       $('.sarjana').removeClass('d-none');
     }
     });
 
+    // WIZARD BANK START
+    $(".add-bank").click(function() {
+      $("#employeeIdentityBank").val($(this).data('id'));
+      $("#title-bank").html('Add Bank Account');
+      $('#btn-bank').addClass('btn btn-primary');
+      $('#btn-bank').html('Submit');
+    });
+
+    $('#bankList').select2(data_select2({
+      placeholder: 'Select',
+      dropdownParent: '#modalBank',
+      url: apiUrl + '/4f3a695ae6b42be415e9ffea41fa59a0',
+      callback: (response) => response.Data.map(function(item) {
+        return {
+          id: item.bankid,
+          text: item.bankname,
+        }
+      })
+    }));
+
+    // WIZARD BANK END
+
+    // WIZARD FAMILY MARTIAL START
+
+    $('.upload-family-card').click(function(){
+      console.log('berhasil');
+    });
+
+    $(".add-family").click(function() {
+      $("#employeeIdentityFamily").val($(this).data('id'));
+      $('#familyStatus').html('');
+      $('#identityCardFamily').val('');
+      $('#nameFamily').val('');
+      $('#birthPlaceFamily').val('');
+      $('#birthDateFamily').val('');
+      $('#genderFamily').html('');
+      $('#livingStatus').val('');
+      $("#title-family").html('Add Family Members');
+      $('#btn-family').addClass('btn btn-primary');
+      $('#btn-family').html('Submit');
+    });
+
+    $(".edit-family").click(function() {
+      $("#employeeIdentityFamily").val($(this).data('id'));
+      $('#familyStatus').html('');
+      $('#identityCardFamily').val('');
+      $('#nameFamily').val('');
+      $('#birthPlaceFamily').val('');
+      $('#birthDateFamily').val('');
+      $('#genderFamily').html('');
+      $('#livingStatus').val('');
+      $("#title-family").html('Edit Family Members');
+      $('#btn-family').addClass('btn btn-warning');
+      $('#btn-family').html('Submit');
+    });
+
+    $('#familyStatus').select2(data_select2({
+      placeholder: 'Select',
+      dropdownParent: '#familyModal',
+      url: apiUrl + '/2e1975e6ba12b258c7710296120ac20c',
+      callback: (response) => response.Data.map(function(item) {
+        return {
+          id: item.id,
+          text: item.relations,
+        }
+      })
+    }));
+
+    $('#genderFamily').select2(data_select2({
+      placeholder: 'Select',
+      dropdownParent : '#familyModal',
+      url: apiUrl + '/4dca921574decc447fe18547a9121db7',
+      callback: (response) => response.Data.map(function(item) {
+          return {
+              id: item.id,
+              text: item.nameen,
+          }
+      })
+    }));
+
+    // WIZARD FAMILY MARTIAL END
 
   });
 
@@ -529,7 +641,7 @@ function onInput(e){
     <li class="breadcrumb-item">
       <a href="{{ route('employee-data.data-pegawai') }}">{{ lang('Manage Employee Data') }}</a>
     </li>
-    <li class="breadcrumb-item active">{{ lang('Edit') }}</li>
+    <li class="breadcrumb-item active">{{ lang('Edit').' - '. $data->name }}</li>
   </ol>
 </nav>
 <!-- Checkout Wizard -->
@@ -572,11 +684,11 @@ function onInput(e){
 
       <!-- bank -->
       <div id="employee-bank" class="content">
-        employee bank
+        @include('content.employees.steps.employee-bank')
       </div>
 
       <div id="employee-family" class="content">
-        famlily
+        @include('content.employees.steps.employee-family')
       </div>
   </div>
 </div>
