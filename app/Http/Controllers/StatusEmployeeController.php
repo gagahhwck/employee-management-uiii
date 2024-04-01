@@ -6,87 +6,99 @@ use Illuminate\Http\Request;
 
 class StatusEmployeeController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function index()
-    {
-      $data = session('user');
-      $avatar = $data->mapping_employee_user->employee->photo_url;
-      $identify_number = $data->mapping_employee_user->employee->identity_card_number;
-      $graduates = json_decode(http_request('get', '/2e029f22248e8141d6cdb669198d51be/'.$identify_number, request()->all()))->Data;
-      $personal = json_decode(http_request('get', '/77a5b48a29591d1639eb4d02ed7fc07b/'.$identify_number, request()->all()))->Data[0];
-      $graduate = json_decode(http_request('get', '/2e029f22248e8141d6cdb669198d51be/'.$identify_number, request()->all()))->Data;
-      $graduate = isset($graduate[0]) ? $graduate[0] : null;
-      $response = json_decode(http_request('get', '/d07209edfe3cc7eff70dee0985469658/'.$identify_number, request()->all()))->data;
-      return view('content.employee-status.index', compact('data','graduates','avatar','personal','graduate','response'));
-    }
+  /**
+   * Display a listing of the resource.
+   *
+   * @return \Illuminate\Http\Response
+   */
+  public function index()
+  {
+    $data = session('user');
+    $avatar = $data->mapping_employee_user->employee->photo_url;
+    $identify_number = $data->mapping_employee_user->employee->identity_card_number;
 
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create()
-    {
-        //
-    }
+    // Panggilan untuk mendapatkan daftar lulusan
+    $graduates_response = json_decode(http_request('get', '/2e029f22248e8141d6cdb669198d51be/' . $identify_number, request()->all()));
+    $graduates = isset($graduates_response->Data) ? $graduates_response->Data : [];
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function store(Request $request)
-    {
-        //
-    }
+    // Panggilan untuk mendapatkan data personal
+    $personal_response = json_decode(http_request('get', '/77a5b48a29591d1639eb4d02ed7fc07b/' . $identify_number, request()->all()));
+    $personal = isset($personal_response->Data[0]) ? $personal_response->Data[0] : null;
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function show($id)
-    {
-        //
-    }
+    // Panggilan untuk mendapatkan data lulusan individu
+    $graduate_response = json_decode(http_request('get', '/2e029f22248e8141d6cdb669198d51be/' . $identify_number, request()->all()));
+    $graduate = isset($graduate_response->Data[0]) ? $graduate_response->Data[0] : null;
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function edit($id)
-    {
-        //
-    }
+    // Panggilan untuk mendapatkan respons lainnya
+    $response_response = json_decode(http_request('get', '/d07209edfe3cc7eff70dee0985469658/' . $identify_number, request()->all()));
+    $response = isset($response_response->data) ? $response_response->data : null;
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function update(Request $request, $id)
-    {
-        //
-    }
+    return view('content.employee-status.index', compact('data', 'graduates', 'avatar', 'personal', 'graduate', 'response'));
+  }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy($id)
-    {
-        //
-    }
+  /**
+   * Show the form for creating a new resource.
+   *
+   * @return \Illuminate\Http\Response
+   */
+  public function create()
+  {
+    //
+  }
+
+  /**
+   * Store a newly created resource in storage.
+   *
+   * @param  \Illuminate\Http\Request  $request
+   * @return \Illuminate\Http\Response
+   */
+  public function store(Request $request)
+  {
+    //
+  }
+
+  /**
+   * Display the specified resource.
+   *
+   * @param  int  $id
+   * @return \Illuminate\Http\Response
+   */
+  public function show($id)
+  {
+    //
+  }
+
+  /**
+   * Show the form for editing the specified resource.
+   *
+   * @param  int  $id
+   * @return \Illuminate\Http\Response
+   */
+  public function edit($id)
+  {
+    //
+  }
+
+  /**
+   * Update the specified resource in storage.
+   *
+   * @param  \Illuminate\Http\Request  $request
+   * @param  int  $id
+   * @return \Illuminate\Http\Response
+   */
+  public function update(Request $request, $id)
+  {
+    //
+  }
+
+  /**
+   * Remove the specified resource from storage.
+   *
+   * @param  int  $id
+   * @return \Illuminate\Http\Response
+   */
+  public function destroy($id)
+  {
+    //
+  }
 }

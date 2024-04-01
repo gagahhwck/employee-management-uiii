@@ -88,7 +88,8 @@
             "slug": "employment-status",
             "submenu": [{
                     "name": "Status Data",
-                    "slug": "data-status.index",
+                    "slug": "employment-status.data-status.index",
+                    "permission": "old-pegawai",
                     "url": "/data-status"
                 },
                 {
