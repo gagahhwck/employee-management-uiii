@@ -19,13 +19,11 @@
             "submenu": [{
                     "name": "Manage Employees",
                     "slug": "employee-data.data-pegawai",
-                    "permission":"old-admin-sdm",
                     "url": "/data-pegawai"
                 },
                 {
                     "name": "Employee Data Approval",
                     "slug": "employee-data.approval",
-                    "permission": "old-admin-sdm",
                     "url": "/approval"
                 },
                 {
@@ -43,7 +41,6 @@
             "submenu": [{
                     "name": "Manage Salary",
                     "slug": "kelola-penggajian.index",
-                    "permission": "old-admin-sdm",
                     "url": "/kelola-penggajian"
                 },
                 {
@@ -92,13 +89,11 @@
             "submenu": [{
                     "name": "Status Data",
                     "slug": "data-status.index",
-                    "permission": "old-admin-sdm",
                     "url": "/data-status"
                 },
                 {
                     "name": "Manage Employee Status",
                     "slug": "kelola-status.index",
-                    "permission": "old-admin-sdm",
                     "url": "/kelola-status"
                 },
                 {
@@ -179,7 +174,6 @@
                 {
                   "name": "Attendance Configuration",
                   "slug": "absents.configuration",
-                  "permission":"old-admin-sdm",
                   "url": "/pengaturan"
               }
             ]

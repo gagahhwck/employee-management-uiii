@@ -342,12 +342,14 @@ if (!function_exists('http_request')) {
 if (!function_exists('http_post')) {
   function http_post($url, $request)
   {
-    $http = new \GuzzleHttp\Client;
+    $http = new \GuzzleHttp\Client(['verify'=>false]);
     $headers =[
-      'key'       => config('setting.api_key'),
-      'user-agent'=> request()->userAgent(),
-      'ip'        => request()->ip(),
-      'log-name'  => config('app.name')
+      'key'           => config('setting.api_key'),
+      'Authorization' => 'Bearer '. session('token'),
+      'user-agent'    => request()->userAgent(),
+      'user'          => session('user') ? session('user')->email : '',
+      'ip'            => request()->ip(),
+      'log-name'      => config('app.name')
     ];
     $multipart = [];
     try {
@@ -384,11 +386,14 @@ if (!function_exists('http_post')) {
             }
         }
         $send = $http->request('POST', config('setting.api_url') . $url, ['multipart' => $multipart, 'headers'  => $headers]);
-        $get = $send->getBody();
-        $res = json_decode($get, true);
-        return $res;
+        return $send->getBody();
     } catch (GuzzleException $e) {
-      return response()->make($e->getResponse()->getBody(true), $e->getCode());
+      if ($e->getCode() == 401) {
+        session()->flush();
+        return redirect('login');
+      } else {
+        throw new HttpException($e->getCode(), $e->getResponse()->getBody(true));
+      }
     }
   }
 }

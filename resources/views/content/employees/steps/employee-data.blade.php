@@ -71,6 +71,74 @@
     <label class="form-label">{{ lang('Nationality') }}</label>
     <input type="text" name="nationality" class="form-control" id="nationality">
   </div>
+  <span>{{ lang('ID Card Document') }}</span>
+  <hr class="m-0">
+  <input type="hidden" name="detailname" value="KTP Document">
+  <input type="hidden" name="documentcategoryid" value="1">
+  <input type="hidden" name="documenttypeid" value="11">
+  <div class="mb-3">
+    <label class="form-label">{{ lang('Document Number') }}</label>
+    <input class="form-control" type="number" name="letternumber">
+  </div>
+  <div class="mb-3">
+    <label class="form-label">{{ lang('Document Date') }}</label>
+    <input class="form-control" type="date" name="documentdate">
+  </div>
+  <div class="mb-3">
+    <label class="form-label">{{ lang('Upload Evidance') }} <i class="fas fa-info-circle" data-bs-toggle="tooltip" title="{{ lang('document format is jpeg, png and maximum size per document is 2MB') }}"></i></label>
+    <input class="form-control" type="file" name="url" accept="image/jpeg, image/png, image/jpg">
+  </div>
+  <span>{{ lang('Taxpayer ID Document') }}</span>
+  <hr class="m-0">
+  <input type="hidden" name="detailname" value="NPWP Document">
+  <input type="hidden" name="documentcategoryid" value="1">
+  <input type="hidden" name="documenttypeid" value="13">
+  <div class="mb-3">
+    <label class="form-label">{{ lang('Document Number') }}</label>
+    <input class="form-control" type="number" name="letternumber">
+  </div>
+  <div class="mb-3">
+    <label class="form-label">{{ lang('Document Date') }}</label>
+    <input class="form-control" type="date" name="documentdate">
+  </div>
+  <div class="mb-3">
+    <label class="form-label">{{ lang('Upload Evidance') }} <i class="fas fa-info-circle" data-bs-toggle="tooltip" title="{{ lang('document format is jpeg, png and maximum size per document is 2MB') }}"></i></label>
+    <input class="form-control" type="file" name="url" accept="image/jpeg, image/png, image/jpg">
+  </div>
+  <span>{{ lang('Health Insurance (BPJS) Document') }}</span>
+  <hr class="m-0">
+  <input type="hidden" name="detailname" value="BPJS Document">
+  <input type="hidden" name="documentcategoryid" value="1">
+  <input type="hidden" name="documenttypeid" value="14">
+  <div class="mb-3">
+    <label class="form-label">{{ lang('Document Number') }}</label>
+    <input class="form-control" type="number" name="letternumber">
+  </div>
+  <div class="mb-3">
+    <label class="form-label">{{ lang('Document Date') }}</label>
+    <input class="form-control" type="date" name="documentdate">
+  </div>
+  <div class="mb-3">
+    <label class="form-label">{{ lang('Upload Evidance') }} <i class="fas fa-info-circle" data-bs-toggle="tooltip" title="{{ lang('document format is jpeg, png and maximum size per document is 2MB') }}"></i></label>
+    <input class="form-control" type="file" name="url" accept="image/jpeg, image/png, image/jpg">
+  </div>
+  <span>{{ lang('Employment Insurance (BPJS) Document') }}</span>
+  <hr class="m-0">
+  <input type="hidden" name="detailname" value="BPJS Document">
+  <input type="hidden" name="documentcategoryid" value="1">
+  <input type="hidden" name="documenttypeid" value="34">
+  <div class="mb-3">
+    <label class="form-label">{{ lang('Document Number') }}</label>
+    <input class="form-control" type="number" name="letternumber">
+  </div>
+  <div class="mb-3">
+    <label class="form-label">{{ lang('Document Date') }}</label>
+    <input class="form-control" type="date" name="documentdate">
+  </div>
+  <div class="mb-3">
+    <label class="form-label">{{ lang('Upload Evidance') }} <i class="fas fa-info-circle" data-bs-toggle="tooltip" title="{{ lang('document format is jpeg, png and maximum size per document is 2MB') }}"></i></label>
+    <input class="form-control" type="file" name="url" accept="image/jpeg, image/png, image/jpg">
+  </div>
   <div class="mb-3">
     <label class="form-label">{{ lang('Work Start Date') }}</label>
     <input class="form-control" type="date" name="workstartdate" value="{{ $data->work_start_date }}">

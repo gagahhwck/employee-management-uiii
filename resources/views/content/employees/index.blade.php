@@ -38,10 +38,10 @@
 @section('page-script')
 <script>
   $(document).ready(function() {
-  let table = $('#table-employees').DataTable({
+      $('#table-employees').DataTable({
           lengthMenu: [
-              [25, 50, 100, -1],
-              [25, 50, 100, "All"]
+              [10, 25, 50, 100, -1],
+              [10, 25, 50, 100, "All"]
           ],
           order: [[0, 'desc']],
           dom: 'Bfrtip',
@@ -73,15 +73,15 @@
               // },
           // ],
           responsive: true,
-          // language: {
-          //     searchPlaceholder: "{{ lang('Search') }}",
-          //     search: "",
-          //     lengthMenu: "MENU",
-          //     paginate: {
-          //         previous: "<i class='fa-solid fa-less-than'></i>",
-          //         next: "<i class='fa-solid fa-greater-than'></i>"
-          //     }
-          // },
+          language: {
+              searchPlaceholder: "{{ lang('Search') }}",
+              search: "",
+              lengthMenu: "MENU",
+              paginate: {
+                  previous: "<i class='fa-solid fa-less-than'></i>",
+                  next: "<i class='fa-solid fa-greater-than'></i>"
+              }
+          },
       });
 
       setTimeout(() => {
@@ -151,6 +151,7 @@
                 <a href="{{ route('data-pegawai.edit', $item->employee_identity_number) }}" data-bs-toggle="tooltip" title="Edit">
                   <i class="text-warning fas fa-pen"></i>
                 </a>
+                <a href="{{ api_url('/') }}"></a>
               </td>
             </tr>
             @empty

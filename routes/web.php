@@ -43,6 +43,8 @@ Route::group(['middleware' => ['web', 'auth']], function () {
     Route::resource('performance-reports', PerformanceReportController::class);
 
     Route::resource('data-pegawai', ManagementEmployeeController::class)->name('index', 'employee-data.data-pegawai');
+    Route::post('/employee-education', [ManagementEmployeeController::class, 'employee_education'])->name('employee-education.store');
+    Route::post('/employee-bank', [ManagementEmployeeController::class, 'store_bank_doc'])->name('store-bank');
     Route::delete('/activites/{id}/attachment', [ActivityController::class, 'destroy_attachment'])->name('activities.destroy_attachment');
     Route::resource('activities', ActivityController::class);
     Route::resource('/data-pribadi-pegawai', PersonalEmployeeController::class)->name("index","employee-data.personal");
@@ -62,7 +64,6 @@ Route::group(['middleware' => ['web', 'auth']], function () {
     Route::resource('/data-status-pegawai', StatusEmployeeController::class)->name('index', 'employment-status.data-status-pegawai.index');
     Route::resource('/manage-dokumen-pribadi', EmployeeDocumentController::class)->name('index', 'employee-document.manage-dokumen-pribadi.index');
     Route::resource('/hari-libur', HolidayController::class)->name('index','absents.holiday');
-    Route::post('/bank-store', [ManagementEmployeeController::class, 'store_bank_doc'])->name('store-bank');
     Route::get('/approval', [EmployeeDataApprovalController::class, 'index'])->name('employee-data.approval');
     Route::get('/reset-device', [ResetDeviceController::class, 'index'])->name('absents.reset-device');
     Route::post('/reset-device', [ResetDeviceController::class, 'store'])->name('absents.reset-device.store');
