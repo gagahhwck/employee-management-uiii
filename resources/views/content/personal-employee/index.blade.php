@@ -161,9 +161,9 @@
         <p>{{ lang('PERIOD OF EMPLOYMENT').' '. (session('locale') == 'id' ? strtoupper($personal->lamakerja) : strtoupper(str_replace('Hari', 'Day', str_replace('Bulan','Month',str_replace('Tahun','Year',$personal->lamakerja))))) }}</p>
       </div>
       <div class="col-md-4 text-end">
-        <a href="" data-bs-toggle="tooltip" title="Open CV">
+        {{-- <a href="{{ route('data-pribadi-pegawai.show', $personal->employee_identity_number) }}" data-bs-toggle="tooltip" title="Open CV">
           <i class="text-primary fas fa-file fa-xl me-3"></i>
-        </a>
+        </a> --}}
         <a href="{{ route('data-pribadi-pegawai.edit', $personal->employee_identity_number) }}" data-bs-toggle="tooltip" title="Edit Personal Data">
           <i class="text-warning fas fa-user-edit fa-xl me-3"></i>
         </a>

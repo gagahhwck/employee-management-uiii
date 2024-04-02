@@ -60,7 +60,6 @@
             "name": "Organizational Structure",
             "icon": "menu-icon tf-icons fas fa-layer-group",
             "slug": "organizational-structure",
-            "permission": "admin-p3i",
             "submenu": [{
                     "name": "SOTK Data",
                     "slug": "organizational-structure.data-sotk.index",
@@ -69,8 +68,7 @@
                 },
                 {
                     "name": "Manage Employee Positions",
-                    "slug": "organizational-structure.kelola-posisi.index",
-                    "permission": "admin-p3i",
+                    "slug": "organizational-structure.kelola-posisi",
                     "url": "/kelola-posisi"
                 },
                 {
@@ -81,9 +79,9 @@
                 },
                 {
                     "name": "Employee Position Data",
-                    "slug": "organizational-structure.employee-position.index",
+                    "slug": "organizational-structure.employee-position",
                     "permission": "old-pegawai",
-                    "url": "/employee-position-data"
+                    "url": "/struktur-organisasi"
                 }
             ]
         },
@@ -184,7 +182,7 @@
                   "slug": "absents.configuration",
                   "permission":"old-admin-sdm",
                   "url": "/pengaturan"
-              }
+                }
             ]
         },
         {

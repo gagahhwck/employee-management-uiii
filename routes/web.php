@@ -19,6 +19,7 @@ use App\Http\Controllers\PerformanceReportController;
 use App\Http\Controllers\ManagementEmployeeController;
 use App\Http\Controllers\EmployeeDataApprovalController;
 use App\Http\Controllers\ManagementStatusController;
+use App\Http\Controllers\StructurOrganizationController;
 
 /*
 |--------------------------------------------------------------------------
@@ -96,4 +97,6 @@ Route::group(['middleware' => ['web', 'auth']], function () {
   Route::post('/reset-device', [ResetDeviceController::class, 'store'])->name('absents.reset-device.store');
   Route::get('/pengaturan', [AttendanceConfigController::class, 'index'])->name('absents.configuration');
   Route::resource('/kelola-status', ManagementStatusController::class)->name('index','employment-status.data-status-pegawai.index');
+  Route::resource('struktur-organisasi', StructurOrganizationController::class)->name('index', 'organizational-structure.employee-position');
+  Route::get('/kelola-posisi', [StructurOrganizationController::class, 'employee_position'])->name('organizational-structure.kelola-posisi');
 });
