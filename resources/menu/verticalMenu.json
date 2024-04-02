@@ -3,6 +3,7 @@
             "name": "Home",
             "icon": "menu-icon tf-icons fas fa-house",
             "slug": "home",
+            "permission":"old-admin-sdm",
             "url": "/"
         },
         {
@@ -88,8 +89,8 @@
             "slug": "employment-status",
             "submenu": [{
                     "name": "Status Data",
-                    "slug": "data-status.index",
-                    "permission": "admin-p3i",
+                    "slug": "employment-status.data-status.index",
+                    "permission": "old-pegawai",
                     "url": "/data-status"
                 },
                 {
