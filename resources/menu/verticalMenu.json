@@ -89,6 +89,7 @@
             "submenu": [{
                     "name": "Status Data",
                     "slug": "data-status.index",
+                    "permission": "admin-p3i",
                     "url": "/data-status"
                 },
                 {
