@@ -3,6 +3,7 @@
             "name": "Home",
             "icon": "menu-icon tf-icons fas fa-house",
             "slug": "home",
+            "permission":"old-admin-sdm",
             "url": "/"
         },
         {
@@ -170,11 +171,13 @@
                 {
                     "name": "Approval Leave",
                     "slug": "absent.approval",
+                    "permission":"absent-approval",
                     "url": "/persetujuan-ketidakhadiran"
                 },
                 {
                   "name": "Attendance Configuration",
                   "slug": "absents.configuration",
+                  "permission":"old-admin-sdm",
                   "url": "/pengaturan"
               }
             ]

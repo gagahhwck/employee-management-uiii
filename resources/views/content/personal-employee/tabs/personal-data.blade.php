@@ -1,8 +1,3 @@
-<div class="text-end">
-  <a href="{{ route('data-pribadi-pegawai.edit', $personal->employee_identity_number) }}" data-bs-toggle="tooltip" title="Edit Personal Data">
-    <i class="text-warning fas fa-user-edit fa-xl"></i>
-  </a>
-</div>
 <div class="row">
     <div class="col-12 col-sm-4">
         <div class="form-group smb-2">
