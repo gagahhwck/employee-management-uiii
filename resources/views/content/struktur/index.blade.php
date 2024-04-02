@@ -105,8 +105,15 @@
   </ol>
 </nav>
 <div class="card">
-  <div class="card-header border-bottom mb-3">
-    {{ lang('List of Employee Positions') }}
+  <div class="card-header d-flex justify-content-between align-items-baseline border-bottom mb-3">
+    <div>{{ lang('List of Employee Positions') }}</div>
+    <div>
+      <form>
+        <div class="input-group">
+            <a class="btn btn-primary" href="{{ route('struktur-organisasi.create') }}"><i class="fas fa-plus"></i> {{ lang('Add Individual Data') }}</a>
+        </div>
+      </form>
+    </div>
   </div>
   <div class="card-body">
     <div class="table-responsive">

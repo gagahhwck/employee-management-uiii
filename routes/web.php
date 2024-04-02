@@ -98,5 +98,5 @@ Route::group(['middleware' => ['web', 'auth']], function () {
   Route::get('/pengaturan', [AttendanceConfigController::class, 'index'])->name('absents.configuration');
   Route::resource('/kelola-status', ManagementStatusController::class)->name('index','employment-status.data-status-pegawai.index');
   Route::resource('struktur-organisasi', StructurOrganizationController::class)->name('index', 'organizational-structure.employee-position');
-  Route::get('/kelola-posisi', [StructurOrganizationController::class, 'employee_position'])->name('organizational-structure.kelola-posisi');
+  Route::get('/kelola-posisi', [StructurOrganizationController::class, 'employee_position'])->name('organizational-structure.struktur-organisasi');
 });
