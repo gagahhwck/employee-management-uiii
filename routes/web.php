@@ -84,7 +84,7 @@ Route::group(['middleware' => ['web', 'auth']], function () {
   Route::get('/absensi/excel-users', [AttendanceController::class, 'excelUsers'])->name('attendance.excel-users');
   Route::get('/absensi/{user}/excel-user', [AttendanceController::class, 'excelUser'])->name('attendance.excel-user');
   Route::get('/absensi/user/{id}', [AttendanceController::class, 'user'])->name('presents.user');
-  Route::resource('/ketidakhadiran', AbsencesController::class)->name('index', 'absents.Absences')->except('store', 'update', 'destroy', 'show');
+  Route::resource('ketidakhadiran', AbsencesController::class)->name('index', 'absents.Absences')->except('store', 'update', 'destroy', 'show');
   Route::get('/aplikasi-error', [AbsencesController::class, 'problem'])->name('absents.problem');
   Route::get('/aplikasi-error/create', [AbsencesController::class, 'problem_create'])->name('absents.problem.create');
   Route::get('/aplikasi-error/{id}/edit', [AbsencesController::class, 'problem_edit'])->name('absents.problem.edit');
@@ -98,5 +98,5 @@ Route::group(['middleware' => ['web', 'auth']], function () {
   Route::get('/pengaturan', [AttendanceConfigController::class, 'index'])->name('absents.configuration');
   Route::resource('/kelola-status', ManagementStatusController::class)->name('index','employment-status.data-status-pegawai.index');
   Route::resource('struktur-organisasi', StructurOrganizationController::class)->name('index', 'organizational-structure.employee-position');
-  Route::get('/kelola-posisi', [StructurOrganizationController::class, 'employee_position'])->name('organizational-structure.kelola-posisi');
+  Route::get('/kelola-posisi', [StructurOrganizationController::class, 'employee_position'])->name('organizational-structure.struktur-organisasi');
 });

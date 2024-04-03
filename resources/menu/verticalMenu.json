@@ -68,8 +68,7 @@
                 },
                 {
                     "name": "Manage Employee Positions",
-                    "slug": "organizational-structure.kelola-posisi",
-                    "permission":"old-admin-sdm",
+                    "slug": "organizational-structure.struktur-organisasi",
                     "url": "/kelola-posisi"
                 },
                 {

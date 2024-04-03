@@ -128,9 +128,9 @@
                   <th>{{ lang('Employee') }}</th>
                   <th>{{ lang('Letter Number') }}</th>
                   <th class="text-center">{{ lang('Absence Status') }}</th>
-                  <th class="text-center">{{ lang('Date') }}</th>
+                  <th width=30% class="text-center">{{ lang('Date') }}</th>
                   <th class="text-center">{{ lang('Total Day') }}</th>
-                  <th>{{ lang('Reason') }}</th>
+                  {{-- <th>{{ lang('Reason') }}</th> --}}
                   <th class="text-center">{{ lang('Status') }}</th>
                   <th class="text-center">{{ lang('Action') }}</th>
                 </tr>
@@ -159,7 +159,7 @@
                       @endif
                   </td>
                   <td class="align-middle text-center">{{ day_work($item->date_start,$item->date_end) }}</td>
-                  <td class="align-middle" style="text-wrap: wrap">{{ $item->reason }}</td>
+                  {{-- <td class="align-middle" style="text-wrap: wrap">{{ $item->reason }}</td> --}}
                   <td class="align-middle text-center" style="text-wrap: wrap"><a href="#modal-status" class="status" data-url="{{ api_url("/absents/$item->id") }}">{!! $item->status_display !!}</a></td>
                   <td class="align-middle text-center">
                       @if (($item->status == 0 || $item->status == 3) && $item->user_id == session('user')->email)
