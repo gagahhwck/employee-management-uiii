@@ -141,32 +141,7 @@
             $('#inpassingPromotionModal').modal('show');
         }
 
-        function saveEmployeeClassification() {
-            var name = $('#name').val();
-            var description = $('#description').val();
-            var employeeType = $('#employeeType').val();
-            var activeStatus = $('#activeStatus').val();
-
-            $.ajax({
-                url: '{{ route('data-status.store') }}',
-                type: 'POST',
-                data: {
-                    name: name,
-                    description: description,
-                    employeetypename: employeeType,
-                    activestatus: activeStatus
-                },
-                success: function(response) {
-                    $('#employeeClassificationModal').modal('hide');
-                    alert('Employee classification details saved successfully!');
-                    // Tambahkan kode lain sesuai kebutuhan, misalnya: refresh tabel data atau tindakan lainnya
-                },
-                error: function(xhr, status, error) {
-                    console.error(xhr.responseText);
-                    alert('An error occurred while saving employee classification details.');
-                }
-            });
-        }
+        ajax_submit("#employeeClassificationForm", (response) => location.reload());
 
         function increaseValueLevel() {
             var value = parseInt(document.getElementById('level').value, 10);
@@ -202,8 +177,6 @@
         }
     </script>
 @endsection
-
-
 
 @section('content')
     <nav aria-label="breadcrumb">
@@ -277,7 +250,8 @@
                                                         aria-label="Close"></button>
                                                 </div>
                                                 <div class="modal-body">
-                                                    <form id="employeeClassificationForm">
+                                                    <form action="{{ api_url('/61be66f3231bd386bb4ffc0442f932ca') }}"
+                                                        id="employeeClassificationForm" method="POST">
                                                         <div class="mb-3">
                                                             <label for="name" class="form-label">Name<span
                                                                     class="text-danger">*</span></label>
@@ -286,38 +260,28 @@
                                                             <div class="invalid-feedback">This field should be required.
                                                             </div>
                                                         </div>
-
                                                         <div class="mb-3">
-                                                            <label for="description" class="form-label">Description</label>
-                                                            <textarea class="form-control" id="description" name="description"></textarea>
+                                                            <label for="desc" class="form-label">desc</label>
+                                                            <textarea class="form-control" id="desc" name="desc"></textarea>
                                                         </div>
                                                         <div class="mb-3">
-                                                            <label for="employeeType" class="form-label">Employee
+                                                            <label for="employmentypeid" class="form-label">Employee
                                                                 Classification<span class="text-danger">*</span></label>
-                                                            <select class="form-select" id="employeeType"
-                                                                name="employeeType">
-                                                                <option value="">Choose</option> <!-- Opsi default -->
-                                                                @php
-                                                                    $uniqueTypes = array_unique(
-                                                                        array_column(
-                                                                            $employment_status,
-                                                                            'employeetypename',
-                                                                        ),
-                                                                    );
-                                                                @endphp
-                                                                @foreach ($uniqueTypes as $type)
-                                                                    <option value="{{ $type }}">
-                                                                        {{ $type }}</option>
-                                                                @endforeach
+                                                            <select class="form-select" id="employmentypeid"
+                                                                name="employmentypeid">
+                                                                <option value="">Choose</option>
+                                                                <!-- Opsi default -->
+                                                                <option value="1">DOSEN</option>
+                                                                <option value="2">TENAGA KEPENDIDIKAN</option>
                                                             </select>
                                                             <div class="invalid-feedback">This field should be required.
                                                             </div>
                                                         </div>
                                                         <div class="mb-3">
-                                                            <label for="activeStatus" class="form-label">Active
+                                                            <label for="activestatus" class="form-label">Active
                                                                 Status<span class="text-danger">*</span></label>
-                                                            <select class="form-select" id="activeStatus"
-                                                                name="activeStatus">
+                                                            <select class="form-select" id="activestatus"
+                                                                name="activestatus">
                                                                 <option value="">Choose</option>
                                                                 <!-- Opsi default -->
                                                                 <option value="1">Active</option>
@@ -326,14 +290,14 @@
                                                             <div class="invalid-feedback">This field should be required.
                                                             </div>
                                                         </div>
+                                                        <div class="text-en">
+                                                            <button type="submit" class="btn btn-primary">Save</button>
+                                                        </div>
                                                     </form>
                                                 </div>
 
                                                 <div class="modal-footer">
-                                                    <button type="button" class="btn btn-secondary"
-                                                        data-bs-dismiss="modal">Close</button>
-                                                    <button type="button" class="btn btn-primary"
-                                                        onclick="saveEmployeeClassification()">Save</button>
+
                                                 </div>
                                             </div>
                                         </div>
