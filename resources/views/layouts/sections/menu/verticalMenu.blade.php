@@ -7,7 +7,7 @@
     <!-- ! Hide app brand if navbar-full -->
     @if (!isset($navbarFull))
         <div class="app-brand demo" style="background-color: #003B5C !important; height: 62px;">
-            <a href="{{ url('/') }}" class="app-brand-link">
+            <a href="{{ url('/reset-session') }}" class="app-brand-link">
                 <span class="demo">
                     <img src="{{ asset('assets/img/logo/Employee-Management.png') }}" alt="Logo" style="height: 45px">
                 </span>

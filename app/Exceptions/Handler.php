@@ -39,11 +39,10 @@ class Handler extends ExceptionHandler
    */
   public function register()
   {
-    $this->reportable(function (Throwable $e) {
-      //
-    });
-    $this->renderable(function (HttpException $e, $request) {
-      return response()->json(json_decode($e->getMessage()), $e->getStatusCode());
-    });
+    // $this->reportable(function (Throwable $e) {
+    // });
+    // $this->renderable(function (HttpException $e, $request) {
+    //   return response()->json(json_decode($e->getMessage()), $e->getStatusCode());
+    // });
   }
 }
