@@ -76,7 +76,7 @@
                 <th>{{ lang('NRP') }}</th>
                 <th>{{ lang('Name') }}</th>
                 <th>{{ lang('Position') }}</th>
-                @foreach ($response->data->dates as $date)
+                @foreach ($response->dates as $date)
                   <th>{{ date('d-m-y', strtotime($date->date)) }}</th>
                 @endforeach
                 <th>{{ lang('Total Working Hours') }}</th>
