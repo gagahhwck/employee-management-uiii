@@ -91,4 +91,15 @@ class StructurOrganizationController extends Controller
     {
         //
     }
+
+    public function sotk()
+    {
+      $response = json_decode(http_request('get', '/4c76e10c981326a6fa92231afd15d068', request()->all()))->data;
+      return view('content.struktur.sotk.index', compact('response'));
+    }
+
+    public function add_sotk()
+    {
+      return view('content.struktur.sotk.create');
+    }
 }

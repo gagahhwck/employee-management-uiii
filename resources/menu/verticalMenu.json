@@ -17,6 +17,7 @@
             "name": "Employee Data",
             "icon": "menu-icon tf-icons fas fa-users",
             "slug": "employee-data",
+            "permission": "admin-p3i",
             "submenu": [{
                     "name": "Manage Employees",
                     "slug": "employee-data.data-pegawai",
@@ -60,11 +61,11 @@
             "name": "Organizational Structure",
             "icon": "menu-icon tf-icons fas fa-layer-group",
             "slug": "organizational-structure",
+            "permission": "admin-p3i",
             "submenu": [{
                     "name": "SOTK Data",
                     "slug": "organizational-structure.data-sotk.index",
-                    "permission": "admin-p3i",
-                    "url": "/data-sotk"
+                    "url": "/struktur-organisasi/data-sotk"
                 },
                 {
                     "name": "Manage Employee Positions",
@@ -89,6 +90,7 @@
             "name": "Employment Status",
             "icon": "menu-icon tf-icons fas fa-users-gear",
             "slug": "employment-status",
+            "permission": "admin-p3i",
             "submenu": [{
                     "name": "Status Data",
                     "slug": "employment-status.data-status.index",
@@ -119,6 +121,7 @@
             "name": "Employee Documents",
             "icon": "menu-icon tf-icons fas fa-folder-open",
             "slug": "employee-document",
+            "permission": "admin-p3i",
             "submenu": [{
                     "name": "Manage Employee Documents",
                     "slug": "dokumen-pegawai.index",
