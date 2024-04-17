@@ -18,8 +18,8 @@ class AttendanceController extends Controller
 
     public function reports(Request $request)
     {
-        $response = http_request('get', '/presents/reports', array_merge(['include' => 'presents,mapping_employee_user.employee.position_history.position'], $request->all()))->json();
-        return view('content.attendance.reports', compact('response'));
+      $response = json_decode(http_request('get', '/presents/reports', array_merge(['include' => 'presents,mapping_employee_user.employee.position_history.position'], $request->all())));
+      return view('content.attendance.reports', compact('response'));
     }
 
     public function reports_excel(Request $request)
