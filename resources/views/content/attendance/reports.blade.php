@@ -1,0 +1,147 @@
+@extends('layouts/layoutMaster')
+
+@section('title', lang('Present Report'))
+
+@section('vendor-style')
+<link rel="stylesheet" href="{{ asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.css') }}">
+<link rel="stylesheet" href="{{ asset('assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
+@endsection
+
+@section('vendor-script')
+<script src="{{ asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.js') }}"></script>
+<script src="{{ asset('assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
+@endsection
+
+@section('content')
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb breadcrumb-style1">
+    <li class="breadcrumb-item">
+      <a href="{{ route('home') }}">{{ lang('Home') }}</a>
+    </li>
+    <li class="breadcrumb-item">
+      <a href="javascript:void(0);">{{ lang('Employee Absents') }}</a>
+    </li>
+    <li class="breadcrumb-item active">
+      <a href="{{ route('absents.reports') }}">{{ lang('Present Report') }}</a>
+    </li>
+  </ol>
+</nav>
+<div class="card mb-3 shadow-none">
+  <div class="card-header">
+    <div>
+      <h5>
+        {{ lang('Present Report') }}
+      </h5>
+    </div>
+  </div>
+  <div class="card-body">
+    <form>
+      <div class="row mb-3">
+        <label class="col-sm-1 col-form-label">Date</label>
+        <div class="col-sm-11">
+          <div class="row">
+            <div class="col-sm-5">
+              <input class="form-control" type="date" name="date_start" id="date_start" value="{{ request('date_start', date('Y-m-d',strtotime('-1 months'))) }}">
+            </div>
+            <div class="col-sm-1 align-content-around">
+              To
+            </div>
+            <div class="col-sm-6">
+              <input class="form-control" type="date" name="date_end" id="date_end" value="{{ request('date_end', date('Y-m-d')) }}">
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="row mb-3">
+        <label class="col-sm-1 col-form-label">Search</label>
+        <div class="col-sm-11">
+          <input class="form-control" type="text" name="q" id="q" placeholder="Search..." value="{{ request('q') }}">
+        </div>
+      </div>
+      <div class="text-end">
+        <button type="submit" class="btn btn-sm btn-outline-secondary" data-bs-toggle="tooltip" title="{{ lang('search') }}"><i class="fas fa-search"></i></button>
+        <a class="btn btn-sm btn-success" href="{{ route('attendance.reports-excel') }}?date_start={{ request('date_start', date('Y-m-d',strtotime('-1 months'))) }}&date_end={{ request('date_end', date('Y-m-d')) }}" data-bs-toggle="tooltip" title="{{ lang('download') }}"><i class="fas fa-download"></i></a>
+        <a class="btn btn-sm btn-info" href="{{ route('absents.reports') }}" data-bs-toggle="tooltip" title="{{ lang('reload') }}"><i class="fas fa-sync-alt"></i></a>
+      </div>
+    </form>
+  </div>
+</div>
+<div class="card shadow-none">
+  <div class="card-body">
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead class="table-dark">
+              <tr>
+                <th>{{ lang('No') }}</th>
+                <th>{{ lang('NRP') }}</th>
+                <th>{{ lang('Name') }}</th>
+                <th>{{ lang('Position') }}</th>
+                @foreach ($response->data->dates as $date)
+                  <th>{{ date('d-m-y', strtotime($date->date)) }}</th>
+                @endforeach
+                <th>{{ lang('Total Working Hours') }}</th>
+                <th>{{ lang('Total Present') }}</th>
+                <th>{{ lang('Meal Allowances per Day') }}</th>
+                <th>{{ lang('Received Meal Allowances per Day') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+            @php
+                $food_money = setting()->food_money;
+            @endphp
+            @foreach ($response->data as $user)
+            @php
+                $total_working_hours = 0;
+                $total_presents = 0;
+                $received_food_money = 0;
+            @endphp
+            <tr>
+              <td class="p-2">{{ no($response, $loop) }}</td>
+              <td class="p-2 sticky"><a href="{{ route('presents.user', $user->email) }}">{{ $user->username }}</a></td>
+              <td class="p-2 sticky-1">{{ $user->name }}</td>
+              <td class="p-2">{{ ucwords(strtolower($user->position)) }}</td>
+              @foreach ($response->dates as $date)
+                <td class="p-2 text-center">
+                    @php
+                        $present = array_filter($user->presents, function($present) use ($date) {
+                            return $present->date == $date->date;
+                        });
+                        $present = array_values($present);
+
+                        if (count($present) > 0) {
+                            $present = $present[0];
+                            $total_working_hours += $present->working_hours;
+                            if ($present->present_status_id == 9 || $present->present_status_id == 11) {
+                                $total_presents += 1;
+                                $received_food_money += $food_money;
+                            }
+                        }
+
+                        if (isset($present->present_status_id)) {
+                            $present_status = array_filter($response->present_statuses, function($present_status) use ($present) {
+                                return $present_status->id == $present->present_status_id;
+                            });
+                            $present_status = array_values($present_status);
+                            $present_status = $present_status[0];
+                        } else {
+                            $present_status = null;
+                        }
+                    @endphp
+                    {{ $present_status ? $present_status->status : '-' }}
+                </td>
+              @endforeach
+              <td class="p-2 text-right">{{ floor($total_working_hours / 3600) }}</td>
+              <td class="p-2 text-right">{{ $total_presents }}</td>
+              <td class="p-2 text-right">{{ number_format($food_money, 0, ',', '.') }}</td>
+              <td class="p-2 text-right">{{ number_format($received_food_money, 0, ',', '.') }}</td>
+            </tr>
+            @endforeach
+            </tbody>
+        </table>
+    </div>
+    <div class="card-footer">
+      @include('_partials.pagination', ['paginator' => $response])
+    </div>
+  </div>
+</div>
+@endsection

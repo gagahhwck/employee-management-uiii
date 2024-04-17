@@ -160,6 +160,11 @@
                   "url": "/reset-device"
                 },
                 {
+                  "name": "Present Report",
+                  "slug": "absents.reports",
+                  "url": "/absensi/reports"
+                },
+                {
                     "name": "Holiday",
                     "slug": "absents.holiday",
                     "url": "/hari-libur"
