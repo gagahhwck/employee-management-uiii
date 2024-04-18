@@ -34,10 +34,9 @@
   <div class="col-xl-2 col-lg-2 col-md-4 col-sm-4 col-6 mb-4">
     <div class="card">
       <div class="card-body text-center">
-        <div class="avatar avatar-md mx-auto mb-3">
-          {{-- <span class="avatar-initial rounded-circle bg-label-info"></span> --}}
+        {{-- <div class="avatar avatar-md mx-auto mb-3">
           {!! $item->icon !!}
-        </div>
+        </div> --}}
         <span class="d-block mb-1 text-nowrap">{{ $item->name }}</span>
         <h2 class="mb-0">{{ $item->count }}</h2>
       </div>
