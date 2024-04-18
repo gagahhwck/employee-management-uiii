@@ -91,14 +91,14 @@
                         <div class="col-sm-6">
                           <div class="mb-3">
                             <label class="form-label">{{ lang('Has Parent Structure') }} <span class="text-danger">*</span></label>
-                            <select class="form-select" name="" id="hasParentStructure">
+                            <select class="form-select" id="hasParentStructure">
                               <option value="0">{{ lang('No') }}</option>
                               <option value="1">{{ lang('Yes') }}</option>
                             </select>
                           </div>
                           <div class="mb-3">
                             <label class="form-label">{{ lang('Has Previous Structure') }} <span class="text-danger">*</span></label>
-                            <select class="form-select" name="" id="hasPreviousStructure">
+                            <select class="form-select" id="hasPreviousStructure">
                               <option value="0">{{ lang('No') }}</option>
                               <option value="1">{{ lang('Yes') }}</option>
                             </select>
@@ -115,7 +115,7 @@
                         <div class="col-sm-6">
                           <div class="mb-3">
                             <label class="form-label">{{ lang('Parent Structure') }} <span class="text-danger">*</span></label>
-                            <select class="form-select" name="" id="parentStructure" disabled>
+                            <select class="form-select" name="work_location_parent_id" id="parentStructure" disabled>
                             </select>
                           </div>
                           <div class="mb-3">
@@ -125,7 +125,7 @@
                           </div>
                           <div class="mb-3">
                             <label class="form-label">{{ lang('Display Order') }} <span class="text-danger">*</span></label>
-                            <select class="form-select" name="" id="">
+                            <input class="form-control" type="number">
                             </select>
                           </div>
                           <div class="mb-3">
