@@ -3,7 +3,6 @@
             "name": "Home",
             "icon": "menu-icon tf-icons fas fa-house",
             "slug": "home",
-            "permission":"old-admin-sdm",
             "url": "/"
         },
         {

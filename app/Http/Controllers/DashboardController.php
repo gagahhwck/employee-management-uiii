@@ -8,10 +8,7 @@ class DashboardController extends Controller
 {
     public function index(Request $request)
     {
-      if (hasPermission('old-admin-sdm')) {
-        $response = json_decode(http_request('get', '/presents', $request->all()));
-        return view('content.dashboard.index', compact('response'));
-      }
-      return redirect()->route('employee-data.personal');
+      $response = json_decode(http_request('get', '/presents', array_merge(['include' => 'user'],$request->all())));
+      return view('content.dashboard.index', compact('response'));
     }
 }
