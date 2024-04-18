@@ -20,7 +20,7 @@ class ReportExport implements FromView, WithCustomValueBinder, ShouldAutoSize
 
     public function view(): View
     {
-        $response = http_request('get', '/presents/reports', array_merge(['include' => 'presents,mapping_employee_user.employee.position_history.position', 'get_all' => 'true'], request()->all()))->json();
+        $response = json_decode(http_request('get', '/presents/reports', array_merge(['include' => 'presents,mapping_employee_user.employee.position_history.position', 'get_all' => 'true'], request()->all())));
         return view('content.attendance.reports', compact('response'));
     }
 }
