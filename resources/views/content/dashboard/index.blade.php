@@ -22,12 +22,6 @@
     </li>
   </ol>
 </nav>
-<div class="card mb-3">
-    <div class="card-body">
-      <span class="fs-3">Welcome to Employee Application</span>
-      <p style="text-align:justify ">Application to manage main data for Education Staff and Lecturer employees at the Indonesian International Islamic University. This application includes personal data, employee work location, employment status, personal documents, filling in daily performance reports, and submitting leave and official travel documents. To use this application, we will immediately enter the method.</p>
-    </div>
-</div>
 @role('Admin OKH')
 <div class="row justify-content-center">
   @foreach ($response->present_by_status as $item)

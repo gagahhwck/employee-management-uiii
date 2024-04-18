@@ -16,7 +16,6 @@
             "name": "Employee Data",
             "icon": "menu-icon tf-icons fas fa-users",
             "slug": "employee-data",
-            "permission": "admin-p3i",
             "submenu": [{
                     "name": "Manage Employees",
                     "slug": "employee-data.data-pegawai",
