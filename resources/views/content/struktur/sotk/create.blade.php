@@ -5,23 +5,28 @@
 @section('vendor-style')
 <link rel="stylesheet" href="{{ asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.css') }}">
 <link rel="stylesheet" href="{{asset('assets/vendor/libs/select2/select2.css')}}" />
-<link rel="stylesheet" href="{{asset('assets/vendor/libs/tagify/tagify.css') }}"/>
 <link rel="stylesheet" href="{{asset('assets/vendor/libs/bs-stepper/bs-stepper.css')}}" />
 <link rel="stylesheet" href="{{asset('assets/vendor/libs/rateyo/rateyo.css')}}" />
-<link rel="stylesheet" href="{{asset('assets/vendor/libs/formvalidation/dist/css/formValidation.min.css')}}" />
+<link rel="stylesheet" href="{{ asset('assets/vendor/libs/datatables-bs5/datatables.bootstrap5.css')}}">
+<link rel="stylesheet" href="{{ asset('assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.css')}}">
+<link rel="stylesheet" href="{{ asset('assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.css')}}">
 @endsection
 
 @section('vendor-script')
 <script src="{{asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.js') }}"></script>
 <script src="{{asset('assets/vendor/libs/select2/select2.js')}}"></script>
-<script src="{{asset('assets/vendor/libs/tagify/tagify.js') }}"></script>
 <script src="{{asset('assets/vendor/libs/bs-stepper/bs-stepper.js')}}"></script>
 <script src="{{asset('assets/vendor/libs/rateyo/rateyo.js')}}"></script>
-<script src="{{asset('assets/vendor/libs/cleavejs/cleave.js')}}"></script>
-<script src="{{asset('assets/vendor/libs/cleavejs/cleave-phone.js')}}"></script>
-<script src="{{asset('assets/vendor/libs/formvalidation/dist/js/FormValidation.min.js')}}"></script>
-<script src="{{asset('assets/vendor/libs/formvalidation/dist/js/plugins/Bootstrap5.min.js')}}"></script>
-<script src="{{asset('assets/vendor/libs/formvalidation/dist/js/plugins/AutoFocus.min.js')}}"></script>
+<script src="{{ asset('assets/vendor/libs/datatables/jquery.dataTables.js')}}"></script>
+<script src="{{ asset('assets/vendor/libs/datatables-bs5/datatables-bootstrap5.js')}}"></script>
+<script src="{{ asset('assets/vendor/libs/datatables-responsive/datatables.responsive.js')}}"></script>
+<script src="{{ asset('assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.js')}}"></script>
+<script src="{{ asset('assets/vendor/libs/datatables-buttons/datatables-buttons.js')}}"></script>
+<script src="{{ asset('assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.js')}}"></script>
+<script src="{{ asset('assets/vendor/libs/jszip/jszip.js')}}"></script>
+<script src="{{ asset('assets/vendor/libs/pdfmake/pdfmake.js')}}"></script>
+<script src="{{ asset('assets/vendor/libs/datatables-buttons/buttons.html5.js')}}"></script>
+<script src="{{ asset('assets/vendor/libs/datatables-buttons/buttons.print.js')}}"></script>
 @endsection
 
 @section('page-style')
@@ -59,121 +64,121 @@
 <script src="{{asset('assets/js/wizard-employee-data.js')}}"></script>
 <script>
   $('document').ready(function(){
-    ajax_submit('#create-form-personal-data', (response) => location.href = baseUrl + '/data-pegawai/'+response.identity_card_number+'/edit?form-id=2');
+    ajax_submit('#form-sotk', (response) => location.href = baseUrl + '/struktur-organisasi/data-sotk/kelola-data-sotk?form-id=2&id='+response.orgverid);
 
-    $('#bloodType').select2(data_select2({
-      placeholder: 'Select',
-      url: apiUrl + '/5c2545d4cc76ebfd7923d61d28f0f638',
-      callback: (response) => response.Data.map(function(item) {
-          return {
-              id: item,
-              text: item,
-          }
-        })
-    }));
+    $(".add-structure").click(function() {
+      $("#title-structure").html('Add Structure');
+      $('#btn-structure').addClass('btn btn-primary');
+      $('#btn-structure').html('Submit');
+    });
 
-    $('#rhesusType').select2(data_select2({
+    $('#structureCategory').select2(data_select2({
       placeholder: 'Select',
-      url: apiUrl + '/e0255455c96bdc1a691fa833cd9b9ece',
-      callback: (response) => response.Data.map(function(item) {
-          return {
-              id: item,
-              text: item,
-          }
-      })
-    }));
-
-    $('#gender').select2(data_select2({
-      placeholder: 'Select',
-      url: apiUrl + '/4dca921574decc447fe18547a9121db7',
-      callback: (response) => response.Data.map(function(item) {
+      dropdownParent: '#modalStructure',
+      url: apiUrl + '/26b10f3993d0149eef8027533a0a8050',
+      callback: (response) => response.data.map(function(item) {
         return {
             id: item.id,
-            text: item.nameen,
+            text: item.name,
         }
       })
     }));
 
-    $('#religion').select2(data_select2({
+    $('#hasParentStructure').change(function(){
+      if ($(this).val() == "1") {
+        $("#parentStructure").removeAttr("disabled");
+      } else {
+        $("#parentStructure").attr("disabled", "disabled");
+      }
+    });
+
+    $('#hasPreviousStructure').change(function(){
+      if ($(this).val() == "1") {
+        $("#previousStructure").removeAttr("disabled");
+      } else {
+        $("#previousStructure").attr("disabled", "disabled");
+      }
+    });
+
+    $('#previousId').select2(data_select2({
       placeholder: 'Select',
-      url: apiUrl + '/6176ad706c225e80e4731d477f318026',
-      callback: (response) => response.Data.map(function(item) {
+      url: apiUrl + '/4c76e10c981326a6fa92231afd15d068',
+      callback: (response) => response.data.map(function(item) {
           return {
-              id: item.id,
-              text: item.religionen,
+              id: item.orgverid,
+              text: item.orgvername,
           }
-      })
+        })
     }));
+
+    $('#table-struktur').DataTable({
+          lengthMenu: [
+              [10, 25, 50, 100, -1],
+              [10, 25, 50, 100, "All"]
+          ],
+          order: [[0, 'asc']],
+          dom: 'Bfrtip',
+          // buttons: [
+              // {
+              //     text: "{{ lang('Add') }}",
+              //     className: "btn btn-primary",
+              //     action: function (e, dt, node, config) {
+              //         window.location.href = baseUrl + "/data-pegawai/create";
+              //     }
+              // },
+              // {
+              //     text: "{{ lang('Edit') }}",
+              //     className: "btn btn-warning",
+              //     action: function (e, dt, node, config) {
+              //         window.location.href = baseUrl + "/data-pegawai/" + $response.employee_identity_number + '/edit';
+              //     }
+              // },
+              // {
+              //     extend: 'collection',
+              //     text: "{{ lang('Export') }}",
+              //     className: "btn btn-secondary",
+                  // buttons: [
+                  //     'copy',
+                  //     'excel',
+                  //     'csv',
+                  //     'print'
+                  // ]
+              // },
+          // ],
+          responsive: true,
+          language: {
+              searchPlaceholder: "{{ lang('Search') }}",
+              search: "",
+              lengthMenu: "MENU",
+              paginate: {
+                  previous: "<i class='fa-solid fa-less-than'></i>",
+                  next: "<i class='fa-solid fa-greater-than'></i>"
+              }
+          },
+      });
+
+      setTimeout(() => {
+          $(".dt-button").removeClass('dt-button');
+          $(".buttons-html5").addClass('btn');
+          $(".buttons-html5").addClass('btn-secondary');
+          $(".buttons-print").addClass('btn');
+          $(".buttons-print").addClass('btn-secondary');
+      }, 100);
 
   });
 
-  function previewFile() {
-    var preview = document.getElementById('previewImage');
-    var file = document.querySelector('input[type=file]').files[0];
-    var reader = new FileReader();
+  function clickHere() {
+        // Toggle visibility of div with ID "decree"
+        $("#decree").toggle();
 
-    reader.onloadend = function () {
-        preview.src = reader.result;
+        // Disable select element with ID "decreeDocument"
+        $("#decreeDocument").prop('disabled', function(i, v) {
+            return !v;
+        });
     }
 
-    if (file) {
-        reader.readAsDataURL(file);
-    } else {
-        preview.src = "{{ asset(Storage::url('noavatar.png')) }}";
-    }
-  }
-
-  // tagify nationality
-  var inputElm = document.querySelector('#nationality'),
-    whitelist = [];
-    $.get(apiUrl + '/656e4f66e3d64b398e28f32c5a364466', function(response){
-      $.each(response.Data, function(key,item){
-        whitelist.push(item.nationality)
-      });
-    });
-
-  // initialize Tagify on the above input node reference
-  var tagify = new Tagify(inputElm, {
-      enforceWhitelist: false,
-      whitelist: inputElm.value.trim().split(/\s*,\s*/),
-  })
-
-  tagify.on('add', onAddTag)
-        .on('input', onInput)
-
-var mockAjax = (function mockAjax(){
-    var timeout;
-    return function(duration){
-        clearTimeout(timeout); // abort last request
-        return new Promise(function(resolve, reject){
-            timeout = setTimeout(resolve, duration || 700, whitelist)
-        })
-    }
-})()
-
-// tag added callback
-function onAddTag(e){
-  tagify.off('add', onAddTag) // exmaple of removing a custom Tagify event
-}
-
-
-// on character(s) added/removed (user is typing/deleting)
-function onInput(e){
-    tagify.whitelist = null; // reset current whitelist
-    tagify.loading(true) // show the loader animation
-
-    // get new whitelist from a delayed mocked request (Promise)
-    mockAjax()
-        .then(function(result){
-            tagify.settings.whitelist = result.concat(tagify.value) // add already-existing tags to the new whitelist array
-
-            tagify
-                .loading(false)
-                // render the suggestions dropdown.
-                .dropdown.show(e.detail.value);
-        })
-        .catch(err => tagify.dropdown.hide())
-}
+    // Attach click event handler to the button
+    $(".toggle-button").click(clickHere);
 </script>
 @endsection
 
@@ -184,10 +189,10 @@ function onInput(e){
       <a href="{{ route('home') }}">{{ lang('Home') }}</a>
     </li>
     <li class="breadcrumb-item">
-      <a href="javascript:void(0);">{{ lang('Employee Data') }}</a>
+      <a href="javascript:void(0);">{{ lang('Organizational Structure') }}</a>
     </li>
     <li class="breadcrumb-item">
-      <a href="{{ route('employee-data.data-pegawai') }}">{{ lang('Manage Employee Data') }}</a>
+      <a href="{{ route('organizational-structure.data-sotk.index') }}">{{ lang('SOTK Data') }}</a>
     </li>
     <li class="breadcrumb-item active">{{ lang('Create') }}</li>
   </ol>
@@ -209,12 +214,12 @@ function onInput(e){
   <div id="wizard-checkout-form" class="bs-stepper-content border-top">
       <!-- employee -->
       <div id="data-sotk" class="content">
-
+        @include('content.struktur.sotk.steps.sotk-data')
       </div>
 
       <!-- contact & Address -->
       <div id="struktur-data" class="content">
-
+        @include('content.struktur.sotk.steps.structure-data')
       </div>
 
       <!-- education -->
@@ -224,5 +229,7 @@ function onInput(e){
   </div>
 </div>
 <!--/ Checkout Wizard -->
+
+
 
 @endsection
