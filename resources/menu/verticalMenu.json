@@ -201,13 +201,11 @@
             "submenu": [{
                     "name": "Manage Discharge",
                     "slug": "kelola-pemberhentian.index",
-                    "permission": "kelola-pemberhentian.index",
                     "url": "/kelola-pemberhentian"
                 },
                 {
                     "name": "Discharge History",
                     "slug": "riwayat-pemberhentian.index",
-                    "permission": "riwayat-pemberhentian.index",
                     "url": "/riwayat-pemberhentian"
                 }
             ]
