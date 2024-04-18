@@ -21,7 +21,7 @@ class AuthController extends Controller
             // } else {
             //   $redirect = route('employee-data.personal');
             // }
-            return redirect('/performance-reports')->with('success', 'Welcome Back, ' . session('user')->name);
+            return redirect('/')->with('success', 'Welcome Back, ' . session('user')->name);
         }
         return redirect(config('app_link.sso') . '/login?redirect=' . url('/login'));
     }
@@ -37,7 +37,7 @@ class AuthController extends Controller
         // } else {
         //   $redirect = route('employee-data.personal');
         // }
-        return redirect('/performance-reports')->with('success', 'Welcome Back, ' . session('user')->name);
+        return redirect('/')->with('success', 'Welcome Back, ' . session('user')->name);
     }
 
     public function logout(Request $request)
