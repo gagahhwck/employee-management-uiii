@@ -72,17 +72,17 @@
         <table class="table table-hover">
             <thead class="table-dark">
               <tr>
-                <th>{{ lang('No') }}</th>
-                <th>{{ lang('NRP') }}</th>
-                <th>{{ lang('Name') }}</th>
-                <th>{{ lang('Position') }}</th>
+                <th class="align-middle">{{ lang('No') }}</th>
+                <th class="align-middle">{{ lang('NRP') }}</th>
+                <th class="align-middle">{{ lang('Name') }}</th>
+                <th class="align-middle">{{ lang('Position') }}</th>
                 @foreach ($response->dates as $date)
-                  <th>{{ date('d-m-y', strtotime($date->date)) }}</th>
+                  <th class="align-middle">{{ date('d-m-y', strtotime($date->date)) }}</th>
                 @endforeach
-                <th>{{ lang('Total Working Hours') }}</th>
-                <th>{{ lang('Total Present') }}</th>
-                <th>{{ lang('Meal Allowances per Day') }}</th>
-                <th>{{ lang('Received Meal Allowances per Day') }}</th>
+                <th class="align-middle">{{ lang('Total Working Hours') }}</th>
+                <th class="align-middle">{{ lang('Total Present') }}</th>
+                <th class="align-middle">{{ lang('Meal Allowances per Day') }}</th>
+                <th class="align-middle">{{ lang('Received Meal Allowances per Day') }}</th>
               </tr>
             </thead>
             <tbody>
