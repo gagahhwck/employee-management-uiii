@@ -3,7 +3,6 @@
             "name": "Home",
             "icon": "menu-icon tf-icons fas fa-house",
             "slug": "home",
-            "permission":"old-admin-sdm",
             "url": "/"
         },
         {
@@ -17,19 +16,23 @@
             "name": "Employee Data",
             "icon": "menu-icon tf-icons fas fa-users",
             "slug": "employee-data",
+            "permission": "admin-p3i",
             "submenu": [{
                     "name": "Manage Employees",
                     "slug": "employee-data.data-pegawai",
+                    "permission":"old-admin-sdm",
                     "url": "/data-pegawai"
                 },
                 {
                     "name": "Employee Data Approval",
                     "slug": "employee-data.approval",
+                    "permission":"old-admin-sdm",
                     "url": "/approval"
                 },
                 {
                     "name": "Employee Personal Data",
                     "slug": "employee-data.personal",
+                    "permission":"old-pegawai",
                     "url": "/data-pribadi-pegawai"
                 }
             ]
@@ -42,6 +45,7 @@
             "submenu": [{
                     "name": "Manage Salary",
                     "slug": "kelola-penggajian.index",
+                    "permission":"old-admin-sdm",
                     "url": "/kelola-penggajian"
                 },
                 {
@@ -60,13 +64,11 @@
             "submenu": [{
                     "name": "SOTK Data",
                     "slug": "organizational-structure.data-sotk.index",
-                    "permission": "admin-p3i",
-                    "url": "/data-sotk"
+                    "url": "/struktur-organisasi/data-sotk"
                 },
                 {
                     "name": "Manage Employee Positions",
-                    "slug": "organizational-structure.kelola-posisi.index",
-                    "permission": "admin-p3i",
+                    "slug": "organizational-structure.struktur-organisasi",
                     "url": "/kelola-posisi"
                 },
                 {
@@ -77,9 +79,9 @@
                 },
                 {
                     "name": "Employee Position Data",
-                    "slug": "organizational-structure.employee-position.index",
+                    "slug": "organizational-structure.employee-position",
                     "permission": "old-pegawai",
-                    "url": "/employee-position-data"
+                    "url": "/struktur-organisasi"
                 }
             ]
         },
@@ -87,15 +89,17 @@
             "name": "Employment Status",
             "icon": "menu-icon tf-icons fas fa-users-gear",
             "slug": "employment-status",
+            "permission": "admin-p3i",
             "submenu": [{
                     "name": "Status Data",
                     "slug": "employment-status.data-status.index",
-                    "permission": "old-pegawai",
+                    "permission": "old-admin-sdm",
                     "url": "/data-status"
                 },
                 {
                     "name": "Manage Employee Status",
                     "slug": "kelola-status.index",
+                    "permission": "old-admin-sdm",
                     "url": "/kelola-status"
                 },
                 {
@@ -116,6 +120,7 @@
             "name": "Employee Documents",
             "icon": "menu-icon tf-icons fas fa-folder-open",
             "slug": "employee-document",
+            "permission": "admin-p3i",
             "submenu": [{
                     "name": "Manage Employee Documents",
                     "slug": "dokumen-pegawai.index",
@@ -154,6 +159,12 @@
                   "url": "/reset-device"
                 },
                 {
+                  "name": "Present Report",
+                  "slug": "absents.reports",
+                  "permission":"old-admin-sdm",
+                  "url": "/absensi/reports"
+                },
+                {
                     "name": "Holiday",
                     "slug": "absents.holiday",
                     "url": "/hari-libur"
@@ -179,7 +190,7 @@
                   "slug": "absents.configuration",
                   "permission":"old-admin-sdm",
                   "url": "/pengaturan"
-              }
+                }
             ]
         },
         {

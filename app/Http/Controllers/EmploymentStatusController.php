@@ -50,7 +50,12 @@ class EmploymentStatusController extends Controller
    */
   public function store(Request $request)
   {
-    //
+    // bntr tak edit
+    $data = session('user');
+
+    #GetEmploymentStatus
+    $employment_status_response = json_decode(http_request('get', '/b26a98ce2dcf27a19d94ffc201d1b328/', request()->all()));
+    $employment_status = isset($employment_status_response->data) ? $employment_status_response->data : [];
   }
 
   /**

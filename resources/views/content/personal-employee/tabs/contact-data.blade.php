@@ -13,7 +13,6 @@
                 <button class="btn btn-outline-secondary" type="submit">
                     <i class="fas fa-search"></i>
                 </button>
-                <button class="btn btn-primary add-address" type="button" data-action="{{ api_url('d67caa8b9c91f3c21b33455cc8418137') }}" data-id="{{ $personal->employee_identity_number }}" data-bs-toggle="offcanvas" data-bs-target="#canvasAddress"><i class="fas fa-plus"></i>{{ lang('Add') }}</button>
           </div>
         </form>
       </div>
@@ -60,7 +59,6 @@
               <button class="btn btn-outline-secondary" type="submit">
                   <i class="fas fa-search"></i>
               </button>
-              <button class="btn btn-primary add-contact" type="button" data-action="{{ api_url('d67caa8b9c91f3c21b33455cc8418137') }}" data-id="{{ $personal->employee_identity_number }}" data-bs-toggle="offcanvas" data-bs-target="#canvasContactSocial"><i class="fas fa-plus"></i>{{ lang('Add') }}</button>
         </div>
       </form>
     </div>

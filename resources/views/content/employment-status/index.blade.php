@@ -141,41 +141,24 @@
             $('#inpassingPromotionModal').modal('show');
         }
 
-        function saveEmployeeClassification() {
-            var name = $('#name').val();
-            var description = $('#description').val();
-            var employeeType = $('#employeeType').val();
-            var activeStatus = $('#activeStatus').val();
+        ajax_submit("#employeeClassificationForm", (response) => location.reload());
 
-            $.ajax({
-                url: '{{ route('data-status.store') }}',
-                type: 'POST',
-                data: {
-                    name: name,
-                    description: description,
-                    employeetypename: employeeType,
-                    activestatus: activeStatus
-                },
-                success: function(response) {
-                    $('#employeeClassificationModal').modal('hide');
-                    alert('Employee classification details saved successfully!');
-                    // Tambahkan kode lain sesuai kebutuhan, misalnya: refresh tabel data atau tindakan lainnya
-                },
-                error: function(xhr, status, error) {
-                    console.error(xhr.responseText);
-                    alert('An error occurred while saving employee classification details.');
-                }
-            });
-        }
-
-        function increaseValue() {
+        function increaseValueLevel() {
             var value = parseInt(document.getElementById('level').value, 10);
             value = isNaN(value) ? 0 : value;
             value++;
             document.getElementById('level').value = value;
         }
 
-        function decreaseValue() {
+        function increaseValueCreditScore() {
+            var valueCreditScore = parseInt(document.getElementById('creditScore').value, 10);
+            valueCreditScore = isNaN(valueCreditScore) ? 0 : valueCreditScore;
+            valueCreditScore++;
+            document.getElementById('creditScore').value = valueCreditScore;
+        }
+
+
+        function decreaseValueLevel() {
             var value = parseInt(document.getElementById('level').value, 10);
             value = isNaN(value) ? 0 : value;
             if (value > 0) {
@@ -183,10 +166,17 @@
                 document.getElementById('level').value = value;
             }
         }
+
+        function decreaseValueCreditScore() {
+            var valueCreditScore = parseInt(document.getElementById('creditScore').value, 10);
+            valueCreditScore = isNaN(valueCreditScore) ? 0 : valueCreditScore;
+            if (valueCreditScore > 0) {
+                valueCreditScore--;
+                document.getElementById('creditScore').value = valueCreditScore;
+            }
+        }
     </script>
 @endsection
-
-
 
 @section('content')
     <nav aria-label="breadcrumb">
@@ -260,7 +250,8 @@
                                                         aria-label="Close"></button>
                                                 </div>
                                                 <div class="modal-body">
-                                                    <form id="employeeClassificationForm">
+                                                    <form action="{{ api_url('/61be66f3231bd386bb4ffc0442f932ca') }}"
+                                                        id="employeeClassificationForm" method="POST">
                                                         <div class="mb-3">
                                                             <label for="name" class="form-label">Name<span
                                                                     class="text-danger">*</span></label>
@@ -269,38 +260,28 @@
                                                             <div class="invalid-feedback">This field should be required.
                                                             </div>
                                                         </div>
-
                                                         <div class="mb-3">
-                                                            <label for="description" class="form-label">Description</label>
-                                                            <textarea class="form-control" id="description" name="description"></textarea>
+                                                            <label for="desc" class="form-label">desc</label>
+                                                            <textarea class="form-control" id="desc" name="desc"></textarea>
                                                         </div>
                                                         <div class="mb-3">
-                                                            <label for="employeeType" class="form-label">Employee
+                                                            <label for="employmentypeid" class="form-label">Employee
                                                                 Classification<span class="text-danger">*</span></label>
-                                                            <select class="form-select" id="employeeType"
-                                                                name="employeeType">
-                                                                <option value="">Choose</option> <!-- Opsi default -->
-                                                                @php
-                                                                    $uniqueTypes = array_unique(
-                                                                        array_column(
-                                                                            $employment_status,
-                                                                            'employeetypename',
-                                                                        ),
-                                                                    );
-                                                                @endphp
-                                                                @foreach ($uniqueTypes as $type)
-                                                                    <option value="{{ $type }}">
-                                                                        {{ $type }}</option>
-                                                                @endforeach
+                                                            <select class="form-select" id="employmentypeid"
+                                                                name="employmentypeid">
+                                                                <option value="">Choose</option>
+                                                                <!-- Opsi default -->
+                                                                <option value="1">DOSEN</option>
+                                                                <option value="2">TENAGA KEPENDIDIKAN</option>
                                                             </select>
                                                             <div class="invalid-feedback">This field should be required.
                                                             </div>
                                                         </div>
                                                         <div class="mb-3">
-                                                            <label for="activeStatus" class="form-label">Active
+                                                            <label for="activestatus" class="form-label">Active
                                                                 Status<span class="text-danger">*</span></label>
-                                                            <select class="form-select" id="activeStatus"
-                                                                name="activeStatus">
+                                                            <select class="form-select" id="activestatus"
+                                                                name="activestatus">
                                                                 <option value="">Choose</option>
                                                                 <!-- Opsi default -->
                                                                 <option value="1">Active</option>
@@ -309,14 +290,14 @@
                                                             <div class="invalid-feedback">This field should be required.
                                                             </div>
                                                         </div>
+                                                        <div class="text-en">
+                                                            <button type="submit" class="btn btn-primary">Save</button>
+                                                        </div>
                                                     </form>
                                                 </div>
 
                                                 <div class="modal-footer">
-                                                    <button type="button" class="btn btn-secondary"
-                                                        data-bs-dismiss="modal">Close</button>
-                                                    <button type="button" class="btn btn-primary"
-                                                        onclick="saveEmployeeClassification()">Save</button>
+
                                                 </div>
                                             </div>
                                         </div>
@@ -446,9 +427,9 @@
                                                                 <input type="number" class="form-control" id="level"
                                                                     name="level">
                                                                 <button type="button" class="btn btn-outline-secondary"
-                                                                    onclick="increaseValue()">+</button>
+                                                                    onclick="increaseValueLevel()">+</button>
                                                                 <button type="button" class="btn btn-outline-secondary"
-                                                                    onclick="decreaseValue()">-</button>
+                                                                    onclick="decreaseValueLevel()">-</button>
                                                             </div>
                                                             <div class="invalid-feedback">This field should be required.
                                                             </div>
@@ -544,27 +525,33 @@
                                                 <div class="modal-body">
                                                     <form id="academicPositionForm">
                                                         <div class="mb-3">
-                                                            <label for="name" class="form-label">Name<span
+                                                            <label for="rank" class="form-label">Rank<span
                                                                     class="text-danger">*</span></label>
-                                                            <input type="text" class="form-control" id="name"
-                                                                name="name" placeholder="Example : Expert Assistant">
+                                                            <input type="text" class="form-control" id="rank"
+                                                                name="rank" placeholder="Example : Coach">
                                                             <div class="invalid-feedback">This field should be required.
                                                             </div>
                                                         </div>
 
                                                         <div class="mb-3">
-                                                            <label for="employeeType" class="form-label">Employee
-                                                                Classification<span class="text-danger">*</span></label>
-                                                            <select class="form-select" id="employeeType"
-                                                                name="employeeType">
+                                                            <label for="group" class="form-label">Group<span
+                                                                    class="text-danger">*</span></label>
+                                                            <input type="text" class="form-control" id="group"
+                                                                name="group" placeholder="Example : Gol. IV/a">
+                                                            <div class="invalid-feedback">This field should be required.
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="mb-3">
+                                                            <label for="academicPosition" class="form-label">Academic
+                                                                Position<span class="text-danger">*</span></label>
+                                                            <select class="form-select" id="academicPosition"
+                                                                name="academicPosition">
                                                                 <option value="">Choose</option>
                                                                 <!-- Opsi default -->
                                                                 @php
                                                                     $uniqueTypes = array_unique(
-                                                                        array_column(
-                                                                            $employment_status,
-                                                                            'employeetypename',
-                                                                        ),
+                                                                        array_column($academic_position, 'name'),
                                                                     );
                                                                 @endphp
                                                                 @foreach ($uniqueTypes as $type)
@@ -576,11 +563,18 @@
                                                             </div>
                                                         </div>
 
-
-                                                        <div class="mb-3">
-                                                            <label for="abbreviation" class="form-label">Abbreviation<span
+                                                        <div class="mb-3 number-input">
+                                                            <label for="creditScore" class="form-label">Credit Score<span
                                                                     class="text-danger">*</span></label>
-                                                            <textarea class="form-control" id="abbreviation" name="abbreviation" placeholder="Example : AA"></textarea>
+                                                            <div class="input-group">
+                                                                <input type="number" class="form-control"
+                                                                    id="creditScore" name="creditScore"
+                                                                    placeholder="Example: 100">
+                                                                <button type="button" class="btn btn-outline-secondary"
+                                                                    onclick="increaseValueCreditScore()">+</button>
+                                                                <button type="button" class="btn btn-outline-secondary"
+                                                                    onclick="decreaseValueCreditScore()">-</button>
+                                                            </div>
                                                             <div class="invalid-feedback">This field should be required.
                                                             </div>
                                                         </div>
@@ -592,22 +586,6 @@
                                                             <div class="invalid-feedback">This field should be required.
                                                             </div>
                                                         </div>
-
-                                                        <div class="mb-3 number-input">
-                                                            <label for="level" class="form-label">Level<span
-                                                                    class="text-danger">*</span></label>
-                                                            <div class="input-group">
-                                                                <input type="number" class="form-control" id="level"
-                                                                    name="level">
-                                                                <button type="button" class="btn btn-outline-secondary"
-                                                                    onclick="increaseValue()">+</button>
-                                                                <button type="button" class="btn btn-outline-secondary"
-                                                                    onclick="decreaseValue()">-</button>
-                                                            </div>
-                                                            <div class="invalid-feedback">This field should be required.
-                                                            </div>
-                                                        </div>
-
 
                                                         <div class="mb-3">
                                                             <label for="activeStatus" class="form-label">Active
