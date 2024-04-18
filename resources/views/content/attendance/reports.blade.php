@@ -59,30 +59,28 @@
         </div>
       </div>
       <div class="text-end">
-        <button type="submit" class="btn btn-sm btn-outline-secondary" data-bs-toggle="tooltip" title="{{ lang('search') }}"><i class="fas fa-search"></i></button>
-        <a class="btn btn-sm btn-success" href="{{ route('attendance.reports-excel') }}?date_start={{ request('date_start', date('Y-m-d',strtotime('-1 months'))) }}&date_end={{ request('date_end', date('Y-m-d')) }}" data-bs-toggle="tooltip" title="{{ lang('download') }}"><i class="fas fa-download"></i></a>
-        <a class="btn btn-sm btn-info" href="{{ route('absents.reports') }}" data-bs-toggle="tooltip" title="{{ lang('reload') }}"><i class="fas fa-sync-alt"></i></a>
+        <button type="submit" class="btn btn-outline-secondary" data-bs-toggle="tooltip" title="{{ lang('search') }}"><i class="fas fa-search"></i></button>
+        <a class="btn btn-success" href="{{ route('attendance.reports-excel') }}?date_start={{ request('date_start', date('Y-m-d',strtotime('-1 months'))) }}&date_end={{ request('date_end', date('Y-m-d')) }}" data-bs-toggle="tooltip" title="{{ lang('download') }}"><i class="fas fa-download"></i></a>
+        <a class="btn btn-info" href="{{ route('absents.reports') }}" data-bs-toggle="tooltip" title="{{ lang('reload') }}"><i class="fas fa-sync-alt"></i></a>
       </div>
     </form>
   </div>
 </div>
 <div class="card shadow-none">
-  <div class="card-body">
+  <div class="card-datatable">
     <div class="table-responsive">
-        <table class="table table-hover">
+        <table class="table table-hover table-striped">
             <thead class="table-dark">
               <tr>
-                <th class="align-middle">{{ lang('No') }}</th>
-                <th class="align-middle">{{ lang('NRP') }}</th>
-                <th class="align-middle">{{ lang('Name') }}</th>
-                <th class="align-middle">{{ lang('Position') }}</th>
+                <th class="p-2 align-middle">{{ lang('No') }}</th>
+                <th class="p-2 align-middle">{{ lang('Employee') }}</th>
                 @foreach ($response->dates as $date)
-                  <th class="align-middle">{{ date('d-m-y', strtotime($date->date)) }}</th>
+                  <th class="p-2 align-middle">{{ date('d/m/y', strtotime($date->date)) }}</th>
                 @endforeach
-                <th class="align-middle">{{ lang('Total Working Hours') }}</th>
-                <th class="align-middle">{{ lang('Total Present') }}</th>
-                <th class="align-middle">{{ lang('Meal Allowances per Day') }}</th>
-                <th class="align-middle">{{ lang('Received Meal Allowances per Day') }}</th>
+                <th class="p-2 align-middle text-end">{{ lang('Total Working Hours') }}</th>
+                <th class="p-2 align-middle text-end">{{ lang('Total Present') }}</th>
+                <th class="p-2 align-middle text-end">{{ lang('Meal Allowances per Day') }}</th>
+                <th class="p-2 align-middle text-end">{{ lang('Received Meal Allowances per Day') }}</th>
               </tr>
             </thead>
             <tbody>
@@ -96,10 +94,18 @@
                 $received_food_money = 0;
             @endphp
             <tr>
-              <td class="p-2">{{ no($response, $loop) }}</td>
-              <td class="p-2 sticky"><a href="{{ route('presents.user', $user->email) }}">{{ $user->username }}</a></td>
-              <td class="p-2 sticky-1">{{ $user->name }}</td>
-              <td class="p-2">{{ ucwords(strtolower($user->position)) }}</td>
+              <td class="p-2 text-center">{{ no($response, $loop) }}</td>
+              <td class="align-middle" style="text-wrap: nowrap">
+                  <div class="d-inline-flex">
+                      <a href="{{ $user->avatar ? minio_url($user->avatar) : 'https://sso.uiii.ac.id/storage/noavatar.png' }}" data-fancybox class="avatar me-3">
+                          <img alt="Image placeholder" src="{{ $user->avatar ? minio_url($user->avatar) : 'https://sso.uiii.ac.id/storage/noavatar.png' }}" class="rounded-circle" style="">
+                      </a>
+                      <div>
+                          <span class="name mb-0 text-sm">{{ $user->name }}</span><br>
+                          <span class="name mb-0 text-muted" style="font-size: 10pt">{{ $user->username }}</span>
+                      </div>
+                  </div>
+              </td>
               @foreach ($response->dates as $date)
                 <td class="p-2 text-center">
                     @php
@@ -130,18 +136,18 @@
                     {{ $present_status ? $present_status->status : '-' }}
                 </td>
               @endforeach
-              <td class="p-2 text-right">{{ floor($total_working_hours / 3600) }}</td>
-              <td class="p-2 text-right">{{ $total_presents }}</td>
-              <td class="p-2 text-right">{{ number_format($food_money, 0, ',', '.') }}</td>
-              <td class="p-2 text-right">{{ number_format($received_food_money, 0, ',', '.') }}</td>
+              <td class="p-2 text-end">{{ floor($total_working_hours / 3600) }}</td>
+              <td class="p-2 text-end">{{ $total_presents }}</td>
+              <td class="p-2 text-end">{{ number_format($food_money, 0, ',', '.') }}</td>
+              <td class="p-2 text-end">{{ number_format($received_food_money, 0, ',', '.') }}</td>
             </tr>
             @endforeach
             </tbody>
         </table>
     </div>
-    <div class="card-footer">
-      @include('_partials.pagination', ['paginator' => $response])
-    </div>
+  </div>
+  <div class="card-footer">
+    @include('_partials.pagination', ['paginator' => $response])
   </div>
 </div>
 @endsection

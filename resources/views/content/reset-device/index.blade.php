@@ -51,9 +51,9 @@
         </form>
     </div>
   </div>
-  <div class="card-body">
+  <div class="card-table">
     <div class="table-responsive">
-        <table class="table">
+        <table class="table table-striped table-hover">
             <thead class="table-dark">
               <tr>
                 <th>#</th>

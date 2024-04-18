@@ -137,12 +137,15 @@
           </thead>
           <tbody>
             @forelse ($response as $item)
+            @php
+                $work_start_date = Carbon\Carbon::parse($item->work_start_date)->diff(Carbon\Carbon::now());
+            @endphp
             <tr>
               <td>{{ $item->identify_number }}</td>
               <td>{{ $item->name }}</td>
               <td>{{ $item->employee_status }}</td>
-              <td>{{ $item->lamakerja }}</td>
-              <td>{{ $item->age }}</td>
+              <td>{{ $work_start_date->y }} Tahun {{ $work_start_date->m }} Bulan {{ $work_start_date->d }} Hari</td>
+              <td>{{ Carbon\Carbon::parse($item->birthdate)->diff(Carbon\Carbon::now())->y }}</td>
               <td class="text-center">{!! $item->active_status == 1 ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}</td>
               <td>
                 <a href="{{ route('data-pegawai.show', $item->employee_identity_number) }}" data-bs-toggle="tooltip" title="detail">

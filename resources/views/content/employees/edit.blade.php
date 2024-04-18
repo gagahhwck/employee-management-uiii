@@ -61,7 +61,6 @@
   $(document).ready(function(){
     ajax_submit('#form-employee-data', (response) => location.href = baseUrl + '/data-pegawai/{{ $data->employee_identity_number }}/edit?form-id=2');
 
-    ajax_submit('#form-bank', (response) => location.reload());
     ajax_submit('#form-address', (response) => location.reload());
     ajax_submit('#form-contact', (response) => location.reload());
     ajax_submit('#form-edu', (response) => location.reload());
@@ -495,6 +494,92 @@
       })
     }));
 
+    // $("#form-bank").submit(function(event) {
+    //     event.preventDefault();
+    //     const formDocument = $(this);
+    //     const urlDocument = apiUrl + '/852691340a60f4cf23c00d3b8a2ea007';
+    //     const formDataDocument = new FormData();
+    //     formDataDocument.append('detailname', $("#detailname").val() ?? "");
+    //     formDataDocument.append('identitynumber', $("#identitynumber").val() ?? "");
+    //     formDataDocument.append('documentcategoryid', $("#documentcategoryid").val() ?? "");
+    //     formDataDocument.append('documenttypeid', $("#documenttypeid").val() ?? "");
+    //     formDataDocument.append('description', $("#description").val() ?? "");
+    //     formDataDocument.append('letternumber', $("#letternumber").val() ?? "");
+    //     formDataDocument.append('documentdate', $("#documentdate").val() ?? "");
+    //     if ($("#url")[0].files.length > 0) {
+    //         formData.append('url', ($("#url")[0].files[0]));
+    //     }
+    //     $.ajax({
+    //         url: urlDocument,
+    //         type: 'POST',
+    //         body: formDataDocument,
+    //         beforeSend: function() {
+    //             Swal.fire({
+    //                 title: 'Please Wait !',
+    //                 html: 'Processing ...',
+    //                 allowOutsideClick: false,
+    //                 allowEscapeKey: false,
+    //                 didOpen: () => {
+    //                     Swal.showLoading();
+    //                 },
+    //             });
+    //         },
+    //         success: function(response) {
+    //             if (response.success || response.status == 'Success') {
+    //                 toastr.success(response.message);
+
+    //             } else {
+    //                 toastr.error(response.message);
+    //                 let focus = true;
+    //                 $.each(response.errors, function(key, value) {
+    //                     $.each(value, function(i, e) {
+    //                         toastr.error(e);
+    //                         if (!$(form).find("[name='" + i + "']").hasClass('is-invalid')) {
+    //                             $(form).find("[name='" + i + "']").addClass('is-invalid');
+    //                             $(form).find("[name='" + i + "']").siblings('.invalid-feedback').html(e);
+    //                             if ($(form).find("[name='" + i + "']").is(':radio')) {
+    //                                 $(form).find("[name='" + i + "']").parent().parent().siblings('.invalid-feedback').html(e);
+    //                             }
+    //                             if ($(form).find("[name='" + i + "']").is(':checkbox')) {
+    //                                 $(form).find("[name='" + i + "']").parent().parent().siblings('.invalid-feedback').html(e);
+    //                             }
+    //                             if ($(form).find("[name='" + i + "']").is('select')) {
+    //                                 $(form).find("[name='" + i + "']").siblings('.select2').children('.selection').children('.select2-selection').css('border-color', '#FF5370');
+    //                             }
+    //                             if (focus) {
+    //                                 $(form).find("[name='" + i + "']").focus();
+    //                                 focus = false;
+    //                             }
+    //                         }
+    //                     });
+    //                 });
+    //             }
+    //         },
+    //         error: function(response) {
+    //             console.clear();
+    //             Swal.close();
+    //             let focus = true;
+    //             toastr.error(response.responseJSON.message + ('data' in response.responseJSON ? ('error_desc' in response.responseJSON.data  ? '<br> ' + response.responseJSON.data.error_desc : '') : ''));
+    //             $.each(response.responseJSON.errors, function(i, e) {
+    //                 toastr.error(e);
+    //                 if (!$(form).find("[name='" + i + "']").hasClass('is-invalid')) {
+    //                     $(form).find("[name='" + i + "']").addClass('is-invalid');
+    //                     $(form).find("[name='" + i + "']").siblings('.invalid-feedback').html(e);
+    //                     if ($(form).find("[name='" + i + "']").is(':radio')) {
+    //                         $(form).find("[name='" + i + "']").parent().parent().siblings('.invalid-feedback').html(e);
+    //                     }
+    //                     if ($(form).find("[name='" + i + "']").is(':checkbox')) {
+    //                         $(form).find("[name='" + i + "']").parent().parent().siblings('.invalid-feedback').html(e);
+    //                     }
+    //                     if (focus) {
+    //                         $(form).find("[name='" + i + "']").focus();
+    //                         focus = false;
+    //                     }
+    //                 }
+    //             });
+    //         }
+    //     });
+    // });
     // WIZARD BANK END
 
     // WIZARD FAMILY MARTIAL START

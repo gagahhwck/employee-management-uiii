@@ -76,10 +76,7 @@
                     @method('post')
                     <input type="hidden" name="id" id="id">
                     <input type="hidden" name="employeeidentitynumber" id="employeeidentitynumber" value="{{ $data->employee_identity_number }}">
-                    <input type="hidden" name="documenttypeid" id="documenttypeid" value="8">
-                    <input type="hidden" name="detailname" id="detailname" value="BUKU TABUNGAN-{{ $data->employee_identity_number }}-{{ $data->name }}">
-                    <input type="hidden" name="documentcategoryid" id="documentcategoryid" value="1">
-                    <input type="hidden" name="identitynumber" id="identitynumber" value="{{ $data->employee_identity_number }}">
+                    <input type="hidden" name="name" id="name" value="{{ $data->name }}">
                     <div class="row">
                       <div class="col-md-6">
                         <div class="mb-2">
@@ -110,15 +107,15 @@
                     <hr class="m-0">
                     <div class="mb-2">
                       <label class="form-label">{{ lang('Document Number') }}</label>
-                      <input class="form-control" type="text" name="letternumber" id="DocumentNumber">
+                      <input class="form-control" type="text" name="letternumber" id="letternumber">
                     </div>
                     <div class="mb-2">
                       <label class="form-label">{{ lang('Document Date') }}</label>
-                      <input class="form-control" type="date" name="documentdate" id="DocumentDate">
+                      <input class="form-control" type="date" name="documentdate" id="documentdate">
                     </div>
                     <div class="mb-3">
                       <label class="form-label">{{ lang('Upload Evidance') }}</label>
-                      <input class="form-control" type="file" name="url" id="DocumentFile">
+                      <input class="form-control" type="file" name="url" id="url">
                     </div>
                     <input type="hidden" name="documenttypeid" value="8">
                     <input type="hidden" name="documentcategoryid" value="1">

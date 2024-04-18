@@ -3,11 +3,11 @@
 @section('title', 'Daily Performance - Edit')
 
 @section('vendor-style')
-<link rel="stylesheet" href="{{ asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.css') }}">
 @endsection
 
 @section('vendor-script')
-<script src="{{ asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.js') }}"></script>
+    <script src="{{ asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.js') }}"></script>
 @endsection
 
 @section('page-style')
@@ -29,7 +29,7 @@
     <script>
         $(document).ready(function() {
             let passphrase = true;
-            $(document).on("click","#btn-passphrase-eye",function (event) {
+            $(document).on("click", "#btn-passphrase-eye", function(event) {
                 event.preventDefault();
                 passphrase = !passphrase;
                 if (passphrase) {
@@ -40,12 +40,12 @@
                     $("#btn-passphrase-eye").html('<i class="fas fa-eye-slash"></i>');
                 }
             });
-            $(".submitAll").on('click', function (event) {
+            $(".submitAll").on('click', function(event) {
                 event.preventDefault();
                 const form = $(this);
                 Swal.fire({
                     icon: 'warning',
-                    title: 'Are you sure you want to '+ $(form).html() +' this?',
+                    title: 'Are you sure you want to ' + $(form).html() + ' this?',
                     html: `
                         <div class="mb-3">
                             <label for="passphrase">Passphrase</label>
@@ -68,12 +68,12 @@
                         formData.append('notes', $("#notes").val() ?? "");
 
                         return fetch($(form).data('url'), {
-                            method: 'POST',
-                            headers: {
-                                Authorization: 'Bearer ' + authorization
-                            },
-                            body: formData
-                        })
+                                method: 'POST',
+                                headers: {
+                                    Authorization: 'Bearer ' + authorization
+                                },
+                                body: formData
+                            })
                             .then(response => response.json())
                             .then(response => {
                                 if (!response.success) {
@@ -99,7 +99,7 @@
                     }
                 });
             });
-            $(".approveAll").on('click', function (event) {
+            $(".approveAll").on('click', function(event) {
                 event.preventDefault();
                 const form = $(this);
                 Swal.fire({
@@ -110,23 +110,23 @@
                     showLoaderOnConfirm: true,
                     preConfirm: () => {
                         return fetch($(form).data('url'), {
-                            method: 'POST',
-                            headers: {
-                                Authorization: 'Bearer ' + authorization
-                            },
-                        })
-                        .then(response => response.json())
-                        .then(response => {
-                            if (!response.success) {
-                                throw new Error(response.message);
-                            }
-                            return response;
-                        })
-                        .catch(error => {
-                            Swal.showValidationMessage(
-                                `${error.message}`
-                            );
-                        });
+                                method: 'POST',
+                                headers: {
+                                    Authorization: 'Bearer ' + authorization
+                                },
+                            })
+                            .then(response => response.json())
+                            .then(response => {
+                                if (!response.success) {
+                                    throw new Error(response.message);
+                                }
+                                return response;
+                            })
+                            .catch(error => {
+                                Swal.showValidationMessage(
+                                    `${error.message}`
+                                );
+                            });
                     },
                     allowOutsideClick: () => !Swal.isLoading()
                 }).then((result) => {
@@ -157,7 +157,7 @@
                 $("#volume").val($(this).data("volume"));
                 $("#description").val($(this).data("description"));
                 if ($(this).data('attachment')) {
-                    $("#attachment-preview").attr('href',$(this).data("attachment"));
+                    $("#attachment-preview").attr('href', $(this).data("attachment"));
                     $("#attachment-preview").removeClass('d-none');
                 } else {
                     $("#attachment-preview").attr('href', '');
@@ -181,7 +181,7 @@
             ajax_remove('.remove-activity', response => location.reload());
             ajax_remove('.remove-attachment', response => location.reload());
 
-            $(".reject").click(function () {
+            $(".reject").click(function() {
                 const url = $(this).data('url');
                 Swal.fire({
                     icon: 'warning',
@@ -217,7 +217,7 @@
                     },
                     allowOutsideClick: () => !Swal.isLoading()
                 }).then((result) => {
-                    if(result.isConfirmed){
+                    if (result.isConfirmed) {
                         toastr.success('Reject Activity Successful');
                         location.reload();
                     }
@@ -231,17 +231,20 @@
     <nav aria-label="breadcrumb">
         <ol class="breadcrumb breadcrumb-style1">
             <li class="breadcrumb-item">
-            <a href="{{ route('home') }}">{{ lang('Home') }}</a>
+                <a href="{{ route('home') }}">{{ lang('Home') }}</a>
             </li>
             <li class="breadcrumb-item">
-            <a href="{{ route('performance-reports.index') }}">{{ lang('Daily Performance') }}</a>
+                <a href="{{ route('performance-reports.index') }}">{{ lang('Daily Performance') }}</a>
             </li>
             <li class="breadcrumb-item active">
-            <a href="{{ route('performance-reports.edit', $performance_report->id) }}">{{ lang('Activity') }} </a>
+                <a href="{{ route('performance-reports.edit', $performance_report->id) }}">{{ lang('Activity') }} </a>
             </li>
         </ol>
     </nav>
-    <form id="form-performance-report" class="mb-2" action="{{ api_url('performance-reports/'. $performance_report->id) }}" method="post" enctype="multipart/form-data">
+    <div class="alert alert-info">Attention please! for all files the maximum total file size is 15000 KB (15 MB)</div>
+    <form id="form-performance-report" class="mb-2"
+        action="{{ api_url('performance-reports/' . $performance_report->id) }}" method="post"
+        enctype="multipart/form-data">
         @csrf @method('PUT')
         <div class="card mb-3">
             <div class="card-header d-flex justify-content-between align-items-baseline">
@@ -283,7 +286,8 @@
                                 <i class="fas fa-search"></i>
                             </button>
                             @permission('activity-create')
-                            <a href="#activityModal" data-bs-toggle="modal" class="btn btn-primary add-activity"><i class="fas fa-plus"></i></a>
+                                <a href="#activityModal" data-bs-toggle="modal" class="btn btn-primary add-activity"><i
+                                        class="fas fa-plus"></i></a>
                             @endpermission
                         </div>
                     </div>
@@ -297,26 +301,38 @@
                         <tr>
                             <th>#</th>
                             <th>{{ lang('Activity') }}</th>
-                            <th class="text-center">{{ lang('Output') }}</th>
+                            <th class="text-center">{{ lang('Attachment') }}</th>
                             <th>{{ lang('Volume') }}</th>
                             <th>{{ lang('Description') }}</th>
                             <th class="text-center">{{ lang('Status') }}</th>
-                            <th>{{ lang('Action') }}</th>
+                            <th class="text-center">{{ lang('File Size') }}</th>
+                            <th class="text-center">{{ lang('Action') }}</th>
                         </tr>
                     </thead>
                     <tbody>
+                        @php
+                            $total_file_size = 0;
+                        @endphp
                         @forelse ($performance_report->activities as $activity)
+                            @php
+                                if ($activity->file_size) {
+                                    $total_file_size += $activity->file_size;
+                                }
+                            @endphp
                             <tr>
                                 <td>{{ $loop->iteration }}</td>
                                 <td>{{ $activity->activity }}</td>
                                 <td class="text-center">
                                     @if ($activity->attachment)
                                         <div class="text-center">
-                                            <a href="{{ minio_url($activity->attachment) }}" data-fancybox="attachment" title="View output"
-                                                class="btn btn-outline-icon"><i class="text-primary fas fa-circle-info"></i>
+                                            <a href="{{ minio_url($activity->attachment) }}" data-fancybox="attachment"
+                                                title="View output" class="btn btn-outline-icon"><i
+                                                    class="text-primary fas fa-circle-info"></i>
                                             </a>
                                             @if (session('user')->email == $performance_report->created_by && $performance_report->status != 2)
-                                                <a href="#" class="mb-1 btn btn-icon remove-attachment" title="Delete Attachment" data-url="{{ api_url('activities/' . $activity->id. '/attachment') }}">
+                                                <a href="#" class="mb-1 btn btn-icon remove-attachment"
+                                                    title="Delete Attachment"
+                                                    data-url="{{ api_url('activities/' . $activity->id . '/attachment') }}">
                                                     <i class="text-danger fas fa-trash"></i>
                                                 </a>
                                             @endif
@@ -325,27 +341,42 @@
                                 </td>
                                 <td>{{ $activity->volume }}</td>
                                 <td>{{ $activity->description }}</td>
-                                <td class="text-center">{!! $activity->status == null ? '<span class="badge bg-secondary">Draft</span>' : ($activity->status == 0 ? '<span class="badge bg-danger">Rejected</span><br><span class="">'. $activity->reason_reject .'</span>' : '<span class="badge bg-success">Approved</span>') !!}</td>
-                                <td>
+                                <td class="text-center">{!! $activity->status == null
+                                    ? '<span class="badge bg-secondary">Draft</span>'
+                                    : ($activity->status == 0
+                                        ? '<span class="badge bg-danger">Rejected</span><br><span class="">' . $activity->reason_reject . '</span>'
+                                        : '<span class="badge bg-success">Approved</span>') !!}</td>
+                                <td class="text-end">
+                                    {{ $activity->file_size ? ceil($activity->file_size / 1024) . ' KB' : '' }}</td>
+                                <td class="text-center">
                                     @if ($performance_report->create_by->email == session('user')->email && $performance_report->status != 2)
-                                        <a href="#activityModal" class="btn btn-icon edit-activity mb-2" title="Edit Activity" data-bs-toggle="tooltip"
-                                            data-id="{{ $activity->id }}"
-                                            data-activity="{{ $activity->activity }}" data-volume="{{ $activity->volume }}"
+                                        <a href="#activityModal" class="btn btn-icon edit-activity mb-2"
+                                            title="Edit Activity" data-bs-toggle="tooltip" data-id="{{ $activity->id }}"
+                                            data-activity="{{ $activity->activity }}"
+                                            data-volume="{{ $activity->volume }}"
                                             data-attachment="{{ $activity->attachment != null ? minio_url($activity->attachment) : '' }}"
-                                            data-description="{{ $activity->description }}"><i class="text-warning fas fa-pen"></i>
+                                            data-description="{{ $activity->description }}"><i
+                                                class="text-warning fas fa-pen"></i>
                                         </a>
-                                        <a href="#" class="mb-1 btn btn-icon remove-activity" title="Delete" data-bs-toggle="tooltip"
+                                        <a href="#" class="mb-2 btn btn-icon remove-activity" title="Delete"
+                                            data-bs-toggle="tooltip"
                                             data-url="{{ api_url('activities/' . $activity->id) }}">
                                             <i class="text-danger fas fa-trash"></i>
                                         </a>
                                     @endif
                                     @if ($performance_report->approved_by == session('user')->email)
-                                        <form class="approve d-inline" action="{{ api_url('activities/' . $activity->id . '/approve') }}" method="post">
-                                            <button type="submit" class="mb-1 btn btn-icon" title="Approved" data-bs-toggle="tooltip">
+                                        <form class="approve d-inline"
+                                            action="{{ api_url('activities/' . $activity->id . '/approve') }}"
+                                            method="post">
+                                            <button type="submit" class="mb-2 btn btn-icon " title="Approved"
+                                                data-bs-toggle="tooltip">
                                                 <i class="text-success fas fa-check"></i>
                                             </button>
                                         </form>
-                                        <a href="#" data-url="{{ api_url('/activities/' . $activity->id . '/reject') }}" class="mx-1 btn btn-icon btn-sm reject" title="Reject" data-bs-toggle="tooltip">
+                                        <a href="#"
+                                            data-url="{{ api_url('/activities/' . $activity->id . '/reject') }}"
+                                            class="mx-1 mb-2 btn btn-icon btn-sm reject" title="Reject"
+                                            data-bs-toggle="tooltip">
                                             <i class="text-danger fas fa-x"></i>
                                         </a>
                                     @endif
@@ -357,26 +388,41 @@
                             </tr>
                         @endforelse
                     </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="6" class="text-end"><b>Total File Size :<b></td>
+                            <td class="text-end"><b>{{ ceil($total_file_size / 1024) . ' KB' }}</b></td>
+                            <td></td>
+                        </tr>
+                    </tfoot>
                 </table>
             </div>
         </div>
-        @if(count($performance_report->activities) > 0)
+        @if (count($performance_report->activities) > 0)
             <div class="card-footer text-end">
                 @if ($performance_report->created_by == session('user')->email)
-                    <button class="btn btn-success submitAll" {{ $performance_report->status != 2 ? '' : 'disabled' }} data-url="{{api_url('performance-reports/'. $performance_report->id.'/submit') }}" type="button">Submit</button>
+                    <button class="btn btn-success submitAll" {{ $performance_report->status != 2 ? '' : 'disabled' }}
+                        data-url="{{ api_url('performance-reports/' . $performance_report->id . '/submit') }}"
+                        type="button">Submit</button>
                 @endif
                 @if ($performance_report->approved_by == session('user')->email)
                     @php
                         $allApproved = true;
-                        foreach($performance_report->activities as $item){
-                            if($item->status != 1){
+                        foreach ($performance_report->activities as $item) {
+                            if ($item->status != 1) {
                                 $allApproved = false;
                                 break;
                             }
                         }
                     @endphp
-                    <button class="btn btn-success submitAll" {{ $allApproved ? '' : 'disabled' }} data-url="{{api_url('performance-reports/'. $performance_report->id.'/approve') }}" type="button">Approve</button>
-                    <button class="btn btn-primary approveAll" data-url="{{api_url('performance-reports/'. $performance_report->id.'/approve-all-activity') }}" type="button">Approve All Activity</button>
+                    <button class="btn btn-success submitAll" {{ $allApproved ? '' : 'disabled' }}
+                        data-url="{{ api_url('performance-reports/' . $performance_report->id . '/approve') }}"
+                        type="button">Approve</button>
+                    @if (!$allApproved)
+                        <button class="btn btn-primary approveAll"
+                            data-url="{{ api_url('performance-reports/' . $performance_report->id . '/approve-all-activity') }}"
+                            type="button">Check All Activity</button>
+                    @endif
                 @endif
             </div>
         @endif
@@ -385,7 +431,8 @@
     <div class="modal fade" id="activityModal" tabindex="-1" aria-labelledby="activityModalLabel" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">
-                <form id="form-activity" action="{{ api_url('activities') }}" method="post" enctype="multipart/form-data">
+                <form id="form-activity" action="{{ api_url('activities') }}" method="post"
+                    enctype="multipart/form-data">
                     @csrf
                     <div class="modal-header">
                         <h5 class="modal-title" id="activityModalLabel"></h5>
@@ -402,7 +449,8 @@
                         </div>
                         <div class="mb-3">
                             <label for="volume">Volume</label>
-                            <input type="text" name="volume" id="volume" class="form-control" placeholder="Entry Volume" autocomplete="off">
+                            <input type="text" name="volume" id="volume" class="form-control"
+                                placeholder="Entry Volume" autocomplete="off">
                             <span class="invalid-feedback"></span>
                         </div>
                         <div class="mb-3">
@@ -411,20 +459,24 @@
                                 {{-- <input type="hidden" name="attachments[0][name]" value="attachment">
                                 <input type="hidden" name="attachments[0][path]" value="lkh/attachments">
                                 <input accept=".pdf,.jpg,.jpeg,.png" type="file" name="attachments[0][file]" id="attachment" class="form-control"> --}}
-                                <input accept=".pdf,.jpg,.jpeg,.png" type="file" name="attachment" id="attachment" class="form-control">
-                                <a href="#" id="attachment-preview" class="d-none btn btn-label-primary" data-fancybox><i class="fas fa-circle-info"></i></a>
+                                <input accept=".pdf,.jpg,.jpeg,.png" type="file" name="attachment" id="attachment"
+                                    class="form-control">
+                                <a href="#" id="attachment-preview" class="d-none btn btn-label-primary"
+                                    data-fancybox><i class="fas fa-circle-info"></i></a>
                             </div>
                             <span class="invalid-feedback"></span>
                         </div>
                         <div class="mb-3">
                             <label for="description">{{ lang('Description') }}</label>
-                            <textarea name="description" id="description" class="form-control" placeholder="Entry Description" autocomplete="off"></textarea>
+                            <textarea name="description" id="description" class="form-control" placeholder="Entry Description"
+                                autocomplete="off"></textarea>
                             <span class="invalid-feedback"></span>
                         </div>
                     </div>
                     <div class="modal-footer">
                         <button type="submit" class="btn btn-primary">{{ lang('Save') }}</button>
-                        <button type="reset" class="btn btn-secondary" data-bs-dismiss="modal">{{ lang('Close') }}</button>
+                        <button type="reset" class="btn btn-secondary"
+                            data-bs-dismiss="modal">{{ lang('Close') }}</button>
                     </div>
                 </form>
             </div>
