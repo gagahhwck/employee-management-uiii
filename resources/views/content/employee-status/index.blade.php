@@ -41,7 +41,12 @@
         <p class="mb-0">{{ $data->username }}</p>
         <p class="mb-0">{{ $data->mapping_employee_user->employee->position_history ? $data->mapping_employee_user->employee->position_history->position->detail_name : '-' }}</p>
         <p>{{ $personal->employee_status }}</p>
-        <p>{{ lang('PERIOD OF EMPLOYMENT').' '. (session('locale') == 'id' ? strtoupper($personal->lamakerja) : strtoupper(str_replace('Hari', 'Day', str_replace('Bulan','Month',str_replace('Tahun','Year',$personal->lamakerja))))) }}</p>
+        <p>
+          @php
+                $work_start_date = Carbon\Carbon::parse($personal->work_start_date)->diff(Carbon\Carbon::now());
+                echo lang('PERIOD OF EMPLOYMENT').' '. (session('locale') == 'id' ? $work_start_date->y . ' TAHUN ' . $work_start_date->m . ' BULAN ' . $work_start_date->d . ' HARI' : $work_start_date->y . ' YEAR ' . $work_start_date->m . ' MONTH ' . $work_start_date->d . ' DAY')
+          @endphp
+        </p>
       </div>
       <div class="col-md-3"></div>
     </div>
@@ -49,7 +54,7 @@
     <div class="row">
       <div class="col-md-6 text-center" data-bs-toggle="tooltip" title="{{ lang('Years') }}">
         <i class="fa-solid fa-cake-candles fa-2xl"></i>
-        <p class="fs-normal my-2">{{ $personal->age ? $personal->age .' '. strtoupper(lang('Years')) : '-'}}</p>
+        <p class="fs-normal my-2">{{ $personal->age ? Carbon\Carbon::parse($personal->birthdate)->diff(Carbon\Carbon::now())->y .' '. strtoupper(lang('Years')) : '-'}}</p>
       </div>
       <div class="col-md-6 text-center" data-bs-toggle="tooltip" title="{{ lang('Employee Status') }}">
         <i class="fa-solid fa-user-graduate fa-2xl"></i>

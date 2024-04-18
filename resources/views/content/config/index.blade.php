@@ -1,41 +1,59 @@
 @extends('layouts/layoutMaster')
 
 @section('title', lang('Attendance Config'))
+@section('vendor-script')
+
+@endsection
+
+@section('vendor-style')
+<script src="{{ url('/assets/vendor/libs/leaflet') }}/libs/leaflet-src.js"></script>
+<link rel="stylesheet" href="{{ url('/assets/vendor/libs/leaflet') }}/libs/leaflet.css"/>
+
+<script src="{{ url('/assets/vendor/libs/leaflet') }}/src/Leaflet.draw.js"></script>
+<script src="{{ url('/assets/vendor/libs/leaflet') }}/src/Leaflet.Draw.Event.js"></script>
+<link rel="stylesheet" href="{{ url('/assets/vendor/libs/leaflet') }}/src/leaflet.draw.css"/>
+
+<script src="{{ url('/assets/vendor/libs/leaflet') }}/src/Toolbar.js"></script>
+<script src="{{ url('/assets/vendor/libs/leaflet') }}/src/Tooltip.js"></script>
+
+<script src="{{ url('/assets/vendor/libs/leaflet') }}/src/ext/GeometryUtil.js"></script>
+<script src="{{ url('/assets/vendor/libs/leaflet') }}/src/ext/LatLngUtil.js"></script>
+<script src="{{ url('/assets/vendor/libs/leaflet') }}/src/ext/LineUtil.Intersect.js"></script>
+<script src="{{ url('/assets/vendor/libs/leaflet') }}/src/ext/Polygon.Intersect.js"></script>
+<script src="{{ url('/assets/vendor/libs/leaflet') }}/src/ext/Polyline.Intersect.js"></script>
+<script src="{{ url('/assets/vendor/libs/leaflet') }}/src/ext/TouchEvents.js"></script>
+
+<script src="{{ url('/assets/vendor/libs/leaflet') }}/src/draw/DrawToolbar.js"></script>
+<script src="{{ url('/assets/vendor/libs/leaflet') }}/src/draw/handler/Draw.Feature.js"></script>
+<script src="{{ url('/assets/vendor/libs/leaflet') }}/src/draw/handler/Draw.SimpleShape.js"></script>
+<script src="{{ url('/assets/vendor/libs/leaflet') }}/src/draw/handler/Draw.Polyline.js"></script>
+<script src="{{ url('/assets/vendor/libs/leaflet') }}/src/draw/handler/Draw.Marker.js"></script>
+<script src="{{ url('/assets/vendor/libs/leaflet') }}/src/draw/handler/Draw.Circle.js"></script>
+<script src="{{ url('/assets/vendor/libs/leaflet') }}/src/draw/handler/Draw.CircleMarker.js"></script>
+<script src="{{ url('/assets/vendor/libs/leaflet') }}/src/draw/handler/Draw.Polygon.js"></script>
+<script src="{{ url('/assets/vendor/libs/leaflet') }}/src/draw/handler/Draw.Rectangle.js"></script>
+
+<script src="{{ url('/assets/vendor/libs/leaflet') }}/src/edit/EditToolbar.js"></script>
+<script src="{{ url('/assets/vendor/libs/leaflet') }}/src/edit/handler/EditToolbar.Edit.js"></script>
+<script src="{{ url('/assets/vendor/libs/leaflet') }}/src/edit/handler/EditToolbar.Delete.js"></script>
+
+<script src="{{ url('/assets/vendor/libs/leaflet') }}/src/Control.Draw.js"></script>
+
+<script src="{{ url('/assets/vendor/libs/leaflet') }}/src/edit/handler/Edit.Poly.js"></script>
+<script src="{{ url('/assets/vendor/libs/leaflet') }}/src/edit/handler/Edit.SimpleShape.js"></script>
+<script src="{{ url('/assets/vendor/libs/leaflet') }}/src/edit/handler/Edit.Rectangle.js"></script>
+<script src="{{ url('/assets/vendor/libs/leaflet') }}/src/edit/handler/Edit.Marker.js"></script>
+<script src="{{ url('/assets/vendor/libs/leaflet') }}/src/edit/handler/Edit.CircleMarker.js"></script>
+<script src="{{ url('/assets/vendor/libs/leaflet') }}/src/edit/handler/Edit.Circle.js"></script>
+<link rel="stylesheet" href="{{ url('/assets/vendor/libs/leaflet') }}/src/locate/L.Control.Locate.min.css" />
+<script src="{{ url('/assets/vendor/libs/leaflet') }}/src/locate/L.Control.Locate.min.js" charset="utf-8"></script>
+<script src="{{ url('/assets/vendor/libs/leaflet') }}/src/ext/leaflet.ajax.js" charset="utf-8"></script>
+
+<link rel="stylesheet" href="{{ url('/assets/vendor/libs/leaflet') }}/src/search/leaflet-search.css" />
+<script src="{{ url('/assets/vendor/libs/leaflet') }}/src/search/leaflet-search.js" charset="utf-8"></script>
+@endsection
 
 @section('page-script')
-<script src="{{ asset('assets/js/leaflet/src/locate/L.Control.Locate.min.js') }}"></script>
-<script src="{{ asset('assets/js/leaflet/src/ext/leaflet.ajax.js') }}"></script>
-<script src="{{ asset('assets/js/leaflet/src/search/leaflet-search.js') }}"></script>
-<script src="{{ asset('assets/js/leaflet/src/Leaflet.draw.js') }}"></script>
-<script src="{{ asset('assets/js/leaflet/src/Leaflet.Draw.Event.js') }}"></script>
-<script src="{{ asset('assets/js/leaflet/libs/leaflet-src.js') }}"></script>
-<script src="{{ asset('assets/js/leaflet/src/Toolbar.js') }}"></script>
-<script src="{{ asset('assets/js/leaflet/src/Tooltip.js') }}"></script>
-<script src="{{ asset('assets/js/leaflet/src/ext/GeometryUtil.js') }}"></script>
-<script src="{{ asset('assets/js/leaflet/src/ext/LatLngUtil.js') }}"></script>
-<script src="{{ asset('assets/js/leaflet/src/ext/LineUtil.Intersect.js') }}"></script>
-<script src="{{ asset('assets/js/leaflet/src/ext/Polygon.Intersect.js') }}"></script>
-<script src="{{ asset('assets/js/leaflet/src/ext/Polyline.Intersect.js') }}"></script>
-<script src="{{ asset('assets/js/leaflet/src/ext/TouchEvents.js') }}"></script>
-<script src="{{ asset('assets/js/leaflet/src/draw/DrawToolbar.js') }}"></script>
-<script src="{{ asset('assets/js/leaflet/src/draw/handler/Draw.Feature.js') }}"></script>
-<script src="{{ asset('assets/js/leaflet/src/draw/handler/Draw.SimpleShape.js') }}"></script>
-<script src="{{ asset('assets/js/leaflet/src/draw/handler/Draw.Polyline.js') }}"></script>
-<script src="{{ asset('assets/js/leaflet/src/draw/handler/Draw.Marker.js') }}"></script>
-<script src="{{ asset('assets/js/leaflet/src/draw/handler/Draw.Circle.js') }}"></script>
-<script src="{{ asset('assets/js/leaflet/src/draw/handler/Draw.CircleMarker.js') }}"></script>
-<script src="{{ asset('assets/js/leaflet/src/draw/handler/Draw.Polygon.js') }}"></script>
-<script src="{{ asset('assets/js/leaflet/src/draw/handler/Draw.Rectangle.js') }}"></script>
-<script src="{{ asset('assets/js/leaflet/src/edit/EditToolbar.js') }}"></script>
-<script src="{{ asset('assets/js/leaflet/src/edit/handler/EditToolbar.Edit.js') }}"></script>
-<script src="{{ asset('assets/js/leaflet/src/edit/handler/EditToolbar.Delete.js') }}"></script>
-<script src="{{ asset('assets/js/leaflet/src/Control.Draw.js') }}"></script>
-<script src="{{ asset('assets/js/leaflet/src/edit/handler/Edit.Poly.js') }}"></script>
-<script src="{{ asset('assets/js/leaflet/src/edit/handler/Edit.SimpleShape.js') }}"></script>
-<script src="{{ asset('assets/js/leaflet/src/edit/handler/Edit.Rectangle.js') }}"></script>
-<script src="{{ asset('assets/js/leaflet/src/edit/handler/Edit.Marker.js') }}"></script>
-<script src="{{ asset('assets/js/leaflet/src/edit/handler/Edit.CircleMarker.js') }}"></script>
-<script src="{{ asset('assets/js/leaflet/src/edit/handler/Edit.Circle.js') }}"></script>
 <script>
   $('document').ready(function(){
         ajax_submit("form", (response) => {});
@@ -113,13 +131,6 @@
 </script>
 @endsection
 
-@section('page-style')
-<link rel="stylesheet" href="{{ asset('assets/js/leaflet/libs/leaflet.css') }}"/>
-<link rel="stylesheet" href="{{ asset('assets/js/leaflet/src/leaflet.draw.css') }}"/>
-<link rel="stylesheet" href="{{ asset('assets/js/leaflet/src/locate/L.Control.Locate.min.css') }}" />
-<link rel="stylesheet" href="{{ asset('assets/js/leaflet/src/search/leaflet-search.css') }}" />
-@endsection
-
 @section('content')
 <nav aria-label="breadcrumb">
   <ol class="breadcrumb breadcrumb-style1">
@@ -162,6 +173,7 @@
       <div class="row mb-3">
         <label class="col-sm-2 col-form-label" for="basic-default-name">{{ lang('Location') }}</label>
         <div class="col-sm-10">
+          <input type="hidden" name="coordinates" id="coordinates" value="{{ $setting->coordinates }}">
           <div class="mt-2" id="map" name="map" style="width: 100%; height: 400px;"></div>
         </div>
       </div>

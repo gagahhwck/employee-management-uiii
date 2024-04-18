@@ -158,7 +158,12 @@
             </div>
           </div>
         </div>
-        <p>{{ lang('PERIOD OF EMPLOYMENT').' '. (session('locale') == 'id' ? strtoupper($personal->lamakerja) : strtoupper(str_replace('Hari', 'Day', str_replace('Bulan','Month',str_replace('Tahun','Year',$personal->lamakerja))))) }}</p>
+        <p>
+          @php
+            $work_start_date = Carbon\Carbon::parse($personal->work_start_date)->diff(Carbon\Carbon::now());
+            echo lang('PERIOD OF EMPLOYMENT').' '. (session('locale') == 'id' ? $work_start_date->y . ' TAHUN ' . $work_start_date->m . ' BULAN ' . $work_start_date->d . ' HARI' : $work_start_date->y . ' YEAR ' . $work_start_date->m . ' MONTH ' . $work_start_date->d . ' DAY')
+          @endphp
+        </p>
       </div>
       <div class="col-md-4 text-end">
         {{-- <a href="{{ route('data-pribadi-pegawai.show', $personal->employee_identity_number) }}" data-bs-toggle="tooltip" title="Open CV">
@@ -173,7 +178,7 @@
     <div class="row">
       <div class="col-md-4 text-center" data-bs-toggle="tooltip" title="{{ lang('Years') }}">
         <i class="fa-solid fa-cake-candles fa-2xl"></i>
-        <p class="fs-normal my-2">{{ $personal->age ? $personal->age .' '. strtoupper(lang('Years')) : '-'}}</p>
+        <p class="fs-normal my-2">{{ $personal->age ? Carbon\Carbon::parse($personal->birthdate)->diff(Carbon\Carbon::now())->y .' '. strtoupper(lang('Years')) : '-'}}</p>
       </div>
       <div class="col-md-4 text-center" data-bs-toggle="tooltip" title="{{ lang('Employee Status') }}">
         <i class="fa-solid fa-users fa-2xl"></i>

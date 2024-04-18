@@ -385,6 +385,37 @@ if (!function_exists('http_post')) {
                 $i++;
             }
         }
+        // foreach ($data as $key => $item) {
+        //     if (is_array($item)) {
+        //         foreach($item as $multiKey => $multiValue){
+        //             if (is_array($multiValue)) {
+        //                 foreach ($multiValue as $tripleKey => $tripleValue) {
+        //                     $multipart[$i]['name']      = $key . '['. $multiKey .']['. $tripleKey .']';
+        //                     $multipart[$i]['contents']  = (is_array($tripleValue) ? reset($tripleValue) : $tripleValue);
+        //                     $i++;
+        //                 }
+        //             } else {
+        //                 $multipart[$i]['name']  = $key . '['. $multiKey .']';
+        //                 if (is_file($key)){
+        //                     $multipart[$i]['contents'] = fopen($key[$multiKey]->getPathname(), 'r');
+        //                     $multipart[$i]['filename'] = $key[$multiKey]->getClientOriginalName();
+        //                 } else {
+        //                     $multipart[$i]['contents'] = $multiValue;
+        //                 }
+        //                 $i++;
+        //             }
+        //         }
+        //     } else {
+        //         $multipart[$i]['name'] = $key;
+        //         if (is_file($key)){
+        //             $multipart[$i]['contents'] = fopen($key->getPathname(), 'r');
+        //             $multipart[$i]['filename'] = $key->getClientOriginalName();
+        //         } else {
+        //             $multipart[$i]['contents'] = $item;
+        //         }
+        //         $i++;
+        //     }
+        // }
         $send = $http->request('POST', config('setting.api_url') . $url, ['multipart' => $multipart, 'headers'  => $headers]);
         return $send->getBody();
     } catch (GuzzleException $e) {

@@ -26,11 +26,28 @@
 @endsection
 
 @section('page-script')
-<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <script>
-    $('document').ready(function(){
-        ajax_submit("#form-absents", (response) => location.href = baseUrl + '/aplikasi-error');
-    });
+  $('document').ready(function(){
+      passphrase_hide_unhide('#btn-passphrase-eye');
+      $("#form-absents").on('submit', function (event) {
+          event.preventDefault();
+          const form = $(this);
+          const formData = new FormData();
+          formData.append('id', "{{ $absent->id }}");
+          formData.append('problem', 1);
+          formData.append('date_start', $("#date_start").val() ?? "");
+          formData.append('check_in', $("#check_in").val() ?? "");
+          formData.append('check_out', $("#check_out").val() ?? "");
+          formData.append('reason', $("#reason").val() ?? "");
+          if ($("#evidence")[0].files.length > 0) {
+              // formData.append('attachments[0][name]', 'evidence');
+              // formData.append('attachments[0][path]', 'sipres/absent/evidence');
+              // formData.append('attachments[0][file]', ($("#evidence")[0].files[0]));
+              formData.append('evidence', ($("#evidence")[0].files[0]));
+          }
+          submit_passphrase(form, formData, baseUrl + '/check-in/problem');
+      });
+  });
 </script>
 @endsection
 

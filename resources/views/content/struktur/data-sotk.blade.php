@@ -134,7 +134,12 @@
             </div>
           </div>
         </div>
-        <p>{{ lang('PERIOD OF EMPLOYMENT').' '. (session('locale') == 'id' ? strtoupper($personal->lamakerja) : strtoupper(str_replace('Hari', 'Day', str_replace('Bulan','Month',str_replace('Tahun','Year',$personal->lamakerja))))) }}</p>
+        <p>
+          @php
+            $work_start_date = Carbon\Carbon::parse($personal->work_start_date)->diff(Carbon\Carbon::now());
+            echo lang('PERIOD OF EMPLOYMENT').' '. (session('locale') == 'id' ? $work_start_date->y . ' TAHUN ' . $work_start_date->m . ' BULAN ' . $work_start_date->d . ' HARI' : $work_start_date->y . ' YEAR ' . $work_start_date->m . ' MONTH ' . $work_start_date->d . ' DAY')
+          @endphp
+        </p>
       </div>
     </div>
     <div class="table-responsive mb-5">

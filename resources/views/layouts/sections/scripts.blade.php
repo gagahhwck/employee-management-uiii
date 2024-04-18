@@ -652,6 +652,116 @@
         });
     }
 
+    function submit_passphrase(form, formData, redirect) {
+        Swal.fire({
+            icon: 'warning',
+            title: 'Are you sure you want to submit this?',
+            html: `
+                <div class="mb-3">
+                    <label for="passphrase">Passphrase <span class="text-danger">*</span></label>
+                    <div class="input-group">
+                        <input type="password" autocomplete="off" class="form-control" id="passphrase" placeholder="Enter Passphrase">
+                        <a href="#" class="input-group-text" id="btn-passphrase-eye"><i class="fas fa-eye"></i></a>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label for="notes">Notes</label>
+                    <textarea class="form-control" id="notes" placeholder="Enter Notes"></textarea>
+                </div>
+            `,
+            showCancelButton: true,
+            confirmButtonText: 'Submit',
+            showLoaderOnConfirm: true,
+            preConfirm: () => {
+                formData.append('passphrase', $("#passphrase").val() ?? '');
+                formData.append('notes', $("#notes").val() ?? '');
+                return fetch($(form).attr('action'), {
+                    method: 'POST',
+                    headers: {
+                        Authorization: 'Bearer ' + authorization
+                    },
+                    body: formData
+                }).then(response => response.json()).then(response => {
+                    if (!response.success) {
+                        toastr.error(response.message);
+                        let focus = true;
+                        $.each(response.errors, function(key, value) {
+                            $.each(value, function(i, e) {
+                                toastr.error(e);
+                                if (!$(form).find("[name='" + i + "']").hasClass(
+                                        'is-invalid')) {
+                                    $(form).find("[name='" + i + "']").addClass(
+                                        'is-invalid');
+                                    $(form).find("[name='" + i + "']").siblings(
+                                        '.invalid-feedback').html(e);
+                                    if ($(form).find("[name='" + i + "']").is(
+                                            ':radio')) {
+                                        $(form).find("[name='" + i + "']").parent()
+                                            .parent()
+                                            .siblings(
+                                                '.invalid-feedback').html(e);
+                                    }
+                                    if ($(form).find("[name='" + i + "']").is(
+                                            ':checkbox')) {
+                                        $(form).find("[name='" + i + "']").parent()
+                                            .parent()
+                                            .siblings(
+                                                '.invalid-feedback').html(e);
+                                    }
+                                    if ($(form).find("[name='" + i + "']").is(
+                                            'select')) {
+                                        $(form).find("[name='" + i + "']").siblings(
+                                                '.select2')
+                                            .children(
+                                                '.selection').children(
+                                                '.select2-selection').css(
+                                                'border-color', '#FF5370');
+                                    }
+                                    if (focus) {
+                                        $(form).find("[name='" + i + "']").focus();
+                                        focus = false;
+                                    }
+                                }
+                            });
+                        });
+                        throw new Error(response.message);
+                    }
+                    return response;
+                })
+                .catch(error => {
+                    Swal.showValidationMessage(
+                        `${error.message}`
+                    );
+                });
+            },
+            allowOutsideClick: () => !Swal.isLoading()
+        }).then((result) => {
+            if (result.isConfirmed) {
+                Swal.fire({
+                    icon: result.value.success ? 'success' : 'error',
+                    title: result.value.success ? 'Success' : 'Failed',
+                    text: result.value.message
+                });
+                location.href = redirect;
+            }
+        });
+    }
+
+    function passphrase_hide_unhide(btn) {
+        let passphrase = true;
+        $(document).on("click",btn,function (event) {
+            event.preventDefault();
+            passphrase = !passphrase;
+            if (passphrase) {
+                $("#passphrase").attr('type', 'password');
+                $(btn).html('<i class="fas fa-eye"></i>');
+            } else {
+                $("#passphrase").attr('type', 'text');
+                $(btn).html('<i class="fas fa-eye-slash"></i>');
+            }
+        });
+    }
+
     document.addEventListener("keydown", function(event) {
         if (event.keyCode == 27) {
             $('.alert-dismissible').remove();
