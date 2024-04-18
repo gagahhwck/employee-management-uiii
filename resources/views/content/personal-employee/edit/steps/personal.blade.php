@@ -152,7 +152,7 @@
     </select>
   </div>
   <div class="text-center">
-    <a class="btn btn-sm btn-outline-danger" href="{{ route('employee-data.data-pegawai') }}">Cancel</a>
+    <a class="btn btn-sm btn-outline-danger" href="{{ route('employee-data.personal') }}">Cancel</a>
     <button class="btn btn-sm btn-success" type="submit">next</button>
   </div>
 </form>
