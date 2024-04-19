@@ -20,19 +20,19 @@
             "submenu": [{
                     "name": "Manage Employees",
                     "slug": "employee-data.data-pegawai",
-                    "permission":"old-admin-sdm",
+                    "permission":"admin-p3i",
                     "url": "/data-pegawai"
                 },
                 {
                     "name": "Employee Data Approval",
                     "slug": "employee-data.approval",
-                    "permission":"old-admin-sdm",
+                    "permission":"admin-p3i",
                     "url": "/approval"
                 },
                 {
                     "name": "Employee Personal Data",
                     "slug": "employee-data.personal",
-                    "permission":"old-pegawai",
+                    "permission":"admin-p3i",
                     "url": "/data-pribadi-pegawai"
                 }
             ]
@@ -45,13 +45,13 @@
             "submenu": [{
                     "name": "Manage Salary",
                     "slug": "kelola-penggajian.index",
-                    "permission":"old-admin-sdm",
+                    "permission":"admin-p3i",
                     "url": "/kelola-penggajian"
                 },
                 {
                     "name": "Reports Salary",
                     "slug": "report-penggajian.index",
-                    "permission": "old-pegawai",
+                    "permission": "admin-p3i",
                     "url": "/report-penggajian"
                 }
             ]
@@ -80,7 +80,7 @@
                 {
                     "name": "Employee Position Data",
                     "slug": "organizational-structure.employee-position",
-                    "permission": "old-pegawai",
+                    "permission": "admin-p3i",
                     "url": "/struktur-organisasi"
                 }
             ]
@@ -93,13 +93,13 @@
             "submenu": [{
                     "name": "Status Data",
                     "slug": "employment-status.data-status.index",
-                    "permission": "old-admin-sdm",
+                    "permission": "admin-p3i",
                     "url": "/data-status"
                 },
                 {
                     "name": "Manage Employee Status",
                     "slug": "kelola-status.index",
-                    "permission": "old-admin-sdm",
+                    "permission": "admin-p3i",
                     "url": "/kelola-status"
                 },
                 {
@@ -111,7 +111,7 @@
                 {
                     "name": "Employee Status Data",
                     "slug": "employment-status.data-status-pegawai.index",
-                    "permission": "old-pegawai",
+                    "permission": "admin-p3i",
                     "url": "/data-status-pegawai"
                 }
             ]
@@ -142,7 +142,7 @@
                 {
                     "name": "Manage Personal Documents",
                     "slug": "employee-document.manage-dokumen-pribadi.index",
-                    "permission": "old-pegawai",
+                    "permission": "admin-p3i",
                     "url": "/manage-dokumen-pribadi"
                 }
             ]
@@ -155,13 +155,13 @@
                 {
                   "name": "Report Reset Device",
                   "slug": "absents.reset-device",
-                  "permission":"old-admin-sdm",
+                  "permission":"admin-p3i",
                   "url": "/reset-device"
                 },
                 {
                   "name": "Present Report",
                   "slug": "absents.reports",
-                  "permission":"old-admin-sdm",
+                  "permission":"admin-p3i",
                   "url": "/absensi/reports"
                 },
                 {
@@ -188,7 +188,7 @@
                 {
                   "name": "Attendance Configuration",
                   "slug": "absents.configuration",
-                  "permission":"old-admin-sdm",
+                  "permission":"admin-p3i",
                   "url": "/pengaturan"
                 }
             ]
