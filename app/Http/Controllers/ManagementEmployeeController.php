@@ -14,12 +14,12 @@ class ManagementEmployeeController extends Controller
 
   public function index()
   {
-    if (hasPermission('old-admin-sdm')) {
-      $response = json_decode(http_request('get', '/77a5b48a29591d1639eb4d02ed7fc07b', request()->all()))->Data;
-      return view('content.employees.index', compact('response'));
-    }else {
-      return view('errors.403');
-    }
+    $response = json_decode(http_request('get', '/77a5b48a29591d1639eb4d02ed7fc07b', request()->all()))->Data;
+    return view('content.employees.index', compact('response'));
+    // if (hasPermission('old-admin-sdm')) {
+    // }else {
+    //   return view('errors.403');
+    // }
   }
 
   /**
@@ -29,11 +29,11 @@ class ManagementEmployeeController extends Controller
    */
   public function create()
   {
-    if (hasPermission('old-admin-sdm')) {
-      return view('content.employees.create');
-    } else {
-      return view('errors.403');
-    }
+    return view('content.employees.create');
+    // if (hasPermission('old-admin-sdm')) {
+    // } else {
+    //   return view('errors.403');
+    // }
 
   }
 
