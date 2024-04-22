@@ -60,19 +60,19 @@
   </div>
 </div>
 
-{{-- BANK MODAL --}}
-<div class="modal fade" id="modalStructure" tabindex="-1" aria-hidden="true">
+<div class="modal fade" id="modalStructure" data-bs-backdrop="static" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-xl">
       <div class="modal-content bg-body">
+          <div class="modal-header">
+            <h5 id="title-structure"></h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
           <div class="modal-body">
-              <div class="mb-2">
-                  <h5 id="title-structure"></h5>
-              </div>
-              <form id="form-structure" action="" method="post">
+              <form id="form-structure" method="post">
                   @csrf
-                  @method('post')
-                  <input type="hidden" name="orgverid" value="{{ request('id') }}">
-                  <div class="card mb-3">
+                  <input type="hidden" name="orgverid" id="orgVerid" value="{{ request('id') }}">
+                  <input type="hidden" name="activestatus" id="activeStatus" value="1">
+                  <div class="card shadow-none">
                     <div class="card-body">
                       <div class="mb-3">
                         <label class="form-label">{{ lang('Structure Category') }} <span class="text-danger">*</span></label>
@@ -81,17 +81,18 @@
                       </div>
                       <div class="mb-3">
                         <label class="form-label">{{ lang('Structure Name') }} <span class="text-danger">*</span></label>
-                        <input class="form-control" type="text" name="name" placeholder="{{ lang('Structure Name') }}">
+                        <input class="form-control" type="text" name="name" id="structureName" placeholder="{{ lang('Structure Name') }}">
                       </div>
                       <div class="mb-3">
                         <label class="form-label">{{ lang('Structure Description') }} <span class="text-danger">*</span></label>
-                        <textarea class="form-control" name="desc" placeholder="{{ lang('Structure Description') }}"></textarea>
+                        <textarea class="form-control" name="desc" id="structureDesc" placeholder="{{ lang('Structure Description') }}"></textarea>
                       </div>
                       <div class="row">
                         <div class="col-sm-6">
                           <div class="mb-3">
                             <label class="form-label">{{ lang('Has Parent Structure') }} <span class="text-danger">*</span></label>
                             <select class="form-select" id="hasParentStructure">
+                              <option value="">{{ lang('Select') }}</option>
                               <option value="0">{{ lang('No') }}</option>
                               <option value="1">{{ lang('Yes') }}</option>
                             </select>
@@ -99,23 +100,24 @@
                           <div class="mb-3">
                             <label class="form-label">{{ lang('Has Previous Structure') }} <span class="text-danger">*</span></label>
                             <select class="form-select" id="hasPreviousStructure">
+                              <option value="">{{ lang('Select') }}</option>
                               <option value="0">{{ lang('No') }}</option>
                               <option value="1">{{ lang('Yes') }}</option>
                             </select>
                           </div>
                           <div class="mb-3">
                             <label class="form-label">{{ lang('Tier') }} <span class="text-danger">*</span></label>
-                            <input class="form-control" name="tier" type="text" readonly>
+                            <input class="form-control" name="tier" type="text" id="tierWorklocation" readonly>
                           </div>
                           <div class="mb-3">
                             <label class="form-label">{{ lang('Levels Lowered') }} <span class="text-danger">*</span></label>
-                            <input class="form-control" type="number">
+                            <input class="form-control" type="number" id="levelLowered">
                           </div>
                         </div>
                         <div class="col-sm-6">
                           <div class="mb-3">
                             <label class="form-label">{{ lang('Parent Structure') }} <span class="text-danger">*</span></label>
-                            <select class="form-select" name="work_location_parent_id" id="parentStructure" disabled>
+                            <select class="form-select" name="parentid" id="parentStructure" disabled>
                             </select>
                           </div>
                           <div class="mb-3">
@@ -125,58 +127,47 @@
                           </div>
                           <div class="mb-3">
                             <label class="form-label">{{ lang('Display Order') }} <span class="text-danger">*</span></label>
-                            <input class="form-control" type="number">
+                            <input class="form-control" id="displayOrder" type="number">
                             </select>
                           </div>
                           <div class="mb-3">
                             <label class="form-label">{{ lang('Start Date') }} <span class="text-danger">*</span></label>
-                            <input class="form-control" type="date">
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <div class="card mb-3">
-                    <div class="card-header border-bottom mb-2">
-                      <h5 class="mb-0">{{ lang('Decree') }}</h5>
-                    </div>
-                    <div class="card-body">
-                      <div class="mb-3">
-                        <label class="form-label">{{ lang('Decree') }} <span class="text-danger">*</span></label>
-                        <select class="form-select" name="" id="decreeDocument">
-                        </select>
-                      </div>
-                      <div class="p-2 mb-3" style="color: #85612d; background-color: #fff1dd; border-color: #ffecd0;">
-                        <small>If the previous decree already exists, then you don't need to upload a new decree, click <button class="text-primary border-0 px-0" style="background-color: transparent;" onclick="clickHere()" type="button">here</button> to choose a decree</small>
-                      </div>
-                      <div id="decree" style="display: none;">
-                        <div class="row">
-                          <div class="col-sm-6">
-                            <div class="mb-3">
-                              <label class="form-label">{{ lang('Decision Letter Number') }} <span class="text-danger">*</span></label>
-                              <select class="form-select" name="" id="">
-                              </select>
-                            </div>
-                          </div>
-                          <div class="col-sm-6">
-                            <div class="mb-3">
-                              <label class="form-label">{{ lang('Decision Letter Title') }} <span class="text-danger">*</span></label>
-                              <select class="form-select" name="" id="">
-                              </select>
-                            </div>
+                            <input class="form-control" id="startDate" name="startdate" type="date">
                           </div>
                         </div>
                         <div class="mb-3">
-                          <label class="form-label">{{ lang('Decision Letter Description') }} <span class="text-danger">*</span></label>
-                          <textarea class="form-control" name=""></textarea>
+                          <label class="form-label">{{ lang('Decree') }} <span class="text-danger">*</span></label>
+                          <select class="form-select" name="" id="decreeDocument">
+                          </select>
                         </div>
-                        <div class="mb-3">
-                          <label class="form-label">{{ lang('Decision Letter Letter') }} <span class="text-danger">*</span></label>
-                          <input class="form-control" type="file" name="" id="">
+                        <div class="p-2 mb-3" style="color: #85612d; background-color: #fff1dd; border-color: #ffecd0;">
+                          <small>If the previous decree already exists, then you don't need to upload a new decree, click <button class="text-primary border-0 px-0" style="background-color: transparent;" onclick="clickHere()" type="button">here</button> to choose a decree</small>
+                        </div>
+                        <div id="decree" style="display: none;">
+                          <div class="row">
+                            <div class="col-sm-6">
+                              <div class="mb-3">
+                                <label class="form-label">{{ lang('Decision Letter Number') }} <span class="text-danger">*</span></label>
+                                <input class="form-control" type="number" name="letternumber" id="letterNumber">
+                              </div>
+                            </div>
+                            <div class="col-sm-6">
+                              <div class="mb-3">
+                                <label class="form-label">{{ lang('Decision Letter Title') }} <span class="text-danger">*</span></label>
+                                <input class="form-control" type="text" name="name" id="letterTitle">
+                              </div>
+                            </div>
+                          </div>
+                          <div class="mb-3">
+                            <label class="form-label">{{ lang('Decision Letter Description') }} <span class="text-danger">*</span></label>
+                            <textarea class="form-control" name="description" id="letterDescription"></textarea>
+                          </div>
+                          <div class="mb-3">
+                            <label class="form-label">{{ lang('Decision Decision Letter') }} <span class="text-danger">*</span></label>
+                            <input class="form-control" type="file" name="url" id="decisionLetter">
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  </div>
                   <div class="text-end">
                       <button class="btn" id="btn-structure" type="submit"></button>
                       <button type="button" class="btn btn-outline-dark" data-bs-dismiss="modal" aria-label="Close">{{ lang('Close') }}</button>

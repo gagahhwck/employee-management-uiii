@@ -44,7 +44,20 @@ class StructurOrganizationController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        // $data = $request->validate([
+        //   'orgvername' => ['required'],
+        //   'orgverdesc' => ['nullable'],
+        //   ''
+        // ]);
+
+        // dd($request->all());
+
+        // $document = json_decode(http_post('/c5a27f890c837cbc63802ca3d6f06e40', $request));
+        // $data['docid'] = $document->id;
+        // return response()->json($document->json(), $document->status());
+        // $organization = http_request('post', '/578aeca6b8baf066974d9ffcaf2bf448', $data);
+        // return response()->json($organization->json(), $organization->status());
+
     }
 
     /**

@@ -67,6 +67,22 @@
     ajax_submit('#form-sotk', (response) => location.href = baseUrl + '/struktur-organisasi/data-sotk/kelola-data-sotk?form-id=2&id='+response.orgverid);
 
     $(".add-structure").click(function() {
+      $("#structureCategory").html('');
+      $("#structureName").val('');
+      $('#structureDesc').val('');
+      $('#hasParentStructure').val('');
+      $('#hasPreviousStructure').val('');
+      $('#tierWorklocation').val('');
+      $('#levelLowered').val('');
+      $('#parentStructure').html('');
+      $('#previousStructure').html('');
+      $('#displayOrder').val('');
+      $('#startDate').val('');
+      $('#decreeDocument').html('');
+      $('#letterNumber').val('');
+      $('#letterTitle').val('');
+      $('#letterDesc').html('');
+      $('#decisionLetter').val('');
       $("#title-structure").html('Add Structure');
       $('#btn-structure').addClass('btn btn-primary');
       $('#btn-structure').html('Submit');
@@ -80,6 +96,50 @@
         return {
             id: item.id,
             text: item.name,
+        }
+      })
+    }));
+
+    $('#parentStructure').select2(data_select2({
+      placeholder: 'Select',
+      dropdownParent: '#modalStructure',
+      url: apiUrl + '/64d4f7003b9cc79b015f2abad3be857d',
+      callback: (response) => response.data.map(function(item) {
+        return {
+            id: item.worklocationid,
+            text: item.name,
+            tier: item.tier
+        }
+      })
+    }));
+
+    $("#parentStructure").change(function () {
+      var selectedOption = $(this).select2("data")[0];
+      var tier = selectedOption.tier;
+
+      $("#tierWorklocation").val(tier);
+    });
+
+    $('#previousStructure').select2(data_select2({
+      placeholder: 'Select',
+      dropdownParent: '#modalStructure',
+      url: apiUrl + '/3dc0984f96abc8947f046c225c87e47e',
+      callback: (response) => response.data.map(function(item) {
+        return {
+            id: item.worklocationid,
+            text: item.name,
+        }
+      })
+    }));
+
+    $('#decreeDocument').select2(data_select2({
+      placeholder: 'Select',
+      dropdownParent: '#modalStructure',
+      url: apiUrl + `/539377bbba3b257766056fe60bc04c98/`+ {{ request('id') ?? ""}},
+      callback: (response) => response.data.map(function(item) {
+        return {
+            id: item.docid,
+            text: item.docname,
         }
       })
     }));
@@ -164,6 +224,70 @@
           $(".buttons-print").addClass('btn');
           $(".buttons-print").addClass('btn-secondary');
       }, 100);
+
+      // Submit form using AJAX
+      $('#form-structure').submit(function(event){
+          event.preventDefault();
+          const form = $(this);
+          const formData = new FormData();
+          formData.append('number', $("#letterNumber").val() ?? "");
+          formData.append('name', $("#letterTitle").val() ?? "");
+          formData.append('description', $("#letterDescription").val() ?? "");
+          if ($("#decisionLetter")[0].files.length > 0) {
+            formData.append('url', ($("#decisionLetter")[0].files[0]));
+          }
+          Swal.fire({
+              title: 'Please Wait !',
+              html: 'Processing...',
+              allowOutsideClick: false,
+              allowEscapeKey: false,
+              didOpen: () => {
+                  Swal.showLoading();
+              },
+          });
+          $.ajax({
+              url: apiUrl + '/c5a27f890c837cbc63802ca3d6f06e40',
+              type: 'POST',
+              data: formData,
+              processData: false,
+              contentType: false,
+              success: function(response){
+                const formStuktur = new FormData();
+                formStuktur.append('parentid', $("#parentStructure").val() ?? "");
+                formStuktur.append('orgverid', $("#orgVerid").val() ?? "");
+                formStuktur.append('docid', response.docid);
+                formStuktur.append('name', $('#structureName').val() ?? "");
+                formStuktur.append('tier', $('#tierWorklocation').val() ?? "");
+                formStuktur.append('categoryid', $('#structureCategory').val() ?? "");
+                formStuktur.append('activestatus', $('#activeStatus').val() ?? "");
+                formStuktur.append('startdate', $('#startDate').val() ?? "");
+                $.ajax({
+                  url: apiUrl + '/1c3a4349e3efb3fcdf8c63ac62028039',
+                  type: 'POST',
+                  data: formStuktur,
+                  processData: false,
+                  contentType: false,
+                  success: function(response){
+                    Swal.close();
+                    if (response.success || response.status == 'Success') {
+                        toastr.success(response.message);
+                        location.reload();
+                    } else {
+                        toastr.error(response.message);
+                    }
+                  },
+                  error: function(xhr, status, error) {
+                    Swal.close();
+                      toastr.error(xhr.message);
+                  },
+                });
+              },
+              error: function(xhr, status, error){
+                Swal.close();
+                toastr.error(xhr.message);
+              }
+          });
+      });
 
   });
 
