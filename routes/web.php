@@ -97,8 +97,9 @@ Route::group(['middleware' => ['web', 'auth']], function () {
   Route::post('/reset-device', [ResetDeviceController::class, 'store'])->name('absents.reset-device.store');
   Route::get('/pengaturan', [AttendanceConfigController::class, 'index'])->name('absents.configuration');
   Route::resource('/kelola-status', ManagementStatusController::class)->name('index','employment-status.data-status-pegawai.index');
-  Route::get('/struktur-organisasi/data-sotk', [StructurOrganizationController::class, 'sotk'])->name('organizational-structure.data-sotk.index');
-  route::get('/struktur-organisasi/data-sotk/kelola-data-sotk', [StructurOrganizationController::class, 'add_sotk'])->name('add.sotk');
-  Route::resource('struktur-organisasi', StructurOrganizationController::class)->name('index', 'organizational-structure.employee-position');
+  // Route::get('/struktur-organisasi/data-sotk', [StructurOrganizationController::class, 'sotk'])->name('organizational-structure.data-sotk.index');
+  // route::get('/struktur-organisasi/data-sotk/kelola-data-sotk', [StructurOrganizationController::class, 'add_sotk'])->name('add.sotk');
+  // route::get('/struktur-organisasi/data-sotk/{id}',[StructurOrganizationController::class, 'edit_sotk'])->name('edit-sotk');
+  Route::resource('struktur-organisasi', StructurOrganizationController::class)->name('index', 'organizational-structure.data-sotk.index');
   Route::get('/kelola-posisi', [StructurOrganizationController::class, 'employee_position'])->name('organizational-structure.struktur-organisasi');
 });

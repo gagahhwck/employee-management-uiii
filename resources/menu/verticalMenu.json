@@ -64,18 +64,12 @@
             "submenu": [{
                     "name": "SOTK Data",
                     "slug": "organizational-structure.data-sotk.index",
-                    "url": "/struktur-organisasi/data-sotk"
+                    "url": "/struktur-organisasi"
                 },
                 {
                     "name": "Manage Employee Positions",
                     "slug": "organizational-structure.struktur-organisasi",
                     "url": "/kelola-posisi"
-                },
-                {
-                    "name": "Employee SOTK Data",
-                    "slug": "organizational-structure.sotk-pegawai.index",
-                    "permission": "admin-p3i",
-                    "url": "/sotk-pegawai"
                 },
                 {
                     "name": "Employee Position Data",

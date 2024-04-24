@@ -13,11 +13,13 @@ class StructurOrganizationController extends Controller
      */
     public function index()
     {
-      $data = session('user');
-      $identify_number = $data->mapping_employee_user->employee->identity_card_number;
-      $personal = json_decode(http_request('get', '/77a5b48a29591d1639eb4d02ed7fc07b/'.$identify_number, request()->all()))->Data[0];
-      $data = json_decode(http_request('get', '/54a1ed72613fe023c6d66921ee66844f/0/'. $identify_number, request()->all()))->data;
-      return view('content.struktur.data-sotk', compact('personal','data'));
+      $response = json_decode(http_request('get', '/4c76e10c981326a6fa92231afd15d068', request()->all()))->data;
+      return view('content.structure-organization.index', compact('response'));
+      // $data = session('user');
+      // $identify_number = $data->mapping_employee_user->employee->identity_card_number;
+      // $personal = json_decode(http_request('get', '/77a5b48a29591d1639eb4d02ed7fc07b/'.$identify_number, request()->all()))->Data[0];
+      // $data = json_decode(http_request('get', '/54a1ed72613fe023c6d66921ee66844f/0/'. $identify_number, request()->all()))->data;
+      // return view('content.struktur.data-sotk', compact('personal','data'));
     }
 
     public function employee_position()
@@ -33,7 +35,14 @@ class StructurOrganizationController extends Controller
      */
     public function create()
     {
-        return view('content.struktur.create');
+      $id_sotk = request('id');
+      $sotk = json_decode(http_request('get', '/4c76e10c981326a6fa92231afd15d068/'. $id_sotk, request()->all()))->data;
+      if (isset($sotk[0])) {
+        $sotk = $sotk[0];
+        $response = json_decode(http_request('get', '/0f539ca0f07cc61ca4d8b8728be3abe0/'. $sotk->orgverid, request()->all()))->data;
+        return view('content.structure-organization.create', compact('response'));
+      }
+      return view('errors.404');
     }
 
     /**
@@ -107,12 +116,18 @@ class StructurOrganizationController extends Controller
 
     public function sotk()
     {
-      $response = json_decode(http_request('get', '/4c76e10c981326a6fa92231afd15d068', request()->all()))->data;
-      return view('content.struktur.sotk.index', compact('response'));
+      //
     }
 
     public function add_sotk()
     {
-      return view('content.struktur.sotk.create');
+      //
+    }
+
+    public function edit_sotk($id)
+    {
+      $data = json_decode(http_request('get', '/4c76e10c981326a6fa92231afd15d068/'.$id , request()->all()))->data[0];
+      $response = json_decode(http_request('get', '/0f539ca0f07cc61ca4d8b8728be3abe0/'. $id, request()->all()))->data;
+      return view('content.struktur.sotk.edit', compact('data','response'));
     }
 }
