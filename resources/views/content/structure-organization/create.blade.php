@@ -66,9 +66,8 @@
   $('document').ready(function(){
     ajax_submit('#form-sotk', (response) => location.href = baseUrl + '/struktur-organisasi/create?form-id=2&id='+response.orgverid);
 
+    // ===== START ADD STRUKTUR =====
     $(".add-structure").click(function() {
-      $('#endpointDocument').val(apiUrl + '/c5a27f890c837cbc63802ca3d6f06e40');
-      $('#endpointWorklocation').val(apiUrl + '/1c3a4349e3efb3fcdf8c63ac62028039');
       $("#structureCategory").html('');
       $("#structureName").val('');
       $('#structureDesc').val('');
@@ -85,24 +84,129 @@
       $('#letterTitle').val('');
       $('#letterDesc').html('');
       $('#decisionLetter').val('');
-      $("#title-structure").html('Add Structure');
-      $('#btn-structure').addClass('btn btn-primary');
-      $('#btn-structure').html('Submit');
     });
 
-    let docId;
+    // POST NEW STRUKTUR
+    $('#form-structure').submit(function(event){
+          event.preventDefault();
+          const form = $(this);
+          const formData = new FormData();
+          formData.append('letternumber', $("#letterNumber").val() ?? "");
+          formData.append('name', $("#letterTitle").val() ?? "");
+          formData.append('desc', $("#letterDescription").val() ?? "");
+          formData.append('docid', $("#docId").val() ?? "")
+          if ($("#decisionLetter")[0].files.length > 0) {
+            formData.append('url', ($("#decisionLetter")[0].files[0]));
+          }
+          Swal.fire({
+              title: 'Please Wait !',
+              html: 'Processing...',
+              allowOutsideClick: false,
+              allowEscapeKey: false,
+              didOpen: () => {
+                  Swal.showLoading();
+              },
+          });
+          // AJAX ADD DOCUMENT
+          if ($('#decreeDocument').val() == null) {
+            $.ajax({
+              url: apiUrl + '/c5a27f890c837cbc63802ca3d6f06e40',
+              type: 'POST',
+              data: formData,
+              processData: false,
+              contentType: false,
+              success: function(response){
+                const formStuktur = new FormData();
+                formStuktur.append('parentid', $("#parentStructure").val() ?? "");
+                formStuktur.append('orgverid', $("#orgVerid").val() ?? "");
+                formStuktur.append('docid', response.docid);
+                formStuktur.append('name', $('#structureName').val() ?? "");
+                formStuktur.append('tier', $('#tierWorklocation').val() ?? "");
+                formStuktur.append('categoryid', $('#structureCategory').val() ?? "");
+                formStuktur.append('activestatus', $('#activeStatus').val() ?? "");
+                formStuktur.append('startdate', $('#startDate').val() ?? "");
+                formStuktur.append('leveloffset', $('#levelLowered').val() ?? "");
+                formStuktur.append('subtier', $('#displayOrder').val() ?? "");
+                formStuktur.append('desc', $('#structureDesc').val() ?? "");
+                // AJAX ADD STRUKTUR
+                $.ajax({
+                  url: apiUrl + '/1c3a4349e3efb3fcdf8c63ac62028039',
+                  type: 'POST',
+                  data: formStuktur,
+                  processData: false,
+                  contentType: false,
+                  success: function(response){
+                    Swal.close();
+                    if (response.success || response.status == 'Success') {
+                        toastr.success(response.message);
+                        location.reload();
+                    } else {
+                      Swal.close();
+                      toastr.error(response.message);
+                    }
+                  },
+                error: function(res){
+                  Swal.close();
+                  toastr.error(JSON.parse(res.responseText).message);
+                }
+                });
+              },
+              error: function(res){
+                Swal.close();
+                toastr.error(JSON.parse(res.responseText).message);
+              }
+          });
+          } else {
+            const formStuktur = new FormData();
+            formStuktur.append('parentid', $("#parentStructure").val() ?? "");
+            formStuktur.append('orgverid', $("#orgVerid").val() ?? "");
+            formStuktur.append('docid', $("#decreeDocument").val() ?? "");
+            formStuktur.append('name', $('#structureName').val() ?? "");
+            formStuktur.append('tier', $('#tierWorklocation').val() ?? "");
+            formStuktur.append('categoryid', $('#structureCategory').val() ?? "");
+            formStuktur.append('activestatus', $('#activeStatus').val() ?? "");
+            formStuktur.append('startdate', $('#startDate').val() ?? "");
+            formStuktur.append('leveloffset', $('#levelLowered').val() ?? "");
+            formStuktur.append('subtier', $('#displayOrder').val() ?? "");
+            formStuktur.append('desc', $('#structureDesc').val() ?? "");
+            // AJAX ADD STRUKTUR
+            $.ajax({
+              url: apiUrl + '/1c3a4349e3efb3fcdf8c63ac62028039',
+              type: 'POST',
+              data: formStuktur,
+              processData: false,
+              contentType: false,
+              success: function(response){
+                Swal.close();
+                if (response.success || response.status == 'Success') {
+                    toastr.success(response.message);
+                    location.reload();
+                } else {
+                  Swal.close();
+                  toastr.error(response.message);
+                }
+              },
+            error: function(res){
+              Swal.close();
+              toastr.error(JSON.parse(res.responseText).message);
+            }
+            });
+          }
+      });
+      // END POST STRUKTUR
 
-    // EDIT STRUKTUR
+    // ===== END ADD STRUKTUR =====
+
+
+    // ===== START EDIT STRUKTUR ====
     $(".edit-structure").click(function() {
       var dataId = $(this).data('id')
       var orgverId = $(this).data('orgverid')
       var categoryId = $(this).data('category_id')
-      console.log(dataId);
-      $('#endpointDocument').val(apiUrl + '/8b5d5ab2f56e9ad000f1e31b43f1a50b')
-      $('#endpointWorklocation').val(apiUrl + '/e1a663853af5b17b172990ce24b337e7')
+      console.log(categoryId);
       Swal.fire({
           title: 'Please Wait !',
-          html: 'Processing...',
+          html: 'Fetching Data...',
           allowOutsideClick: false,
           allowEscapeKey: false,
           didOpen: () => {
@@ -115,28 +219,14 @@
         type: "GET",
         success: function(response) {
           Swal.close();
-          $('#structureCategory').html(`<option value='${response.data[0].id}' selected>${response.data[0].name}</option>`)
+          $('#structureCatEdit').html(`<option value='${response.data[0].id}' selected>${response.data[0].name}</option>`)
         },
-        error: function(xhr, status, error) {
+        error: function(res) {
           Swal.close();
-            toastr.error(xhr.message);
+          toastr.error(JSON.parse(res.responseText).message);
         },
       });
       // END CATEGORY STRUCTURE
-
-      // GET DOCUMENT SOTK
-      $.ajax({
-        url: apiUrl + "/539377bbba3b257766056fe60bc04c98/"+ orgverId,
-        type: "GET",
-        success: function(response) {
-          $('#decreeDocument').html(`<option value='${response.data[0].docid}' selected>${response.data[0].docname}</option>`)
-        },
-        error: function(xhr, status, error) {
-            toastr.error(xhr.message);
-        },
-      });
-      // END DOCUMENT SOTK
-
       // GET WORK LOCATION
       $.ajax({
         url: apiUrl + "/64d4f7003b9cc79b015f2abad3be857d/"+ orgverId +"/0/"+dataId, // Replace this with your API endpoint
@@ -147,15 +237,15 @@
           $('#structureDesc').html(response.data[0].desc)
           if (response.data[0].parentid != null) {
             $('#hasParentStructure').val('1')
-            $("#parentStructure").removeAttr("disabled")
+            $("#parentStructureEdit").removeAttr("disabled")
           }
           if (response.data[0].worklocationprevid != null) {
             $('#hasParentStructure').val('1')
           }
           $('#tierWorklocation').val(response.data[0].tier)
           $('#levelLowered').val(response.data[0].leveloffset)
-          $('#parentStructure').html(`<option value='${response.data[0].parentid ?? ''}' selected>${response.data[0].parentname ?? ''}</option>`)
-          $('#previousStructure').html(`<option value='${response.data[0].worklocationprevid ?? ''}' selected>${response.data[0].worklocationsprevname ?? ''}</option>`)
+          $('#parentStructureEdit').html(`<option value='${response.data[0].parentid ?? ''}' selected>${response.data[0].parentname ?? ''}</option>`)
+          $('#previousStructureEdit').html(`<option value='${response.data[0].worklocationprevid ?? ''}' selected>${response.data[0].worklocationsprevname ?? ''}</option>`)
           $('#displayOrder').val(response.data[0].subtier)
           $('#startDate').val(response.data[0].startdate)
           if (response.data[0].activestatus == 1) {
@@ -168,18 +258,27 @@
           if (response.data[0].docurl) {
             $('#docFile').css('display', '');
           }
-          console.log(response);
         },
-        error: function(xhr, status, error) {
+        error: function(res) {
           Swal.close();
-            toastr.error(xhr.message);
+            toastr.error(JSON.parse(res.responseText).message);
         },
       });
-      $("#title-structure").html('Edit Structure');
-      $('#btn-structure').addClass('btn btn-warning');
-      $('#btn-structure').html('Update');
       // END WORK LOCATION
     });
+    // ===== END EDIT STRUKTUR =====
+
+    $('#structureCatEdit').select2(data_select2({
+      placeholder: 'Select',
+      dropdownParent: '#editStructure',
+      url: apiUrl + '/26b10f3993d0149eef8027533a0a8050',
+      callback: (response) => response.data.map(function(item) {
+        return {
+            id: item.id,
+            text: item.name,
+        }
+      })
+    }));
 
     $('#structureCategory').select2(data_select2({
       placeholder: 'Select',
@@ -196,6 +295,19 @@
     $('#parentStructure').select2(data_select2({
       placeholder: 'Select',
       dropdownParent: '#modalStructure',
+      url: apiUrl + '/64d4f7003b9cc79b015f2abad3be857d',
+      callback: (response) => response.data.map(function(item) {
+        return {
+            id: item.worklocationid,
+            text: item.name,
+            tier: item.tier
+        }
+      })
+    }));
+
+    $('#parentStructureEdit').select2(data_select2({
+      placeholder: 'Select',
+      dropdownParent: '#editStructure',
       url: apiUrl + '/64d4f7003b9cc79b015f2abad3be857d',
       callback: (response) => response.data.map(function(item) {
         return {
@@ -225,9 +337,33 @@
       })
     }));
 
+    $('#previousStructureEdit').select2(data_select2({
+      placeholder: 'Select',
+      dropdownParent: '#editStructure',
+      url: apiUrl + '/3dc0984f96abc8947f046c225c87e47e',
+      callback: (response) => response.data.map(function(item) {
+        return {
+            id: item.worklocationid,
+            text: item.name,
+        }
+      })
+    }));
+
     $('#decreeDocument').select2(data_select2({
       placeholder: 'Select',
       dropdownParent: '#modalStructure',
+      url: apiUrl + `/539377bbba3b257766056fe60bc04c98/{{ request('id') }}`,
+      callback: (response) => response.data.map(function(item) {
+        return {
+            id: item.docid,
+            text: item.docname,
+        }
+      })
+    }));
+
+    $('#decreeDocumentEdit').select2(data_select2({
+      placeholder: 'Select',
+      dropdownParent: '#editStructure',
       url: apiUrl + `/539377bbba3b257766056fe60bc04c98/{{ request('id') }}`,
       callback: (response) => response.data.map(function(item) {
         return {
@@ -318,88 +454,14 @@
           $(".buttons-print").addClass('btn-secondary');
       }, 100);
 
-      // CREATE NEW STRUKTUR
-      $('#form-structure').submit(function(event){
-          event.preventDefault();
-          const form = $(this);
-          const formData = new FormData();
-          formData.append('letternumber', $("#letterNumber").val() ?? "");
-          formData.append('name', $("#letterTitle").val() ?? "");
-          formData.append('desc', $("#letterDescription").val() ?? "");
-          formData.append('docid', $("#docId").val() ?? "")
-          if ($("#decisionLetter")[0].files.length > 0) {
-            formData.append('url', ($("#decisionLetter")[0].files[0]));
-          }
-          Swal.fire({
-              title: 'Please Wait !',
-              html: 'Processing...',
-              allowOutsideClick: false,
-              allowEscapeKey: false,
-              didOpen: () => {
-                  Swal.showLoading();
-              },
-          });
-          $.ajax({
-              url: $('#endpointDocument').val(),
-              type: 'POST',
-              data: formData,
-              processData: false,
-              contentType: false,
-              success: function(response){
-                const formStuktur = new FormData();
-                formStuktur.append('parentid', $("#parentStructure").val() ?? "");
-                formStuktur.append('orgverid', $("#orgVerid").val() ?? "");
-                formStuktur.append('docid', $("#docId").val() ?? "");
-                formStuktur.append('name', $('#structureName').val() ?? "");
-                formStuktur.append('tier', $('#tierWorklocation').val() ?? "");
-                formStuktur.append('categoryid', $('#structureCategory').val() ?? "");
-                formStuktur.append('activestatus', $('#activeStatus').val() ?? "");
-                formStuktur.append('startdate', $('#startDate').val() ?? "");
-                formStuktur.append('leveloffset', $('#levelLowered').val() ?? "");
-                formStuktur.append('subtier', $('#displayOrder').val() ?? "");
-                formStuktur.append('desc', $('#structureDesc').val() ?? "");
-                $.ajax({
-                  url: apiUrl + '/1c3a4349e3efb3fcdf8c63ac62028039',
-                  type: 'POST',
-                  data: formStuktur,
-                  processData: false,
-                  contentType: false,
-                  success: function(response){
-                    Swal.close();
-                    if (response.success || response.status == 'Success') {
-                        toastr.success(response.message);
-                        location.reload();
-                    } else {
-                        toastr.error(response.message);
-                    }
-                  },
-                  error: function(xhr, status, error) {
-                    Swal.close();
-                      toastr.error(xhr.message);
-                  },
-                });
-              },
-              error: function(xhr, status, error){
-                Swal.close();
-                toastr.error(xhr.message);
-              }
-          });
-      });
-      // END CREATE STRUKTUR
-
   });
 
   function clickHere() {
-        // Toggle visibility of div with ID "decree"
         $("#decree").toggle();
-
-        // Disable select element with ID "decreeDocument"
         $("#decreeDocument").prop('disabled', function(i, v) {
             return !v;
         });
     }
-
-    // Attach click event handler to the button
     $(".toggle-button").click(clickHere);
 </script>
 @endsection
@@ -508,17 +570,21 @@
                     <td>{{ $item->docletternumber }}</td>
                     <td class="text-center">{!! $item->activestatus == 1 ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}</td>
                     <td>
-                      <a href="{{ route('data-pegawai.edit', $item->worklocationid) }}" data-bs-toggle="tooltip" title="Edit">
-
-                      </a>
-                      <button class="btn edit-structure"
-                      data-bs-toggle="modal"
-                      data-bs-target="#modalStructure"
-                      data-id="{{ $item->worklocationid }}"
-                      data-orgverid="{{ request('id') }}"
-                      data-category_id="{{ $item->categoryid }}">
+                      <button type="button" class="btn edit-structure"
+                        data-bs-toggle="modal"
+                        data-bs-target="#editStructure"
+                        data-id="{{ $item->worklocationid }}"
+                        data-orgverid="{{ request('id') }}"
+                        data-category_id="{{ $item->categoryid }}"
+                        >
                         <i class="text-warning fas fa-pen"></i>
                       </button>
+                      {{-- <button class="btn" type="button"
+                      data-bs-toggle="modal"
+                      data-bs-target="#modalStructur"
+
+                      >
+                      </button> --}}
                     </td>
                   </tr>
                   @endforeach
@@ -527,7 +593,8 @@
             </div>
           </div>
         </div>
-        @include('content.structure-organization.modals.modal')
+        @include('content.structure-organization.modals.edit-sotk-modal')
+        @include('content.structure-organization.modals.add-sotk-modal')
       </div>
 
       <!-- education -->
