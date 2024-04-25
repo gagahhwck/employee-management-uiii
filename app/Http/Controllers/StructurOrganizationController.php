@@ -40,7 +40,8 @@ class StructurOrganizationController extends Controller
       if (isset($sotk[0])) {
         $sotk = $sotk[0];
         $response = json_decode(http_request('get', '/0f539ca0f07cc61ca4d8b8728be3abe0/'. $sotk->orgverid, request()->all()))->data;
-        return view('content.structure-organization.create', compact('response'));
+        $response_data = json_decode(http_request('get', '/3dc0984f96abc8947f046c225c87e47e/'.$sotk->orgverid, request()->all()))->data;
+        return view('content.structure-organization.create', compact('response','response_data'));
       }
       return view('errors.404');
     }
