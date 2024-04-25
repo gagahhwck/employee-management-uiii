@@ -168,6 +168,26 @@
                 $("#activityModal .form-control").removeClass("is-invalid");
             });
 
+            $('#attachment').change(function(){
+                if (this.files[0]) {
+                  var fileSize = this.files[0].size/1024;
+                  if (fileSize > 2048) {
+                    $("#btn-save-activity").attr('disabled', true);
+                    toastr.error('The attachment may not be greater than 2048 kilobytes.');
+                    $("#attachment").addClass('is-invalid');
+                    $("#invalid-attachment").html('The attachment may not be greater than 2048 kilobytes.');
+                  } else {
+                    $("#btn-save-activity").removeAttr('disabled');
+                    $("#attachment").removeClass('is-invalid');
+                    $("#invalid-attachment").html('');
+                  }
+                } else {
+                  $("#btn-save-activity").removeAttr('disabled');
+                  $("#attachment").removeClass('is-invalid');
+                  $("#invalid-attachment").html('');
+                }
+            });
+
             $(".declined").click(function() {
                 $("#activityModalLabel").html("Decline");
                 $("#activityModal form")[0].reset();
@@ -464,7 +484,7 @@
                                 <a href="#" id="attachment-preview" class="d-none btn btn-label-primary"
                                     data-fancybox><i class="fas fa-circle-info"></i></a>
                             </div>
-                            <span class="invalid-feedback"></span>
+                            <span class="text-danger" id="invalid-attachment"></span>
                         </div>
                         <div class="mb-3">
                             <label for="description">{{ lang('Description') }}</label>
@@ -474,7 +494,7 @@
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button type="submit" class="btn btn-primary">{{ lang('Save') }}</button>
+                        <button type="submit" class="btn btn-primary" id="btn-save-activity">{{ lang('Save') }}</button>
                         <button type="reset" class="btn btn-secondary"
                             data-bs-dismiss="modal">{{ lang('Close') }}</button>
                     </div>
