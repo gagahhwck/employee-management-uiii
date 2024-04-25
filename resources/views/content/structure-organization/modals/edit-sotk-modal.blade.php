@@ -8,9 +8,10 @@
       <div class="modal-body">
         <form id="edit-form-structure" method="post">
           @csrf
-          @method('put')
           <div class="card shadow-none">
             <div class="card-body">
+              <input type="hidden" id="workLocationId" name="worklocationid">
+              <input type="hidden" id="orgVerId" name="orgverid">
               <div class="mb-3">
                 <label class="form-label">{{ lang('Structure Category') }} <span class="text-danger">*</span></label>
                 <select class="form-select" name="categoryid" id="structureCatEdit">
@@ -28,7 +29,7 @@
                 <div class="col-sm-6">
                   <div class="mb-3">
                     <label class="form-label">{{ lang('Has Parent Structure') }} <span class="text-danger">*</span></label>
-                    <select class="form-select" id="hasParentStructure">
+                    <select class="form-select" id="hasParentStructureEdit">
                       <option value="">{{ lang('Select') }}</option>
                       <option value="0">{{ lang('No') }}</option>
                       <option value="1">{{ lang('Yes') }}</option>
@@ -36,7 +37,7 @@
                   </div>
                   <div class="mb-3">
                     <label class="form-label">{{ lang('Has Previous Structure') }} <span class="text-danger">*</span></label>
-                    <select class="form-select" id="hasPreviousStructure">
+                    <select class="form-select" id="hasPreviousStructureEdit">
                       <option value="">{{ lang('Select') }}</option>
                       <option value="0">{{ lang('No') }}</option>
                       <option value="1">{{ lang('Yes') }}</option>
@@ -59,7 +60,7 @@
                   </div>
                   <div class="mb-3">
                     <label class="form-label">{{ lang('Previous Structure') }} <span class="text-danger">*</span></label>
-                    <select class="form-select" name="" id="previousStructureEdit" disabled>
+                    <select class="form-select" name="worklocationprevid" id="previousStructureEdit" disabled>
                     </select>
                   </div>
                   <div class="mb-3">
@@ -82,13 +83,10 @@
                 </div>
                 <div class="mb-3">
                   <label class="form-label">{{ lang('Decree') }} <span class="text-danger">*</span></label>
-                  <select class="form-select" name="docid" id="decreeDocument">
+                  <select class="form-select" name="docid" id="decreeDocumentEdit">
                   </select>
                 </div>
-                <div class="p-2 mb-3" style="color: #85612d; background-color: #fff1dd; border-color: #ffecd0;">
-                  <small>If the previous decree already exists, then you don't need to upload a new decree, click <button class="text-primary border-0 px-0" style="background-color: transparent;" onclick="clickHere()" type="button">here</button> to choose a decree</small>
-                </div>
-                <div id="decree" style="display: none;">
+                <div>
                   <div class="row">
                     <div class="col-sm-6">
                       <div class="mb-3">
@@ -117,12 +115,12 @@
                 </div>
               </div>
             </div>
+            <div class="modal-footer">
+              <button type="submit" class="btn btn-sm btn-warning">{{ lang('Update') }}</button>
+              <button type="button" class="btn btn-sm btn-label-secondary" data-bs-dismiss="modal">{{ lang('Close') }}</button>
+            </div>
           </div>
         </form>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-sm btn-warning">{{ lang('Update') }}</button>
-        <button type="button" class="btn btn-sm btn-label-secondary" data-bs-dismiss="modal">{{ lang('Close') }}</button>
       </div>
     </div>
   </div>
