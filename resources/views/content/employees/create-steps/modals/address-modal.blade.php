@@ -8,7 +8,9 @@
           <div class="modal-body">
             <form id="form-address">
                 @csrf
-                @method('post')
+                <input type="hidden" id="methodAddress">
+                <input type="hidden" id="endpointAddress">
+                <input type="hidden" id="idAddress" name="id">
                 <input type="hidden" name="employeeidentitynumber" id="employeeIdentityNumber">
                 <div class="mb-3">
                     <label class="form-label">{{ lang('Address Type') }} <span class="text-danger">*</span></label>

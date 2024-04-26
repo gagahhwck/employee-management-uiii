@@ -349,6 +349,8 @@
     $('.add-address').click(function(){
       $('#title-address').html('Add Address')
       $('#employeeIdentityNumber').val($(this).data('id'))
+      $('#endpointAddress').val('/81b365d7cbd61e2520cbfb734380825e')
+      $('#methodAddress').val('post')
       $('#addressType').html('')
       $('#address').val('')
       $('#country').html('')
@@ -363,26 +365,47 @@
     // START MODAL ADD ADDRESS
     $('.edit-address').click(function(){
       $('#title-address').html('Edit Address')
-      $('#employeeIdentityNumber').val($(this).data('id'))
-      // console.log();
+      $('#employeeIdentityNumber').val($(this).data('employee'))
+      $('#endpointAddress').val('/8fc9070f7524bd116db7d089a3e605dc')
+      $('#methodAddress').val('put')
+      $('#idAddress').val($(this).data('id'))
+      $("#addressType").html('<option value="'+$(this).data('address_type_id')+'" selected>'+$(this).data('address_type')+'<option>');
+      $("#address").html($(this).data('address'));
+      $("#city").html('<option value="'+$(this).data('city_id')+'" selected>'+$(this).data('city')+'<option>');
       Swal.fire({
-        title: 'Please Wait !',
-        html: 'Processing...',
-        allowOutsideClick: false,
-        allowEscapeKey: false,
-        didOpen: () => {
-            Swal.showLoading();
-        },
+          title: 'Please Wait !',
+          html: 'Processing...',
+          allowOutsideClick: false,
+          allowEscapeKey: false,
+          didOpen: () => {
+              Swal.showLoading();
+          },
       });
-      $.ajax({
-        url: apiUrl + '/5b3b899da475e8e90ba819b93b8000ed/'+$(this).data('id')
-      })
-      // $('#addressType').html('')
-      // $('#address').val('')
-      // $('#country').html('')
-      // $('#province').html('')
-      // $('#city').html('')
-      // $('#postalCode').val('')
+      if ($('#city').val()) {
+        $.ajax({
+        url: apiUrl + '/f4968a236a3e8567e6997f48bbf47410/0/0/'+$(this).data('city_id')+'/'+$(this).data('city'),
+        type: 'get',
+        success: function(response){
+          $.ajax({
+            url: apiUrl + '/6149250ac4ddaeec48682e5dd95e97ba/'+response.Data[0].countryid+'/'+response.Data[0].provinceid,
+            type: 'get',
+            success: function(response){
+              $("#province").html('<option value="'+response.Data[0].provinceid+'" selected>'+response.Data[0].provincename+'<option>');
+                $.ajax({
+                  url: apiUrl + '/06438e76eea47b9bf69ba2fcb1e2cb58/'+response.Data[0].countryid,
+                  type: 'get',
+                  success: function(response){
+                    Swal.close()
+                    $("#country").html('<option value="'+response.Data[0].countryid+'" selected>'+response.Data[0].countryname+'<option>');
+                  }
+                })
+              }
+            })
+          }
+        })
+      }
+      Swal.close()
+      $("#postalCode").val($(this).data('postal_code'));
       $('#button-address').addClass('btn-warning')
       $('#button-address').html('Update')
     })
@@ -398,6 +421,9 @@
       formAddress.append('cityregionid', $('#city').val() ?? "")
       formAddress.append('address', $('#address').val() ?? "")
       formAddress.append('postalcode', $('#postalCode').val() ?? "")
+      formAddress.append('_method',$('#methodAddress').val())
+      formAddress.append('endpoint', $('#endpointAddress').val())
+      formAddress.append('id', $('#idAddress').val() ?? "")
       Swal.fire({
         title: 'Please Wait !',
         html: 'Processing...',
@@ -408,8 +434,8 @@
         },
       });
       $.ajax({
-        url: apiUrl + '/81b365d7cbd61e2520cbfb734380825e',
-        type: 'POST',
+        url: apiUrl + $('#endpointAddress').val(),
+        type: $('#methodAddress').val(),
         data: formAddress,
         processData: false,
         contentType: false,
@@ -438,11 +464,32 @@
           Swal.fire({
             position: "center",
             icon: "error",
-            title: "Address failed saved",
+            title: "Address failed save",
             showConfirmButton: false,
             timer: 1500
           });
           toastr.error(JSON.parse(res.responseText).message);
+          $.each((JSON.parse(res.responseText).data), function(i, e) {
+            toastr.error(e);
+            if (!$(form).find("[name='" + i + "']").hasClass('is-invalid')) {
+                $(form).find("[name='" + i + "']").addClass('is-invalid');
+                $(form).find("[name='" + i + "']").siblings('.invalid-feedback').html(e);
+                if ($(form).find("[name='" + i + "']").is(':radio')) {
+                    $(form).find("[name='" + i + "']").parent().parent()
+                        .siblings(
+                            '.invalid-feedback').html(e);
+                }
+                if ($(form).find("[name='" + i + "']").is(':checkbox')) {
+                    $(form).find("[name='" + i + "']").parent().parent()
+                        .siblings(
+                            '.invalid-feedback').html(e);
+                }
+                if (focus) {
+                    $(form).find("[name='" + i + "']").focus();
+                    focus = false;
+                }
+            }
+        });
         }
       })
     });
