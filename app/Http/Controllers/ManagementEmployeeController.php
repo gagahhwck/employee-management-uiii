@@ -29,7 +29,10 @@ class ManagementEmployeeController extends Controller
    */
   public function create()
   {
-    return view('content.employees.create');
+    $identity_number = request('identity_card_number');
+    $address = json_decode(http_request('get', '/5b3b899da475e8e90ba819b93b8000ed/'.$identity_number,request()->all()))->Data;
+    $contacts = json_decode(http_request('get', '/8386c04d4c9a631ead065bf69e16227f/'.$identity_number,request()->all()))->Data;
+    return view('content.employees.create',compact('address','contacts'));
     // if (hasPermission('old-admin-sdm')) {
     // } else {
     //   return view('errors.403');

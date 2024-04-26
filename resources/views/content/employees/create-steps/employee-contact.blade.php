@@ -9,7 +9,9 @@
       <form>
           <div class="input-group">
             <button
-                type="button" class="btn btn-sm btn-primary add-address" data-bs-toggle="modal" data-id="{{ $data->employee_identity_number }}" data-action="{{ api_url('/81b365d7cbd61e2520cbfb734380825e') }}" data-bs-target="#addressModal">
+                type="button" class="btn btn-sm btn-primary add-address"
+                data-bs-toggle="modal"
+                data-id="{{ request('identity_card_number') }}" data-action="{{ api_url('/81b365d7cbd61e2520cbfb734380825e') }}" data-bs-target="#addressModal">
                 <i class="fas fa-plus"></i> {{ lang('Add Data') }}
             </button>
           </div>
@@ -73,7 +75,7 @@
       <form>
         <div class="input-group">
           <button
-            type="button" class="btn btn-sm btn-primary add-contact" data-id="{{ $data->employee_identity_number }}" data-action="{{ api_url('d67caa8b9c91f3c21b33455cc8418137') }}" data-bs-toggle="modal" data-bs-target="#contactModal">
+            type="button" class="btn btn-sm btn-primary add-contact" data-id="{{ request('identity_card_number') }}" data-action="{{ api_url('d67caa8b9c91f3c21b33455cc8418137') }}" data-bs-toggle="modal" data-bs-target="#contactModal">
             <i class="fas fa-plus"></i> {{ lang('Add Data') }}
           </button>
         </div>
