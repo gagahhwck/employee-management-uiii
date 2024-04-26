@@ -11,7 +11,8 @@
             <button
                 type="button" class="btn btn-sm btn-primary add-address"
                 data-bs-toggle="modal"
-                data-id="{{ request('identity_card_number') }}" data-action="{{ api_url('/81b365d7cbd61e2520cbfb734380825e') }}" data-bs-target="#addressModal">
+                data-id="{{ request('identity_card_number') }}"
+                data-bs-target="#addressModal">
                 <i class="fas fa-plus"></i> {{ lang('Add Data') }}
             </button>
           </div>
@@ -130,57 +131,7 @@
   </div>
 
 {{-- ADDRESS MODAL --}}
-<div class="modal fade" id="addressModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog">
-        <div class="modal-content bg-body">
-            <div class="modal-body">
-                <div class="mb-2">
-                    <h5 id="title-address"></h5>
-                </div>
-                <form id="form-address">
-                    @csrf
-                    @method('post')
-                    <input type="hidden" name="id" id="id">
-                    <input type="hidden" name="employeeidentitynumber" id="employeeidentitynumber">
-                    <div class="mb-3">
-                        <label class="form-label">{{ lang('Address Type') }} <span class="text-danger">*</span></label>
-                        <select class="form-select" name="addresstypeid" id="addressType"></select>
-                        <span class="invalid-feedback"></span>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">{{ lang('Postal Address') }} <span class="text-danger">*</span></label>
-                        <textarea class="form-control" name="address" id="address" cols="30" rows="10"></textarea>
-                        <span class="invalid-feedback"></span>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">{{ lang('Country') }} <span class="text-danger">*</span></label>
-                        <select class="form-select" id="country"></select>
-                        <span class="invalid-feedback"></span>
-                    </div>
-                    <div class="mb-3">
-                      <label class="form-label">{{ lang('Province') }} <span class="text-danger">*</span></label>
-                      <select class="form-select" id="province"></select>
-                      <span class="invalid-feedback"></span>
-                    </div>
-                    <div class="mb-3">
-                      <label class="form-label">{{ lang('City') }} <span class="text-danger">*</span></label>
-                      <select class="form-select" name="cityregionid" id="city"></select>
-                      <span class="invalid-feedback"></span>
-                    </div>
-                    <div class="mb-3">
-                      <label class="form-label">{{ lang('Postal Code') }} <span class="text-danger">*</span></label>
-                      <input type="number" class="form-control" name="postalcode" id="postalcode">
-                      <span class="invalid-feedback"></span>
-                    </div>
-                    <div class="text-end">
-                        <button class="btn" id="button-address" type="submit"></button>
-                        <button type="button" class="btn btn-outline-dark" data-bs-dismiss="modal" aria-label="Close">{{ lang('Close') }}</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
-</div>
+@include('content.employees.create-steps.modals.address-modal')
 
 {{-- CONTACT MODAL --}}
 <div class="modal fade" id="contactModal" tabindex="-1" aria-hidden="true">
