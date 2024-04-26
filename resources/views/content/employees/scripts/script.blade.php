@@ -364,15 +364,19 @@
     $('.edit-address').click(function(){
       $('#title-address').html('Edit Address')
       $('#employeeIdentityNumber').val($(this).data('id'))
-      // Swal.fire({
-      //   title: 'Please Wait !',
-      //   html: 'Processing...',
-      //   allowOutsideClick: false,
-      //   allowEscapeKey: false,
-      //   didOpen: () => {
-      //       Swal.showLoading();
-      //   },
-      // });
+      // console.log();
+      Swal.fire({
+        title: 'Please Wait !',
+        html: 'Processing...',
+        allowOutsideClick: false,
+        allowEscapeKey: false,
+        didOpen: () => {
+            Swal.showLoading();
+        },
+      });
+      $.ajax({
+        url: apiUrl + '/5b3b899da475e8e90ba819b93b8000ed/'+$(this).data('id')
+      })
       // $('#addressType').html('')
       // $('#address').val('')
       // $('#country').html('')
