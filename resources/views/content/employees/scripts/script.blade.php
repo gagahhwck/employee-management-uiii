@@ -435,7 +435,7 @@
       });
       $.ajax({
         url: apiUrl + $('#endpointAddress').val(),
-        type: $('#methodAddress').val(),
+        type: 'POST',
         data: formAddress,
         processData: false,
         contentType: false,
@@ -464,7 +464,7 @@
           Swal.fire({
             position: "center",
             icon: "error",
-            title: "Address failed save",
+            title: "Address failed saved",
             showConfirmButton: false,
             timer: 1500
           });

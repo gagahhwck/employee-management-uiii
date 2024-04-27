@@ -124,7 +124,7 @@
         </tbody>
       </table>
       <div class="text-center">
-        <button class="btn btn-sm btn-primary btn-prev" data-id="1" type="button">{{ lang('Back') }}</button>
+        <button class="btn btn-sm btn-primary btn-prev" data-id="1" type="button" disabled>{{ lang('Back') }}</button>
         <button class="btn btn-sm btn-primary btn-next" data-id="3" type="button">{{ lang('Next') }}</button>
       </div>
     </div>
