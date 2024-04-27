@@ -110,7 +110,7 @@
 
       <!-- education -->
       <div id="create-employee-education" class="content">
-        {{-- @include('content.employees.create-steps.employee-education') --}}
+        @include('content.employees.create-steps.employee-education')
       </div>
 
       <!-- bank -->

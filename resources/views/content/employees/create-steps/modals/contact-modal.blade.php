@@ -8,10 +8,10 @@
         <div class="modal-body">
           <form id="form-contact">
               @csrf
-              <input type="text" id="methodContact">
-              <input type="text" id="endpointContact">
-              <input type="text" name="id" id="idContact">
-              <input type="text" name="employeeidentitynumber" id="employeeIdentityContact">
+              <input type="hidden" id="methodContact">
+              <input type="hidden" id="endpointContact">
+              <input type="hidden" name="id" id="idContact">
+              <input type="hidden" name="employeeidentitynumber" id="employeeIdentityContact">
               <div class="mb-3">
                   <label class="form-label">{{ lang('Contact Type') }} <span class="text-danger">*</span></label>
                   <select class="form-select" name="contacttypeid" id="contactType"></select>
