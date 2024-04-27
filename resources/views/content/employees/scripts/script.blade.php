@@ -345,6 +345,18 @@
     });
     // end address
 
+    $('#contactType').select2(data_select2({
+      placeholder: 'Select',
+      dropdownParent: '#contactModal',
+      url: apiUrl + '/1e7ef12e1fc3b04caa971cd07cb2e0d4',
+      callback: (response) => response.Data.map(function(item) {
+          return {
+              id: item.id,
+              text: item.type,
+          }
+        })
+    }));
+
     // START MODAL ADD ADDRESS
     $('.add-address').click(function(){
       $('#title-address').html('Add Address')
@@ -494,6 +506,189 @@
       })
     });
     // END POST ADDRESS
+
+    // START MODAL CONTACT
+    $('.add-contact').click(function(){
+      $('#title-contact').html('Add Contacts')
+      $('#endpointContact').val('/d67caa8b9c91f3c21b33455cc8418137')
+      $('#employeeIdentityContact').val($(this).data('id'))
+      $('#methodContact').val('post')
+      $('#contactType').html('')
+      $('#accountValue').val('')
+      $('#button-contact').addClass('btn-primary')
+      $('#button-contact').html('Submit')
+    });
+
+    $('.edit-contact').click(function(){
+      $('#title-contact').html('Edit Contacts')
+      $('#endpointContact').val('/ab51236db79dee3ce8e9e4851d505f81')
+      $('#methodContact').val('put')
+      $('#idContact').val($(this).data('id_contact'))
+      $('#employeeIdentityContact').val($(this).data('employee_contact'))
+      $('#contactType').html('<option value='+$(this).data('contact_type_id')+' selected>'+$(this).data('contact_type')+'<option>')
+      $('#accountValue').val($(this).data('account_value'))
+      $('#button-contact').addClass('btn-warning')
+      $('#button-contact').html('Update')
+    });
+    // END MODAL CONTACT
+
+    // START POST CONTACT
+    $('#form-contact').submit(function(event){
+      event.preventDefault();
+      const form = $(this);
+      const formContact = new FormData()
+      formContact.append('employeeidentitynumber', $('#employeeIdentityContact').val())
+      formContact.append('id', $('#idContact').val() ?? "")
+      formContact.append('contacttypeid', $('#contactType').val() ?? "")
+      formContact.append('accountvalue', $('#accountValue').val() ?? "")
+      formContact.append('accountname', $('#accountName').val() ?? "")
+      formContact.append('privacystatus', $('#privacyStatus').val() ?? "")
+      formContact.append('mainprioritystatus', $('#mainPriorityStatus').val() ?? "")
+      formContact.append('_method',$('#methodContact').val())
+      formContact.append('endpoint', $('#endpointContact').val())
+      Swal.fire({
+        title: 'Please Wait !',
+        html: 'Processing...',
+        allowOutsideClick: false,
+        allowEscapeKey: false,
+        didOpen: () => {
+            Swal.showLoading();
+        },
+      });
+      $.ajax({
+        url: apiUrl + $('#endpointContact').val(),
+        type: 'POST',
+        data: formContact,
+        processData: false,
+        contentType: false,
+        success: function(response){
+          if (response.success || response.status == 'Success') {
+            Swal.fire({
+              position: "center",
+              icon: "success",
+              title: "Contact successfully saved",
+              showConfirmButton: false,
+              timer: 1500
+            });
+            location.reload()
+          } else {
+            Swal.fire({
+              position: "center",
+              icon: "error",
+              title: "Contact failed saved",
+              showConfirmButton: false,
+              timer: 1500
+            });
+            toastr.error(response.message);
+          }
+        },
+        error: function(res){
+          Swal.fire({
+            position: "center",
+            icon: "error",
+            title: "Address failed saved",
+            showConfirmButton: false,
+            timer: 1500
+          });
+          toastr.error(JSON.parse(res.responseText).message);
+          $.each((JSON.parse(res.responseText).data), function(i, e) {
+            toastr.error(e);
+            if (!$(form).find("[name='" + i + "']").hasClass('is-invalid')) {
+                $(form).find("[name='" + i + "']").addClass('is-invalid');
+                $(form).find("[name='" + i + "']").siblings('.invalid-feedback').html(e);
+                if ($(form).find("[name='" + i + "']").is(':radio')) {
+                    $(form).find("[name='" + i + "']").parent().parent()
+                        .siblings(
+                            '.invalid-feedback').html(e);
+                }
+                if ($(form).find("[name='" + i + "']").is(':checkbox')) {
+                    $(form).find("[name='" + i + "']").parent().parent()
+                        .siblings(
+                            '.invalid-feedback').html(e);
+                }
+                if (focus) {
+                    $(form).find("[name='" + i + "']").focus();
+                    focus = false;
+                }
+            }
+        });
+        }
+      })
+    });
+    // $('#form-contact').submit(function(event){
+    //   event.preventDefault();
+    //   const form = $(this);
+    //   const formContact = new FormData()
+    //   formContact.append('employeeidentitynumber', $('#employeeIdentityContact').val())
+    //   formContact.append('contacttypeid', $('#contactType').val() ?? "")
+    //   formContact.append('accountvalue', $('#accountValue').val() ?? "")
+    //   formContact.append('accountname', $('#accountName').val() ?? "")
+    //   formContact.append('privacystatus', $('#privacyStatus').val() ?? "")
+    //   formContact.append('mainprioritystatus', $('#mainPriorityStatus').val() ?? "")
+    //   formContact.append('_method',$('#methodContact').val())
+    //   formContact.append('endpoint', $('#endpointContact').val())
+    //   $.ajax({
+    //     url: apiUrl + $('#endpointContact').val(),
+    //     type: 'POST',
+    //     processData: false,
+    //     contentType: false,
+    //     success: function(response){
+    //       if (response.success || response.status == 'Success') {
+    //         Swal.fire({
+    //           position: "center",
+    //           icon: "success",
+    //           title: "Contact successfully saved",
+    //           showConfirmButton: false,
+    //           timer: 1500
+    //         });
+    //         location.reload()
+    //       } else {
+    //         Swal.fire({
+    //           position: "center",
+    //           icon: "error",
+    //           title: "Contact failed saved",
+    //           showConfirmButton: false,
+    //           timer: 1500
+    //         });
+    //         toastr.error(response.message);
+    //       }
+    //     },
+    //     error: function(res){
+    //       Swal.fire({
+    //         position: "center",
+    //         icon: "error",
+    //         title: "Address failed saved",
+    //         showConfirmButton: false,
+    //         timer: 1500
+    //       });
+    //       toastr.error(JSON.parse(res.responseText).message);
+    //       $.each((JSON.parse(res.responseText).data), function(i, e) {
+    //         toastr.error(e);
+    //         if (!$(form).find("[name='" + i + "']").hasClass('is-invalid')) {
+    //             $(form).find("[name='" + i + "']").addClass('is-invalid');
+    //             $(form).find("[name='" + i + "']").siblings('.invalid-feedback').html(e);
+    //             if ($(form).find("[name='" + i + "']").is(':radio')) {
+    //                 $(form).find("[name='" + i + "']").parent().parent()
+    //                     .siblings(
+    //                         '.invalid-feedback').html(e);
+    //             }
+    //             if ($(form).find("[name='" + i + "']").is(':checkbox')) {
+    //                 $(form).find("[name='" + i + "']").parent().parent()
+    //                     .siblings(
+    //                         '.invalid-feedback').html(e);
+    //             }
+    //             if (focus) {
+    //                 $(form).find("[name='" + i + "']").focus();
+    //                 focus = false;
+    //             }
+    //         }
+    //     });
+    //     }
+    //   })
+    // });
+    // END POST CONTACT
+
+
 
 
   });
