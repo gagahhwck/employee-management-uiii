@@ -12,6 +12,7 @@
                 type="button" class="btn btn-sm btn-primary add-education"
                 data-bs-toggle="modal"
                 data-id="{{ request('identity_card_number') }}"
+                data-employee_name="{{ $employee[0]->name ?? '' }}"
                 {{-- data-fullname-edu="{{ strtoupper($data->name) }}"
                 data-front-title="{{ $data->fronttitle }}"
                 data-back-title="{{ $data->backtitle }}" --}}
@@ -51,6 +52,7 @@
             <td>
               <button
                 type="button" class="btn edit-education"
+                data-employee="{{ request('identity_card_number') }}"
                 data-url_education="{{ api_url('/2e029f22248e8141d6cdb669198d51be/'.$item->employee_identity_number) }}"
                 data-url_education_doc="{{ api_url('/4d445686022c1896439b81fd6fb2a6c5/'.$item->employee_identity_number) }}"
                 data-action="{{ api_url('/8fc9070f7524bd116db7d089a3e605dc') }}"

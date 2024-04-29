@@ -6,11 +6,22 @@
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <form id="form-edu">
-          <div class="modal-body">
+          <div class="modal-body py-2">
                 @csrf
                 @method('post')
                 <input type="hidden" name="id" id="id">
-                <input type="hidden" name="employeeidentitynumber" id="employeeIdentityEdu">
+                <input type="text" id="methodEdu">
+                <input type="text" id="endpointEdu">
+                <input type="text" name="employeeidentitynumber" id="employeeIdentityEdu">
+                <input type="text" id="employeeName">
+                <div id="declineReason" class="px-4 py-2 mb-4 d-none" style="background-color: #ffdcdc; color: #852b2b; border-color: #ffcfcf; border-radius: 10px;">
+                  <span class="fw-bold">Approval Info</span>
+                  <ul>
+                    <li>Approved Status <span style="margin-left: 10px;">:</span> <span id="approvedStatus"></span></li>
+                    <li>Date <span  style="margin-left: 90px;">:</span> <span id="approvedDate"></span></li>
+                    <li>Reason <span  style="margin-left: 72px;">:</span> <span id="approvedReason"></span></li>
+                  </ul>
+                </div>
                 <div class="row">
                   <div class="col-md-6">
                     <div class="mb-2">
@@ -19,8 +30,8 @@
                     </div>
                     <div id="sd-smp" class="d-none">
                       <div class="mb-2">
-                        <label class="form-label">{{ lang('School Name') }} <span class="text-danger">*</span></label>
-                        <input class="form-control" type="text" name="schoolname" id="eduInstitution">
+                        <label class="form-label">{{ lang('School Name') }}<span class="text-danger">*</span></label>
+                        <input class="form-control" type="text" name="schoolname" id="eduInstitution" required>
                       </div>
                     </div>
                     <div id="sma" class="d-none">
@@ -38,22 +49,16 @@
                       </div>
                       <div class="mb-2">
                         <label class="form-label">{{ lang('School Name') }} <span class="text-danger">*</span></label>
-                        <button class="btn btn-link btn-other px-0" type="button">({{ lang('Other School') }})</button>
-                        <input class="form-control d-none other-input" name="schoolname" id="highSchool" type="text" placeholder="{{ lang('Other School') }}">
                         <select class="form-select other-select" name="schoolid" id="HighSchoolEdu"></select>
                       </div>
                     </div>
                     <div class="sarjana d-none">
                       <div class="mb-2">
                         <label class="form-label">{{ lang('Istitution') }} <span class="text-danger">*</span></label>
-                        <button class="btn btn-link btn-other px-0" type="button">({{ lang('Other Institution') }})</button>
-                        <input class="form-control d-none other-input" name="schoolname" id="diplomaSchool" type="text" placeholder="{{ lang('Other Institution') }}">
                         <select class="form-select other-select" name="school_id" id="institutionList"></select>
                       </div>
                       <div class="mb-2">
                         <label class="form-label">{{ lang('Study Program') }} <span class="text-danger">*</span></label>
-                        <button class="btn btn-link btn-other-study px-0" type="button">({{ lang('Other Study Program') }})</button>
-                        <input class="form-control d-none other-input-study" name="program_name" id="programName" type="text" placeholder="{{ lang('Other Study Program') }}">
                         <select class="form-select other-select-study" name="educationprogramid" id="eduProgramList"></select>
                       </div>
                     </div>
@@ -73,31 +78,21 @@
                     </div>
                   </div>
                 </div>
-                <div class="sarjana row d-none">
-                  <div class="mb-2">
-                    <label class="form-label">{{ lang('Academic Degree') }} <span class="text-danger">*</span></label>
-                    <div class="input-group">
-                      <input class="form-control" type="text" id="frontTitle" placeholder="{{ lang('Front Title') }}">
-                      <input class="form-control text-center" type="text" id="fullnameEdu" disabled>
-                      <input class="form-control" type="text" id="backTitle" placeholder="{{ lang('Back Title') }}">
-                    </div>
-                  </div>
-                </div>
                 <div class="row">
                   <div class="col-md-6">
                     <span>{{ lang('Diploma Document') }}</span>
                     <hr class="m-0">
                     <div class="mb-2">
                       <label class="form-label">{{ lang('Document Number') }} <span class="text-danger">*</span></label>
-                      <input class="form-control" type="text" name="" id="">
+                      <input class="form-control" type="text" name="letternumber" id="diplomaDocNumber">
                     </div>
                     <div class="mb-2">
                       <label class="form-label">{{ lang('Document Date') }} <span class="text-danger">*</span></label>
-                      <input class="form-control" type="date" name="" id="">
+                      <input class="form-control" type="date" name="documentdate" id="diplomaDocDate">
                     </div>
                     <div class="mb-2">
                       <label class="form-label">{{ lang('Upload Evidance') }} <span class="text-danger">*</span></label>
-                      <input class="form-control" type="file" name="" id="">
+                      <input class="form-control" type="file" name="url" id="diplomaEvidanceDocument">
                     </div>
                   </div>
                   <div class="col-md-6">
@@ -105,15 +100,15 @@
                     <hr class="m-0">
                     <div class="mb-2">
                       <label class="form-label">{{ lang('Document Number') }} <span class="text-danger">*</span></label>
-                      <input class="form-control" type="text" name="" id="">
+                      <input class="form-control" type="text" name="letternumber" id="transcriptDocNumber">
                     </div>
                     <div class="mb-2">
                       <label class="form-label">{{ lang('Document Date') }} <span class="text-danger">*</span></label>
-                      <input class="form-control" type="date" name="" id="">
+                      <input class="form-control" type="date" name="documentdate" id="transcriptDocDate">
                     </div>
                     <div class="mb-2">
                       <label class="form-label">{{ lang('Upload Evidance') }} <span class="text-danger">*</span></label>
-                      <input class="form-control" type="file" name="" id="">
+                      <input class="form-control" type="file" name="url" id="transcriptEvidanceDocument">
                     </div>
                   </div>
                 </div>
