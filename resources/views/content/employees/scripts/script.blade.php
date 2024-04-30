@@ -756,7 +756,6 @@
       $('#methodEdu').val('POST')
       $("#employeeIdentityEdu").val($(this).data('id'));
       $('#employeeName').val($(this).data('employee_name'))
-      $('#declineReason').addClass('d-none')
       $("#eduCategory").html('');
       $("#eduInstitution").val('');
       $("#countryEdu").html('');
@@ -768,20 +767,52 @@
       $("#finalScore").val('');
       $("#startDate").val('');
       $("#endDate").val('');
-      $("#frontTitle").val('');
-      $("#backTitle").val('');
       $("#gpaEdu").val('');
       $("#startDateEdu").val('');
       $("#startDateEdu").val('');
       $("#sd-smp").addClass('d-none');
       $("#sma").addClass('d-none');
       $(".sarjana").addClass('d-none');
+      $('#diplomaDocNumber').val('');
+      $('#diplomaDocDate').val('');
+      $('#diplomaEvidanceUrl').removeAttr('href');
+      $('#diplomaEvidanceUrl').addClass('d-none');
+      $('#transcriptDocNumber').val('');
+      $('#transcriptDocDate').val('');
+      $('#transcriptEvidanceUrl').removeAttr('href');
+      $('#transcriptEvidanceUrl').addClass('d-none');
       $('#button-edu').addClass('btn btn-primary');
       $('#button-edu').html('Submit');
     });
 
     $('.edit-education').click(function(){
       $("#title-edu").html('Edit Education History');
+      $('#endpointEdu').val('/9b36ecfc6cc21dcdb36a5a025ab83576')
+      $('#methodEdu').val('PUT')
+      $("#employeeIdentityEdu").val($(this).data('id'));
+      $('#educationHistoryId').val($(this).data('education_history_id'));
+      $('#educationProgramId').val($(this).data('education_program_id'));
+      $('#eduInstitution').val($(this).data('school_name'));
+      $('#institutionList').html('<option value='+$(this).data('school_id')+' selected>'+$(this).data('school_name')+'</option>')
+      $('#eduProgramList').html('<option value='+$(this).data('education_program_id')+' selected>'+$(this).data('program_name')+'</option>')
+      $('#HighSchoolEdu').html('<option value='+$(this).data('school_id')+' selected>'+$(this).data('school_name')+'</option>')
+      $('#finalScore').val($(this).data('final_score'));
+      $('#startDate').val($(this).data('start_date'));
+      $('#endDate').val($(this).data('end_date'));
+      $('#approvedStatus').html($(this).data('approval_status') == '0' ? 'REJECTED' : 'APPROVED')
+      $('#approvedDate').html($(this).data('approval_date') ?? '-')
+      $('#approvedReason').html($(this).data('approval_comment') ?? '-')
+      if ($(this).data('approval_status') == '0') {
+        $('#approvalStatusBox').css({
+          "background-color": "#ffdcdc",
+          "color": "#852b2b",
+        });
+      }else{
+        $('#approvalStatusBox').css({
+          "background-color": "#9ccc65",
+          "color": "#000000",
+        });
+      }
       Swal.fire({
         title: 'Please Wait !',
         html: 'Processing...',
@@ -791,35 +822,101 @@
             Swal.showLoading();
         },
       });
+      // START GET CATEGORY EDUCATION
       $.ajax({
-        url: apiUrl + '/2e029f22248e8141d6cdb669198d51be/'+ $(this).data('employee'),
+        url: apiUrl + '/87db2096cef82b7759f23a7961a01962/'+$(this).data('education_category'),
         type: 'get',
         processData: false,
         contentType: false,
-        success: function(response) {
-          Swal.close();
-          console.log(response);
-          eduCatId = response.Data[0].education_categories_id
-          if (response.Data[0].approval_comment != null) {
-            $('#declineReason').removeClass('d-none')
-            $('#approvedStatus').html(response.Data[0].approval_status == 0 ? 'Rejected' : 'Approved')
-            $('#approvedDate').html(response.Data[0].approvedDate)
-            $('#approvedReason').html(response.Data[0].approval_comment)
+        success: function(response){
+          $('#eduCategory').html('<option value='+response.Data[0].id+' selected>'+response.Data[0].description+'</option>')
+          if (response.Data[0].id == 1 || response.Data[0].id == 2) {
+            $("#sd-smp").removeClass('d-none');
+            $('#sma').addClass('d-none');
+            $('#highSchool').val('');
+            $('#highSchool').attr('disabled',true);
+            $('#HighSchoolEdu').html();
+            $('.sarjana').addClass('d-none');
+            $('#diplomaSchool').val('');
+            $('#programName').val('');
+            $('#eduProgramList').html('');
+            $('#academicDegree').addClass('d-none');
+          }else if(response.Data[0].id == 3){
+            $("#sd-smp").addClass('d-none');
+            $('#eduInstitution').val('');
+            $('#sma').removeClass('d-none');
+            $('.sarjana').addClass('d-none');
+            $('#diplomaSchool').val('');
+            $('#programName').val('');
+            $('#eduProgramList').html('');
+            $('#institutionList').html('');
+            $('#academicDegree').addClass('d-none');
+            // GET CITY,PROVINCE,COUNTRY
             $.ajax({
-              url: apiUrl + '/87db2096cef82b7759f23a7961a01962/'+ eduCatId,
+              url: apiUrl + '/df26ad9a308fe26a0d6dfce02570b7b3/'+ $('#HighSchoolEdu').val(),
               type: 'get',
               success: function(response){
-                // console.log(response);
-                $('#eduCategory').html('<option value='+response.Data[0].id+' selected>'+response.Data[0].name+'</option>')
+                $.ajax({
+                  url: apiUrl + '/f4968a236a3e8567e6997f48bbf47410/0/0/'+ response.Data[0].city_region_id,
+                  type: 'get',
+                  success: function(response){
+                    $('#cityEdu').html('<option value='+response.Data[0].cityregionid+' selected>'+response.Data[0].cityregionname+'</option>')
+                    $('#provinceEdu').html('<option value='+response.Data[0].provinceid+' selected>'+response.Data[0].provincename+'</option>')
+                    $('#countryEdu').html('<option value='+response.Data[0].countryid+' selected>'+response.Data[0].countryname+'</option>')
+                  }
+                })
               }
             })
+            // END GET CITY,PROVINCE,COUNTRY
+          }else {
+            $("#sd-smp").addClass('d-none');
+            $('#eduInstitution').val('');
+            $('#sma').addClass('d-none');
+            $('#highSchool').val('');
+            $('#highSchool').attr('disabled',true);
+            $('#HighSchoolEdu').html();
+            $('.sarjana').removeClass('d-none');
+            $('#academicDegree').removeClass('d-none');
+            // START GET PERSONAL EMPLOYEE
+            $.ajax({
+              url: apiUrl + '/77a5b48a29591d1639eb4d02ed7fc07b/'+ $('#employeeIdentityEdu').val(),
+              type: 'get',
+              success: function(response){
+                $('#frontTitle').val(response.Data[0].fronttitle ?? '')
+                $('#EmployeeName').val(response.Data[0].name)
+                $('#BackTitle').val(response.Data[0].backtitle ?? '')
+              }
+            })
+            // END GET PERSONAL EMPLOYEE
           }
-        },
-        error: function(res) {
-          Swal.close();
-          toastr.error(JSON.parse(res.responseText).message);
-        },
+        }
       })
+      // END GET CATEGORY EDUCATION
+      // START GET DOCUMENT EDUCATION
+      $.ajax({
+        url: apiUrl + '/4d445686022c1896439b81fd6fb2a6c5/'+$(this).data('id'),
+        type: 'get',
+        success: function(response){
+          let ijazah = response.Data.filter((item)=> item.education_id == $('#educationHistoryId').val() && item.document_type_id == 15)
+          let transcript = response.Data.filter((item)=> item.education_id == $('#educationHistoryId').val() && item.document_type_id == 16)
+          $('#diplomaDocNumber').val(ijazah[0].letter_number)
+          $('#diplomaDocDate').val(ijazah[0].document_date.split(" ")[0])
+          $('#transcriptDocNumber').val(transcript[0].letter_number)
+          $('#transcriptDocDate').val(transcript[0].document_date.split(" ")[0])
+          if (ijazah) {
+            $('#diplomaEvidanceUrl').removeClass('d-none')
+            $('#diplomaEvidanceUrl').attr('href', ijazah[0].url)
+          }
+          if (transcript) {
+            $('#transcriptEvidanceUrl').removeClass('d-none')
+            $('#transcriptEvidanceUrl').attr('href', transcript[0].url)
+          }
+        }
+      })
+      // END GET DOCUMENT EDUCATION
+      Swal.close();
+      $('#button-edu').addClass('btn btn-warning');
+      $('#button-edu').html('Update');
     })
     // END EDUCATION MODAL
 
@@ -828,6 +925,7 @@
       event.preventDefault();
       const form = $(this);
       const formEducation = new FormData()
+      formEducation.append('id', $('#educationHistoryId').val() ?? "")
       formEducation.append('employeeidentitynumber', $("#employeeIdentityEdu").val())
       formEducation.append('educationcategoryid', $('#eduCategory').val())
       if ($('#eduCategory').val() == 3) {
@@ -863,10 +961,11 @@
         contentType: false,
         success: function(response){
             if (response.success || response.status == 'Success') {
-              toastr.success(response.message);
               let educationId = response.id
+              toastr.success(response.message);
+
               // START IZAJAH UPLOAD
-              if ($('#diplomaDocNumber').val()) {
+              if ($("#diplomaEvidanceDocument")[0].files.length > 0) {
                 const diplomaDocs = new FormData()
                 diplomaDocs.append('detailname', 'IJAZAH-'+$("#employeeIdentityEdu").val()+'-'+$('#employeeName').val())
                 diplomaDocs.append('identitynumber',$("#employeeIdentityEdu").val())
@@ -921,7 +1020,7 @@
               }
               // END IZAJAH UPLOAD
               // START TRANSCRIPT NILAI
-              if ($('#transcriptDocNumber').val()) {
+              if ($("#transcriptEvidanceDocument")[0].files.length > 0) {
                 const transcriptDocs = new FormData()
                 transcriptDocs.append('detailname', 'TRANSKRIP NILAI-'+$("#employeeIdentityEdu").val()+'-'+$('#employeeName').val())
                 transcriptDocs.append('identitynumber',$("#employeeIdentityEdu").val())
@@ -975,6 +1074,18 @@
                 })
               }
               // END TRANSCRIPT NILAI
+
+              // const approvalUpdateData = new FormData()
+              // approvalUpdateData.append('id', educationId)
+              // approvalUpdateData.append('_method','PUT')
+              // $.ajax({
+              //   url: apiUrl + '/40efa6b2092e0a769d8692b400e47591',
+              //   type: 'POST',
+              //   data: approvalUpdateData,
+              //   success: function(response){
+              //     Swal.close();
+              //   },
+              // })
               Swal.close();
               location.reload()
             } else {

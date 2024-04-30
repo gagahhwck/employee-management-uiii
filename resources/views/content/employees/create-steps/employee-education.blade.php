@@ -13,9 +13,6 @@
                 data-bs-toggle="modal"
                 data-id="{{ request('identity_card_number') }}"
                 data-employee_name="{{ $employee[0]->name ?? '' }}"
-                {{-- data-fullname-edu="{{ strtoupper($data->name) }}"
-                data-front-title="{{ $data->fronttitle }}"
-                data-back-title="{{ $data->backtitle }}" --}}
                 data-bs-target="#educationModal">
                   <i class="fas fa-plus"></i> {{ lang('Add Data') }}
             </button>
@@ -52,10 +49,19 @@
             <td>
               <button
                 type="button" class="btn edit-education"
-                data-employee="{{ request('identity_card_number') }}"
-                data-url_education="{{ api_url('/2e029f22248e8141d6cdb669198d51be/'.$item->employee_identity_number) }}"
-                data-url_education_doc="{{ api_url('/4d445686022c1896439b81fd6fb2a6c5/'.$item->employee_identity_number) }}"
-                data-action="{{ api_url('/8fc9070f7524bd116db7d089a3e605dc') }}"
+                data-id="{{ request('identity_card_number') }}"
+                data-education_history_id="{{ $item->education_history_id }}"
+                data-education_program_id="{{ $item->education_program_id }}"
+                data-education_category="{{ $item->education_categories_id }}"
+                data-program_name="{{ $item->program_name }}"
+                data-school_id="{{ $item->school_id }}"
+                data-school_name="{{ $item->school_name }}"
+                data-final_score="{{ $item->final_score }}"
+                data-start_date="{{ date('Y-m-d', strtotime($item->start_date)) }}"
+                data-end_date="{{ date('Y-m-d', strtotime($item->end_date)) }}"
+                data-approval_status="{{ $item->approval_status }}"
+                data-approval_date="{{ date('d m Y', strtotime($item->approved_date)) }}"
+                data-approval_comment="{{ $item->approval_comment }}"
                 data-bs-toggle="modal" data-bs-target="#educationModal">
                 <i class="text-warning fas fa-pen"></i>
               </button>

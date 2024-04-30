@@ -9,12 +9,13 @@
           <div class="modal-body py-2">
                 @csrf
                 @method('post')
-                <input type="hidden" name="id" id="id">
+                <input type="text" name="id" id="educationHistoryId">
+                <input type="hidden" id="educationProgramId">
                 <input type="hidden" id="methodEdu">
                 <input type="hidden" id="endpointEdu">
                 <input type="hidden" name="employeeidentitynumber" id="employeeIdentityEdu">
                 <input type="hidden" id="employeeName">
-                <div id="declineReason" class="px-4 py-2 mb-4 d-none" style="background-color: #ffdcdc; color: #852b2b; border-color: #ffcfcf; border-radius: 10px;">
+                <div id="approvalStatusBox" class="px-4 py-2 mb-4" style="border-radius: 10px;">
                   <span class="fw-bold">Approval Info</span>
                   <ul>
                     <li>Approved Status <span style="margin-left: 10px;">:</span> <span id="approvedStatus"></span></li>
@@ -31,7 +32,7 @@
                     <div id="sd-smp" class="d-none">
                       <div class="mb-2">
                         <label class="form-label">{{ lang('School Name') }}<span class="text-danger">*</span></label>
-                        <input class="form-control" type="text" name="schoolname" id="eduInstitution">
+                        <input class="form-control" type="text" name="schoolname" id="eduInstitution" oninput="this.value = this.value.toUpperCase()">
                       </div>
                     </div>
                     <div id="sma" class="d-none">
@@ -78,13 +79,21 @@
                     </div>
                   </div>
                 </div>
+                <div class="mb-2 d-none" id="academicDegree">
+                  <label class="form-label">{{ lang('Academic Degree') }}</label>
+                  <div class="input-group">
+                    <input class="form-control" id="frontTitle" type="text" placeholder="{{ lang('Front Title') }}">
+                    <input class="form-control" id="EmployeeName" type="text" readonly>
+                    <input class="form-control" id="BackTitle" type="text" placeholder="{{ lang('Back Title') }}">
+                  </div>
+                </div>
                 <div class="row">
                   <div class="col-md-6">
                     <span>{{ lang('Diploma Document') }}</span>
                     <hr class="m-0">
                     <div class="mb-2">
                       <label class="form-label">{{ lang('Document Number') }} <span class="text-danger">*</span></label>
-                      <input class="form-control" type="text" name="letternumber" id="diplomaDocNumber">
+                      <input class="form-control" type="text" name="letternumber" id="diplomaDocNumber" oninput="this.value = this.value.toUpperCase()">
                     </div>
                     <div class="mb-2">
                       <label class="form-label">{{ lang('Document Date') }} <span class="text-danger">*</span></label>
@@ -92,7 +101,10 @@
                     </div>
                     <div class="mb-2">
                       <label class="form-label">{{ lang('Upload Evidance') }} <span class="text-danger">*</span></label>
-                      <input class="form-control" type="file" name="url" id="diplomaEvidanceDocument">
+                      <div class="input-group">
+                        <input class="form-control" type="file" name="url" id="diplomaEvidanceDocument">
+                        <a class="btn btn-info d-none" id="diplomaEvidanceUrl" data-fancybox><i class="fa-solid fa-cloud-arrow-down"></i></a>
+                      </div>
                     </div>
                   </div>
                   <div class="col-md-6">
@@ -100,7 +112,7 @@
                     <hr class="m-0">
                     <div class="mb-2">
                       <label class="form-label">{{ lang('Document Number') }} <span class="text-danger">*</span></label>
-                      <input class="form-control" type="text" name="letternumber" id="transcriptDocNumber">
+                      <input class="form-control" type="text" name="letternumber" id="transcriptDocNumber" oninput="this.value = this.value.toUpperCase()">
                     </div>
                     <div class="mb-2">
                       <label class="form-label">{{ lang('Document Date') }} <span class="text-danger">*</span></label>
@@ -108,14 +120,17 @@
                     </div>
                     <div class="mb-2">
                       <label class="form-label">{{ lang('Upload Evidance') }} <span class="text-danger">*</span></label>
-                      <input class="form-control" type="file" name="url" id="transcriptEvidanceDocument">
+                      <div class="input-group">
+                        <input class="form-control" type="file" name="url" id="transcriptEvidanceDocument">
+                        <a class="btn btn-info d-none" id="transcriptEvidanceUrl" data-fancybox><i class="fa-solid fa-cloud-arrow-down"></i></a>
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
+                <p class="font-italic">Document formats are jpg, jpeg, png, pdf, docx, doc and the maximum size per document is 2MB</p>
               <div class="modal-footer">
-                  <button class="btn" id="button-edu" type="submit"></button>
-                  <button type="button" class="btn btn-outline-dark" data-bs-dismiss="modal" aria-label="Close">{{ lang('Close') }}</button>
+                <button class="btn" id="button-edu" type="submit"></button>
+                <button type="button" class="btn btn-outline-dark" data-bs-dismiss="modal" aria-label="Close">{{ lang('Close') }}</button>
               </div>
             </form>
       </div>
