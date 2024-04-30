@@ -762,7 +762,7 @@
       $("#countryEdu").html('');
       $("#provinceEdu").html('');
       $("#cityEdu").html('');
-      $('#schoolName').val('');
+      $('#HighSchoolEdu').html('');
       $('#institutionList').html('');
       $('#eduProgramList').html('');
       $("#finalScore").val('');
@@ -830,7 +830,13 @@
       const formEducation = new FormData()
       formEducation.append('employeeidentitynumber', $("#employeeIdentityEdu").val())
       formEducation.append('educationcategoryid', $('#eduCategory').val())
-      formEducation.append('schoolid', $('#HighSchoolEdu').val() ?? "")
+      if ($('#eduCategory').val() == 3) {
+        formEducation.append('schoolid', $('#HighSchoolEdu').val() ?? "")
+        $('#institutionList').attr('disabled',true)
+      } else {
+        formEducation.append('schoolid', $('#institutionList').val() ?? "")
+        $('#HighSchoolEdu').attr('disabled',true)
+      }
       formEducation.append('schoolname', $('#eduInstitution').val() ?? "")
       formEducation.append('educationprogramid', $('#eduProgramList').val() ?? "")
       formEducation.append('programname', $('#programName').val() ?? "")
@@ -858,11 +864,12 @@
         success: function(response){
             if (response.success || response.status == 'Success') {
               toastr.success(response.message);
+              let educationId = response.id
               // START IZAJAH UPLOAD
               if ($('#diplomaDocNumber').val()) {
                 const diplomaDocs = new FormData()
-                diplomaDocs.append('detailname', 'IJAZAH-'+response.identity_card_number+'-'+$('#employeeName').val())
-                diplomaDocs.append('identitynumber',response.identity_card_number)
+                diplomaDocs.append('detailname', 'IJAZAH-'+$("#employeeIdentityEdu").val()+'-'+$('#employeeName').val())
+                diplomaDocs.append('identitynumber',$("#employeeIdentityEdu").val())
                 diplomaDocs.append('documentcategoryid', 4)
                 diplomaDocs.append('documenttypeid', 15)
                 diplomaDocs.append('letternumber',$('#diplomaDocNumber').val())
@@ -878,12 +885,12 @@
                   contentType: false,
                   success: function(response){
                     if (response.success || response.status == 'Success') {
-                      Swal.close();
+                      let documentId = response.id
                       const formMappingDoc2 = new FormData()
-                      formMappingDoc2.append('documentid', response.id)
-                      formMappingDoc2.append('employeeidentitynumber', $('#identityCardNumber').val())
+                      formMappingDoc2.append('educationid', educationId)
+                      formMappingDoc2.append('documentid', documentId)
                       $.ajax({
-                        url: apiUrl + '/bcd2f602ab8d9caa0bb79dea794f62f2',
+                        url: apiUrl + '/26618ee2388a4805474c40963ded90d7',
                         type: 'POST',
                         data: formMappingDoc2,
                         processData: false,
@@ -916,12 +923,12 @@
               // START TRANSCRIPT NILAI
               if ($('#transcriptDocNumber').val()) {
                 const transcriptDocs = new FormData()
-                transcriptDocs.append('detailname', 'TRANSKRIP NILAI-'+response.identity_card_number+'-'+$('#fullName').val())
-                transcriptDocs.append('identitynumber',response.identity_card_number)
+                transcriptDocs.append('detailname', 'TRANSKRIP NILAI-'+$("#employeeIdentityEdu").val()+'-'+$('#employeeName').val())
+                transcriptDocs.append('identitynumber',$("#employeeIdentityEdu").val())
                 transcriptDocs.append('documentcategoryid', 1)
                 transcriptDocs.append('documenttypeid', 16)
-                transcriptDocs.append('letternumber',$('#employmentInsuranceNumber').val())
-                transcriptDocs.append('documentdate', $('#documentDateBpjsK').val() ?? "")
+                transcriptDocs.append('letternumber',$('#transcriptDocNumber').val())
+                transcriptDocs.append('documentdate', $('#transcriptDocDate').val() ?? "")
                 if ($("#transcriptEvidanceDocument")[0].files.length > 0) {
                   transcriptDocs.append('url', ($("#transcriptEvidanceDocument")[0].files[0]));
                 }
@@ -933,14 +940,14 @@
                   contentType: false,
                   success: function(response){
                     if (response.success || response.status == 'Success') {
-                      Swal.close();
-                      const formMappingDoc = new FormData()
-                      formMappingDoc.append('documentid', response.id)
-                      formMappingDoc.append('employeeidentitynumber', $('#identityCardNumber').val())
+                      let documentId = response.id
+                      const formMappingDoc3 = new FormData()
+                      formMappingDoc3.append('educationid', educationId)
+                      formMappingDoc3.append('documentid', documentId)
                       $.ajax({
-                        url: apiUrl + '/bcd2f602ab8d9caa0bb79dea794f62f2',
+                        url: apiUrl + '/26618ee2388a4805474c40963ded90d7',
                         type: 'POST',
-                        data: formMappingDoc,
+                        data: formMappingDoc3,
                         processData: false,
                         contentType: false,
                         success: function(response){
@@ -973,7 +980,6 @@
             } else {
               Swal.close();
               toastr.error(response.message);
-              location.reload()
             }
           },
           error: function(res) {

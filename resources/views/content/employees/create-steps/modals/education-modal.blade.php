@@ -10,10 +10,10 @@
                 @csrf
                 @method('post')
                 <input type="hidden" name="id" id="id">
-                <input type="text" id="methodEdu">
-                <input type="text" id="endpointEdu">
-                <input type="text" name="employeeidentitynumber" id="employeeIdentityEdu">
-                <input type="text" id="employeeName">
+                <input type="hidden" id="methodEdu">
+                <input type="hidden" id="endpointEdu">
+                <input type="hidden" name="employeeidentitynumber" id="employeeIdentityEdu">
+                <input type="hidden" id="employeeName">
                 <div id="declineReason" class="px-4 py-2 mb-4 d-none" style="background-color: #ffdcdc; color: #852b2b; border-color: #ffcfcf; border-radius: 10px;">
                   <span class="fw-bold">Approval Info</span>
                   <ul>
@@ -31,7 +31,7 @@
                     <div id="sd-smp" class="d-none">
                       <div class="mb-2">
                         <label class="form-label">{{ lang('School Name') }}<span class="text-danger">*</span></label>
-                        <input class="form-control" type="text" name="schoolname" id="eduInstitution" required>
+                        <input class="form-control" type="text" name="schoolname" id="eduInstitution">
                       </div>
                     </div>
                     <div id="sma" class="d-none">
@@ -49,17 +49,17 @@
                       </div>
                       <div class="mb-2">
                         <label class="form-label">{{ lang('School Name') }} <span class="text-danger">*</span></label>
-                        <select class="form-select other-select" name="schoolid" id="HighSchoolEdu"></select>
+                        <select class="form-select" name="schoolid" id="HighSchoolEdu"></select>
                       </div>
                     </div>
                     <div class="sarjana d-none">
                       <div class="mb-2">
                         <label class="form-label">{{ lang('Istitution') }} <span class="text-danger">*</span></label>
-                        <select class="form-select other-select" name="school_id" id="institutionList"></select>
+                        <select class="form-select" name="schoolid" id="institutionList"></select>
                       </div>
                       <div class="mb-2">
-                        <label class="form-label">{{ lang('Study Program') }} <span class="text-danger">*</span></label>
-                        <select class="form-select other-select-study" name="educationprogramid" id="eduProgramList"></select>
+                        <label class="form-label">{{ lang('Study Program') }}<span class="text-danger">*</span></label>
+                        <select class="form-select" name="educationprogramid" id="eduProgramList"></select>
                       </div>
                     </div>
                   </div>
