@@ -115,7 +115,8 @@
 
       <!-- bank -->
       <div id="create-employee-bank" class="content">
-        @include('content.employees.create-steps.employee-bank')
+        {{-- @include('content.employees.create-steps.employee-bank') --}}
+        tes
       </div>
 
       <div id="create-employee-family" class="content">

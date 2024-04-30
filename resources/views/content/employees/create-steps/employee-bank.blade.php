@@ -64,7 +64,7 @@
   </div>
 
 {{-- BANK MODAL --}}
-<div class="modal fade" id="modalBank" tabindex="-1" aria-hidden="true">
+{{-- <div class="modal fade" id="modalBank" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg">
         <div class="modal-content bg-body">
             <div class="modal-body">
@@ -126,4 +126,4 @@
             </div>
         </div>
     </div>
-</div>
+</div> --}}
