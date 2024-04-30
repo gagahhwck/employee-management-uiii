@@ -11,7 +11,7 @@
             <button
                 type="button" class="btn btn-sm btn-primary add-bank"
                 data-bs-toggle="modal"
-                data-id="{{ $data->employee_identity_number }}"
+                data-id="{{ request('identity_card_number') }}"
                 data-bs-target="#modalBank">
                   <i class="fas fa-plus"></i> {{ lang('Add Data') }}
             </button>
@@ -33,7 +33,7 @@
             </tr>
         </thead>
         <tbody class="table-border-bottom-0">
-          @forelse ($bank as $item)
+          @forelse ($banks as $item)
           <tr>
             <td>{{ $item->bank_name }}</td>
             <td>{{ $item->account_number }}</td>

@@ -44,7 +44,7 @@
             <td>{{ date('d-F-Y', strtotime($item->end_date)) }}</td>
             <td>{{ $item->durasi }}</td>
             <td class="text-center">
-              {!! $item->active_status == 1 ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}
+              {!! $item->approval_status == 1 ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}
             </td>
             <td>
               <button
