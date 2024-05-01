@@ -1075,19 +1075,28 @@
               }
               // END TRANSCRIPT NILAI
 
-              // const approvalUpdateData = new FormData()
-              // approvalUpdateData.append('id', educationId)
-              // approvalUpdateData.append('_method','PUT')
-              // $.ajax({
-              //   url: apiUrl + '/40efa6b2092e0a769d8692b400e47591',
-              //   type: 'POST',
-              //   data: approvalUpdateData,
-              //   success: function(response){
-              //     Swal.close();
-              //   },
-              // })
+                const approveEducation = new FormData()
+                approveEducation.append('id', $('#educationHistoryId').val())
+                approveEducation.append('approvalstatus', '1')
+                approveEducation.append('_method','PUT')
+                $.ajax({
+                  url: apiUrl + '/40efa6b2092e0a769d8692b400e47591',
+                  type: 'POST',
+                  data: approveEducation,
+                  processData: false,
+                  contentType: false,
+                  success: function(response){
+                    if (response.success || response.status == 'Success') {
+                    } else {
+                      toastr.error(response.message);
+                    }
+                  },
+                  error: function(res){
+                    toastr.error(JSON.parse(res.responseText).message);
+                  }
+                })
               Swal.close();
-              location.reload()
+              location.reload();
             } else {
               Swal.close();
               toastr.error(response.message);

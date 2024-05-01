@@ -9,7 +9,7 @@
           <div class="modal-body py-2">
                 @csrf
                 @method('post')
-                <input type="text" name="id" id="educationHistoryId">
+                <input type="hidden" name="id" id="educationHistoryId">
                 <input type="hidden" id="educationProgramId">
                 <input type="hidden" id="methodEdu">
                 <input type="hidden" id="endpointEdu">
@@ -132,7 +132,8 @@
                 <button class="btn" id="button-edu" type="submit"></button>
                 <button type="button" class="btn btn-outline-dark" data-bs-dismiss="modal" aria-label="Close">{{ lang('Close') }}</button>
               </div>
-            </form>
+            </div>
+          </form>
       </div>
   </div>
 </div>
