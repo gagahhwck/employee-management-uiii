@@ -82,9 +82,9 @@
                 <div class="mb-2 d-none" id="academicDegree">
                   <label class="form-label">{{ lang('Academic Degree') }}</label>
                   <div class="input-group">
-                    <input class="form-control" id="frontTitle" type="text" placeholder="{{ lang('Front Title') }}">
+                    <input class="form-control" id="frontTitle" type="text" name="fronttitle" placeholder="{{ lang('Front Title') }}">
                     <input class="form-control" id="EmployeeName" type="text" readonly>
-                    <input class="form-control" id="BackTitle" type="text" placeholder="{{ lang('Back Title') }}">
+                    <input class="form-control" id="BackTitle" name="backtitle" type="text" placeholder="{{ lang('Back Title') }}">
                   </div>
                 </div>
                 <div class="row">
