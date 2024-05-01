@@ -6,20 +6,12 @@
       </h5>
     </div>
     <div>
-      @if ($family_doc == null)
-      <button class="btn btn-sm btn-primary upload-family-card"
-      data-bs-toggle="modal"
-      data-bs-target="#familyCardModal">
-      {{ lang('Upload Family Card') }}</button>
-      @else
       <button
         type="button" class="btn btn-sm btn-primary add-family"
-        data-bs-toggle="modal"
-        data-id="{{ $data->employee_identity_number }}"
-        data-action="" data-bs-target="#familyModal">
+        data-id="{{ request('identity_card_number') }}"
+        data-family_card="{{ $family_doc == null ? 0 : 1 }}">
         <i class="fas fa-plus"></i> {{ lang('Add Data') }}
       </button>
-      @endif
       <a class="btn btn-sm btn-primary {{ $family_doc == null ? 'disabled' : '' }}" data-fancybox="pdf" href="{{ $family_doc ? $family_doc->url : '' }}">
         {{ lang('View Family Card') }}
       </a>
@@ -76,14 +68,14 @@
     <div class="">
       <form>
         <div class="input-group">
-          <button
+          {{-- <button
             type="button" class="btn btn-sm btn-primary add-martial {{ $family_doc == null ? 'disabled' : '' }}"
-            data-id="{{ $data->employee_identity_number }}"
+            data-id="{{ request('identity_card_number') }}"
             data-action=""
             data-bs-toggle="modal"
             data-bs-target="#martialModal">
             <i class="fas fa-plus"></i> {{ lang('Add Data') }}
-          </button>
+          </button> --}}
         </div>
       </form>
     </div>
@@ -273,30 +265,4 @@
 </div>
 
 {{-- DOCUMENT MODAL --}}
-<div class="modal fade" id="familyCardModal" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog">
-      <div class="modal-content bg-body">
-          <div class="modal-body">
-              <div class="mb-2">
-                  <h5>{{ lang('Upload Family Card') }}</h5>
-              </div>
-              <form id="formFamilyCard">
-                @csrf
-                @method('post')
-                <div class="mb-2">
-                  <label class="form-label">{{ lang('Document Date') }} <span class="text-danger">*</span></label>
-                  <input class="form-control" type="date" name="" id="dateFamilyCard">
-                </div>
-                <div class="mb-2">
-                  <label class="form-label">{{ lang('Upload Evidance') }} <span class="text-danger">*</span></label>
-                  <input class="form-control" type="file" name="" id="fileFamilyCard">
-                </div>
-                <div class="mt-3 text-end">
-                  <button class="btn btn-primary" type="submit">{{ lang('Submit') }}</button>
-                  <button type="button" class="btn btn-outline-dark" data-bs-dismiss="modal" aria-label="Close">{{ lang('Close') }}</button>
-                </div>
-              </form>
-          </div>
-      </div>
-  </div>
-</div>
+@include('content.employees.create-steps.modals.family-certificate-modal')

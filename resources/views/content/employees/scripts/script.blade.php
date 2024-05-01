@@ -1469,6 +1469,106 @@
     });
     // END POST BANK
 
+    // START FAMILY MEMBER MODAL
+    $('.add-family').click(function(){
+      $('#employeeIdentityFamily').val($(this).data('id'))
+      // START GET PERSONAL EMPLOYEE
+      $.ajax({
+        url: apiUrl + '/77a5b48a29591d1639eb4d02ed7fc07b/'+ $('#employeeIdentityFamily').val(),
+        type: 'get',
+        success: function(response){
+          $('#employeeNameFamily').val(response.Data[0].name)
+        }
+      })
+      // END GET PERSONAL EMPLOYEE
+      if ($(this).data('family_card') == 0) {
+        Swal.fire({
+          title: "Attention",
+          text: "To add Family Members, please upload your family card first",
+          icon: "warning",
+          showCancelButton: true,
+          confirmButtonColor: "#3085d6",
+          cancelButtonColor: "#aaa",
+          confirmButtonText: "OK"
+        }).then((result) => {
+          if (result.isConfirmed) {
+            $('#familyCardModal').modal('show');
+          }
+        });
+      }else{
+        $('#familyModal').modal('show');
+      }
+    });
+    // END FAMILY MEMBER MODAL
+
+    // START POST FAMILY CARD
+    $('#formFamilyCard').submit(function(event){
+      event.preventDefault();
+      const form = $(this);
+      const familyCardDocs = new FormData()
+      familyCardDocs.append('detailname', 'KARTU KELUARGA-'+$('#employeeIdentityFamily').val()+'-'+$('#employeeNameFamily').val())
+      familyCardDocs.append('identitynumber', $('#employeeIdentityFamily').val())
+      familyCardDocs.append('documentcategoryid', 1)
+      familyCardDocs.append('documenttypeid', 7)
+      familyCardDocs.append('letternumber',$('#letternumber').val())
+      familyCardDocs.append('documentdate', $('#DocumentDate').val() ?? "")
+      if ($("#DocumentFile")[0].files.length > 0) {
+        transcriptDocs.append('url', ($("#DocumentFile")[0].files[0]));
+      }
+      Swal.fire({
+        title: 'Please Wait !',
+        html: 'Processing...',
+        allowOutsideClick: false,
+        allowEscapeKey: false,
+        didOpen: () => {
+            Swal.showLoading();
+        },
+      });
+      $.ajax({
+        url: apiUrl + '/852691340a60f4cf23c00d3b8a2ea007',
+        type: 'POST',
+        data: familyCardDocs,
+        processData: false,
+        contentType: false,
+        success: function(response){
+          if (response.success || response.status == 'Success') {
+            Swal.close();
+            const formMappingDoc5 = new FormData()
+            formMappingDoc5.append('documentid', response.id)
+            formMappingDoc5.append('employeeidentitynumber', $('#identityCardNumber').val())
+            $.ajax({
+              url: apiUrl + '/bcd2f602ab8d9caa0bb79dea794f62f2',
+              type: 'POST',
+              data: formMappingDoc5,
+              processData: false,
+              contentType: false,
+              success: function(response){
+                if (response.success || response.status == 'Success') {
+                  Swal.close();
+                } else {
+                  Swal.close();
+                  toastr.error(response.message);
+                }
+              },
+              error: function(res){
+                Swal.close();
+                toastr.error(JSON.parse(res.responseText).message);
+              }
+            })
+          } else {
+            Swal.close();
+            toastr.error(response.message);
+          }
+        },
+        error: function(res){
+          Swal.close();
+          toastr.error(JSON.parse(res.responseText).message);
+        }
+      })
+
+    })
+    // END POST FAMILY CARD
+
   });
 
   function previewFile() {

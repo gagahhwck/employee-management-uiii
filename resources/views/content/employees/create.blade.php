@@ -118,8 +118,9 @@
         @include('content.employees.create-steps.employee-bank')
       </div>
 
+      <!-- family & marital -->
       <div id="create-employee-family" class="content">
-        {{-- @include('content.employees.create-steps.employee-family') --}}
+        @include('content.employees.create-steps.employee-family')
       </div>
   </div>
 </div>
