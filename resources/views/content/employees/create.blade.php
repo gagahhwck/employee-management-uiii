@@ -105,22 +105,30 @@
 
       <!-- contact & Address -->
       <div id="create-employee-contact" class="content">
-        @include('content.employees.create-steps.employee-contact')
+        @if (request('identity_card_number') != null)
+          @include('content.employees.create-steps.employee-contact')
+        @endif
       </div>
 
       <!-- education -->
       <div id="create-employee-education" class="content">
-        @include('content.employees.create-steps.employee-education')
+        @if (request('identity_card_number') != null)
+          @include('content.employees.create-steps.employee-education')
+        @endif
       </div>
 
       <!-- bank -->
       <div id="create-employee-bank" class="content">
-        @include('content.employees.create-steps.employee-bank')
+        @if (request('identity_card_number') != null)
+          @include('content.employees.create-steps.employee-bank')
+        @endif
       </div>
 
       <!-- family & marital -->
       <div id="create-employee-family" class="content">
-        @include('content.employees.create-steps.employee-family')
+        @if (request('identity_card_number') != null)
+          @include('content.employees.create-steps.employee-family')
+        @endif
       </div>
   </div>
 </div>

@@ -29,6 +29,9 @@ class ManagementEmployeeController extends Controller
    */
   public function create()
   {
+    if (request('identity_card_number') == null) {
+      return view(('content.employees.create'));
+    }
     $identity_number = request('identity_card_number');
     $employee = json_decode(http_request('get', '/77a5b48a29591d1639eb4d02ed7fc07b/'. $identity_number,request()->all()))->Data;
     $address = json_decode(http_request('get', '/5b3b899da475e8e90ba819b93b8000ed/'.$identity_number,request()->all()))->Data;
@@ -42,7 +45,7 @@ class ManagementEmployeeController extends Controller
     return view('content.employees.create',compact('address','contacts','educations','employee','banks','family','marital','family_doc'));
     // if (hasPermission('old-admin-sdm')) {
     // } else {
-    //   return view('errors.403');
+      // return view('errors.403');
     // }
 
   }

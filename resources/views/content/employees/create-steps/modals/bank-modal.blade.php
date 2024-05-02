@@ -8,11 +8,11 @@
           <form id="form-bank" method="post">
             @csrf
             <div class="modal-body">
-              <input type="text" name="id" id="employee_bank_id">
-              <input type="text" name="employeeidentitynumber" id="employeeIdentityBank">
-              <input type="text" id="employeeNameBank">
-              <input type="text" id="methodAccountBank">
-              <input type="text" id="endpointAccountBank">
+              <input type="hidden" name="id" id="employee_bank_id">
+              <input type="hidden" name="employeeidentitynumber" id="employeeIdentityBank">
+              <input type="hidden" id="employeeNameBank">
+              <input type="hidden" id="methodAccountBank">
+              <input type="hidden" id="endpointAccountBank">
               <div class="row">
                 <div class="col-md-6">
                   <div class="mb-2">
