@@ -40,7 +40,7 @@ class ManagementEmployeeController extends Controller
     $banks = json_decode(http_request('get', '/149662757a4ffa04448303b4b4715ede/'.$identity_number,request()->all()))->Data;
     $family = json_decode(http_request('get', '/9a01bca1e20f48f736f8238943518334/' . $identity_number, request()->all()))->Data;
     $marital = json_decode(http_request('get', '/ce615625f27ad8a56a45037ab2364141/' . $identity_number, request()->all()))->Data;
-    $family_doc = json_decode(http_request('get', '/20764598aa9148dd2e81dff88ab7e247/' . $identity_number . '/1/7', request()->all()))->Data;
+    $family_doc = json_decode(http_request('get', '/a29cb7a07bc9874c442f05ca1e620142/' . $identity_number . '/7', request()->all()))->Data;
     $family_doc = isset($family_doc[0]) ? $family_doc[0] : null;
     return view('content.employees.create',compact('address','contacts','educations','employee','banks','family','marital','family_doc'));
     // if (hasPermission('old-admin-sdm')) {

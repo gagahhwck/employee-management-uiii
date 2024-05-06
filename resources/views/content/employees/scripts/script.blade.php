@@ -252,6 +252,34 @@
       })
     }));
 
+    // get family status
+    $('#familyStatus').select2(data_select2({
+      placeholder: 'Select',
+      dropdownParent: '#familyModal',
+      url: apiUrl + '/2e1975e6ba12b258c7710296120ac20c',
+      callback: (response) => response.Data.map(function(item) {
+        return {
+          id: item.id,
+          text: item.relations,
+        }
+      })
+    }));
+
+    // get gender
+    $('#genderFamilyMember').select2(data_select2({
+      placeholder: 'Select',
+      dropdownParent : '#familyModal',
+      url: apiUrl + '/4dca921574decc447fe18547a9121db7',
+      callback: (response) => response.Data.map(function(item) {
+          return {
+              id: item.id,
+              text: item.nameen,
+          }
+      })
+    }));
+
+
+
     // START PERSONAL DATA
     $('#create-form-personal-data').submit(function(event){
       event.preventDefault();
@@ -501,6 +529,14 @@
         $('#HighSchoolEdu').html();
         $('#HighSchoolEdu').attr('disabled',true);
         $('.sarjana').removeClass('d-none');
+      }
+    });
+
+    $('#livingStatusFamilyMember').change(function(){
+      var result = $('#livingStatusFamilyMember').val();
+      console.log(result);
+      if (result === "0") {
+        $('#deathDate').removeClass('d-none');
       }
     });
 
@@ -1167,17 +1203,17 @@
 
     // START BANK MODAL
     $('.add-bank').click(function(){
-      $('#title-bank').html('Add Bank Account')
-      $('#endpointAccountBank').val('/4b5d69e584f72e529157af82ab9a94d8')
-      $('#methodAccountBank').val('post')
-      $('#employeeIdentityBank').val($(this).data('id'))
-      $('#bankList').html('')
-      $('#accountName').val('')
-      $('#accountNumber').val('')
-      $('#mainPriority').val('')
-      $('#DocumentNumber').val('')
-      $('#DocumentDate').val('')
-      $('#DocumentFile').val('')
+      $('#title-bank').html('Add Bank Account');
+      $('#endpointAccountBank').val('/4b5d69e584f72e529157af82ab9a94d8');
+      $('#methodAccountBank').val('post');
+      $('#employeeIdentityBank').val($(this).data('id'));
+      $('#bankList').html('');
+      $('#accountName').val('');
+      $('#accountNumber').val('');
+      $('#mainPriority').val('');
+      $('#DocumentNumber').val('');
+      $('#DocumentDate').val('');
+      $('#DocumentFile').val('');
       Swal.fire({
         title: 'Please Wait !',
         html: 'Processing...',
@@ -1205,20 +1241,59 @@
     })
 
     $('.edit-bank').click(function(){
-      $('#title-bank').html('Edit Bank Account')
-      $('#endpointAccountBank').val('/6cc0216c8141944f8ed53de8d2518918')
-      $('#methodAccountBank').val('put')
-      $('#employee_bank_id').val($(this).data('employee_bank_id'))
-      $('#employeeIdentityBank').val($(this).data('id'))
-      $('#bankList').html('<option value='+$(this).data('bank_id')+' selected>'+$(this).data('bank_name')+'</option>')
-      $('#accountName').val($(this).data('account_name'))
-      $('#accountNumber').val($(this).data('account_number'))
-      $('#mainPriority').val($(this).data('main_priority_status'))
-      $('#DocumentNumber').val('')
-      $('#DocumentDate').val('')
-      $('#DocumentFile').val('')
-      $('#btn-bank').html('Update')
-      $('#btn-bank').addClass('btn-warning')
+      $('#title-bank').html('Edit Bank Account');
+      $('#endpointAccountBank').val('/6cc0216c8141944f8ed53de8d2518918');
+      $('#methodAccountBank').val('put');
+      $('#employee_bank_id').val($(this).data('employee_bank_id'));
+      $('#bankDocumentId').val($(this).data('document_id'));
+      $('#employeeIdentityBank').val($(this).data('id'));
+      $('#bankList').html('<option value='+$(this).data('bank_id')+' selected>'+$(this).data('bank_name')+'</option>');
+      $('#accountName').val($(this).data('account_name'));
+      $('#accountNumber').val($(this).data('account_number'));
+      $('#mainPriority').val($(this).data('main_priority_status'));
+      Swal.fire({
+        title: 'Please Wait !',
+        html: 'Processing...',
+        allowOutsideClick: false,
+        allowEscapeKey: false,
+        didOpen: () => {
+            Swal.showLoading();
+        },
+      });
+        // START GET DOCUMENT BANK
+        if ($('#bankDocumentId').val() !== '') {
+          $.ajax({
+            url: apiUrl + '/a29cb7a07bc9874c442f05ca1e620142/'+$('#employeeIdentityBank').val()+'/8',
+            type: 'get',
+            success: function(response){
+              Swal.close();
+              let docFileBank = response.Data.filter((item)=> item.document_id == $('#bankDocumentId').val() && item.document_type_id == 8);
+              $('#DocumentNumber').val(docFileBank[0].letter_number);
+              $('#DocumentDate').val(docFileBank[0].document_date.split(" ")[0]);
+              if (docFileBank) {
+                $('#AccountEvidanceUrl').removeClass('d-none');
+                $('#AccountEvidanceUrl').attr('href', docFileBank[0].url);
+              }
+            }
+          })
+        }else{
+          $('#DocumentNumber').val('');
+          $('#DocumentDate').val('');
+          $('#AccountEvidanceUrl').addClass('d-none');
+        }
+        // START GET PERSONAL EMPLOYEE
+        $.ajax({
+          url: apiUrl + '/77a5b48a29591d1639eb4d02ed7fc07b/'+ $('#employeeIdentityBank').val(),
+          type: 'get',
+          success: function(response){
+            Swal.close();
+            $('#employeeNameBank').val(response.Data[0].name)
+          }
+        })
+        // END GET PERSONAL EMPLOYEE
+        // END GET DOCUMENT BANK
+      $('#btn-bank').html('Update');
+      $('#btn-bank').addClass('btn-warning');
     })
     // END BANK MODAL
 
@@ -1228,14 +1303,14 @@
       const form = $(this);
       if ($("#DocumentFile")[0].files.length > 0) {
         console.log('pengguna upload dengan document');
-        const formBankDoc = new FormData()
-        formBankDoc.append('letternumber',$('#DocumentNumber').val() ?? "")
-        formBankDoc.append('documentdate',$('#DocumentDate').val() ?? "")
-        formBankDoc.append('documentcategoryid', 1)
-        formBankDoc.append('documenttypeid', 8)
-        formBankDoc.append('detailname','BUKU TABUNGAN-'+$('#employeeIdentityBank').val()+'-'+$('#employeeNameBank').val())
-        formBankDoc.append('identitynumber', $('#employeeIdentityBank').val())
-        formBankDoc.append('_method', 'post')
+        const formBankDoc = new FormData();
+        formBankDoc.append('letternumber',$('#DocumentNumber').val() ?? "");
+        formBankDoc.append('documentdate',$('#DocumentDate').val() ?? "");
+        formBankDoc.append('documentcategoryid', 1);
+        formBankDoc.append('documenttypeid', 8);
+        formBankDoc.append('detailname','BUKU TABUNGAN-'+$('#employeeIdentityBank').val()+'-'+$('#employeeNameBank').val());
+        formBankDoc.append('identitynumber', $('#employeeIdentityBank').val());
+        formBankDoc.append('_method', 'post');
         if ($("#DocumentFile")[0].files.length > 0) {
           formBankDoc.append('url', ($("#DocumentFile")[0].files[0]));
         }
@@ -1248,6 +1323,7 @@
               Swal.showLoading();
           },
         });
+        // POST DOCUMENTS
         $.ajax({
           url: apiUrl + '/852691340a60f4cf23c00d3b8a2ea007',
           type: 'POST',
@@ -1256,88 +1332,105 @@
           contentType: false,
           success: function(response){
             if (response.success || response.status == 'Success') {
-              responseBankId = response.id
-              console.log(responseBankId);
-              const formBankDocs = new FormData()
-              formBankDocs.append('employeeidentitynumber', $('#employeeIdentityBank').val())
-              formBankDocs.append('id', $('#employee_bank_id').val() ?? "")
-              formBankDocs.append('bankid', $('#bankList').val())
-              formBankDocs.append('accountnumber', $('#accountNumber').val() ?? "")
-              formBankDocs.append('accountname', $('#accountName').val() ?? "")
-              formBankDocs.append('documentid', responseBankId)
-              formBankDocs.append('mainprioritystatus', $('#mainPriority').val() ?? "")
-              formBankDocs.append('_method',$('#methodAccountBank').val())
-              formBankDocs.append('endpoint', $('#endpointAccountBank').val())
+              resDocId = response.id;
+              const personalDocument = new FormData();
+              personalDocument.append('employeeidentitynumber', $('#employeeIdentityBank').val());
+              personalDocument.append('documentid', resDocId);
               $.ajax({
-                url: apiUrl + $('#endpointAccountBank').val(),
-                type: 'POST',
-                data: formBankDocs,
+                url: apiUrl + '/bcd2f602ab8d9caa0bb79dea794f62f2',
+                type: 'post',
+                data: personalDocument,
                 processData: false,
                 contentType: false,
                 success: function(response){
                   if (response.success || response.status == 'Success') {
+                    const formBankWithDoc = new FormData();
+                    formBankWithDoc.append('employeeidentitynumber', $('#employeeIdentityBank').val());
+                    formBankWithDoc.append('id', $('#employee_bank_id').val() ?? "");
+                    formBankWithDoc.append('bankid', $('#bankList').val());
+                    formBankWithDoc.append('accountnumber', $('#accountNumber').val() ?? "");
+                    formBankWithDoc.append('accountname', $('#accountName').val() ?? "");
                     if ($('#methodAccountBank').val() == 'post') {
-                      Swal.fire({
-                        position: "center",
-                        icon: "success",
-                        title: "Bank Account successfully saved",
-                        showConfirmButton: false,
-                        timer: 1500
-                      });
-                    }else{
-                      Swal.fire({
-                        position: "center",
-                        icon: "warning",
-                        title: "Bank Account successfully Updated",
-                        showConfirmButton: false,
-                        timer: 1500
-                      });
+                      formBankWithDoc.append('documentid', response.id);
+                    } else {
+                      formBankWithDoc.append('personaldocumentid', response.id);
                     }
-                    location.reload()
-                  } else {
-                    Swal.fire({
-                      position: "center",
-                      icon: "error",
-                      title: "Bank Account failed saved",
-                      showConfirmButton: false,
-                      timer: 1500
+                    formBankWithDoc.append('mainprioritystatus', $('#mainPriority').val() ?? "");
+                    formBankWithDoc.append('_method',$('#methodAccountBank').val());
+                    formBankWithDoc.append('endpoint', $('#endpointAccountBank').val());
+                    $.ajax({
+                      url: apiUrl + $('#endpointAccountBank').val(),
+                      type: 'post',
+                      data: formBankWithDoc,
+                      processData: false,
+                      contentType: false,
+                      success: function(response){
+                        if(response.success || response.status == 'Success'){
+                          console.log(response);
+                          if ($('#methodAccountBank').val() == 'post') {
+                            Swal.fire({
+                              position: "center",
+                              icon: "success",
+                              title: "Bank Account successfully saved",
+                              showConfirmButton: false,
+                              timer: 1500
+                            });
+                          }else{
+                            Swal.fire({
+                              position: "center",
+                              icon: "warning",
+                              title: "Bank Account successfully Updated",
+                              showConfirmButton: false,
+                              timer: 1500
+                            });
+                          }
+                          // location.reload();
+                        }
+                      },
+                      error: function(res){
+                        Swal.fire({
+                          position: "center",
+                          icon: "error",
+                          title: "Bank Account failed saved",
+                          showConfirmButton: false,
+                          timer: 1500
+                        });
+                        toastr.error(JSON.parse(res.responseText).message);
+                        $.each((JSON.parse(res.responseText).data), function(i, e) {
+                          toastr.error(e);
+                          if (!$(form).find("[name='" + i + "']").hasClass('is-invalid')) {
+                              $(form).find("[name='" + i + "']").addClass('is-invalid');
+                              $(form).find("[name='" + i + "']").siblings('.invalid-feedback').html(e);
+                              if ($(form).find("[name='" + i + "']").is(':radio')) {
+                                  $(form).find("[name='" + i + "']").parent().parent()
+                                      .siblings(
+                                          '.invalid-feedback').html(e);
+                              }
+                              if ($(form).find("[name='" + i + "']").is(':checkbox')) {
+                                  $(form).find("[name='" + i + "']").parent().parent()
+                                      .siblings(
+                                          '.invalid-feedback').html(e);
+                              }
+                              if (focus) {
+                                  $(form).find("[name='" + i + "']").focus();
+                                  focus = false;
+                              }
+                          }
+                        });
+                        Swal.close();
+                      }
                     });
+                  }else{
+                    Swal.close();
                     toastr.error(response.message);
                   }
                 },
                 error: function(res){
-                  Swal.fire({
-                    position: "center",
-                    icon: "error",
-                    title: "Bank Account failed saved",
-                    showConfirmButton: false,
-                    timer: 1500
-                  });
+                  Swal.close();
                   toastr.error(JSON.parse(res.responseText).message);
-                  $.each((JSON.parse(res.responseText).data), function(i, e) {
-                    toastr.error(e);
-                    if (!$(form).find("[name='" + i + "']").hasClass('is-invalid')) {
-                        $(form).find("[name='" + i + "']").addClass('is-invalid');
-                        $(form).find("[name='" + i + "']").siblings('.invalid-feedback').html(e);
-                        if ($(form).find("[name='" + i + "']").is(':radio')) {
-                            $(form).find("[name='" + i + "']").parent().parent()
-                                .siblings(
-                                    '.invalid-feedback').html(e);
-                        }
-                        if ($(form).find("[name='" + i + "']").is(':checkbox')) {
-                            $(form).find("[name='" + i + "']").parent().parent()
-                                .siblings(
-                                    '.invalid-feedback').html(e);
-                        }
-                        if (focus) {
-                            $(form).find("[name='" + i + "']").focus();
-                            focus = false;
-                        }
-                    }
-                });
                 }
-              })
-              location.reload()
+              });
+
             } else {
               Swal.close();
               toastr.error(response.message);
@@ -1350,16 +1443,16 @@
         })
       }else{
         console.log('pengguna tidak upload document');
-        const formBank = new FormData()
-        formBank.append('employeeidentitynumber', $('#employeeIdentityBank').val())
-        formBank.append('id', $('#employee_bank_id').val() ?? "")
-        formBank.append('bankid', $('#bankList').val())
-        formBank.append('accountnumber', $('#accountNumber').val() ?? "")
-        formBank.append('accountname', $('#accountName').val() ?? "")
-        formBank.append('documentid', "")
-        formBank.append('mainprioritystatus', $('#mainPriority').val() ?? "")
-        formBank.append('_method',$('#methodAccountBank').val())
-        formBank.append('endpoint', $('#endpointAccountBank').val())
+        const formBank = new FormData();
+        formBank.append('employeeidentitynumber', $('#employeeIdentityBank').val());
+        formBank.append('id', $('#employee_bank_id').val() ?? "");
+        formBank.append('bankid', $('#bankList').val());
+        formBank.append('accountnumber', $('#accountNumber').val() ?? "");
+        formBank.append('accountname', $('#accountName').val() ?? "");
+        formBank.append('documentid', "");
+        formBank.append('mainprioritystatus', $('#mainPriority').val() ?? "");
+        formBank.append('_method',$('#methodAccountBank').val());
+        formBank.append('endpoint', $('#endpointAccountBank').val());
         Swal.fire({
           title: 'Please Wait !',
           html: 'Processing...',
@@ -1394,7 +1487,7 @@
                   timer: 1500
                 });
               }
-              location.reload()
+              location.reload();
             } else {
               Swal.fire({
                 position: "center",
@@ -1435,7 +1528,7 @@
                       focus = false;
                   }
               }
-          });
+            });
           }
         })
       }
@@ -1444,15 +1537,17 @@
 
     // START FAMILY MEMBER MODAL
     $('.add-family').click(function(){
-      $('#employeeIdentityFamily').val($(this).data('id'))
+      $('#employeeIdentityFamily').val($(this).data('id'));
       // START GET PERSONAL EMPLOYEE
       $.ajax({
         url: apiUrl + '/77a5b48a29591d1639eb4d02ed7fc07b/'+ $('#employeeIdentityFamily').val(),
         type: 'get',
         success: function(response){
-          $('#employeeNameFamily').val(response.Data[0].name)
+          $('#employeeNameFamily').val(response.Data[0].name);
+          $('#identity-card-number').val(response.Data[0].employee_identity_number);
         }
       })
+
       // END GET PERSONAL EMPLOYEE
       if ($(this).data('family_card') == 0) {
         Swal.fire({
@@ -1465,28 +1560,74 @@
           confirmButtonText: "OK"
         }).then((result) => {
           if (result.isConfirmed) {
-            $('#familyCardModal').modal('show');
+            $.ajax({
+              url: apiUrl + '/profile',
+              type: 'get',
+              success: function(response){
+                roleName = response.data.role_names.filter((item)=> item == 'Admin OKH');
+                if (roleName == 'Admin OKH') {
+                  console.log('admin');
+                  $('#familyCardModal').modal('show');
+                } else {
+                  console.log('bkn admin');
+                  location.href = baseUrl + '/manage-dokumen-pribadi';
+                }
+              }
+            })
           }
         });
       }else{
         $('#familyModal').modal('show');
+        $('#title-family').html('Add Family Member');
+        $('#btn-family').html('Submit');
+        $('#btn-family').addClass('btn-primary');
+        $('#famiyStatus').html('');
+        $('#identityCardFamilyMember').val('');
+        $('#nameFamilyMember').val('');
+        $('#birthPlaceFamilyMember').val('');
+        $('#birthDateFamilyMember').val('');
+        $('#genderFamilyMember').html('');
+        $('#livingStatusFamilyMember').val('');
+        $('#deathDate').addClass('d-none');
+        $('#methodFamily').val('post');
+        $('#endpointFamily').val('/af2f922d3f5a3f28203c073cd1418552');
       }
     });
-    // END FAMILY MEMBER MODAL
+
+    $('.edit-family').click(function(){
+      $('#title-family').html('Edit Family Member');
+      $('#methodFamily').val('put');
+      $('#endpointFamily').val('/7d6516d99d6027c594b7aa54c1eac3a3');
+      $('#idFamilyMember').val($(this).data('family_id'));
+      $('#employeeIdentityFamily').val($(this).data('id_employee_family'));
+      $('#familyStatus').html('<option value='+$(this).data('family_relation_id')+' selected>'+$(this).data('relations')+'</option>');
+      $('#identityCardFamilyMember').val($(this).data('identity_number') ?? "");
+      $('#nameFamilyMember').val($(this).data('fullname_family'));
+      $('#birthPlaceFamilyMember').val($(this).data('birth_place'));
+      $('#birthDateFamilyMember').val($(this).data('birth_date'));
+      $('#genderFamilyMember').html('<option value='+$(this).data('gender_id')+' selected>'+$(this).data('gender')+'</option>');
+      $('#livingStatusFamilyMember').val($(this).data('living_status'));
+      if ($(this).data('living_status') === '0') {
+        $('#deathDate').removeClass('d-none');
+        $('#deathDateFamilyMember').val($(this).data('death_date'));
+      }
+      $('#btn-family').html('Update');
+      $('#btn-family').addClass('btn-warning');
+    })
 
     // START POST FAMILY CARD
-    $('#formFamilyCard').submit(function(event){
+    $('#form-family-card').submit(function(event){
       event.preventDefault();
       const form = $(this);
-      const familyCardDocs = new FormData()
-      familyCardDocs.append('detailname', 'KARTU KELUARGA-'+$('#employeeIdentityFamily').val()+'-'+$('#employeeNameFamily').val())
-      familyCardDocs.append('identitynumber', $('#employeeIdentityFamily').val())
-      familyCardDocs.append('documentcategoryid', 1)
-      familyCardDocs.append('documenttypeid', 7)
-      familyCardDocs.append('letternumber',$('#DocumentNumber').val())
-      familyCardDocs.append('documentdate', $('#DocumentDate').val() ?? "")
-      if ($("#DocumentFile")[0].files.length > 0) {
-        transcriptDocs.append('url', ($("#DocumentFile")[0].files[0]));
+      const familyCardDocs = new FormData();
+      familyCardDocs.append('detailname', 'KARTU KELUARGA-'+$('#identity-card-number').val()+'-'+$('#employeeNameFamily').val());
+      familyCardDocs.append('identitynumber', $('#identity-card-number').val());
+      familyCardDocs.append('documentcategoryid', 1);
+      familyCardDocs.append('documenttypeid', 7);
+      familyCardDocs.append('letternumber',$('#DocNumFamilyCard').val() ?? "");
+      familyCardDocs.append('documentdate', $('#DocDateFamilyCard').val() ?? "");
+      if ($("#DocUrlFamilyCard")[0].files.length > 0) {
+        familyCardDocs.append('url', ($("#DocUrlFamilyCard")[0].files[0]));
       }
       Swal.fire({
         title: 'Please Wait !',
@@ -1505,10 +1646,9 @@
         contentType: false,
         success: function(response){
           if (response.success || response.status == 'Success') {
-            console.log(response);
             const formMappingDoc5 = new FormData()
             formMappingDoc5.append('documentid', response.id)
-            formMappingDoc5.append('employeeidentitynumber', $('#identityCardNumber').val())
+            formMappingDoc5.append('employeeidentitynumber', $('#identity-card-number').val())
             $.ajax({
               url: apiUrl + '/bcd2f602ab8d9caa0bb79dea794f62f2',
               type: 'POST',
@@ -1517,22 +1657,24 @@
               contentType: false,
               success: function(response){
                 if (response.success || response.status == 'Success') {
-                  console.log(response);
                   Swal.fire({
                     position: "center",
                     icon: "success",
-                    title: "Bank Account successfully saved",
+                    title: "Family Card successfully saved",
                     showConfirmButton: false,
                     timer: 1500
                   });
+                  Swal.close();
+                  location.reload();
                 } else {
                   Swal.fire({
                     position: "center",
                     icon: "error",
-                    title: "Bank Account failed saved",
+                    title: "Family Card failed saved",
                     showConfirmButton: false,
                     timer: 1500
                   });
+                  Swal.close();
                   toastr.error(response.message);
                 }
               },
@@ -1577,10 +1719,92 @@
             }
         });
         }
-      })
+      });
 
     })
     // END POST FAMILY CARD
+
+    // POST FAMILY
+    $('#form-family-data').submit(function(e) {
+        e.preventDefault(); // Prevent default form submission
+
+        // Serialize form data
+        var formDataFamily = new FormData();
+        formDataFamily.append('employeeidentitynumber', $('#employeeIdentityFamily').val());
+        formDataFamily.append('familyrelationshipid', $('#familyStatus').val());
+        formDataFamily.append('identitynumber', $('#identityCardFamilyMember').val());
+        formDataFamily.append('fullname', $('#nameFamilyMember').val());
+        formDataFamily.append('gender', $('#genderFamilyMember').val());
+        formDataFamily.append('birthplace', $('#birthPlaceFamilyMember').val() ?? "");
+        formDataFamily.append('birthdate', $('#birthDateFamilyMember').val() ?? "");
+        formDataFamily.append('livingstatus', $('#livingStatusFamilyMember').val() ?? "");
+        formDataFamily.append('_method', $('#methodFamily').val());
+        formDataFamily.append('endpoint', $('#endpointFamily').val());
+        formDataFamily.append('id', $('#idFamilyMember').val() ?? "");
+        Swal.fire({
+          title: 'Please Wait !',
+          html: 'Processing...',
+          allowOutsideClick: false,
+          allowEscapeKey: false,
+          didOpen: () => {
+              Swal.showLoading();
+          },
+        });
+        // Make AJAX request
+        $.ajax({
+            url: apiUrl + $('#endpointFamily').val(),
+            type: 'POST',
+            data: formDataFamily,
+            async: true,
+            cache: false,
+            contentType: false,
+            processData: false,
+            success: function(response) {
+              Swal.close();
+              Swal.fire({
+                position: "center",
+                icon: "success",
+                title: "Family Member successfully added",
+                showConfirmButton: false,
+                timer: 1500
+              });
+              location.reload();
+            },
+            error: function(res) {
+              Swal.close();
+              Swal.fire({
+                position: "center",
+                icon: "error",
+                title: "Family Member successfully added",
+                showConfirmButton: false,
+                timer: 1500
+              });
+              $.each((JSON.parse(res.responseText).data), function(i, e) {
+                toastr.error(e);
+                if (!$(form).find("[name='" + i + "']").hasClass('is-invalid')) {
+                  $(form).find("[name='" + i + "']").addClass('is-invalid');
+                  $(form).find("[name='" + i + "']").siblings('.invalid-feedback').html(e);
+                  if ($(form).find("[name='" + i + "']").is(':radio')) {
+                      $(form).find("[name='" + i + "']").parent().parent()
+                          .siblings(
+                              '.invalid-feedback').html(e);
+                  }
+                  if ($(form).find("[name='" + i + "']").is(':checkbox')) {
+                      $(form).find("[name='" + i + "']").parent().parent()
+                          .siblings(
+                              '.invalid-feedback').html(e);
+                  }
+                  if (focus) {
+                      $(form).find("[name='" + i + "']").focus();
+                      focus = false;
+                  }
+                }
+              });
+            }
+        });
+    });
+    // END POST FAMILY
+
 
   });
 

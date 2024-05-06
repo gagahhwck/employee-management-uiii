@@ -42,8 +42,21 @@
             <td>
               <button
                 type="button" class="btn edit-family"
-                data-relation_id="{{ $item->family_relationship_id }}"
-                data-relation="{{ $item->relations }}"
+                data-id_employee_family="{{ request('identity_card_number') }}"
+                data-family_id="{{ $item->employee_family_id }}"
+                data-family_relation_id="{{ $item->family_relationship_id }}"
+                data-relations="{{ $item->relations }}"
+                data-identity_number="{{ $item->identity_number }}"
+                data-fullname_family="{{ $item->fullname_family }}"
+                data-birth_place="{{ $item->birth_place }}"
+                data-birth_date="{{ date('Y-m-d', strtotime($item->birth_date ?? "")) }}"
+                data-gender_id="{{ $item->genderid }}"
+                data-gender="{{ $item->gender }}"
+                data-living_status="{{ $item->living_status }}"
+                data-health_insurance_number="{{ $item->health_insurance_number }}"
+                data-birth_certificate_number="{{ $item->birth_certificate_number }}"
+                data-family_card_number="{{ $item->family_card_number }}"
+                data-death_date="{{ date('Y-m-d', strtotime($item->death_date ?? "")) }}"
                 data-bs-toggle="modal" data-bs-target="#familyModal">
                 <i class="text-warning fas fa-pen"></i>
               </button>
@@ -134,93 +147,7 @@
   </div>
 
 {{-- FAMILY MODAL --}}
-<div class="modal fade" id="familyModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog">
-        <div class="modal-content bg-body">
-            <div class="modal-body">
-                <div class="mb-2">
-                    <h5 id="title-family"></h5>
-                </div>
-                <form id="form-family">
-                    @csrf
-                    @method('post')
-                    <input type="hidden" name="id" id="id">
-                    <input type="hidden" name="employeeidentitynumber" id="employeeIdentityFamily">
-                    <div class="mb-2">
-                        <label class="form-label">{{ lang('Family Status') }} <span class="text-danger">*</span></label>
-                        <select class="form-select" name="" id="familyStatus"></select>
-                    </div>
-                    <div class="mb-2">
-                        <label class="form-label">{{ lang('Identity Card or Passport') }} <span class="text-danger">*</span></label>
-                        <input class="form-control" type="number" id="identityCardFamily">
-                    </div>
-                    <div class="mb-2">
-                        <label class="form-label">{{ lang('Full Name') }} <span class="text-danger">*</span></label>
-                        <input class="form-control" type="text" id="nameFamily">
-                    </div>
-                    <div class="mb-2">
-                      <label class="form-label">{{ lang('Birthplace') }} <span class="text-danger">*</span></label>
-                      <input class="form-control" type="text" id="birthPlaceFamily">
-                    </div>
-                    <div class="mb-2">
-                      <label class="form-label">{{ lang('Date of Birth') }} <span class="text-danger">*</span></label>
-                      <input class="form-control" type="date" name="" id="birthDateFamily">
-                    </div>
-                    <div class="mb-2">
-                      <label class="form-label">{{ lang('Gender') }} <span class="text-danger">*</span></label>
-                      <select class="form-select" name="" id="genderFamily"></select>
-                    </div>
-                    <div class="mb-2">
-                      <label class="form-label">{{ lang('Living Status') }} <span class="text-danger">*</span></label>
-                      <select class="form-select" name="" id="livingStatus">
-                        <option value="">Select</option>
-                        <option value="1">{{ lang('Alive') }}</option>
-                        <option value="0">{{ lang('Dead') }}</option>
-                      </select>
-                    </div>
-                    {{-- <div class="row">
-                      <div class="col-md-6">
-                        <span>{{ lang('Birth Certificate Document') }}</span>
-                        <hr class="m-0">
-                        <div class="mb-2">
-                          <label class="form-label">{{ lang('Document Number') }} <span class="text-danger">*</span></label>
-                          <input class="form-control" type="number" name="" id="documentBirthFamily">
-                        </div>
-                        <div class="mb-2">
-                          <label class="form-label">{{ lang('Document Date') }} <span class="text-danger">*</span></label>
-                          <input class="form-control" type="text" name="" id="documentDateFamily">
-                        </div>
-                        <div class="mb-2">
-                          <label class="form-label">{{ lang('Upload Evidance') }} <span class="text-danger">*</span></label>
-                          <input class="form-control" type="file" name="" id="documentFileFamily">
-                        </div>
-                      </div>
-                      <div class="col-md-6">
-                        <span>{{ lang('ID Card Document') }}</span>
-                        <hr class="m-0">
-                        <div class="mb-2">
-                          <label class="form-label">{{ lang('Document Number') }} <span class="text-danger">*</span></label>
-                          <input class="form-control" type="number" name="" id="documenttBirthFamily">
-                        </div>
-                        <div class="mb-2">
-                          <label class="form-label">{{ lang('Document Date') }} <span class="text-danger">*</span></label>
-                          <input class="form-control" type="text" name="" id="documenttDateFamily">
-                        </div>
-                        <div class="mb-2">
-                          <label class="form-label">{{ lang('Upload Evidance') }} <span class="text-danger">*</span></label>
-                          <input class="form-control" type="file" name="" id="documenttFileFamily">
-                        </div>
-                      </div>
-                    </div> --}}
-                    <div class="mt-3 text-end">
-                        <button class="btn" id="btn-family" type="submit"></button>
-                        <button type="button" class="btn btn-outline-dark" data-bs-dismiss="modal" aria-label="Close">{{ lang('Close') }}</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
-</div>
+@include('content.employees.create-steps.modals.family-modal')
 
 {{-- CONTACT MODAL --}}
 <div class="modal fade" id="martialModal" tabindex="-1" aria-hidden="true">
