@@ -1,4 +1,4 @@
-<form id="create-form-personal-data" method="post">
+<form id="form-personal-data" method="post">
   @csrf
   <div class="text-center">
     <img id="previewImage" src="{{ asset(Storage::url('noavatar.png')) }}" alt="{{ asset(Storage::url('noavatar.png')) }}" class="img-fluid profile-pic">

@@ -309,7 +309,7 @@
 
 
     // START PERSONAL DATA
-    $('#create-form-personal-data').submit(function(event){
+    $('#form-personal-data').submit(function(event){
       event.preventDefault();
       const form = $(this);
       const formPersonal = new FormData()
