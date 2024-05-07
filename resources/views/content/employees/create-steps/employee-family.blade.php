@@ -81,14 +81,13 @@
     <div class="">
       <form>
         <div class="input-group">
-          {{-- <button
-            type="button" class="btn btn-sm btn-primary add-martial {{ $family_doc == null ? 'disabled' : '' }}"
-            data-id="{{ request('identity_card_number') }}"
-            data-action=""
-            data-bs-toggle="modal"
-            data-bs-target="#martialModal">
+          <button type="button" class="btn btn-sm btn-primary add-martial"
+          data-id="{{ request('identity_card_number') }}"
+          disabled
+          data-bs-toggle="modal"
+          data-bs-target="#martialModal">
             <i class="fas fa-plus"></i> {{ lang('Add Data') }}
-          </button> --}}
+          </button>
         </div>
       </form>
     </div>
@@ -126,8 +125,9 @@
             </td>
             <td>
               <button
-                type="button" class="btn edit-family"
-                data-bs-toggle="modal" data-bs-target="#familyModal">
+                type="button" class="btn edit-martial"
+                data-id="{{ $item->employee_identity_number }}"
+                data-bs-toggle="modal" data-bs-target="#martialModal">
                 <i class="text-warning fas fa-pen"></i>
               </button>
             </td>
@@ -150,46 +150,7 @@
 @include('content.employees.create-steps.modals.family-modal')
 
 {{-- CONTACT MODAL --}}
-<div class="modal fade" id="martialModal" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog">
-      <div class="modal-content bg-body">
-          <div class="modal-body">
-              <div class="mb-2">
-                  <h5 id="title-contact"></h5>
-              </div>
-              <form id="form-contact">
-                  @csrf
-                  @method('post')
-                  <input type="hidden" name="id" id="idContact">
-                  <input type="hidden" name="employeeidentitynumber" id="employeeIdentityContact">
-                  <div class="mb-3">
-                      <label class="form-label">{{ lang('Contact Type') }} <span class="text-danger">*</span></label>
-                      <select class="form-select" name="contacttypeid" id="contactType"></select>
-                      <span class="invalid-feedback"></span>
-                  </div>
-                  {{-- <div class="mb-3">
-                      <label class="form-label">{{ lang('Priority') }} <span class="text-danger">*</span></label>
-                      <select class="form-select" name="mainprioritystatus" id="mainPriority">
-                        <option value="">{{ lang('Select') }}</option>
-                        <option value="1">{{ lang('Main') }}</option>
-                        <option value="2">{{ lang('Alternatives') }}</option>
-                      </select>
-                      <span class="invalid-feedback"></span>
-                  </div> --}}
-                  <div class="mb-3">
-                    <label class="form-label">{{ lang('Account Name') }} <span class="text-danger">*</span></label>
-                    <input type="text" class="form-control" name="accountvalue" id="accountValue">
-                    <span class="invalid-feedback"></span>
-                  </div>
-                  <div class="text-end">
-                      <button class="btn" id="button-contact" type="submit"></button>
-                      <button type="button" class="btn btn-outline-dark" data-bs-dismiss="modal" aria-label="Close">{{ lang('Close') }}</button>
-                  </div>
-              </form>
-          </div>
-      </div>
-  </div>
-</div>
+@include('content.employees.create-steps.modals.martial-modal')
 
 {{-- DOCUMENT MODAL --}}
 @include('content.employees.create-steps.modals.family-certificate-modal')
