@@ -537,6 +537,9 @@
       console.log(result);
       if (result === "0") {
         $('#deathDate').removeClass('d-none');
+      } else {
+        $('#deathDate').addClass('d-none');
+        $('#deathDateFamilyMember').val('');
       }
     });
 
@@ -1607,9 +1610,12 @@
       $('#birthDateFamilyMember').val($(this).data('birth_date'));
       $('#genderFamilyMember').html('<option value='+$(this).data('gender_id')+' selected>'+$(this).data('gender')+'</option>');
       $('#livingStatusFamilyMember').val($(this).data('living_status'));
-      if ($(this).data('living_status') === '0') {
+      if ($('#livingStatusFamilyMember').val() === '0') {
         $('#deathDate').removeClass('d-none');
         $('#deathDateFamilyMember').val($(this).data('death_date'));
+      } else {
+        $('#deathDate').addClass('d-none');
+        $('#deathDateFamilyMember').val('');
       }
       $('#btn-family').html('Update');
       $('#btn-family').addClass('btn-warning');
@@ -1726,9 +1732,7 @@
 
     // POST FAMILY
     $('#form-family-data').submit(function(e) {
-        e.preventDefault(); // Prevent default form submission
-
-        // Serialize form data
+        e.preventDefault();
         var formDataFamily = new FormData();
         formDataFamily.append('employeeidentitynumber', $('#employeeIdentityFamily').val());
         formDataFamily.append('familyrelationshipid', $('#familyStatus').val());
@@ -1741,6 +1745,13 @@
         formDataFamily.append('_method', $('#methodFamily').val());
         formDataFamily.append('endpoint', $('#endpointFamily').val());
         formDataFamily.append('id', $('#idFamilyMember').val() ?? "");
+        if ($('#livingStatusFamilyMember').val() === '0') {
+          if ($('#methodFamily').val() === 'put') {
+            formDataFamily.append('deathdate', $('#deathDateFamilyMember').val());
+          } else {
+            formDataFamily.append('death_date', $('#deathDateFamilyMember').val());
+          }
+        }
         Swal.fire({
           title: 'Please Wait !',
           html: 'Processing...',
@@ -1761,13 +1772,24 @@
             processData: false,
             success: function(response) {
               Swal.close();
-              Swal.fire({
-                position: "center",
-                icon: "success",
-                title: "Family Member successfully added",
-                showConfirmButton: false,
-                timer: 1500
-              });
+              if ($('#methodFamily').val() === 'post') {
+                Swal.fire({
+                  position: "center",
+                  icon: "success",
+                  title: "Family Member successfully added",
+                  showConfirmButton: false,
+                  timer: 1500
+                });
+              } else {
+                Swal.fire({
+                  position: "center",
+                  icon: "success",
+                  title: "Family Member successfully updated",
+                  showConfirmButton: false,
+                  timer: 1500
+                });
+              }
+
               location.reload();
             },
             error: function(res) {
@@ -1775,7 +1797,7 @@
               Swal.fire({
                 position: "center",
                 icon: "error",
-                title: "Family Member successfully added",
+                title: "Family Member failed added",
                 showConfirmButton: false,
                 timer: 1500
               });
