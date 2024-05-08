@@ -306,8 +306,6 @@
       }
     }));
 
-
-
     // START PERSONAL DATA
     $('#form-personal-data').submit(function(event){
       event.preventDefault();
