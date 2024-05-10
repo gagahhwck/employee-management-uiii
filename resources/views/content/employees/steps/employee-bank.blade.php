@@ -11,7 +11,7 @@
             <button
                 type="button" class="btn btn-sm btn-primary add-bank"
                 data-bs-toggle="modal"
-                data-id="{{ request('identity_card_number') }}"
+                data-id="{{ $data->employee_identity_number }}"
                 data-bs-target="#modalBank">
                   <i class="fas fa-plus"></i> {{ lang('Add Data') }}
             </button>
@@ -52,7 +52,7 @@
                 type="button" class="btn edit-bank"
                 data-bs-toggle="modal"
                 data-employee_bank_id="{{ $item->employee_bank_id }}"
-                data-id="{{ request('identity_card_number') }}"
+                data-id="{{ $data->employee_identity_number }}"
                 data-bank_id="{{ $item->bank_id }}"
                 data-bank_name="{{ $item->bank_name }}"
                 data-account_number="{{ $item->account_number }}"

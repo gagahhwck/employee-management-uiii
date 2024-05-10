@@ -8,7 +8,7 @@
     <div>
       <button
         type="button" class="btn btn-sm btn-primary add-family"
-        data-id="{{ request('identity_card_number') }}"
+        data-id="{{ $data->employee_identity_number }}"
         data-family_card="{{ $family_doc == null ? 0 : 1 }}">
         <i class="fas fa-plus"></i> {{ lang('Add Data') }}
       </button>
@@ -42,7 +42,7 @@
             <td>
               <button
                 type="button" class="btn edit-family"
-                data-id_employee_family="{{ request('identity_card_number') }}"
+                data-id_employee_family="{{ $data->employee_identity_number }}"
                 data-family_id="{{ $item->employee_family_id }}"
                 data-family_relation_id="{{ $item->family_relationship_id }}"
                 data-relations="{{ $item->relations }}"
@@ -82,7 +82,7 @@
       <form>
         <div class="input-group">
           <button type="button" class="btn btn-sm btn-primary add-martial"
-          data-id="{{ request('identity_card_number') }}"
+          data-id="{{ $data->employee_identity_number }}"
           disabled
           data-bs-toggle="modal"
           data-bs-target="#martialModal">

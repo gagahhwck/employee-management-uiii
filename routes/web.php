@@ -18,6 +18,7 @@ use App\Http\Controllers\PersonalEmployeeController;
 use App\Http\Controllers\PerformanceReportController;
 use App\Http\Controllers\ManagementEmployeeController;
 use App\Http\Controllers\EmployeeDataApprovalController;
+use App\Http\Controllers\ManagementPayrollController;
 use App\Http\Controllers\ManagementStatusController;
 use App\Http\Controllers\StructurOrganizationController;
 
@@ -102,4 +103,5 @@ Route::group(['middleware' => ['web', 'auth']], function () {
   // route::get('/struktur-organisasi/data-sotk/{id}',[StructurOrganizationController::class, 'edit_sotk'])->name('edit-sotk');
   Route::resource('struktur-organisasi', StructurOrganizationController::class)->name('index', 'organizational-structure.data-sotk.index');
   Route::get('/kelola-posisi', [StructurOrganizationController::class, 'employee_position'])->name('organizational-structure.struktur-organisasi');
+  Route::resource('/kelola-penggajian', ManagementPayrollController::class)->name('index', 'payroll.manage-salary');
 });

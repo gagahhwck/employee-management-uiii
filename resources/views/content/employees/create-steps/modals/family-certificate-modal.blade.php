@@ -8,8 +8,8 @@
       <form id="form-family-card">
         @csrf
         <div class="modal-body">
-          <input type="text" id="employeeNameFamily">
-          <input type="text" id="identity-card-number">
+          <input type="hidden" id="employeeNameFamily">
+          <input type="hidden" id="identity-card-number">
           <div class="mb-2">
             <label class="form-label">{{ lang('Document Number') }}</label>
             <input class="form-control" type="text" name="letternumber" id="DocNumFamilyCard" placeholder="{{ lang('Document Number') }}" oninput="this.value = this.value.toUpperCase()">

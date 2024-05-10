@@ -11,7 +11,7 @@
             <button
                 type="button" class="btn btn-sm btn-primary add-address"
                 data-bs-toggle="modal"
-                data-id="{{ request('identity_card_number') }}"
+                data-id="{{ $data->employee_identity_number }}"
                 data-bs-target="#addressModal">
                 <i class="fas fa-plus"></i> {{ lang('Add Data') }}
             </button>
@@ -75,7 +75,7 @@
         <div class="input-group">
           <button
             type="button" class="btn btn-sm btn-primary add-contact"
-            data-id="{{ request('identity_card_number') }}"
+            data-id="{{ $data->employee_identity_number }}"
             data-bs-toggle="modal"
             data-bs-target="#contactModal">
             <i class="fas fa-plus"></i> {{ lang('Add Data') }}
