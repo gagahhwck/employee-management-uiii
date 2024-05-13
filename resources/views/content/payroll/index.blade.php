@@ -30,61 +30,67 @@
 
 @section('page-script')
 <script>
-  $('document').ready(function(){
-    $('#table-payroll').DataTable({
-        lengthMenu: [
-            [10, 25, 50, 100, -1],
-            [10, 25, 50, 100, "All"]
-        ],
-        order: [[0, 'desc']],
-        dom: 'Bfrtip',
-        buttons: [
-          // {
-          //     text: "{{ lang('Add') }}",
-          //     className: "btn btn-primary",
-          //     action: function (e, dt, node, config) {
-          //         window.location.href = baseUrl + "/data-pegawai/create";
-          //     }
-          // },
-          // {
-          //     text: "{{ lang('Edit') }}",
-          //     className: "btn btn-warning",
-          //     action: function (e, dt, node, config) {
-          //         window.location.href = baseUrl + "/data-pegawai/" + $response.employee_identity_number + '/edit';
-          //     }
-          // },
-          // {
-          //     extend: 'collection',
-          //     text: "{{ lang('Export') }}",
-          //     className: "btn btn-secondary",
-          //     buttons: [
-          //         'copy',
-          //         'excel',
-          //         'csv',
-          //         'print'
-          //     ]
-          // },
-        ],
-        responsive: true,
-        language: {
-            searchPlaceholder: "{{ lang('Search') }}",
-            search: "",
-            lengthMenu: "MENU",
-            paginate: {
-                previous: "<i class='fa-solid fa-less-than'></i>",
-                next: "<i class='fa-solid fa-greater-than'></i>"
-            }
-        },
-      });
-
-      setTimeout(() => {
-          $(".dt-button").removeClass('dt-button');
-          $(".buttons-html5").addClass('btn');
-          $(".buttons-html5").addClass('btn-secondary');
-          $(".buttons-print").addClass('btn');
-          $(".buttons-print").addClass('btn-secondary');
-      }, 100);
+$('document').ready(function(){
+  $('#table-payroll').DataTable({
+    lengthMenu: [[10, 25, 50, -1], [10, 25, 50, "All"]],
+    order: [[0, 'desc']],
+    dom: 'Bfrtip',
+    displayLength: 20,
+    responsive: true,
+    language: {
+      searchPlaceholder: "{{ lang('Search') }}",
+      search: "",
+      lengthMenu: "MENU",
+      paginate: {
+        previous: "<i class='fa-solid fa-less-than'></i>",
+        next: "<i class='fa-solid fa-greater-than'></i>"
+      }
+    },
+    buttons: [
+      {
+        extend: 'copy',
+        text: 'Copy',
+        className: 'btn btn-secondary'
+      },
+      {
+        extend: 'csv',
+        text: 'CSV',
+        className: 'btn btn-secondary'
+      },
+      {
+        extend: 'excel',
+        text: 'Excel',
+        className: 'btn btn-secondary'
+      },
+      {
+        extend: 'pdf',
+        text: 'PDF',
+        className: 'btn btn-secondary'
+      },
+      {
+        extend: 'print',
+        text: 'Print',
+        className: 'btn btn-secondary'
+      }
+    ]
   });
+
+  setTimeout(() => {
+    $(".dt-button").removeClass('dt-button');
+    $(".buttons-copy").addClass('btn');
+    $(".buttons-copy").addClass('btn-secondary');
+    $(".buttons-csv").addClass('btn');
+    $(".buttons-csv").addClass('btn-secondary');
+    $(".buttons-excel").addClass('btn');
+    $(".buttons-excel").addClass('btn-secondary');
+    $(".buttons-pdf").addClass('btn');
+    $(".buttons-pdf").addClass('btn-secondary');
+    $(".buttons-print").addClass('btn');
+    $(".buttons-print").addClass('btn-secondary');
+  }, 100);
+
+});
+
 </script>
 @endsection
 
@@ -108,7 +114,7 @@
     <table id="table-payroll" class="table table-bordered">
       <thead>
         <tr>
-          <th>#</th>
+          <th><input type="checkbox" name="check_all" id="checkAll"></th>
           <th>{{ lang('Fullname') }}</th>
           <th>{{ lang('Basic Salary') }}</th>
           <th>{{ lang('Allowance') }}</th>
@@ -116,15 +122,14 @@
           <th>{{ lang('Deduction') }}</th>
           <th>{{ lang('Benefit') }}</th>
           <th>{{ lang('Total') }}</th>
-          <th></th>
+          <th>{{ lang('Action') }}</th>
         </tr>
       </thead>
       <tbody>
         @foreach ($response as $item)
         <tr>
-          <td><input type="checkbox"></td>
+          <td><input type="checkbox" name="check_once" id="checkOnce"></td>
           <td>{{ $item->name }}</td>
-          <td></td>
           <td></td>
           <td></td>
           <td></td>

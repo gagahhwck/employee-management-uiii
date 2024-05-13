@@ -2036,6 +2036,31 @@
     });
     // END POST MARITAL STATUS
 
+    // BTN FINISH
+    $('#finishBtn').click(function(){
+      Swal.fire({
+        title: "Request email?",
+        text: "Do you want to request an email as well as IT Ticketing?",
+        icon: "info",
+        showDenyButton: true,
+        showCancelButton: false,
+        confirmButtonText: "Yes, request",
+        denyButtonText: `No`
+      }).then((result) => {
+        if (result.isConfirmed) {
+          $('#requestModal').modal('show');
+        } else if (result.isDenied) {
+          Swal.fire({
+            position: "center",
+            icon: "success",
+            title: "All data successfully saved",
+            showConfirmButton: false,
+            timer: 1500
+          });
+          location.href = baseUrl + '/data-pegawai';
+        }
+      });
+    })
 
   });
 

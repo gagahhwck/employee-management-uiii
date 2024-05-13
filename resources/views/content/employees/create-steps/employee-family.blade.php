@@ -141,7 +141,7 @@
       </table>
       <div class="text-center">
         <button class="btn btn-sm btn-primary btn-prev" data-id="4" type="button">{{ lang('Back') }}</button>
-        <a class="btn btn-sm btn-success" href="{{ route('employee-data.data-pegawai') }}">Finish</a>
+        <button class="btn btn-sm btn-success" type="button" id="finishBtn">Finish</button>
       </div>
     </div>
   </div>
@@ -154,3 +154,6 @@
 
 {{-- DOCUMENT MODAL --}}
 @include('content.employees.create-steps.modals.family-certificate-modal')
+
+{{-- REQUEST EMAIL MODAL --}}
+@include('content.employees.create-steps.modals.request-modal')

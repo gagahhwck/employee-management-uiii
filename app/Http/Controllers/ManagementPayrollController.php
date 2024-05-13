@@ -24,7 +24,7 @@ class ManagementPayrollController extends Controller
      */
     public function create()
     {
-        //
+        //create
     }
 
     /**

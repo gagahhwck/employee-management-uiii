@@ -94,7 +94,6 @@ class ManagementEmployeeController extends Controller
     // } else {
     //   return view('errors.403');
     // }
-
   }
 
   /**

@@ -33,7 +33,7 @@
             </tr>
         </thead>
         <tbody class="table-border-bottom-0">
-          @forelse ($banks as $item)
+          @forelse ($bank as $item)
           <tr>
             <td>{{ $item->bank_name }}</td>
             <td>{{ $item->account_number }}</td>
