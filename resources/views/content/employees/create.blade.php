@@ -22,6 +22,7 @@
 <script src="{{asset('assets/vendor/libs/formvalidation/dist/js/FormValidation.min.js')}}"></script>
 <script src="{{asset('assets/vendor/libs/formvalidation/dist/js/plugins/Bootstrap5.min.js')}}"></script>
 <script src="{{asset('assets/vendor/libs/formvalidation/dist/js/plugins/AutoFocus.min.js')}}"></script>
+<script src="https://cdn.tiny.cloud/1/tmwu3x0cl9c677xhgssiedzv2pd43foqp1loehta75dw2lus/tinymce/6/tinymce.min.js" referrerpolicy="origin"></script>
 @endsection
 
 @section('page-style')

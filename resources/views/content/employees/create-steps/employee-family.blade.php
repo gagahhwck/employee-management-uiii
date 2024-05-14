@@ -141,7 +141,7 @@
       </table>
       <div class="text-center">
         <button class="btn btn-sm btn-primary btn-prev" data-id="4" type="button">{{ lang('Back') }}</button>
-        <button class="btn btn-sm btn-success" type="button" id="finishBtn">Finish</button>
+        <button class="btn btn-sm btn-success" data-id="{{ request('identity_card_number') }}" type="button" id="finishBtn">Finish</button>
       </div>
     </div>
   </div>

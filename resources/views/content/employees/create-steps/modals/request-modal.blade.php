@@ -8,10 +8,22 @@
       <form id="form-request">
       @csrf
         <div class="modal-body">
-          <textarea class="form-control" name="" id="" cols="30" rows="10"></textarea>
           <div class="mb-3">
-            <label class="form-label">{{ lang('Account Name') }} <span class="text-danger">*</span></label>
-            <input type="text" class="form-control" name="accountvalue" id="accountValue">
+            <label class="form-label">{{ lang('Project Name') }} <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" name="project_name" id="projectName" readonly>
+            <span class="invalid-feedback"></span>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">{{ lang('Project Category') }} <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" value="Create Email UIII" readonly>
+            <span class="invalid-feedback"></span>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">{{ lang('Date & Time') }} <span class="text-danger">*</span></label>
+            <div class="input-group">
+              <input class="form-control" type="date" name="date" id="dateRequest" value="{{ date('Y-m-d') }}" readonly>
+              <input class="form-control" type="time" name="time" id="timeRequest" value="{{ date('H:i') }}" readonly>
+            </div>
             <span class="invalid-feedback"></span>
           </div>
         </div>

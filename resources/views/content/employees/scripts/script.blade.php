@@ -2037,6 +2037,8 @@
     // END POST MARITAL STATUS
 
     // BTN FINISH
+    let employeeNameRequest = '';
+    tiny_editor('#descValue');
     $('#finishBtn').click(function(){
       Swal.fire({
         title: "Request email?",
@@ -2048,7 +2050,27 @@
         denyButtonText: `No`
       }).then((result) => {
         if (result.isConfirmed) {
-          $('#requestModal').modal('show');
+          Swal.fire({
+            title: 'Please Wait !',
+            html: 'Processing...',
+            allowOutsideClick: false,
+            allowEscapeKey: false,
+            didOpen: () => {
+                Swal.showLoading();
+            },
+          });
+          // START GET PERSONAL EMPLOYEE
+          $.ajax({
+            url: apiUrl + '/77a5b48a29591d1639eb4d02ed7fc07b/'+ $(this).data('id'),
+            type: 'get',
+            success: function(response){
+              Swal.close();
+              $('#requestModal').modal('show');
+              $('#projectName').val('REQUEST NEW EMAIL FOR '+ response.Data[0].name);
+              employeeNameRequest = response.Data[0].name;
+            }
+          })
+          // END GET PERSONAL EMPLOYEE
         } else if (result.isDenied) {
           Swal.fire({
             position: "center",
@@ -2061,6 +2083,43 @@
         }
       });
     })
+    // BTN FINISH
+
+    // START REQUEST EMAIL
+    $('#form-request').submit(function(e){
+      e.preventDefault();
+      var formRequest = new FormData();
+      formRequest.append('project_name', $('#projectName').val());
+      formRequest.append('project_cat_code', '/RQST/IT.UIII/MAIL/CU/VII/');
+      formRequest.append('date', $('#dateRequest').val());
+      formRequest.append('time', $('#timeRequest').val());
+      formRequest.append('desc', `Hello Service Desk, I need a new email for new employee. We need email imiditely. Thank you Service Desk`);
+
+      $.ajax({
+        url: apiUrl + '/ticket',
+        type: 'POST',
+        data: formRequest,
+        processData: false,
+        contentType: false,
+        success: function(response){
+          if (response.success || response.status == 'Success') {
+            Swal.fire({
+              position: "center",
+              icon: "success",
+              title: "Ticket is requested",
+              showConfirmButton: false,
+              timer: 1500
+            });
+            location.href = baseUrl + '/data-pegawai';
+          }
+        },
+        error: function(res){
+          Swal.close();
+          toastr.error(JSON.parse(res.responseText).message);
+        }
+      });
+    })
+    // END REQUEST EMAIL
 
   });
 
