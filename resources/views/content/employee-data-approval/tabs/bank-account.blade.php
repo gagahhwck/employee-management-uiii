@@ -28,11 +28,33 @@
         <td>{{ $item->employee_identity_number }}</td>
         <td>{{ $item->identifynumber }}</td>
         <td>{{ $item->fullname }}</td>
-        <td>{{ date('d m Y', strtotime($item->maxdates)) }}</td>
+        <td>{{ date('d/m/Y', strtotime($item->maxdates)) }}</td>
         <td class="text-center">{{ $item->sumofapprovaldoc }}</td>
-        <td><button class="btn"><i class="text-info fas fa-info-circle"></i></button></td>
+        <td>
+          <button class="btn detail-bank"
+          data-employee_name="{{ $item->fullname }}"
+          data-employee_indentity_number="{{ $item->employee_identity_number }}"
+          data-bs-toggle="modal"
+          data-bs-target="#approveBankModal">
+            <i class="text-info fas fa-info-circle"></i>
+          </button>
+        </td>
       </tr>
       @endforeach
     </tbody>
   </table>
+</div>
+
+{{-- modal bank document --}}
+<div class="modal fade" id="approveBankModal" data-bs-backdrop="static" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header mb-3">
+          <h5 id="title-bank"></h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body-bank">
+        </div>
+      </div>
+  </div>
 </div>

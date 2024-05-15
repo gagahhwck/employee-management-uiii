@@ -9,6 +9,27 @@
 <script src="{{ asset(mix('assets/vendor/js/menu.js')) }}"></script>
 <script src="{{ asset('assets/vendor/libs/toastr/toastr.js') }}"></script>
 <script src="{{ asset('assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
+<script src="{{asset('assets/vendor/libs/datatables/jquery.dataTables.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/datatables-bs5/datatables-bootstrap5.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/datatables-responsive/datatables.responsive.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/datatables-checkboxes-jquery/datatables.checkboxes.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/datatables-buttons/datatables-buttons.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/jszip/jszip.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/pdfmake/pdfmake.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/datatables-buttons/buttons.html5.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/datatables-buttons/buttons.print.js')}}"></script>
+<!-- Flat Picker -->
+<script src="{{asset('assets/vendor/libs/moment/moment.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/flatpickr/flatpickr.js')}}"></script>
+<!-- Row Group JS -->
+<script src="{{asset('assets/vendor/libs/datatables-rowgroup/datatables.rowgroup.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/datatables-rowgroup-bs5/rowgroup.bootstrap5.js')}}"></script>
+<!-- Form Validation -->
+<script src="{{asset('assets/vendor/libs/formvalidation/dist/js/FormValidation.min.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/formvalidation/dist/js/plugins/Bootstrap5.min.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/formvalidation/dist/js/plugins/AutoFocus.min.js')}}"></script>
 
 @yield('vendor-script')
 <!-- END: Page Vendor JS-->
@@ -760,6 +781,35 @@
                 $(btn).html('<i class="fas fa-eye-slash"></i>');
             }
         });
+    }
+
+    function table_datatable(element_table) {
+      $(element_table).DataTable({
+        lengthMenu: [
+            [10, 25, 50, 100, -1],
+            [10, 25, 50, 100, "All"]
+        ],
+        order: [[0, 'asc']],
+        dom: 'Bfrtip',
+        responsive: true,
+        language: {
+            searchPlaceholder: "{{ lang('Search') }}",
+            search: "",
+            lengthMenu: "MENU",
+            paginate: {
+                previous: "<i class='fa-solid fa-less-than'></i>",
+                next: "<i class='fa-solid fa-greater-than'></i>"
+            }
+        },
+      });
+
+      setTimeout(() => {
+        $(".dt-button").removeClass('dt-button');
+        $(".buttons-html5").addClass('btn');
+        $(".buttons-html5").addClass('btn-secondary');
+        $(".buttons-print").addClass('btn');
+        $(".buttons-print").addClass('btn-secondary');
+      }, 100);
     }
 
     document.addEventListener("keydown", function(event) {
