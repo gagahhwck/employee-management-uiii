@@ -141,7 +141,7 @@
       </table>
       <div class="text-center">
         <button class="btn btn-sm btn-primary btn-prev" data-id="4" type="button">{{ lang('Back') }}</button>
-        <a class="btn btn-sm btn-success" href="{{ route('employee-data.data-pegawai') }}">Finish</a>
+        <a class="btn btn-sm btn-success" href="{{ !hasPermission('old-admin-sdm') ? route('employee-data.data-pegawai') : route('employee-data.personal') }}">Finish</a>
       </div>
     </div>
   </div>
