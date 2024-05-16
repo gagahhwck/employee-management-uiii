@@ -86,7 +86,7 @@ class PersonalEmployeeController extends Controller
       $family_doc = json_decode(http_request('get', '/20764598aa9148dd2e81dff88ab7e247/' . $id . '/1/7', request()->all()))->Data;
       $family_doc = isset($family_doc[0]) ? $family_doc[0] : null;
       $marital = json_decode(http_request('get', '/ce615625f27ad8a56a45037ab2364141/' . $id, request()->all()))->Data;
-      return view('content.employees.edit', compact('data', 'address', 'contacts', 'educations', 'bank', 'family', 'marital', 'family_doc'));
+      return view('content.personal-employee.edit', compact('data', 'address', 'contacts', 'educations', 'bank', 'family', 'marital', 'family_doc'));
     }
 
     /**
