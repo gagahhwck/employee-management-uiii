@@ -11,7 +11,7 @@
           <button
               type="button" class="btn btn-sm btn-primary add-position"
               data-bs-toggle="modal"
-              data-bs-target="#addPositionModal">
+              data-bs-target="#positionModal">
               <i class="fas fa-plus"></i> {{ lang('Add Position') }}
           </button>
         </div>
@@ -64,4 +64,4 @@
   </div>
 </div>
 
-@include('content.structure-organization.modals.add-position-modal')
+@include('content.structure-organization.modals.position-modal')

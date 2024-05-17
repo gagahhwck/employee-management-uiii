@@ -6,7 +6,7 @@
   </div>
   <div class="mb-3">
     <label class="form-label">{{ lang('Previous SOTK') }} <span class="text-danger">*</span></label>
-    <select class="form-select" name="orgverprevid" id="previousId"></select>
+    <select class="form-select" name="orgverprevid" id="OrgPrevId"></select>
   </div>
   <div class="mb-3">
     <label class="form-label">{{ lang('Description') }}</label>
@@ -15,13 +15,13 @@
   <div class="mb-3">
     <label class="form-label">{{ lang('Active Status') }}</label>
     <select class="form-select" name="activestatus">
+      <option value="">{{ lang('Select') }}</option>
       <option value="0">{{ lang('No') }}</option>
       <option value="1">{{ lang('Yes') }}</option>
     </select>
   </div>
   <div class="text-center">
     <a class="btn btn-sm btn-outline-secondary" href="{{ route('organizational-structure.data-sotk.index') }}">{{ lang('Back') }}</a>
-    <button class="btn btn-sm btn-success" type="submit">{{ lang('Submit') }}</button>
-    <button class="btn btn-sm btn-primary btn-next" data-id="2" type="button">{{ lang('Next') }}</button>
+    <button class="btn btn-sm btn-primary" type="submit">{{ lang('Next') }}</button>
   </div>
 </form>

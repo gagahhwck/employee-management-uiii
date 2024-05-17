@@ -62,6 +62,7 @@
 
 @section('page-script')
 <script src="{{asset('assets/js/wizard-sotk-data.js')}}"></script>
+<script src="{{asset('assets/js/wizard-position-data.js')}}"></script>
 @include('content.structure-organization.scripts.script')
 @endsection
 
@@ -94,7 +95,7 @@
     @include('content.structure-organization.step', ['id' => 'position-data', 'no' => '3', 'icon' => '<i class="fa-solid fa-3"></i>','title' => 'Position Data'])
   </div>
 
-  <div id="wizard-checkout-form" class="bs-stepper-content border-top">
+    <div id="wizard-checkout-form" class="bs-stepper-content border-top">
       <!-- DATA SOTK -->
       <div id="data-sotk" class="content">
         @include('content.structure-organization.steps.sotk')

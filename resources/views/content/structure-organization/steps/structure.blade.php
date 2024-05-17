@@ -11,7 +11,8 @@
           <button
               type="button" class="btn btn-sm btn-primary add-structure"
               data-bs-toggle="modal"
-              data-bs-target="#modalStructure">
+              data-bs-target="#modalStructure"
+              data-org_ver_id="{{ request('id') }}">
               <i class="fas fa-plus"></i> {{ lang('Add Structure') }}
           </button>
         </div>
@@ -42,7 +43,7 @@
             <td>
               <button type="button" class="btn edit-structure"
                 data-bs-toggle="modal"
-                data-bs-target="#editStructure"
+                data-bs-target="#modalStructure"
                 data-id="{{ $item->worklocationid }}"
                 data-orgverid="{{ request('id') }}"
                 data-category_id="{{ $item->categoryid }}"
@@ -62,5 +63,4 @@
   </div>
 </div>
 
-@include('content.structure-organization.modals.edit-sotk-modal')
-@include('content.structure-organization.modals.add-sotk-modal')
+@include('content.structure-organization.modals.structure-modal')
