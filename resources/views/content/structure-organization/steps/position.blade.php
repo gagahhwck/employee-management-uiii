@@ -65,3 +65,4 @@
 </div>
 
 @include('content.structure-organization.modals.position-modal')
+@include('content.structure-organization.modals.job-desc-modal')

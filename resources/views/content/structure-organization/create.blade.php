@@ -62,7 +62,6 @@
 
 @section('page-script')
 <script src="{{asset('assets/js/wizard-sotk-data.js')}}"></script>
-<script src="{{asset('assets/js/wizard-position-data.js')}}"></script>
 @include('content.structure-organization.scripts.script')
 @endsection
 

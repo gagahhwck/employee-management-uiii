@@ -125,26 +125,26 @@
 
     // ===== POST NEW STRUKTUR =====
     $('#form-structure').submit(function(event){
-          event.preventDefault();
-          const form = $(this);
-          const formDataDocs = new FormData();
-          formDataDocs.append('letternumber', $("#letterNumberStructure").val() ?? "");
-          formDataDocs.append('name', $("#letterTitleStructure").val() ?? "");
-          formDataDocs.append('desc', $("#letterDescriptionStructure").val() ?? "");
-          formDataDocs.append('docid', $("#decreeDocument").val() ?? "");
-          if ($("#decisionLetterStructure")[0].files.length > 0) {
-            formDataDocs.append('url', ($("#decisionLetterStructure")[0].files[0]));
-          }
-          formDataDocs.append('_method',$('#methodDocStructure').val());
-          formDataDocs.append('endpoint', $('#endpointDocStructure').val());
-          Swal.fire({
-              title: 'Please Wait !',
-              html: 'Processing...',
-              allowOutsideClick: false,
-              allowEscapeKey: false,
-              didOpen: () => {
-                  Swal.showLoading();
-              },
+        event.preventDefault();
+        const form = $(this);
+        const formDataDocs = new FormData();
+        formDataDocs.append('letternumber', $("#letterNumberStructure").val() ?? "");
+        formDataDocs.append('name', $("#letterTitleStructure").val() ?? "");
+        formDataDocs.append('desc', $("#letterDescriptionStructure").val() ?? "");
+        formDataDocs.append('docid', $("#decreeDocument").val() ?? "");
+        if ($("#decisionLetterStructure")[0].files.length > 0) {
+          formDataDocs.append('url', ($("#decisionLetterStructure")[0].files[0]));
+        }
+        formDataDocs.append('_method',$('#methodDocStructure').val());
+        formDataDocs.append('endpoint', $('#endpointDocStructure').val());
+        Swal.fire({
+            title: 'Please Wait !',
+            html: 'Processing...',
+            allowOutsideClick: false,
+            allowEscapeKey: false,
+            didOpen: () => {
+                Swal.showLoading();
+            },
           });
           if ($('#decisionLetterStructure')[0].files.length > 0) {
             $.ajax({
@@ -232,7 +232,7 @@
                 }
               });
             }
-          });
+            });
           } else {
             const dataStructure = new FormData();
             dataStructure.append('worklocationid', $("#workLocationId").val() ?? "");
@@ -290,35 +290,74 @@
       });
       // ===== END POST STRUKTUR =====
 
-    $('#parentStructureEdit').select2(data_select2({
-      placeholder: 'Select',
-      dropdownParent: '#editStructure',
-      url: apiUrl + '/64d4f7003b9cc79b015f2abad3be857d',
-      callback: (response) => response.data.map(function(item) {
-        return {
-            id: item.worklocationid,
-            text: item.name,
-            tier: item.tier
-        }
-      })
-    }));
+      $('#form-position').submit(function(event){
+        event.preventDefault();
+        const form = $(this);
+        const formPosition = new FormData();
+        formPosition.append('category', $('#positionCategoryId').val());
+        formPosition.append('name', $('#positionName').val());
+        formPosition.append('desc', $('#positionDescription').val());
+        formPosition.append('worklocationid', $('#positionSructureId').val());
+        formPosition.append('tier', $('#tierPosition').val());
+        formPosition.append('startdate', $('#startDatePosition').val());
+        formPosition.append('parentid', $('#positionBossId').val());
+        formPosition.append('positionprevid', $('#previousPositionId').val());
+        formPosition.append('isleader', $('#isLeader').val());
+        formPosition.append('endpoint', $('#endpointPosition').val());
+        formPosition.append('_method', $('#methodPosition').val());
+        Swal.fire({
+          title: 'Please Wait !',
+          html: 'Processing...',
+          allowOutsideClick: false,
+          allowEscapeKey: false,
+          didOpen: () => {
+              Swal.showLoading();
+          },
+        });
+        $.ajax({
+          url: apiUrl + $('#endpointPosition').val(),
+          type: 'post',
+          data: formPosition,
+          processData: false,
+          contentType: false,
+          success: function(response) {
+            Swal.close();
+            $('#positionId').val(response.positionid);
+            $('#positionModal').modal('hide');
+            $('#jobDescriptionModal').modal('show');
+          },
+          error: function(res) {
+            Swal.close();
+            toastr.error(JSON.parse(res.responseText).message);
+            $.each((JSON.parse(res.responseText).data), function(i, e) {
+              toastr.error(e);
+              if (!$(form).find("[name='" + i + "']").hasClass('is-invalid')) {
+                $(form).find("[name='" + i + "']").addClass('is-invalid');
+                $(form).find("[name='" + i + "']").siblings('.invalid-feedback').html(e);
+                if ($(form).find("[name='" + i + "']").is(':radio')) {
+                    $(form).find("[name='" + i + "']").parent().parent()
+                        .siblings(
+                            '.invalid-feedback').html(e);
+                }
+                if ($(form).find("[name='" + i + "']").is(':checkbox')) {
+                    $(form).find("[name='" + i + "']").parent().parent()
+                        .siblings(
+                            '.invalid-feedback').html(e);
+                }
+                if (focus) {
+                    $(form).find("[name='" + i + "']").focus();
+                    focus = false;
+                }
+              }
+            });
+          }
+        });
+      });
 
     $('#previousStructure').select2(data_select2({
       placeholder: 'Select',
       dropdownParent: '#modalStructure',
       url: apiUrl + '/64d4f7003b9cc79b015f2abad3be857d',
-      callback: (response) => response.data.map(function(item) {
-        return {
-            id: item.worklocationid,
-            text: item.name,
-        }
-      })
-    }));
-
-    $('#previousStructureEdit').select2(data_select2({
-      placeholder: 'Select',
-      dropdownParent: '#editStructure',
-      url: apiUrl + '/3dc0984f96abc8947f046c225c87e47e',
       callback: (response) => response.data.map(function(item) {
         return {
             id: item.worklocationid,
@@ -342,6 +381,22 @@
         $("#previousStructure").removeAttr("disabled");
       } else {
         $("#previousStructure").attr("disabled", "disabled");
+      }
+    });
+
+    $('#hasBoss').change(function(){
+      if ($(this).val() == "1") {
+        $("#positionBossId").removeAttr("disabled");
+      } else {
+        $("#positionBossId").attr("disabled", "disabled");
+      }
+    });
+
+    $('#hasPrevious').change(function(){
+      if ($(this).val() == "1") {
+        $("#previousPositionId").removeAttr("disabled");
+      } else {
+        $("#previousPositionId").attr("disabled", "disabled");
       }
     });
 
@@ -405,8 +460,60 @@
       })
     }));
 
+    $('#positionBossId').select2(data_select2({
+      placeholder: 'Select',
+      dropdownParent: '#positionModal',
+      url: apiUrl + '/3dc0984f96abc8947f046c225c87e47e',
+      callback: (response) => response.data.map(function(item) {
+        return {
+            id: item.id,
+            text: item.name,
+        }
+      })
+    }));
+
+    $('#previousPositionId').select2(data_select2({
+      placeholder: 'Select',
+      dropdownParent: '#positionModal',
+      url: apiUrl + '/23ae2d0c8be40bf0fad561a554101644',
+      callback: (response) => response.data.map(function(item) {
+        return {
+            id: item.id,
+            text: item.name,
+        }
+      })
+    }));
+
+    $('#positionSructureId').select2(data_select2({
+      placeholder: 'Select',
+      dropdownParent: '#positionModal',
+      url: apiUrl + '/64d4f7003b9cc79b015f2abad3be857d/'+ {{ request('id') }},
+      callback: (response) => response.data.map(function(item) {
+        return {
+            id: item.worklocationid,
+            text: item.name,
+        }
+      })
+    }));
+
+
     $('.add-position').click(function(){
       $('#title-position').html('Add Position');
+      $('#positionCategoryId').html('');
+      $('#positionName').val('');
+      $('#positionDescription').val('');
+      $('#hasBoss').val('');
+      $('#hasPrevious').val('');
+      $('#positionSructureId').html('');
+      $('#level').val('');
+      $('#startDate').val('');
+      $('#positionBossId').html('');
+      $('#previousPositionId').html('');
+      $('#startDatePosition').val('');
+      $('#isLeader').val('');
+      $('#tierPosition').val('');
+      $('endpointPosition').val('/0daede0f4656cf5f309cbd16d32e620b');
+      $('#methodPosition').val('post');
     });
 
     $("#parentStructure").change(function () {
