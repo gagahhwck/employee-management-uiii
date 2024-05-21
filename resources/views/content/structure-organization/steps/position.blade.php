@@ -42,12 +42,31 @@
               {!! $item->positionactivestatus == 1 ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}
             </td>
             <td>
-              <button type="button" class="btn edit-position"
+              <button type="button" class="btn px-1 edit-jobdesc"
                 data-bs-toggle="modal"
-                data-bs-target="#editPositionModal"
+                data-bs-target="#jobDescriptionModal"
+                data-position_id="{{ $item->positionid }}"
+                title="{{ lang('Edit Job Description') }}">
+                <i class="text-info fa-solid fa-list"></i>
+              </button>
+              <button type="button" class="btn px-1 edit-position"
+                data-bs-toggle="modal"
+                data-bs-target="#positionModal"
+                data-category="{{ $item->category }}"
                 data-id="{{ $item->positionid }}"
+                data-name="{{ $item->name }}"
+                data-desc="{{ $item->desc }}"
+                data-work_location_id="{{ $item->worklocationid }}"
+                data-work_location_name="{{ $item->worklocationname }}"
+                data-parent_id="{{ $item->positionparentid }}"
+                data-parent_name="{{ $item->parentname }}"
+                data-prev_id="{{ $item->positionprevid }}"
+                data-prev_name="{{ $item->positionprevname }}"
+                data-main_position_status="{{ $item->positionmainstatus }}"
+                data-tier_position="{{ $item->tier }}"
+                data-date="{{ $item->startdate }}"
                 data-org_ver_id="{{ request('id') }}"
-                >
+                title="{{ lang('Edit Position') }}">
                 <i class="text-warning fas fa-pen"></i>
               </button>
             </td>

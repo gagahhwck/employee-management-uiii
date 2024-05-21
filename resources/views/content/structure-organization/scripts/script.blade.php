@@ -123,6 +123,126 @@
     });
     // ===== END EDIT STRUKTUR =====
 
+    // ===== START ADD POSITION =====
+    $('.add-position').click(function(){
+      $('#title-position').html('Add Position');
+      $('#positionCategoryId').html('');
+      $('#positionName').val('');
+      $('#positionDescription').val('');
+      $('#hasBoss').val('');
+      $('#hasPrevious').val('');
+      $('#positionSructureId').html('');
+      $('#level').val('');
+      $('#startDate').val('');
+      $('#positionBossId').html('');
+      $('#previousPositionId').html('');
+      $('#startDatePosition').val('');
+      $('#isLeader').val('');
+      $('#tierPosition').val('');
+      $('endpointPosition').val('/0daede0f4656cf5f309cbd16d32e620b');
+      $('#methodPosition').val('post');
+    });
+    // ===== END ADD POSITION =====
+
+    // ===== START EDIT POSITION =====
+    $('.edit-position').click(function(){
+      $('#title-position').html('Edit Position');
+      Swal.fire({
+        title: 'Please Wait !',
+        html: 'Fetching Data...',
+        allowOutsideClick: false,
+        allowEscapeKey: false,
+        didOpen: () => {
+            Swal.showLoading();
+        },
+      });
+      // GET CATEGORY POSITION
+      $.ajax({
+        url: apiUrl + '/d707940521a9c64579d7c70d7bf5089b/'+ $(this).data('category'),
+        type: 'GET',
+        success: function(response) {
+          Swal.close();
+          $('#positionCategoryId').html(`<option value='${response.data[0].id}' selected>${response.data[0].name}</option>`);
+        },
+      })
+      // END CATEGORY POSITION
+      $('#position-id').val($(this).data('id'));
+      $('#positionName').val($(this).data('name'));
+      $('#positionDescription').html($(this).data('desc'));
+      $('#positionSructureId').html(`<option value='${$(this).data('work_location_id')}' selected>${$(this).data('work_location_name')}</option>`);
+      $('#startDatePosition').val($(this).data('date'));
+      $('#hasBossId').val($(this).data('parent_id'));
+      $('#hasPrevId').val($(this).data('prev_id'));
+      $('#methodPosition').val('put');
+      $('#endpointPosition').val('/be5e2d9120d0ba8790107771f2deccff');
+
+      if ($(this).data('main_position_status') == 1) {
+        $('#isLeader').val('1');
+      } else {
+        $('#isLeader').val('0');
+      }
+    });
+    // ===== END EDIT POSITION =====
+
+    // ===== START ADD JOB DESC =====
+    $('#jobdesc-modal').click(function(){
+      $('#title-job-desc').html('Add Job Description');
+      $('#positionDescriptionJobDesc').val('');
+      $('#typeJobDesc').html('');
+      $('#activeStatusJobDesc').val('');
+      $('#endpointJobDesc').val('/8403cfc517ed68c1cc3ff5f99b4a424f');
+      $('#methodJobDesc').val('post');
+    });
+    // ===== END ADD JOB DESC =====
+
+    $('#close-desc-job').click(function(){
+      $('#jobDescriptionModal').modal('show');
+      $('#jobModal').modal('hide');
+    });
+
+    $('.edit-jobdesc').click(function(){
+      $('#title-desc').html('Job Description Data');
+      $('#positionIdJobDesc').val($(this).data('position_id'));
+      Swal.fire({
+        title: 'Please Wait !',
+        html: 'Fetching Data...',
+        allowOutsideClick: false,
+        allowEscapeKey: false,
+        didOpen: () => {
+            Swal.showLoading();
+        },
+      });
+      $.ajax({
+        url : apiUrl + `/3dc0984f96abc8947f046c225c87e47e/0/0/0/`+ $('#positionIdJobDesc').val(),
+        type: 'get',
+        success: function(response) {
+          $('#position-name').val(response.data[0].name);
+          $('#position-id').val(response.data[0].positionid);
+          Swal.close();
+          $.ajax({
+            url : apiUrl + '/05efc8706ecd2f452e4e09fdec0d5b6c/'+$('#position-id').val(),
+            type: 'get',
+            success: function(response){
+              let html = '';
+              response.data.map(function(item) {
+                html += `<tr>
+                  <td>${item.desc}</td>
+                  <td>${item.typename}</td>
+                  <td>${item.activestatus == true ? 'Yes' : 'No'}</td>
+                  <td>
+                    <button type="button" class="btn btn-sm btn-warning edit-jobdesc" data-position_id="${item.positionid}" data-bs-toggle="modal" data-bs-target="#jobModal">
+                      <i class="fas fa-edit"></i>
+                    </button>
+                  </td>
+                </tr>`;
+              });
+              $('#table-jobdesc').html(html);
+            }
+          })
+        },
+      })
+    });
+
     // ===== POST NEW STRUKTUR =====
     $('#form-structure').submit(function(event){
         event.preventDefault();
@@ -290,19 +410,22 @@
       });
       // ===== END POST STRUKTUR =====
 
+      // ===== START POST POSITION =====
       $('#form-position').submit(function(event){
         event.preventDefault();
         const form = $(this);
         const formPosition = new FormData();
+        formPosition.append('positionid', $('#position-id').val());
         formPosition.append('category', $('#positionCategoryId').val());
         formPosition.append('name', $('#positionName').val());
         formPosition.append('desc', $('#positionDescription').val());
         formPosition.append('worklocationid', $('#positionSructureId').val());
         formPosition.append('tier', $('#tierPosition').val());
         formPosition.append('startdate', $('#startDatePosition').val());
-        formPosition.append('parentid', $('#positionBossId').val());
-        formPosition.append('positionprevid', $('#previousPositionId').val());
-        formPosition.append('isleader', $('#isLeader').val());
+        formPosition.append('parentid', $('#positionBossId').val() ?? "");
+        formPosition.append('positionprevid', $('#previousPositionId').val() ?? "");
+        formPosition.append('positionmainstatus', $('#isLeader').val());
+        formPosition.append('positionactivestatus', $('#positionActiveStatus').val());
         formPosition.append('endpoint', $('#endpointPosition').val());
         formPosition.append('_method', $('#methodPosition').val());
         Swal.fire({
@@ -322,9 +445,24 @@
           contentType: false,
           success: function(response) {
             Swal.close();
-            $('#positionId').val(response.positionid);
-            $('#positionModal').modal('hide');
-            $('#jobDescriptionModal').modal('show');
+            if ($('#methodPosition').val() == 'post'){
+              Swal.fire({
+                position: "center",
+                icon: "success",
+                title: "Position successfully added",
+                showConfirmButton: false,
+                timer: 1500
+              });
+            } else {
+              Swal.fire({
+                position: "center",
+                icon: "warning",
+                title: "Position successfully updated",
+                showConfirmButton: false,
+                timer: 1500
+              });
+            }
+            location.reload();
           },
           error: function(res) {
             Swal.close();
@@ -353,6 +491,103 @@
           }
         });
       });
+      // ===== END POST POSITION =====
+
+      // ===== START POST JOB DESC =====
+      $('#form-desc-job').submit(function(event){
+        event.preventDefault();
+        const form = $(this);
+        const formJobDesc = new FormData();
+        formJobDesc.append('positionid', $('#position-id').val());
+        formJobDesc.append('type', $('#typeJobDesc').val());
+        formJobDesc.append('desc', $('#positionDescriptionJobDesc').val());
+        formJobDesc.append('activestatus', $('#activeStatusJobDesc').val());
+        formJobDesc.append('endpoint', $('#endpointJobDesc').val());
+        formJobDesc.append('_method', $('#methodJobDesc').val());
+        Swal.fire({
+          title: 'Please Wait !',
+          html: 'Processing...',
+          allowOutsideClick: false,
+          allowEscapeKey: false,
+          didOpen: () => {
+              Swal.showLoading();
+          },
+        });
+        $.ajax({
+          url: apiUrl + $('#endpointJobDesc').val(),
+          type: 'post',
+          data: formJobDesc,
+          processData: false,
+          contentType: false,
+          success: function(response) {
+            Swal.close();
+            Swal.fire({
+              position: "center",
+              icon: "success",
+              title: "Job Description successfully added",
+              showConfirmButton: false,
+              timer: 1500
+            });
+            $('#jobModal').modal('hide');
+            $('#jobDescriptionModal').modal('show');
+            $.ajax({
+              url : apiUrl + `/3dc0984f96abc8947f046c225c87e47e/0/0/0/`+ $('#positionIdJobDesc').val(),
+              type: 'get',
+              success: function(response) {
+                $('#position-name').val(response.data[0].name);
+                $('#position-id').val(response.data[0].positionid);
+                Swal.close();
+                $.ajax({
+                  url : apiUrl + '/05efc8706ecd2f452e4e09fdec0d5b6c/'+$('#position-id').val(),
+                  type: 'get',
+                  success: function(response){
+                    let html = '';
+                    response.data.map(function(item) {
+                      html += `<tr>
+                        <td>${item.desc}</td>
+                        <td>${item.typename}</td>
+                        <td>${item.activestatus == true ? 'Yes' : 'No'}</td>
+                        <td>
+                          <button type="button" class="btn btn-sm btn-warning edit-jobdesc" data-position_id="${item.positionid}" data-bs-toggle="modal" data-bs-target="#jobModal">
+                            <i class="fas fa-edit"></i>
+                          </button>
+                        </td>
+                      </tr>`;
+                    });
+                    $('#table-jobdesc').html(html);
+                  }
+                })
+              },
+            });
+          },
+          error: function(res) {
+            Swal.close();
+            toastr.error(JSON.parse(res.responseText).message);
+            $.each((JSON.parse(res.responseText).data), function(i, e) {
+              toastr.error(e);
+              if (!$(form).find("[name='" + i + "']").hasClass('is-invalid')) {
+                $(form).find("[name='" + i + "']").addClass('is-invalid');
+                $(form).find("[name='" + i + "']").siblings('.invalid-feedback').html(e);
+                if ($(form).find("[name='" + i + "']").is(':radio')) {
+                    $(form).find("[name='" + i + "']").parent().parent()
+                        .siblings(
+                            '.invalid-feedback').html(e);
+                }
+                if ($(form).find("[name='" + i + "']").is(':checkbox')) {
+                    $(form).find("[name='" + i + "']").parent().parent()
+                        .siblings(
+                            '.invalid-feedback').html(e);
+                }
+                if (focus) {
+                    $(form).find("[name='" + i + "']").focus();
+                    focus = false;
+                }
+              }
+            });
+          }
+        });
+      });
+      // ===== END POST JOB DESC =====
 
     $('#previousStructure').select2(data_select2({
       placeholder: 'Select',
@@ -381,22 +616,6 @@
         $("#previousStructure").removeAttr("disabled");
       } else {
         $("#previousStructure").attr("disabled", "disabled");
-      }
-    });
-
-    $('#hasBoss').change(function(){
-      if ($(this).val() == "1") {
-        $("#positionBossId").removeAttr("disabled");
-      } else {
-        $("#positionBossId").attr("disabled", "disabled");
-      }
-    });
-
-    $('#hasPrevious').change(function(){
-      if ($(this).val() == "1") {
-        $("#previousPositionId").removeAttr("disabled");
-      } else {
-        $("#previousPositionId").attr("disabled", "disabled");
       }
     });
 
@@ -466,7 +685,7 @@
       url: apiUrl + '/3dc0984f96abc8947f046c225c87e47e',
       callback: (response) => response.data.map(function(item) {
         return {
-            id: item.id,
+            id: item.positionid,
             text: item.name,
         }
       })
@@ -478,8 +697,8 @@
       url: apiUrl + '/23ae2d0c8be40bf0fad561a554101644',
       callback: (response) => response.data.map(function(item) {
         return {
-            id: item.id,
-            text: item.name,
+            id: item.orgverid,
+            text: item.worklocationname,
         }
       })
     }));
@@ -496,25 +715,17 @@
       })
     }));
 
-
-    $('.add-position').click(function(){
-      $('#title-position').html('Add Position');
-      $('#positionCategoryId').html('');
-      $('#positionName').val('');
-      $('#positionDescription').val('');
-      $('#hasBoss').val('');
-      $('#hasPrevious').val('');
-      $('#positionSructureId').html('');
-      $('#level').val('');
-      $('#startDate').val('');
-      $('#positionBossId').html('');
-      $('#previousPositionId').html('');
-      $('#startDatePosition').val('');
-      $('#isLeader').val('');
-      $('#tierPosition').val('');
-      $('endpointPosition').val('/0daede0f4656cf5f309cbd16d32e620b');
-      $('#methodPosition').val('post');
-    });
+    $('#typeJobDesc').select2(data_select2({
+      placeholder: 'Select',
+      dropdownParent: '#jobModal',
+      url: apiUrl + '/ca78db7c378e2b83ca331e797f3371c0/0/1',
+      callback: (response) => response.data.map(function(item) {
+        return {
+            id: item.id,
+            text: item.name,
+        }
+      })
+    }));
 
     $("#parentStructure").change(function () {
         var selectedOption = $(this).select2("data")[0];
@@ -531,6 +742,7 @@
     //   $('#decreeDocument').html('');
     // });
   });
+
 
   function clickHere() {
       $("#decree").toggle();
