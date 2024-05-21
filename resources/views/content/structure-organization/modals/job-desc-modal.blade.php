@@ -8,7 +8,7 @@
       <div class="modal-body">
         <form id="form-job-desc" method="post">
           @csrf
-          <input type="hidden" name="positionid" id="positionIdJobDesc">
+          <input type="hidden" name="positionid" class="position-id">
           <div class="row">
             <div class="col-md-6">
               <div class="mb-2">
@@ -37,9 +37,6 @@
               </tr>
             </thead>
             <tbody id="table-jobdesc">
-              <tr>
-                <td colspan="4" class="text-center">{{ lang('No Data') }}</td>
-              </tr>
             </tbody>
           </table>
         </div>
@@ -57,33 +54,26 @@
       </div>
       <form id="form-desc-job" method="post">
         @csrf
-        <input type="hidden" name="positionid" id="position-id">
+        <input type="hidden" name="positionid" class="position-id">
+        <input type="hidden" name="jobdescid" id="jobDescId">
         <input type="hidden" id="endpointJobDesc">
         <input type="hidden" id="methodJobDesc">
         <div class="modal-body mb-3">
-          <div class="row">
-            <div class="col-md-4">
-              <div class="mb-2">
-                <label class="form-label">{{ lang('Position Description') }}</label>
-                <textarea class="form-control" name="desc" id="positionDescriptionJobDesc" oninput="this.value = this.value.toUpperCase()"></textarea>
-              </div>
-            </div>
-            <div class="col-md-4">
-              <div class="mb-2">
-                <label class="form-label">{{ lang('Type') }}</label>
-                <select class="form-select" name="category" id="typeJobDesc"></select>
-              </div>
-            </div>
-            <div class="col-md-4">
-              <div class="mb-2">
-                <label class="form-label">{{ lang('Active Status') }}</label>
-                <select class="form-select" id="activeStatusJobDesc">
-                  <option value="">{{ lang('Select') }}</option>
-                  <option value="1">{{ lang('Yes') }}</option>
-                  <option value="0">{{ lang('No') }}</option>
-                </select>
-              </div>
-            </div>
+          <div class="mb-2">
+            <label class="form-label">{{ lang('Position Description') }}</label>
+            <textarea class="form-control" name="desc" id="positionDescriptionJobDesc" oninput="this.value = this.value.toUpperCase()"></textarea>
+          </div>
+          <div class="mb-2">
+            <label class="form-label">{{ lang('Type') }}</label>
+            <select class="form-select" name="category" id="typeJobDesc"></select>
+          </div>
+          <div class="mb-2">
+            <label class="form-label">{{ lang('Active Status') }}</label>
+            <select class="form-select" id="activeStatusJobDesc">
+              <option value="">{{ lang('Select') }}</option>
+              <option value="1">{{ lang('Yes') }}</option>
+              <option value="0">{{ lang('No') }}</option>
+            </select>
           </div>
         </div>
         <div class="text-center mb-3">

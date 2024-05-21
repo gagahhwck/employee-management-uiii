@@ -43,8 +43,8 @@
             </td>
             <td>
               <button type="button" class="btn px-1 edit-jobdesc"
-                data-bs-toggle="modal"
-                data-bs-target="#jobDescriptionModal"
+                data-bs-toggle="tooltip"
+                title="edit job description"
                 data-position_id="{{ $item->positionid }}"
                 title="{{ lang('Edit Job Description') }}">
                 <i class="text-info fa-solid fa-list"></i>

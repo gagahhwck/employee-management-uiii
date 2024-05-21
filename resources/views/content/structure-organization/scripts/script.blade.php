@@ -139,7 +139,7 @@
       $('#startDatePosition').val('');
       $('#isLeader').val('');
       $('#tierPosition').val('');
-      $('endpointPosition').val('/0daede0f4656cf5f309cbd16d32e620b');
+      $('#endpointPosition').val('/0daede0f4656cf5f309cbd16d32e620b');
       $('#methodPosition').val('post');
     });
     // ===== END ADD POSITION =====
@@ -190,10 +190,25 @@
       $('#positionDescriptionJobDesc').val('');
       $('#typeJobDesc').html('');
       $('#activeStatusJobDesc').val('');
+      $('')
       $('#endpointJobDesc').val('/8403cfc517ed68c1cc3ff5f99b4a424f');
       $('#methodJobDesc').val('post');
     });
     // ===== END ADD JOB DESC =====
+
+    // ===== START EDIT JOB DESC =====
+    $(document).on('click','.edit-jobdesc',function(){
+      $('#title-job-desc').html('Edit Job Description');
+      $('#jobDescId').val($(this).data('jobdesc_id'));
+      $('#jobDescPosId').val($(this).data('position_job_id'));
+      $('#positionDescriptionJobDesc').html($(this).data('desc_job'));
+      $('#typeJobDesc').html(`<option value='${$(this).data('type_id')}' selected>${$(this).data('type_name')}</option>`);
+      $('#activeStatusJobDesc').val($(this).data('active_status'));
+      $('#methodJobDesc').val('put');
+      $('#endpointJobDesc').val('/a948b4d28f94682250585dba24f15609');
+
+    })
+    // ===== END EDIT JOB DESC =====
 
     $('#close-desc-job').click(function(){
       $('#jobDescriptionModal').modal('show');
@@ -202,7 +217,7 @@
 
     $('.edit-jobdesc').click(function(){
       $('#title-desc').html('Job Description Data');
-      $('#positionIdJobDesc').val($(this).data('position_id'));
+      $('.position-id').val($(this).data('position_id'));
       Swal.fire({
         title: 'Please Wait !',
         html: 'Fetching Data...',
@@ -213,29 +228,36 @@
         },
       });
       $.ajax({
-        url : apiUrl + `/3dc0984f96abc8947f046c225c87e47e/0/0/0/`+ $('#positionIdJobDesc').val(),
+        url : apiUrl + `/3dc0984f96abc8947f046c225c87e47e/0/0/0/`+ $('.position-id').val(),
         type: 'get',
         success: function(response) {
           $('#position-name').val(response.data[0].name);
           $('#position-id').val(response.data[0].positionid);
-          Swal.close();
           $.ajax({
             url : apiUrl + '/05efc8706ecd2f452e4e09fdec0d5b6c/'+$('#position-id').val(),
             type: 'get',
             success: function(response){
+              Swal.close();
+              $('#jobDescriptionModal').modal('show');
               let html = '';
-              response.data.map(function(item) {
+              if (response.data.length > 0 ) {
+                response.data.map(function(item) {
+                  html += `<tr>
+                    <td>${item.desc}</td>
+                    <td>${item.typename}</td>
+                    <td>${item.activestatus == true ? 'Yes' : 'No'}</td>
+                    <td>
+                      <button type="button" class="btn btn-sm btn-warning edit-jobdesc" data-jobdesc_id="${item.jobdescid}" data-position_job_id="${item.positionid}" data-desc_job="${item.desc}" data-type_id="${item.type}" data-type_name="${item.typename}" data-active_status="${item.activestatus}" data-bs-toggle="modal" data-bs-target="#jobModal">
+                        <i class="fas fa-edit"></i>
+                      </button>
+                    </td>
+                  </tr>`;
+                });
+              } else {
                 html += `<tr>
-                  <td>${item.desc}</td>
-                  <td>${item.typename}</td>
-                  <td>${item.activestatus == true ? 'Yes' : 'No'}</td>
-                  <td>
-                    <button type="button" class="btn btn-sm btn-warning edit-jobdesc" data-position_id="${item.positionid}" data-bs-toggle="modal" data-bs-target="#jobModal">
-                      <i class="fas fa-edit"></i>
-                    </button>
-                  </td>
+                  <td colspan="4" class="text-center">No Data</td>
                 </tr>`;
-              });
+              }
               $('#table-jobdesc').html(html);
             }
           })
@@ -498,7 +520,8 @@
         event.preventDefault();
         const form = $(this);
         const formJobDesc = new FormData();
-        formJobDesc.append('positionid', $('#position-id').val());
+        formJobDesc.append('positionid', $('.position-id').val());
+        formJobDesc.append('jobdescid', $('#jobDescId').val() ?? "");
         formJobDesc.append('type', $('#typeJobDesc').val());
         formJobDesc.append('desc', $('#positionDescriptionJobDesc').val());
         formJobDesc.append('activestatus', $('#activeStatusJobDesc').val());
@@ -521,24 +544,33 @@
           contentType: false,
           success: function(response) {
             Swal.close();
-            Swal.fire({
-              position: "center",
-              icon: "success",
-              title: "Job Description successfully added",
-              showConfirmButton: false,
-              timer: 1500
-            });
-            $('#jobModal').modal('hide');
-            $('#jobDescriptionModal').modal('show');
+            if ($('#methodJobDesc').val() == 'put') {
+              Swal.fire({
+                position: "center",
+                icon: "warning",
+                title: "Job Description successfully updated",
+                showConfirmButton: false,
+                timer: 1500
+              });
+            } else {
+              Swal.fire({
+                position: "center",
+                icon: "success",
+                title: "Job Description successfully added",
+                showConfirmButton: false,
+                timer: 1500
+              });
+            }
+            location.reload();
             $.ajax({
               url : apiUrl + `/3dc0984f96abc8947f046c225c87e47e/0/0/0/`+ $('#positionIdJobDesc').val(),
               type: 'get',
               success: function(response) {
                 $('#position-name').val(response.data[0].name);
-                $('#position-id').val(response.data[0].positionid);
+                $('#positionIdJobDesc').val(response.data[0].positionid);
                 Swal.close();
                 $.ajax({
-                  url : apiUrl + '/05efc8706ecd2f452e4e09fdec0d5b6c/'+$('#position-id').val(),
+                  url : apiUrl + '/05efc8706ecd2f452e4e09fdec0d5b6c/'+$('#positionIdJobDesc').val(),
                   type: 'get',
                   success: function(response){
                     let html = '';
