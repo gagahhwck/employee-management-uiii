@@ -29,22 +29,22 @@
           </div>
           <div class="row">
             <div class="col-sm-6">
-              <div class="mb-2">
+              {{-- <div class="mb-2">
                 <label class="form-label">{{ lang('Has Parent Structure') }}</label>
                 <select class="form-select" id="hasParentStructure">
                   <option value="">{{ lang('Select') }}</option>
                   <option value="0">{{ lang('No') }}</option>
                   <option value="1">{{ lang('Yes') }}</option>
                 </select>
-              </div>
-              <div class="mb-2">
+              </div> --}}
+              {{-- <div class="mb-2">
                 <label class="form-label">{{ lang('Has Previous Structure') }}</label>
                 <select class="form-select" id="hasPreviousStructure">
                   <option value="">{{ lang('Select') }}</option>
                   <option value="0">{{ lang('No') }}</option>
                   <option value="1">{{ lang('Yes') }}</option>
                 </select>
-              </div>
+              </div> --}}
               <div class="mb-2">
                 <label class="form-label">{{ lang('Tier') }} <span class="text-danger">*</span></label>
                 <input class="form-control" id="tierWorklocation" name="tier" type="text" readonly>
@@ -53,21 +53,21 @@
                 <label class="form-label">{{ lang('Levels Lowered') }}</label>
                 <input class="form-control" type="number" id="levelLowered" name="leveloffset" placeholder="{{ lang('Levels Lowered') }}">
               </div>
+              <div class="mb-2">
+                <label class="form-label">{{ lang('Display Order') }}</label>
+                <input class="form-control" id="displayOrder" type="number" name="subtier" placeholder="{{ lang('Display Order') }}">
+                </select>
+              </div>
             </div>
             <div class="col-sm-6">
               <div class="mb-2">
                 <label class="form-label">{{ lang('Parent Structure') }}</label>
-                <select class="form-select" name="parentid" id="parentStructure" disabled>
+                <select class="form-select" name="parentid" id="parentStructure">
                 </select>
               </div>
               <div class="mb-2">
                 <label class="form-label">{{ lang('Previous Structure') }}</label>
-                <select class="form-select" name="" id="previousStructure" disabled>
-                </select>
-              </div>
-              <div class="mb-2">
-                <label class="form-label">{{ lang('Display Order') }}</label>
-                <input class="form-control" id="displayOrder" type="number" name="subtier" placeholder="{{ lang('Display Order') }}">
+                <select class="form-select" name="worklocationprevid" id="previousStructure">
                 </select>
               </div>
               <div class="mb-2">

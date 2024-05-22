@@ -62,7 +62,7 @@
 
 @section('page-script')
 <script src="{{asset('assets/js/wizard-sotk-data.js')}}"></script>
-@include('content.structure-organization.scripts.script')
+@include('content.structure-organization.scripts.edit')
 @endsection
 
 @section('content')
@@ -77,7 +77,7 @@
     <li class="breadcrumb-item">
       <a href="{{ route('organizational-structure.data-sotk.index') }}">{{ lang('SOTK Data') }}</a>
     </li>
-    <li class="breadcrumb-item active">{{ lang('Edit') }}</li>
+    <li class="breadcrumb-item active">{{ lang('Create') }}</li>
   </ol>
 </nav>
 <!-- Checkout Wizard -->
@@ -97,17 +97,17 @@
     <div id="wizard-checkout-form" class="bs-stepper-content border-top">
       <!-- DATA SOTK -->
       <div id="data-sotk" class="content">
-        @include('content.structure-organization.steps.sotk')
+        @include('content.structure-organization.steps-edit.sotk')
       </div>
 
       <!-- STUKTUR DATA -->
       <div id="struktur-data" class="content">
-        @include('content.structure-organization.steps.structure')
+        @include('content.structure-organization.steps-edit.structure')
       </div>
 
       <!-- POSITION DATA -->
       <div id="position-data" class="content">
-        @include('content.structure-organization.steps.position')
+        @include('content.structure-organization.steps-edit.position')
       </div>
     </div>
   </div>

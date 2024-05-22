@@ -171,8 +171,8 @@
       $('#positionDescription').html($(this).data('desc'));
       $('#positionSructureId').html(`<option value='${$(this).data('work_location_id')}' selected>${$(this).data('work_location_name')}</option>`);
       $('#startDatePosition').val($(this).data('date'));
-      $('#hasBossId').val($(this).data('parent_id'));
-      $('#hasPrevId').val($(this).data('prev_id'));
+      $('#positionBossId').html(`<option value='${$(this).data('parent_id')}' selected>${$(this).data('parent_name')}</option>`);
+      $('#previousPositionId').html(`<option value='${$(this).data('prev_id')}' selected>${$(this).data('prev_name')}</option>`);
       $('#methodPosition').val('put');
       $('#endpointPosition').val('/be5e2d9120d0ba8790107771f2deccff');
 
@@ -300,7 +300,7 @@
               dataStructure.append('worklocationid', $("#workLocationId").val() ?? "");
               dataStructure.append('parentid', $("#parentStructure").val() ?? "");
               dataStructure.append('orgverid', $("#orgVerId").val());
-              dataStructure.append('docid', $('#decreeDocument').val());
+              dataStructure.append('docid', response.docid);
               dataStructure.append('name', $('#structureName').val());
               dataStructure.append('tier', $('#tierWorklocation').val());
               dataStructure.append('categoryid', $('#structureCategoryId').val());
@@ -484,7 +484,7 @@
                 timer: 1500
               });
             }
-            location.reload();
+            // location.reload();
           },
           error: function(res) {
             Swal.close();
@@ -738,7 +738,7 @@
     $('#positionSructureId').select2(data_select2({
       placeholder: 'Select',
       dropdownParent: '#positionModal',
-      url: apiUrl + '/64d4f7003b9cc79b015f2abad3be857d/'+ {{ request('id') }},
+      url: apiUrl + '/64d4f7003b9cc79b015f2abad3be857d/' + {{ request('id') }},
       callback: (response) => response.data.map(function(item) {
         return {
             id: item.worklocationid,
