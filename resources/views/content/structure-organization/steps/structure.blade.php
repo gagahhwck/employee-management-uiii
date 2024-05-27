@@ -42,8 +42,6 @@
             <td class="text-center">{!! $item->activestatus == 1 ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}</td>
             <td>
               <button type="button" class="btn edit-structure"
-                data-bs-toggle="modal"
-                data-bs-target="#modalStructure"
                 data-id="{{ $item->worklocationid }}"
                 data-orgverid="{{ request('id') }}"
                 data-category_id="{{ $item->categoryid }}"

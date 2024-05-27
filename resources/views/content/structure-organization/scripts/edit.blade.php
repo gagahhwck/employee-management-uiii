@@ -85,6 +85,7 @@
           $('#decreeDocument').val(response.data[0].docid);
           $('#displayOrder').val(response.data[0].subtier);
           $('#startDateStructure').val(response.data[0].startdate);
+          $('.document-upload').css('display', 'none');
           if (response.data[0].activestatus == 1) {
             $('#activeStatusStructure').val('1');
           }
@@ -771,9 +772,29 @@
 
     table_datatable('#table-position');
 
-    // $('.click-here').click(function(){
-    //   $('#decreeDocument').html('');
-    // });
+    $('.btn-finish').click(function(){
+      Swal.fire({
+        title: 'Are you sure?',
+        text: "You want to finish this process",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Yes'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          Swal.fire({
+            position: "center",
+            icon: "success",
+            title: "New structure successfully added",
+            showConfirmButton: false,
+            timer: 1500
+          });
+          location.href = baseUrl + '/struktur-organisasi';
+          Swal.close();
+        }
+      });
+    });
   });
 
 

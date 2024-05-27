@@ -40,10 +40,10 @@
       $('#methodStructure').val('put');
       $('#endpointDocStructure').val('/8b5d5ab2f56e9ad000f1e31b43f1a50b');
       $('#methodDocStructure').val('post');
+      $('.document-upload').css('display', 'none');
       var dataId = $(this).data('id');
       var orgverId = $(this).data('orgverid');
       var categoryId = $(this).data('category_id');
-      console.log(categoryId);
       Swal.fire({
           title: 'Please Wait !',
           html: 'Fetching Data...',
@@ -72,26 +72,13 @@
         type: "GET",
         success: function(response) {
           Swal.close();
-          $('#orgVerId').val(orgverId)
-          $('#workLocationId').val(response.data[0].worklocationid)
-          $('#docId').val(response.data[0].docid)
-          $('#structureName').val(response.data[0].name)
-          $('#structureDescription').html(response.data[0].desc)
-          if (response.data[0].parentid != null) {
-            $('#hasParentStructure').val('1');
-            $('#hasparentStructure').html('<option value="1" selected>Yes</option>')
-            $("#parentStructure").removeAttr("disabled");
-          } else {
-            $('#hasParentStructure').val('0');
-            $('#hasparentStructure').html('<option value="0" selected>No</option>')
-          }
-
-          if (response.data[0].worklocationprevid != null) {
-            $('#hasPreviousStructure').val('1');
-            $('#hasPreviousStructure').html('<option value="1" selected>Yes</option>');
-            $("#previousStructure").removeAttr("disabled");
-          }
-
+          console.log(response);
+          $('#modalStructure').modal('show');
+          $('#orgVerId').val(orgverId);
+          $('#workLocationId').val(response.data[0].worklocationid);
+          $('#docId').val(response.data[0].docid);
+          $('#structureName').val(response.data[0].name);
+          $('#structureDescription').html(response.data[0].desc);
           $('#tierWorklocation').val(response.data[0].tier);
           $('#levelLowered').val(response.data[0].leveloffset);
           $('#parentStructure').html(`<option value='${response.data[0].parentid ?? ''}' selected>${response.data[0].parentname ?? ''}</option>`);
@@ -298,6 +285,7 @@
             success: function(response){
               const dataStructure = new FormData();
               dataStructure.append('worklocationid', $("#workLocationId").val() ?? "");
+              dataStructure.append('worklocationprevid', $("#previousStructure").val() ?? "");
               dataStructure.append('parentid', $("#parentStructure").val() ?? "");
               dataStructure.append('orgverid', $("#orgVerId").val());
               dataStructure.append('docid', response.docid);
@@ -319,8 +307,24 @@
                 contentType: false,
                 success: function(response){
                   Swal.close();
-                  toastr.success(response.message);
-                  location.href = baseUrl + `/struktur-organisasi/create?form-id=2&id={{ request('id') }}`;
+                  if ($('#methodStructure').val() == 'post'){
+                    Swal.fire({
+                      position: "center",
+                      icon: "success",
+                      title: "Work location successfully added",
+                      showConfirmButton: false,
+                      timer: 1500
+                    });
+                  } else {
+                    Swal.fire({
+                      position: "center",
+                      icon: "warning",
+                      title: "Work location successfully updated",
+                      showConfirmButton: false,
+                      timer: 1500
+                    });
+                  }
+                  location.reload();
                 },
                 error: function(res){
                   Swal.close();
@@ -378,6 +382,7 @@
           } else {
             const dataStructure = new FormData();
             dataStructure.append('worklocationid', $("#workLocationId").val() ?? "");
+            dataStructure.append('worklocationprevid', $("#previousStructure").val() ?? "");
             dataStructure.append('parentid', $("#parentStructure").val() ?? "");
             dataStructure.append('orgverid', $("#orgVerId").val());
             dataStructure.append('docid', $('#decreeDocument').val());
@@ -399,8 +404,24 @@
               contentType: false,
               success: function(response){
                 Swal.close();
-                toastr.success(response.message);
-                location.href = baseUrl + `/struktur-organisasi/create?form-id=2&id={{ request('id') }}`;
+                if ($('#methodStructure').val() == 'post'){
+                  Swal.fire({
+                    position: "center",
+                    icon: "success",
+                    title: "Work location successfully added",
+                    showConfirmButton: false,
+                    timer: 1500
+                  });
+                } else {
+                  Swal.fire({
+                    position: "center",
+                    icon: "warning",
+                    title: "Work location successfully updated",
+                    showConfirmButton: false,
+                    timer: 1500
+                  });
+                }
+                location.reload();
               },
               error: function(res){
                 Swal.close();
@@ -484,7 +505,7 @@
                 timer: 1500
               });
             }
-            // location.reload();
+            location.reload();
           },
           error: function(res) {
             Swal.close();
@@ -633,24 +654,6 @@
       })
     }));
 
-    $('#hasParentStructure').change(function(){
-      if ($(this).val() == "1") {
-        $("#parentStructure").removeAttr("disabled");
-        $('#tierWorklocation').val('');
-      } else {
-        $("#parentStructure").attr("disabled", "disabled");
-        $('#tierWorklocation').val('1');
-      }
-    });
-
-    $('#hasPreviousStructure').change(function(){
-      if ($(this).val() == "1") {
-        $("#previousStructure").removeAttr("disabled");
-      } else {
-        $("#previousStructure").attr("disabled", "disabled");
-      }
-    });
-
     $('#OrgPrevId').select2(data_select2({
       placeholder: 'Select',
       url: apiUrl + '/4c76e10c981326a6fa92231afd15d068',
@@ -729,7 +732,7 @@
       url: apiUrl + '/23ae2d0c8be40bf0fad561a554101644',
       callback: (response) => response.data.map(function(item) {
         return {
-            id: item.orgverid,
+            id: item.worklocationid,
             text: item.worklocationname,
         }
       })
@@ -738,7 +741,7 @@
     $('#positionSructureId').select2(data_select2({
       placeholder: 'Select',
       dropdownParent: '#positionModal',
-      url: apiUrl + '/64d4f7003b9cc79b015f2abad3be857d/' + {{ request('id') }},
+      url: apiUrl + `/64d4f7003b9cc79b015f2abad3be857d/{{ request('id') }}`,
       callback: (response) => response.data.map(function(item) {
         return {
             id: item.worklocationid,
@@ -773,6 +776,30 @@
     // $('.click-here').click(function(){
     //   $('#decreeDocument').html('');
     // });
+
+    $('.btn-finish').click(function(){
+      Swal.fire({
+        title: 'Are you sure?',
+        text: "You want to finish this process",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Yes'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          Swal.fire({
+            position: "center",
+            icon: "success",
+            title: "New structure successfully added",
+            showConfirmButton: false,
+            timer: 1500
+          });
+          location.href = baseUrl + '/struktur-organisasi';
+          Swal.close();
+        }
+      });
+    });
   });
 
 

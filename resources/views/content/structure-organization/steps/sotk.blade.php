@@ -14,10 +14,10 @@
   </div>
   <div class="mb-3">
     <label class="form-label">{{ lang('Active Status') }}</label>
-    <select class="form-select" name="activestatus">
-      <option value="">{{ lang('Select') }}</option>
-      <option value="0">{{ lang('No') }}</option>
+    <select class="form-select" disabled>
+      <option value="0" selected>{{ lang('No') }}</option>
       <option value="1">{{ lang('Yes') }}</option>
+      <input type="hidden" name="activestatus" value="0">
     </select>
   </div>
   <div class="text-center">

@@ -78,7 +78,7 @@
     <div class="text-center">
       <button class="btn btn-sm btn-primary btn-prev" data-id="1" type="button">{{ lang('Back') }}</button>
       <a class="btn btn-sm btn-secondary" href="{{ route('organizational-structure.data-sotk.index') }}">{{ lang('Close') }}</a>
-      <a class="btn btn-sm btn-success" href="{{ route('organizational-structure.data-sotk.index') }}">{{ lang('Finish') }}</a>
+      <button class="btn btn-sm btn-success btn-finish">{{ lang('Finish') }}</button>
     </div>
   </div>
 </div>
