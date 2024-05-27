@@ -8,7 +8,7 @@
       <form id="form-structure" method="post">
         @csrf
       <div class="modal-body">
-          <input type="hidden" name="orgverid" id="orgVerId" value="{{ $sotk->orgverid }}">
+          <input type="hidden" name="orgverid" id="orgVerId" value="{{ $sotk->orgverid ?? request('id') }}">
           <input type="hidden" id="endpointStucture">
           <input type="hidden" id="methodStructure">
           <input type="hidden" id="endpointDocStructure">
