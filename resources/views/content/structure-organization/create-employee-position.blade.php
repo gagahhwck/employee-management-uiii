@@ -154,7 +154,14 @@
         },
         error: function(res){
           Swal.close();
-          console.log(res);
+          Swal.fire({
+            title: 'Error',
+            text: res.responseJSON.message,
+            icon: 'error',
+            showCancelButton: false,
+            showConfirmButton: false,
+            timer: 1500
+          });
         }
       });
     })
