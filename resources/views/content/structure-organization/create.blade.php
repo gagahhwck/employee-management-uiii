@@ -94,23 +94,23 @@
     @include('content.structure-organization.step', ['id' => 'position-data', 'no' => '3', 'icon' => '<i class="fa-solid fa-3"></i>','title' => 'Position Data'])
   </div>
 
-    <div id="wizard-checkout-form" class="bs-stepper-content border-top">
-      <!-- DATA SOTK -->
-      <div id="data-sotk" class="content">
-        @include('content.structure-organization.steps.sotk')
-      </div>
+  <div id="wizard-checkout-form" class="bs-stepper-content border-top">
+    <!-- DATA SOTK -->
+    <div id="data-sotk" class="content">
+      @include('content.structure-organization.steps.sotk')
+    </div>
 
-      <!-- STUKTUR DATA -->
-      <div id="struktur-data" class="content">
-        @include('content.structure-organization.steps.structure')
-      </div>
+    <!-- STUKTUR DATA -->
+    <div id="struktur-data" class="content">
+      @include('content.structure-organization.steps.structure')
+    </div>
 
-      <!-- POSITION DATA -->
-      <div id="position-data" class="content">
-        @include('content.structure-organization.steps.position')
-      </div>
+    <!-- POSITION DATA -->
+    <div id="position-data" class="content">
+      @include('content.structure-organization.steps.position')
     </div>
   </div>
-  <!--/ Checkout Wizard -->
+</div>
+<!--/ Checkout Wizard -->
   @endsection
 
