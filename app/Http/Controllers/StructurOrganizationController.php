@@ -15,18 +15,21 @@ class StructurOrganizationController extends Controller
     {
       $response = json_decode(http_request('get', '/4c76e10c981326a6fa92231afd15d068', request()->all()))->data;
       return view('content.structure-organization.index', compact('response'));
-      // $data = session('user');
-      // $identify_number = $data->mapping_employee_user->employee->identity_card_number;
-      // $personal = json_decode(http_request('get', '/77a5b48a29591d1639eb4d02ed7fc07b/'.$identify_number, request()->all()))->Data[0];
-      // $data = json_decode(http_request('get', '/54a1ed72613fe023c6d66921ee66844f/0/'. $identify_number, request()->all()))->data;
-      // return view('content.struktur.data-sotk', compact('personal','data'));
     }
 
     public function employee_position()
     {
       $response = json_decode(http_request('get', '/1765f47fdeda02f2e2a42b5476b4dd1c', request()->all()));
-      // dd($response);
       return view('content.structure-organization.employee-position', compact('response'));
+    }
+
+    public function employee_position_sotk($employee_identify)
+    {
+      $personal = json_decode(http_request('get', '/77a5b48a29591d1639eb4d02ed7fc07b/'.$employee_identify, request()->all()))->Data[0];
+      $status_history = json_decode(http_request('get', '/d07209edfe3cc7eff70dee0985469658/'.$employee_identify, request()->all()))->data[0];
+      $response = json_decode(http_request('get', '/54a1ed72613fe023c6d66921ee66844f/1/'.$employee_identify, request()->all()))->data;
+      return view('content.structure-organization.employee-position-sotk', compact('personal','status_history','response'));
+
     }
 
     /**
@@ -42,6 +45,7 @@ class StructurOrganizationController extends Controller
         $sotk = $sotk[0];
         $response = json_decode(http_request('get', '/0f539ca0f07cc61ca4d8b8728be3abe0/'. $sotk->orgverid, request()->all()))->data;
         $response_data = json_decode(http_request('get', '/3dc0984f96abc8947f046c225c87e47e/'.$sotk->orgverid, request()->all()))->data;
+        dd($response);
         return view('content.structure-organization.create', compact('response','response_data'));
       }
       return view('errors.404');

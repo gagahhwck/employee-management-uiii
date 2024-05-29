@@ -135,10 +135,12 @@
                 url: apiUrl + '/54a1ed72613fe023c6d66921ee66844f/0/'+ selectedUsrId +'/0/1',
                 type: 'GET',
                 success: function(response){
+                  console.log(response);
                   $('#homebaseHomebaseStatus').val(response.data[0].homebasestatus);
                   $('#homebasePositionHistoryId').val(response.data[0].positionhistoryid);
                   if (response.data.length > 0) {
                     $('.position-history').removeClass('disabled');
+                    $('.position-history').attr('href', baseUrl + '/kelola-posisi/sotk-pegawai/'+ response.data[0].employeeidentitynumber);
                   } else {
                     $('.position-history').addClass('disabled');
                   }
@@ -228,7 +230,7 @@
           formUpdateActivePosition.append('enddate', "{{ now() }}" );
           formUpdateActivePosition.append('activestatus', 0);
           formUpdateActivePosition.append('_method', 'put');
-          // UPDATE ACTIVE POSITION
+          // UPDATE ACTIVE POSITION BY ID RIWAYAT POSISI
           $.ajax({
             url: apiUrl + '/2a6c9948e4750924c0f8b37063f5b81d',
             type: 'POST',
