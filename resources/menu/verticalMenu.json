@@ -76,9 +76,9 @@
                 },
                 {
                     "name": "Employee Position Data",
-                    "slug": "organizational-structure.employee-position",
+                    "slug": "organizational-structure.personal-position-sotk",
                     "permission": "admin-p3i",
-                    "url": "/struktur-organisasi"
+                    "url": "/struktur-organisasi/sotk-pegawai"
                 }
             ]
         },
