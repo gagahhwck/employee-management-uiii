@@ -101,15 +101,15 @@
             "permission": "admin-p3i",
             "submenu": [{
                     "name": "Status Data",
-                    "slug": "employment-status.data-status.index",
+                    "slug": "employment-status.data-status",
                     "permission": "admin-p3i",
-                    "url": "/data-status"
+                    "url": "/status-pegawai/data-status"
                 },
                 {
                     "name": "Manage Employee Status",
-                    "slug": "kelola-status.index",
+                    "slug": "employment-status.manage-status",
                     "permission": "admin-p3i",
-                    "url": "/kelola-status"
+                    "url": "/status-pegawai/kelola-status"
                 },
                 {
                     "name": "Historical Data Approval",

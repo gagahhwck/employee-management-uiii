@@ -5,21 +5,20 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\HolidayController;
 use App\Http\Controllers\AbsencesController;
 use App\Http\Controllers\ActivityController;
-use App\Http\Controllers\AttendanceConfigController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\AttendanceController;
-use App\Http\Controllers\EmployementStatusController;
-use App\Http\Controllers\EmploymentStatusController;
 use App\Http\Controllers\ResetDeviceController;
 use App\Http\Controllers\LocalizationController;
 use App\Http\Controllers\StatusEmployeeController;
+use App\Http\Controllers\AttendanceConfigController;
 use App\Http\Controllers\EmployeeDocumentController;
+use App\Http\Controllers\EmploymentStatusController;
+use App\Http\Controllers\ManagementStatusController;
 use App\Http\Controllers\PersonalEmployeeController;
+use App\Http\Controllers\ManagementPayrollController;
 use App\Http\Controllers\PerformanceReportController;
 use App\Http\Controllers\ManagementEmployeeController;
 use App\Http\Controllers\EmployeeDataApprovalController;
-use App\Http\Controllers\ManagementPayrollController;
-use App\Http\Controllers\ManagementStatusController;
 use App\Http\Controllers\StructurOrganizationController;
 
 /*
@@ -66,11 +65,11 @@ Route::group(['middleware' => ['web', 'auth']], function () {
   Route::get('/persetujuan-ketidakhadiran', [AbsencesController::class, 'application'])->name('absents.approval');
 
   Route::resource('/data-status-pegawai', StatusEmployeeController::class)->name('index', 'employment-status.data-status-pegawai.index');
-  Route::resource('/data-status', EmploymentStatusController::class)->name('index', 'employment-status.data-status.index');
+  Route::get('/status-pegawai/data-status', [EmploymentStatusController::class, 'data_status'])->name('employment-status.data-status');
+  Route::get('/status-pegawai/kelola-status', [EmploymentStatusController::class, 'manage_status'])->name('employment-status.manage-status');
+  Route::get('/status-pegawai/kelola-status/detail-status-pegawai/{employee_indentity}', [EmploymentStatusController::class, 'detail_status'])->name('employment-status.detail-status');
 
   Route::resource('/manage-dokumen-pribadi', EmployeeDocumentController::class)->name('index', 'employee-document.manage-dokumen-pribadi.index');
-  // Route::delete('additional-reports/{additional_report}', [AdditionalReportController::class, 'destroy'])->name('additional-reports.destroy');
-  // Route::delete('additionals/{additional}', [AdditionalController::class, 'destroy'])->name('additionals.destroy');
   Route::resource('data-pegawai', ManagementEmployeeController::class)->name('index', 'employee-data.data-pegawai');
   Route::post('/employee-education', [ManagementEmployeeController::class, 'employee_education'])->name('employee-education.store');
   Route::post('/employee-bank', [ManagementEmployeeController::class, 'store_bank_doc'])->name('store-bank');
