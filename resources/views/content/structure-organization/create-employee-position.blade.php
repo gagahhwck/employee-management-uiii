@@ -20,6 +20,44 @@
 @section('page-script')
 <script>
   $(document).ready(function() {
+    let orgverid = '';
+    $.ajax({
+      url: apiUrl + '/4c76e10c981326a6fa92231afd15d068/0/1',
+      type: 'GET',
+      success: function(response){
+        let orgverid = response.data[0].orgverid;
+        $('#delegation-category').select2(data_select2({
+          placeholder: 'Select',
+          url: apiUrl + '/d707940521a9c64579d7c70d7bf5089b/0/1',
+          callback: (response) => response.data.map(function(item) {
+              return {
+                  id: item.id,
+                  text: item.name,
+              }
+          })
+        }));
+
+        $('#delegation-category').change(function(){
+          $('#delegation-position').select2(data_select2({
+            placeholder: 'Select',
+            url: apiUrl + '/3dc0984f96abc8947f046c225c87e47e/'+orgverid+'/0/' + $(this).val() + '/0/1',
+            callback: (response) => response.data.map(function(item) {
+              return {
+                  id: item.positionid,
+                  text: item.name,
+                  delegationWorklocation: item.worklocationname
+              }
+            })
+          }));
+        });
+
+        $('#delegation-position').change(function(){
+          console.log($(this).select2("data")[0].delegationWorklocation);
+          $('#delegation-work-location').val($(this).select2("data")[0].delegationWorklocation);
+        });
+      }
+    })
+
     $('#homebaseEvidanceType').select2(data_select2({
       placeholder: 'Select',
       dropdownParent: '#homebaseEvidanceModal',
@@ -28,6 +66,17 @@
           return {
               id: item.docsubtypemappingid,
               text: item.docsubtypename,
+          }
+      })
+    }));
+
+    $('#delegation-type').select2(data_select2({
+      placeholder: 'Select',
+      url: apiUrl + '/bef29120a07c9c92cd0199599ae8f593',
+      callback: (response) => response.data.map(function(item) {
+          return {
+              id: item.id,
+              text: item.name,
           }
       })
     }));
@@ -73,6 +122,7 @@
               text: item.fullname,
               usrid: item.userid,
               identify: item.identifynumber,
+              employmentStatusId: item.employmentstatusid,
               employmentStatusName: item.employmentstatusname,
               positionName: item.positionname,
               workLocation: item.worklocationname
@@ -88,11 +138,12 @@
           Swal.showLoading()
         },
       });
-      var selectedUsrId = $(this).select2("data")[0].usrid;
-      var selectedIndentify = $(this).select2("data")[0].identify;
-      var selectedStatusName = $(this).select2("data")[0].employmentStatusName;
-      var selectedPositionName = $(this).select2("data")[0].positionName;
-      var selectedWorkLocation = $(this).select2("data")[0].workLocation;
+      var selectedUsrId         = $(this).select2("data")[0].usrid;
+      var selectedIndentify     = $(this).select2("data")[0].identify;
+      var selectedStatusName    = $(this).select2("data")[0].employmentStatusName;
+      var selectedPositionName  = $(this).select2("data")[0].positionName;
+      var selectedWorkLocation  = $(this).select2("data")[0].workLocation;
+      var selecteStatusId       = $(this).select2("data")[0].employmentStatusId;
 
       $.get(apiUrl + '/d07209edfe3cc7eff70dee0985469658/' + selectedUsrId, function(response){
         if (response.data.length == 0) {
@@ -118,15 +169,17 @@
             url : apiUrl + '/77a5b48a29591d1639eb4d02ed7fc07b/' + selectedUsrId,
             type: 'GET',
             success: function(response) {
-              Swal.close();
+              console.log(response);
               $('.position-delegation').removeClass('d-none');
               $('.expanded-card-trigger').removeClass('d-none');
               if (response.Data[0].employment_type_id == 1) {
                 $('.employee-list').removeClass('col-md-12');
                 $('.structural-position').removeClass('d-none');
+                $('.nav-structural-position').removeClass('disabled');
               } else {
                 $('.employee-list').addClass('col-md-12');
                 $('.structural-position').addClass('d-none');
+                $('.nav-structural-position').addClass('disabled');
               }
               $('.employee-classification').val(selectedStatusName);
               $('.employee-position').val(selectedPositionName);
@@ -135,9 +188,10 @@
                 url: apiUrl + '/54a1ed72613fe023c6d66921ee66844f/0/'+ selectedUsrId +'/0/1',
                 type: 'GET',
                 success: function(response){
+                  Swal.close();
                   console.log(response);
                   $('#homebaseHomebaseStatus').val(response.data[0].homebasestatus);
-                  $('#homebasePositionHistoryId').val(response.data[0].positionhistoryid);
+                  $('.position-history-id').val(response.data[0].positionhistoryid);
                   if (response.data.length > 0) {
                     $('.position-history').removeClass('disabled');
                     $('.position-history').attr('href', baseUrl + '/kelola-posisi/sotk-pegawai/'+ response.data[0].employeeidentitynumber);
@@ -194,6 +248,95 @@
           $('#homebaseEvidanceModal').modal('hide');
           $('.evidance-btn').addClass('disabled');
         },
+        error: function(res){
+          Swal.close();
+          $.each((JSON.parse(res.responseText).data), function(i, e) {
+            toastr.error(e);
+            if (!$(form).find("[name='" + i + "']").hasClass('is-invalid')) {
+              $(form).find("[name='" + i + "']").addClass('is-invalid');
+              $(form).find("[name='" + i + "']").siblings('.invalid-feedback').html(e);
+              if ($(form).find("[name='" + i + "']").is(':radio')) {
+                  $(form).find("[name='" + i + "']").parent().parent()
+                      .siblings(
+                          '.invalid-feedback').html(e);
+              }
+              if ($(form).find("[name='" + i + "']").is(':checkbox')) {
+                  $(form).find("[name='" + i + "']").parent().parent()
+                      .siblings(
+                          '.invalid-feedback').html(e);
+              }
+              if (focus) {
+                  $(form).find("[name='" + i + "']").focus();
+                  focus = false;
+              }
+            }
+          });
+        }
+      })
+    });
+
+    $('#form-evidance-delegation').submit(function(e){
+      e.preventDefault();
+      const form = $(this);
+      const formDataDelegationEvidance = new FormData();
+      formDataDelegationEvidance.append('employeeidentitynumber', $('.employee-nrp').val());
+      formDataDelegationEvidance.append('name', $('#delegationEvidanceTitle').val());
+      formDataDelegationEvidance.append('letternumber', $('#delegationEvidanceNumber').val());
+      formDataDelegationEvidance.append('start_date', $('#delegationEvidanceDate').val());
+      formDataDelegationEvidance.append('desc', $('#delegationEvidanceDesc').val());
+      if ($('#delegationEvidanceFile')[0].files.length > 0) {
+        formDataDelegationEvidance.append('url', $('#delegationEvidanceFile')[0].files[0]);
+      }
+      formDataDelegationEvidance.append('_method', 'post');
+      Swal.fire({
+        title: 'Loading...',
+        allowOutsideClick: false,
+        didOpen: () => {
+          Swal.showLoading()
+        },
+      });
+      $.ajax({
+        url: apiUrl + '/e59c590b94400a3e35d13a35fcce58af',
+        type: 'POST',
+        data: formDataDelegationEvidance,
+        contentType: false,
+        processData: false,
+        success: function(response){
+          Swal.close();
+          Swal.fire({
+            position: "center",
+            icon: "success",
+            title: response.message,
+            showConfirmButton: false,
+            timer: 1500
+          });
+          $('#delegationDocumentId').val(response.docid);
+          $('#delegationEvidanceModal').modal('hide');
+        },
+        error: function(res){
+          Swal.close();
+          $.each((JSON.parse(res.responseText).data), function(i, e) {
+            toastr.error(e);
+            if (!$(form).find("[name='" + i + "']").hasClass('is-invalid')) {
+              $(form).find("[name='" + i + "']").addClass('is-invalid');
+              $(form).find("[name='" + i + "']").siblings('.invalid-feedback').html(e);
+              if ($(form).find("[name='" + i + "']").is(':radio')) {
+                  $(form).find("[name='" + i + "']").parent().parent()
+                      .siblings(
+                          '.invalid-feedback').html(e);
+              }
+              if ($(form).find("[name='" + i + "']").is(':checkbox')) {
+                  $(form).find("[name='" + i + "']").parent().parent()
+                      .siblings(
+                          '.invalid-feedback').html(e);
+              }
+              if (focus) {
+                  $(form).find("[name='" + i + "']").focus();
+                  focus = false;
+              }
+            }
+          });
+        }
       })
     });
 
@@ -223,10 +366,9 @@
         processData: false,
         success: function(response){
           const formMappingDoc = new FormData();
-          const formUpdateActivePosition = new FormData();
           formMappingDoc.append('docid', $('#homebaseDocumentId').val());
           formMappingDoc.append('positionhistoryid', response.positionhistoryid);
-          formUpdateActivePosition.append('positionhistoryid', $('#homebasePositionHistoryId').val());
+          formUpdateActivePosition.append('positionhistoryid', $('.position-history-id').val());
           formUpdateActivePosition.append('enddate', "{{ now() }}" );
           formUpdateActivePosition.append('activestatus', 0);
           formUpdateActivePosition.append('_method', 'put');
@@ -261,6 +403,7 @@
               $('.btn-homebase').addClass('disabled');
             }
           });
+          location.reload();
         },
         error: function(res){
           Swal.close();
@@ -271,6 +414,70 @@
             showConfirmButton: false,
             timer: 1500
           });
+        }
+      });
+    })
+
+    $('#form-delegation').submit(function(event){
+      event.preventDefault();
+      const form = $(this);
+      const formDataDelegation = new FormData();
+      formDataDelegation.append('employeeidentitynumber', $('.employee-identity').val());
+      formDataDelegation.append('positionid', $('#delegation-position').val());
+      formDataDelegation.append('positiontypeid', $('#delegation-type').val());
+      formDataDelegation.append('startdate', $('#delegationStartdate').val());
+      formDataDelegation.append('enddate', $('#delegationEnddate').val());
+      formDataDelegation.append('_method', 'post');
+      Swal.fire({
+        title: 'Loading...',
+        allowOutsideClick: false,
+        didOpen: () => {
+          Swal.showLoading()
+        },
+      });
+      // CREATE DELEGATION HISTORY
+      $.ajax({
+        url: apiUrl + '/af4af0cdc76361d810474c1d184a985a',
+        type: 'POST',
+        data: formDataDelegation,
+        contentType: false,
+        processData: false,
+        success: function(response){
+          const formMappingDocDelegation = new FormData();
+          formMappingDocDelegation.append('docid', $('#delegationDocumentId').val());
+          formMappingDocDelegation.append('delegationhistoryid', response.delegationhistoryid);
+
+          // MAPPING DOC
+          $.ajax({
+            url: apiUrl + '/99f411b3f19e6f880849cccea0536150',
+            type: 'POST',
+            data: formMappingDocDelegation,
+            contentType: false,
+            processData: false,
+            success: function(res){
+              Swal.close();
+              Swal.fire({
+                position: "center",
+                icon: "success",
+                title: res.message,
+                showConfirmButton: false,
+                timer: 1500
+              });
+              $('.btn-delegation').addClass('disabled');
+              location.reload();
+            }
+          });
+        },
+        error: function(res){
+          Swal.close();
+          Swal.fire({
+            position: "center",
+            icon: "error",
+            title: res.responseJSON.message,
+            showConfirmButton: false,
+            timer: 1500
+          });
+          location.reload();
         }
       });
     })
@@ -349,150 +556,34 @@
           <button type="button" class="nav-link active" role="tab" data-bs-toggle="tab" data-bs-target="#homebase">{{ lang('Homebase') }}</button>
         </li>
         <li class="nav-item">
-          <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#structure-position">{{ lang('Structure Position') }}</button>
+          <button type="button" class="nav-link nav-structural-position" role="tab" data-bs-toggle="tab" data-bs-target="#structure-position">{{ lang('Structure Position') }}</button>
         </li>
         <li class="nav-item">
           <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#delegation">{{ lang('Delegation') }}</button>
         </li>
       </ul>
       <div class="tab-content">
+        {{-- HOMEBASE --}}
         <div class="tab-pane fade show active" id="homebase" role="tabpanel">
-          <form id="form-homebase" method="post">
-            @csrf
-            <input type="hidden" name="homebasestatus" id="homebaseHomebaseStatus">
-            <input type="hidden" name="docid" id="homebaseDocumentId">
-            <input type="hidden" name="positionhistoryid" id="homebasePositionHistoryId">
-            <input type="hidden" name="employeeidentitynumber" class="employee-identity">
-            <div class="mb-3">
-              <label class="form-label">{{ lang('Position Category') }} <span class="text-danger">*</span></label>
-              <select class="form-select" id="homebasePositionCategory"></select>
-            </div>
-            <div class="mb-3">
-              <label class="form-label">{{ lang('Position') }} <span class="text-danger">*</span></label>
-              <select class="form-select" id="homebasePosition" name="positionid"></select>
-            </div>
-            <div class="mb-3">
-              <label class="form-label">{{ lang('Work Location') }}</label>
-              <input class="form-control" id="homebaseWorkLocationName" type="text" readonly>
-            </div>
-            <div class="mb-3">
-              <label class="form-label">{{ lang('Start Date') }} <span class="text-danger">*</span></label>
-              <input class="form-control" type="date" name="startdate" id="homebaseStartdate">
-            </div>
-            <div class="mb-3">
-              <label class="form-label">{{ lang('Evidance Upload') }}</label>
-              <button class="btn btn-success evidance-btn" data-bs-toggle="modal" data-bs-target="#homebaseEvidanceModal" type="button">add file</button>
-            </div>
-            <div class="mb-3">
-              <label class="form-label">{{ lang('Active Status') }} <span class="text-danger">*</span></label>
-              <select class="form-select" id="homebaseActiveStatus" name="activestatus">
-                <option value="0">{{ lang('NO') }}</option>
-                <option value="1">{{ lang('YES') }}</option>
-              </select>
-            </div>
-            <div class="text-center">
-              <button class="btn btn-sm btn-success btn-homebase" type="submit">{{ lang('Save') }}</button>
-            </div>
-          </form>
+          @include('content.structure-organization.navs.create-homebase')
         </div>
+        {{-- STRUCTURE POSITION --}}
         <div class="tab-pane fade show active" id="structure-position" role="tabpanel">
-
+          @include('content.structure-organization.navs.create-structure')
         </div>
+        {{-- DELEGATION --}}
         <div class="tab-pane fade" id="delegation" role="tabpanel">
-          <div class="mb-3">
-            <label class="form-label">{{ lang('Delegation Type') }} <span class="text-danger">*</span></label>
-            <select class="form-select"></select>
-          </div>
-          <div class="mb-3">
-            <label class="form-label">{{ lang('Position Category') }} <span class="text-danger">*</span></label>
-            <select class="form-select position-category"></select>
-          </div>
-          <div class="mb-3">
-            <label class="form-label">{{ lang('Position') }} <span class="text-danger">*</span></label>
-            <select class="form-select position"></select>
-          </div>
-          <div class="mb-3">
-            <label class="form-label">{{ lang('Work Location') }}</label>
-            <select class="form-select"></select>
-          </div>
-          <div class="row">
-            <div class="col-md-6">
-              <div class="row">
-                <div class="col-md-6">
-                  <div class="mb-3">
-                    <label class="form-label">{{ lang('Start Date') }} <span class="text-danger">*</span></label>
-                    <select class="form-select"></select>
-                  </div>
-                </div>
-                <div class="col-md-6">
-                  <div class="mb-3">
-                    <label class="form-label">{{ lang('End Date') }}</label>
-                    <select class="form-select"></select>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="col-md-6">&nbsp;</div>
-          </div>
-          <div class="mb-3">
-            <label class="form-label">{{ lang('Evidance') }} <span class="text-danger">*</span></label>
-            <input class="form-control" type="file" name="" id="">
-          </div>
+          @include('content.structure-organization.navs.create-delegation')
         </div>
       </div>
     </div>
   </div>
 </div>
 
-<div class="modal fade" id="homebaseEvidanceModal" data-bs-backdrop="static" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5>{{ lang('Add Evidance') }}</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <form id="formEvidanceHomebase">
-          @csrf
-          <div class="modal-body">
-            <input type="text" class="employee-nrp" name="employeeidentitynumber" id="homebaseEvidanceEmployeeIdentify">
-            <div class="row">
-              <div class="col-md-6">
-                <div class="mb-3">
-                  <label class="form-label">{{ lang('Evidance Title') }} <span class="text-danger">*</span></label>
-                  <input class="form-control" type="text" name="name" id="homebaseEvidanceTitle" placeholder="{{ lang('EVIDANCE TITLE') }}" oninput="this.value = this.value.toUpperCase()">
-                </div>
-                <div class="mb-3">
-                  <label class="form-label">{{ lang('Evidance Number') }} <span class="text-danger">*</span></label>
-                  <input class="form-control" type="text" name="letternumber" id="homebaseEvidanceNumber" placeholder="{{ lang('EVIDANCE NUMBER') }}" oninput="this.value = this.value.toUpperCase()">
-                </div>
-                <div class="mb-3">
-                  <label class="form-label">{{ lang('Evidance Type') }} <span class="text-danger">*</span></label>
-                  <select class="form-select" name="docsubtypemappingid" id="homebaseEvidanceType"></select>
-                </div>
-              </div>
-              <div class="col-md-6">
-                <div class="mb-3">
-                  <label class="form-label">{{ lang('Evidance Date') }} <span class="text-danger">*</span></label>
-                  <input class="form-control" type="date" name="start_date" id="homebaseEvidanceDate" value="{{ date('Y-m-d') }}">
-                </div>
-                <div class="mb-3">
-                  <label class="form-label">{{ lang('Evidance') }} <span class="text-danger">*</span></label>
-                  <input class="form-control" type="file" name="url" id="homebaseEvidanceFile">
-                </div>
-                <div class="mb-3">
-                  <label class="form-label">{{ lang('Evidance Description') }} <span class="text-danger">*</span></label>
-                  <textarea class="form-control" name="desc" id="homebaseEvidanceDesc"></textarea>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="modal-footer">
-            <button class="btn btn-primary" type="submit">{{ lang('Submit') }}</button>
-            <button type="button" class="btn btn-outline-dark" data-bs-dismiss="modal" aria-label="Close">{{ lang('Close') }}</button>
-          </div>
-        </form>
-      </div>
-  </div>
-</div>
+{{-- MODAL HOMEBASE EVIDANCE --}}
+@include('content.structure-organization.modals.homebase-evidance')
+
+{{-- DELEGATION EVIDANCE MODAL --}}
+@include('content.structure-organization.modals.delegation-evidance')
 
 @endsection

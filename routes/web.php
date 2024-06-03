@@ -98,9 +98,6 @@ Route::group(['middleware' => ['web', 'auth']], function () {
   Route::post('/reset-device', [ResetDeviceController::class, 'store'])->name('absents.reset-device.store');
   Route::get('/pengaturan', [AttendanceConfigController::class, 'index'])->name('absents.configuration');
   Route::resource('/kelola-status', ManagementStatusController::class)->name('index','employment-status.data-status-pegawai.index');
-  // Route::get('/struktur-organisasi/data-sotk', [StructurOrganizationController::class, 'sotk'])->name('organizational-structure.data-sotk.index');
-  // route::get('/struktur-organisasi/data-sotk/kelola-data-sotk', [StructurOrganizationController::class, 'add_sotk'])->name('add.sotk');
-  // route::get('/struktur-organisasi/data-sotk/{id}',[StructurOrganizationController::class, 'edit_sotk'])->name('edit-sotk');
   Route::resource('struktur-organisasi', StructurOrganizationController::class)->name('index', 'organizational-structure.data-sotk.index');
   Route::get('/kelola-posisi', [StructurOrganizationController::class, 'employee_position'])->name('organizational-structure.struktur-organisasi');
   Route::get('/kelola-posisi/kelola-data-pegawai', [StructurOrganizationController::class, 'create_employee_position'])->name('organizational-structure.create-employee-position');
@@ -108,4 +105,8 @@ Route::group(['middleware' => ['web', 'auth']], function () {
   Route::get('/kelola-posisi/sotk-pegawai/{employee_identify}', [StructurOrganizationController::class, 'employee_position_sotk'])->name('organizational-structure.employee-position-sotk');
   Route::get('/struktur-organisasi/sotk-pegawai', [StructurOrganizationController::class, 'personal_position_sotk'])->name('organizational-structure.personal-position-sotk');
   Route::resource('/kelola-penggajian', ManagementPayrollController::class)->name('index', 'payroll.manage-salary');
+  Route::get('/penggajian', [ManagementPayrollController::class, 'run_payroll'])->name('payroll.run-payroll')->name('payroll.run_payroll');
+  Route::get('/penggajian-tunjangan', [ManagementPayrollController::class, 'run_allowance'])->name('payroll.run-allowance');
+  Route::get('/reports-penggajian', [ManagementPayrollController::class, 'reports_payroll'])->name('payroll.reports-payroll');
+  Route::get('/data-pribadi-penggajian', [ManagementPayrollController::class, 'personal_payroll'])->name('payroll.personal-payroll');
 });

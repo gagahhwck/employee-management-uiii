@@ -35,27 +35,39 @@
             ]
         },
         {
-            "name": "Employee Payroll",
+            "name": "Payroll Data",
             "icon": "menu-icon tf-icons fas fa-money-check-dollar",
             "slug": "payroll",
             "permission": "admin-p3i",
-            "submenu": [{
-                    "name": "Manage Employee Payroll",
-                    "slug": "payroll.manage-salary",
-                    "permission":"admin-p3i",
-                    "url": "/kelola-penggajian"
+            "submenu": [
+                {
+                  "name": "Manage Component Payroll",
+                  "slug": "payroll.manage-salary",
+                  "permission":"admin-p3i",
+                  "url": "/kelola-penggajian"
                 },
                 {
-                  "name": "THR Bonus",
-                  "slug": "payroll.thr",
-                  "permission": "admin-p3i",
-                  "url": "/kelola-tunjangan"
+                  "name": "Run Payroll",
+                  "slug": "payroll.run-payroll",
+                  "permission":"admin-p3i",
+                  "url": "/penggajian"
+                },
+                {
+                  "name": "Run Allowance",
+                  "slug": "payroll.run-allowance",
+                  "permission":"admin-p3i",
+                  "url": "/penggajian-tunjangan"
                 },
                 {
                   "name": "Reports Salary",
-                  "slug": "report-penggajian.index",
+                  "slug": "payroll.reports-payroll",
                   "permission": "admin-p3i",
-                  "url": "/report-penggajian"
+                  "url": "/reports-penggajian"
+                },
+                {
+                  "name": "Employee Personal Salary",
+                  "slug": "payroll.personal-salary",
+                  "url": "/data-pribadi-penggajian"
                 }
             ]
         },
