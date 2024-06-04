@@ -5,24 +5,13 @@
 @section('vendor-style')
 <link rel="stylesheet" href="{{ asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.css') }}">
 <link rel="stylesheet" href="{{ asset('assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
-<link rel="stylesheet" href="{{ asset('assets/vendor/libs/datatables-bs5/datatables.bootstrap5.css')}}">
-<link rel="stylesheet" href="{{ asset('assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.css')}}">
-<link rel="stylesheet" href="{{ asset('assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.css')}}">
+<link rel="stylesheet" href="{{asset('assets/vendor/libs/select2/select2.css')}}" />
 @endsection
 
 @section('vendor-script')
 <script src="{{ asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.js') }}"></script>
 <script src="{{ asset('assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
-<script src="{{ asset('assets/vendor/libs/datatables/jquery.dataTables.js')}}"></script>
-<script src="{{ asset('assets/vendor/libs/datatables-bs5/datatables-bootstrap5.js')}}"></script>
-<script src="{{ asset('assets/vendor/libs/datatables-responsive/datatables.responsive.js')}}"></script>
-<script src="{{ asset('assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.js')}}"></script>
-<script src="{{ asset('assets/vendor/libs/datatables-buttons/datatables-buttons.js')}}"></script>
-<script src="{{ asset('assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.js')}}"></script>
-<script src="{{ asset('assets/vendor/libs/jszip/jszip.js')}}"></script>
-<script src="{{ asset('assets/vendor/libs/pdfmake/pdfmake.js')}}"></script>
-<script src="{{ asset('assets/vendor/libs/datatables-buttons/buttons.html5.js')}}"></script>
-<script src="{{ asset('assets/vendor/libs/datatables-buttons/buttons.print.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/select2/select2.js')}}"></script>
 @endsection
 
 @section('page-style')
@@ -44,6 +33,306 @@
 @section('page-script')
 <script>
   $(document).ready(function() {
+    table_datatable('#classification-table');
+    table_datatable('#academic-table');
+    table_datatable('#inpassing-table');
+
+    $('.add-classification').on('click', function() {
+      $('#title-classification').text('Add Employee Classification Details');
+      $('#btn-submit-classification').text('Save');
+      $('#btn-submit-classification').addClass('btn-primary');
+      $('#classificationName').val($(this).data('name'));
+      $('#classificationNrp').val($(this).data('identify'));
+      if ($('#classificationNrp').val() == '') {
+        $('#classificationNrp').attr('readonly', false);
+      }
+      if ($(this).data('permission')) {
+        $('#classificationActiveStatus').val(1);
+      } else {
+        $('#classificationActiveStatus').val(0);
+      }
+      $('#employeeClassificationDetails').html('');
+      $('#employeeClassificationStatus').html('');
+      $('#classificationStartDate').val('');
+      $('#classificationServantNip').val('');
+      $('#classificationNidnK').val('');
+      $('#classificationLecturerCode').val('');
+      $('#classificationStartDate').val('');
+      $('#permissionApprovalClassification').val($(this).data('permission'));
+      $('#methodClassification').val('POST');
+      $('#endpointClassification').val('/264e2674d0df7a97d6613775e5d50de4');
+      $('#endpointClassficationMapping').val('/5c99d26b5320d28a5893593d34b244ee');
+    });
+
+    $('#employeeClassificationDetails').select2(data_select2({
+      placeholder: 'Employee Cassification Details',
+      dropdownParent: '#classificationModal',
+      url: apiUrl + '/b26a98ce2dcf27a19d94ffc201d1b328/0/0/1',
+      callback: (response) => response.data.map(function(item) {
+        return {
+            id: item.id,
+            text: item.name,
+        }
+      })
+    }));
+
+    $('.add-evid-class-btn').click(function(){
+      $('#methodEvidClassification').val('post');
+      $('.title-evidClassfi').html('Add Evidance');
+      $('.btn-evid-classfi-submit').html('Save');
+      $('.btn-evid-classfi-submit').addClass('btn-primary');
+    });
+
+    $('#classificationEvidanceType').select2(data_select2({
+      placeholder: 'Select',
+      dropdownParent: '#classificationEvidanceModal',
+      url: apiUrl + '/9ceb82c25327fa265a4212fa4d07711e/2/0/4',
+      callback: (response) => response.data.map(function(item) {
+          return {
+              id: item.docsubtypemappingid,
+              text: item.docsubtypename,
+          }
+      })
+    }));
+
+    $('#employeeClassificationDetails').change(function() {
+      if ($(this).val() >= 4 && $(this).val() <= 6){
+        $('.lecturer-code').addClass('d-none');
+      } else {
+        $('.lecturer-code').removeClass('d-none');
+      }
+    });
+
+    $('#employeeClassificationStatus').select2(data_select2({
+      placeholder: 'Employee Status',
+      dropdownParent: '#classificationModal',
+      url: apiUrl + '/d71df24d732f13050f0b2b3fab395786/0',
+      callback: (response) => response.data.map(function(item) {
+        return {
+            id: item.id,
+            text: item.name,
+        }
+      })
+    }));
+
+    $('#employeeClassificationStatus').change(function() {
+      if ($(this).val() == 1){
+        $('#classificationServantNip').prop('required', true);
+        $('.servant-nip').html('Civil Servant NIP <span class="text-danger">*</span>');
+      } else {
+        $('#classificationServantNip').prop('required', false);
+        $('.servant-nip').html('Civil Servant NIP');
+      }
+    });
+
+    $('#classificationNrp').blur(function() {
+      $.ajax({
+        url: apiUrl + '/d07209edfe3cc7eff70dee0985469658/0/0/all/' + $(this).val(),
+        type: 'GET',
+        success: function(response){
+          if (response.data.length > 0) {
+            $('.feedback-nrp').html('NRP sudah digunakan');
+            $('.feedback-nrp').addClass('text-danger');
+            $('.feedback-nrp').removeClass('text-success');
+          } else {
+            $('.feedback-nrp').html('NRP dapat digunakan');
+            $('.feedback-nrp').addClass('text-success');
+            $('.feedback-nrp').removeClass('text-danger');
+          }
+        }
+      })
+    });
+
+    $('.btn-close-evid-class').on('click', function() {
+      $('#classificationEvidanceModal').modal('hide');
+      $('#classificationModal').modal('show');
+    });
+
+    $('#formClassificationEmployee').submit(function(e){
+      e.preventDefault();
+      const form = $(this);
+      const DataClassification = new FormData();
+      const MappingDocClassification = new FormData();
+      // const ApprovalClassification = new FormData();
+      DataClassification.append('employeeidentitynumber', $('#employeeIdentityNumber').val());
+      DataClassification.append('employeeidentifynumber', $('#classificationNrp').val());
+      DataClassification.append('employmentstatusid', $('#employeeClassificationDetails').val());
+      DataClassification.append('startdate', $('#classificationStartDate').val());
+      DataClassification.append('activestatus', $('#classificationActiveStatus').val());
+      DataClassification.append('employmentcategoryid', $('#employeeClassificationStatus').val());
+      DataClassification.append('civilservantnumber', $('#classificationServantNip').val());
+      DataClassification.append('instidentitynumber', $('#classificationNidnK').val());
+      MappingDocClassification.append('docid', $('#classificationDocId').val());
+      // ApprovalClassification.append('approvalstatus', 1);
+      // ApprovalClassification.append('approvaldate', "{{ now() }}");
+      // ApprovalClassification.append('approvalcomment', 'Approved');
+      // ApprovalClassification.append('_method', 'PUT');
+      Swal.fire({
+        title: 'Loading...',
+        allowOutsideClick: false,
+        didOpen: () => {
+          Swal.showLoading()
+        },
+      });
+      $.ajax({
+        url: apiUrl + $('#endpointClassification').val(),
+        type: 'POST',
+        data: DataClassification,
+        contentType: false,
+        processData: false,
+        success: function(response){
+          MappingDocClassification.append('employmentstatushistoryid', response.employmentstatushistoryid);
+          // ApprovalClassification.append('employmentstatushistoryid', response.employmentstatushistoryid);
+          let messageResponse = response.message;
+          // //approved status if admin
+          // if ($('#permissionApprovalClassification').val() == '1') {
+          //   $.ajax({
+          //     url : apiUrl + '/4b341b52e3424df25a5f173a01e421c2',
+          //     type: 'POST',
+          //     data: ApprovalClassification,
+          //     contentType: false,
+          //     processData: false,
+          //     success: function(response){
+          //       console.log(response);
+          //     }
+          //   })
+          // }
+          $.ajax({
+            url: apiUrl + $('#endpointClassficationMapping').val(),
+            type: 'POST',
+            data: MappingDocClassification,
+            contentType: false,
+            processData: false,
+            success: function(response){
+              Swal.close();
+              Swal.fire({
+                position: "center",
+                icon: "success",
+                title: messageResponse,
+                showConfirmButton: false,
+                timer: 1500
+              });
+              location.reload();
+            },
+            error: function(res){
+              Swal.close();
+              $.each((JSON.parse(res.responseText).data), function(i, e) {
+                toastr.error(e);
+                if (!$(form).find("[name='" + i + "']").hasClass('is-invalid')) {
+                  $(form).find("[name='" + i + "']").addClass('is-invalid');
+                  $(form).find("[name='" + i + "']").siblings('.invalid-feedback').html(e);
+                  if ($(form).find("[name='" + i + "']").is(':radio')) {
+                      $(form).find("[name='" + i + "']").parent().parent()
+                          .siblings(
+                              '.invalid-feedback').html(e);
+                  }
+                  if ($(form).find("[name='" + i + "']").is(':checkbox')) {
+                      $(form).find("[name='" + i + "']").parent().parent()
+                          .siblings(
+                              '.invalid-feedback').html(e);
+                  }
+                  if (focus) {
+                      $(form).find("[name='" + i + "']").focus();
+                      focus = false;
+                  }
+                }
+              });
+            }
+          })
+        },
+        error: function(res){
+          Swal.close();
+          $.each((JSON.parse(res.responseText).data), function(i, e) {
+            toastr.error(e);
+            if (!$(form).find("[name='" + i + "']").hasClass('is-invalid')) {
+              $(form).find("[name='" + i + "']").addClass('is-invalid');
+              $(form).find("[name='" + i + "']").siblings('.invalid-feedback').html(e);
+              if ($(form).find("[name='" + i + "']").is(':radio')) {
+                  $(form).find("[name='" + i + "']").parent().parent()
+                      .siblings(
+                          '.invalid-feedback').html(e);
+              }
+              if ($(form).find("[name='" + i + "']").is(':checkbox')) {
+                  $(form).find("[name='" + i + "']").parent().parent()
+                      .siblings(
+                          '.invalid-feedback').html(e);
+              }
+              if (focus) {
+                  $(form).find("[name='" + i + "']").focus();
+                  focus = false;
+              }
+            }
+          });
+        }
+      })
+    })
+
+    $('#formEvidanceClassifiction').submit(function(e) {
+      e.preventDefault();
+      const form = $(this);
+      const DocEviClassification = new FormData();
+      DocEviClassification.append('employeeidentitynumber', $('#classificationEvidanceIdentity').val());
+      DocEviClassification.append('name', $('#classificationEvidanceTitle').val());
+      DocEviClassification.append('letternumber', $('#classificationEvidanceNumber').val());
+      DocEviClassification.append('docsubtypemappingid', $('#classificationEvidanceType').val());
+      DocEviClassification.append('start_date', $('#classificationEvidanceDate').val());
+      if ($('#classificationEvidanceFile').prop('files').length > 0) {
+        DocEviClassification.append('url', $('#classificationEvidanceFile').prop('files')[0]);
+      }
+      DocEviClassification.append('desc', $('#classificationEvidanceDesc').val() ?? "");
+      Swal.fire({
+        title: 'Loading...',
+        allowOutsideClick: false,
+        didOpen: () => {
+          Swal.showLoading()
+        },
+      });
+      $.ajax({
+        url: apiUrl + '/d0d381539195952bebe3518c56db64da',
+        type: 'POST',
+        data: DocEviClassification,
+        contentType: false,
+        processData: false,
+        success: function(response){
+          Swal.close();
+          Swal.fire({
+            position: "center",
+            icon: "success",
+            title: response.message,
+            showConfirmButton: false,
+            timer: 1500
+          });
+          $('#classificationEvidanceModal').modal('hide');
+          $('#classificationModal').modal('show');
+          $('#classificationDocId').val(response.docid);
+          $('.add-evid-class-btn').addClass('disabled');
+        },
+        error: function(res){
+          Swal.close();
+          $.each((JSON.parse(res.responseText).data), function(i, e) {
+            toastr.error(e);
+            if (!$(form).find("[name='" + i + "']").hasClass('is-invalid')) {
+              $(form).find("[name='" + i + "']").addClass('is-invalid');
+              $(form).find("[name='" + i + "']").siblings('.invalid-feedback').html(e);
+              if ($(form).find("[name='" + i + "']").is(':radio')) {
+                  $(form).find("[name='" + i + "']").parent().parent()
+                      .siblings(
+                          '.invalid-feedback').html(e);
+              }
+              if ($(form).find("[name='" + i + "']").is(':checkbox')) {
+                  $(form).find("[name='" + i + "']").parent().parent()
+                      .siblings(
+                          '.invalid-feedback').html(e);
+              }
+              if (focus) {
+                  $(form).find("[name='" + i + "']").focus();
+                  focus = false;
+              }
+            }
+          });
+        }
+      })
+    });
 
   });
 </script>
@@ -85,19 +374,31 @@
         &nbsp;
       </div>
       <hr>
-      <div class="row">
-        <div class="col-md-4 text-center" data-bs-toggle="tooltip" title="{{ lang('Years') }}">
+      <div class="d-inline-flex justify-content-around">
+        <div class="text-center" data-bs-toggle="tooltip" title="{{ lang('Years') }}">
           <i class="fa-solid fa-cake-candles fa-2xl"></i>
           <p class="fs-normal my-2">{{ $personal->age ? Carbon\Carbon::parse($personal->birthdate)->diff(Carbon\Carbon::now())->y .' '. strtoupper(lang('Years')) : '-'}}</p>
         </div>
-        <div class="col-md-4 text-center" data-bs-toggle="tooltip" title="{{ lang('Employee Status') }}">
+        <div class="text-center" data-bs-toggle="tooltip" title="{{ lang('Employee Status') }}">
           <i class="fa-solid fa-users fa-2xl"></i>
           <p class="fs-normal my-2">{{ $personal->employmentcategoryname ? $personal->employmentcategoryname : '-' }}</p>
         </div>
-        <div class="col-md-4 text-center" data-bs-toggle="tooltip" title="{{ lang('Employee Status') }}">
-          <i class="fa-solid fa-user-graduate fa-2xl"></i>
-          <p class="fs-normal my-2">@if($graduate){{ $graduate->school_name .' - '. strtoupper($graduate->program_name) }}@endif</p>
+        @if ($personal->employment_type_id == 1)
+        <div class="text-center" data-bs-toggle="tooltip" title="{{ lang('Academic Position') }}">
+          <i class="fa-solid fa-handshake fa-2xl"></i>
+          <p class="fs-normal my-2">-</p>
         </div>
+        @endif
+        <div class="text-center" data-bs-toggle="tooltip" title="{{ lang('Inpassing') }}">
+          <i class="fa-solid fa-ranking-star fa-2xl"></i>
+          <p class="fs-normal my-2">{{ $rank == null ? '-' : $rank->employmentrankname }}</p>
+        </div>
+        @if ($personal->employment_type_id == 1)
+        <div class="text-center" data-bs-toggle="tooltip" title="{{ lang('Lecturer Code') }}">
+          <i class="fa-solid fa-address-card fa-2xl"></i>
+          <p class="fs-normal my-2">-</p>
+        </div>
+        @endif
       </div>
       <hr>
     </div>
@@ -106,13 +407,30 @@
         <li class="nav-item">
           <button type="button" class="nav-link active" role="tab" data-bs-toggle="tab" data-bs-target="#employee-classification-detail">{{ lang('Employee Classification Details') }}</button>
         </li>
+        @if ($personal->employment_type_id == 1)
         <li class="nav-item">
           <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#functional-position">{{ lang('Functional Position') }}</button>
+        </li>
+        @endif
+        <li class="nav-item">
+          <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#inpassing-promotion">{{ lang('Inpasing and Promotion') }}</button>
         </li>
       </ul>
       <div class="tab-content px-0">
         <div class="tab-pane fade show active" id="employee-classification-detail" role="tabpanel">
-          <table class="table table-bordered">
+          <div class="text-end">
+            <button class="btn btn-sm btn-success add-classification"
+            data-identify="{{ $personal->identify_number }}"
+            data-id="{{ $personal->employee_identity_number }}"
+            data-name="{{ $personal->fullname }}"
+            data-employee_type="{{ $personal->employment_type_id }}"
+            data-permission="{{ hasPermission('old-admin-sdm') }}"
+            data-bs-target="#classificationModal"
+            data-bs-toggle="modal">
+              <i class="fa-solid fa-plus"></i> {{ lang('Add Data') }}
+            </button>
+          </div>
+          <table class="table table-bordered" id="classification-table">
             <thead class="table-dark">
               <tr>
                 <th>{{ lang('No') }}</th>
@@ -122,7 +440,44 @@
                 <th>{{ lang('Duration') }}</th>
                 <th>{{ lang('Approval Status') }}</th>
                 <th>{{ lang('Active Status') }}</th>
-                <td>{{ lang('Action') }}</td>
+                <th>{{ lang('Action') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @foreach ($clasifications as $item)
+              <tr>
+                <td>{{ no($clasifications, $loop) }}</td>
+                <td>{{ $item->employmentstatusname }}</td>
+                <td>{{ $item->employmentcategoryname }}</td>
+                <td>{{ $item->startdate ? date('d M Y', strtotime($item->startdate)) : '-' }}</td>
+                <td>{{ $item->duration ?? '-' }}</td>
+                <td>{!! $item->approvalstatus == '1' ? '<span class="badge bg-success">Approved</span>' : '<span class="badge bg-danger">Decline</span>'!!}</td>
+                <td>{!! $item->activestatus == '1' ? '<span class="badge bg-success">Active</span>' : '<span class="badge bg-danger">Non-Active</span>'!!}</td>
+                <td>
+                  <button class="btn">
+                    <i class="text-warning fa-solid fa-pen-to-square"></i>
+                  </button>
+                </td>
+              </tr>
+              @endforeach
+            </tbody>
+          </table>
+        </div>
+        <div class="tab-pane fade" id="functional-position" role="tabpanel">
+          <div class="text-end">
+            <button class="btn btn-sm btn-success"><i class="fa-solid fa-plus"></i> {{ lang('Add Data') }}</button>
+          </div>
+          <table class="table table-bordered" id="academic-table">
+            <thead class="table-dark">
+              <tr>
+                <th>{{ lang('No') }}</th>
+                <th>{{ lang('Academic Position') }}</th>
+                <th>{{ lang('Work Start Date') }}</th>
+                <th>{{ lang('Duration') }}</th>
+                <th>{{ lang('Functional Promotion') }}</th>
+                <th>{{ lang('Approval Status') }}</th>
+                <th>{{ lang('Active Status') }}</th>
+                <th>{{ lang('Action') }}</th>
               </tr>
             </thead>
             <tbody>
@@ -139,13 +494,168 @@
             </tbody>
           </table>
         </div>
-        <div class="tab-pane fade" id="functional-position" role="tabpanel">
-          functional position
+        <div class="tab-pane fade" id="inpassing-promotion" role="tabpanel">
+          <div class="text-end">
+            <button class="btn btn-sm btn-success"><i class="fa-solid fa-plus"></i> {{ lang('Add Data') }}</button>
+          </div>
+          <table class="table table-bordered" id="inpassing-table">
+            <thead class="table-dark">
+              <tr>
+                <th>{{ lang('No') }}</th>
+                <th>{{ lang('Rank') }}</th>
+                <th>{{ lang('Work Start Date') }}</th>
+                <th>{{ lang('Duration') }}</th>
+                <th>{{ lang('Approval Status') }}</th>
+                <th>{{ lang('Active Status') }}</th>
+                <th>{{ lang('Action') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @foreach ($rank_histories as $item)
+              <tr>
+                <td>{{ no($rank_histories, $loop) }}</td>
+                <td>{{ $item->employmentrankname }}</td>
+                <td>{{ $item->startdate ? date('d M Y', strtotime($item->startdate)) : '-' }}</td>
+                <td>{{ $item->duration ?? '-' }}</td>
+                <td>{!! $item->approvalstatus == '1' ? '<span class="badge bg-success">Approved</span>' : '<span class="badge bg-danger">Decline</span>'!!}</td>
+                <td>{!! $item->activestatus == '1' ? '<span class="badge bg-success">Active</span>' : '<span class="badge bg-danger">Non-Active</span>'!!}</td>
+                <td>
+                  <button class="btn">
+                    <i class="text-warning fa-solid fa-pen-to-square"></i>
+                  </button>
+                </td>
+              </tr>
+              @endforeach
+            </tbody>
+          </table>
         </div>
       </div>
     </div>
   </div>
 </div>
 
-@include('content.payroll.modals.payroll-detail')
+{{-- classifications modal --}}
+<div class="modal fade" id="classificationModal" data-bs-backdrop="static">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 id="title-classification"></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form id="formClassificationEmployee" method="post">
+        @csrf
+        <div class="modal-body">
+          <input type="text" name="activestatus" id="classificationActiveStatus" placeholder="active status">
+          <input type="text" name="employeeidentitynumber" id="employeeIdentityNumber" value="{{ $personal->employee_identity_number }}">
+          <input type="text" name="docid" id="classificationDocId" placeholder="docid">
+          <input type="text" id="methodClassification" placeholder="method classifiction">
+          <input type="text" id="endpointClassification">
+          <input type="text" id="endpointClassficationMapping">
+          <input type="text" id="permissionApprovalClassification" placeholder="permission">
+          <form id="classification-form">
+            <div class="mb-2">
+              <label class="form-label">{{ lang('Name') }}</label>
+              <input class="form-control" type="text" id="classificationName" readonly>
+            </div>
+            <div class="mb-2">
+              <label class="form-label">{{ lang('Employee Classification Details') }} <span class="text-danger">*</span></label>
+              <select class="form-select" name="employmentstatusid" id="employeeClassificationDetails">
+              </select>
+            </div>
+            <div class="mb-2">
+              <label class="form-label">{{ lang('Employee Status') }} <span class="text-danger">*</span></label>
+              <select class="form-select" name="employmentcategoryid" id="employeeClassificationStatus">
+              </select>
+            </div>
+            <div class="d-inline-flex justify-content-around">
+              <div class="mb-2 me-4">
+                <label class="form-label">{{ lang('NRP') }} <span class="text-danger">*</span></label>
+                <input class="form-control" type="text" name="employeeidentifynumber" id="classificationNrp" readonly>
+                <small class="feedback-nrp"></small>
+              </div>
+              <div class="mb-2 me-4">
+                <label class="form-label servant-nip">{{ lang('Civil Servant NIP') }}</label>
+                <input class="form-control" type="number" id="classificationServantNip" name="civilservantnumber">
+              </div>
+              <div class="mb-2">
+                <label class="form-label">{{ lang('NIDN/NIDK/NITK') }}</label>
+                <input class="form-control" type="number" name="instidentitynumber" id="classificationNidnK">
+              </div>
+            </div>
+            <div class="mb-2 lecturer-code d-none">
+              <label class="form-label"></label>{{ lang('Lecturer Code') }}</label>
+              <input class="form-control" type="text" id="classificationLecturerCode" name="lecturercode">
+            </div>
+            <div class="mb-2">
+              <label class="form-label"></label>{{ lang('Work Start Date') }} <span class="text-danger">*</span></label>
+              <input class="form-control" type="date" id="classificationStartDate" name="start_date">
+            </div>
+            <div class="mb-2">
+              <label class="form-label">{{ lang('Evidance Upload') }}</label>
+              <button class="btn btn-success btn-sm add-evid-class-btn" data-bs-toggle="modal" data-bs-target="#classificationEvidanceModal" type="button">add file</button>
+            </div>
+            <div class="text-center">
+              <button class="btn btn-sm btn-label-secondary" type="button" data-bs-dismiss="modal" aria-label="Close">{{ lang('Close') }}</button>
+              <button class="btn btn-sm" id="btn-submit-classification" type="submit"></button>
+            </div>
+          </form>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+{{-- evidance classification modal --}}
+<div class="modal fade" id="classificationEvidanceModal" data-bs-backdrop="static" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="title-evidClassfi"></h5>
+          <button type="button" class="btn-close-evid-class btn-close"></button>
+        </div>
+        <form id="formEvidanceClassifiction">
+          @csrf
+          <input type="text" id="methodEvidClassification">
+          <div class="modal-body">
+            <input type="text" name="employeeidentitynumber" id="classificationEvidanceIdentity" value="{{ $personal->employee_identity_number }}">
+            <div class="row">
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label class="form-label">{{ lang('Evidance Title') }} <span class="text-danger">*</span></label>
+                  <input class="form-control" type="text" name="name" id="classificationEvidanceTitle" placeholder="{{ lang('EVIDANCE TITLE') }}" oninput="this.value = this.value.toUpperCase()">
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">{{ lang('Evidance Number') }} <span class="text-danger">*</span></label>
+                  <input class="form-control" type="text" name="letternumber" id="classificationEvidanceNumber" placeholder="{{ lang('EVIDANCE NUMBER') }}" oninput="this.value = this.value.toUpperCase()">
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">{{ lang('Evidance Type') }} <span class="text-danger">*</span></label>
+                  <select class="form-select" name="docsubtypemappingid" id="classificationEvidanceType"></select>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label class="form-label">{{ lang('Evidance Date') }} <span class="text-danger">*</span></label>
+                  <input class="form-control" type="date" name="start_date" id="classificationEvidanceDate" value="{{ date('Y-m-d') }}">
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">{{ lang('Evidance') }} <span class="text-danger">*</span></label>
+                  <input class="form-control" type="file" name="url" id="classificationEvidanceFile">
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">{{ lang('Evidance Description') }} <span class="text-danger">*</span></label>
+                  <textarea class="form-control" name="desc" id="classificationEvidanceDesc"></textarea>
+                </div>
+              </div>
+            </div>
+            <div class="text-center">
+              <button class="btn btn-sm btn-evid-classfi-submit" type="submit"></button>
+            </div>
+          </div>
+        </form>
+      </div>
+  </div>
+</div>
+
+
 @endsection

@@ -30,6 +30,16 @@
 <script src="{{asset('assets/vendor/libs/formvalidation/dist/js/FormValidation.min.js')}}"></script>
 <script src="{{asset('assets/vendor/libs/formvalidation/dist/js/plugins/Bootstrap5.min.js')}}"></script>
 <script src="{{asset('assets/vendor/libs/formvalidation/dist/js/plugins/AutoFocus.min.js')}}"></script>
+<script src="{{ asset('assets/vendor/libs/datatables/jquery.dataTables.js')}}"></script>
+<script src="{{ asset('assets/vendor/libs/datatables-bs5/datatables-bootstrap5.js')}}"></script>
+<script src="{{ asset('assets/vendor/libs/datatables-responsive/datatables.responsive.js')}}"></script>
+<script src="{{ asset('assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.js')}}"></script>
+<script src="{{ asset('assets/vendor/libs/datatables-buttons/datatables-buttons.js')}}"></script>
+<script src="{{ asset('assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.js')}}"></script>
+<script src="{{ asset('assets/vendor/libs/jszip/jszip.js')}}"></script>
+<script src="{{ asset('assets/vendor/libs/pdfmake/pdfmake.js')}}"></script>
+<script src="{{ asset('assets/vendor/libs/datatables-buttons/buttons.html5.js')}}"></script>
+<script src="{{ asset('assets/vendor/libs/datatables-buttons/buttons.print.js')}}"></script>
 
 @yield('vendor-script')
 <!-- END: Page Vendor JS-->
