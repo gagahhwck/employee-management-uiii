@@ -39,7 +39,7 @@ class EmploymentStatusController extends Controller
       $rank = json_decode(http_request('get', '/af242c955b79a62d78df57ea84168e42/'. $employee_indentity, request()->all()))->data;
       $rank = isset($rank[0]) ? $rank[0] : null;
       $rank_histories = json_decode(http_request('get', '/af242c955b79a62d78df57ea84168e42/'. $employee_indentity, request()->all()))->data;
-      $clasifications = json_decode(http_request('get', '/d07209edfe3cc7eff70dee0985469658/'. $employee_indentity .'/0/1', request()->all()))->data;
+      $clasifications = json_decode(http_request('get', '/d07209edfe3cc7eff70dee0985469658/'. $employee_indentity .'/0', request()->all()))->data;
       return view('content.employment-status.detail-status', compact('personal','graduate','rank','rank_histories','clasifications'));
     }
 }

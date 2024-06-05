@@ -41,6 +41,8 @@
       $('#title-classification').text('Add Employee Classification Details');
       $('#btn-submit-classification').text('Save');
       $('#btn-submit-classification').addClass('btn-primary');
+      $('#classificationStatusId').val($(this).data('status_history_id'));
+      $('#employeeIdentityNumber').val($(this).data('id'));
       $('#classificationName').val($(this).data('name'));
       $('#classificationNrp').val($(this).data('identify'));
       if ($('#classificationNrp').val() == '') {
@@ -51,17 +53,75 @@
       } else {
         $('#classificationActiveStatus').val(0);
       }
+      $('#classificationDocId').val('');
       $('#employeeClassificationDetails').html('');
       $('#employeeClassificationStatus').html('');
       $('#classificationStartDate').val('');
       $('#classificationServantNip').val('');
       $('#classificationNidnK').val('');
-      $('#classificationLecturerCode').val('');
-      $('#classificationStartDate').val('');
       $('#permissionApprovalClassification').val($(this).data('permission'));
       $('#methodClassification').val('POST');
       $('#endpointClassification').val('/264e2674d0df7a97d6613775e5d50de4');
       $('#endpointClassficationMapping').val('/5c99d26b5320d28a5893593d34b244ee');
+      Swal.fire({
+        title: 'Loading...',
+        allowOutsideClick: false,
+        didOpen: () => {
+          Swal.showLoading()
+        },
+      });
+      $.ajax({
+        url: apiUrl + '/d07209edfe3cc7eff70dee0985469658/'+$(this).data('id')+'/0/1',
+        type: 'GET',
+        success: function(response){
+          Swal.close();
+          console.log(response);
+          $('#classificationModal').modal('show');
+          if (response.data.length > 0) {
+            $('#existStatusHistory').val(response.data[0].employmentstatushistoryid);
+          }
+        }
+      })
+    });
+
+    $('.edit-classification').click(function(){
+      $('#title-classification').text('Edit Employee Classification Details');
+      $('#btn-submit-classification').text('Save');
+      $('#btn-submit-classification').addClass('btn-warning');
+      $('#classificationName').val($(this).data('name'));
+      $('#classificationNrp').val($(this).data('identify'));
+      if ($('#classificationNrp').val() == '') {
+        $('#classificationNrp').attr('readonly', false);
+      }
+      $('#employeeClassificationDetails').html('<option value='+$(this).data("employee_type")+' selected>'+$(this).data("employee_type_name")+'</option>');
+      $('#employeeClassificationStatus').html('<option value='+$(this).data("employee_status")+' selected>'+$(this).data("employee_status_name")+'</option>');
+      $('#classificationStartDate').val($(this).data('start_date'));
+      $('#classificationServantNip').val($(this).data('civil_servant'));
+      $('#classificationNidnK').val($(this).data('inst_number'));
+      $('#permissionApprovalClassification').val($(this).data('permission'));
+      Swal.fire({
+        title: 'Loading...',
+        allowOutsideClick: false,
+        didOpen: () => {
+          Swal.showLoading()
+        },
+      });
+      $.ajax({
+        url: apiUrl + '/f0ea47a99c8f6b9d420bbfa284ba5c2d/0/'+$(this).data("status_history_id")+'/0/'+$(this).data("id"),
+        type: 'GET',
+        success: function(response){
+          $('#classificationDocId').val(response.data[0].docid);
+          $('.evidance-exist').attr('href', response.data[0].docurl);
+          if (response.data.length) {
+            $('.evidance-exist').removeClass('d-none');
+          }
+          Swal.close();
+          $('#classificationModal').modal('show');
+        }
+      })
+      $('#methodClassification').val('PUT');
+      $('#endpointClassification').val('/48a5284dd87feb48941873c18eef3f54');
+      $('#endpointClassficationMapping').val('/38c50bf1509b6c36a6f57028ce9ed432');
     });
 
     $('#employeeClassificationDetails').select2(data_select2({
@@ -94,14 +154,6 @@
           }
       })
     }));
-
-    $('#employeeClassificationDetails').change(function() {
-      if ($(this).val() >= 4 && $(this).val() <= 6){
-        $('.lecturer-code').addClass('d-none');
-      } else {
-        $('.lecturer-code').removeClass('d-none');
-      }
-    });
 
     $('#employeeClassificationStatus').select2(data_select2({
       placeholder: 'Employee Status',
@@ -153,7 +205,8 @@
       const form = $(this);
       const DataClassification = new FormData();
       const MappingDocClassification = new FormData();
-      // const ApprovalClassification = new FormData();
+      const ApprovalClassification = new FormData();
+      const nonactiveExistStatusHistory = new FormData();
       DataClassification.append('employeeidentitynumber', $('#employeeIdentityNumber').val());
       DataClassification.append('employeeidentifynumber', $('#classificationNrp').val());
       DataClassification.append('employmentstatusid', $('#employeeClassificationDetails').val());
@@ -163,10 +216,6 @@
       DataClassification.append('civilservantnumber', $('#classificationServantNip').val());
       DataClassification.append('instidentitynumber', $('#classificationNidnK').val());
       MappingDocClassification.append('docid', $('#classificationDocId').val());
-      // ApprovalClassification.append('approvalstatus', 1);
-      // ApprovalClassification.append('approvaldate', "{{ now() }}");
-      // ApprovalClassification.append('approvalcomment', 'Approved');
-      // ApprovalClassification.append('_method', 'PUT');
       Swal.fire({
         title: 'Loading...',
         allowOutsideClick: false,
@@ -182,21 +231,43 @@
         processData: false,
         success: function(response){
           MappingDocClassification.append('employmentstatushistoryid', response.employmentstatushistoryid);
-          // ApprovalClassification.append('employmentstatushistoryid', response.employmentstatushistoryid);
+          ApprovalClassification.append('employmentstatushistoryid', response.employmentstatushistoryid);
+          ApprovalClassification.append('approvalstatus', 1);
+          ApprovalClassification.append('approvaldate', "{{ now() }}");
+          ApprovalClassification.append('approvalcomment', 'Approved');
+          ApprovalClassification.append('activestatus', 1);
+          ApprovalClassification.append('_method', 'PUT');
           let messageResponse = response.message;
-          // //approved status if admin
-          // if ($('#permissionApprovalClassification').val() == '1') {
-          //   $.ajax({
-          //     url : apiUrl + '/4b341b52e3424df25a5f173a01e421c2',
-          //     type: 'POST',
-          //     data: ApprovalClassification,
-          //     contentType: false,
-          //     processData: false,
-          //     success: function(response){
-          //       console.log(response);
-          //     }
-          //   })
-          // }
+          // approved status if admin
+          if ($('#permissionApprovalClassification').val() == '1') {
+            $.ajax({
+              url : apiUrl + '/4b341b52e3424df25a5f173a01e421c2',
+              type: 'POST',
+              data: ApprovalClassification,
+              contentType: false,
+              processData: false,
+              success: function(response){
+                console.log(response);
+              }
+            })
+          }
+          // if data exist status active
+          if ($('#existStatusHistory').val()) {
+            nonactiveExistStatusHistory.append('activestatus', 0);
+            nonactiveExistStatusHistory.append('enddate', "{{ now() }}");
+            nonactiveExistStatusHistory.append('employmentstatushistoryid', $('#existStatusHistory').val());
+            nonactiveExistStatusHistory.append('_method', 'PUT');
+            $.ajax({
+              url: apiUrl + '/54cf91b5670fd7c3e85332beff4bbcbc',
+              type: 'post',
+              data: nonactiveExistStatusHistory,
+              contentType: false,
+              processData: false,
+              success: function(response){
+                console.log(response);
+              }
+            })
+          }
           $.ajax({
             url: apiUrl + $('#endpointClassficationMapping').val(),
             type: 'POST',
@@ -393,12 +464,12 @@
           <i class="fa-solid fa-ranking-star fa-2xl"></i>
           <p class="fs-normal my-2">{{ $rank == null ? '-' : $rank->employmentrankname }}</p>
         </div>
-        @if ($personal->employment_type_id == 1)
+        {{-- @if ($personal->employment_type_id == 1)
         <div class="text-center" data-bs-toggle="tooltip" title="{{ lang('Lecturer Code') }}">
           <i class="fa-solid fa-address-card fa-2xl"></i>
           <p class="fs-normal my-2">-</p>
         </div>
-        @endif
+        @endif --}}
       </div>
       <hr>
     </div>
@@ -424,9 +495,7 @@
             data-id="{{ $personal->employee_identity_number }}"
             data-name="{{ $personal->fullname }}"
             data-employee_type="{{ $personal->employment_type_id }}"
-            data-permission="{{ hasPermission('old-admin-sdm') }}"
-            data-bs-target="#classificationModal"
-            data-bs-toggle="modal">
+            data-permission="{{ hasPermission('old-admin-sdm') }}">
               <i class="fa-solid fa-plus"></i> {{ lang('Add Data') }}
             </button>
           </div>
@@ -454,7 +523,19 @@
                 <td>{!! $item->approvalstatus == '1' ? '<span class="badge bg-success">Approved</span>' : '<span class="badge bg-danger">Decline</span>'!!}</td>
                 <td>{!! $item->activestatus == '1' ? '<span class="badge bg-success">Active</span>' : '<span class="badge bg-danger">Non-Active</span>'!!}</td>
                 <td>
-                  <button class="btn">
+                  <button class="btn edit-classification"
+                  data-status_history_id="{{ $item->employmentstatushistoryid }}"
+                  data-identify="{{ $item->employeeidentifynumber }}"
+                  data-id="{{ $item->employeeidentitynumber }}"
+                  data-name="{{ $item->fullname }}"
+                  data-employee_type="{{ $item->employmentstatusid }}"
+                  data-employee_type_name="{{ $item->employmentstatusname }}"
+                  data-employee_status="{{ $item->employmentcategoryid }}"
+                  data-employee_status_name="{{ $item->employmentcategoryname }}"
+                  data-start_date="{{ date('Y-m-d', strtotime($item->startdate)) }}"
+                  data-civil_servant="{{ $item->civilservantnumber }}"
+                  data-inst_number="{{ $item->instidentitynumber }}"
+                  data-permission="{{ hasPermission('old-admin-sdm') }}">
                     <i class="text-warning fa-solid fa-pen-to-square"></i>
                   </button>
                 </td>
@@ -518,7 +599,7 @@
                 <td>{{ $item->startdate ? date('d M Y', strtotime($item->startdate)) : '-' }}</td>
                 <td>{{ $item->duration ?? '-' }}</td>
                 <td>{!! $item->approvalstatus == '1' ? '<span class="badge bg-success">Approved</span>' : '<span class="badge bg-danger">Decline</span>'!!}</td>
-                <td>{!! $item->activestatus == '1' ? '<span class="badge bg-success">Active</span>' : '<span class="badge bg-danger">Non-Active</span>'!!}</td>
+                <td>{!! $item->activestatus == '1' ? '<span class="badge bg-success">Active</span>' : '<span class="badge bg-danger">Not Active</span>'!!}</td>
                 <td>
                   <button class="btn">
                     <i class="text-warning fa-solid fa-pen-to-square"></i>
@@ -552,6 +633,7 @@
           <input type="text" id="endpointClassification">
           <input type="text" id="endpointClassficationMapping">
           <input type="text" id="permissionApprovalClassification" placeholder="permission">
+          <input type="text" id="existStatusHistory" name="employmentstatushistoryid" placeholder="exist history id">
           <form id="classification-form">
             <div class="mb-2">
               <label class="form-label">{{ lang('Name') }}</label>
@@ -582,17 +664,14 @@
                 <input class="form-control" type="number" name="instidentitynumber" id="classificationNidnK">
               </div>
             </div>
-            <div class="mb-2 lecturer-code d-none">
-              <label class="form-label"></label>{{ lang('Lecturer Code') }}</label>
-              <input class="form-control" type="text" id="classificationLecturerCode" name="lecturercode">
-            </div>
             <div class="mb-2">
               <label class="form-label"></label>{{ lang('Work Start Date') }} <span class="text-danger">*</span></label>
               <input class="form-control" type="date" id="classificationStartDate" name="start_date">
             </div>
-            <div class="mb-2">
+            <div class="mb-2 d-flex justify-content-between">
               <label class="form-label">{{ lang('Evidance Upload') }}</label>
-              <button class="btn btn-success btn-sm add-evid-class-btn" data-bs-toggle="modal" data-bs-target="#classificationEvidanceModal" type="button">add file</button>
+              <a class="evidance-exist d-none" href="" data-fancybox><i class="text-info fa-solid fa-cloud-arrow-down"></i></a>
+                <button class="btn btn-success btn-sm add-evid-class-btn" data-bs-toggle="modal" data-bs-target="#classificationEvidanceModal" type="button">add file</button>
             </div>
             <div class="text-center">
               <button class="btn btn-sm btn-label-secondary" type="button" data-bs-dismiss="modal" aria-label="Close">{{ lang('Close') }}</button>
