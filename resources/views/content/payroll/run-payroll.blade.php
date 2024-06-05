@@ -87,7 +87,6 @@ $('document').ready(function(){
     formDataPeriode.append('schedule', $('#schedulePayroll').val());
     formDataPeriode.append('keterangan', 'Setup Payroll '+$('#periodePayroll').val());
     formDataPeriode.append('_method', 'POST');
-    formDataEmployees.append('user_id[]', $('#employeeLists').val());
     Swal.fire({
       title: 'Please Wait !',
       html: 'Saving data...',
@@ -104,14 +103,27 @@ $('document').ready(function(){
       contentType: false,
       processData: false,
       success: function(response){
-        Swal.close();
-        Swal.fire({
-          position: "center",
-          icon: "success",
-          title: response.message,
-          showConfirmButton: false,
-          timer: 1500
-        });
+        console.log(response);
+        formDataEmployees.append('periode_penggajian_id', response.data.id);
+        $.ajax({
+          url : apiUrl + '/penggajian',
+          method: 'POST',
+          data: formDataEmployees,
+          contentType: false,
+          processData: false,
+          success: function(response){
+            console.log(response);
+            Swal.close();
+            Swal.fire({
+              position: "center",
+              icon: "success",
+              title: response.message,
+              showConfirmButton: false,
+              timer: 1500
+            });
+            // location.reload();
+          },
+        })
       },
       error: function(res){
         Swal.close();
@@ -176,11 +188,15 @@ $('document').ready(function(){
         </tr>
       </thead>
       <tbody>
+        @foreach ($response as $item)
         <tr>
-          <td></td>
-          <td></td>
-          <td></td>
+          <td>{{ no($response,$loop) }}</td>
+          <td>{{ $item->periode }}</td>
+          <td>
+            <button class="btn"><i class="text-warning fa-solid fa-pen-to-square"></i></button>
+          </td>
         </tr>
+        @endforeach
       </tbody>
     </table>
   </div>

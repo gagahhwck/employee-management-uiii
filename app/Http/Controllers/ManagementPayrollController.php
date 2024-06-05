@@ -14,8 +14,8 @@ class ManagementPayrollController extends Controller
 
   public function run_payroll()
   {
-    // $response =
-    return view('content.payroll.run-payroll');
+    $response = json_decode(http_request('get', '/periode-penggajian', request()->all()))->data;
+    return view('content.payroll.run-payroll', compact('response'));
   }
 
   public function run_allowance()
