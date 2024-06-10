@@ -103,9 +103,13 @@ Route::group(['middleware' => ['web', 'auth']], function () {
   Route::get('/kelola-posisi/kelola-data-pegawai/{employee_identify}', [StructurOrganizationController::class, 'update_employee_position'])->name('organizational-structure.update-employee-position');
   Route::get('/kelola-posisi/sotk-pegawai/{employee_identify}', [StructurOrganizationController::class, 'employee_position_sotk'])->name('organizational-structure.employee-position-sotk');
   Route::get('/struktur-organisasi/sotk-pegawai', [StructurOrganizationController::class, 'personal_position_sotk'])->name('organizational-structure.personal-position-sotk');
-  Route::resource('/kelola-penggajian', ManagementPayrollController::class)->name('index', 'payroll.manage-salary');
-  Route::get('/penggajian', [ManagementPayrollController::class, 'run_payroll'])->name('payroll.run-payroll')->name('payroll.run_payroll');
+  Route::resource('/kelola-komponen-pegawai', ManagementPayrollController::class)->name('index', 'payroll.manage-component-employee');
+  Route::get('/setup-penggajian', [ManagementPayrollController::class, 'setup_payroll'])->name('payroll.setup-payroll');
+  Route::get('/kelola-penggajian-pegawai', [ManagementPayrollController::class, 'manage_employee_payroll'])->name('payroll.manage-employee-salary');
   Route::get('/penggajian-tunjangan', [ManagementPayrollController::class, 'run_allowance'])->name('payroll.run-allowance');
   Route::get('/reports-penggajian', [ManagementPayrollController::class, 'reports_payroll'])->name('payroll.reports-payroll');
   Route::get('/data-pribadi-penggajian', [ManagementPayrollController::class, 'personal_payroll'])->name('payroll.personal-payroll');
+  Route::get('/detail-komponen-pegawai/{id}', [ManagementPayrollController::class, 'detail_component'])->name('payroll.detail-component-employee');
+  Route::get('/penggajian/detail-payroll/{period_payroll}', [ManagementPayrollController::class, 'detail_payroll'])->name('payroll.detail-payroll');
+  Route::get('/kelola-komponen-penggajian', [ManagementPayrollController::class, 'manage_component'])->name('payroll.manage-component');
 });

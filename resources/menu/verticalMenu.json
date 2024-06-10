@@ -41,22 +41,34 @@
             "permission": "admin-p3i",
             "submenu": [
                 {
-                  "name": "Manage Component Payroll",
-                  "slug": "payroll.manage-salary",
+                  "name": "Manage Employee Salary",
+                  "slug": "payroll.manage-employee-salary",
                   "permission":"admin-p3i",
-                  "url": "/kelola-penggajian"
+                  "url": "/kelola-penggajian-pegawai"
+                },
+                {
+                  "name": "Manage Component",
+                  "slug": "payroll.manage-component",
+                  "permission":"admin-p3i",
+                  "url": "/kelola-komponen-penggajian"
+                },
+                {
+                  "name": "Manage Component Employee",
+                  "slug": "payroll.manage-component-employee",
+                  "permission":"admin-p3i",
+                  "url": "/kelola-komponen-pegawai"
+                },
+                {
+                  "name": "Setup Payroll",
+                  "slug": "payroll.setup-payroll",
+                  "permission":"admin-p3i",
+                  "url": "/setup-penggajian"
                 },
                 {
                   "name": "Run Payroll",
                   "slug": "payroll.run-payroll",
                   "permission":"admin-p3i",
                   "url": "/penggajian"
-                },
-                {
-                  "name": "Run Allowance",
-                  "slug": "payroll.run-allowance",
-                  "permission":"admin-p3i",
-                  "url": "/penggajian-tunjangan"
                 },
                 {
                   "name": "Reports Salary",

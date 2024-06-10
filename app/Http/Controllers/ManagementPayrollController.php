@@ -8,14 +8,13 @@ class ManagementPayrollController extends Controller
 {
   public function index()
   {
-    $response = json_decode(http_request('get', '/77a5b48a29591d1639eb4d02ed7fc07b', request()->all()))->Data;
     return view('content.payroll.index',compact('response'));
   }
 
-  public function run_payroll()
+  public function setup_payroll()
   {
-    $response = json_decode(http_request('get', '/periode-penggajian', request()->all()))->data;
-    return view('content.payroll.run-payroll', compact('response'));
+    $response = json_decode(http_request('get', '/periode-penggajian', array_merge(['include' => 'penggajian'], request()->all())))->data;
+    return view('content.payroll.setup-payroll', compact('response'));
   }
 
   public function run_allowance()
@@ -36,5 +35,32 @@ class ManagementPayrollController extends Controller
     $rank = json_decode(http_request('get', '/af242c955b79a62d78df57ea84168e42/' . $employee_identify, request()->all()))->data;
     $rank = $rank ? $rank[0] : null;
     return view('content.payroll.personal-payroll', compact('personal','rank'));
+  }
+
+  public function detail_payroll()
+  {
+    $data = json_decode(http_request('get', '/periode-penggajian',array_merge(['include' => 'penggajian'],request()->all())))->data[0];
+    return view('content.payroll.detail-payroll', compact('data'));
+  }
+
+  public function manage_employee_payroll()
+  {
+    $response = json_decode(http_request('get', '/setting-gaji', array_merge(['include' => 'user'], request()->all())))->data;
+    return view('content.payroll.employees-payroll', compact('response'));
+  }
+
+  public function detail_component($id)
+  {
+    $pendapatan = json_decode(http_request('get', '/gaji/', array_merge(['include' => 'gaji', 'filters' => ['penggajian_id' => $id, 'tipe_gaji_id' => 1] , request()->all()])))->data;
+    $potongan = json_decode(http_request('get', '/gaji/', array_merge(['include' => 'gaji', 'filters' => ['penggajian_id' => $id, 'tipe_gaji_id' => 2] , request()->all()])))->data;
+    $penggajian = json_decode(http_request('get', '/penggajian/'.$id, array_merge(['include' => 'user,bank_account', request()->all()])))->data;
+    dd($pendapatan, $potongan);
+    return view('content.payroll.detail-component', compact('response'));
+  }
+
+  public function manage_component()
+  {
+    $response = json_decode(http_request('get', '/komponen-gaji/', array_merge(['include' => 'tipe_gaji,persentase_kategori_gaji', request()->all()])))->data;
+    return view('content.payroll.component-payroll', compact('response'));
   }
 }
