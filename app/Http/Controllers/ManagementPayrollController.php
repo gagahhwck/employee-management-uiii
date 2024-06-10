@@ -6,11 +6,6 @@ use Illuminate\Http\Request;
 
 class ManagementPayrollController extends Controller
 {
-  public function index()
-  {
-    return view('content.payroll.index',compact('response'));
-  }
-
   public function setup_payroll()
   {
     $response = json_decode(http_request('get', '/periode-penggajian', array_merge(['include' => 'penggajian'], request()->all())))->data;

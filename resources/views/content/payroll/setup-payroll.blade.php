@@ -126,6 +126,7 @@ $('document').ready(function(){
     var scheduleVarchar = schedule.toString();
     formDataPeriode.append('jadwal_pembayaran', scheduleVarchar);
     formDataPeriode.append('keterangan', $('#descPayroll').val() ?? "");
+    formDataPeriode.append('is_rutin', 1);
     formDataPeriode.append('_method', 'POST');
     Swal.fire({
       title: 'Please Wait !',
@@ -355,14 +356,14 @@ $('document').ready(function(){
             <label class="form-label"></label>{{ lang('Description') }}</label>
             <textarea class="form-control" name="keterangan" id="descPayroll"></textarea>
           </div>
-          <div class="mb-2">
+          {{-- <div class="mb-2">
             <div class="form-check" data-bs-target="tooltip" title="ini wajib diisi untuk membedakan apakah beriode ini penggajian atau thr atau bonus">
               <input class="form-check-input" type="checkbox" value="" id="isRoutine">
               <label class="form-check-label" for="isRoutine">
                 {{ lang('is Routine') }}
               </label>
             </div>
-          </div>
+          </div> --}}
           <div class="mb-2">
             <label class="form-label"></label>{{ lang('Employees') }} <span class="text-danger">*</span></label>
             <select class="form-control" name="user_id" id="employeeLists" multiple></select>

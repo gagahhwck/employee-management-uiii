@@ -104,7 +104,7 @@ Route::group(['middleware' => ['web', 'auth']], function () {
   Route::get('/kelola-posisi/sotk-pegawai/{employee_identify}', [StructurOrganizationController::class, 'employee_position_sotk'])->name('organizational-structure.employee-position-sotk');
   Route::get('/struktur-organisasi/sotk-pegawai', [StructurOrganizationController::class, 'personal_position_sotk'])->name('organizational-structure.personal-position-sotk');
   Route::resource('/kelola-komponen-pegawai', ManagementPayrollController::class)->name('index', 'payroll.manage-component-employee');
-  Route::get('/setup-penggajian', [ManagementPayrollController::class, 'setup_payroll'])->name('payroll.setup-payroll');
+  Route::get('/pengaturan-penggajian', [ManagementPayrollController::class, 'setup_payroll'])->name('payroll.setup-payroll');
   Route::get('/kelola-penggajian-pegawai', [ManagementPayrollController::class, 'manage_employee_payroll'])->name('payroll.manage-employee-salary');
   Route::get('/penggajian-tunjangan', [ManagementPayrollController::class, 'run_allowance'])->name('payroll.run-allowance');
   Route::get('/reports-penggajian', [ManagementPayrollController::class, 'reports_payroll'])->name('payroll.reports-payroll');

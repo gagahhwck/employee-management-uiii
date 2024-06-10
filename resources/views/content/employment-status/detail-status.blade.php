@@ -155,6 +155,18 @@
       })
     }));
 
+    $('#inpassingRank').select2(data_select2({
+      placeholder: 'Select',
+      dropdownParent: '#inpassingModal',
+      url: apiUrl + '/06142ac7337f51ef376672a4ffc45338/0/0/1',
+      callback: (response) => response.data.map(function(item) {
+        return {
+          id: item.rankid,
+          text: item.rankgroup+' - '+item.rankname,
+        }
+      })
+    }));
+
     $('#employeeClassificationStatus').select2(data_select2({
       placeholder: 'Employee Status',
       dropdownParent: '#classificationModal',
@@ -195,9 +207,32 @@
       })
     });
 
+    $('#inpassingStartDate').blur(function() {
+      $('#inpassingEndDate').val(moment($('#inpassingStartDate').val()).add(4, 'years').format('YYYY-MM-DD'));
+      $('#inpassingEndDate').attr('readonly', false);
+    });
+
     $('.btn-close-evid-class').on('click', function() {
       $('#classificationEvidanceModal').modal('hide');
       $('#classificationModal').modal('show');
+    });
+
+    $('.btn-close-evid-inpass').on('click', function() {
+      $('#inpassingEvidanceModal').modal('hide');
+      $('#inpassingModal').modal('show');
+    });
+
+    $('.add-inpassing').on('click', function() {
+      $('#title-inpassing').text('Add Inpassing and Promotion');
+      $('#btn-submit-inpassing').text('Save');
+      $('#btn-submit-inpassing').addClass('btn-primary');
+      $('#inpassingIdentityNumber').val($(this).data('id'));
+      $('#inpassingName').val($(this).data('name'));
+      $('#inpassingNrp').val($(this).data('identify'));
+      $('#methodInpassing').val('POST');
+      $('#inpassingModal').modal('show');
+      $('#endpointInpassing').val('/7564bbe8a5a2a4db7f9aecb2010fc4c1');
+      $('#endpointInpassingMapping').val('/5c99d26b5320d28a5893593d34b244ee');
     });
 
     $('#formClassificationEmployee').submit(function(e){
@@ -405,6 +440,148 @@
       })
     });
 
+    $('#formInpassingEmployee').submit(function(e){
+      e.preventDefault();
+      const form = $(this);
+      const DataInpassing = new FormData();
+      // const MappingDocClassification = new FormData();
+      // const ApprovalClassification = new FormData();
+      // const nonactiveExistStatusHistory = new FormData();
+      DataInpassing.append('employeeidentitynumber', $('#employeeIdentityNumber').val());
+      DataInpassing.append('employmentfunctionid', $('#inpassingRank').val());
+      DataInpassing.append('startdate', $('#inpassingStartDate').val());
+      DataInpassing.append('enddate', $('#inpassingEndDate').val() ?? "");
+      DataInpassing.append('activestatus', $('#inpassingActiveStatus').val());
+      // MappingDocClassification.append('docid', $('#classificationDocId').val());
+      Swal.fire({
+        title: 'Loading...',
+        allowOutsideClick: false,
+        didOpen: () => {
+          Swal.showLoading()
+        },
+      });
+      $.ajax({
+        url: apiUrl + $('#endpointInpassing').val(),
+        type: 'POST',
+        data: DataInpassing,
+        contentType: false,
+        processData: false,
+        success: function(response){
+          Swal.fire({
+            position: "center",
+            icon: "success",
+            title: response.message,
+            showConfirmButton: false,
+            timer: 1500
+          });
+          location.reload();
+          // MappingDocClassification.append('employmentstatushistoryid', response.employmentstatushistoryid);
+          // ApprovalClassification.append('employmentstatushistoryid', response.employmentstatushistoryid);
+          // ApprovalClassification.append('approvalstatus', 1);
+          // ApprovalClassification.append('approvaldate', "{{ now() }}");
+          // ApprovalClassification.append('approvalcomment', 'Approved');
+          // ApprovalClassification.append('activestatus', 1);
+          // ApprovalClassification.append('_method', 'PUT');
+          // let messageResponse = response.message;
+          // // approved status if admin
+          // if ($('#permissionApprovalClassification').val() == '1') {
+          //   $.ajax({
+          //     url : apiUrl + '/4b341b52e3424df25a5f173a01e421c2',
+          //     type: 'POST',
+          //     data: ApprovalClassification,
+          //     contentType: false,
+          //     processData: false,
+          //     success: function(response){
+          //       console.log(response);
+          //     }
+          //   })
+          // }
+          // // if data exist status active
+          // if ($('#existStatusHistory').val()) {
+          //   nonactiveExistStatusHistory.append('activestatus', 0);
+          //   nonactiveExistStatusHistory.append('enddate', "{{ now() }}");
+          //   nonactiveExistStatusHistory.append('employmentstatushistoryid', $('#existStatusHistory').val());
+          //   nonactiveExistStatusHistory.append('_method', 'PUT');
+          //   $.ajax({
+          //     url: apiUrl + '/54cf91b5670fd7c3e85332beff4bbcbc',
+          //     type: 'post',
+          //     data: nonactiveExistStatusHistory,
+          //     contentType: false,
+          //     processData: false,
+          //     success: function(response){
+          //       console.log(response);
+          //     }
+          //   })
+          // }
+          // $.ajax({
+          //   url: apiUrl + $('#endpointClassficationMapping').val(),
+          //   type: 'POST',
+          //   data: MappingDocClassification,
+          //   contentType: false,
+          //   processData: false,
+          //   success: function(response){
+          //     Swal.close();
+          //     Swal.fire({
+          //       position: "center",
+          //       icon: "success",
+          //       title: messageResponse,
+          //       showConfirmButton: false,
+          //       timer: 1500
+          //     });
+          //     location.reload();
+          //   },
+          //   error: function(res){
+          //     Swal.close();
+          //     $.each((JSON.parse(res.responseText).data), function(i, e) {
+          //       toastr.error(e);
+          //       if (!$(form).find("[name='" + i + "']").hasClass('is-invalid')) {
+          //         $(form).find("[name='" + i + "']").addClass('is-invalid');
+          //         $(form).find("[name='" + i + "']").siblings('.invalid-feedback').html(e);
+          //         if ($(form).find("[name='" + i + "']").is(':radio')) {
+          //             $(form).find("[name='" + i + "']").parent().parent()
+          //                 .siblings(
+          //                     '.invalid-feedback').html(e);
+          //         }
+          //         if ($(form).find("[name='" + i + "']").is(':checkbox')) {
+          //             $(form).find("[name='" + i + "']").parent().parent()
+          //                 .siblings(
+          //                     '.invalid-feedback').html(e);
+          //         }
+          //         if (focus) {
+          //             $(form).find("[name='" + i + "']").focus();
+          //             focus = false;
+          //         }
+          //       }
+          //     });
+          //   }
+          // })
+        },
+        error: function(res){
+          Swal.close();
+          $.each((JSON.parse(res.responseText).data), function(i, e) {
+            toastr.error(e);
+            if (!$(form).find("[name='" + i + "']").hasClass('is-invalid')) {
+              $(form).find("[name='" + i + "']").addClass('is-invalid');
+              $(form).find("[name='" + i + "']").siblings('.invalid-feedback').html(e);
+              if ($(form).find("[name='" + i + "']").is(':radio')) {
+                  $(form).find("[name='" + i + "']").parent().parent()
+                      .siblings(
+                          '.invalid-feedback').html(e);
+              }
+              if ($(form).find("[name='" + i + "']").is(':checkbox')) {
+                  $(form).find("[name='" + i + "']").parent().parent()
+                      .siblings(
+                          '.invalid-feedback').html(e);
+              }
+              if (focus) {
+                  $(form).find("[name='" + i + "']").focus();
+                  focus = false;
+              }
+            }
+          });
+        }
+      })
+    })
   });
 </script>
 @endsection
@@ -577,7 +754,14 @@
         </div>
         <div class="tab-pane fade" id="inpassing-promotion" role="tabpanel">
           <div class="text-end">
-            <button class="btn btn-sm btn-success"><i class="fa-solid fa-plus"></i> {{ lang('Add Data') }}</button>
+            <button class="btn btn-sm btn-success add-inpassing"
+              data-identify="{{ $personal->identify_number }}"
+              data-id="{{ $personal->employee_identity_number }}"
+              data-name="{{ $personal->fullname }}"
+              data-employee_type="{{ $personal->employment_type_id }}"
+              data-permission="{{ hasPermission('old-admin-sdm') }}">
+                <i class="fa-solid fa-plus"></i> {{ lang('Add Data') }}
+            </button>
           </div>
           <table class="table table-bordered" id="inpassing-table">
             <thead class="table-dark">
@@ -736,5 +920,112 @@
   </div>
 </div>
 
+{{-- inpassing atau rank --}}
+<div class="modal fade" id="inpassingModal" data-bs-backdrop="static">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 id="title-inpassing"></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form id="formInpassingEmployee" method="post">
+        @csrf
+        <div class="modal-body">
+          <input type="text" id="inpassingActiveStatus" name="activestatus" value="1">
+          <input type="text" id="endpointInpassing">
+          <div class="row">
+            <div class="col-md-6">
+              <div class="mb-2">
+                <label class="form-label">{{ lang('Name') }}</label>
+                <input class="form-control" type="text" id="inpassingName" readonly>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="mb-2">
+                <label class="form-label">{{ lang('NRP') }} <span class="text-danger">*</span></label>
+                <input class="form-control" type="text" name="employeeidentifynumber" id="inpassingNrp" readonly>
+              </div>
+            </div>
+          </div>
+          <div class="mb-2">
+            <label class="form-label">{{ lang('Rank') }}</label>
+            <select class="form-select" name="employmentfunctionid" id="inpassingRank"></select>
+          </div>
+          <div class="mb-2 d-flex justify-content-between">
+            <label class="form-label">{{ lang('Evidance Upload') }}</label>
+            <a class="evidance-inpassing d-none" href="" data-fancybox><i class="text-info fa-solid fa-cloud-arrow-down"></i></a>
+              <button class="btn btn-success btn-sm add-evid-inpass-btn" data-bs-toggle="modal" data-bs-target="#inpassingEvidanceModal" type="button">add file</button>
+          </div>
+          <div class="row">
+            <div class="mb-2 col-md-6">
+              <label class="form-label">{{ lang('Start Date') }}</label>
+              <input class="form-control" type="date" name="startdate" id="inpassingStartDate">
+            </div>
+            <div class="mb-2 col-md-6">
+              <label class="form-label">{{ lang('End Date') }}</label>
+              <input class="form-control" type="date" name="enddate" id="inpassingEndDate" readonly>
+            </div>
+          </div>
+          <div class="text-center">
+            <button class="btn btn-sm btn-label-secondary" type="button" data-bs-dismiss="modal" aria-label="Close">{{ lang('Close') }}</button>
+            <button class="btn btn-sm" id="btn-submit-inpassing" type="submit"></button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+{{-- evidance inpassing modal --}}
+<div class="modal fade" id="inpassingEvidanceModal" data-bs-backdrop="static" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="title-evidInpassfi"></h5>
+          <button type="button" class="btn-close-evid-inpass btn-close"></button>
+        </div>
+        <form id="formEvidanceInpassing">
+          @csrf
+          <input type="text" id="methodEvidInpassing">
+          <div class="modal-body">
+            <input type="text" name="employeeidentitynumber" id="inpassingEvidanceIdentity" value="{{ $personal->employee_identity_number }}">
+            <div class="row">
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label class="form-label">{{ lang('Evidance Title') }} <span class="text-danger">*</span></label>
+                  <input class="form-control" type="text" name="name" id="inpassingEvidanceTitle" placeholder="{{ lang('EVIDANCE TITLE') }}" oninput="this.value = this.value.toUpperCase()">
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">{{ lang('Evidance Number') }} <span class="text-danger">*</span></label>
+                  <input class="form-control" type="text" name="letternumber" id="inpassingEvidanceNumber" placeholder="{{ lang('EVIDANCE NUMBER') }}" oninput="this.value = this.value.toUpperCase()">
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">{{ lang('Evidance Type') }} <span class="text-danger">*</span></label>
+                  <select class="form-select" name="docsubtypemappingid" id="inpassingEvidanceType"></select>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label class="form-label">{{ lang('Evidance Date') }} <span class="text-danger">*</span></label>
+                  <input class="form-control" type="date" name="start_date" id="inpassingEvidanceDate" value="{{ date('Y-m-d') }}">
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">{{ lang('Evidance') }} <span class="text-danger">*</span></label>
+                  <input class="form-control" type="file" name="url" id="inpassingEvidanceFile">
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">{{ lang('Evidance Description') }} <span class="text-danger">*</span></label>
+                  <textarea class="form-control" name="desc" id="inpassingEvidanceDesc"></textarea>
+                </div>
+              </div>
+            </div>
+            <div class="text-center">
+              <button class="btn btn-sm btn-evid-classfi-submit" type="submit"></button>
+            </div>
+          </div>
+        </form>
+      </div>
+  </div>
+</div>
 
 @endsection

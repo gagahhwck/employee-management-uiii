@@ -58,7 +58,7 @@
           <div class="col-md-5">
             <div class="mb-2">
               <label class="form-label"></label>{{ lang('Allowance') }}</label>
-              <select class="form-control" id="allowanceEmployee"></select>
+              <select class="form-control" id="allowanceComponent"></select>
               <span class="invalid-feedback"></span>
             </div>
           </div>
@@ -78,14 +78,14 @@
         $(this).parent().parent().remove();
       });
 
-      $('#allowanceEmployee').select2(data_select2({
+      $('#allowanceComponent').select2(data_select2({
         placeholder: 'Select',
-        dropdownParent: $('#employeeModal'),
-        url: apiUrl + '/',
+        dropdownParent: '#employeeModal',
+        url: apiUrl + '/komponen-gaji',
         callback: (response) => response.data.map(function(item) {
           return {
               id: item.id,
-              text: item.name,
+              text: item.nama,
           }
         })
       }));
@@ -98,26 +98,78 @@
     $('#employeeLists').select2(data_select2({
       placeholder: 'Select',
       dropdownParent: $('#employeeModal'),
-      url: apiUrl + '/employees?include=mapping_employee_user.user',
+      url: apiUrl + '/employees?include=mapping_employee_user.user,employment_rank_function_history',
       callback: (response) => response.data.map(function(item) {
           return {
               id: item.mapping_employee_user.user_id,
               text: item.fullname,
+              functionalRankId: item.employment_rank_function_history ? item.employment_rank_function_history.employment_function_id : null,
+              identityNumber: item.identify_number,
+              workStartDate: item.work_start_date ? item.work_start_date : null
           }
       })
     }));
 
-    $('#employeeRank').select2(data_select2({
-      placeholder: 'Select',
-      dropdownParent: $('#employeeModal'),
-      url: apiUrl + '/06142ac7337f51ef376672a4ffc45338',
-      callback: (response) => response.data.map(function(item) {
-        return {
-            id: item.rankid,
-            text: item.rankgroup+' - ('+item.rankdesc+')',
+    $('#employeeLists').change(function(){
+      const selectedFunctionalId = $('#employeeLists').select2('data')[0].functionalRankId;
+      const selectedIdentityNumber = $('#employeeLists').select2('data')[0].identityNumber;
+      const selectedWorkStartDate = $('#employeeLists').select2('data')[0].workStartDate;
+      $.ajax({
+        url: apiUrl + '/06142ac7337f51ef376672a4ffc45338/0/' + selectedFunctionalId + '/1',
+        type: 'GET',
+        success: function(response){
+          if (response.data[0]) {
+            $('#employmentRankHistory').val(response.data[0].rankgroup);
+          } else {
+            Swal.fire({
+              title: "No Rank History Found!",
+              text: "You won't be able to revert this!",
+              icon: "warning",
+              showCancelButton: true,
+              allowOutsideClick: false,
+              confirmButtonColor: "#3085d6",
+              cancelButtonColor: "#d33",
+              confirmButtonText: "Add Rank History"
+            }).then((result) => {
+              if (result.isConfirmed) {
+                location.href = baseUrl + '/status-pegawai/kelola-status/detail-status-pegawai/'+ selectedIdentityNumber;
+              }
+            });
+            $('#employmentRankHistory').attr('placeholder', 'No Rank History Found');
+          }
         }
       })
-    }));
+      const workStartDate = moment(selectedWorkStartDate);
+      const currentDate = moment();
+      const duration = moment.duration(currentDate.diff(workStartDate));
+      const yearsOfWork = duration.years();
+      $.ajax({
+        url: apiUrl + '/pendapatan?filters[employment_rank_id]='+selectedFunctionalId+'&filters[lama_kerja]='+yearsOfWork,
+        type: 'GET',
+        success: function(response){
+          console.log(response);
+        }
+      })
+      // if (selectedFunctionalId == 1) {
+      //   console.log('test1');
+      // } else if (selectedFunctionalId == 2) {
+      //   console.log('test2');
+      // } else if (selectedFunctionalId == 3) {
+      //   console.log('test3');
+      // } else if (selectedFunctionalId == 4) {
+      //   console.log('test4');
+      // } else if (selectedFunctionalId == 5) {
+      //   console.log('test5');
+      // } else if (selectedFunctionalId == 6) {
+      //   console.log('test6');
+      // } else if (selectedFunctionalId == 7) {
+      //   console.log('test7');
+      // } else if (selectedFunctionalId == 8) {
+      //   console.log('test8');
+      // } else if (selectedFunctionalId == 9) {
+      //   console.log('test9');
+      // }
+    });
 
     $('#formSalary').submit(function(event){
       event.preventDefault();
@@ -266,7 +318,7 @@
   </div>
 </div>
 
-<div class="modal fade" id="employeeModal" data-bs-backdrop="static" tabindex="-1" aria-hidden="true">
+{{-- <div class="modal fade" id="employeeModal" data-bs-backdrop="static" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
@@ -280,6 +332,11 @@
           <div class="mb-2">
             <label class="form-label"></label>{{ lang('Employee') }} <span class="text-danger">*</span></label>
             <select class="form-control" name="user_id" id="employeeLists"></select>
+            <span class="invalid-feedback"></span>
+          </div>
+          <div class="mb-2">
+            <label class="form-label"></label>{{ lang('Income') }} <span class="text-danger">*</span></label>
+            <select class="form-control" name="user_id" id="incomeLists"></select>
             <span class="invalid-feedback"></span>
           </div>
           <div class="mb-2">
@@ -299,9 +356,9 @@
       </form>
     </div>
   </div>
-</div>
+</div> --}}
 
-{{-- <div class="modal fade" id="employeeModal" data-bs-backdrop="static" tabindex="-1" aria-hidden="true">
+<div class="modal fade" id="employeeModal" data-bs-backdrop="static" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
@@ -319,7 +376,7 @@
           </div>
           <div class="mb-2">
             <label class="form-label"></label>{{ lang('Employee Rank') }}</label>
-            <select class="form-select" id="employeeRank"></select>
+            <input class="form-control" type="text" id="employmentRankHistory" disabled>
             <span class="invalid-feedback"></span>
           </div>
           <div class="mb-2">
@@ -343,9 +400,9 @@
       </form>
     </div>
   </div>
-</div> --}}
+</div>
 
-<div class="modal fade" id="employeeImportModal" data-bs-backdrop="static" tabindex="-1" aria-hidden="true">
+{{-- <div class="modal fade" id="employeeImportModal" data-bs-backdrop="static" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
@@ -367,5 +424,5 @@
       </form>
     </div>
   </div>
-</div>
+</div> --}}
 @endsection
