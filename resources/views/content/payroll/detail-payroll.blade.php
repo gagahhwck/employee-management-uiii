@@ -34,7 +34,7 @@
   $('document').ready(function(){
     table_datatable('#table-employee-payroll');
     ajax_remove('.remove', response => location.reload());
-    ajax_remove('.remove-periode', response => location.href = baseUrl + '/setup-penggajian');
+    ajax_remove('.remove-periode', response => location.href = baseUrl + '/pengaturan-penggajian');
   });
 </script>
 @endsection

@@ -700,7 +700,10 @@
       <li class="breadcrumb-item">
           <a href="javascript:void(0);">{{ lang('Employee Status') }}</a>
       </li>
-      <li class="breadcrumb-item active">{{ lang('Manage Employee Status') }}</li>
+      <li class="breadcrumb-item">
+        <a href="{{ route('employment-status.manage-status') }}">{{ lang('Manage Employee Status') }}</a>
+    </li>
+      <li class="breadcrumb-item active">{{ lang('Detail Employee Status') }}</li>
   </ol>
 </nav>
 <div class="card">
@@ -777,7 +780,7 @@
             data-id="{{ $personal->employee_identity_number }}"
             data-name="{{ $personal->fullname }}"
             data-employee_type="{{ $personal->employment_type_id }}"
-            data-permission="{{ hasPermission('old-admin-sdm') }}">
+            data-permission="{{ hasPermission('old-admin-sdm') ? 1 : 0 }}">
               <i class="fa-solid fa-plus"></i> {{ lang('Add Data') }}
             </button>
           </div>
@@ -817,7 +820,7 @@
                   data-start_date="{{ date('Y-m-d', strtotime($item->startdate)) }}"
                   data-civil_servant="{{ $item->civilservantnumber }}"
                   data-inst_number="{{ $item->instidentitynumber }}"
-                  data-permission="{{ hasPermission('old-admin-sdm') }}">
+                  data-permission="{{ hasPermission('old-admin-sdm') ? 1 : 0 }}">
                     <i class="text-warning fa-solid fa-pen-to-square"></i>
                   </button>
                 </td>
@@ -864,7 +867,7 @@
               data-id="{{ $personal->employee_identity_number }}"
               data-name="{{ $personal->fullname }}"
               data-employee_type="{{ $personal->employment_type_id }}"
-              data-permission_inpassing="{{ hasPermission('old-admin-sdm') }}">
+              data-permission_inpassing="{{ hasPermission('old-admin-sdm') ? 1 : 0 }}">
                 <i class="fa-solid fa-plus"></i> {{ lang('Add Data') }}
             </button>
           </div>
@@ -915,14 +918,14 @@
       <form id="formClassificationEmployee" method="post">
         @csrf
         <div class="modal-body">
-          <input type="text" name="activestatus" id="classificationActiveStatus" placeholder="active status">
-          <input type="text" name="employeeidentitynumber" id="employeeIdentityNumber" value="{{ $personal->employee_identity_number }}">
-          <input type="text" name="docid" id="classificationDocId" placeholder="docid">
-          <input type="text" id="methodClassification" placeholder="method classifiction">
-          <input type="text" id="endpointClassification">
-          <input type="text" id="endpointClassficationMapping">
-          <input type="text" id="permissionApprovalClassification" placeholder="permission">
-          <input type="text" id="" name="" placeholder="exist history id">
+          <input type="hidden" name="activestatus" id="classificationActiveStatus" placeholder="active status">
+          <input type="hidden" name="employeeidentitynumber" id="employeeIdentityNumber" value="{{ $personal->employee_identity_number }}">
+          <input type="hidden" name="docid" id="classificationDocId" placeholder="docid">
+          <input type="hidden" id="methodClassification" placeholder="method classifiction">
+          <input type="hidden" id="endpointClassification">
+          <input type="hidden" id="endpointClassficationMapping">
+          <input type="hidden" id="permissionApprovalClassification" placeholder="permission">
+          <input type="hidden" id="" name="" placeholder="exist history id">
           <form id="classification-form">
             <div class="mb-2">
               <label class="form-label">{{ lang('Name') }}</label>
@@ -985,7 +988,7 @@
           @csrf
           <input type="text" id="methodEvidClassification">
           <div class="modal-body">
-            <input type="text" name="employeeidentitynumber" id="classificationEvidanceIdentity" value="{{ $personal->employee_identity_number }}">
+            <input type="hidden" name="employeeidentitynumber" id="classificationEvidanceIdentity" value="{{ $personal->employee_identity_number }}">
             <div class="row">
               <div class="col-md-6">
                 <div class="mb-3">
@@ -1036,11 +1039,11 @@
       <form id="formInpassingEmployee" method="post">
         @csrf
         <div class="modal-body">
-          <input type="text" id="inpassingActiveStatus" name="activestatus">
-          <input type="text" id="endpointInpassing">
-          <input type="text" name="docid" id="inpassingDocId" placeholder="docid">
-          <input type="text" id="permissionApprovalInpassing" placeholder="permission">
-          <input type="text" id="endpointInpassingMapping">
+          <input type="hidden" id="inpassingActiveStatus" name="activestatus">
+          <input type="hidden" id="endpointInpassing">
+          <input type="hidden" name="docid" id="inpassingDocId" placeholder="docid">
+          <input type="hidden" id="permissionApprovalInpassing" placeholder="permission">
+          <input type="hidden" id="endpointInpassingMapping">
           <div class="row">
             <div class="col-md-6">
               <div class="mb-2">
@@ -1094,9 +1097,9 @@
         </div>
         <form id="formEvidanceInpassing">
           @csrf
-          <input type="text" id="methodEvidInpassing">
+          <input type="hidden" id="methodEvidInpassing">
           <div class="modal-body">
-            <input type="text" name="employeeidentitynumber" id="inpassingEvidanceIdentity" value="{{ $personal->employee_identity_number }}">
+            <input type="hidden" name="employeeidentitynumber" id="inpassingEvidanceIdentity" value="{{ $personal->employee_identity_number }}">
             <div class="row">
               <div class="col-md-6">
                 <div class="mb-3">
