@@ -19,6 +19,7 @@
             "submenu": [{
                     "name": "Manage Employees",
                     "slug": "employee-data.data-pegawai",
+                    "permission": "old-admin-sdm",
                     "url": "/data-pegawai"
                 },
                 {
@@ -30,6 +31,7 @@
                 {
                     "name": "Employee Personal Data",
                     "slug": "employee-data.personal",
+                    "permission": "old-pegawai",
                     "url": "/data-pribadi-pegawai"
                 }
             ]
@@ -38,12 +40,12 @@
             "name": "Payroll Data",
             "icon": "menu-icon tf-icons fas fa-money-check-dollar",
             "slug": "payroll",
-            "permission": "admin-p3i",
+            "permission": "old-admin-sdm",
             "submenu": [
                 {
                   "name": "Manage Component",
                   "slug": "payroll.manage-component",
-                  "permission":"admin-p3i",
+                  "permission":"old-admin-sdm",
                   "url": "/kelola-komponen-penggajian"
                 },
                 {
@@ -55,13 +57,13 @@
                 {
                   "name": "Setup Payroll",
                   "slug": "payroll.setup-payroll",
-                  "permission":"admin-p3i",
+                  "permission":"old-admin-sdm",
                   "url": "/pengaturan-penggajian"
                 },
                 {
                   "name": "Run Payroll",
                   "slug": "payroll.run-payroll",
-                  "permission":"admin-p3i",
+                  "permission":"old-admin-sdm",
                   "url": "/penggajian"
                 },
                 {
@@ -73,6 +75,7 @@
                 {
                   "name": "Employee Personal Salary",
                   "slug": "payroll.personal-salary",
+                  "permission": "old-pegawai",
                   "url": "/data-pribadi-penggajian"
                 }
             ]
