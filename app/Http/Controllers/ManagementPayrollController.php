@@ -18,6 +18,12 @@ class ManagementPayrollController extends Controller
     return view('content.payroll.run-allowance',compact('response'));
   }
 
+  public function run_payroll()
+  {
+    $response = json_decode(http_request('get', '/penggajian', array_merge(['include' => 'periode_penggajian,gaji,bank_account,user.mapping_employee_user.employee.position_history.position'],request()->all())))->data;
+    return view('content.payroll.run-payroll',compact('response'));
+  }
+
   public function reports_payroll()
   {
     return view('content.payroll.reports-payroll');

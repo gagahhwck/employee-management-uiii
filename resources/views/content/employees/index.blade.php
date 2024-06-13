@@ -38,59 +38,7 @@
 @section('page-script')
 <script>
   $(document).ready(function() {
-      $('#table-employees').DataTable({
-          lengthMenu: [
-              [10, 25, 50, 100, -1],
-              [10, 25, 50, 100, "All"]
-          ],
-          order: [[0, 'desc']],
-          dom: 'Bfrtip',
-          // buttons: [
-              // {
-              //     text: "{{ lang('Add') }}",
-              //     className: "btn btn-primary",
-              //     action: function (e, dt, node, config) {
-              //         window.location.href = baseUrl + "/data-pegawai/create";
-              //     }
-              // },
-              // {
-              //     text: "{{ lang('Edit') }}",
-              //     className: "btn btn-warning",
-              //     action: function (e, dt, node, config) {
-              //         window.location.href = baseUrl + "/data-pegawai/" + $response.employee_identity_number + '/edit';
-              //     }
-              // },
-              // {
-              //     extend: 'collection',
-              //     text: "{{ lang('Export') }}",
-              //     className: "btn btn-secondary",
-                  // buttons: [
-                  //     'copy',
-                  //     'excel',
-                  //     'csv',
-                  //     'print'
-                  // ]
-              // },
-          // ],
-          responsive: true,
-          language: {
-              searchPlaceholder: "{{ lang('Search') }}",
-              search: "",
-              lengthMenu: "MENU",
-              paginate: {
-                  previous: "<i class='fa-solid fa-less-than'></i>",
-                  next: "<i class='fa-solid fa-greater-than'></i>"
-              }
-          },
-      });
-
-      setTimeout(() => {
-          $(".dt-button").removeClass('dt-button');
-          $(".buttons-html5").addClass('btn');
-          $(".buttons-html5").addClass('btn-secondary');
-          $(".buttons-print").addClass('btn');
-          $(".buttons-print").addClass('btn-secondary');
-      }, 100);
+    table_datatable('#table-employees', 0 ,'desc', 20);
   });
 </script>
 @endsection

@@ -389,29 +389,108 @@ $('document').ready(function(){
     });
   });
 
-  // Swal.fire({
-  //   title: 'Please Wait !',
-  //   html: 'Get data...',
-  //   allowOutsideClick: false,
-  //   allowEscapeKey: false,
-  //   didOpen: () => {
-  //     Swal.showLoading();
-  //   },
-  // });
-  // $.ajax({
-  //   url: apiUrl + '/employees?include=mapping_employee_user.user,position_history.position.position_category,bank_account.bank,employment_status_history,employment_rank_function_history.employment_rank&get_all=true',
-  //   type: 'GET',
-  //   success: function(response){
-  //     Swal.close();
-  //     $('#importantModal').modal('show');
-  //     ResEmployees = response.data;
-  //     $.each(ResEmployees, function(index, value){
+  Swal.fire({
+    title: 'Please Wait !',
+    html: 'Get data...',
+    allowOutsideClick: false,
+    allowEscapeKey: false,
+    didOpen: () => {
+      Swal.showLoading();
+    },
+  });
+  $.ajax({
+    url: apiUrl + '/employees?include=mapping_employee_user.user,position_history.position.position_category,bank_account.bank,employment_status_history,employment_rank_function_history.employment_rank&get_all=true',
+    type: 'GET',
+    success: function(response){
+      ResEmployees = response.data;
+      let emailNull = 0;
+      let nrpNull = 0;
+      let rankNull = 0;
+      let workStartDateNull = 0;
+      let positionNull = 0;
+      let bankNull = 0;
+      let bankNumberNull = 0;
+      $.each(ResEmployees, function(index, value){
+        if (value.mapping_employee_user == null) {
+          $('#importantModal').modal('show');
+          $('.email-employees').removeClass('d-none');
+          emailNull++;
+        }
+        if (value.work_start_date== null) {
+          $('#importantModal').modal('show');
+          $('.work-start-employees').removeClass('d-none');
+          workStartDateNull++;
+        }
+        if (value.employment_status_history == null) {
+          $('#importantModal').modal('show');
+          $('.identity-employees').removeClass('d-none');
+          nrpNull++;
+        }
+        if (value.employment_rank_function_history == null) {
+          $('#importantModal').modal('show');
+          $('.rank-employees').removeClass('d-none');
+          rankNull++;
+        }
+        if (value.position_history == null) {
+          $('#importantModal').modal('show');
+          $('.position-employees').removeClass('d-none');
+          positionNull++;
+        }
+        if (value.bank_account ? value.bank_account.bank == null : value.bank_account) {
+          $('#importantModal').modal('show');
+          $('.bank-number-employees').removeClass('d-none');
+          bankNumberNull++;
+        }
+        if (value.bank_account == null) {
+          $('#importantModal').modal('show');
+          $('.bank-employees').removeClass('d-none');
+          bankNull++;
+        }
+      });
+      $('.total-email').html(emailNull);
+      $('.total-nrp').html(nrpNull);
+      $('.total-rank').html(rankNull);
+      $('.total-work-date').html(workStartDateNull);
+      $('.total-position').html(positionNull);
+      $('.total-bank-account').html(bankNull);
+      $('.total-bank-number').html(bankNumberNull);
+      if (emailNull == 0 && nrpNull == 0 && rankNull == 0 && workStartDateNull == 0 && positionNull == 0 && bankNull == 0 && bankNumberNull == 0) {
+        Swal.close();
+        Swal.fire({
+          position: "center",
+          icon: "success",
+          title: "All employee data is complete",
+          showConfirmButton: false,
+          timer: 1500
+        });
+      } else {
+        Swal.close();
+        $('#importantModal').modal('show');
+      }
+    },
+  });
 
-  //     });
-
-  //   },
-  // })
-
+  $('.btn-force-proceed').click(function(){
+    $('#importantModal').modal('hide');
+    Swal.fire({
+      position: "center",
+      icon: "warning",
+      title: "Are you sure want to proceed?",
+      text: "If you proceed, the payroll will be generated and employee does not have complete datas will be skipped",
+      showConfirmButton: true,
+      showCancelButton: true,
+      confirmButtonText: "Yes, Proceed",
+      cancelButtonText: "No, Cancel",
+      confirmButtonColor: "#3085d6",
+      cancelButtonColor: "#d33",
+    }).then((result) => {
+      if (result.isConfirmed) {
+        $('#importantModal').modal('hide');
+      } else {
+        $('#importantModal').modal('show');
+      }
+    });
+  });
 });
 </script>
 @endsection
@@ -445,6 +524,7 @@ $('document').ready(function(){
           <th><input type="checkbox" id="deleteAllPeriode"></th>
           <th>{{ lang('No') }}</th>
           <th>{{ lang('Periode') }}</th>
+          <th>{{ lang('Employees generate') }}</th>
           <th width=50%>{{ lang('Description') }}</th>
           <th width=20%>{{ lang('Action') }}</th>
         </tr>
@@ -455,8 +535,9 @@ $('document').ready(function(){
           <td class="text-center"><input type="checkbox" class="deleteEachPeriode" value="{{ $item->id }}"></td>
           <td class="text-center">{{ no($response,$loop) }}</td>
           <td class="text-center">{{ $item->periode }}</td>
+          <td class="text-center">{{ count($item->penggajian) }}</td>
           <td>{!! $item->keterangan ?? '-' !!}</td>
-          <td class="p-0">
+          <td class="p-0 text-center">
             <a class="btn" href="{{ route('payroll.detail-payroll', $item->id) }}" data-bs-toggle="tooltip" title="{{ lang('detail periode') }}"><i class="text-info fa-solid fa-circle-info"></i></a>
             <button class="btn px-1 edit-periode"
             data-bs-target="#periodeModal"
@@ -495,14 +576,6 @@ $('document').ready(function(){
             <label class="form-label"></label>{{ lang('Description') }}</label>
             <textarea class="form-control" name="keterangan" id="descPayroll"></textarea>
           </div>
-          {{-- <div class="mb-2">
-            <div class="form-check" data-bs-target="tooltip" title="ini wajib diisi untuk membedakan apakah beriode ini penggajian atau thr atau bonus">
-              <input class="form-check-input" type="checkbox" value="" id="isRoutine">
-              <label class="form-check-label" for="isRoutine">
-                {{ lang('is Routine') }}
-              </label>
-            </div>
-          </div> --}}
           <div class="mb-2">
             <label class="form-label"></label>{{ lang('Employees') }} <span class="text-danger">*</span></label>
             <select class="form-control" name="user_id" id="employeeLists" multiple></select>
@@ -522,74 +595,86 @@ $('document').ready(function(){
     <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title" id="modalCenterTitle">{{ lang('Payroll Checklist') }}</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        {{-- <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button> --}}
       </div>
       <div class="modal-body">
-        <ul class="list-group unchecked-parameter-list">
-          <li class="list-group-item d-flex align-items-center justify-content-between">
+        <ul class="list-group">
+          <li class="list-group-item d-flex align-items-center justify-content-between d-none email-employees">
             <div>
               <i class="fa-regular fa-envelope me-2"></i>
               {{ lang('Checking employee email not yet set need action!') }}
             </div>
             <div>
-              <span class="badge bg-label-danger rounded">5</span>
+              <span class="badge bg-label-danger rounded total-email"></span>
             </div>
           </li>
-          <li class="list-group-item d-flex align-items-center justify-content-between">
+          <li class="list-group-item d-flex align-items-center justify-content-between d-none identity-employees">
             <div>
               <i class="fa-regular fa-address-card me-2"></i>
               {{ lang('Checking employee not yet have NRP need action!') }}
             </div>
             <div>
-              <span class="badge bg-label-danger rounded">5</span>
+              <span class="badge bg-label-danger rounded total-nrp"></span>
             </div>
           </li>
-          <li class="list-group-item d-flex align-items-center justify-content-between">
+          <li class="list-group-item d-flex align-items-center justify-content-between d-none rank-employees">
             <div>
               <i class="fa-solid fa-ranking-star me-2"></i>
               {{ lang('Checking employee not set rank need to action!') }}
             </div>
             <div>
-              <span class="badge bg-label-danger rounded">5</span>
+              <span class="badge bg-label-danger rounded total-rank"></span>
             </div>
           </li>
-          <li class="list-group-item d-flex align-items-center justify-content-between">
+          <li class="list-group-item d-flex align-items-center justify-content-between d-none work-start-employees">
+            <div>
+              <i class="fa-solid fa-calendar-days me-2"></i>
+              {{ lang('Employee not set work start date need to action!') }}
+            </div>
+            <div>
+              <span class="badge bg-label-danger rounded total-work-date"></span>
+            </div>
+          </li>
+          <li class="list-group-item d-flex align-items-center justify-content-between d-none position-employees">
             <div>
               <i class="fa-solid fa-users-between-lines me-2"></i>
               {{ lang('Employee not set position need to action!') }}
             </div>
             <div>
-              <span class="badge bg-label-danger rounded">5</span>
+              <span class="badge bg-label-danger rounded total-position"></span>
             </div>
           </li>
-          <li class="list-group-item d-flex align-items-center justify-content-between">
+          <li class="list-group-item d-flex align-items-center justify-content-between d-none bank-employees">
             <div>
               <i class="fa-solid fa-building-columns me-2"></i>
               {{ lang('Employee not set Bank Account please add first!') }}
             </div>
             <div>
-              <span class="badge bg-label-danger rounded">5</span>
+              <span class="badge bg-label-danger rounded total-bank-account"></span>
             </div>
           </li>
-          <li class="list-group-item d-flex align-items-center justify-content-between">
+          <li class="list-group-item d-flex align-items-center justify-content-between d-none bank-number-employees">
             <div>
               <i class="fa-solid fa-money-check-dollar me-2"></i>
               {{ lang('Employee Bank Number not set yet please add first!') }}
             </div>
             <div>
-              <span class="badge bg-label-danger rounded">5</span>
+              <span class="badge bg-label-danger rounded total-bank-number"></span>
             </div>
           </li>
-          <li class="list-group-item d-flex align-items-center justify-content-between">
+          <li class="list-group-item d-flex align-items-center justify-content-between d-none ptkp-employees">
             <div>
               <i class="fa-solid fa-people-roof me-2"></i>
               {{ lang('PTKP employee not set yet please add first!') }}
             </div>
             <div>
-              <span class="badge bg-label-danger rounded">5</span>
+              <span class="badge bg-label-danger rounded total-ptkp"></span>
             </div>
           </li>
         </ul>
+      </div>
+      <div class="modal-footer justify-content-center">
+        <button type="button" class="btn btn-sm btn-danger btn-force-proceed" data-bs-dismiss="modal">{{ lang('Proceed Anyway') }}</button>
       </div>
     </div>
   </div>

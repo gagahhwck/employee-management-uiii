@@ -793,13 +793,14 @@
         });
     }
 
-    function table_datatable(element_table) {
+    function table_datatable(element_table, order_by, sort_by, pageLength) {
       $(element_table).DataTable({
         lengthMenu: [
-            [10, 25, 50, 100, -1],
-            [10, 25, 50, 100, "All"]
+            [pageLength ?? 10, 25, 50, 100, -1],
+            [pageLength ?? 10, 25, 50, 100, "All"]
         ],
-        order: [[0, 'asc']],
+        pageLength: pageLength ?? 10,
+        order: [[order_by ?? 0, sort_by ?? 'asc']],
         dom: 'Bfrtip',
         responsive: true,
         language: {

@@ -20,7 +20,7 @@
 @section('page-script')
 <script>
   $('document').ready(function(){
-    table_datatable('#table-component');
+    table_datatable('#table-component', 2);
     ajax_remove('.remove', response => location.reload());
 
     $('.add-component').click(function(){
