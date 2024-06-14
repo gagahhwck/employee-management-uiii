@@ -190,7 +190,7 @@ $('document').ready(function(){
       </div>
       <div class="text-center">
         {{-- <button class="btn btn-sm btn-primary btn-run btn-next" data-id="3" type="button">{{ lang('Run Payroll') }}</button> --}}
-        <a class="btn btn-sm btn-success" href="" target="_blank">{{ lang('Download Excel') }}</a>
+        <a class="btn btn-sm btn-success" href="{{ route('payroll.export-excel') }}?periode_penggajian_id={{ request('periode_penggajian_id') }}" target="_blank">{{ lang('Download Excel') }}</a>
       </div>
     </div>
 

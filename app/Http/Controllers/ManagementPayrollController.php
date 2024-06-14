@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Exports\PayrollExport;
 use Illuminate\Http\Request;
+use Maatwebsite\Excel\Facades\Excel;
 
 class ManagementPayrollController extends Controller
 {
@@ -26,6 +28,11 @@ class ManagementPayrollController extends Controller
       return view('content.payroll.run-payroll', compact('response','komponen_gaji'));
     }
     return view('content.payroll.run-payroll');
+  }
+
+  public function export_excel()
+  {
+    return Excel::download(new PayrollExport, 'penggajian.xlsx');
   }
 
   public function reports_payroll()

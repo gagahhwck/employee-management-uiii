@@ -113,4 +113,5 @@ Route::group(['middleware' => ['web', 'auth']], function () {
   Route::get('/penggajian/detail-payroll/{period_payroll}', [ManagementPayrollController::class, 'detail_payroll'])->name('payroll.detail-payroll');
   Route::get('/kelola-komponen-penggajian', [ManagementPayrollController::class, 'manage_component'])->name('payroll.manage-component');
   Route::get('/jalankan-penggajian', [ManagementPayrollController::class, 'run_payroll'])->name('payroll.run-payroll');
+  Route::get('/export-excel-penggajian', [ManagementPayrollController::class, 'export_excel'])->name('payroll.export-excel');
 });
