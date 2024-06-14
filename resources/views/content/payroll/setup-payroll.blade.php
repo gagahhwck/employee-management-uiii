@@ -45,6 +45,7 @@
         formDataEmployees.append('riwayat_ptkp_id', response.data.mapping_employee_user ? (response.data.mapping_employee_user.user ? (response.data.mapping_employee_user.user.ptkp ? response.data.mapping_employee_user.user.ptkp.ptkp_id :'') : '') : '');
         formDataEmployees.append('status', 0);
         let employeeRankId = response.data.employment_rank_function_history ? response.data.employment_rank_function_history.employment_rank_id : '';
+        let employmentCategoryId = response.data.employment_status_history ? response.data.employment_status_history.employment_category_id : '';
         let basicSalary = 0;
         if (employeeRankId == '' || employeeRankId == null) {
           toastr.error('Employee rank for '+ responseEmployee.fullname +' is not set yet');
@@ -64,95 +65,29 @@
                 const currentDate = moment();
                 const duration = moment.duration(currentDate.diff(workStartDate));
                 const yearsOfWork = duration.years();
-                $.ajax({
-                  url: apiUrl + '/pendapatan?filters[employment_rank_id]='+employeeRankId+'&filters[lama_kerja]='+yearsOfWork+'&filters[tipe_pendapatan_id]=1',
-                  type: 'GET',
-                  success: function(response){
-                    if (response.data.length == 0) {
-                      toastr.error('Salary for '+ responseEmployee.fullname +' is not set yet');
-                      $('#progress').css('width', (index + 1) * 100 / $('#employeeLists').val().length + '%');
-                      getEmployeeSalary(index + 1, resPeriodId);
-                    } else {
-                      $.each(response.data, function(i, salary){
-                        if (i == 0) {
-                          basicSalary = salary;
-                          // GET KOMPONEN GAJI
-                          $.ajax({
-                            url: apiUrl + '/komponen-gaji?include=tipe_gaji',
-                            type: 'GET',
-                            success: function(response){
-                              let gajiPokokId = null;
-                              console.log(basicSalary);
-                              komponenGaji = response.data;
-                              komponenGaji.forEach(function(item, key) {
-                                const formDataEmployeeGaji = new FormData();
-                                // GAJI
-                                formDataEmployeeGaji.append('penggajian_id', penggajianId);
-                                formDataEmployeeGaji.append('nama', item.nama);
-                                formDataEmployeeGaji.append('tipe_gaji_id', item.tipe_gaji_id);
-                                formDataEmployeeGaji.append('persentase_gaji', item.persentase);
-
-                                if (item.nama == 'Gaji Pokok') {
-                                  formDataEmployeeGaji.append('nominal', basicSalary.nominal);
-                                }
-                                else if (item.persentase == 100 ) {
-                                  $.ajax({
-                                    url: apiUrl + '/pendapatan?filters[employment_rank_id]='+employeeRankId+'&filters[lama_kerja]='+yearsOfWork+'&filters[tipe_pendapatan_id]=2&filters[nama]='+item.nama,
-                                    type: 'GET',
-                                    async: false,
-                                    success: function(response){
-                                      // console.log(response);
-                                      $.each(response.data, function(i, salary){
-                                        if (i == 0) {
-                                          formDataEmployeeGaji.append('nominal', salary.nominal);
-                                        }
-                                      });
-                                    }
-                                  });
-                                } else {
-                                  $.ajax({
-                                    url: apiUrl + '/penggajian/'+penggajianId+'?include=gaji',
-                                    type: 'GET',
-                                    async: false,
-                                    success: function(response){
-                                      $.each(response.data.gaji, function(k, gaji){
-                                        if (gaji.nama == 'Gaji Pokok') {
-                                          console.log(gaji);
-                                          formDataEmployeeGaji.append('persentase_gaji_id', gaji.id);
-                                          formDataEmployeeGaji.append('nominal', item.persentase/100 * gaji.nominal);
-                                        }
-                                      });
-                                    }
-                                  });
-                                }
-                                $.ajax({
-                                  url: apiUrl + '/gaji',
-                                  type: 'POST',
-                                  data: formDataEmployeeGaji,
-                                  contentType: false,
-                                  processData: false,
-                                  async: false,
-                                  success: function(response){
-                                    if (komponenGaji.length == key + 1) {
-                                      $('#progress').css('width', (index + 1) * 100 / $('#employeeLists').val().length + '%');
-                                      getEmployeeSalary(index + 1, resPeriodId);
-                                    }
-                                  },
-                                  error: function(xhr, status, error){
-                                    toastr.error('Error processing generate payroll');
-                                    $('#periodeModal').modal('show');
-                                    $("#loadingModal").modal('hide');
-                                    return;
-                                  }
-                                })
-                              });
-                            }
-                          })
-                        }
-                      });
+                if (employmentCategoryId == 2) {
+                  $.ajax({
+                    url: apiUrl + '/pendapatan?filters[employment_rank_id]='+employeeRankId+'&filters[lama_kerja]='+yearsOfWork+'&filters[tipe_pendapatan_id]=1',
+                    type: 'GET',
+                    success: function(response){
+                      if (response.data.length == 0) {
+                        toastr.error('Salary for '+ responseEmployee.fullname +' not found salary references');
+                        $('#progress').css('width', (index + 1) * 100 / $('#employeeLists').val().length + '%');
+                        getEmployeeSalary(index + 1, resPeriodId);
+                      } else {
+                        $.each(response.data, function(i, salary){
+                          if (i == 0) {
+                            basicSalary = salary;
+                            bebanGaji(penggajianId, index, basicSalary, resPeriodId, employeeRankId, yearsOfWork);
+                          }
+                        });
+                      }
                     }
-                  }
-                });
+                  });
+                } else {
+                  basicSalary = {"nominal": 0};
+                  bebanGaji(penggajianId, index, basicSalary, resPeriodId, employeeRankId, yearsOfWork);
+                }
               }
             },
             error: function(xhr, status, error){
@@ -162,6 +97,84 @@
             }
           });
         }
+      }
+    });
+  }
+
+  function bebanGaji(penggajianId, index, basicSalary, resPeriodId, employeeRankId, yearsOfWork)
+  {
+    // GET KOMPONEN GAJI
+    $.ajax({
+      url: apiUrl + '/komponen-gaji?include=tipe_gaji',
+      type: 'GET',
+      success: function(response){
+        let gajiPokokId = null;
+        komponenGaji = response.data;
+        komponenGaji.forEach(function(item, key) {
+          const formDataEmployeeGaji = new FormData();
+          // GAJI
+          formDataEmployeeGaji.append('penggajian_id', penggajianId);
+          formDataEmployeeGaji.append('nama', item.nama);
+          formDataEmployeeGaji.append('tipe_gaji_id', item.tipe_gaji_id);
+          formDataEmployeeGaji.append('persentase_gaji', item.persentase);
+
+          // GAPOK
+          if (item.nama == 'Gaji Pokok') {
+            formDataEmployeeGaji.append('nominal', basicSalary.nominal);
+          }
+          // TUNJANGAN
+          else if (item.persentase == 100 ) {
+            $.ajax({
+              url: apiUrl + '/pendapatan?filters[employment_rank_id]='+employeeRankId+'&filters[lama_kerja]='+yearsOfWork+'&filters[tipe_pendapatan_id]=2&filters[nama]='+item.nama,
+              type: 'GET',
+              async: false,
+              success: function(response){
+                // console.log(response);
+                $.each(response.data, function(i, salary){
+                  if (i == 0) {
+                    formDataEmployeeGaji.append('nominal', salary.nominal);
+                  }
+                });
+              }
+            });
+            // SUAMI/ISTRI & ANAK
+          } else {
+            $.ajax({
+              url: apiUrl + '/penggajian/'+penggajianId+'?include=gaji',
+              type: 'GET',
+              async: false,
+              success: function(response){
+                $.each(response.data.gaji, function(k, gaji){
+                  if (gaji.nama == 'Gaji Pokok') {
+                    console.log(gaji);
+                    formDataEmployeeGaji.append('persentase_gaji_id', gaji.id);
+                    formDataEmployeeGaji.append('nominal', item.persentase/100 * gaji.nominal);
+                  }
+                });
+              }
+            });
+          }
+          $.ajax({
+            url: apiUrl + '/gaji',
+            type: 'POST',
+            data: formDataEmployeeGaji,
+            contentType: false,
+            processData: false,
+            async: false,
+            success: function(response){
+              if (komponenGaji.length == key + 1) {
+                $('#progress').css('width', (index + 1) * 100 / $('#employeeLists').val().length + '%');
+                getEmployeeSalary(index + 1, resPeriodId);
+              }
+            },
+            error: function(xhr, status, error){
+              toastr.error('Error processing generate payroll');
+              $('#periodeModal').modal('show');
+              $("#loadingModal").modal('hide');
+              return;
+            }
+          })
+        });
       }
     });
   }
