@@ -133,14 +133,12 @@ $('document').ready(function(){
     <!-- review -->
     <div id="payroll-review" class="content">
       <div class="table-responsive mb-2">
-        <table id="table-payroll" class="table table-bordered">
+        <table id="table-payroll" class="table table-sm table-striped table-hover">
           @if (request('periode_penggajian_id'))
           <thead class="table-dark">
             <tr>
               <th>No</th>
-              <th>nama</th>
-              <th>jabatan</th>
-              <th>golongan</th>
+              <th>Employee</th>
               @foreach ($komponen_gaji as $komponen)
                   <th>{{ $komponen->keterangan }}</th>
               @endforeach
@@ -151,9 +149,20 @@ $('document').ready(function(){
             @foreach ($response->data as $item)
             <tr>
               <td>{{ no($response,$loop) }}</td>
-              <td>{{ $item->user->name }}</td>
-              <td>{{ $item->user->mapping_employee_user->employee->position_history->position->detail_name ?? '' }}</td>
-              <td>{{ $item->user->mapping_employee_user->employee->employment_rank_function_history ? ($item->user->mapping_employee_user->employee->employment_rank_function_history->employment_rank ? str_replace('Gol. ','',$item->user->mapping_employee_user->employee->employment_rank_function_history->employment_rank->group) : '') : '' }}</td>
+              <td class="align-middle">
+                  <div class="d-inline-flex align-items-center">
+                      <a href="{{ $item->user->avatar ? minio_url($item->user->avatar) : 'https://sso.uiii.ac.id/storage/noavatar.png' }}" data-fancybox class="me-3">
+                          <img alt="Image placeholder" src="{{ $item->user->avatar ? minio_url($item->user->avatar) : 'https://sso.uiii.ac.id/storage/noavatar.png' }}" class="rounded-circle" style="object-fit:cover; object-position: top; width: 50px; height: 50px;">
+                      </a>
+                      <div>
+                          <a class="mb-0" title="Click to Detail" data-bs-toggle="tooltip">
+                              {{ $item->user->name }}
+                          </a>
+                          <div class="name mb-0 text-muted" style="font-size: 12px">{{ $item->user->mapping_employee_user->employee->position_history->position->detail_name ? ucwords(strtolower($item->user->mapping_employee_user->employee->position_history->position->detail_name)) : '' }}</div>
+                          <span class="badge bg-label-info">{{ $item->user->mapping_employee_user->employee->employment_rank_function_history ? ($item->user->mapping_employee_user->employee->employment_rank_function_history->employment_rank ? str_replace('Gol. ','',$item->user->mapping_employee_user->employee->employment_rank_function_history->employment_rank->group) : '') : '' }}</span>
+                      </div>
+                  </div>
+              </td>
               @php
                   $total = 0;
               @endphp
