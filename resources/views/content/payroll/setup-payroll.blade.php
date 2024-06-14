@@ -133,7 +133,47 @@
                   $.each(response.data, function(i, salary){
                     if (i == 0) {
                       if (salary.nama == "Tunjangan Beras") {
-                        formDataEmployeeGaji.append('nominal', salary.nominal * responseEmployee.families.length);
+                        if (responseEmployee.families.length > 0) {
+                          if ( item.keterangan == 'Tunjangan Beras Suami/Istri') {
+                            let count = 0;
+                            responseEmployee.families.forEach(function(family){
+                              if (((family.family_relationship_id == 1 || family.family_relationship_id == 2) && family.active_status == 1)) {
+                                count++;
+                              }
+                            });
+                            if (count > 0) {
+                              formDataEmployeeGaji.append('nominal', salary.nominal);
+                            } else {
+                              formDataEmployeeGaji.append('nominal', 0);
+                            }
+                          } else if (item.keterangan == 'Tunjangan Beras Anak Pertama') {
+                            let count = 0;
+                            responseEmployee.families.forEach(function(family){
+                              if (family.family_relationship_id == 3 && family.active_status == 1) {
+                                count++;
+                              }
+                            });
+                            if (count > 0) {
+                              formDataEmployeeGaji.append('nominal', salary.nominal);
+                            } else {
+                              formDataEmployeeGaji.append('nominal', 0);
+                            }
+                          } else if (item.keterangan == 'Tunjangan Beras Anak Kedua') {
+                            let count = 0;
+                            responseEmployee.families.forEach(function(family){
+                              if (family.family_relationship_id == 3 && family.active_status == 1) {
+                                count++;
+                              }
+                            });
+                            if (count > 1) {
+                              formDataEmployeeGaji.append('nominal', salary.nominal);
+                            } else {
+                              formDataEmployeeGaji.append('nominal', 0);
+                            }
+                          }
+                        } else {
+                          formDataEmployeeGaji.append('nominal', 0);
+                        }
                       } else {
                         formDataEmployeeGaji.append('nominal', salary.nominal);
                       }
@@ -144,7 +184,7 @@
                 }
               }
             });
-            // SUAMI/ISTRI & ANAK
+            // Tunjangan Keluarga
           } else {
             $.ajax({
               url: apiUrl + '/penggajian/'+penggajianId+'?include=gaji',
@@ -154,7 +194,47 @@
                 $.each(response.data.gaji, function(k, gaji){
                   if (gaji.nama == 'Gaji Pokok') {
                     formDataEmployeeGaji.append('persentase_gaji_id', gaji.id);
-                    formDataEmployeeGaji.append('nominal', (item.persentase/100 * gaji.nominal));
+                    if (responseEmployee.families.length > 0) {
+                      if (item.nama == 'Tunjangan Suami/Istri') {
+                        let count = 0;
+                        responseEmployee.families.forEach(function(family){
+                          if ((family.family_relationship_id == 1 || family.family_relationship_id == 2) && family.active_status == 1) {
+                            count++;
+                          }
+                        });
+                        if (count > 0) {
+                          formDataEmployeeGaji.append('nominal', item.persentase * basicSalary.nominal / 100);
+                        } else {
+                          formDataEmployeeGaji.append('nominal', 0);
+                        }
+                      } else if (item.nama == 'Tunjangan Anak Pertama') {
+                        let count = 0;
+                        responseEmployee.families.forEach(function(family){
+                          if (family.family_relationship_id == 3 && family.active_status == 1) {
+                            count++;
+                          }
+                        });
+                        if (count > 0) {
+                          formDataEmployeeGaji.append('nominal', item.persentase * basicSalary.nominal / 100);
+                        } else {
+                          formDataEmployeeGaji.append('nominal', 0);
+                        }
+                      } else if (item.nama == 'Tunjangan Anak Kedua') {
+                        let count = 0;
+                        responseEmployee.families.forEach(function(family){
+                          if (family.family_relationship_id == 3 && family.active_status == 1) {
+                            count++;
+                          }
+                        });
+                        if (count > 1) {
+                          formDataEmployeeGaji.append('nominal', item.persentase * basicSalary.nominal / 100);
+                        } else {
+                          formDataEmployeeGaji.append('nominal', 0);
+                        }
+                      }
+                    } else {
+                      formDataEmployeeGaji.append('nominal', 0);
+                    }
                   }
                 });
               }
@@ -185,21 +265,20 @@
     });
   }
 $('document').ready(function(){
-  table_datatable('#table-payroll');
   ajax_remove('.remove', response => location.reload());
 
   $('.add-periode').click(function(){
-    $('#title-periode').html(`{{ lang('Add Periode') }}`);
+    $('#title-periode').html("{{ lang('Add Periode') }}");
     $('#periodePayroll').val('');
     $('#schedulePayroll').val('');
     $('#descPayroll').val('');
-    $('#employeeLists').html(``);
-    $('.btn-periode').html(`{{ lang('Save') }}`);
+    $('#employeeLists').html("");
+    $('.btn-periode').html("{{ lang('Save') }}");
     $('.btn-periode').addClass('btn-primary');
   });
 
   $('.edit-periode').click(function(){
-    $('#title-periode').html(`{{ lang('edit Periode') }}`);
+    $('#title-periode').html(`{{ lang('Edit Periode') }}`);
     $('#periodePayroll').val($(this).data('periode'));
     $('#schedulePayroll').val($(this).data('schedule'));
     $('#descPayroll').val($(this).data('desc'));
@@ -563,25 +642,29 @@ $('document').ready(function(){
         </tr>
       </thead>
       <tbody>
-        @foreach ($response as $item)
-        <tr>
-          <td class="text-center"><input type="checkbox" class="deleteEachPeriode" value="{{ $item->id }}"></td>
-          <td class="text-center">{{ no($response,$loop) }}</td>
-          <td class="text-center">{{ $item->periode }}</td>
-          <td class="text-center">{{ count($item->penggajian) }}</td>
-          <td>{!! $item->keterangan ?? '-' !!}</td>
-          <td class="p-0 text-center">
-            <a class="btn" href="{{ route('payroll.detail-payroll', $item->id) }}" data-bs-toggle="tooltip" title="{{ lang('detail periode') }}"><i class="text-info fa-solid fa-circle-info"></i></a>
-            <button class="btn px-1 edit-periode"
-            data-bs-target="#periodeModal"
-            data-bs-toggle="modal"
-            data-bs-toggle="tooltip"
-            data-periode_id="{{ $item->id }}"
-            title="{{ lang('Edit Periode') }}"><i class="text-warning fa-solid fa-pen-to-square"></i></button>
-            <button class="btn remove" data-bs-toggle="tooltip" title="{{ lang('Delete Periode') }}" data-url="{{ api_url('/periode-penggajian/' . $item->id) }}"><i class="text-danger fa-solid fa-trash"></i></button>
-          </td>
-        </tr>
-        @endforeach
+        @forelse ($response->data as $item)
+          <tr>
+            <td class="text-center"><input type="checkbox" class="deleteEachPeriode" value="{{ $item->id }}"></td>
+            <td class="text-center">{{ no($response,$loop) }}</td>
+            <td class="text-center">{{ $item->periode }}</td>
+            <td class="text-center">{{ count($item->penggajian) }}</td>
+            <td>{!! $item->keterangan ?? '-' !!}</td>
+            <td class="p-0 text-center">
+              <a class="btn" href="{{ route('payroll.detail-payroll', $item->id) }}" data-bs-toggle="tooltip" title="{{ lang('detail periode') }}"><i class="text-info fa-solid fa-circle-info"></i></a>
+              <button class="btn px-1 edit-periode"
+              data-bs-target="#periodeModal"
+              data-bs-toggle="modal"
+              data-bs-toggle="tooltip"
+              data-periode_id="{{ $item->id }}"
+              title="{{ lang('Edit Periode') }}"><i class="text-warning fa-solid fa-pen-to-square"></i></button>
+              <button class="btn remove" data-bs-toggle="tooltip" title="{{ lang('Delete Periode') }}" data-url="{{ api_url('/periode-penggajian/' . $item->id) }}"><i class="text-danger fa-solid fa-trash"></i></button>
+            </td>
+          </tr>
+        @empty
+          <tr>
+            <td colspan="6" class="text-center">{{ lang('Data not found') }}</td>
+          </tr>
+        @endforelse
       </tbody>
     </table>
   </div>
@@ -624,7 +707,7 @@ $('document').ready(function(){
 </div>
 
 <div class="modal fade" id="importantModal" data-bs-backdrop="static" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog" role="document">
+  <div class="modal-dialog modal-dialog-centered" role="document">
     <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title" id="modalCenterTitle">{{ lang('Payroll Checklist') }}</h5>

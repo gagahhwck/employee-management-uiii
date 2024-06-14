@@ -142,7 +142,7 @@ $('document').ready(function(){
               <th>jabatan</th>
               <th>golongan</th>
               @foreach ($komponen_gaji as $komponen)
-                  <th>{{ $komponen->nama }}</th>
+                  <th>{{ $komponen->keterangan }}</th>
               @endforeach
               <th>total</th>
             </tr>
