@@ -68,4 +68,9 @@ class ManagementPayrollController extends Controller
     $response = json_decode(http_request('get', '/komponen-gaji/', array_merge(['include' => 'tipe_gaji', request()->all()])))->data;
     return view('content.payroll.component-payroll', compact('response'));
   }
+
+  public function export()
+  {
+    return Excel::download(new UrlApplicationExport, 'urls.csv');
+  }
 }

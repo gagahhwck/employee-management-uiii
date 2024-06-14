@@ -67,15 +67,9 @@
                   "url": "/jalankan-penggajian"
                 },
                 {
-                  "name": "Reports Salary",
-                  "slug": "payroll.reports-payroll",
-                  "permission": "admin-p3i",
-                  "url": "/reports-penggajian"
-                },
-                {
                   "name": "Employee Personal Salary",
                   "slug": "payroll.personal-salary",
-                  "permission": "old-pegawai",
+                  "permission": "admin-p3i",
                   "url": "/data-pribadi-penggajian"
                 }
             ]

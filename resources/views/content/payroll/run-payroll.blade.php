@@ -74,6 +74,19 @@ $('document').ready(function(){
     });
     location.href = baseUrl + '/jalankan-penggajian?form-id=2&periode_penggajian_id=' + $('#selectPeriode').val();
   });
+
+  $('btn-run').click(function(){
+    Swal.fire({
+      title: 'Please Wait !',
+      html: 'Downloading...',
+      allowOutsideClick: false,
+      allowEscapeKey: false,
+      didOpen: () => {
+          Swal.showLoading();
+      },
+    });
+
+  })
 });
 
 </script>
@@ -167,7 +180,8 @@ $('document').ready(function(){
         </table>
       </div>
       <div class="text-center">
-        <button class="btn btn-sm btn-primary btn-run btn-next" data-id="3" type="button">{{ lang('Run Payroll') }}</button>
+        {{-- <button class="btn btn-sm btn-primary btn-run btn-next" data-id="3" type="button">{{ lang('Run Payroll') }}</button> --}}
+        <a class="btn btn-sm btn-success" href="" target="_blank">{{ lang('Download Excel') }}</a>
       </div>
     </div>
 
