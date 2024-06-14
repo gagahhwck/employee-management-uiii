@@ -61,11 +61,11 @@ $(function () {
   // Wizard Checkout
   // --------------------------------------------------------------------
 
-  const wizardCheckout = document.querySelector('#wizard-checkout');
+  const wizardCheckout = document.querySelector('#wizard-payroll');
   let url = new URL(window.location.href);
   if (typeof wizardCheckout !== undefined && wizardCheckout !== null) {
     // Wizard form
-    const wizardCheckoutForm = wizardCheckout.querySelector('#wizard-checkout-form');
+    const wizardCheckoutForm = wizardCheckout.querySelector('#wizard-payroll-form');
     // Wizard next prev button
     const wizardCheckoutNext = [].slice.call(wizardCheckoutForm.querySelectorAll('.btn-next'));
     const wizardCheckoutPrev = [].slice.call(wizardCheckoutForm.querySelectorAll('.btn-prev'));

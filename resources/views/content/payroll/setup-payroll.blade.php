@@ -29,7 +29,7 @@
       return;
     }
     $.ajax({
-      url: apiUrl + '/employees/'+idCard+'?include=mapping_employee_user.user,position_history.position.position_category,bank_account.bank,employment_status_history,employment_rank_function_history.employment_rank',
+      url: apiUrl + '/employees/'+idCard+'?include=mapping_employee_user.user,position_history.position.position_category,bank_account.bank,employment_status_history,employment_rank_function_history.employment_rank,families',
       type: 'GET',
       success: function(response){
         responseEmployee = response.data;
@@ -78,7 +78,7 @@
                         $.each(response.data, function(i, salary){
                           if (i == 0) {
                             basicSalary = salary;
-                            bebanGaji(penggajianId, index, basicSalary, resPeriodId, employeeRankId, yearsOfWork);
+                            bebanGaji(penggajianId, index, basicSalary, resPeriodId, employeeRankId, yearsOfWork, responseEmployee);
                           }
                         });
                       }
@@ -86,7 +86,7 @@
                   });
                 } else {
                   basicSalary = {"nominal": 0};
-                  bebanGaji(penggajianId, index, basicSalary, resPeriodId, employeeRankId, yearsOfWork);
+                  bebanGaji(penggajianId, index, basicSalary, resPeriodId, employeeRankId, yearsOfWork, responseEmployee);
                 }
               }
             },
@@ -101,7 +101,7 @@
     });
   }
 
-  function bebanGaji(penggajianId, index, basicSalary, resPeriodId, employeeRankId, yearsOfWork)
+  function bebanGaji(penggajianId, index, basicSalary, resPeriodId, employeeRankId, yearsOfWork, responseEmployee)
   {
     // GET KOMPONEN GAJI
     $.ajax({
@@ -129,12 +129,19 @@
               type: 'GET',
               async: false,
               success: function(response){
-                // console.log(response);
-                $.each(response.data, function(i, salary){
-                  if (i == 0) {
-                    formDataEmployeeGaji.append('nominal', salary.nominal);
-                  }
-                });
+                if (response.data.length > 0) {
+                  $.each(response.data, function(i, salary){
+                    if (i == 0) {
+                      if (salary.nama == "Tunjangan Beras") {
+                        formDataEmployeeGaji.append('nominal', salary.nominal * responseEmployee.families.length);
+                      } else {
+                        formDataEmployeeGaji.append('nominal', salary.nominal);
+                      }
+                    }
+                  });
+                } else {
+                  formDataEmployeeGaji.append('nominal', 0);
+                }
               }
             });
             // SUAMI/ISTRI & ANAK
@@ -146,9 +153,8 @@
               success: function(response){
                 $.each(response.data.gaji, function(k, gaji){
                   if (gaji.nama == 'Gaji Pokok') {
-                    console.log(gaji);
                     formDataEmployeeGaji.append('persentase_gaji_id', gaji.id);
-                    formDataEmployeeGaji.append('nominal', item.persentase/100 * gaji.nominal);
+                    formDataEmployeeGaji.append('nominal', (item.persentase/100 * gaji.nominal));
                   }
                 });
               }
@@ -504,6 +510,20 @@ $('document').ready(function(){
       }
     });
   });
+
+  $('.btn-return-home').click(function(){
+    Swal.fire({
+      position: "center",
+      icon: "success",
+      title: "You will be redirected to the home page",
+      showConfirmButton: false,
+      timer: 1500
+    });
+    setInterval(function() {
+      location.href = baseUrl + '/';
+    }, 2000);
+  });
+
 });
 </script>
 @endsection
@@ -688,6 +708,7 @@ $('document').ready(function(){
       </div>
       <div class="modal-footer justify-content-center">
         <button type="button" class="btn btn-sm btn-danger btn-force-proceed" data-bs-dismiss="modal">{{ lang('Proceed Anyway') }}</button>
+        <button type="button" class="btn btn-sm btn-secondary btn-return-home">{{ lang('Return to Home') }}</button>
       </div>
     </div>
   </div>

@@ -5,15 +5,23 @@
 @section('vendor-style')
 <link rel="stylesheet" href="{{ asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.css') }}">
 <link rel="stylesheet" href="{{asset('assets/vendor/libs/select2/select2.css')}}" />
+<link rel="stylesheet" href="{{asset('assets/vendor/libs/tagify/tagify.css') }}"/>
 <link rel="stylesheet" href="{{asset('assets/vendor/libs/bs-stepper/bs-stepper.css')}}" />
 <link rel="stylesheet" href="{{asset('assets/vendor/libs/rateyo/rateyo.css')}}" />
+<link rel="stylesheet" href="{{asset('assets/vendor/libs/formvalidation/dist/css/formValidation.min.css')}}" />
 @endsection
 
 @section('vendor-script')
 <script src="{{asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.js') }}"></script>
 <script src="{{asset('assets/vendor/libs/select2/select2.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/tagify/tagify.js') }}"></script>
 <script src="{{asset('assets/vendor/libs/bs-stepper/bs-stepper.js')}}"></script>
 <script src="{{asset('assets/vendor/libs/rateyo/rateyo.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/cleavejs/cleave.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/cleavejs/cleave-phone.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/formvalidation/dist/js/FormValidation.min.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/formvalidation/dist/js/plugins/Bootstrap5.min.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/formvalidation/dist/js/plugins/AutoFocus.min.js')}}"></script>
 @endsection
 
 @section('page-style')
@@ -21,35 +29,27 @@
 @endsection
 
 @section('page-script')
-<script src="{{asset('assets/js/wizard-payroll.js')}}"></script>
+<script src="{{asset('assets/js/wizard-employee-data.js')}}"></script>
 <script>
 $('document').ready(function(){
-  table_datatable('#table-payroll');
-
   $('#selectPeriode').select2(data_select2({
     placeholder: 'Select',
     url: apiUrl + '/periode-penggajian',
     callback: (response) => response.data.map(function(item) {
       return {
           id: item.id,
-          text: item.periode,
+          text: item.periode + ' - ' + (item.keterangan ? item.keterangan : ''),
       }
     })
   }));
 
-  $("#selectPeriode").change(function () {
-      $('#selectSchedule').val(null).trigger('change');
-      $('#selectSchedule').select2(data_select2({
-          placeholder: 'Select',
-          url: apiUrl + '/periode-penggajian',
-          callback: (response) => response.data.map(function(item) {
-            return {
-                id: item.id,
-                text: item.jadwal_pembayaran,
-            }
-          })
-      }));
-    });
+  $('#selectPeriode').change(function(){
+    if($(this).val()){
+      $('.btn-next').removeClass('disabled');
+    }else{
+      $('.btn-next').addClass('disabled');
+    }
+  });
 
   $('.btn-submit').click(function(){
     Swal.fire({
@@ -72,40 +72,9 @@ $('document').ready(function(){
           Swal.showLoading();
       },
     });
-    Swal.close();
-  });
-
-  $('.btn-run').click(function(){
-    Swal.fire({
-      position: "center",
-      icon: "success",
-      title: "All employee payroll has been run!",
-      showConfirmButton: false,
-      timer: 1500
-    });
+    location.href = baseUrl + '/jalankan-penggajian?form-id=2&periode_penggajian_id=' + $('#selectPeriode').val();
   });
 });
-
-// $('.btn-finish').click(function(){
-//   Swal.fire({
-//   title: "Are you sure?",
-//   text: "You won't be able to revert this!",
-//   icon: "warning",
-//   showCancelButton: true,
-//   confirmButtonColor: "#3085d6",
-//   cancelButtonColor: "#d33",
-//   confirmButtonText: "Yes, finish it!"
-// }).then((result) => {
-//   if (result.isConfirmed) {
-//     Swal.fire({
-//       title: "Finish",
-//       text: "Payroll has been finished",
-//       icon: "success"
-//     });
-//     location.href = baseUrl + "/reports-penggajian";
-//   }
-// });
-// });
 
 </script>
 @endsection
@@ -125,72 +94,85 @@ $('document').ready(function(){
 <!-- Checkout Wizard -->
 <div id="wizard-checkout" class="bs-stepper wizard-icons wizard-icons-example mt-2">
   <div class="bs-stepper-header m-auto border-0">
-    @include('content.payroll.step', ['id' => 'payroll-period', 'no' => '1', 'icon' => '<i class="fa-solid fa-1"></i>','title' => 'Period Set Up'])
+    @include('content.personal-employee.step', ['id' => 'payroll-periode', 'no' => '1', 'icon' => '<i class="fa-solid fa-1"></i>','title' => 'Payroll Periode'])
     <div class="line">
       <i class="bx bx-chevron-right"></i>
     </div>
-    @include('content.payroll.step', ['id' => 'payroll-review', 'no' => '2', 'icon' => '<i class="fa-solid fa-2"></i>','title' => 'Review'])
+    @include('content.personal-employee.step', ['id' => 'payroll-review', 'no' => '2', 'icon' => '<i class="fa-solid fa-2"></i>','title' => 'Payroll Review'])
     <div class="line">
       <i class="bx bx-chevron-right"></i>
     </div>
-    @include('content.payroll.step', ['id' => 'summary', 'no' => '3', 'icon' => '<i class="fa-solid fa-3"></i>','title' => 'Summary'])
+    @include('content.personal-employee.step', ['id' => 'payroll-summary', 'no' => '3', 'icon' => '<i class="fa-solid fa-3"></i>','title' => 'Summary'])
   </div>
 
   <div id="wizard-checkout-form" class="bs-stepper-content border-top">
     <!-- period -->
-    <div id="payroll-period" class="content">
-      <div class="mb-2">
+    <div id="payroll-periode" class="content">
+      <div class="mb-3">
         <label class="form-label">{{ lang('Payroll Periode') }}</label>
         <select class="form-select" name="" id="selectPeriode"></select>
       </div>
-      <div class="mb-2">
-        <label class="form-label">{{ lang('Payment schedule') }}</label>
-        <select class="form-select" name="" id="selectSchedule"></select>
-      </div>
       <div class="text-center">
-        <button class="btn btn-sm btn-primary btn-next" data-id="2" type="button">{{ lang('Next') }}</button>
+        <button class="btn btn-sm btn-primary btn-next disabled" data-id="2" type="button">{{ lang('Next') }}</button>
       </div>
     </div>
 
     <!-- review -->
     <div id="payroll-review" class="content">
-      {{-- <div class="table-responsive">
-        <table id="table-payroll" class="table table-striped table-bordered">
-          <thead>
+      <div class="table-responsive mb-2">
+        <table id="table-payroll" class="table table-bordered">
+          @if (request('periode_penggajian_id'))
+          <thead class="table-dark">
             <tr>
-              <th>{{ lang('NRP') }}</th>
-              <th>{{ lang('Fullname') }}</th>
-              <th>{{ lang('Basic Salary') }}</th>
-              <th>{{ lang('Allowance') }}</th>
-              <th>{{ lang('Benefit') }}</th>
-              <th>{{ lang('Total') }}</th>
-              <th>{{ lang('Action') }}</th>
+              <th>No</th>
+              <th>nama</th>
+              <th>jabatan</th>
+              <th>golongan</th>
+              @foreach ($komponen_gaji as $komponen)
+                  <th>{{ $komponen->nama }}</th>
+              @endforeach
+              <th>total</th>
             </tr>
           </thead>
           <tbody>
-            @foreach ($response as $item)
+            @foreach ($response->data as $item)
             <tr>
-              <td>{{ $item->employee_identity_number }}</td>
-              <td>{{ $item->fullname }}</td>
-              <td>Rp. 3.000.000</td>
-              <td>Rp. 5.900.000</td>
-              <td>Rp. 800.000</td>
-              <td>Rp. 9.700.000</td>
-              <td>
-                <button class="btn edit-component"><i class="text-warning fa-solid fa-pen"></i></button>
-              </td>
+              <td>{{ no($response,$loop) }}</td>
+              <td>{{ $item->user->name }}</td>
+              <td>{{ $item->user->mapping_employee_user->employee->position_history->position->detail_name ?? '' }}</td>
+              <td>{{ $item->user->mapping_employee_user->employee->employment_rank_function_history ? ($item->user->mapping_employee_user->employee->employment_rank_function_history->employment_rank ? str_replace('Gol. ','',$item->user->mapping_employee_user->employee->employment_rank_function_history->employment_rank->group) : '') : '' }}</td>
+              @php
+                  $total = 0;
+              @endphp
+              {{-- @foreach ($komponen_gaji as $komponen)
+                @php
+                    $gaji = array_filter($item->gaji, function($g) use ($komponen){
+                        return $g->nama == $komponen->nama;
+                    });
+                    $total += isset($gaji[0]) ? $gaji[0]->nominal : 0;
+                @endphp
+                <td>{{ isset($gaji[0]) ? number_format($total, 0, ',','.') : 0 }}</td>
+              @endforeach --}}
+              @foreach ($item->gaji as $item)
+                  <td>{{ number_format($item->nominal, 0, ',','.') }}</td>
+                  @php
+                      $total += $item->nominal;
+                  @endphp
+              @endforeach
+              <td>{{ number_format($total, 0, ',','.') }}</td>
             </tr>
             @endforeach
           </tbody>
+          @endif
         </table>
-      </div> --}}
+      </div>
       <div class="text-center">
         <button class="btn btn-sm btn-primary btn-run btn-next" data-id="3" type="button">{{ lang('Run Payroll') }}</button>
       </div>
     </div>
 
     <!-- summary -->
-    <div id="summary" class="content">
+    <div id="payroll-summary" class="content">
       summary
       <div class="text-center">
         <button class="btn btn-sm btn-success btn-finish" type="button">{{ lang('Finish') }}</button>

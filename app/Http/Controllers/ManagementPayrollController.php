@@ -20,8 +20,12 @@ class ManagementPayrollController extends Controller
 
   public function run_payroll()
   {
-    $response = json_decode(http_request('get', '/penggajian', array_merge(['include' => 'periode_penggajian,gaji,bank_account,user.mapping_employee_user.employee.position_history.position'],request()->all())))->data;
-    return view('content.payroll.run-payroll',compact('response'));
+    if (request('periode_penggajian_id')) {
+      $response = json_decode(http_request('get', '/penggajian', array_merge(['include' => 'gaji,user.mapping_employee_user.employee.position_history.position,user.mapping_employee_user.employee.employment_rank_function_history.employment_rank', 'filters' => ['periode_penggajian_id' => request('periode_penggajian_id')]],request()->all())));
+      $komponen_gaji = json_decode(http_request('get', '/komponen-gaji?sort=order&order=asc', request()->all()))->data;
+      return view('content.payroll.run-payroll', compact('response','komponen_gaji'));
+    }
+    return view('content.payroll.run-payroll');
   }
 
   public function reports_payroll()
@@ -55,8 +59,8 @@ class ManagementPayrollController extends Controller
     $pendapatan = json_decode(http_request('get', '/gaji/', array_merge(['include' => 'gaji', 'filters' => ['penggajian_id' => $id, 'tipe_gaji_id' => 1] , request()->all()])))->data;
     $potongan = json_decode(http_request('get', '/gaji/', array_merge(['include' => 'gaji', 'filters' => ['penggajian_id' => $id, 'tipe_gaji_id' => 2] , request()->all()])))->data;
     $penggajian = json_decode(http_request('get', '/penggajian/'.$id, array_merge(['include' => 'user,bank_account', request()->all()])))->data;
-    dd($pendapatan, $potongan);
-    return view('content.payroll.detail-component', compact('response'));
+    dd($penggajian, $pendapatan, $potongan);
+    return view('content.payroll.detail-component-salary', compact('pendapatan', 'potongan', 'penggajian'));
   }
 
   public function manage_component()
