@@ -156,7 +156,7 @@ $('document').ready(function(){
                       </a> --}}
                       <div>
                           <a class="mb-0" title="Click to Detail" data-bs-toggle="tooltip">
-                              {{ $item->user->name }}
+                              {{ $item->user->name ?? '' }}
                           </a>
                           <div class="name mb-0 text-muted" style="font-size: 12px">{{ $item->user->mapping_employee_user->employee->position_history->position->detail_name ? ucwords(strtolower($item->user->mapping_employee_user->employee->position_history->position->detail_name)) : '' }}</div>
                           <span class="badge bg-label-info">{{ $item->user->mapping_employee_user->employee->employment_rank_function_history ? ($item->user->mapping_employee_user->employee->employment_rank_function_history->employment_rank ? str_replace('Gol. ','',$item->user->mapping_employee_user->employee->employment_rank_function_history->employment_rank->group) : '') : '' }}</span>
