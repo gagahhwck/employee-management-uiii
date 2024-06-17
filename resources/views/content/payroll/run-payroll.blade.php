@@ -151,9 +151,9 @@ $('document').ready(function(){
               <td>{{ no($response,$loop) }}</td>
               <td class="align-middle">
                   <div class="d-inline-flex align-items-center">
-                      <a href="{{ $item->user->avatar ? minio_url($item->user->avatar) : 'https://sso.uiii.ac.id/storage/noavatar.png' }}" data-fancybox class="me-3">
+                      {{-- <a href="{{ $item->user->avatar ? minio_url($item->user->avatar) : 'https://sso.uiii.ac.id/storage/noavatar.png' }}" data-fancybox class="me-3">
                           <img alt="Image placeholder" src="{{ $item->user->avatar ? minio_url($item->user->avatar) : 'https://sso.uiii.ac.id/storage/noavatar.png' }}" class="rounded-circle" style="object-fit:cover; object-position: top; width: 50px; height: 50px;">
-                      </a>
+                      </a> --}}
                       <div>
                           <a class="mb-0" title="Click to Detail" data-bs-toggle="tooltip">
                               {{ $item->user->name }}
