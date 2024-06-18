@@ -24,8 +24,7 @@ class ManagementPayrollController extends Controller
   {
     if (request('periode_penggajian_id')) {
       $response = json_decode(http_request('get', '/penggajian', array_merge(['include' => 'gaji,user.mapping_employee_user.employee.position_history.position,user.mapping_employee_user.employee.employment_rank_function_history.employment_rank', 'filters' => ['periode_penggajian_id' => request('periode_penggajian_id')]],request()->all())));
-      $komponen_gaji = json_decode(http_request('get', '/komponen-gaji?sort=order&order=asc', request()->all()))->data;
-      return view('content.payroll.run-payroll', compact('response','komponen_gaji'));
+      return view('content.payroll.run-payroll', compact('response'));
     }
     return view('content.payroll.run-payroll');
   }
@@ -72,12 +71,7 @@ class ManagementPayrollController extends Controller
 
   public function manage_component()
   {
-    $response = json_decode(http_request('get', '/komponen-gaji/', array_merge(['include' => 'tipe_gaji', request()->all()])))->data;
+    $response = json_decode(http_request('get', '/komponen-gaji/', array_merge(['include' => 'tipe_gaji', request()->all()])));
     return view('content.payroll.component-payroll', compact('response'));
-  }
-
-  public function export()
-  {
-    return Excel::download(new UrlApplicationExport, 'urls.csv');
   }
 }

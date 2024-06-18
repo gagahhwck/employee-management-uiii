@@ -132,66 +132,62 @@ $('document').ready(function(){
 
     <!-- review -->
     <div id="payroll-review" class="content">
-      <div class="table-responsive mb-2">
-        <table id="table-payroll" class="table table-sm table-striped table-hover">
-          @if (request('periode_penggajian_id'))
-          <thead class="table-dark">
-            <tr>
-              <th>No</th>
-              <th>Employee</th>
-              @foreach ($komponen_gaji as $komponen)
-                  <th>{{ $komponen->keterangan }}</th>
-              @endforeach
-              <th>total</th>
-            </tr>
-          </thead>
-          <tbody>
-            @foreach ($response->data as $item)
-            <tr>
-              <td>{{ no($response,$loop) }}</td>
-              <td class="align-middle">
-                  <div class="d-inline-flex align-items-center">
-                      <a href="{{ $item->user->avatar ? minio_url($item->user->avatar) : 'https://sso.uiii.ac.id/storage/noavatar.png' }}" data-fancybox class="me-3">
-                          <img alt="Image placeholder" src="{{ $item->user->avatar ? minio_url($item->user->avatar) : 'https://sso.uiii.ac.id/storage/noavatar.png' }}" class="rounded-circle" style="object-fit:cover; object-position: top; width: 50px; height: 50px;">
-                      </a>
-                      <div>
-                          <a class="mb-0" title="Click to Detail" data-bs-toggle="tooltip">
-                              {{ $item->user->name }}
-                          </a>
-                          <div class="name mb-0 text-muted" style="font-size: 12px">{{ $item->user->mapping_employee_user->employee->position_history->position->detail_name ? ucwords(strtolower($item->user->mapping_employee_user->employee->position_history->position->detail_name)) : '' }}</div>
-                          <span class="badge bg-label-info">{{ $item->user->mapping_employee_user->employee->employment_rank_function_history ? ($item->user->mapping_employee_user->employee->employment_rank_function_history->employment_rank ? str_replace('Gol. ','',$item->user->mapping_employee_user->employee->employment_rank_function_history->employment_rank->group) : '') : '' }}</span>
-                      </div>
-                  </div>
-              </td>
-              @php
-                  $total = 0;
-              @endphp
-              {{-- @foreach ($komponen_gaji as $komponen)
-                @php
-                    $gaji = array_filter($item->gaji, function($g) use ($komponen){
-                        return $g->nama == $komponen->nama;
-                    });
-                    $total += isset($gaji[0]) ? $gaji[0]->nominal : 0;
-                @endphp
-                <td>{{ isset($gaji[0]) ? number_format($total, 0, ',','.') : 0 }}</td>
-              @endforeach --}}
-              @foreach ($item->gaji as $item)
-                  <td>{{ number_format($item->nominal, 0, ',','.') }}</td>
-                  @php
-                      $total += $item->nominal;
-                  @endphp
-              @endforeach
-              <td>{{ number_format($total, 0, ',','.') }}</td>
-            </tr>
-            @endforeach
-          </tbody>
-          @endif
-        </table>
-      </div>
-      <div class="text-center">
-        {{-- <button class="btn btn-sm btn-primary btn-run btn-next" data-id="3" type="button">{{ lang('Run Payroll') }}</button> --}}
+      <div class="text-end mb-3">
         <a class="btn btn-sm btn-success" href="{{ route('payroll.export-excel') }}?periode_penggajian_id={{ request('periode_penggajian_id') }}" target="_blank">{{ lang('Download Excel') }}</a>
       </div>
+      @if (request('periode_penggajian_id'))
+        <div class="table-responsive mb-2">
+          <table id="table-payroll" class="table table-sm table-striped table-hover">
+            <thead class="table-dark">
+              <tr>
+                <th>No</th>
+                <th>Employee</th>
+                @if (isset($response->data[0]->gaji))
+                    @foreach ($response->data[0]->gaji as $gaji)
+                        <th>{{ $gaji->keterangan }}</th>
+                    @endforeach
+                @endif
+                <th>total</th>
+              </tr>
+            </thead>
+            <tbody>
+              @foreach ($response->data as $item)
+              <tr>
+                <td>{{ no($response,$loop) }}</td>
+                <td class="align-middle">
+                    <div class="d-inline-flex align-items-center">
+                        <a href="{{ $item->user->avatar ? minio_url($item->user->avatar) : 'https://sso.uiii.ac.id/storage/noavatar.png' }}" data-fancybox class="me-3">
+                            <img alt="Image placeholder" src="{{ $item->user->avatar ? minio_url($item->user->avatar) : 'https://sso.uiii.ac.id/storage/noavatar.png' }}" class="rounded-circle" style="object-fit:cover; object-position: top; width: 50px; height: 50px;">
+                        </a>
+                        <div>
+                            <a class="mb-0" title="Click to Detail" data-bs-toggle="tooltip">
+                                {{ $item->user->name }}
+                            </a>
+                            <div class="name mb-0 text-muted" style="font-size: 12px">{{ $item->user->mapping_employee_user->employee->position_history->position->detail_name ? ucwords(strtolower($item->user->mapping_employee_user->employee->position_history->position->detail_name)) : '' }}</div>
+                            <span class="badge bg-label-info">{{ $item->user->mapping_employee_user->employee->employment_rank_function_history ? ($item->user->mapping_employee_user->employee->employment_rank_function_history->employment_rank ? str_replace('Gol. ','',$item->user->mapping_employee_user->employee->employment_rank_function_history->employment_rank->group) : '') : '' }}</span>
+                        </div>
+                    </div>
+                </td>
+                @php
+                    $total = 0;
+                @endphp
+                @foreach ($item->gaji as $item)
+                    <td>{{ number_format($item->nominal, 0, ',','.') }}</td>
+                    @php
+                        $total += $item->nominal;
+                    @endphp
+                @endforeach
+                <td>{{ number_format($total, 0, ',','.') }}</td>
+              </tr>
+              @endforeach
+            </tbody>
+          </table>
+        </div>
+        <div class="text-center">
+          @include('_partials.pagination', ['paginator' => $response])
+          {{-- <button class="btn btn-sm btn-primary btn-run btn-next" data-id="3" type="button">{{ lang('Run Payroll') }}</button> --}}
+        </div>
+      @endif
     </div>
 
     <!-- summary -->
