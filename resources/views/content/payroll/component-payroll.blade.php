@@ -31,6 +31,7 @@
       $('#typeComponent').html('');
       $('#persentaseComponent').val('');
       $('#descComponent').val('');
+      $('#orderComponent').val('');
       $('.btn-component').html(`{{ lang('Add') }}`);
       $('.btn-component').removeClass('btn-warning');
       $('.btn-component').addClass('btn-success');
@@ -44,6 +45,7 @@
       $('#typeComponent').html(`<option value="${$(this).data('tipe_gaji_id')}">${$(this).data('tipe_gaji_nama')}</option>`);
       $('#persentaseComponent').val($(this).data('persentase'));
       $('#descComponent').val($(this).data('keterangan'));
+      $('#orderComponent').val($(this).data('order'));
       $('.btn-component').html(`{{ lang('Update') }}`);
       $('.btn-component').removeClass('btn-success');
       $('.btn-component').addClass('btn-warning');
@@ -86,6 +88,7 @@
       formComponent.append('tipe_gaji_id', $('#typeComponent').val());
       formComponent.append('persentase', $('#persentaseComponent').val());
       formComponent.append('keterangan', $('#descComponent').val() ?? "");
+      formComponent.append('order', $('#orderComponent').val() ?? "");
       Swal.fire({
         title: 'Please Wait !',
         html: 'Saving data...',
@@ -191,7 +194,7 @@
     <table class="table table-bordered" id="table-component">
       <thead class="table-dark">
         <tr>
-          <th>{{ lang('No') }}</th>
+          <th>{{ lang('Order') }}</th>
           <th>{{ lang('Name Component') }}</th>
           <th>{{ lang('Type Component') }}</th>
           <th>{{ lang('Persentase'.' '.'(%)') }}</th>
@@ -202,7 +205,7 @@
       <tbody>
         @foreach ($response as $item)
         <tr>
-          <td class="text-center">{{ no($response,$loop) }}</td>
+          <td class="text-center">{{ $item->order }}</td>
           <td>{{ $item->nama ?? '-' }}</td>
           <td>{{ $item->tipe_gaji->nama ?? '-' }}</td>
           <td>{{ $item->persentase }}</td>
@@ -216,6 +219,7 @@
             data-tipe_gaji_nama="{{ $item->tipe_gaji->nama }}"
             data-persentase="{{ $item->persentase }}"
             data-keterangan="{!! $item->keterangan !!}"
+            data-order="{{ $item->order }}"
             title="{{ lang('Edit Component') }}">
               <i class="text-warning fa-solid fa-pen-to-square"></i>
             </button>
@@ -257,6 +261,11 @@
           <div class="mb-2">
             <label class="form-label"></label>{{ lang('Description') }}</label>
             <textarea class="form-control" name="keterangan" id="descComponent"></textarea>
+            <span class="invalid-feedback"></span>
+          </div>
+          <div class="mb-2">
+            <label class="form-label"></label>{{ lang('Order') }}</label>
+            <input class="form-control" type="number" name="order" id="orderComponent">
             <span class="invalid-feedback"></span>
           </div>
         </div>

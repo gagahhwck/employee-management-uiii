@@ -22,10 +22,28 @@
     idCard = $('#employeeLists').val()[index];
     if (index >= $('#employeeLists').val().length || idCard == undefined) {
       $('#loadingModal').modal('hide');
-      toastr.success('Payroll successfully Generated');
-      setTimeout(() => {
-        location.reload();
-      }, 1000);
+      // toastr.success('Payroll successfully Generated');
+      // setTimeout(() => {
+      //   location.reload();
+      // }, 1000);
+      Swal.fire({
+        position: "center",
+        icon: "success",
+        title: "Payroll successfully Generated",
+        text: "Run Payroll instead?",
+        showConfirmButton: true,
+        confirmButtonText: "Run Payroll",
+        showCancelButton: true,
+        cancelButtonText: "Cancel",
+        confirmButtonColor: "#3085d6",
+        cancelButtonColor: "#d33",
+      }).then((result) => {
+        if (result.isConfirmed) {
+          location.href = baseUrl + '/jalankan-penggajian?form-id=2&periode_penggajian_id=' + resPeriodId;
+        } else {
+          location.reload();
+        }
+      });
       return;
     }
     $.ajax({
@@ -121,6 +139,10 @@
           // GAPOK
           if (item.nama == 'Gaji Pokok') {
             formDataEmployeeGaji.append('nominal', basicSalary.nominal);
+          }
+          // TUNJANGAN BERAS PEGAWAI
+          else if (item.nama == 'Tunjangan Beras' && item.persentase == 100) {
+            formDataEmployeeGaji.append('nominal', 72.420);
           }
           // TUNJANGAN
           else if (item.persentase == 100 ) {

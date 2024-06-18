@@ -38,7 +38,7 @@ $('document').ready(function(){
     callback: (response) => response.data.map(function(item) {
       return {
           id: item.id,
-          text: item.periode + ' - ' + (item.keterangan ? item.keterangan : ''),
+          text: item.periode + ' - ' + (item.keterangan ? item.keterangan : `{{ lang('No Description') }}`),
       }
     })
   }));
@@ -85,7 +85,7 @@ $('document').ready(function(){
           Swal.showLoading();
       },
     });
-
+    location.href = baseUrl + '/jalankan-penggajian?form-id=3&periode_penggajian_id=' + $('#selectPeriode').val();
   })
 });
 
@@ -133,14 +133,14 @@ $('document').ready(function(){
     <!-- review -->
     <div id="payroll-review" class="content">
       <div class="table-responsive mb-2">
-        <table id="table-payroll" class="table table-sm table-striped table-hover">
+        <table id="table-payroll" class="table table-sm table-striped table-hover table-bordered">
           @if (request('periode_penggajian_id'))
           <thead class="table-dark">
             <tr>
               <th>No</th>
               <th>Employee</th>
               @foreach ($komponen_gaji as $komponen)
-                  <th>{{ $komponen->keterangan }}</th>
+                  <th>{{ $komponen->nama }}</th>
               @endforeach
               <th>total</th>
             </tr>
@@ -189,8 +189,7 @@ $('document').ready(function(){
         </table>
       </div>
       <div class="text-center">
-        {{-- <button class="btn btn-sm btn-primary btn-run btn-next" data-id="3" type="button">{{ lang('Run Payroll') }}</button> --}}
-        <a class="btn btn-sm btn-success" href="{{ route('payroll.export-excel') }}?periode_penggajian_id={{ request('periode_penggajian_id') }}" target="_blank">{{ lang('Download Excel') }}</a>
+        <a class="btn btn-sm btn-success btn-run" href="{{ route('payroll.export-excel') }}?periode_penggajian_id={{ request('periode_penggajian_id') }}">{{ lang('Download Excel') }}</a>
       </div>
     </div>
 
