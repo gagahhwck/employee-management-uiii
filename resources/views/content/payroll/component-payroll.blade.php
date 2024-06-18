@@ -20,7 +20,6 @@
 @section('page-script')
 <script>
   $('document').ready(function(){
-    table_datatable('#table-component', 2);
     ajax_remove('.remove', response => location.reload());
 
     $('.add-component').click(function(){
@@ -190,45 +189,49 @@
     <button class="btn btn-sm btn-outline-success import-component"><i class="fa-solid fa-file-import"></i> {{ lang('export') }}</button>
     </div>
   </div>
-  <div class="card-body">
-    <table class="table table-bordered" id="table-component">
-      <thead class="table-dark">
-        <tr>
-          <th>{{ lang('Order') }}</th>
-          <th>{{ lang('Name Component') }}</th>
-          <th>{{ lang('Type Component') }}</th>
-          <th>{{ lang('Persentase'.' '.'(%)') }}</th>
-          <th>{{ lang('Desc') }}</th>
-          <th>{{ lang('Action') }}</th>
-        </tr>
-      </thead>
-      <tbody>
-        @foreach ($response as $item)
-        <tr>
-          <td class="text-center">{{ $item->order }}</td>
-          <td>{{ $item->nama ?? '-' }}</td>
-          <td>{{ $item->tipe_gaji->nama ?? '-' }}</td>
-          <td>{{ $item->persentase }}</td>
-          <td>{{ $item->keterangan }}</td>
-          <td>
-            <button class="btn px-1 edit-component"
-            data-bs-toggle="tooltip"
-            data-id="{{ $item->id }}"
-            data-nama_komponen="{{ $item->nama }}"
-            data-tipe_gaji_id="{{ $item->tipe_gaji_id }}"
-            data-tipe_gaji_nama="{{ $item->tipe_gaji->nama }}"
-            data-persentase="{{ $item->persentase }}"
-            data-keterangan="{!! $item->keterangan !!}"
-            data-order="{{ $item->order }}"
-            title="{{ lang('Edit Component') }}">
-              <i class="text-warning fa-solid fa-pen-to-square"></i>
-            </button>
-            <button class="btn remove" data-url="{{ api_url('/komponen-gaji/' . $item->id) }}" data-bs-toggle="tooltip" title="{{ lang('Delete Component') }}"><i class="text-danger fa-solid fa-trash"></i></button>
-          </td>
-        </tr>
-        @endforeach
-      </tbody>
-    </table>
+  <div class="card-datatable">
+    <div class="table-responsive">
+      <table class="table table-sm table-hover table-striped" id="table-component">
+        <thead class="table-dark">
+          <tr>
+            <th>{{ lang('No') }}</th>
+            <th>{{ lang('Name Component') }}</th>
+            <th>{{ lang('Type Component') }}</th>
+            <th>{{ lang('Persentase'.' '.'(%)') }}</th>
+            <th>{{ lang('Desc') }}</th>
+            <th>{{ lang('Action') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @foreach ($response->data as $item)
+          <tr>
+            <td class="text-center">{{ no($response,$loop) }}</td>
+            <td>{{ $item->nama ?? '-' }}</td>
+            <td>{{ $item->tipe_gaji->nama ?? '-' }}</td>
+            <td>{{ $item->persentase }}</td>
+            <td>{{ $item->keterangan }}</td>
+            <td>
+              <button class="btn px-1 edit-component"
+              data-bs-toggle="tooltip"
+              data-id="{{ $item->id }}"
+              data-nama_komponen="{{ $item->nama }}"
+              data-tipe_gaji_id="{{ $item->tipe_gaji_id }}"
+              data-tipe_gaji_nama="{{ $item->tipe_gaji->nama }}"
+              data-persentase="{{ $item->persentase }}"
+              data-keterangan="{!! $item->keterangan !!}"
+              title="{{ lang('Edit Component') }}">
+                <i class="text-warning fa-solid fa-pen-to-square"></i>
+              </button>
+              <button class="btn remove" data-url="{{ api_url('/komponen-gaji/' . $item->id) }}" data-bs-toggle="tooltip" title="{{ lang('Delete Component') }}"><i class="text-danger fa-solid fa-trash"></i></button>
+            </td>
+          </tr>
+          @endforeach
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card-footer">
+      @include('_partials.pagination', ['paginator' => $response])
   </div>
 </div>
 

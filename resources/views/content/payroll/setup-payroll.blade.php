@@ -135,6 +135,7 @@
           formDataEmployeeGaji.append('nama', item.nama);
           formDataEmployeeGaji.append('tipe_gaji_id', item.tipe_gaji_id);
           formDataEmployeeGaji.append('persentase_gaji', item.persentase);
+          formDataEmployeeGaji.append('keterangan', item.keterangan);
 
           // GAPOK
           if (item.nama == 'Gaji Pokok') {
@@ -192,6 +193,8 @@
                             } else {
                               formDataEmployeeGaji.append('nominal', 0);
                             }
+                          } else {
+                            formDataEmployeeGaji.append('nominal', salary.nominal);
                           }
                         } else {
                           formDataEmployeeGaji.append('nominal', 0);
@@ -651,44 +654,49 @@ $('document').ready(function(){
       <button class="btn btn-sm btn-danger deleteAll d-none">{{ lang('Delete All') }}</button>
     </div>
   </div>
-  <div class="card-body">
-    <table class="table table-bordered" id="table-payroll">
-      <thead class="table-dark text-center">
-        <tr>
-          <th><input type="checkbox" id="deleteAllPeriode"></th>
-          <th>{{ lang('No') }}</th>
-          <th>{{ lang('Periode') }}</th>
-          <th>{{ lang('Employees generate') }}</th>
-          <th width=50%>{{ lang('Description') }}</th>
-          <th width=20%>{{ lang('Action') }}</th>
-        </tr>
-      </thead>
-      <tbody>
-        @forelse ($response->data as $item)
+  <div class="card-datatable">
+    <div class="table-responsive">
+      <table class="table table-sm table-hover table-striped" id="table-payroll">
+        <thead class="table-dark text-center">
           <tr>
-            <td class="text-center"><input type="checkbox" class="deleteEachPeriode" value="{{ $item->id }}"></td>
-            <td class="text-center">{{ no($response,$loop) }}</td>
-            <td class="text-center">{{ $item->periode }}</td>
-            <td class="text-center">{{ count($item->penggajian) }}</td>
-            <td>{!! $item->keterangan ?? '-' !!}</td>
-            <td class="p-0 text-center">
-              <a class="btn" href="{{ route('payroll.detail-payroll', $item->id) }}" data-bs-toggle="tooltip" title="{{ lang('detail periode') }}"><i class="text-info fa-solid fa-circle-info"></i></a>
-              <button class="btn px-1 edit-periode"
-              data-bs-target="#periodeModal"
-              data-bs-toggle="modal"
-              data-bs-toggle="tooltip"
-              data-periode_id="{{ $item->id }}"
-              title="{{ lang('Edit Periode') }}"><i class="text-warning fa-solid fa-pen-to-square"></i></button>
-              <button class="btn remove" data-bs-toggle="tooltip" title="{{ lang('Delete Periode') }}" data-url="{{ api_url('/periode-penggajian/' . $item->id) }}"><i class="text-danger fa-solid fa-trash"></i></button>
-            </td>
+            <th><input type="checkbox" id="deleteAllPeriode"></th>
+            <th>{{ lang('No') }}</th>
+            <th>{{ lang('Periode') }}</th>
+            <th>{{ lang('Employees generate') }}</th>
+            <th width=50%>{{ lang('Description') }}</th>
+            <th width=20%>{{ lang('Action') }}</th>
           </tr>
-        @empty
-          <tr>
-            <td colspan="6" class="text-center">{{ lang('Data not found') }}</td>
-          </tr>
-        @endforelse
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          @forelse ($response->data as $item)
+            <tr>
+              <td class="text-center"><input type="checkbox" class="deleteEachPeriode" value="{{ $item->id }}"></td>
+              <td class="text-center">{{ no($response,$loop) }}</td>
+              <td class="text-center">{{ $item->periode }}</td>
+              <td class="text-center">{{ count($item->penggajian) }}</td>
+              <td>{!! $item->keterangan ?? '-' !!}</td>
+              <td class="p-0 text-center">
+                <a class="btn" href="{{ route('payroll.detail-payroll', $item->id) }}" data-bs-toggle="tooltip" title="{{ lang('detail periode') }}"><i class="text-info fa-solid fa-circle-info"></i></a>
+                <button class="btn px-1 edit-periode"
+                data-bs-target="#periodeModal"
+                data-bs-toggle="modal"
+                data-bs-toggle="tooltip"
+                data-periode_id="{{ $item->id }}"
+                title="{{ lang('Edit Periode') }}"><i class="text-warning fa-solid fa-pen-to-square"></i></button>
+                <button class="btn remove" data-bs-toggle="tooltip" title="{{ lang('Delete Periode') }}" data-url="{{ api_url('/periode-penggajian/' . $item->id) }}"><i class="text-danger fa-solid fa-trash"></i></button>
+              </td>
+            </tr>
+          @empty
+            <tr>
+              <td colspan="6" class="text-center">{{ lang('Data not found') }}</td>
+            </tr>
+          @endforelse
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card-footer">
+    @include('_partials.pagination', ['paginator' => $response])
   </div>
 </div>
 
