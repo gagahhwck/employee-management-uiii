@@ -141,10 +141,6 @@
           if (item.nama == 'Gaji Pokok') {
             formDataEmployeeGaji.append('nominal', basicSalary.nominal);
           }
-          // TUNJANGAN BERAS PEGAWAI
-          else if (item.nama == 'Tunjangan Beras' && item.persentase == 100) {
-            formDataEmployeeGaji.append('nominal', 72.420);
-          }
           // TUNJANGAN
           else if (item.persentase == 100 ) {
             $.ajax({
@@ -197,7 +193,11 @@
                             formDataEmployeeGaji.append('nominal', salary.nominal);
                           }
                         } else {
-                          formDataEmployeeGaji.append('nominal', 0);
+                          if (item.keterangan == 'Tunjangan Beras Suami/Istri' || item.keterangan == 'Tunjangan Beras Anak Pertama' || item.keterangan == 'Tunjangan Beras Anak Kedua') {
+                            formDataEmployeeGaji.append('nominal', 0);
+                          } else {
+                            formDataEmployeeGaji.append('nominal', salary.nominal);
+                          }
                         }
                       } else {
                         formDataEmployeeGaji.append('nominal', salary.nominal);
@@ -209,7 +209,7 @@
                 }
               }
             });
-            // Tunjangan Keluarga
+          // Tunjangan Keluarga
           } else {
             $.ajax({
               url: apiUrl + '/penggajian/'+penggajianId+'?include=gaji',
@@ -387,63 +387,63 @@ $('document').ready(function(){
 
   $('#formPeriode').submit(function(e){
     e.preventDefault();
-    const form = $(this);
-    const formDataPeriode = new FormData();
-    formDataPeriode.append('periode', $('#periodePayroll').val());
-    var schedule = $('#schedulePayroll').val();
-    var scheduleVarchar = schedule.toString();
-    formDataPeriode.append('jadwal_pembayaran', scheduleVarchar);
-    formDataPeriode.append('keterangan', $('#descPayroll').val() ?? "");
-    formDataPeriode.append('is_rutin', 1);
-    formDataPeriode.append('_method', 'POST');
-    $('#loadingModal').modal('show');
-    $('#periodeModal').modal('hide');
-    if($('#employeeLists').val() == null){
+    if($('#employeeLists').val().length == 0 || $('#schedulePayroll').val() == '') {
       Swal.fire({
-        position: "center",
         icon: "error",
-        title: "Please select employee",
+        title: "Error",
+        text: "Please fill all required fields",
         showConfirmButton: false,
         timer: 1500
       });
-      return;
+    } else {
+      const form = $(this);
+      const formDataPeriode = new FormData();
+      formDataPeriode.append('periode', $('#periodePayroll').val());
+      var schedule = $('#schedulePayroll').val();
+      var scheduleVarchar = schedule.toString();
+      formDataPeriode.append('jadwal_pembayaran', scheduleVarchar);
+      formDataPeriode.append('keterangan', $('#descPayroll').val() ?? "");
+      formDataPeriode.append('is_rutin', 1);
+      formDataPeriode.append('_method', 'POST');
+      $('#loadingModal').modal('show');
+      $('#periodeModal').modal('hide');
+      $.ajax({
+        url: apiUrl + '/periode-penggajian',
+        type: 'POST',
+        data: formDataPeriode,
+        contentType: false,
+        processData: false,
+        success: function(response){
+          let resPeriodId = response.data.id;
+          getEmployeeSalary(0, resPeriodId);
+          // location.reload();
+        },
+        error: function(res){
+          Swal.close();
+          $.each((JSON.parse(res.responseText).data), function(i, e) {
+            toastr.error(e);
+            if (!$(form).find("[name='" + i + "']").hasClass('is-invalid')) {
+              $(form).find("[name='" + i + "']").addClass('is-invalid');
+              $(form).find("[name='" + i + "']").siblings('.invalid-feedback').html(e);
+              if ($(form).find("[name='" + i + "']").is(':radio')) {
+                  $(form).find("[name='" + i + "']").parent().parent()
+                      .siblings(
+                          '.invalid-feedback').html(e);
+              }
+              if ($(form).find("[name='" + i + "']").is(':checkbox')) {
+                  $(form).find("[name='" + i + "']").parent().parent()
+                      .siblings(
+                          '.invalid-feedback').html(e);
+              }
+              if (focus) {
+                  $(form).find("[name='" + i + "']").focus();
+                  focus = false;
+              }
+            }
+          });
+        }
+      })
     }
-    $.ajax({
-      url: apiUrl + '/periode-penggajian',
-      type: 'POST',
-      data: formDataPeriode,
-      contentType: false,
-      processData: false,
-      success: function(response){
-        let resPeriodId = response.data.id;
-        getEmployeeSalary(0, resPeriodId);
-        // location.reload();
-      },
-      error: function(res){
-        Swal.close();
-        $.each((JSON.parse(res.responseText).data), function(i, e) {
-          toastr.error(e);
-          if (!$(form).find("[name='" + i + "']").hasClass('is-invalid')) {
-            $(form).find("[name='" + i + "']").addClass('is-invalid');
-            $(form).find("[name='" + i + "']").siblings('.invalid-feedback').html(e);
-            if ($(form).find("[name='" + i + "']").is(':radio')) {
-                $(form).find("[name='" + i + "']").parent().parent()
-                    .siblings(
-                        '.invalid-feedback').html(e);
-            }
-            if ($(form).find("[name='" + i + "']").is(':checkbox')) {
-                $(form).find("[name='" + i + "']").parent().parent()
-                    .siblings(
-                        '.invalid-feedback').html(e);
-            }
-            if (focus) {
-                $(form).find("[name='" + i + "']").focus();
-                focus = false;
-            }
-          }
-        });
-      }
-    })
   });
 
   $('#deleteAllPeriode').click(function(){
