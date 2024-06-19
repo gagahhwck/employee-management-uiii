@@ -6,9 +6,11 @@
       <th style="font-weight: bold; text-align: center; background-color: lightgray; border: 1px solid black;">Nama</th>
       <th style="font-weight: bold; text-align: center; background-color: lightgray; border: 1px solid black;">Jabatan</th>
       <th style="font-weight: bold; text-align: center; background-color: lightgray; border: 1px solid black;">Golongan</th>
-      @foreach ($komponen_gaji as $komponen)
-          <th style="font-weight: bold; text-align: center; background-color: lightgray; border: 1px solid black;">{{ $komponen->keterangan }}</th>
-      @endforeach
+      @if (isset($response->data[0]->gaji))
+        @foreach ($response->data[0]->gaji as $gaji)
+          <th style="font-weight: bold; text-align: center; background-color: lightgray; border: 1px solid black;">{{ $gaji->keterangan }}</th>
+        @endforeach
+      @endif
       <th style="font-weight: bold; text-align: center; background-color: lightgray; border: 1px solid black;">Total</th>
     </tr>
   </thead>
@@ -16,21 +18,12 @@
     @foreach ($response->data as $item)
     <tr>
       <td style="border: 1px solid black;">{{ no($response,$loop) }}</td>
-      <td style="border: 1px solid black;">{{ $item->user->name }}</td>
-      <td style="border: 1px solid black;">{{ $item->user->mapping_employee_user->employee->position_history->position->detail_name ? ucwords(strtolower($item->user->mapping_employee_user->employee->position_history->position->detail_name)) : '' }}</td>
-      <td style="border: 1px solid black;">{{ $item->user->mapping_employee_user->employee->employment_rank_function_history ? ($item->user->mapping_employee_user->employee->employment_rank_function_history->employment_rank ? str_replace('Gol. ','',$item->user->mapping_employee_user->employee->employment_rank_function_history->employment_rank->group) : '') : '' }}</td>
+      <td style="border: 1px solid black;">{{ ucwords(strtolower($item->nama)) }}</td>
+      <td style="border: 1px solid black;">{{ ucwords(strtolower($item->jabatan)) }}</td>
+      <td style="border: 1px solid black;">{{ $item->golongan }}</td>
       @php
           $total = 0;
       @endphp
-      {{-- @foreach ($komponen_gaji as $komponen)
-        @php
-            $gaji = array_filter($item->gaji, function($g) use ($komponen){
-                return $g->nama == $komponen->nama;
-            });
-            $total += isset($gaji[0]) ? $gaji[0]->nominal : 0;
-        @endphp
-        <td style="border: 1px solid black;">{{ isset($gaji[0]) ? round($total) : 0 }}</td>
-      @endforeach --}}
       @foreach ($item->gaji as $item)
           <td style="border: 1px solid black;">{{ round($item->nominal) }}</td>
           @php

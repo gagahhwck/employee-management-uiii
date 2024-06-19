@@ -156,15 +156,12 @@ $('document').ready(function(){
                 <td>{{ no($response,$loop) }}</td>
                 <td class="align-middle">
                     <div class="d-inline-flex align-items-center">
-                        {{-- <a href="{{ $item->user->avatar ? minio_url($item->user->avatar) : 'https://sso.uiii.ac.id/storage/noavatar.png' }}" data-fancybox class="me-3">
-                            <img alt="Image placeholder" src="{{ $item->user->avatar ? minio_url($item->user->avatar) : 'https://sso.uiii.ac.id/storage/noavatar.png' }}" class="rounded-circle" style="object-fit:cover; object-position: top; width: 50px; height: 50px;">
-                        </a> --}}
                         <div>
-                            <a class="mb-0" title="Click to Detail" data-bs-toggle="tooltip">
-                                {{ $item->user->name }}
-                            </a>
-                            <div class="name mb-0 text-muted" style="font-size: 12px">{{ $item->user->mapping_employee_user->employee->position_history->position->detail_name ? ucwords(strtolower($item->user->mapping_employee_user->employee->position_history->position->detail_name)) : '' }}</div>
-                            <span class="badge bg-label-info">{{ $item->user->mapping_employee_user->employee->employment_rank_function_history ? ($item->user->mapping_employee_user->employee->employment_rank_function_history->employment_rank ? str_replace('Gol. ','',$item->user->mapping_employee_user->employee->employment_rank_function_history->employment_rank->group) : '') : '' }}</span>
+                            <span class="mb-0">
+                                {{ $item->nama }}
+                            </span>
+                            <div class="name mb-0 text-muted" style="font-size: 12px">{{ $item->jabatan }}</div>
+                            <span class="badge bg-label-info">{{ $item->golongan }}</span>
                         </div>
                     </div>
                 </td>

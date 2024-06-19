@@ -56,7 +56,7 @@
         formDataEmployees.append('user_id', response.data.mapping_employee_user ? response.data.mapping_employee_user.user_id : '');
         formDataEmployees.append('nama', response.data.fullname);
         formDataEmployees.append('nrp', response.data.employment_status_history ? response.data.employment_status_history.employee_identify_number : '');
-        formDataEmployees.append('golongan', response.data.employment_rank_function_history ? (response.data.employment_rank_function_history.employment_rank ? response.data.employment_rank_function_history.employment_rank.group : '') : '');
+        formDataEmployees.append('golongan', response.data.employment_rank_function_history ? (response.data.employment_rank_function_history.employment_rank ? response.data.employment_rank_function_history.employment_rank.group.replace('Gol. ','') : '') : '');
         formDataEmployees.append('jabatan', response.data.position_history ? response.data.position_history.position.detail_name : '');
         formDataEmployees.append('no_rekening', response.data.bank_account ? (response.data.bank_account.account_number ? response.data.bank_account.account_number : '') : '');
         formDataEmployees.append('bank', response.data.bank_account ? (response.data.bank_account.bank ? response.data.bank_account.bank.detail_name : '') : '');
