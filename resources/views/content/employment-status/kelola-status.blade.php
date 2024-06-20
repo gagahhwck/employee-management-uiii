@@ -81,7 +81,7 @@
           <td>{{ $item->fullname }}</td>
           <td>{{ $item->employmentstatusname }}</td>
           <td>{{ $item->employmentfunctionname }}</td>
-          <td>{{ $item->employmentrankname }}</td>
+          <td>{{ $item->rankgroup }}</td>
           <td>{{ $item->functionalpromotion }}</td>
           <td>{{ $item->rankpromotion }}</td>
           <td>

@@ -749,12 +749,6 @@
           <i class="fa-solid fa-ranking-star fa-2xl"></i>
           <p class="fs-normal my-2">{{ $rank == null ? '-' : $rank->employmentrankname }}</p>
         </div>
-        {{-- @if ($personal->employment_type_id == 1)
-        <div class="text-center" data-bs-toggle="tooltip" title="{{ lang('Lecturer Code') }}">
-          <i class="fa-solid fa-address-card fa-2xl"></i>
-          <p class="fs-normal my-2">-</p>
-        </div>
-        @endif --}}
       </div>
       <hr>
     </div>

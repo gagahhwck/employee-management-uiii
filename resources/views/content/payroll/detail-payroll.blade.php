@@ -78,8 +78,8 @@
       <h5 class="card-title">{{ lang('Detail Payroll ') . date('F Y', strtotime($periode_penggajian->jadwal_pembayaran)) }}</h5>
     </div>
     <div>
-      <button class="btn btn-primary add-periode-employees" data-bs-toggle="modal" data-bs-target="#periodeEmployeeModal">{{ lang('Add Bulk Employees').' in '.lang('Periode') }}</button>
-      <button class="btn btn-danger remove-periode" data-bs-toggle="modal" data-url="{{ api_url('/periode-penggajian/' . $periode_penggajian->id) }}">{{ lang('Delete Periode') }}</button>
+      <button class="btn btn-primary btn-sm add-periode-employees" data-bs-toggle="modal" data-bs-target="#periodeEmployeeModal">{{ lang('Add Bulk Employees').' in '.lang('Periode') }}</button>
+      <button class="btn btn-danger btn-sm remove-periode" data-bs-toggle="modal" data-url="{{ api_url('/periode-penggajian/' . $periode_penggajian->id) }}">{{ lang('Delete Periode') }}</button>
     </div>
   </div>
   <div class="card-body">
@@ -123,7 +123,7 @@
             <td>{{ $item->nrp }}</td>
             <td>{{ $item->nama }}</td>
             <td>{{ $item->jabatan }}</td>
-            <td>{!! $item->status == 1 ? '<span class="badge bg-success">Paid Off</span>' : '<span class="badge bg-danger">Not Paid</span>' !!}</td>
+            <td>{!! $item->status == 1 ? '<span class="badge bg-success">Paid</span>' : '<span class="badge bg-danger">Not Paid</span>' !!}</td>
             <td>
               <a class="btn px-1" data-bs-toggle="tooltip" title="{{ lang('Detail Salary Component') }}" href="{{ route('payroll.detail-component-employee', $item->id) }}"><i class="text-info fa-solid fa-circle-info"></i></a>
               <button class="btn px-2 remove" data-url="{{ api_url('/penggajian/' . $item->id) }}" data-bs-toggle="tooltip" title="{{ lang('Delete employee in periode') }}"><i class="text-danger fa-solid fa-trash"></i></button>

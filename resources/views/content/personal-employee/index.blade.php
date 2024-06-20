@@ -175,18 +175,22 @@
       </div>
     </div>
     <hr>
-    <div class="row">
-      <div class="col-md-4 text-center" data-bs-toggle="tooltip" title="{{ lang('Years') }}">
+    <div class="d-flex justify-content-between px-5 py">
+      <div class="text-center" data-bs-toggle="tooltip" title="{{ lang('Years') }}">
         <i class="fa-solid fa-cake-candles fa-2xl"></i>
         <p class="fs-normal my-2">{{ $personal->age ? Carbon\Carbon::parse($personal->birthdate)->diff(Carbon\Carbon::now())->y .' '. strtoupper(lang('Years')) : '-'}}</p>
       </div>
-      <div class="col-md-4 text-center" data-bs-toggle="tooltip" title="{{ lang('Employee Status') }}">
+      <div class="text-center" data-bs-toggle="tooltip" title="{{ lang('Employee Status') }}">
         <i class="fa-solid fa-users fa-2xl"></i>
         <p class="fs-normal my-2">{{ $personal->employmentcategoryname ? $personal->employmentcategoryname : '-' }}</p>
       </div>
-      <div class="col-md-4 text-center" data-bs-toggle="tooltip" title="{{ lang('Employee Status') }}">
+      <div class="text-center" data-bs-toggle="tooltip" title="{{ lang('Employee Status') }}">
         <i class="fa-solid fa-user-graduate fa-2xl"></i>
         <p class="fs-normal my-2">@if($graduate){{ $graduate->school_name .' - '. strtoupper($graduate->program_name) }}@endif</p>
+      </div>
+      <div class="text-center" data-bs-toggle="tooltip" title="{{ lang('Inpassing') }}">
+        <i class="fa-solid fa-ranking-star fa-2xl"></i>
+        <p class="fs-normal my-2">{{ $rank == null ? '-' : $rank->employmentrankname }}</p>
       </div>
     </div>
     <hr class="border-bottom border-1">
