@@ -90,10 +90,12 @@
                   }
                 }
               },
-              error: function(xhr, status, error){
-                toastr.error('Error processing generate payroll');
-                $('#periodeModal').modal('show');
-                return;
+              error: function(xhr, status, error) {
+                $.each(xhr.responseJSON.errors, function(i, error){
+                  toastr.error(error);
+                });
+                $('#progress').css('width', (index + 1) * 100 / $('#employeeLists').val().length + '%');
+                getEmployeeSalary(index + 1, resPeriodId);
               }
             });
           }
