@@ -90,8 +90,8 @@
                   }
                 }
               },
-              error: function(xhr, status, error) {
-                $.each(xhr.responseJSON.errors, function(i, error){
+              error: function(response) {
+                $.each(response.responseJSON.errors, function(i, error){
                   toastr.error(error);
                 });
                 $('#progress').css('width', (index + 1) * 100 / $('#employeeLists').val().length + '%');
