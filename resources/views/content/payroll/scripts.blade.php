@@ -91,7 +91,8 @@
                 }
               },
               error: function(response) {
-                $.each(response.responseJSON.errors, function(i, error){
+                errors = JSON.parse(response.responseText).errors;
+                $.each(errors, function(i, error){
                   toastr.error(error);
                 });
                 $('#progress').css('width', (index + 1) * 100 / $('#employeeLists').val().length + '%');
