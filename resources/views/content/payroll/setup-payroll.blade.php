@@ -429,7 +429,7 @@ $('document').ready(function(){
   </div>
 </div>
 
-<div class="modal fade" id="periodeModal" data-bs-backdrop="static" tabindex="-1" aria-hidden="true">
+<div class="modal fade" id="periodeModal">
   <div class="modal-dialog modal-xl">
     <div class="modal-content">
       <div class="modal-header">
