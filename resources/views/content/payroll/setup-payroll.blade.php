@@ -251,7 +251,7 @@ $('document').ready(function(){
     },
   });
   $.ajax({
-    url: apiUrl + '/employees?include=mapping_employee_user.user,position_history.position.position_category,bank_account.bank,employment_status_history,employment_rank_function_history.employment_rank&get_all=true',
+    url: apiUrl + '/employees?include=mapping_employee_user.user,position_history.position.position_category,bank_account.bank,employment_status_history,employment_rank_function_history.employment_rank&active_status=1&get_all=true',
     type: 'GET',
     success: function(response){
       ResEmployees = response.data;
@@ -278,7 +278,7 @@ $('document').ready(function(){
           $('.work-start-employees').removeClass('d-none');
           $('.employees-work-start-list').append(`<div class="list-group-item">
             <div>
-              ${value.fullname}
+              <a href="`+baseUrl+`/data-pegawai/${value.identity_card_number}/edit" target="_blank">${value.fullname}</a>
             </div>
           </div>`);
           workStartDateNull++;

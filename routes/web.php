@@ -73,6 +73,7 @@ Route::group(['middleware' => ['web', 'auth']], function () {
   Route::resource('data-pegawai', ManagementEmployeeController::class)->name('index', 'employee-data.data-pegawai');
   Route::post('/employee-education', [ManagementEmployeeController::class, 'employee_education'])->name('employee-education.store');
   Route::post('/employee-bank', [ManagementEmployeeController::class, 'store_bank_doc'])->name('store-bank');
+  Route::get('/mapping-employee-user/{email}', [ManagementEmployeeController::class, 'mapping_employee_user'])->name('mapping-employee-user');
   Route::delete('/activites/{id}/attachment', [ActivityController::class, 'destroy_attachment'])->name('activities.destroy_attachment');
   Route::resource('activities', ActivityController::class);
   Route::resource('/data-pribadi-pegawai', PersonalEmployeeController::class)->name("index", "employee-data.personal");

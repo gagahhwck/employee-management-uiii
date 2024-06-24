@@ -43,11 +43,6 @@ class ManagementEmployeeController extends Controller
     $family_doc = json_decode(http_request('get', '/a29cb7a07bc9874c442f05ca1e620142/' . $identity_number . '/7', request()->all()))->Data;
     $family_doc = isset($family_doc[0]) ? $family_doc[0] : null;
     return view('content.employees.create',compact('address','contacts','educations','employee','bank','family','marital','family_doc'));
-    // if (hasPermission('old-admin-sdm')) {
-    // } else {
-      // return view('errors.403');
-    // }
-
   }
 
   /**
@@ -134,8 +129,10 @@ class ManagementEmployeeController extends Controller
     return response()->json($bank->json(), $bank->status());
   }
 
-  public function employee_education(Request $request)
+  public function mapping_employee_user($email)
   {
-    //
+    $response = json_decode(http_request('get', '/4c6a1b1f71da885e04eead0c55bd8eff/'. $email, request()->all()))->data;
+    dd($response);
+    return view('content.employees.mapping-employee-user', compact('response'));
   }
 }
