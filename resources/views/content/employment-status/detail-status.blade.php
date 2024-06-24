@@ -714,10 +714,10 @@
       </div>
       <div class="col-md-6">
         <p class="fs-3 fw-bold mb-0">{{ ucwords($personal->fullname) }}</p>
-        <p>{{ $personal->employee_identity_number }}</p>
-        <p>{{ $personal->positionname }}</p>
+        <p>{{ $personal->identify_number ?? 'No NRP yet'}}</p>
+        <p>{{ $personal->positionname ?? lang('No Position yet') }}</p>
         <div class="d-inline-block mb-2">
-          {{ $personal->employee_status }}
+          {{ $personal->employee_status ?? lang('No Employee Classification yet') }}
         </div>
         <p>
           @php

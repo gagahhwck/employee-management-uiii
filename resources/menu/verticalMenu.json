@@ -221,6 +221,13 @@
                     "url": "/riwayat-pemberhentian"
                 }
             ]
-        }
+        },
+        {
+          "name": "Request Email",
+          "icon": "menu-icon tf-icons fas fa-envelope",
+          "slug": "request-email",
+          "permission": "admin-p3i",
+          "url": "/request-email"
+      }
     ]
 }

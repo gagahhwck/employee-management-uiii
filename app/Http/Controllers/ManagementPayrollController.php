@@ -41,11 +41,12 @@ class ManagementPayrollController extends Controller
 
   public function personal_payroll()
   {
-    $employee_identify = session('user')->mapping_employee_user->employee->identity_card_number;
-    $personal = json_decode(http_request('get', '/77a5b48a29591d1639eb4d02ed7fc07b/'.$employee_identify, request()->all()))->Data[0];
-    $rank = json_decode(http_request('get', '/af242c955b79a62d78df57ea84168e42/' . $employee_identify, request()->all()))->data;
-    $rank = $rank ? $rank[0] : null;
-    return view('content.payroll.personal-payroll', compact('personal','rank'));
+    $employee_indentity = session('user')->mapping_employee_user->employee->identity_card_number;
+    $personal = json_decode(http_request('get', '/77a5b48a29591d1639eb4d02ed7fc07b/'.$employee_indentity, request()->all()))->Data[0];
+    $rank = json_decode(http_request('get', '/af242c955b79a62d78df57ea84168e42/'. $employee_indentity, request()->all()))->data;
+    $rank = isset($rank[0]) ? $rank[0] : null;
+    $payroll = json_decode(http_request('get', '/penggajian', array_merge(['include' => 'periode_penggajian'],request()->all())))->data;
+    return view('content.payroll.personal-payroll', compact('personal','rank','payroll'));
   }
 
   public function detail_payroll($id)

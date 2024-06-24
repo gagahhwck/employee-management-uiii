@@ -65,27 +65,49 @@
 </nav>
 <div class="card">
   <div class="card-body">
-    <div class="row mb-5">
+    <div class="row">
       <div class="col-md-2 text-center">
         <img src="{{ $personal->photo_url ? $personal->photo_url : asset(Storage::url('noavatar.png'))}}" alt="{{ $personal->photo_url ? minio_url($personal->photo_url) : asset(Storage::url('noavatar.png')) }}" class="img-fluid profile-pic">
       </div>
       <div class="col-md-6">
         <p class="fs-3 fw-bold mb-0">{{ ucwords($personal->fullname) }}</p>
-        <p>{{ $personal->employee_identity_number }}</p>
-        <p>{{ $personal->positionname }}</p>
+        <p>{{ $personal->identify_number ?? 'No NRP yet'}}</p>
+        <p>{{ $personal->positionname ?? lang('No Position yet') }}</p>
         <div class="d-inline-block mb-2">
-          {{ $personal->employee_status }}
+          {{ $personal->employee_status ?? lang('No Employee Classification yet') }}
         </div>
-        {{-- <p>
+        <p>
           @php
             $work_start_date = Carbon\Carbon::parse($personal->work_start_date)->diff(Carbon\Carbon::now());
             echo lang('PERIOD OF EMPLOYMENT').' '. (session('locale') == 'id' ? $work_start_date->y . ' TAHUN ' . $work_start_date->m . ' BULAN ' . $work_start_date->d . ' HARI' : $work_start_date->y . ' YEAR ' . $work_start_date->m . ' MONTH ' . $work_start_date->d . ' DAY')
           @endphp
-        </p> --}}
+        </p>
       </div>
       <div class="col-md-4 text-end">
         &nbsp;
       </div>
+      <hr>
+      <div class="d-inline-flex justify-content-around">
+        <div class="text-center" data-bs-toggle="tooltip" title="{{ lang('Years') }}">
+          <i class="fa-solid fa-cake-candles fa-2xl"></i>
+          <p class="fs-normal my-2">{{ $personal->age ? Carbon\Carbon::parse($personal->birthdate)->diff(Carbon\Carbon::now())->y .' '. strtoupper(lang('Years')) : '-'}}</p>
+        </div>
+        <div class="text-center" data-bs-toggle="tooltip" title="{{ lang('Employee Status') }}">
+          <i class="fa-solid fa-users fa-2xl"></i>
+          <p class="fs-normal my-2">{{ $personal->employmentcategoryname ? $personal->employmentcategoryname : '-' }}</p>
+        </div>
+        @if ($personal->employment_type_id == 1)
+        <div class="text-center" data-bs-toggle="tooltip" title="{{ lang('Academic Position') }}">
+          <i class="fa-solid fa-handshake fa-2xl"></i>
+          <p class="fs-normal my-2">-</p>
+        </div>
+        @endif
+        <div class="text-center" data-bs-toggle="tooltip" title="{{ lang('Inpassing') }}">
+          <i class="fa-solid fa-ranking-star fa-2xl"></i>
+          <p class="fs-normal my-2">{{ $rank == null ? '-' : $rank->employmentrankname }}</p>
+        </div>
+      </div>
+      <hr>
     </div>
     <div>
       <ul class="nav nav-tabs tabs-line" role="tablist">
@@ -101,45 +123,42 @@
               <option value="">Mei 2024</option>
             </select>
           </div>
-          {{-- <div class="mb-3">
-            <label class="form-label">{{ lang('Period') }}</label>
-            <select class="form-select"></select>
-          </div> --}}
         </div>
         <div class="tab-pane fade show active" id="nav-payroll" role="tabpanel">
           <table class="table table-hover table-striped">
             <thead class="table-dark">
               <tr>
-                <th rowspan="2" class="align-content-around">{{ lang('basic salary') }}</th>
-                <th rowspan="2" class="align-content-around">{{ lang('position allowance') }}</th>
-                <th rowspan="2" class="align-content-around">{{ lang('rice allowance') }}</th>
-                <th rowspan="2" class="align-content-around">{{ lang('performance allowance') }}</th>
-                <th rowspan="2" class="align-content-around">{{ lang('marital') }}</th>
-                <th colspan="2" class="text-center">{{ lang('child allowance') }}</th>
-                <th rowspan="2" class="align-content-around">{{ lang('total') }}</th>
-                <th rowspan="2" class="align-content-around">{{ lang('Action') }}</th>
-              </tr>
-              <tr>
-                <th rowspan="">{{ lang('1st child') }}</th>
-                <th>{{ lang('2nd child') }}</th>
+                <th>{{ lang('No') }}</th>
+                <th>{{ lang('Period') }}</th>
+                <th>{{ lang('Netto Basic Salary') }}</th>
+                <th>{{ lang('Netto Allowance') }}</th>
+                <th>{{ lang('Netto Cut') }}</th>
+                <th>{{ lang('Netto Total') }}</th>
+                <th>{{ lang('Created At') }}</th>
+                <th>{{ lang('Updated At') }}</th>
+                <th>{{ lang('Action') }}</th>
               </tr>
             </thead>
             <tbody>
+              @forelse ($payroll as $item)
               <tr>
-                <td></td>
-                <td></td>
-                <td></td>
-                <td></td>
-                <td></td>
-                <td></td>
-                <td></td>
-                <td></td>
+                <td>{{ no($payroll,$loop) }}</td>
+                <td>{{ $item->periode_penggajian->periode ?? '-' }}</td>
+                <td>{{ $item->gaji_pokok_nett }}</td>
+                <td>{{ $item->tunjangan_nett }}</td>
+                <td>{{ $item->potongan_nett }}</td>
+                <td>{{ $item->total_nett }}</td>
+                <td>{{ date('d M Y', strtotime($item->created_at)) }}</td>
+                <td>{{ date('d M Y', strtotime($item->updated_at)) }}</td>
                 <td>
-                  <button class="btn detail-payroll">
-                    <i class="text-info fas fa-info-circle"></i>
-                  </button>
+                  <a href="" data-fancybox><i class="text-info fas fa-info-circle"></i></a>
                 </td>
               </tr>
+              @empty
+              <tr>
+                <td colspan="9" class="text-center">{{ lang('No Data') }}</td>
+              </tr>
+              @endforelse
             </tbody>
           </table>
         </div>
