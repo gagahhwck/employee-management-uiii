@@ -48,7 +48,7 @@
           let employmentCategoryId = response.data.employment_status_history ? response.data.employment_status_history.employment_category_id : '';
           let basicSalary = 0;
           if (employeeRankId == '' || employeeRankId == null) {
-            toastr.error('Employee rank for '+ responseEmployee.fullname +' is not set yet');
+            toastr.error('Employment Rank for '+ responseEmployee.fullname +' is not set yet');
             $('#progress').css('width', (index + 1) * 100 / $('#employeeLists').val().length + '%');
             getEmployeeSalary(index + 1, resPeriodId);
           } else {
@@ -71,9 +71,8 @@
                       type: 'GET',
                       success: function(response){
                         if (response.data.length == 0) {
-                          toastr.error('Salary for '+ responseEmployee.fullname +' not found salary references');
-                          $('#progress').css('width', (index + 1) * 100 / $('#employeeLists').val().length + '%');
-                          getEmployeeSalary(index + 1, resPeriodId);
+                          basicSalary = {"nominal": 0};
+                          bebanGaji(penggajianId, index, basicSalary, resPeriodId, employeeRankId, yearsOfWork, responseEmployee);
                         } else {
                           $.each(response.data, function(i, salary){
                             if (i == 0) {
