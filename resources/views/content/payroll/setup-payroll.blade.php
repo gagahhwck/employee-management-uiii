@@ -266,36 +266,71 @@ $('document').ready(function(){
         if (value.mapping_employee_user == null) {
           $('#importantModal').modal('show');
           $('.email-employees').removeClass('d-none');
+          $('.employees-email-list').append(`<div class="list-group-item">
+            <div>
+              ${value.fullname}
+            </div>
+          </div>`);
           emailNull++;
         }
         if (value.work_start_date== null) {
           $('#importantModal').modal('show');
           $('.work-start-employees').removeClass('d-none');
+          $('.employees-work-start-list').append(`<div class="list-group-item">
+            <div>
+              ${value.fullname}
+            </div>
+          </div>`);
           workStartDateNull++;
         }
         if (value.employment_status_history == null) {
           $('#importantModal').modal('show');
           $('.identity-employees').removeClass('d-none');
+          $('.employees-identity-list').append(`<div class="list-group-item">
+            <div>
+              ${value.fullname}
+            </div>
+          </div>`);
           nrpNull++;
         }
         if (value.employment_rank_function_history == null) {
           $('#importantModal').modal('show');
           $('.rank-employees').removeClass('d-none');
+          $('.employees-rank-list').append(`<div class="list-group-item">
+            <div>
+              ${value.fullname}
+            </div>
+          </div>`);
           rankNull++;
         }
         if (value.position_history == null) {
           $('#importantModal').modal('show');
           $('.position-employees').removeClass('d-none');
+          $('.employees-position-list').append(`<div class="list-group-item">
+            <div>
+              ${value.fullname}
+            </div>
+          </div>`);
           positionNull++;
         }
         if (value.bank_account ? value.bank_account.bank == null : value.bank_account) {
           $('#importantModal').modal('show');
           $('.bank-number-employees').removeClass('d-none');
+          $('.employees-bank-number-list').append(`<div class="list-group-item">
+            <div>
+              ${value.fullname}
+            </div>
+          </div>`);
           bankNumberNull++;
         }
         if (value.bank_account == null) {
           $('#importantModal').modal('show');
           $('.bank-employees').removeClass('d-none');
+          $('.employees-bank-list').append(`<div class="list-group-item">
+            <div>
+              ${value.fullname}
+            </div>
+          </div>`);
           bankNull++;
         }
       });
@@ -363,7 +398,7 @@ $('document').ready(function(){
 
 @section('content')
 <nav aria-label="breadcrumb">
-  <ol class="breadcrumb breadcrumb-style1">
+  <ol class="breadcrumb breadcrumb-style">
     <li class="breadcrumb-item">
       <a href="{{ route('home') }}">{{ lang('Home') }}</a>
     </li>
@@ -470,83 +505,143 @@ $('document').ready(function(){
     <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title" id="modalCenterTitle">{{ lang('Payroll Checklist') }}</h5>
-        {{-- <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button> --}}
       </div>
       <div class="modal-body">
-        <ul class="list-group">
-          <li class="list-group-item d-flex align-items-center justify-content-between d-none email-employees">
-            <div>
-              <i class="fa-regular fa-envelope me-2"></i>
-              {{ lang('Checking employee email not yet set need action!') }}
+        <div class="accordion" id="accordionStyle1">
+          {{-- email employees --}}
+          <div class="accordion-item card d-none email-employees">
+            <h2 class="accordion-header">
+              <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordingEmail">
+                <div class="dropdown-toggle hide-arrow pe-3">
+                  <i class="fa-regular fa-envelope"></i>
+                  <span class="badge bg-danger rounded-pill badge-notifications notification-count hide total-email"></span>
+                </div>
+                {{ lang('Checking employee email not yet set need action!') }}
+              </button>
+            </h2>
+            <div id="accordingEmail" class="accordion-collapse collapse" data-bs-parent="#accordionStyle1">
+              <div class="accordion-body">
+                <div class="employees-email-list"></div>
+              </div>
             </div>
-            <div>
-              <span class="badge bg-label-danger rounded total-email"></span>
+          </div>
+          {{-- identity employees --}}
+          <div class="accordion-item card d-none identity-employees">
+            <h2 class="accordion-header">
+              <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordingIdentity">
+                <div class="dropdown-toggle hide-arrow pe-3">
+                  <i class="fa-regular fa-address-card"></i>
+                  <span class="badge bg-danger rounded-pill badge-notifications notification-count hide total-nrp"></span>
+                </div>
+                {{ lang('Checking employee not yet have NRP need action!') }}
+              </button>
+            </h2>
+            <div id="accordingIdentity" class="accordion-collapse collapse" data-bs-parent="#accordionStyle1">
+              <div class="accordion-body">
+                <div class="employees-identity-list"></div>
+              </div>
             </div>
-          </li>
-          <li class="list-group-item d-flex align-items-center justify-content-between d-none identity-employees">
-            <div>
-              <i class="fa-regular fa-address-card me-2"></i>
-              {{ lang('Checking employee not yet have NRP need action!') }}
+          </div>
+          {{-- rank employees --}}
+          <div class="accordion-item card d-none rank-employees">
+            <h2 class="accordion-header">
+              <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordingRank">
+                <div class="dropdown-toggle hide-arrow pe-3">
+                  <i class="fa-solid fa-ranking-star"></i>
+                  <span class="badge bg-danger rounded-pill badge-notifications notification-count hide total-rank"></span>
+                </div>
+                {{ lang('Checking employee not set rank need to action!') }}
+              </button>
+            </h2>
+            <div id="accordingRank" class="accordion-collapse collapse" data-bs-parent="#accordionStyle1">
+              <div class="accordion-body">
+                <div class="employees-rank-list"></div>
+              </div>
             </div>
-            <div>
-              <span class="badge bg-label-danger rounded total-nrp"></span>
+          </div>
+          {{-- work start date employees --}}
+          <div class="accordion-item card d-none work-start-employees">
+            <h2 class="accordion-header">
+              <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordingWorkDate">
+                <div class="dropdown-toggle hide-arrow pe-3">
+                  <i class="fa-solid fa-calendar-days"></i>
+                  <span class="badge bg-danger rounded-pill badge-notifications notification-count hide total-work-date"></span>
+                </div>
+                {{ lang('Employee not set work start date need to action!') }}
+              </button>
+            </h2>
+            <div id="accordingWorkDate" class="accordion-collapse collapse" data-bs-parent="#accordionStyle1">
+              <div class="accordion-body">
+                <div class="employees-work-start-list"></div>
+              </div>
             </div>
-          </li>
-          <li class="list-group-item d-flex align-items-center justify-content-between d-none rank-employees">
-            <div>
-              <i class="fa-solid fa-ranking-star me-2"></i>
-              {{ lang('Checking employee not set rank need to action!') }}
+          </div>
+          {{-- position employees --}}
+          <div class="accordion-item card d-none position-employees">
+            <h2 class="accordion-header">
+              <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordingPosition">
+                <div class="dropdown-toggle hide-arrow pe-3">
+                  <i class="fa-solid fa-users-between-lines"></i>
+                  <span class="badge bg-danger rounded-pill badge-notifications notification-count hide total-position"></span>
+                </div>
+                {{ lang('Employee not set position need to action!') }}
+              </button>
+            </h2>
+            <div id="accordingPosition" class="accordion-collapse collapse" data-bs-parent="#accordionStyle1">
+              <div class="accordion-body">
+                <div class="employees-position-list"></div>
+              </div>
             </div>
-            <div>
-              <span class="badge bg-label-danger rounded total-rank"></span>
+          </div>
+          {{-- bank employees --}}
+          <div class="accordion-item card d-none bank-employees">
+            <h2 class="accordion-header">
+              <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordingBank">
+                <div class="dropdown-toggle hide-arrow pe-3">
+                  <i class="fa-solid fa-building-columns"></i>
+                  <span class="badge bg-danger rounded-pill badge-notifications notification-count hide total-bank-account"></span>
+                </div>
+                {{ lang('Employee not set Bank Account please add first!') }}
+              </button>
+            </h2>
+            <div id="accordingBank" class="accordion-collapse collapse" data-bs-parent="#accordionStyle1">
+              <div class="accordion-body">
+                <div class="employees-bank-list"></div>
+              </div>
             </div>
-          </li>
-          <li class="list-group-item d-flex align-items-center justify-content-between d-none work-start-employees">
-            <div>
-              <i class="fa-solid fa-calendar-days me-2"></i>
-              {{ lang('Employee not set work start date need to action!') }}
+          </div>
+          {{-- bank number employees --}}
+          <div class="accordion-item card d-none bank-number-employees">
+            <h2 class="accordion-header">
+              <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordingBankNumber">
+                <div class="dropdown-toggle hide-arrow pe-3">
+                  <i class="fa-solid fa-money-check-dollar"></i>
+                  <span class="badge bg-danger rounded-pill badge-notifications notification-count hide total-bank-number"></span>
+                </div>
+                {{ lang('Employee Bank Number not set yet please add first!') }}
+              </button>
+            </h2>
+            <div id="accordingBankNumber" class="accordion-collapse collapse" data-bs-parent="#accordionStyle1">
+              <div class="accordion-body">
+                <div class="employees-bank-number-list"></div>
+              </div>
             </div>
-            <div>
-              <span class="badge bg-label-danger rounded total-work-date"></span>
+          </div>
+          {{-- ptkp employees --}}
+          <div class="accordion-item card d-none ptkp-employees">
+            <h2 class="accordion-header">
+              <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordingFamily">
+                <i class="fa-solid fa-people-roof"></i>
+                {{ lang('PTKP employee not set yet please add first!') }}
+              </button>
+            </h2>
+            <div id="accordingFamily" class="accordion-collapse collapse" data-bs-parent="#accordionStyle1">
+              <div class="accordion-body">
+                <div class="employees-family-list"></div>
+              </div>
             </div>
-          </li>
-          <li class="list-group-item d-flex align-items-center justify-content-between d-none position-employees">
-            <div>
-              <i class="fa-solid fa-users-between-lines me-2"></i>
-              {{ lang('Employee not set position need to action!') }}
-            </div>
-            <div>
-              <span class="badge bg-label-danger rounded total-position"></span>
-            </div>
-          </li>
-          <li class="list-group-item d-flex align-items-center justify-content-between d-none bank-employees">
-            <div>
-              <i class="fa-solid fa-building-columns me-2"></i>
-              {{ lang('Employee not set Bank Account please add first!') }}
-            </div>
-            <div>
-              <span class="badge bg-label-danger rounded total-bank-account"></span>
-            </div>
-          </li>
-          <li class="list-group-item d-flex align-items-center justify-content-between d-none bank-number-employees">
-            <div>
-              <i class="fa-solid fa-money-check-dollar me-2"></i>
-              {{ lang('Employee Bank Number not set yet please add first!') }}
-            </div>
-            <div>
-              <span class="badge bg-label-danger rounded total-bank-number"></span>
-            </div>
-          </li>
-          <li class="list-group-item d-flex align-items-center justify-content-between d-none ptkp-employees">
-            <div>
-              <i class="fa-solid fa-people-roof me-2"></i>
-              {{ lang('PTKP employee not set yet please add first!') }}
-            </div>
-            <div>
-              <span class="badge bg-label-danger rounded total-ptkp"></span>
-            </div>
-          </li>
-        </ul>
+          </div>
+        </div>
       </div>
       <div class="modal-footer justify-content-center">
         <button type="button" class="btn btn-sm btn-danger btn-force-proceed" data-bs-dismiss="modal">{{ lang('Proceed Anyway') }}</button>
