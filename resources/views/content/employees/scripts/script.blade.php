@@ -1,6 +1,8 @@
 <script>
   $('document').ready(function(){
 
+    table_datatable('#table-employees', 0 ,'desc', 20);
+
     $('#imageUpload').change(function(){
         if (this.files[0]) {
           var fileSize = this.files[0].size/1024;
@@ -142,8 +144,8 @@
         })
     }));
 
-     // education
-     $('#eduCategory').select2(data_select2({
+    // education
+    $('#eduCategory').select2(data_select2({
       placeholder: 'Select Category',
       dropdownParent: '#educationModal',
       url: apiUrl + '/87db2096cef82b7759f23a7961a01962',
@@ -761,6 +763,21 @@
     });
     // END MODAL CONTACT
 
+    // BTN CONFIRM CONTACT
+    $.ajax({
+        url : apiUrl + '/8386c04d4c9a631ead065bf69e16227f/{{ $data->employee_identity_number }}/0/2',
+        type: 'GET',
+        success: function(response){
+          if (response.Data.length > 0) {
+            $('.btn-confirm-next-contact').removeClass('disabled')
+          } else {
+            $('.btn-confirm-next-contact').addClass('disabled')
+
+          }
+        }
+      })
+    // BTN CONFIRM CONTACT
+
     // START POST CONTACT
     $('#form-contact').submit(function(event){
       event.preventDefault();
@@ -800,8 +817,23 @@
                 accountvalue: $('#accountValue').val(),
               },
               success: function(response){
-                console.log(response);
+                Swal.fire({
+                  position: "center",
+                  icon: "success",
+                  title: response.message,
+                  showConfirmButton: false,
+                  timer: 1500
+                });
               },
+              error: function(res){
+                Swal.fire({
+                  position: "center",
+                  icon: "error",
+                  title: JSON.parse(res.responseText).message,
+                  showConfirmButton: false,
+                  timer: 1500
+                });
+              }
             })
           }
           if (response.success || response.status == 'Success') {
@@ -822,7 +854,7 @@
                 timer: 1500
               });
             }
-            location.reload()
+            location.reload();
           } else {
             Swal.fire({
               position: "center",

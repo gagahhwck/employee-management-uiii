@@ -129,6 +129,7 @@
             <thead class="table-dark">
               <tr>
                 <th>{{ lang('No') }}</th>
+                <th>{{ lang('No Slip') }}</th>
                 <th>{{ lang('Period') }}</th>
                 <th>{{ lang('Netto Basic Salary') }}</th>
                 <th>{{ lang('Netto Allowance') }}</th>
@@ -143,10 +144,11 @@
               @forelse ($payroll as $item)
               <tr>
                 <td>{{ no($payroll,$loop) }}</td>
+                <td>{{ $item->nomor_slip ?? '-' }}</td>
                 <td>{{ $item->periode_penggajian->periode ?? '-' }}</td>
-                <td>{{ $item->gaji_pokok_nett }}</td>
-                <td>{{ $item->tunjangan_nett }}</td>
-                <td>{{ $item->potongan_nett }}</td>
+                <td>{{ $item->gaji_pokok_nett ?? '-' }}</td>
+                <td>{{ $item->tunjangan_nett ?? '-' }}</td>
+                <td>{{ $item->potongan_nett ?? '-' }}</td>
                 <td>{{ $item->total_nett }}</td>
                 <td>{{ date('d M Y', strtotime($item->created_at)) }}</td>
                 <td>{{ date('d M Y', strtotime($item->updated_at)) }}</td>

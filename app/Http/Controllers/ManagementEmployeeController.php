@@ -16,10 +16,6 @@ class ManagementEmployeeController extends Controller
   {
     $response = json_decode(http_request('get', '/77a5b48a29591d1639eb4d02ed7fc07b', request()->all()))->Data;
     return view('content.employees.index', compact('response'));
-    // if (hasPermission('old-admin-sdm')) {
-    // }else {
-    //   return view('errors.403');
-    // }
   }
 
   /**

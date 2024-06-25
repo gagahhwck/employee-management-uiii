@@ -10,7 +10,7 @@
   </div>
   <div class="mb-3">
     <label class="form-label">{{ lang('Identity Card or Passport') }} <span class="text-danger">*</span></label>
-    <input type="number" class="form-control" name="identitycardnumber" id="identityCardNumber" placeholder="{{ lang('identity card number') }}" autofocus autocomplete="off" value="{{ $data->employee_identity_number }}">
+    <input type="number" class="form-control" name="identitycardnumber" id="identityCardNumber" value="{{ $data->employee_identity_number }}" readonly>
   </div>
   <div class="mb-3">
     <label class="form-label">{{ lang('Full Name') }} <span class="text-danger">*</span></label>
