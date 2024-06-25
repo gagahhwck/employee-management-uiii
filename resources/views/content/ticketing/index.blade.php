@@ -1,6 +1,6 @@
 @extends('layouts/layoutMaster')
 
-@section('title', lang('Request History'))
+@section('title', lang('Manage Employees SSO'))
 
 @section('vendor-style')
 <link rel="stylesheet" href="{{ asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.css') }}">
@@ -48,7 +48,7 @@
       url: apiUrl + '/employees?include=mapping_employee_user.user.ptkp,employment_rank_function_history.employment_rank,position_history.position.work_location,contacts&get_all=true&active_status=1',
       callback: (response) => response.data.map(function(item) {
         return {
-          id: item.identify_number,
+          id: item.identity_card_number,
           text: item.fullname,
           unitEmployee: item.position_history ? item.position_history.position.work_location.detail_name : '',
           positionEmployee: item.position_history ? item.position_history.position.detail_name : '',
@@ -65,7 +65,7 @@
           Swal.showLoading()
         },
       });
-      var selectedidentity = $(this).select2("data")[0].identify_number;
+      var selectedidentity = $(this).select2("data")[0].id;
       var selectedUnit = $(this).select2("data")[0].unitEmployee;
       var selectedName = $(this).select2("data")[0].text;
       $('.employee-unit').val(selectedUnit);
@@ -103,7 +103,7 @@
       formAccount.append('email', $('.employee-email').val());
       formAccount.append('name', $('.employee-name').val());
       formAccount.append('roles[]', 'staff');
-      formAccount.append('status', 0);
+      formAccount.append('status', 1);
       Swal.fire({
         title: 'Loading...',
         allowOutsideClick: false,
@@ -229,7 +229,7 @@
       <a href="{{ route('home') }}">{{ lang('Home') }}</a>
     </li>
     <li class="breadcrumb-item active">
-      <a href="{{ route('employee-data.data-pegawai') }}">{{ lang('Manage Employees') }}</a>
+      <a href="{{ route('request-email') }}">{{ lang('Manage SSO Employees') }}</a>
     </li>
   </ol>
 </nav>
@@ -237,7 +237,7 @@
   <div class="card-header d-flex justify-content-between align-items-baseline">
     <div>
         <h5>
-            {{ lang('Manage Request History') }}
+            {{ lang('Manage SSO Employees') }}
         </h5>
     </div>
     <div>
@@ -262,28 +262,14 @@
             </tr>
           </thead>
           <tbody>
-            {{-- @foreach ($response as $item)
-            @php
-                $work_start_date = Carbon\Carbon::parse($item->work_start_date)->diff(Carbon\Carbon::now());
-            @endphp
+            @foreach ($response->data as $item)
             <tr>
-              <td>{{ $item->identify_number }}</td>
+              <td>{{ $item->username ?? '-' }}</td>
               <td>{{ $item->name }}</td>
-              <td>{{ $item->employee_status }}</td>
-              <td>{{ $work_start_date->y }} Tahun {{ $work_start_date->m }} Bulan {{ $work_start_date->d }} Hari</td>
-              <td>{{ Carbon\Carbon::parse($item->birthdate)->diff(Carbon\Carbon::now())->y }}</td>
-              <td class="text-center">{!! $item->active_status == 1 ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}</td>
-              <td>
-                <a href="{{ route('data-pegawai.show', $item->employee_identity_number) }}" data-bs-toggle="tooltip" title="detail">
-                  <i class="text-info fas fa-circle-info mx-2"></i>
-                </a>
-                <a href="{{ route('data-pegawai.edit', $item->employee_identity_number) }}" data-bs-toggle="tooltip" title="Edit">
-                  <i class="text-warning fas fa-pen"></i>
-                </a>
-                <a href="{{ api_url('/') }}"></a>
-              </td>
+              <td class="text-center">{!! $item->status == '1' ? '<span class="badge bg-success">Active</span>' : '<span class="badge bg-danger">Passive</span>'!!}</td>
+              <td></td>
             </tr>
-            @endforeach --}}
+            @endforeach
           </tbody>
         </table>
       </div>
@@ -329,10 +315,10 @@
                   <input class="form-control employee-position" type="text">
                 </div>
               </div>
-              <div class="mb-3">
+              {{-- <div class="mb-3">
                 <label class="form-label">{{ lang('Description') }} </label>
                 <textarea class="form-control" name="" id="body-request" cols="20" rows="10"></textarea>
-              </div>
+              </div> --}}
               <small class="text-danger d-none warning-text">{{ '*'.lang('Make sure all data is filled') }}</small>
               <div class="text-end">
                   <button class="btn btn-sm btn-secondary btn-send disabled" type="submit">{{ lang('Send') }}</button>

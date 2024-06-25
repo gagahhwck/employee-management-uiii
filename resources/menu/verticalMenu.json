@@ -223,8 +223,8 @@
             ]
         },
         {
-          "name": "Request Single Sign On",
-          "icon": "menu-icon tf-icons fas fa-envelope",
+          "name": "Manage Single Sign On",
+          "icon": "menu-icon tf-icons fas fa-user-shield",
           "slug": "request-sso",
           "permission": "old-admin-sdm",
           "url": "/request-sso"
