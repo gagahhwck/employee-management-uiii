@@ -226,7 +226,7 @@
           "name": "Request Single Sign On",
           "icon": "menu-icon tf-icons fas fa-envelope",
           "slug": "request-sso",
-          "permission": "admin-p3i",
+          "permission": "old-admin-sdm",
           "url": "/request-sso"
       }
     ]
