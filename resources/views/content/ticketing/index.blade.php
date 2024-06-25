@@ -121,8 +121,8 @@
           formRequest.append('project_name', 'Email Baru OKH');
           formRequest.append('project_cat_code', '/RQST/IT.UIII/MAIL/CU/VII/');
           formRequest.append('desc', $('#body-request').val());
-          formRequest.append('date', new Date().toLocaleDateString());
-          formRequest.append('time', new Date().toLocaleTimeString());
+          formRequest.append('date', new Date().toLocaleDateString('en-GB', {day: '2-digit',month: '2-digit',year: 'numeric'}).replace(/\//g, '-'))
+          formRequest.append('time', new Date().toLocaleTimeString('en-GB'));
           $.ajax({
             url: apiUrl + '/ticket',
             type: 'POST',
