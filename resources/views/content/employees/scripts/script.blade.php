@@ -763,26 +763,11 @@
     });
     // END MODAL CONTACT
 
-    // BTN CONFIRM CONTACT
-    $.ajax({
-        url : apiUrl + '/8386c04d4c9a631ead065bf69e16227f/{{ $data->employee_identity_number }}/0/2',
-        type: 'GET',
-        success: function(response){
-          if (response.Data.length > 0) {
-            $('.btn-confirm-next-contact').removeClass('disabled')
-          } else {
-            $('.btn-confirm-next-contact').addClass('disabled')
-
-          }
-        }
-      })
-    // BTN CONFIRM CONTACT
-
     // START POST CONTACT
     $('#form-contact').submit(function(event){
       event.preventDefault();
       const form = $(this);
-      const formContact = new FormData()
+      const formContact = new FormData();
       formContact.append('employeeidentitynumber', $('#employeeIdentityContact').val())
       formContact.append('id', $('#idContact').val() ?? "")
       formContact.append('contacttypeid', $('#contactType').val() ?? "")

@@ -190,9 +190,9 @@
                 success: function(response){
                   Swal.close();
                   console.log(response);
-                  $('#homebaseHomebaseStatus').val(response.data[0].homebasestatus);
-                  $('.position-history-id').val(response.data[0].positionhistoryid);
                   if (response.data.length > 0) {
+                    $('#homebaseHomebaseStatus').val(response.data[0].homebasestatus);
+                    $('.position-history-id').val(response.data[0].positionhistoryid);
                     $('.position-history').removeClass('disabled');
                     $('.position-history').attr('href', baseUrl + '/kelola-posisi/sotk-pegawai/'+ response.data[0].employeeidentitynumber);
                   } else {

@@ -223,11 +223,11 @@
             ]
         },
         {
-          "name": "Request Email",
+          "name": "Request Single Sign On",
           "icon": "menu-icon tf-icons fas fa-envelope",
-          "slug": "request-email",
+          "slug": "request-sso",
           "permission": "admin-p3i",
-          "url": "/request-email"
+          "url": "/request-sso"
       }
     ]
 }

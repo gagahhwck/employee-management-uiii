@@ -129,7 +129,7 @@
           // TUNJANGAN
           else if (item.persentase == 100 ) {
             $.ajax({
-              url: apiUrl + '/pendapatan?filters[employment_rank_id]='+employeeRankId+'&filters[lama_kerja]='+yearsOfWork+'&filters[tipe_pendapatan_id]=2&filters[nama]='+item.nama,
+              url: apiUrl + '/pendapatan?filters[employment_rank_id]='+employeeRankId+'&filters[lama_kerja]='+yearsOfWork+'&filters[tipe_pendapatan_id]=2&filters[nama]='+item.nama'&filters[position_id]='+(responseEmployee.position_history ? responseEmployee.position_history.position_id : '')+'&filters[status_kepegawaian_id]='+(responseEmployee.employment_status_history ? responseEmployee.employment_status_history.employment_status_id : ''),
               type: 'GET',
               async: false,
               success: function(response){
@@ -184,6 +184,34 @@
                             formDataEmployeeGaji.append('nominal', salary.nominal);
                           }
                         }
+                      } else if (salary.nama == "Tunjangan Kinerja") {
+                        $.ajax({
+                          url: apiUrl + '/2200e114e171737b3588a912a77db23d/0/'+responseEmployee.identity_card_number+'/1/0',
+                          type: 'GET',
+                          async: false,
+                          success: function(response){
+                            let nominal = salary.nominal;
+                            if (response.data.length > 0) {
+                              $.each(response.data, function(i, data){
+                                $.ajax({
+                                  url: apiUrl + '/pendapatan?filters[employment_rank_id]='+employeeRankId+'&filters[lama_kerja]='+yearsOfWork+'&filters[tipe_pendapatan_id]=2&filters[nama]='+item.nama'&filters[position_id]='+(response.position_id)+'&filters[status_kepegawaian_id]='+(responseEmployee.employment_status_history ? responseEmployee.employment_status_history.employment_status_id : ''),
+                                  type: 'GET',
+                                  async: false,
+                                  success: function(response){
+                                    if (response.data.length > 0) {
+                                      $.each(response.data, function(i, salary){
+                                        if (salary.nama == "Tunjangan Kinerja") {
+                                          nominal += salary.nominal;
+                                        }
+                                      });
+                                    }
+                                  }
+                                })
+                              });
+                            }
+                            formDataEmployeeGaji.append('nominal', nominal);
+                          }
+                        })
                       } else {
                         formDataEmployeeGaji.append('nominal', salary.nominal);
                       }

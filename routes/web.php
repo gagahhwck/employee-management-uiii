@@ -9,6 +9,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\ResetDeviceController;
 use App\Http\Controllers\LocalizationController;
+use App\Http\Controllers\RequestEmailController;
 use App\Http\Controllers\StatusEmployeeController;
 use App\Http\Controllers\AttendanceConfigController;
 use App\Http\Controllers\EmployeeDocumentController;
@@ -114,4 +115,5 @@ Route::group(['middleware' => ['web', 'auth']], function () {
   Route::get('/kelola-komponen-penggajian', [ManagementPayrollController::class, 'manage_component'])->name('payroll.manage-component');
   Route::get('/jalankan-penggajian', [ManagementPayrollController::class, 'run_payroll'])->name('payroll.run-payroll');
   Route::get('/export-excel-penggajian', [ManagementPayrollController::class, 'export_excel'])->name('payroll.export-excel');
+  Route::get('/request-sso', [RequestEmailController::class, 'index'])->name('request-email');
 });
