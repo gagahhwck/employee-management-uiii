@@ -48,7 +48,7 @@
       url: apiUrl + '/employees?include=mapping_employee_user.user.ptkp,employment_rank_function_history.employment_rank,position_history.position.work_location,contacts&get_all=true&active_status=1',
       callback: (response) => response.data.map(function(item) {
         return {
-          id: item.identity_card_number,
+          id: item.identify_number,
           text: item.fullname,
           unitEmployee: item.position_history ? item.position_history.position.work_location.detail_name : '',
           positionEmployee: item.position_history ? item.position_history.position.detail_name : '',
@@ -65,7 +65,7 @@
           Swal.showLoading()
         },
       });
-      var selectedidentity = $(this).select2("data")[0].id;
+      var selectedidentity = $(this).select2("data")[0].identify_number;
       var selectedUnit = $(this).select2("data")[0].unitEmployee;
       var selectedName = $(this).select2("data")[0].text;
       $('.employee-unit').val(selectedUnit);
@@ -118,61 +118,72 @@
         contentType: false,
         processData: false,
         success: function(response){
-          formRequest.append('project_name', 'Email Baru OKH');
-          formRequest.append('project_cat_code', '/RQST/IT.UIII/MAIL/CU/VII/');
-          formRequest.append('desc', $('#body-request').val());
-          formRequest.append('date', new Date().toLocaleDateString('en-GB', {day: '2-digit',month: '2-digit',year: 'numeric'}).replace(/\//g, '-'))
-          formRequest.append('time', new Date().toLocaleTimeString('en-GB'));
-          $.ajax({
-            url: apiUrl + '/ticket',
-            type: 'POST',
-            data: formRequest,
-            contentType: false,
-            processData: false,
-            success: function(response){
-              Swal.close();
-              Swal.fire({
-                title: 'Success',
-                text: 'Request Success',
-                icon: 'success',
-                confirmButtonText: 'OK',
-              }).then((result) => {
-                if (result.isConfirmed) {
-                  location.reload();
-                }
-              })
-            },
-            error: function(res){
-              Swal.close();
-              Swal.fire({
-                title: 'Error',
-                text: JSON.parse(res.responseText).message,
-                icon: 'error',
-                confirmButtonText: 'OK',
-              })
-              $.each((JSON.parse(res.responseText).errors), function(i, e) {
-                  toastr.error(e);
-                  if (!$(form).find("[name='" + i + "']").hasClass('is-invalid')) {
-                      $(form).find("[name='" + i + "']").addClass('is-invalid');
-                      $(form).find("[name='" + i + "']").siblings('.invalid-feedback').html(e);
-                      if ($(form).find("[name='" + i + "']").is(':radio')) {
-                          $(form).find("[name='" + i + "']").parent().parent()
-                              .siblings(
-                                  '.invalid-feedback').html(e);
-                      }
-                      if ($(form).find("[name='" + i + "']").is(':checkbox')) {
-                          $(form).find("[name='" + i + "']").parent().parent()
-                              .siblings(
-                                  '.invalid-feedback').html(e);
-                      }
-                      if (focus) {
-                          $(form).find("[name='" + i + "']").focus();
-                          focus = false;
-                      }
-                  }
-              });
+          Swal.close();
+          Swal.fire({
+            title: 'Success',
+            text: response.message,
+            icon: 'success',
+            confirmButtonText: 'OK',
+          }).then((result) => {
+            if (result.isConfirmed) {
+              location.reload();
             }
           })
+          // formRequest.append('project_name', 'Email Baru OKH');
+          // formRequest.append('project_cat_code', '/RQST/IT.UIII/MAIL/CU/VII/');
+          // formRequest.append('desc', $('#body-request').val());
+          // formRequest.append('date', new Date().toLocaleDateString('en-GB', {day: '2-digit',month: '2-digit',year: 'numeric'}).replace(/\//g, '-'))
+          // formRequest.append('time', new Date().toLocaleTimeString('en-GB'));
+          // $.ajax({
+          //   url: apiUrl + '/ticket',
+          //   type: 'POST',
+          //   data: formRequest,
+          //   contentType: false,
+          //   processData: false,
+          //   success: function(response){
+          //     Swal.close();
+          //     Swal.fire({
+          //       title: 'Success',
+          //       text: 'Request Success',
+          //       icon: 'success',
+          //       confirmButtonText: 'OK',
+          //     }).then((result) => {
+          //       if (result.isConfirmed) {
+          //         location.reload();
+          //       }
+          //     })
+          //   },
+          //   error: function(res){
+          //     Swal.close();
+          //     Swal.fire({
+          //       title: 'Error',
+          //       text: JSON.parse(res.responseText).message,
+          //       icon: 'error',
+          //       confirmButtonText: 'OK',
+          //     })
+          //     $.each((JSON.parse(res.responseText).errors), function(i, e) {
+          //         toastr.error(e);
+          //         if (!$(form).find("[name='" + i + "']").hasClass('is-invalid')) {
+          //             $(form).find("[name='" + i + "']").addClass('is-invalid');
+          //             $(form).find("[name='" + i + "']").siblings('.invalid-feedback').html(e);
+          //             if ($(form).find("[name='" + i + "']").is(':radio')) {
+          //                 $(form).find("[name='" + i + "']").parent().parent()
+          //                     .siblings(
+          //                         '.invalid-feedback').html(e);
+          //             }
+          //             if ($(form).find("[name='" + i + "']").is(':checkbox')) {
+          //                 $(form).find("[name='" + i + "']").parent().parent()
+          //                     .siblings(
+          //                         '.invalid-feedback').html(e);
+          //             }
+          //             if (focus) {
+          //                 $(form).find("[name='" + i + "']").focus();
+          //                 focus = false;
+          //             }
+          //         }
+          //     });
+          //   }
+          // })
         },
         error: function(res){
           Swal.close();
