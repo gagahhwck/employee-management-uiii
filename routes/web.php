@@ -20,6 +20,7 @@ use App\Http\Controllers\ManagementPayrollController;
 use App\Http\Controllers\PerformanceReportController;
 use App\Http\Controllers\ManagementEmployeeController;
 use App\Http\Controllers\EmployeeDataApprovalController;
+use App\Http\Controllers\IncomeReferenceManagementController;
 use App\Http\Controllers\StructurOrganizationController;
 
 /*
@@ -112,6 +113,7 @@ Route::group(['middleware' => ['web', 'auth']], function () {
   Route::get('/data-pribadi-penggajian', [ManagementPayrollController::class, 'personal_payroll'])->name('payroll.personal-payroll');
   Route::get('/penggajian/detail-payroll/detail-komponen-pegawai/{id}', [ManagementPayrollController::class, 'detail_component'])->name('payroll.detail-component-employee');
   Route::get('/penggajian/detail-payroll/{period_payroll}', [ManagementPayrollController::class, 'detail_payroll'])->name('payroll.detail-payroll');
+  Route::get('/kelola-referensi-pendapatan', [ManagementPayrollController::class, 'income_reference'])->name('payroll.income-reference');
   Route::get('/kelola-komponen-penggajian', [ManagementPayrollController::class, 'manage_component'])->name('payroll.manage-component');
   Route::get('/jalankan-penggajian', [ManagementPayrollController::class, 'run_payroll'])->name('payroll.run-payroll');
   Route::get('/export-excel-penggajian', [ManagementPayrollController::class, 'export_excel'])->name('payroll.export-excel');

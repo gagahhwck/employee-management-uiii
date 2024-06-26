@@ -25,7 +25,7 @@
                 {
                     "name": "Employee Data Approval",
                     "slug": "employee-data.approval",
-                    "permission":"old-admin-sdm",
+                    "permission": "old-admin-sdm",
                     "url": "/approval"
                 },
                 {
@@ -41,36 +41,41 @@
             "icon": "menu-icon tf-icons fas fa-money-check-dollar",
             "slug": "payroll",
             "permission": "old-admin-sdm",
-            "submenu": [
-                {
-                  "name": "Manage Component",
-                  "slug": "payroll.manage-component",
-                  "permission":"old-admin-sdm",
-                  "url": "/kelola-komponen-penggajian"
+            "submenu": [{
+                    "name": "Manage Component",
+                    "slug": "payroll.manage-component",
+                    "permission": "old-admin-sdm",
+                    "url": "/kelola-komponen-penggajian"
                 },
                 {
-                  "name": "Manage Employee Salary",
-                  "slug": "payroll.manage-employee-salary",
-                  "permission":"admin-p3i",
-                  "url": "/kelola-penggajian-pegawai"
+                    "name": "Income Reference",
+                    "slug": "payroll.income-reference",
+                    "permission": "old-admin-sdm",
+                    "url": "/kelola-referensi-pendapatan"
                 },
                 {
-                  "name": "Setup Payroll",
-                  "slug": "payroll.setup-payroll",
-                  "permission":"old-admin-sdm",
-                  "url": "/pengaturan-penggajian"
+                    "name": "Manage Employee Salary",
+                    "slug": "payroll.manage-employee-salary",
+                    "permission": "admin-p3i",
+                    "url": "/kelola-penggajian-pegawai"
                 },
                 {
-                  "name": "Run Payroll",
-                  "slug": "payroll.run-payroll",
-                  "permission":"old-admin-sdm",
-                  "url": "/jalankan-penggajian"
+                    "name": "Setup Payroll",
+                    "slug": "payroll.setup-payroll",
+                    "permission": "old-admin-sdm",
+                    "url": "/pengaturan-penggajian"
                 },
                 {
-                  "name": "Employee Personal Salary",
-                  "slug": "payroll.personal-salary",
-                  "permission": "admin-p3i",
-                  "url": "/data-pribadi-penggajian"
+                    "name": "Run Payroll",
+                    "slug": "payroll.run-payroll",
+                    "permission": "old-admin-sdm",
+                    "url": "/jalankan-penggajian"
+                },
+                {
+                    "name": "Employee Personal Salary",
+                    "slug": "payroll.personal-salary",
+                    "permission": "admin-p3i",
+                    "url": "/data-pribadi-penggajian"
                 }
             ]
         },
@@ -163,18 +168,17 @@
             "name": "Employee Absents",
             "icon": "menu-icon tf-icons fas fa-clock",
             "slug": "absents",
-            "submenu": [
-                {
-                  "name": "Report Reset Device",
-                  "slug": "absents.reset-device",
-                  "permission":"admin-p3i",
-                  "url": "/reset-device"
+            "submenu": [{
+                    "name": "Report Reset Device",
+                    "slug": "absents.reset-device",
+                    "permission": "admin-p3i",
+                    "url": "/reset-device"
                 },
                 {
-                  "name": "Present Report",
-                  "slug": "absents.reports",
-                  "permission":"admin-p3i",
-                  "url": "/absensi/reports"
+                    "name": "Present Report",
+                    "slug": "absents.reports",
+                    "permission": "admin-p3i",
+                    "url": "/absensi/reports"
                 },
                 {
                     "name": "Holiday",
@@ -194,14 +198,14 @@
                 {
                     "name": "Approval Leave",
                     "slug": "absent.approval",
-                    "permission":"absent-approval",
+                    "permission": "absent-approval",
                     "url": "/persetujuan-ketidakhadiran"
                 },
                 {
-                  "name": "Attendance Configuration",
-                  "slug": "absents.configuration",
-                  "permission":"admin-p3i",
-                  "url": "/pengaturan"
+                    "name": "Attendance Configuration",
+                    "slug": "absents.configuration",
+                    "permission": "admin-p3i",
+                    "url": "/pengaturan"
                 }
             ]
         },
@@ -223,11 +227,11 @@
             ]
         },
         {
-          "name": "Manage Single Sign On",
-          "icon": "menu-icon tf-icons fas fa-user-shield",
-          "slug": "request-sso",
-          "permission": "old-admin-sdm",
-          "url": "/request-sso"
-      }
+            "name": "Manage Single Sign On",
+            "icon": "menu-icon tf-icons fas fa-user-shield",
+            "slug": "request-sso",
+            "permission": "old-admin-sdm",
+            "url": "/request-sso"
+        }
     ]
 }
