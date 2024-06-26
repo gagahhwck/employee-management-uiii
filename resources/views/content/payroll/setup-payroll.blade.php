@@ -144,7 +144,7 @@ $('document').ready(function(){
         processData: false,
         success: function(response){
           let resPeriodId = response.data.id;
-          getEmployeeSalary(0, resPeriodId);
+          getEmployeeSalary(0, resPeriodId, '');
           // location.reload();
         },
         error: function(res){
