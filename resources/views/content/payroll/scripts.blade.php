@@ -1,18 +1,15 @@
 <script>
-  function getEmployeeSalary(index, resPeriodId)
+  function getEmployeeSalary(index, resPeriodId, errorHtml)
   {
     idCard = $('#employeeLists').val()[index];
     if (index >= $('#employeeLists').val().length || idCard == undefined) {
       $('#loadingModal').modal('hide');
-      // toastr.success('Payroll successfully Generated');
-      // setTimeout(() => {
-      //   location.reload();
-      // }, 1000);
       Swal.fire({
         position: "center",
         icon: "success",
         title: "Payroll successfully Generated",
         text: "Run Payroll instead?",
+        html: `Error Log: <br><ul>${errorHtml}</ul>`,
         showConfirmButton: true,
         confirmButtonText: "Run Payroll",
         showCancelButton: true,
@@ -48,9 +45,9 @@
           let employmentCategoryId = response.data.employment_status_history ? response.data.employment_status_history.employment_category_id : '';
           let basicSalary = 0;
           if (employeeRankId == '' || employeeRankId == null) {
-            toastr.error('Employment Rank for '+ responseEmployee.fullname +' is not set yet');
+            errorHtml += '<li>Employment Rank for '+ responseEmployee.fullname +' is not set yet</li>';
             $('#progress').css('width', (index + 1) * 100 / $('#employeeLists').val().length + '%');
-            getEmployeeSalary(index + 1, resPeriodId);
+            getEmployeeSalary(index + 1, resPeriodId, errorHtml);
           } else {
             $.ajax({
               url: apiUrl + '/penggajian',
@@ -72,12 +69,12 @@
                       success: function(response){
                         if (response.data.length == 0) {
                           basicSalary = {"nominal": 0};
-                          bebanGaji(penggajianId, index, basicSalary, resPeriodId, employeeRankId, yearsOfWork, responseEmployee);
+                          bebanGaji(penggajianId, index, basicSalary, resPeriodId, employeeRankId, yearsOfWork, responseEmployee, errorHtml);
                         } else {
                           $.each(response.data, function(i, salary){
                             if (i == 0) {
                               basicSalary = salary;
-                              bebanGaji(penggajianId, index, basicSalary, resPeriodId, employeeRankId, yearsOfWork, responseEmployee);
+                              bebanGaji(penggajianId, index, basicSalary, resPeriodId, employeeRankId, yearsOfWork, responseEmployee, errorHtml);
                             }
                           });
                         }
@@ -85,17 +82,17 @@
                     });
                   } else {
                     basicSalary = {"nominal": 0};
-                    bebanGaji(penggajianId, index, basicSalary, resPeriodId, employeeRankId, yearsOfWork, responseEmployee);
+                    bebanGaji(penggajianId, index, basicSalary, resPeriodId, employeeRankId, yearsOfWork, responseEmployee, errorHtml);
                   }
                 }
               },
               error: function(response) {
                 errors = JSON.parse(response.responseText).errors;
                 $.each(errors, function(i, error){
-                  toastr.error(error);
+                  errorHtml += '<li>'+error+'</li>';
                 });
                 $('#progress').css('width', (index + 1) * 100 / $('#employeeLists').val().length + '%');
-                getEmployeeSalary(index + 1, resPeriodId);
+                getEmployeeSalary(index + 1, resPeriodId, errorHtml);
               }
             });
           }
@@ -104,7 +101,7 @@
     }
   }
 
-  function bebanGaji(penggajianId, index, basicSalary, resPeriodId, employeeRankId, yearsOfWork, responseEmployee)
+  function bebanGaji(penggajianId, index, basicSalary, resPeriodId, employeeRankId, yearsOfWork, responseEmployee, errorHtml)
   {
     // GET KOMPONEN GAJI
     $.ajax({
@@ -129,11 +126,12 @@
           // TUNJANGAN
           else if (item.persentase == 100 ) {
             $.ajax({
-              url: apiUrl + '/pendapatan?filters[employment_rank_id]='+employeeRankId+'&filters[lama_kerja]='+yearsOfWork+'&filters[tipe_pendapatan_id]=2&filters[nama]='+item.nama'&filters[position_id]='+(responseEmployee.position_history ? responseEmployee.position_history.position_id : '')+'&filters[status_kepegawaian_id]='+(responseEmployee.employment_status_history ? responseEmployee.employment_status_history.employment_status_id : ''),
+              url: apiUrl + '/pendapatan?filters[employment_rank_id]='+employeeRankId+'&filters[lama_kerja]='+yearsOfWork+'&filters[tipe_pendapatan_id]=2&filters[nama]='+item.nama+'&filters[position_id]='+(responseEmployee.position_history ? responseEmployee.position_history.position_id : '')+'&filters[status_kepegawaian_id]='+(responseEmployee.employment_status_history ? responseEmployee.employment_status_history.employment_status_id : ''),
               type: 'GET',
               async: false,
               success: function(response){
                 if (response.data.length > 0) {
+                  return console.log(response.data);
                   $.each(response.data, function(i, salary){
                     if (i == 0) {
                       if (salary.nama == "Tunjangan Beras") {
@@ -194,7 +192,7 @@
                             if (response.data.length > 0) {
                               $.each(response.data, function(i, data){
                                 $.ajax({
-                                  url: apiUrl + '/pendapatan?filters[employment_rank_id]='+employeeRankId+'&filters[lama_kerja]='+yearsOfWork+'&filters[tipe_pendapatan_id]=2&filters[nama]='+item.nama'&filters[position_id]='+(response.position_id)+'&filters[status_kepegawaian_id]='+(responseEmployee.employment_status_history ? responseEmployee.employment_status_history.employment_status_id : ''),
+                                  url: apiUrl + '/pendapatan?filters[employment_rank_id]='+employeeRankId+'&filters[lama_kerja]='+yearsOfWork+'&filters[tipe_pendapatan_id]=2&filters[nama]='+item.nama+'&filters[position_id]='+(response.position_id)+'&filters[status_kepegawaian_id]='+(responseEmployee.employment_status_history ? responseEmployee.employment_status_history.employment_status_id : ''),
                                   type: 'GET',
                                   async: false,
                                   success: function(response){
@@ -288,14 +286,16 @@
             success: function(response){
               if (komponenGaji.length == key + 1) {
                 $('#progress').css('width', (index + 1) * 100 / $('#employeeLists').val().length + '%');
-                getEmployeeSalary(index + 1, resPeriodId);
+                getEmployeeSalary(index + 1, resPeriodId, errorHtml);
               }
             },
             error: function(xhr, status, error){
-              toastr.error('Error processing generate payroll');
-              $('#periodeModal').modal('show');
-              $("#loadingModal").modal('hide');
-              return;
+              errors = JSON.parse(xhr.responseText).errors;
+              $.each(errors, function(i, error){
+                errorHtml += '<li>'+error+'</li>';
+              });
+              $('#progress').css('width', (index + 1) * 100 / $('#employeeLists').val().length + '%');
+              getEmployeeSalary(index + 1, resPeriodId, errorHtml);
             }
           })
         });

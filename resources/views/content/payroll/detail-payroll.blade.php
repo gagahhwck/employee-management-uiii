@@ -50,7 +50,7 @@
       } else {
         $('#loadingModal').modal('show');
         $('#periodeEmployeeModal').modal('hide');
-        getEmployeeSalary(0, "{{ $periode_penggajian->id }}");
+        getEmployeeSalary(0, "{{ $periode_penggajian->id }}", '');
       }
     });
   });
