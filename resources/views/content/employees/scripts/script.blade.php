@@ -768,6 +768,7 @@
       event.preventDefault();
       const form = $(this);
       const formContact = new FormData();
+      const formMappingContact = new FormData();
       formContact.append('employeeidentitynumber', $('#employeeIdentityContact').val())
       formContact.append('id', $('#idContact').val() ?? "")
       formContact.append('contacttypeid', $('#contactType').val() ?? "")
@@ -802,13 +803,23 @@
                 accountvalue: $('#accountValue').val(),
               },
               success: function(response){
-                Swal.fire({
-                  position: "center",
-                  icon: "success",
-                  title: response.message,
-                  showConfirmButton: false,
-                  timer: 1500
-                });
+                if ($('#methodContact').val() == 'put') {
+                  Swal.fire({
+                    position: "center",
+                    icon: "success",
+                    title: response.message,
+                    showConfirmButton: false,
+                    timer: 1500
+                  });
+                } else {
+                  Swal.fire({
+                    position: "center",
+                    icon: "warning",
+                    title: response.message,
+                    showConfirmButton: false,
+                    timer: 1500
+                  });
+                }
               },
               error: function(res){
                 Swal.fire({
