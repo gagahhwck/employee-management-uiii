@@ -50,15 +50,25 @@
       $('#title-pendapatan').text(`{{ lang('Add Income References') }}`);
       $('#id_pendapatan').val($(this).data('id'));
       $('#nama_pendapatan').val($(this).data('nama_pendapatan'));
-      $('#position_id').html('<option value="'+$(this).data('position_id')+'">'+$(this).data('position')+'</option>');
-      $('#employment_rank_id').html('<option value="'+$(this).data('employment_rank_id')+'">'+$(this).data('employment_rank')+'</option>');
-      $('#tipe_pendapatan_id').html('<option value="'+$(this).data('tipe_pendapatan_id')+'">'+$(this).data('tipe_pendapatan')+'</option>');
+      $('#position_id').html('<option value="'+$(this).data('position_id')+'" selected>'+$(this).data('position')+'</option>');
+      $('#employment_rank_id').html('<option value="'+$(this).data('employment_rank_id')+'" selected>'+$(this).data('employment_rank')+'</option>');
+      $('#tipe_pendapatan_id').html('<option value="'+$(this).data('tipe_pendapatan_id')+'" selected>'+$(this).data('tipe_pendapatan')+'</option>');
       $('#lama_kerja').val($(this).data('lama_kerja'));
       $('#nominal').val($(this).data('nominal'));
       $('#keterangan').val($(this).data('keterangan'));
       $('.btn-pendapatan').html(`{{ lang('Update') }}`);
       $('.btn-pendapatan').removeClass('btn-success');
       $('.btn-pendapatan').addClass('btn-warning');
+    });
+
+    $('.import-pendapatan').click(function(){
+      $('#pendapatanImportModal').modal('show');
+      $('#title-import').text(`{{ lang('Import Income References') }}`);
+      $('#position_import_id').val('');
+      $('#status_kepegawaian_import_id').val('');
+      $('#import').val('');
+      $('.btn-import').html(`{{ lang('Import') }}`);
+      $('.btn-import').addClass('btn-success');
     });
 
     $('#tipe_pendapatan_id').select2(data_select2({
@@ -100,7 +110,7 @@
 
     $('#status_kepegawaian_import_id').select2(data_select2({
       placeholder: 'Select Position',
-      dropdownParent: '#modal-pendapatan',
+      dropdownParent: '#pendapatanImportModal',
       url: apiUrl + '/b26a98ce2dcf27a19d94ffc201d1b328',
       callback: (response) => response.data.map(function(item) {
         return {
@@ -246,8 +256,8 @@
                   <i class="bx bx-menu"></i>
               </button>
               <div class="dropdown-menu dropdown-menu-end">
-                <button class="dropdown-item"><i class="fas fa-plus"></i> {{ lang('Add Data') }}</button>
-                <button class="dropdown-item import-pendapatan"><i class="fa-solid fa-file-import"></i> {{ lang('Import') }}</button>
+                <button class="dropdown-item add-pendapatan" type="button"><i class="fas fa-plus"></i> {{ lang('Add Data') }}</button>
+                <button class="dropdown-item import-pendapatan" type="button"><i class="fa-solid fa-file-import"></i> {{ lang('Import') }}</button>
               </div>
             @endpermission
           </div>
@@ -321,7 +331,7 @@
   </div>
 </div>
 
-<div class="modal fade" id="modal-pendapatan" data-bs-backdrop="static" tabindex="-1" aria-hidden="true">
+<div class="modal fade" id="modal-pendapatan" data-bs-backdrop="static">
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
@@ -381,7 +391,7 @@
   </div>
 </div>
 
-<div class="modal fade" id="pendapatanImportModal" data-bs-backdrop="static" tabindex="-1" aria-hidden="true">
+<div class="modal fade" id="pendapatanImportModal" data-bs-backdrop="static">
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
@@ -406,8 +416,9 @@
             <input class="form-control" type="file" name="" id="import">
             <span class="invalid-feedback"></span>
           </div>
-          <div class="text-center">
+          <div class="input-group justify-content-center">
             <button class="btn btn-sm btn-import" type="submit"></button>
+            <button class="btn btn-sm btn-secondary" type="button" download>{{ lang('Download Format') }}</button>
           </div>
         </div>
       </form>
