@@ -806,7 +806,7 @@
                 if ($('#methodContact').val() == 'put') {
                   Swal.fire({
                     position: "center",
-                    icon: "success",
+                    icon: "warning",
                     title: response.message,
                     showConfirmButton: false,
                     timer: 1500
@@ -814,7 +814,7 @@
                 } else {
                   Swal.fire({
                     position: "center",
-                    icon: "warning",
+                    icon: "success",
                     title: response.message,
                     showConfirmButton: false,
                     timer: 1500
@@ -850,7 +850,7 @@
                 timer: 1500
               });
             }
-            location.reload();
+            // location.reload();
           } else {
             Swal.fire({
               position: "center",
