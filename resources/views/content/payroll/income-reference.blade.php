@@ -103,8 +103,8 @@
       url: apiUrl + '/06142ac7337f51ef376672a4ffc45338',
       callback: (response) => response.data.map(function(item) {
         return {
-            id: item.id,
-            text: item.rankgroup.replace('Gol. ', ''),
+            id: item.rankid,
+            text: item.rankgroup.replace('Gol. ', '') + ' - ' + item.rankname,
         }
       })
     }));
@@ -346,7 +346,7 @@
         <div class="modal-body">
           <input type="hidden" id="id_pendapatan" name="id">
           <div class="mb-2">
-            <label class="form-label"></label>{{ lang('Income Name') }}</label>
+            <label class="form-label"></label>{{ lang('Income Name') }}<span class="">*</span></label>
             <input class="form-control" name="nama" type="text" id="nama_pendapatan">
             <span class="invalid-feedback"></span>
           </div>
@@ -371,7 +371,7 @@
             <span class="invalid-feedback"></span>
           </div>
           <div class="mb-2">
-            <label class="form-label"></label>{{ lang('Long Time Working') }}</label>
+            <label class="form-label"></label>{{ lang('Long Time Working') .' (Year)' }}</label>
             <input class="form-control" type="number" name="lama_kerja" id="lama_kerja">
             <span class="invalid-feedback"></span>
           </div>
