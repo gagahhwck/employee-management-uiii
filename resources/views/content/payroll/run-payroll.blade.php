@@ -167,6 +167,20 @@ $('document').ready(function(){
   });
 });
 
+  $('.btn-finish').click(function(){
+    Swal.fire({
+      title: "Payroll is completed",
+      text: "You will directed to homepage",
+      icon: "success",
+      confirmButtonColor: "#3085d6",
+      confirmButtonText: "OK"
+    }).then((result) => {
+      if (result.isConfirmed) {
+        location.href = baseUrl + '/';
+      }
+    });
+  });
+
 </script>
 @endsection
 
@@ -266,7 +280,7 @@ $('document').ready(function(){
       </div>
       <div class="text-center">
         @include('_partials.pagination', ['paginator' => $response])
-        <button class="btn btn-sm btn-primary btn-run" data-id="3" data-periode_id="{{ request('periode_penggajian_id') }}" type="button">{{ lang('Run Payroll') }}</button>
+        <button class="btn btn-sm btn-primary btn-run" data-id="3" data-periode_id="{{ request('periode_penggajian_id') }}" type="button">{{ lang('Next') }}</button>
       </div>
       @endif
     </div>
@@ -323,7 +337,7 @@ $('document').ready(function(){
         </div>
         <div class="text-center">
           @include('_partials.pagination', ['paginator' => $response])
-          <button class="btn btn-sm btn-primary btn-summary" data-id="4" data-periode_id="{{ request('periode_penggajian_id') }}" type="button">{{ lang('Summary') }}</button>
+          <button class="btn btn-sm btn-primary btn-summary" data-id="4" data-periode_id="{{ request('periode_penggajian_id') }}" type="button">{{ lang('Next') }}</button>
         </div>
       @endif
     </div>

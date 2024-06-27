@@ -54,12 +54,6 @@
                     "url": "/kelola-referensi-pendapatan"
                 },
                 {
-                    "name": "Manage Employee Salary",
-                    "slug": "payroll.manage-employee-salary",
-                    "permission": "admin-p3i",
-                    "url": "/kelola-penggajian-pegawai"
-                },
-                {
                     "name": "Setup Payroll",
                     "slug": "payroll.setup-payroll",
                     "permission": "old-admin-sdm",
