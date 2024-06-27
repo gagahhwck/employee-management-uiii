@@ -21,7 +21,21 @@
 
 @section('page-script')
 <script>
+
+  $('#nominal').keyup(function() {
+    var nominal = $(this).val();
+    var formattedNominal = formatCurrency(nominal);
+    $(this).val(formattedNominal);
+  });
+
+  function formatCurrency(nominal) {
+    var numberString = nominal.replace(/[^0-9]/g, '');
+    var formattedNumber = Number(numberString).toLocaleString('id-ID');
+    return formattedNumber;
+  }
   $('document').ready(function(){
+    table_datatable('#table-pendapatan', 0, 'asc', 20);
+
     ajax_remove('.remove', response => location.reload());
 
     $.each($('.thousand'), function (key, item) {
@@ -49,7 +63,7 @@
       $('#title-pendapatan').text(`{{ lang('Edit Income References') }}`);
       $('#title-pendapatan').text(`{{ lang('Add Income References') }}`);
       $('#id_pendapatan').val($(this).data('id'));
-      $('#nama_pendapatan').val($(this).data('nama_pendapatan'));
+      $('#nama_pendapatan').val($(this).data('nama'));
       $('#position_id').html('<option value="'+$(this).data('position_id')+'" selected>'+$(this).data('position')+'</option>');
       $('#employment_rank_id').html('<option value="'+$(this).data('employment_rank_id')+'" selected>'+$(this).data('employment_rank')+'</option>');
       $('#tipe_pendapatan_id').html('<option value="'+$(this).data('tipe_pendapatan_id')+'" selected>'+$(this).data('tipe_pendapatan')+'</option>');
@@ -245,27 +259,19 @@
         <h5>{{ lang('Income Reference Management') }}</h5>
       </div>
       <div class="col-12 col-md-8 d-flex align-items-center justify-content-center justify-content-md-end gap-2">
-        <form>
-          <div class="input-group" style="border-radius: 10px;">
-            <input type="text" class="form-control" style="width: 180px;" name="q" placeholder="Search" value="{{ request()->q }}">
-            <button class="btn btn-outline-secondary" type="submit">
-              <i class="bx bx-search"></i>
+          @permission('pendapatan-store')
+            <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="dropdown">
+                <i class="bx bx-menu"></i>
             </button>
-            @permission('pendapatan-store')
-              <button type="button" class="btn btn-primary" data-bs-toggle="dropdown">
-                  <i class="bx bx-menu"></i>
-              </button>
-              <div class="dropdown-menu dropdown-menu-end">
-                <button class="dropdown-item add-pendapatan" type="button"><i class="fas fa-plus"></i> {{ lang('Add Data') }}</button>
-                <button class="dropdown-item import-pendapatan" type="button"><i class="fa-solid fa-file-import"></i> {{ lang('Import') }}</button>
-              </div>
-            @endpermission
-          </div>
-        </form>
+            <div class="dropdown-menu dropdown-menu-end">
+              <button class="dropdown-item add-pendapatan" type="button"><i class="fas fa-plus"></i> {{ lang('Add Data') }}</button>
+              <button class="dropdown-item import-pendapatan" type="button"><i class="fa-solid fa-file-import"></i> {{ lang('Import') }}</button>
+            </div>
+          @endpermission
       </div>
     </div>
   </div>
-  <div class="card-datatable">
+  <div class="card-body">
     <div class="table-responsive">
       <table class="table table-sm table-hover table-striped" id="table-pendapatan">
         <thead class="table-dark">
@@ -291,7 +297,7 @@
             <td>{{ $item->employment_rank->group ? str_replace('Gol. ','',$item->employment_rank->group) :  '-' }}</td>
             <td>{{ $item->status_kepegawaian->name ?? '-' }}</td>
             <td>{{ $item->tipe_pendapatan->nama ?? '-' }}</td>
-            <td>{{ $item->lama_kerja }}</td>
+            <td>{{ $item->lama_kerja .' '. lang('Year')}}</td>
             <td>{{ number_format($item->nominal, 0, ',','.') }}</td>
             <td>{{ $item->keterangan }}</td>
             <td>
@@ -300,16 +306,16 @@
                   data-bs-toggle="tooltip"
                   data-id="{{ $item->id }}"
                   data-nama="{{ $item->nama }}"
-                  data-employment_rank_id="{{ $item->employment_rank_id }}"
+                  data-employment_rank_id="{{ $item->employment_rank->id }}"
                   data-employment_rank="{{ str_replace('Gol. ', '', $item->employment_rank->group) }}"
-                  data-position_id="{{ $item->posisi_id }}"
+                  data-position_id="{{ $item->posisi->id ?? '-' }}"
                   data-position="{{ $item->posisi->detail_name ?? '-' }}"
-                  data-status_kepegawaian_id="{{ $item->status_kepegawaian_id }}"
+                  data-status_kepegawaian_id="{{ $item->status_kepegawaian->id ?? '-' }}"
                   data-status_kepegawaian="{{ $item->status_kepegawaian->detail_name ?? '-' }}"
-                  data-tipe_pendapatan_id="{{ $item->tipe_pendapatan_id }}"
-                  data-tipe_pendapatan_id="{{ $item->tipe_pendapatan->nama ?? '-' }}"
+                  data-tipe_pendapatan_id="{{ $item->tipe_pendapatan->id ?? '-' }}"
+                  data-tipe_pendapatan="{{ $item->tipe_pendapatan->nama ?? '-' }}"
                   data-lama_kerja="{{ $item->lama_kerja }}"
-                  data-nominal="{{ $item->lama_kerja }}"
+                  data-nominal="{{ number_format($item->nominal, 0, ',','.') }}"
                   data-keterangan="{!! $item->keterangan !!}"
                   title="{{ lang('Edit Income') }}"
                 >
@@ -317,7 +323,7 @@
                 </button>
               @endpermission
               @permission('pendapatan-delete')
-                <button class="btn remove" data-url="{{ api_url('/pendapatan/' . $item->id) }}" data-bs-toggle="tooltip" title="{{ lang('Delete Component') }}"><i class="text-danger fa-solid fa-trash"></i></button>
+                <button class="btn remove p-2" data-url="{{ api_url('/pendapatan/' . $item->id) }}" data-bs-toggle="tooltip" title="{{ lang('Delete Component') }}"><i class="text-danger fa-solid fa-trash"></i></button>
               @endpermission
             </td>
           </tr>
@@ -325,9 +331,6 @@
         </tbody>
       </table>
     </div>
-  </div>
-  <div class="card-footer">
-      @include('_partials.pagination', ['paginator' => $response])
   </div>
 </div>
 

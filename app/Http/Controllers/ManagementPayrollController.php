@@ -67,7 +67,6 @@ class ManagementPayrollController extends Controller
     $pendapatan = json_decode(http_request('get', '/gaji/', array_merge(['include' => 'gaji', 'filters' => ['penggajian_id' => $id, 'tipe_gaji_id' => 1] ], request()->all())))->data;
     $potongan = json_decode(http_request('get', '/gaji/', array_merge(['include' => 'gaji', 'filters' => ['penggajian_id' => $id, 'tipe_gaji_id' => 2] ], request()->all())))->data;
     $penggajian = json_decode(http_request('get', '/penggajian/'.$id, array_merge(['include' => 'user,bank_account'], request()->all())))->data;
-    dd($penggajian, $pendapatan, $potongan);
     return view('content.payroll.detail-component-salary', compact('pendapatan', 'potongan', 'penggajian'));
   }
 
@@ -79,7 +78,7 @@ class ManagementPayrollController extends Controller
 
   public function income_reference()
   {
-    $response = json_decode(http_request('get', '/pendapatan/', array_merge(['include' => 'tipe_pendapatan,employment_rank,status_kepegawaian,posisi'], request()->all())));
+    $response = json_decode(http_request('get', '/pendapatan/', array_merge(['include' => 'tipe_pendapatan,employment_rank,status_kepegawaian,posisi', 'get_all' => 'true'], request()->all())));
     return view('content.payroll.income-reference', compact('response'));
   }
 }
