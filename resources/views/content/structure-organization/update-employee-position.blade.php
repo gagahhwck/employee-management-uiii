@@ -59,6 +59,17 @@
           $('#homebaseWorkLocationName').val('');
         });
 
+        $('#delegation-type').select2(data_select2({
+          placeholder: 'Select',
+          url: apiUrl + '/bef29120a07c9c92cd0199599ae8f593',
+          callback: (response) => response.data.map(function(item) {
+              return {
+                  id: item.id,
+                  text: item.name + ' - ' + item.abbreviation,
+              }
+          })
+        }));
+
         // GET POSITION CATEGORY AND POSITION BY ID
         Swal.fire({
           title: 'Loading...',
@@ -71,7 +82,7 @@
           url: apiUrl + '/3dc0984f96abc8947f046c225c87e47e/0/{{ $position->worklocationid }}/0/{{ $position->positionid }}',
           type: 'GET',
           success: function(response){
-            $('#homebasePosition').html('<option value="'+response.data[0].positionid+'">'+response.data[0].name+'</option>');
+            $('#homebasePosition').html('<option value="'+response.data[0].positionid+'" selected>'+response.data[0].name+'</option>');
             $('#homebaseWorkLocationName').val(response.data[0].worklocationname);
             $.ajax({
               url: apiUrl + '/d707940521a9c64579d7c70d7bf5089b/'+response.data[0].category,
@@ -81,6 +92,16 @@
                 $('#homebasePositionCategory').html('<option value="'+res.data[0].id+'">'+res.data[0].name+'</option>');
               }
             })
+          }
+        });
+
+        // GET DELEGATION BY ID
+        $.ajax({
+          url: apiUrl + '/2200e114e171737b3588a912a77db23d/0/{{ $delegation->employeeidentitynumber }}/1/0',
+          type: 'GET',
+          success: function(response){
+            Swal.close();
+            $('#delegation-type').html('<option value="'+response.data[0].delegationtypeid+'">'+response.data[0].positiontypename +' - '+response.data[0].positiontypeabbreviation+'</option>');
           }
         });
 
@@ -123,7 +144,6 @@
           });
           $('#homebaseDocumentId').val(response.docid);
           $('#homebaseEvidanceModal').modal('hide');
-          $('.evidance-btn').addClass('disabled');
         },
       })
     });
@@ -156,7 +176,6 @@
             showConfirmButton: false,
             timer: 1500
           });
-          $('.btn-disabled').addClass('disabled');
           location.href = baseUrl + '/kelola-posisi';
         },
         error: function(response){
@@ -234,7 +253,6 @@
                 showConfirmButton: false,
                 timer: 1500
               });
-              $('.btn-homebase').addClass('disabled');
             }
           });
           location.reload();
@@ -334,94 +352,13 @@
       </ul>
       <div class="tab-content">
         <div class="tab-pane fade show active" id="homebase" role="tabpanel">
-          <form id="form-homebase" method="post">
-            @csrf
-            <input type="hidden" name="homebasestatus" id="homebaseHomebaseStatus" value="{{ $position->homebasestatus }}">
-            <input type="hidden" name="docid" id="homebaseDocumentId">
-            <input type="hidden" name="positionhistoryid" id="homebasePositionHistoryId" value="{{ $position->positionhistoryid }}">
-            <input type="hidden" name="employeeidentitynumber" class="employee-identity" value="{{ $position->employeeidentitynumber }}">
-            <div class="mb-3">
-              <label class="form-label">{{ lang('Position Category') }} <span class="text-danger">*</span></label>
-              <select class="form-select" id="homebasePositionCategory"></select>
-            </div>
-            <div class="mb-3">
-              <label class="form-label">{{ lang('Position') }} <span class="text-danger">*</span></label>
-              <select class="form-select" id="homebasePosition" name="positionid"></select>
-            </div>
-            <div class="mb-3">
-              <label class="form-label">{{ lang('Work Location') }}</label>
-              <input class="form-control" id="homebaseWorkLocationName" type="text" disabled>
-            </div>
-            <div class="mb-3">
-              <label class="form-label">{{ lang('Start Date') }} <span class="text-danger">*</span></label>
-              <input class="form-control" type="date" name="startdate" id="homebaseStartdate" value="{{ date('Y-m-d', strtotime($position->positionstartdate)) }}">
-            </div>
-            <div class="mb-3">
-              <div class="row">
-                <div class="col-md-4">
-                  <label class="form-label">{{ lang('Evidance Upload') }}</label>
-                </div>
-                <div class="col-md-4 text-center">
-                  @if ($position_doc)
-                    <a href="{{ $position_doc->docurl . '#toolbar=0&navpanes=0&scrollbar=0' }}" data-fancybox><i class="text-info fa-solid fa-cloud-arrow-down"></i></a>
-                  @else
-                    <span>{{ lang('No Data Available') }}</span>
-                  @endif
-                </div>
-                <div class="col-md-4 text-end">
-                  <button class="btn btn-success evidance-btn" data-bs-toggle="modal" data-bs-target="#homebaseEvidanceModal" type="button">{{ lang('Add file') }}</button>
-                </div>
-              </div>
-            </div>
-            <div class="input-group justify-content-center">
-              <button class="btn btn-sm btn-warning btn-homebase" type="submit">{{ lang('Update') }}</button>
-              <button class="btn btn-sm btn-danger btn-disabled" type="button"><i class="fa-solid fa-ban"></i> {{ lang('Disabled Position') }}</button>
-            </div>
-          </form>
+          @include('content.structure-organization.navs.edit-homebase')
         </div>
-        <div class="tab-pane fade show active" id="structure-position" role="tabpanel">
-
+        <div class="tab-pane fade" id="structure-position" role="tabpanel">
+          @include('content.structure-organization.navs.edit-structure')
         </div>
         <div class="tab-pane fade" id="delegation" role="tabpanel">
-          <div class="mb-3">
-            <label class="form-label">{{ lang('Delegation Type') }} <span class="text-danger">*</span></label>
-            <select class="form-select"></select>
-          </div>
-          <div class="mb-3">
-            <label class="form-label">{{ lang('Position Category') }} <span class="text-danger">*</span></label>
-            <select class="form-select position-category"></select>
-          </div>
-          <div class="mb-3">
-            <label class="form-label">{{ lang('Position') }} <span class="text-danger">*</span></label>
-            <select class="form-select position"></select>
-          </div>
-          <div class="mb-3">
-            <label class="form-label">{{ lang('Work Location') }}</label>
-            <select class="form-select"></select>
-          </div>
-          <div class="row">
-            <div class="col-md-6">
-              <div class="row">
-                <div class="col-md-6">
-                  <div class="mb-3">
-                    <label class="form-label">{{ lang('Start Date') }} <span class="text-danger">*</span></label>
-                    <select class="form-select"></select>
-                  </div>
-                </div>
-                <div class="col-md-6">
-                  <div class="mb-3">
-                    <label class="form-label">{{ lang('End Date') }}</label>
-                    <select class="form-select"></select>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="col-md-6">&nbsp;</div>
-          </div>
-          <div class="mb-3">
-            <label class="form-label">{{ lang('Evidance') }} <span class="text-danger">*</span></label>
-            <input class="form-control" type="file" name="" id="">
-          </div>
+          @include('content.structure-organization.navs.edit-delegation')
         </div>
       </div>
     </div>

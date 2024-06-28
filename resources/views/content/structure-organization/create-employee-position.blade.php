@@ -26,6 +26,7 @@
       type: 'GET',
       success: function(response){
         let orgverid = response.data[0].orgverid;
+        // DELEGATION
         $('#delegation-category').select2(data_select2({
           placeholder: 'Select',
           url: apiUrl + '/d707940521a9c64579d7c70d7bf5089b/0/1',
@@ -55,9 +56,45 @@
           console.log($(this).select2("data")[0].delegationWorklocation);
           $('#delegation-work-location').val($(this).select2("data")[0].delegationWorklocation);
         });
+
+        // STRUKTURAL
+        $('#struktural-category').select2(data_select2({
+          placeholder: 'Select',
+          url: apiUrl + '/d707940521a9c64579d7c70d7bf5089b/0/1',
+          callback: (response) => response.data.map(function(item) {
+              return {
+                  id: item.id,
+                  text: item.name,
+              }
+          })
+        }));
+
+        $('#struktural-category').change(function(){
+          $('#struktural-position').select2(data_select2({
+            placeholder: 'Select',
+            url: apiUrl + '/3dc0984f96abc8947f046c225c87e47e/'+orgverid+'/0/' + $(this).val() + '/0/1',
+            callback: (response) => response.data.map(function(item) {
+              return {
+                  id: item.positionid,
+                  text: item.name,
+                  strukturalWorklocation: item.worklocationname
+              }
+            })
+          }));
+        });
+
+        $('#struktural-position').change(function(){
+          console.log($(this).select2("data")[0].strukturalWorklocation);
+          $('#struktural-work-location').val($(this).select2("data")[0].strukturalWorklocation);
+        });
       }
+
+
     })
 
+
+
+    // HOMEBASE
     $('#homebaseEvidanceType').select2(data_select2({
       placeholder: 'Select',
       dropdownParent: '#homebaseEvidanceModal',
@@ -210,190 +247,87 @@
       })
     });
 
-    // CREATE EVIDANCE HOMEBASE
-    $('#formEvidanceHomebase').submit(function(event){
-      event.preventDefault();
-      const form = $(this);
-      const DocEviHomebase = new FormData();
-      DocEviHomebase.append('name', $('#homebaseEvidanceTitle').val());
-      DocEviHomebase.append('employeeidentitynumber', $('.employee-identity').val());
-      DocEviHomebase.append('letternumber', $('#homebaseEvidanceNumber').val());
-      DocEviHomebase.append('docsubtypemappingid', $('#homebaseEvidanceType').val());
-      DocEviHomebase.append('start_date', $('#homebaseEvidanceDate').val());
-      DocEviHomebase.append('desc', $('#homebaseEvidanceDesc').val());
-      if ($('#homebaseEvidanceFile')[0].files.length > 0) {
-        DocEviHomebase.append('url', $('#homebaseEvidanceFile')[0].files[0]);
-      }
-      DocEviHomebase.append('_method', 'post');
-      Swal.fire({
-        title: 'Loading...',
-        allowOutsideClick: false,
-        didOpen: () => {
-          Swal.showLoading()
-        },
-      });
-      $.ajax({
-        url: apiUrl + '/1706a7aaeeacd72074f364243a271dd9',
-        type: 'POST',
-        data: DocEviHomebase,
-        contentType: false,
-        processData: false,
-        success: function(response){
-          Swal.close();
-          Swal.fire({
-            position: "center",
-            icon: "success",
-            title: response.message,
-            showConfirmButton: false,
-            timer: 1500
-          });
-          $('#homebaseDocumentId').val(response.docid);
-          $('#homebaseEvidanceModal').modal('hide');
-          $('.evidance-btn').addClass('disabled');
-        },
-        error: function(res){
-          Swal.close();
-          $.each((JSON.parse(res.responseText).data), function(i, e) {
-            toastr.error(e);
-            if (!$(form).find("[name='" + i + "']").hasClass('is-invalid')) {
-              $(form).find("[name='" + i + "']").addClass('is-invalid');
-              $(form).find("[name='" + i + "']").siblings('.invalid-feedback').html(e);
-              if ($(form).find("[name='" + i + "']").is(':radio')) {
-                  $(form).find("[name='" + i + "']").parent().parent()
-                      .siblings(
-                          '.invalid-feedback').html(e);
-              }
-              if ($(form).find("[name='" + i + "']").is(':checkbox')) {
-                  $(form).find("[name='" + i + "']").parent().parent()
-                      .siblings(
-                          '.invalid-feedback').html(e);
-              }
-              if (focus) {
-                  $(form).find("[name='" + i + "']").focus();
-                  focus = false;
-              }
+    // START JABATAN(HOMEBASE)
+      $('#form-homebase').submit(function(event){
+        event.preventDefault();
+        const form = $(this);
+        const formDataHomebase = new FormData();
+        formDataHomebase.append('employeeidentitynumber', $('.employee-identity').val());
+        formDataHomebase.append('positionid', $('#homebasePosition').val());
+        formDataHomebase.append('startdate', $('#homebaseStartdate').val());
+        formDataHomebase.append('activestatus', $('#homebaseActiveStatus').val());
+        formDataHomebase.append('homebasestatus', $('#homebaseHomebaseStatus').val());
+        formDataHomebase.append('_method', 'post');
+        Swal.fire({
+          title: 'Loading...',
+          allowOutsideClick: false,
+          didOpen: () => {
+            Swal.showLoading()
+          },
+        });
+        // CREATE POSITION HISTORY
+        $.ajax({
+          url : apiUrl + '/8156e5d87e6526ec96b2f15fc1881917',
+          type: 'POST',
+          data: formDataHomebase,
+          contentType: false,
+          processData: false,
+          success: function(response){
+            const formMappingDoc = new FormData();
+            formMappingDoc.append('docid', $('#homebaseDocumentId').val());
+            formMappingDoc.append('positionhistoryid', response.positionhistoryid);
+            if ($('.position-history-id').val()) {
+              const formUpdateActivePosition = new FormData();
+              formUpdateActivePosition.append('positionhistoryid', $('.position-history-id').val());
+              formUpdateActivePosition.append('enddate', "{{ now() }}" );
+              formUpdateActivePosition.append('activestatus', 0);
+              formUpdateActivePosition.append('_method', 'PUT');
+              // UPDATE POSITION HISTORY NON ACTIVE
+              $.ajax({
+                url: apiUrl + '/2a6c9948e4750924c0f8b37063f5b81d',
+                type: 'POST',
+                data: formUpdateActivePosition,
+                async: false,
+                contentType: false,
+                processData: false,
+                success: function(res){
+                  Swal.fire({
+                    position: "center",
+                    icon: "success",
+                    title: res.message,
+                    showConfirmButton: false,
+                  });
+                },
+                eror: function(res){
+                  Swal.close();
+                  Swal.fire({
+                    position: "center",
+                    icon: "error",
+                    title: res.responseJSON.message,
+                    showConfirmButton: false,
+                  });
+                }
+              })
             }
-          });
-        }
-      })
-    });
-
-    $('#form-evidance-delegation').submit(function(e){
-      e.preventDefault();
-      const form = $(this);
-      const formDataDelegationEvidance = new FormData();
-      formDataDelegationEvidance.append('employeeidentitynumber', $('.employee-nrp').val());
-      formDataDelegationEvidance.append('name', $('#delegationEvidanceTitle').val());
-      formDataDelegationEvidance.append('letternumber', $('#delegationEvidanceNumber').val());
-      formDataDelegationEvidance.append('start_date', $('#delegationEvidanceDate').val());
-      formDataDelegationEvidance.append('desc', $('#delegationEvidanceDesc').val());
-      if ($('#delegationEvidanceFile')[0].files.length > 0) {
-        formDataDelegationEvidance.append('url', $('#delegationEvidanceFile')[0].files[0]);
-      }
-      formDataDelegationEvidance.append('_method', 'post');
-      Swal.fire({
-        title: 'Loading...',
-        allowOutsideClick: false,
-        didOpen: () => {
-          Swal.showLoading()
-        },
-      });
-      $.ajax({
-        url: apiUrl + '/e59c590b94400a3e35d13a35fcce58af',
-        type: 'POST',
-        data: formDataDelegationEvidance,
-        contentType: false,
-        processData: false,
-        success: function(response){
-          Swal.close();
-          Swal.fire({
-            position: "center",
-            icon: "success",
-            title: response.message,
-            showConfirmButton: false,
-            timer: 1500
-          });
-          $('#delegationDocumentId').val(response.docid);
-          $('#delegationEvidanceModal').modal('hide');
-        },
-        error: function(res){
-          Swal.close();
-          $.each((JSON.parse(res.responseText).data), function(i, e) {
-            toastr.error(e);
-            if (!$(form).find("[name='" + i + "']").hasClass('is-invalid')) {
-              $(form).find("[name='" + i + "']").addClass('is-invalid');
-              $(form).find("[name='" + i + "']").siblings('.invalid-feedback').html(e);
-              if ($(form).find("[name='" + i + "']").is(':radio')) {
-                  $(form).find("[name='" + i + "']").parent().parent()
-                      .siblings(
-                          '.invalid-feedback').html(e);
-              }
-              if ($(form).find("[name='" + i + "']").is(':checkbox')) {
-                  $(form).find("[name='" + i + "']").parent().parent()
-                      .siblings(
-                          '.invalid-feedback').html(e);
-              }
-              if (focus) {
-                  $(form).find("[name='" + i + "']").focus();
-                  focus = false;
-              }
-            }
-          });
-        }
-      })
-    });
-
-    $('#form-homebase').submit(function(event){
-      event.preventDefault();
-      const form = $(this);
-      const formDataHomebase = new FormData();
-      formDataHomebase.append('employeeidentitynumber', $('.employee-identity').val());
-      formDataHomebase.append('positionid', $('#homebasePosition').val());
-      formDataHomebase.append('startdate', $('#homebaseStartdate').val());
-      formDataHomebase.append('activestatus', $('#homebaseActiveStatus').val());
-      formDataHomebase.append('homebasestatus', $('#homebaseHomebaseStatus').val());
-      formDataHomebase.append('_method', 'post');
-      Swal.fire({
-        title: 'Loading...',
-        allowOutsideClick: false,
-        didOpen: () => {
-          Swal.showLoading()
-        },
-      });
-      // CREATE POSITION HISTORY
-      $.ajax({
-        url : apiUrl + '/8156e5d87e6526ec96b2f15fc1881917',
-        type: 'POST',
-        data: formDataHomebase,
-        contentType: false,
-        processData: false,
-        success: function(response){
-          const formMappingDoc = new FormData();
-          formMappingDoc.append('docid', $('#homebaseDocumentId').val());
-          formMappingDoc.append('positionhistoryid', response.positionhistoryid);
-          if ($('.position-history-id').val()) {
-            const formUpdateActivePosition = new FormData();
-            formUpdateActivePosition.append('positionhistoryid', $('.position-history-id').val());
-            formUpdateActivePosition.append('enddate', "{{ now() }}" );
-            formUpdateActivePosition.append('activestatus', 0);
-            formUpdateActivePosition.append('_method', 'PUT');
-            // UPDATE POSITION HISTORY NON ACTIVE
+            // CREATE POSITION HISTORY DOCUMENT
             $.ajax({
-              url: apiUrl + '/2a6c9948e4750924c0f8b37063f5b81d',
+              url: apiUrl + '/fe2c95096b1913e64661a5add605dd70',
               type: 'POST',
-              data: formUpdateActivePosition,
-              async: false,
+              data: formMappingDoc,
               contentType: false,
               processData: false,
-              success: function(res){
+              success: function(response){
+                Swal.close();
                 Swal.fire({
                   position: "center",
                   icon: "success",
-                  title: res.message,
+                  title: response.message,
                   showConfirmButton: false,
                 });
+                $('.btn-homebase').addClass('disabled');
+                location.href = baseUrl + '/kelola-posisi';
               },
-              eror: function(res){
+              error: function(res){
                 Swal.close();
                 Swal.fire({
                   position: "center",
@@ -403,113 +337,224 @@
                 });
               }
             })
+          },
+          error: function(res){
+            Swal.close();
+            Swal.fire({
+              position: "center",
+              icon: "error",
+              title: res.responseJSON.message,
+              showConfirmButton: false,
+              timer: 1500
+            });
           }
-          // CREATE POSITION HISTORY DOCUMENT
-          $.ajax({
-            url: apiUrl + '/fe2c95096b1913e64661a5add605dd70',
-            type: 'POST',
-            data: formMappingDoc,
-            contentType: false,
-            processData: false,
-            success: function(response){
-              Swal.close();
-              Swal.fire({
-                position: "center",
-                icon: "success",
-                title: response.message,
-                showConfirmButton: false,
-              });
-              $('.btn-homebase').addClass('disabled');
-              location.href = baseUrl + '/kelola-posisi';
-            },
-            error: function(res){
-              Swal.close();
-              Swal.fire({
-                position: "center",
-                icon: "error",
-                title: res.responseJSON.message,
-                showConfirmButton: false,
-              });
-            }
-          })
-        },
-        error: function(res){
-          Swal.close();
-          Swal.fire({
-            position: "center",
-            icon: "error",
-            title: res.responseJSON.message,
-            showConfirmButton: false,
-            timer: 1500
-          });
-        }
+        })
       })
-    })
 
-    // DELEGATION FORM
-    $('#form-delegation').submit(function(event){
-      event.preventDefault();
-      const form = $(this);
-      const formDataDelegation = new FormData();
-      formDataDelegation.append('employeeidentitynumber', $('.employee-identity').val());
-      formDataDelegation.append('positionid', $('#delegation-position').val());
-      formDataDelegation.append('positiontypeid', $('#delegation-type').val());
-      formDataDelegation.append('startdate', $('#delegationStartdate').val());
-      formDataDelegation.append('enddate', $('#delegationEnddate').val());
-      formDataDelegation.append('_method', 'post');
-      Swal.fire({
-        title: 'Loading...',
-        allowOutsideClick: false,
-        didOpen: () => {
-          Swal.showLoading()
-        },
-      });
-      // CREATE DELEGATION HISTORY
-      $.ajax({
-        url: apiUrl + '/af4af0cdc76361d810474c1d184a985a',
-        type: 'POST',
-        data: formDataDelegation,
-        contentType: false,
-        processData: false,
-        success: function(response){
-          const formMappingDocDelegation = new FormData();
-          formMappingDocDelegation.append('docid', $('#delegationDocumentId').val());
-          formMappingDocDelegation.append('delegationhistoryid', response.delegationhistoryid);
-
-          // MAPPING DOC
-          $.ajax({
-            url: apiUrl + '/99f411b3f19e6f880849cccea0536150',
-            type: 'POST',
-            data: formMappingDocDelegation,
-            contentType: false,
-            processData: false,
-            success: function(res){
-              Swal.close();
-              Swal.fire({
-                position: "center",
-                icon: "success",
-                title: res.message,
-                showConfirmButton: false,
-                timer: 1500
-              });
-              $('.btn-delegation').addClass('disabled');
-              location.reload();
-            }
-          });
-        },
-        error: function(res){
-          Swal.close();
-          Swal.fire({
-            position: "center",
-            icon: "error",
-            title: res.responseJSON.message,
-            showConfirmButton: false,
-            timer: 1500
-          });
-          location.reload();
+      // EVIDANCE HOMEBASE
+      $('#formEvidanceHomebase').submit(function(event){
+        event.preventDefault();
+        const form = $(this);
+        const DocEviHomebase = new FormData();
+        DocEviHomebase.append('name', $('#homebaseEvidanceTitle').val());
+        DocEviHomebase.append('employeeidentitynumber', $('.employee-identity').val());
+        DocEviHomebase.append('letternumber', $('#homebaseEvidanceNumber').val());
+        DocEviHomebase.append('docsubtypemappingid', $('#homebaseEvidanceType').val());
+        DocEviHomebase.append('start_date', $('#homebaseEvidanceDate').val());
+        DocEviHomebase.append('desc', $('#homebaseEvidanceDesc').val());
+        if ($('#homebaseEvidanceFile')[0].files.length > 0) {
+          DocEviHomebase.append('url', $('#homebaseEvidanceFile')[0].files[0]);
         }
+        DocEviHomebase.append('_method', 'post');
+        Swal.fire({
+          title: 'Loading...',
+          allowOutsideClick: false,
+          didOpen: () => {
+            Swal.showLoading()
+          },
+        });
+        $.ajax({
+          url: apiUrl + '/1706a7aaeeacd72074f364243a271dd9',
+          type: 'POST',
+          data: DocEviHomebase,
+          contentType: false,
+          processData: false,
+          success: function(response){
+            Swal.close();
+            Swal.fire({
+              position: "center",
+              icon: "success",
+              title: response.message,
+              showConfirmButton: false,
+              timer: 1500
+            });
+            $('#homebaseDocumentId').val(response.docid);
+            $('#homebaseEvidanceModal').modal('hide');
+            $('.evidance-btn').addClass('disabled');
+          },
+          error: function(res){
+            Swal.close();
+            $.each((JSON.parse(res.responseText).data), function(i, e) {
+              toastr.error(e);
+              if (!$(form).find("[name='" + i + "']").hasClass('is-invalid')) {
+                $(form).find("[name='" + i + "']").addClass('is-invalid');
+                $(form).find("[name='" + i + "']").siblings('.invalid-feedback').html(e);
+                if ($(form).find("[name='" + i + "']").is(':radio')) {
+                    $(form).find("[name='" + i + "']").parent().parent()
+                        .siblings(
+                            '.invalid-feedback').html(e);
+                }
+                if ($(form).find("[name='" + i + "']").is(':checkbox')) {
+                    $(form).find("[name='" + i + "']").parent().parent()
+                        .siblings(
+                            '.invalid-feedback').html(e);
+                }
+                if (focus) {
+                    $(form).find("[name='" + i + "']").focus();
+                    focus = false;
+                }
+              }
+            });
+          }
+        })
       });
-    })
+    // END JABATAN(HOMEBASE)
+
+    // START STRUKTURAL(JABATAN STRUKTURAL)
+
+    // END STRUKTURAL(JABATAN STRUKTURAL)
+
+    // START DELEGATION(PENUGASAN)
+      $('#form-delegation').submit(function(event){
+        event.preventDefault();
+        const form = $(this);
+        const formDataDelegation = new FormData();
+        formDataDelegation.append('employeeidentitynumber', $('.employee-identity').val());
+        formDataDelegation.append('positionid', $('#delegation-position').val());
+        formDataDelegation.append('positiontypeid', $('#delegation-type').val());
+        formDataDelegation.append('startdate', $('#delegationStartdate').val());
+        formDataDelegation.append('enddate', $('#delegationEnddate').val());
+        formDataDelegation.append('_method', 'post');
+        Swal.fire({
+          title: 'Loading...',
+          allowOutsideClick: false,
+          didOpen: () => {
+            Swal.showLoading()
+          },
+        });
+        // CREATE DELEGATION HISTORY
+        $.ajax({
+          url: apiUrl + '/af4af0cdc76361d810474c1d184a985a',
+          type: 'POST',
+          data: formDataDelegation,
+          contentType: false,
+          processData: false,
+          success: function(response){
+            const formMappingDocDelegation = new FormData();
+            formMappingDocDelegation.append('docid', $('#delegationDocumentId').val());
+            formMappingDocDelegation.append('delegationhistoryid', response.delegationhistoryid);
+
+            // MAPPING DOC
+            $.ajax({
+              url: apiUrl + '/99f411b3f19e6f880849cccea0536150',
+              type: 'POST',
+              data: formMappingDocDelegation,
+              contentType: false,
+              processData: false,
+              success: function(res){
+                Swal.close();
+                Swal.fire({
+                  position: "center",
+                  icon: "success",
+                  title: res.message,
+                  showConfirmButton: false,
+                  timer: 1500
+                });
+                $('.btn-delegation').addClass('disabled');
+                location.reload();
+              }
+            });
+          },
+          error: function(res){
+            Swal.close();
+            Swal.fire({
+              position: "center",
+              icon: "error",
+              title: res.responseJSON.message,
+              showConfirmButton: false,
+              timer: 1500
+            });
+            location.reload();
+          }
+        });
+      })
+
+      // EVIDANCE DELEGATION
+      $('#form-evidance-delegation').submit(function(e){
+        e.preventDefault();
+        const form = $(this);
+        const formDataDelegationEvidance = new FormData();
+        formDataDelegationEvidance.append('employeeidentitynumber', $('.employee-nrp').val());
+        formDataDelegationEvidance.append('name', $('#delegationEvidanceTitle').val());
+        formDataDelegationEvidance.append('letternumber', $('#delegationEvidanceNumber').val());
+        formDataDelegationEvidance.append('start_date', $('#delegationEvidanceDate').val());
+        formDataDelegationEvidance.append('desc', $('#delegationEvidanceDesc').val());
+        if ($('#delegationEvidanceFile')[0].files.length > 0) {
+          formDataDelegationEvidance.append('url', $('#delegationEvidanceFile')[0].files[0]);
+        }
+        formDataDelegationEvidance.append('_method', 'post');
+        Swal.fire({
+          title: 'Loading...',
+          allowOutsideClick: false,
+          didOpen: () => {
+            Swal.showLoading()
+          },
+        });
+        $.ajax({
+          url: apiUrl + '/e59c590b94400a3e35d13a35fcce58af',
+          type: 'POST',
+          data: formDataDelegationEvidance,
+          contentType: false,
+          processData: false,
+          success: function(response){
+            Swal.close();
+            Swal.fire({
+              position: "center",
+              icon: "success",
+              title: response.message,
+              showConfirmButton: false,
+              timer: 1500
+            });
+            $('#delegationDocumentId').val(response.docid);
+            $('#delegationEvidanceModal').modal('hide');
+          },
+          error: function(res){
+            Swal.close();
+            $.each((JSON.parse(res.responseText).data), function(i, e) {
+              toastr.error(e);
+              if (!$(form).find("[name='" + i + "']").hasClass('is-invalid')) {
+                $(form).find("[name='" + i + "']").addClass('is-invalid');
+                $(form).find("[name='" + i + "']").siblings('.invalid-feedback').html(e);
+                if ($(form).find("[name='" + i + "']").is(':radio')) {
+                    $(form).find("[name='" + i + "']").parent().parent()
+                        .siblings(
+                            '.invalid-feedback').html(e);
+                }
+                if ($(form).find("[name='" + i + "']").is(':checkbox')) {
+                    $(form).find("[name='" + i + "']").parent().parent()
+                        .siblings(
+                            '.invalid-feedback').html(e);
+                }
+                if (focus) {
+                    $(form).find("[name='" + i + "']").focus();
+                    focus = false;
+                }
+              }
+            });
+          }
+        })
+      });
+    // END DELEGATION(PENUGASAN)
   });
 </script>
 @endsection
@@ -611,6 +656,9 @@
 
 {{-- MODAL HOMEBASE EVIDANCE --}}
 @include('content.structure-organization.modals.homebase-evidance')
+
+{{-- STRUKTURAL EVIDANCE MODAL --}}
+@include('content.structure-organization.modals.struktural-evidance')
 
 {{-- DELEGATION EVIDANCE MODAL --}}
 @include('content.structure-organization.modals.delegation-evidance')
