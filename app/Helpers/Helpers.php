@@ -248,26 +248,6 @@ if (!function_exists('day_work')) {
       return $day_work;
   }
 }
-if (!function_exists('kehadiran_by_keterangan')) {
-  function kehadiran_by_keterangan($keterangan)
-  {
-      $data = explode('-', request('bulan', date('Y-m')));
-      return Present::whereUserId(session('user')->id)->whereMonth('tanggal', $data[1])->whereYear('tanggal', $data[0])->whereKeterangan($keterangan)->count();
-  }
-}
-if (!function_exists('user_hadir_by_keterangan')) {
-  function user_hadir_by_keterangan($keterangan, $user_id)
-  {
-      $data = explode('-', request('bulan', date('Y-m')));
-      return Present::whereUserId($user_id)->whereMonth('tanggal', $data[1])->whereYear('tanggal', $data[0])->whereKeterangan($keterangan)->count();
-  }
-}
-if (!function_exists('all_kehadiran_by_keterangan')) {
-  function all_kehadiran_by_keterangan($keterangan)
-  {
-      return Present::whereTanggal(request('tanggal', date('Y-m-d')))->whereKeterangan($keterangan)->count();
-  }
-}
 if (!function_exists('sso')) {
   function sso($url)
   {

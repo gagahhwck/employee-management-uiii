@@ -22,20 +22,9 @@
 @section('page-script')
 <script>
   sort_table();
-  $('#nominal').keyup(function() {
-    var nominal = $(this).val();
-    var formattedNominal = formatCurrency(nominal);
-    $(this).val(formattedNominal);
-  });
-
-  function formatCurrency(nominal) {
-    var numberString = nominal.replace(/[^0-9]/g, '');
-    var formattedNumber = Number(numberString).toLocaleString('id-ID');
-    return formattedNumber;
-  }
   $('document').ready(function(){
     ajax_remove('.remove', response => location.reload());
-
+    ajax_submit('#form-pendapatan', response => location.reload());
     $.each($('.thousand'), function (key, item) {
         new Cleave(item, {numeral: true, numeralDecimalMark: ',', delimiter: '.'});
     });
@@ -96,7 +85,7 @@
     }));
 
     $('#employment_rank_id').select2(data_select2({
-      placeholder: 'Select Position',
+      placeholder: 'Select Employment Rank',
       dropdownParent: '#modal-pendapatan',
       url: apiUrl + '/06142ac7337f51ef376672a4ffc45338',
       callback: (response) => response.data.map(function(item) {
@@ -108,7 +97,7 @@
     }));
 
     $('#status_kepegawaian_id').select2(data_select2({
-      placeholder: 'Select Position',
+      placeholder: 'Select Employment Status',
       dropdownParent: '#modal-pendapatan',
       url: apiUrl + '/b26a98ce2dcf27a19d94ffc201d1b328',
       callback: (response) => response.data.map(function(item) {
@@ -119,6 +108,29 @@
       })
     }));
 
+    $('#jenjang_pendidikan_id').select2(data_select2({
+      placeholder: 'Select Educational Level',
+      dropdownParent: '#modal-pendapatan',
+      url: apiUrl + '/87db2096cef82b7759f23a7961a01962',
+      callback: (response) => response.data.map(function(item) {
+        return {
+            id: item.id,
+            text: item.name,
+        }
+      })
+    }));
+
+    $('#jabatan_fungsional_id').select2(data_select2({
+      placeholder: 'Select Employment Rank',
+      dropdownParent: '#modal-pendapatan',
+      url: apiUrl + '/79663a73db8d080be13ee387c057585d',
+      callback: (response) => response.data.map(function(item) {
+        return {
+            id: item.id,
+            text: item.name,
+        }
+      })
+    }));
 
     $('#status_kepegawaian_import_id').select2(data_select2({
       placeholder: 'Select Position',
@@ -155,85 +167,6 @@
         }
       })
     }));
-
-    $('#form-pendapatan').submit(function(event){
-      event.preventDefault();
-      const form = $(this);
-      const formPendapatan = new FormData();
-      formPendapatan.append('id', $('#id_pendapatan').val() ?? "");
-      formPendapatan.append('nama', $('#nama_pendapatan').val());
-      formPendapatan.append('tipe_pendapatan_id', $('#tipe_pendapatan_id').val());
-      Swal.fire({
-        title: 'Please Wait !',
-        html: 'Saving data...',
-        allowOutsideClick: false,
-        allowEscapeKey: false,
-        didOpen: () => {
-          Swal.showLoading();
-        },
-      });
-      $.ajax({
-        url: apiUrl + '/pendapatan',
-        type: 'POST',
-        data: formPendapatan,
-        processData: false,
-        contentType: false,
-        success: function(response){
-          Swal.close();
-          if ($('#id_pendapatan').val()){
-            Swal.fire({
-              position: "center",
-              icon: "success",
-              title: response.message,
-              showConfirmButton: false,
-              timer: 1500
-            });
-            location.reload();
-          } else {
-            Swal.fire({
-              title: "Add More Income Reference?",
-              icon: "info",
-              showCancelButton: true,
-              confirmButtonColor: "#3085d6",
-              cancelButtonColor: "#d33",
-              confirmButtonText: "Yes"
-            }).then((result) => {
-              if (result.isConfirmed) {
-                $('#modal-pendapatan').modal('show');
-                $('#id_pendapatan').val('');
-                $('#componentName').val('');
-                $('#tipe_pendapatan_id').html('');
-                $('#persentaseComponent').val('');
-                $('#descComponent').val('');
-              } else {
-                $('#modal-pendapatan').modal('hide');
-                location.reload();
-              }
-            });
-          }
-        },
-        error: function(response){
-          Swal.close();
-          $.each((JSON.parse(response.responseText).data), function(i, e) {
-            toastr.error(e);
-            if (!$(form).find("[name='" + i + "']").hasClass('is-invalid')) {
-              $(form).find("[name='" + i + "']").addClass('is-invalid');
-              $(form).find("[name='" + i + "']").siblings('.invalid-feedback').html(e);
-              if ($(form).find("[name='" + i + "']").is(':radio')) {
-                  $(form).find("[name='" + i + "']").parent().parent().siblings('.invalid-feedback').html(e);
-              }
-              if ($(form).find("[name='" + i + "']").is(':checkbox')) {
-                  $(form).find("[name='" + i + "']").parent().parent().siblings('.invalid-feedback').html(e);
-              }
-              if (focus) {
-                  $(form).find("[name='" + i + "']").focus();
-                  focus = false;
-              }
-            }
-          });
-        }
-      })
-    });
   });
 </script>
 @endsection
@@ -265,7 +198,7 @@
             </button>
 
             @permission('pendapatan-store')
-              <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="dropdown">
+              <button type="button" class="btn btn-sm btn-dark" data-bs-toggle="dropdown">
                   <i class="bx bx-menu"></i>
               </button>
               <div class="dropdown-menu dropdown-menu-end">
@@ -306,7 +239,7 @@
               <a class="th-link" href="#" data-sort="nominal">{{ lang('Nominal') }}</a>
             </th>
             <th class="align-middle py-2">
-              <a class="th-link" href="#" data-sort="jenjang_pendidikan">{{ lang('Educational Rank') }}</a>
+              <a class="th-link" href="#" data-sort="jenjang_pendidikan">{{ lang('Educational Level') }}</a>
             </th>
             <th class="align-middle py-2">
               <a class="th-link" href="#" data-sort="jabatan_fungsional">{{ lang('Functional Rank') }}</a>
@@ -375,7 +308,7 @@
         <h5 id="title-pendapatan"></h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
-      <form id="form-pendapatan">
+      <form id="form-pendapatan" action="{{ api_url('/pendapatan') }}" method="POST">
         @csrf
         <div class="modal-body">
           <input type="hidden" id="id_pendapatan" name="id">
@@ -397,6 +330,16 @@
           <div class="mb-2">
             <label class="form-label"></label>{{ lang('Employment Status') }}</label>
             <select class="form-select" name="status_kepegawaian_id" id="status_kepegawaian_id"></select>
+            <span class="invalid-feedback"></span>
+          </div>
+          <div class="mb-2">
+            <label class="form-label"></label>{{ lang('Educational Level') }}</label>
+            <select class="form-select" name="jenjang_pendidikan_id" id="jenjang_pendidikan_id"></select>
+            <span class="invalid-feedback"></span>
+          </div>
+          <div class="mb-2">
+            <label class="form-label"></label>{{ lang('Functional Rank') }}</label>
+            <select class="form-select" name="jabatan_fungsional_id" id="jabatan_fungsional_id"></select>
             <span class="invalid-feedback"></span>
           </div>
           <div class="mb-2">
