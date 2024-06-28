@@ -250,7 +250,7 @@ $('document').ready(function(){
           <tbody>
             @foreach ($response->data as $item)
             <tr>
-              <td><input class="checkEachValidation" type="checkbox" name="id" data-user_id="{{ $item->user_id }}" value="{{ $item->id }}" {{ $item->verified_by != null ? 'disabled' : '' }}></td>
+              <td><input class="{{ $item->to_verified_by != null ? 'disabled' : 'checkEachValidation' }}" type="checkbox" name="id" data-user_id="{{ $item->user_id }}" value="{{ $item->id }}" {{ $item->to_verified_by != null ? 'disabled' : '' }}></td>
               <td>{{ no($response,$loop) }}</td>
               <td class="align-middle">
                   <div class="d-inline-flex align-items-center">

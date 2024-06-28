@@ -78,7 +78,7 @@ class ManagementPayrollController extends Controller
 
   public function income_reference()
   {
-    $response = json_decode(http_request('get', '/pendapatan/', array_merge(['include' => 'tipe_pendapatan,employment_rank,status_kepegawaian,posisi', 'get_all' => 'true'], request()->all())));
+    $response = json_decode(http_request('get', '/pendapatan', array_merge(request()->all())));
     return view('content.payroll.income-reference', compact('response'));
   }
 }

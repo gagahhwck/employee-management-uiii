@@ -21,7 +21,7 @@
 
 @section('page-script')
 <script>
-
+  sort_table();
   $('#nominal').keyup(function() {
     var nominal = $(this).val();
     var formattedNominal = formatCurrency(nominal);
@@ -34,8 +34,6 @@
     return formattedNumber;
   }
   $('document').ready(function(){
-    table_datatable('#table-pendapatan', 0, 'asc', 20);
-
     ajax_remove('.remove', response => location.reload());
 
     $.each($('.thousand'), function (key, item) {
@@ -259,78 +257,114 @@
         <h5>{{ lang('Income Reference Management') }}</h5>
       </div>
       <div class="col-12 col-md-8 d-flex align-items-center justify-content-center justify-content-md-end gap-2">
-          @permission('pendapatan-store')
-            <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="dropdown">
-                <i class="bx bx-menu"></i>
+        <form>
+          <div class="input-group">
+            <input type="text" class="form-control" name="q" placeholder="Search ..." value="{{ request()->q }}">
+            <button class="btn btn-outline-secondary" type="submit">
+                <i class="fas fa-search"></i>
             </button>
-            <div class="dropdown-menu dropdown-menu-end">
-              <button class="dropdown-item add-pendapatan" type="button"><i class="fas fa-plus"></i> {{ lang('Add Data') }}</button>
-              <button class="dropdown-item import-pendapatan" type="button"><i class="fa-solid fa-file-import"></i> {{ lang('Import') }}</button>
-            </div>
-          @endpermission
+
+            @permission('pendapatan-store')
+              <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="dropdown">
+                  <i class="bx bx-menu"></i>
+              </button>
+              <div class="dropdown-menu dropdown-menu-end">
+                <button class="dropdown-item add-pendapatan" type="button"><i class="fas fa-plus"></i> {{ lang('Add Data') }}</button>
+                <button class="dropdown-item import-pendapatan" type="button"><i class="fa-solid fa-file-import"></i> {{ lang('Import') }}</button>
+              </div>
+            @endpermission
+          </div>
+        </form>
       </div>
     </div>
   </div>
-  <div class="card-body">
+  <div class="card-datatable">
     <div class="table-responsive">
       <table class="table table-sm table-hover table-striped" id="table-pendapatan">
         <thead class="table-dark">
           <tr>
             <th>{{ lang('No') }}</th>
-            <th>{{ lang('Name Income') }}</th>
-            <th>{{ lang('Position') }}</th>
-            <th>{{ lang('Employment Rank') }}</th>
-            <th>{{ lang('Employment Status') }}</th>
-            <th>{{ lang('Type Income') }}</th>
-            <th>{{ lang('Long Time Working') }}</th>
-            <th>{{ lang('Nominal') }}</th>
-            <th>{{ lang('Description') }}</th>
-            <th>{{ lang('Action') }}</th>
+            <th class="align-middle py-2">
+              <a class="th-link" href="#" data-sort="nama">{{ lang('Name Income') }}</a>
+            </th>
+            <th class="align-middle py-2">
+              <a class="th-link" href="#" data-sort="posisi">{{ lang('Position') }}</a>
+            </th>
+            <th class="align-middle py-2">
+              <a class="th-link" href="#" data-sort="employment_rank">{{ lang('Employment Rank') }}</a>
+            </th>
+            <th class="align-middle py-2">
+              <a class="th-link" href="#" data-sort="status_kepegawaian">{{ lang('Employment Status') }}</a>
+            </th>
+            <th class="align-middle py-2">
+              <a class="th-link" href="#" data-sort="tipe_pendapatan">{{ lang('Type Income') }}</a>
+            </th>
+            <th class="align-middle py-2">
+              <a class="th-link" href="#" data-sort="lama_kerja">{{ lang('Long Time Working') }}</a>
+            </th>
+            <th class="align-middle py-2">
+              <a class="th-link" href="#" data-sort="nominal">{{ lang('Nominal') }}</a>
+            </th>
+            <th class="align-middle py-2">
+              <a class="th-link" href="#" data-sort="jenjang_pendidikan">{{ lang('Educational Rank') }}</a>
+            </th>
+            <th class="align-middle py-2">
+              <a class="th-link" href="#" data-sort="jabatan_fungsional">{{ lang('Functional Rank') }}</a>
+            </th>
+            <th class="align-middle py-2">{{ lang('Action') }}</th>
           </tr>
         </thead>
         <tbody>
-          @foreach ($response->data as $item)
-          <tr>
-            <td class="text-center">{{ no($response,$loop) }}</td>
-            <td>{{ $item->nama ?? '-' }}</td>
-            <td>{{ $item->posisi->detail_name ?? '-' }}</td>
-            <td>{{ $item->employment_rank->group ? str_replace('Gol. ','',$item->employment_rank->group) :  '-' }}</td>
-            <td>{{ $item->status_kepegawaian->name ?? '-' }}</td>
-            <td>{{ $item->tipe_pendapatan->nama ?? '-' }}</td>
-            <td>{{ $item->lama_kerja .' '. lang('Year')}}</td>
-            <td>{{ number_format($item->nominal, 0, ',','.') }}</td>
-            <td>{{ $item->keterangan }}</td>
-            <td>
-              @permission('pendapatan-store')
-                <button class="btn px-1 edit-pendapatan"
-                  data-bs-toggle="tooltip"
-                  data-id="{{ $item->id }}"
-                  data-nama="{{ $item->nama }}"
-                  data-employment_rank_id="{{ $item->employment_rank->id }}"
-                  data-employment_rank="{{ str_replace('Gol. ', '', $item->employment_rank->group) }}"
-                  data-position_id="{{ $item->posisi->id ?? '-' }}"
-                  data-position="{{ $item->posisi->detail_name ?? '-' }}"
-                  data-status_kepegawaian_id="{{ $item->status_kepegawaian->id ?? '-' }}"
-                  data-status_kepegawaian="{{ $item->status_kepegawaian->detail_name ?? '-' }}"
-                  data-tipe_pendapatan_id="{{ $item->tipe_pendapatan->id ?? '-' }}"
-                  data-tipe_pendapatan="{{ $item->tipe_pendapatan->nama ?? '-' }}"
-                  data-lama_kerja="{{ $item->lama_kerja }}"
-                  data-nominal="{{ number_format($item->nominal, 0, ',','.') }}"
-                  data-keterangan="{!! $item->keterangan !!}"
-                  title="{{ lang('Edit Income') }}"
-                >
-                  <i class="text-warning fa-solid fa-pen-to-square"></i>
-                </button>
-              @endpermission
-              @permission('pendapatan-delete')
-                <button class="btn remove p-2" data-url="{{ api_url('/pendapatan/' . $item->id) }}" data-bs-toggle="tooltip" title="{{ lang('Delete Component') }}"><i class="text-danger fa-solid fa-trash"></i></button>
-              @endpermission
-            </td>
-          </tr>
-          @endforeach
+          @forelse ($response->data as $item)
+            <tr>
+              <td class="text-center">{{ no($response,$loop) }}</td>
+              <td>{{ $item->nama }}</td>
+              <td>{{ $item->posisi }}</td>
+              <td>{{ $item->employment_rank ? str_replace('Gol. ','',$item->employment_rank) :  '-' }}</td>
+              <td>{{ $item->status_kepegawaian }}</td>
+              <td>{{ $item->tipe_pendapatan }}</td>
+              <td>{{ $item->lama_kerja .' '. lang('Year')}}</td>
+              <td>{{ number_format($item->nominal, 0, ',','.') }}</td>
+              <td>{{ $item->jenjang_pendidikan }}</td>
+              <td>{{ $item->jabatan_fungsional }}</td>
+              <td>
+                @permission('pendapatan-store')
+                  <button class="btn px-1 edit-pendapatan"
+                    data-bs-toggle="tooltip"
+                    data-id="{{ $item->id }}"
+                    data-nama="{{ $item->nama }}"
+                    data-employment_rank_id="{{ $item->employment_rank_id }}"
+                    data-employment_rank="{{ str_replace('Gol. ', '', $item->employment_rank) }}"
+                    data-position_id="{{ $item->posisi_id }}"
+                    data-position="{{ $item->posisi }}"
+                    data-status_kepegawaian_id="{{ $item->status_kepegawaian_id }}"
+                    data-status_kepegawaian="{{ $item->status_kepegawaian }}"
+                    data-tipe_pendapatan_id="{{ $item->tipe_pendapatan_id }}"
+                    data-tipe_pendapatan="{{ $item->tipe_pendapatan }}"
+                    data-lama_kerja="{{ $item->lama_kerja }}"
+                    data-nominal="{{ number_format($item->nominal, 0, ',','.') }}"
+                    data-keterangan="{!! $item->keterangan !!}"
+                    title="{{ lang('Edit Income') }}"
+                  >
+                    <i class="text-warning fa-solid fa-pen-to-square"></i>
+                  </button>
+                @endpermission
+                @permission('pendapatan-delete')
+                  <button class="btn remove p-2" data-url="{{ api_url('/pendapatan/' . $item->id) }}" data-bs-toggle="tooltip" title="{{ lang('Delete Component') }}"><i class="text-danger fa-solid fa-trash"></i></button>
+                @endpermission
+              </td>
+            </tr>
+          @empty
+            <tr>
+              <td colspan="11" class="text-center">{{ lang('Data Not Found') }}</td>
+            </tr>
+          @endforelse
         </tbody>
       </table>
     </div>
+  </div>
+  <div class="card-footer text-center py-0">
+    @include('_partials.pagination', ['paginator' => $response])
   </div>
 </div>
 

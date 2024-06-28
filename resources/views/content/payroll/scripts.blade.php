@@ -26,7 +26,7 @@
       return;
     } else {
       $.ajax({
-        url: apiUrl + '/employees/'+idCard+'?include=mapping_employee_user.user,position_history.position.position_category,bank_account.bank,employment_status_history,employment_rank_function_history.employment_rank,families',
+        url: apiUrl + '/employees/'+idCard+'?attributes=lama_kerja_tahun&include=mapping_employee_user.user,position_history.position.position_category,bank_account.bank,employment_status_history,employment_rank_function_history.employment_rank,families,education_history',
         type: 'GET',
         success: function(response){
           responseEmployee = response.data;
@@ -41,67 +41,59 @@
           formDataEmployees.append('bank', response.data.bank_account ? (response.data.bank_account.bank ? response.data.bank_account.bank.detail_name : '') : '');
           formDataEmployees.append('riwayat_ptkp_id', response.data.mapping_employee_user ? (response.data.mapping_employee_user.user ? (response.data.mapping_employee_user.user.ptkp ? response.data.mapping_employee_user.user.ptkp.ptkp_id :'') : '') : '');
           formDataEmployees.append('status', 0);
-          let employeeRankId = response.data.employment_rank_function_history ? response.data.employment_rank_function_history.employment_rank_id : '';
-          let employmentCategoryId = response.data.employment_status_history ? response.data.employment_status_history.employment_category_id : '';
-          let basicSalary = 0;
-          if (employeeRankId == '' || employeeRankId == null) {
-            errorHtml += '<li>Employment Rank for '+ responseEmployee.fullname +' is not set yet</li>';
-            $('#progress').css('width', (index + 1) * 100 / $('#employeeLists').val().length + '%');
-            getEmployeeSalary(index + 1, resPeriodId, errorHtml);
-          } else {
-            $.ajax({
-              url: apiUrl + '/penggajian',
-              type: 'POST',
-              data: formDataEmployees,
-              contentType: false,
-              processData: false,
-              success: function(response){
-                let penggajianId = response.data.id;
-                if (responseEmployee.mapping_employee_user != null) {
-                  const workStartDate = moment(response.data.work_start_date);
-                  const currentDate = moment();
-                  const duration = moment.duration(currentDate.diff(workStartDate));
-                  const yearsOfWork = duration.years();
-                  if (employmentCategoryId == 2) {
-                    $.ajax({
-                      url: apiUrl + '/pendapatan?filters[employment_rank_id]='+employeeRankId+'&filters[lama_kerja]='+yearsOfWork+'&filters[tipe_pendapatan_id]=1',
-                      type: 'GET',
-                      success: function(response){
-                        if (response.data.length == 0) {
-                          basicSalary = {"nominal": 0};
-                          bebanGaji(penggajianId, index, basicSalary, resPeriodId, employeeRankId, yearsOfWork, responseEmployee, errorHtml);
-                        } else {
-                          $.each(response.data, function(i, salary){
-                            if (i == 0) {
-                              basicSalary = salary;
-                              bebanGaji(penggajianId, index, basicSalary, resPeriodId, employeeRankId, yearsOfWork, responseEmployee, errorHtml);
-                            }
-                          });
-                        }
+          let basicSalary = {"nominal": 0};
+          $.ajax({
+            url: apiUrl + '/penggajian',
+            type: 'POST',
+            data: formDataEmployees,
+            contentType: false,
+            processData: false,
+            success: function(response){
+              let penggajian = response.data;
+              if (responseEmployee.mapping_employee_user != null) {
+                if ((responseEmployee.employment_status_history ? responseEmployee.employment_status_history.employment_category_id : '') == 2) {
+                  $.ajax({
+                    url: apiUrl + '/pendapatan',
+                    data: {
+                      filters: {
+                        employment_rank_id: responseEmployee.employment_rank_function_history ? responseEmployee.employment_rank_function_history.employment_rank_id : '',
+                        lama_kerja: responseEmployee.lama_kerja_tahun,
+                        tipe_pendapatan_id: 1
                       }
-                    });
-                  } else {
-                    basicSalary = {"nominal": 0};
-                    bebanGaji(penggajianId, index, basicSalary, resPeriodId, employeeRankId, yearsOfWork, responseEmployee, errorHtml);
-                  }
+                    },
+                    type: 'GET',
+                    success: function(response){
+                      if (response.data.length == 0) {
+                        bebanGaji(penggajian, index, basicSalary, resPeriodId, responseEmployee, errorHtml);
+                      } else {
+                        $.each(response.data, function(i, salary){
+                          if (i == 0) {
+                            bebanGaji(penggajian, index, salary, resPeriodId, responseEmployee, errorHtml);
+                          }
+                        });
+                      }
+                    }
+                  });
+                } else {
+                  bebanGaji(penggajian, index, basicSalary, resPeriodId, responseEmployee, errorHtml);
                 }
-              },
-              error: function(response) {
-                errors = JSON.parse(response.responseText).errors;
-                $.each(errors, function(i, error){
-                  errorHtml += '<li>'+error+'</li>';
-                });
-                $('#progress').css('width', (index + 1) * 100 / $('#employeeLists').val().length + '%');
-                getEmployeeSalary(index + 1, resPeriodId, errorHtml);
               }
-            });
-          }
+            },
+            error: function(response) {
+              errors = JSON.parse(response.responseText).errors;
+              $.each(errors, function(i, error){
+                errorHtml += '<li>'+error+'</li>';
+              });
+              $('#progress').css('width', (index + 1) * 100 / $('#employeeLists').val().length + '%');
+              getEmployeeSalary(index + 1, resPeriodId, errorHtml);
+            }
+          });
         }
       });
     }
   }
 
-  function bebanGaji(penggajianId, index, basicSalary, resPeriodId, employeeRankId, yearsOfWork, responseEmployee, errorHtml)
+  function bebanGaji(penggajian, index, basicSalary, resPeriodId, responseEmployee, errorHtml)
   {
     // GET KOMPONEN GAJI
     $.ajax({
@@ -113,7 +105,7 @@
         komponenGaji.forEach(function(item, key) {
           const formDataEmployeeGaji = new FormData();
           // GAJI
-          formDataEmployeeGaji.append('penggajian_id', penggajianId);
+          formDataEmployeeGaji.append('penggajian_id', penggajian.id);
           formDataEmployeeGaji.append('nama', item.nama);
           formDataEmployeeGaji.append('tipe_gaji_id', item.tipe_gaji_id);
           formDataEmployeeGaji.append('persentase_gaji', item.persentase);
@@ -126,7 +118,19 @@
           // TUNJANGAN
           else if (item.persentase == 100 ) {
             $.ajax({
-              url: apiUrl + '/pendapatan?filters[employment_rank_id]='+employeeRankId+'&filters[lama_kerja]='+yearsOfWork+'&filters[tipe_pendapatan_id]=2&filters[nama]='+item.nama+'&filters[position_id]='+(responseEmployee.position_history ? responseEmployee.position_history.position_id : '')+'&filters[status_kepegawaian_id]='+(responseEmployee.employment_status_history ? responseEmployee.employment_status_history.employment_status_id : ''),
+              url: apiUrl + '/pendapatan',
+              data: {
+                filters: {
+                  employment_rank_id: responseEmployee.employment_rank_function_history ? responseEmployee.employment_rank_function_history.employment_rank_id : '',
+                  lama_kerja: responseEmployee.lama_kerja_tahun,
+                  tipe_pendapatan_id: 2,
+                  nama: item.nama,
+                  position_id: responseEmployee.position_history ? responseEmployee.position_history.position_id : '',
+                  status_kepegawaian_id: responseEmployee.employment_status_history ? responseEmployee.employment_status_history.employment_status_id : '',
+                  jenjang_pendidikan_id: responseEmployee.education_history ? responseEmployee.education_history.education_categories_id : '',
+                  jabatan_fungsional_id: responseEmployee.employment_rank_function_history ? responseEmployee.employment_rank_function_history.employment_function_id : ''
+                }
+              },
               type: 'GET',
               async: false,
               success: function(response){
@@ -223,7 +227,7 @@
           // Tunjangan Keluarga
           } else {
             $.ajax({
-              url: apiUrl + '/penggajian/'+penggajianId+'?include=gaji',
+              url: apiUrl + '/penggajian/'+penggajian.id+'?include=gaji',
               type: 'GET',
               async: false,
               success: function(response){
