@@ -74,6 +74,14 @@
     border-radius: 50%;
     border: 2px solid #fff;
   }
+
+  .th-link {
+    color: white;
+}
+
+  .th-link:hover {
+    color: #E3A130;
+  }
 </style>
 <!-- Vendor Styles -->
 @yield('vendor-style')
