@@ -182,6 +182,7 @@
             showConfirmButton: false,
             timer: 1500
           });
+          location.href = baseUrl + '/kelola-posisi';
         },
         error: function(response){
           Swal.close();
