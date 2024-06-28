@@ -157,14 +157,48 @@
         },
       });
       const formDisabledPosition = new FormData();
+      const formDisabledDelegation = new FormData();
       formDisabledPosition.append('positionhistoryid', $('#homebasePositionHistoryId').val());
       formDisabledPosition.append('enddate', "{{ now() }}" );
       formDisabledPosition.append('activestatus', 0);
       formDisabledPosition.append('_method', 'put');
+      formDisabledDelegation.append('delegationhistoryid', $('#delegationHistoryId').val());
+      formDisabledDelegation.append('enddate', "{{ now() }}" );
+      formDisabledDelegation.append('activestatus', 0);
+      formDisabledDelegation.append('_method', 'put');
+      // DISABLE POSITION
       $.ajax({
         url: apiUrl + '/2a6c9948e4750924c0f8b37063f5b81d',
         type: 'POST',
         data: formDisabledPosition,
+        contentType: false,
+        processData: false,
+        success: function(response){
+          Swal.close();
+          Swal.fire({
+            position: "center",
+            icon: "success",
+            title: response.message,
+            showConfirmButton: false,
+            timer: 1500
+          });
+        },
+        error: function(response){
+          Swal.close();
+          Swal.fire({
+            position: "center",
+            icon: "error",
+            title: response.responseJSON.message,
+            showConfirmButton: false,
+            timer: 1500
+          });
+        }
+      });
+      // DISABLE DELEGATION
+      $.ajax({
+        url : apiUrl + '/6ec9505b9658033133974104a6275a7b',
+        type: 'POST',
+        data: formDisabledDelegation,
         contentType: false,
         processData: false,
         success: function(response){
@@ -188,7 +222,7 @@
             timer: 1500
           });
         }
-      });
+      })
     });
 
     $('#form-homebase').submit(function(event){
