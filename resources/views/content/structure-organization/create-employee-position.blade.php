@@ -376,16 +376,33 @@
             formUpdateActivePosition.append('positionhistoryid', $('.position-history-id').val());
             formUpdateActivePosition.append('enddate', "{{ now() }}" );
             formUpdateActivePosition.append('activestatus', 0);
+            formUpdateActivePosition.append('_method', 'PUT');
             // UPDATE POSITION HISTORY NON ACTIVE
             $.ajax({
-              url: apiUrl + '/e2b4a202aac379b30b939667172d52a9',
+              url: apiUrl + '/2a6c9948e4750924c0f8b37063f5b81d',
               type: 'POST',
               data: formUpdateActivePosition,
               async: false,
               contentType: false,
               processData: false,
               success: function(res){
-                console.log(res);
+                Swal.fire({
+                  position: "center",
+                  icon: "error",
+                  title: res.message,
+                  showConfirmButton: false,
+                  timer: 1500
+                });
+              },
+              eror: function(res){
+                Swal.close();
+                Swal.fire({
+                  position: "center",
+                  icon: "error",
+                  title: res.responseJSON.message,
+                  showConfirmButton: false,
+                  timer: 1500
+                });
               }
             })
           }
@@ -406,7 +423,7 @@
                 timer: 1500
               });
               $('.btn-homebase').addClass('disabled');
-              location.href = baseUrl + '/kelola-posisi',
+              location.href = baseUrl + '/kelola-posisi';
             },
             error: function(res){
               Swal.close();

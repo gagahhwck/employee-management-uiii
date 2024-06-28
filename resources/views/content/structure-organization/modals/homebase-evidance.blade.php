@@ -8,7 +8,7 @@
         <form id="formEvidanceHomebase">
           @csrf
           <div class="modal-body">
-            <input type="text" class="employee-nrp" name="employeeidentitynumber" id="homebaseEvidanceEmployeeIdentify">
+            <input type="hidden" class="employee-nrp" name="employeeidentitynumber" id="homebaseEvidanceEmployeeIdentify">
             <div class="row">
               <div class="col-md-6">
                 <div class="mb-3">
@@ -34,7 +34,7 @@
                   <input class="form-control" type="file" name="url" id="homebaseEvidanceFile">
                 </div>
                 <div class="mb-3">
-                  <label class="form-label">{{ lang('Evidance Description') }} <span class="text-danger">*</span></label>
+                  <label class="form-label">{{ lang('Evidance Description') }}</label>
                   <textarea class="form-control" name="desc" id="homebaseEvidanceDesc"></textarea>
                 </div>
               </div>
