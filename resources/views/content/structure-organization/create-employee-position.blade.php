@@ -165,11 +165,15 @@
             }
           });
         } else {
+          if (response.data[0].employeetypeid == 2) {
+            $('#homebaseHomebaseStatus').val(1);
+          } else {
+            $('#homebaseHomebaseStatus').val(0);
+          }
           $.ajax({
             url : apiUrl + '/77a5b48a29591d1639eb4d02ed7fc07b/' + selectedUsrId,
             type: 'GET',
             success: function(response) {
-              console.log(response);
               $('.position-delegation').removeClass('d-none');
               $('.expanded-card-trigger').removeClass('d-none');
               if (response.Data[0].employment_type_id == 1) {
@@ -189,9 +193,7 @@
                 type: 'GET',
                 success: function(response){
                   Swal.close();
-                  console.log(response);
                   if (response.data.length > 0) {
-                    $('#homebaseHomebaseStatus').val(response.data[0].homebasestatus);
                     $('.position-history-id').val(response.data[0].positionhistoryid);
                     $('.position-history').removeClass('disabled');
                     $('.position-history').attr('href', baseUrl + '/kelola-posisi/sotk-pegawai/'+ response.data[0].employeeidentitynumber);
@@ -208,6 +210,7 @@
       })
     });
 
+    // CREATE EVIDANCE HOMEBASE
     $('#formEvidanceHomebase').submit(function(event){
       event.preventDefault();
       const form = $(this);
@@ -359,7 +362,7 @@
       });
       // CREATE POSITION HISTORY
       $.ajax({
-        url: apiUrl + '/8156e5d87e6526ec96b2f15fc1881917',
+        url : apiUrl + '/8156e5d87e6526ec96b2f15fc1881917',
         type: 'POST',
         data: formDataHomebase,
         contentType: false,
@@ -368,42 +371,54 @@
           const formMappingDoc = new FormData();
           formMappingDoc.append('docid', $('#homebaseDocumentId').val());
           formMappingDoc.append('positionhistoryid', response.positionhistoryid);
-          formUpdateActivePosition.append('positionhistoryid', $('.position-history-id').val());
-          formUpdateActivePosition.append('enddate', "{{ now() }}" );
-          formUpdateActivePosition.append('activestatus', 0);
-          formUpdateActivePosition.append('_method', 'put');
-          // UPDATE ACTIVE POSITION BY ID RIWAYAT POSISI
-          $.ajax({
-            url: apiUrl + '/2a6c9948e4750924c0f8b37063f5b81d',
-            type: 'POST',
-            data: formUpdateActivePosition,
-            contentType: false,
-            processData: false,
-            success: function(res){
-              console.log(res);
-            }
-          });
-
-          // MAPPING DOC
+          if ($('.position-history-id').val()) {
+            const formUpdateActivePosition = new FormData();
+            formUpdateActivePosition.append('positionhistoryid', $('.position-history-id').val());
+            formUpdateActivePosition.append('enddate', "{{ now() }}" );
+            formUpdateActivePosition.append('activestatus', 0);
+            // UPDATE POSITION HISTORY NON ACTIVE
+            $.ajax({
+              url: apiUrl + '/e2b4a202aac379b30b939667172d52a9',
+              type: 'POST',
+              data: formUpdateActivePosition,
+              async: false,
+              contentType: false,
+              processData: false,
+              success: function(res){
+                console.log(res);
+              }
+            })
+          }
+          // CREATE POSITION HISTORY DOCUMENT
           $.ajax({
             url: apiUrl + '/fe2c95096b1913e64661a5add605dd70',
             type: 'POST',
             data: formMappingDoc,
             contentType: false,
             processData: false,
-            success: function(res){
+            success: function(response){
               Swal.close();
               Swal.fire({
                 position: "center",
                 icon: "success",
-                title: res.message,
+                title: response.message,
                 showConfirmButton: false,
                 timer: 1500
               });
               $('.btn-homebase').addClass('disabled');
+              location.href = baseUrl + '/kelola-posisi',
+            },
+            error: function(res){
+              Swal.close();
+              Swal.fire({
+                position: "center",
+                icon: "error",
+                title: res.responseJSON.message,
+                showConfirmButton: false,
+                timer: 1500
+              });
             }
-          });
-          location.reload();
+          })
         },
         error: function(res){
           Swal.close();
@@ -415,9 +430,10 @@
             timer: 1500
           });
         }
-      });
+      })
     })
 
+    // DELEGATION FORM
     $('#form-delegation').submit(function(event){
       event.preventDefault();
       const form = $(this);

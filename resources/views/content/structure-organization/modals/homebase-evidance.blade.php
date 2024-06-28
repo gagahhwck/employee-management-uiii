@@ -5,7 +5,7 @@
           <h5>{{ lang('Add Evidance') }}</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
-        <form id="formEvidanceDelegation">
+        <form id="formEvidanceHomebase">
           @csrf
           <div class="modal-body">
             <input type="text" class="employee-nrp" name="employeeidentitynumber" id="homebaseEvidanceEmployeeIdentify">

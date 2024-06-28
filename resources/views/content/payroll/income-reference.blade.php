@@ -346,7 +346,7 @@
         <div class="modal-body">
           <input type="hidden" id="id_pendapatan" name="id">
           <div class="mb-2">
-            <label class="form-label"></label>{{ lang('Income Name') }}<span class="">*</span></label>
+            <label class="form-label"></label>{{ lang('Income Name') }} <span class="text-danger">*</span></label>
             <input class="form-control" name="nama" type="text" id="nama_pendapatan">
             <span class="invalid-feedback"></span>
           </div>
@@ -372,12 +372,12 @@
           </div>
           <div class="mb-2">
             <label class="form-label"></label>{{ lang('Long Time Working') .' (Year)' }}</label>
-            <input class="form-control" type="number" name="lama_kerja" id="lama_kerja">
+            <input class="form-control" type="number" name="lama_kerja" id="lama_kerja" placeholder="{{ lang('Long Time Working') }}">
             <span class="invalid-feedback"></span>
           </div>
           <div class="mb-2">
             <label class="form-label"></label>{{ lang('Nominal') }}</label>
-            <input class="form-control thousand" type="text" name="nominal" id="nominal">
+            <input class="form-control thousand" type="text" name="nominal" id="nominal" placeholder="{{ lang('Nominal') }}">
             <span class="invalid-feedback"></span>
           </div>
           <div class="mb-2">
