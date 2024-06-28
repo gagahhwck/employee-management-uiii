@@ -29,9 +29,9 @@
       <input class="form-control" type="date" name="enddate" id="delegationEnddate">
     </div>
   </div>
-  <div class="mb-3">
-    <label class="form-label">{{ lang('Evidance Upload') }}</label>
-    <button class="btn btn-success evidance-btn" data-bs-toggle="modal" data-bs-target="#delegationEvidanceModal" type="button">add file</button>
+  <div class="mb-3 d-flex justify-content-between">
+    <label class="form-label align-content-center">{{ lang('Evidance Upload') }}</label>
+    <button class="btn btn-sm btn-success evidance-btn" data-bs-toggle="modal" data-bs-target="#delegationEvidanceModal" type="button">add file</button>
   </div>
   <div class="text-center">
     <button class="btn btn-sm btn-success btn-delegation" type="submit">{{ lang('Save') }}</button>

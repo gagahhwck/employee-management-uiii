@@ -8,7 +8,7 @@
         <form id="form-evidance-delegation" method="post">
           @csrf
           <div class="modal-body">
-            <input type="text" class="employee-nrp" name="employeeidentitynumber">
+            <input type="hidden" class="employee-nrp" name="employeeidentitynumber">
             <div class="row">
               <div class="col-md-6">
                 <div class="mb-3">

@@ -76,7 +76,7 @@
       callback: (response) => response.data.map(function(item) {
           return {
               id: item.id,
-              text: item.name,
+              text: item.name + ' - ' + item.abbreviation,
           }
       })
     }));
@@ -118,14 +118,14 @@
       url: apiUrl + '/1353810d1a39470bf97548c0999801d0',
       callback: (response) => response.data.map(function(item) {
           return {
-              id: item.userid,
-              text: item.fullname,
-              usrid: item.userid,
-              identify: item.identifynumber,
-              employmentStatusId: item.employmentstatusid,
-              employmentStatusName: item.employmentstatusname,
-              positionName: item.positionname,
-              workLocation: item.worklocationname
+            id: item.userid,
+            text: item.fullname,
+            usrid: item.userid,
+            identify: item.identifynumber,
+            employmentStatusId: item.employmentstatusid,
+            employmentStatusName: item.employmentstatusname,
+            positionName: item.positionname,
+            workLocation: item.worklocationname
           }
       })
     }));
@@ -388,10 +388,9 @@
               success: function(res){
                 Swal.fire({
                   position: "center",
-                  icon: "error",
+                  icon: "success",
                   title: res.message,
                   showConfirmButton: false,
-                  timer: 1500
                 });
               },
               eror: function(res){
@@ -401,7 +400,6 @@
                   icon: "error",
                   title: res.responseJSON.message,
                   showConfirmButton: false,
-                  timer: 1500
                 });
               }
             })
@@ -420,7 +418,6 @@
                 icon: "success",
                 title: response.message,
                 showConfirmButton: false,
-                timer: 1500
               });
               $('.btn-homebase').addClass('disabled');
               location.href = baseUrl + '/kelola-posisi';
@@ -432,7 +429,6 @@
                 icon: "error",
                 title: res.responseJSON.message,
                 showConfirmButton: false,
-                timer: 1500
               });
             }
           })
