@@ -97,7 +97,7 @@
 
         // GET DELEGATION BY ID
         $.ajax({
-          url: apiUrl + '/2200e114e171737b3588a912a77db23d/0/{{ $delegation->employeeidentitynumber }}/1/0',
+          url: apiUrl + '/2200e114e171737b3588a912a77db23d/0/{{ $delegation->employeeidentitynumber ?? '' }}/1/0',
           type: 'GET',
           success: function(response){
             Swal.close();
@@ -378,7 +378,7 @@
           <button type="button" class="nav-link active" role="tab" data-bs-toggle="tab" data-bs-target="#homebase">{{ lang('Homebase') }}</button>
         </li>
         <li class="nav-item">
-          <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#structure-position">{{ lang('Structure Position') }}</button>
+          <button type="button" class="nav-link {{ $delegation == null ? 'disabled' : '' }}" role="tab" data-bs-toggle="tab" data-bs-target="#structure-position">{{ lang('Structure Position') }}</button>
         </li>
         <li class="nav-item">
           <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#delegation">{{ lang('Delegation') }}</button>

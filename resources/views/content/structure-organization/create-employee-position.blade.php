@@ -642,7 +642,7 @@
           @include('content.structure-organization.navs.create-homebase')
         </div>
         {{-- STRUCTURE POSITION --}}
-        <div class="tab-pane fade show active" id="structure-position" role="tabpanel">
+        <div class="tab-pane fade" id="structure-position" role="tabpanel">
           @include('content.structure-organization.navs.create-structure')
         </div>
         {{-- DELEGATION --}}
