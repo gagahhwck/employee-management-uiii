@@ -251,7 +251,7 @@ $('document').ready(function(){
     },
   });
   $.ajax({
-    url: apiUrl + '/employees?include=mapping_employee_user.user,position_history.position.position_category,bank_account.bank,employment_status_history,employment_rank_function_history.employment_rank&get_all=true',
+    url: apiUrl + '/employees?include=mapping_employee_user.user,position_history.position.position_category,bank_account.bank,employment_status_history,employment_rank_function_history.employment_rank&get_all=true&active_status=1',
     type: 'GET',
     success: function(response){
       ResEmployees = response.data;
@@ -507,6 +507,7 @@ $('document').ready(function(){
         <h5 class="modal-title" id="modalCenterTitle">{{ lang('Payroll Checklist') }}</h5>
       </div>
       <div class="modal-body">
+        <p>{{ lang('We Recomended to make sure this data is fullfill') }}</p>
         <div class="accordion" id="accordionStyle1">
           {{-- email employees --}}
           <div class="accordion-item card d-none email-employees">
