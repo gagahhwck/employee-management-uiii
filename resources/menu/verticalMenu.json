@@ -134,7 +134,7 @@
             "permission": "admin-p3i",
             "submenu": [{
                     "name": "Manage Employee Documents",
-                    "slug": "dokumen-pegawai.index",
+                    "slug": "employee-document.index",
                     "permission": "admin-p3i",
                     "url": "/dokumen-pegawai"
                 },

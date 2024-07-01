@@ -20,8 +20,9 @@ use App\Http\Controllers\ManagementPayrollController;
 use App\Http\Controllers\PerformanceReportController;
 use App\Http\Controllers\ManagementEmployeeController;
 use App\Http\Controllers\EmployeeDataApprovalController;
-use App\Http\Controllers\IncomeReferenceManagementController;
 use App\Http\Controllers\StructurOrganizationController;
+use App\Http\Controllers\ManageEmployeeDocumentController;
+use App\Http\Controllers\IncomeReferenceManagementController;
 
 /*
 |--------------------------------------------------------------------------
@@ -118,4 +119,5 @@ Route::group(['middleware' => ['web', 'auth']], function () {
   Route::get('/jalankan-penggajian', [ManagementPayrollController::class, 'run_payroll'])->name('payroll.run-payroll');
   Route::get('/export-excel-penggajian', [ManagementPayrollController::class, 'export_excel'])->name('payroll.export-excel');
   Route::get('/request-sso', [RequestEmailController::class, 'index'])->name('request-email');
+  Route::get('/dokumen-pegawai', [ManageEmployeeDocumentController::class, 'index'])->name('employee-document.index');
 });

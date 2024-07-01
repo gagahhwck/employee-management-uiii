@@ -268,7 +268,7 @@ $('document').ready(function(){
           $('.email-employees').removeClass('d-none');
           $('.employees-email-list').append(`<div class="list-group-item">
             <div>
-              ${value.fullname}
+              <a href="`+baseUrl+`/data-pegawai/${value.identity_card_number}/edit?form-id=2" target="_blank">${value.fullname}</a>
             </div>
           </div>`);
           emailNull++;
@@ -308,7 +308,7 @@ $('document').ready(function(){
           $('.position-employees').removeClass('d-none');
           $('.employees-position-list').append(`<div class="list-group-item">
             <div>
-              ${value.fullname}
+              <a href="`+baseUrl+`/kelola-posisi/kelola-data-pegawai" target="_blank">${value.fullname}</a>
             </div>
           </div>`);
           positionNull++;
