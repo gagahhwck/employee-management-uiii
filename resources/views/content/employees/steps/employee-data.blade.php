@@ -10,7 +10,7 @@
   </div>
   <div class="mb-3">
     <label class="form-label">{{ lang('Identity Card or Passport') }} <span class="text-danger">*</span></label>
-    <input type="number" class="form-control" name="identitycardnumber" id="identityCardNumber" value="{{ $data->employee_identity_number }}" readonly>
+    <input type="number" class="form-control" name="identitycardnumber" id="identityCardNumber" value="{{ $data->employee_identity_number }}">
   </div>
   <div class="mb-3">
     <label class="form-label">{{ lang('Full Name') }} <span class="text-danger">*</span></label>
@@ -75,6 +75,40 @@
     <label class="form-label">{{ lang('Nationality') }}</label>
     <select name="nationalityid" id="nationality" multiple></select>
   </div>
+  <span class="fw-bold">{{ lang('ID Card Document') }}</span>
+  <hr class="m-0">
+  <div class="mb-3">
+    <label class="form-label">{{ lang('Document Number') }}</label>
+    <input class="form-control" type="text" name="idcardnumber" id="idCardNumber" readonly>
+  </div>
+  <div class="mb-3">
+    <label class="form-label">{{ lang('Document Date') }}</label>
+    <input class="form-control" type="date" name="documentdate" id="documentDateIdCard">
+  </div>
+  <div class="mb-3">
+    <label class="form-label">{{ lang('Upload Evidance') }} <i class="fas fa-info-circle" data-bs-toggle="tooltip" title="{{ lang('document format is jpeg, png and maximum size per document is 2MB') }}"></i></label>
+    <div class="input-group">
+      <input class="form-control" type="file" name="url" id="idCardFile" accept="image/jpeg, image/png, image/jpg">
+      <a class="btn btn-info btn-id-card d-none" href="" data-fancybox><i class="fa-solid fa-cloud-arrow-down"></i></a>
+    </div>
+  </div>
+  <span class="fw-bold">{{ lang('Tax Card Document') }}</span>
+  <hr class="m-0">
+  <div class="mb-3">
+    <label class="form-label">{{ lang('Document Number') }}</label>
+    <input class="form-control" type="text" name="taxcardnumber" id="taxCardNumber">
+  </div>
+  <div class="mb-3">
+    <label class="form-label">{{ lang('Document Date') }}</label>
+    <input class="form-control" type="date" name="documentdate" id="documentDateTaxCard">
+  </div>
+  <div class="mb-3">
+    <label class="form-label">{{ lang('Upload Evidance') }} <i class="fas fa-info-circle" data-bs-toggle="tooltip" title="{{ lang('document format is jpeg, png and maximum size per document is 2MB') }}"></i></label>
+    <div class="input-group">
+      <input class="form-control" type="file" name="url" id="taxCardFile" accept="image/jpeg, image/png, image/jpg">
+      <a class="btn btn-info btn-tax-card d-none" href="" data-fancybox><i class="fa-solid fa-cloud-arrow-down"></i></a>
+    </div>
+  </div>
   <span class="fw-bold">{{ lang('Health Insurance (BPJS) Document') }}</span>
   <hr class="m-0">
   <div class="mb-3">
@@ -121,8 +155,9 @@
       <option value="0" {{ $data->active_status == '0' ? 'selected' : '' }}>NO</option>
     </select>
   </div>
-  <div class="text-center pt-5">
+  <div class="justify-content-center input-group pt-5">
     <a class="btn btn-sm btn-secondary" href="{{ route('employee-data.data-pegawai') }}">{{ lang('Close') }}</a>
-    <button class="btn btn-sm btn-success" type="submit" id="btnSubmit">{{ lang('Submit') }}</button>
+    <button class="btn btn-sm btn-primary" type="submit" id="btnSubmit">{{ lang('Submit') }}</button>
+    <a class="btn btn-sm btn-success" type="button" href="{{ route('data-pegawai.edit', $data->employee_identity_number).'?form-id=2' }}">{{ lang('Next') }}</a>
   </div>
 </form>

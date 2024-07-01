@@ -153,11 +153,11 @@
               <td>{{ Carbon\Carbon::parse($item->birthdate)->diff(Carbon\Carbon::now())->y }}</td>
               <td class="text-center">{!! $item->active_status == 1 ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}</td>
               <td>
-                <a href="{{ route('data-pegawai.show', $item->employee_identity_number) }}" data-bs-toggle="tooltip" title="detail">
-                  <i class="text-info fas fa-circle-info mx-2"></i>
+                <a class="btn btn-info btn-sm p-2 mb-2" href="{{ route('data-pegawai.show', $item->employee_identity_number) }}" data-bs-toggle="tooltip" title="detail">
+                  <i class="fas fa-circle-info"></i>
                 </a>
-                <a href="{{ route('data-pegawai.edit', $item->employee_identity_number) }}" data-bs-toggle="tooltip" title="Edit">
-                  <i class="text-warning fas fa-pen"></i>
+                <a class="btn btn-warning btn-sm p-2" href="{{ route('data-pegawai.edit', $item->employee_identity_number) }}" data-bs-toggle="tooltip" title="Edit">
+                  <i class="fas fa-pen"></i>
                 </a>
                 <a href="{{ api_url('/') }}"></a>
               </td>

@@ -100,6 +100,7 @@
 
   <div id="wizard-checkout-form" class="bs-stepper-content border-top">
       <input type="hidden" id="employeeIdentityCardNumber" value="{{ request('identity_card_number') ?? "" }}">
+      <input type="hidden" class="permission-employee" value="{{ hasPermission('old-admin-sdm') ? true : false }}">
       <!-- employee -->
       <div id="create-personal-data" class="content">
         @include('content.employees.create-steps.personal-data')

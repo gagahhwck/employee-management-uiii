@@ -71,7 +71,7 @@
     });
     // EMPLOYEE NATIONALITY
     $.ajax({
-      url: apiUrl + '/6a26431bf91938ba604b384480f623d1/{{ $data->identify_number }}',
+      url: apiUrl + '/6a26431bf91938ba604b384480f623d1/{{ $data->employee_identity_number }}',
       type: 'GET',
       success: function(response){
         response.Data.forEach(function(item) {
@@ -86,21 +86,39 @@
 
     // BPJS
     $.ajax({
-      url: apiUrl + '/20764598aa9148dd2e81dff88ab7e247/{{ $data->identify_number }}',
+      url: apiUrl + '/20764598aa9148dd2e81dff88ab7e247/{{ $data->employee_identity_number }}',
       type: 'GET',
       success: function(response){
         Swal.close();
         let kesehatan = response.Data.filter((item)=> item.document_id && item.document_type_id == 14)
         let ketenagakerjaan = response.Data.filter((item)=> item.document_id && item.document_type_id == 34)
-        $('#healthInsuranceNumber').val(kesehatan[0].letter_number);
-        $('#docHealthInsurance').val(kesehatan[0].document_date.split(" ")[0]);
-        if (kesehatan[0].url) {
+        let ktp = response.Data.filter((item)=> item.document_id && item.document_type_id == 11)
+        let npwp = response.Data.filter((item)=> item.document_id && item.document_type_id == 13)
+        // KTP
+        $('#idCardNumber').val(ktp[0] ? ktp[0].employee_identity_number : '');
+        $('#documentDateIdCard').val(ktp[0] ? ktp[0].document_date.split(" ")[0] : '');
+        if (ktp[0].url) {
+          $('.btn-id-card').removeClass('d-none');
+          $('.btn-id-card').attr('href', ktp[0].url);
+        }
+        // NPWP
+        $('#taxCardNumber').val(npwp[0] ? npwp[0].letter_number : '');
+        $('#documentDateTaxCard').val(npwp[0] ? npwp[0].document_date.split(" ")[0] : '');
+        if (npwp[0] ? npwp[0].url : '') {
+          $('.btn-tax-card').removeClass('d-none');
+          $('.btn-tax-card').attr('href', npwp[0].url);
+        }
+        // BPJS
+        $('#healthInsuranceNumber').val(kesehatan[0] ? kesehatan[0].letter_number : '');
+        $('#docHealthInsurance').val(kesehatan[0] ? kesehatan[0].document_date.split(" ")[0] : '');
+        if (kesehatan[0] ? kesehatan[0].url : '') {
           $('#healthInsuranceFile').removeClass('d-none');
           $('#healthInsuranceFile').attr('href', kesehatan[0].url);
         }
-        $('#employmentInsuranceNumber').val(ketenagakerjaan[0].letter_number);
-        $('#documentDateBpjsK').val(ketenagakerjaan[0].document_date.split(" ")[0]);
-        if (ketenagakerjaan[0].url) {
+        // BPJS KETENAGAKERJAAN
+        $('#employmentInsuranceNumber').val(ketenagakerjaan[0] ? kesehatan[0].letter_number : '');
+        $('#documentDateBpjsK').val(ketenagakerjaan[0] ? kesehatan[0].document_date.split(" ")[0] : '');
+        if (ketenagakerjaan[0] ? kesehatan[0].url : '') {
           $('#bpjsKfile').removeClass('d-none');
           $('#bpjsKfile').attr('href', ketenagakerjaan[0].url);
         }
@@ -183,6 +201,7 @@
               });
             }
             // END ADD NATIONALITY
+
             // START BPJS KESEHATAN
             if ($("#BpjsKesehatanFile")[0].files.length > 0) {
               const formBpjsKesehatan = new FormData()
@@ -373,6 +392,7 @@
 
   <div id="wizard-checkout-form" class="bs-stepper-content border-top">
       <!-- employee -->
+      <input type="hidden" class="permission-employee" value="{{ hasPermission('old-admin-sdm') ? true : false }}">
       <div id="employee-data" class="content">
         @include('content.employees.steps.employee-data')
       </div>

@@ -560,7 +560,7 @@
               formBpjsKetenagakerjaan.append('detailname', 'BPJSK-'+response.identity_card_number+'-'+$('#fullName').val())
               formBpjsKetenagakerjaan.append('identitynumber',response.identity_card_number)
               formBpjsKetenagakerjaan.append('documentcategoryid', 1)
-              formBpjsKetenagakerjaan.append('documenttypeid', 14)
+              formBpjsKetenagakerjaan.append('documenttypeid', 34)
               formBpjsKetenagakerjaan.append('letternumber',$('#employmentInsuranceNumber').val())
               formBpjsKetenagakerjaan.append('documentdate', $('#documentDateBpjsK').val() ?? "")
               if ($("#BpjsKetenagakerjaanFile")[0].files.length > 0) {
@@ -1278,6 +1278,27 @@
         success: function(response){
             if (response.success || response.status == 'Success') {
               let educationId = response.id
+              if ($('.permission-employee').val() == 1) {
+                $.ajax({
+                  url: apiUrl + '/40efa6b2092e0a769d8692b400e47591',
+                  type: 'POST',
+                  data: {
+                    id: educationId,
+                    approvalcomment: "APPROVED",
+                    approvalstatus: 1,
+                    approveddate: new Date().toISOString().split("T")[0],
+                    _method: 'PUT'
+                  },
+                  success: function(response){
+                    if (response.success || response.status == 'Success') {
+                      Swal.close();
+                    } else {
+                      Swal.close();
+                      toastr.error(response.message);
+                    }
+                  },
+                })
+              }
               toastr.success(response.message);
 
               // START IZAJAH UPLOAD
@@ -1611,8 +1632,31 @@
                       processData: false,
                       contentType: false,
                       success: function(response){
+                        let resBankWDocId = response.id;
+                        console.log(resBankWDocId);
+                        if ($('.permission-employee').val() == 1) {
+                          $.ajax({
+                            url: apiUrl + '/4f6a147213ad8e3368c9f049ca8bc024',
+                            type: 'POST',
+                            async: false,
+                            data: {
+                              id: resBankWDocId,
+                              approvalcomment: "APPROVED",
+                              approvementstatus: 1,
+                              approveddate: new Date().toISOString().split("T")[0],
+                              _method: 'PUT'
+                            },
+                            success: function(response){
+                              if (response.success || response.status == 'Success') {
+                                Swal.close();
+                              } else {
+                                Swal.close();
+                                toastr.error(response.message);
+                              }
+                            },
+                          })
+                        }
                         if(response.success || response.status == 'Success'){
-                          console.log(response);
                           if ($('#methodAccountBank').val() == 'post') {
                             Swal.fire({
                               position: "center",
@@ -1715,6 +1759,29 @@
           processData: false,
           contentType: false,
           success: function(response){
+            let resBankId = response.id
+            // auto approve bank account if user is admin
+            if ($('.permission-employee').val() == 1) {
+              $.ajax({
+                url: apiUrl + '/4f6a147213ad8e3368c9f049ca8bc024',
+                type: 'POST',
+                data: {
+                  id: resBankId,
+                  approvalcomment: "APPROVED",
+                  approvalstatus: 1,
+                  approveddate: new Date().toISOString().split("T")[0],
+                  _method: 'PUT'
+                },
+                success: function(response){
+                  if (response.success || response.status == 'Success') {
+                    Swal.close();
+                  } else {
+                    Swal.close();
+                    toastr.error(response.message);
+                  }
+                },
+              })
+            }
             if (response.success || response.status == 'Success') {
               if ($('#methodAccountBank').val() == 'post') {
                 Swal.fire({
@@ -1733,7 +1800,7 @@
                   timer: 1500
                 });
               }
-              location.reload();
+              // location.reload();
             } else {
               Swal.fire({
                 position: "center",

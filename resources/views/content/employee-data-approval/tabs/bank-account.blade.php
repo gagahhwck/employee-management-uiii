@@ -25,8 +25,8 @@
       @foreach ($banks as $item)
       <tr>
         <td><input class="checkEachBank" type="checkbox" value="{{ $item->employee_identity_number }}"></td>
+        <td>{{ $item->identify_number }}</td>
         <td>{{ $item->employee_identity_number }}</td>
-        <td>{{ $item->identifynumber }}</td>
         <td>{{ $item->fullname }}</td>
         <td>{{ date('d/m/Y', strtotime($item->maxdates)) }}</td>
         <td class="text-center">{{ $item->sumofapprovaldoc }}</td>

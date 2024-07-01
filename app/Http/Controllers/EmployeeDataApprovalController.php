@@ -13,8 +13,5 @@ class EmployeeDataApprovalController extends Controller
     $martials = json_decode(http_request('get', '/0a82b6c39cdebe530c570701b3276847', request()->all()))->Data;
     $families = json_decode(http_request('get', '/faf1eab46f1bca6cd4e5e301003a0196', request()->all()))->Data;
     return view('content.employee-data-approval.index', compact('educations','banks','martials','families'));
-    // if (hasPermission('old-admin-sdm')) {
-    // }
-    // return view('errors.403');
   }
 }

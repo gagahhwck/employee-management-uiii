@@ -59,6 +59,7 @@
                 data-account_name="{{ $item->account_name }}"
                 data-main_priority_status="{{ $item->main_priority_status }}"
                 data-document_id="{{ $item->document_id }}"
+                data-permission="{{ hasPermission('old-admin-sdm') ? true : false }}"
                 data-bs-target="#modalBank">
                 <i class="text-warning fas fa-pen"></i>
               </button>
