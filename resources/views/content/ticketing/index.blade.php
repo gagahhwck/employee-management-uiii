@@ -45,13 +45,14 @@
     $('#employee-list').select2(data_select2({
       placeholder: 'Select',
       dropdownParent: '#requestModal',
-      url: apiUrl + '/employees?include=mapping_employee_user.user.ptkp,employment_rank_function_history.employment_rank,position_history.position.work_location,contacts&get_all=true&active_status=1',
+      url: apiUrl + '/employees?include=mapping_employee_user.user.ptkp,employment_status_history,employment_rank_function_history.employment_rank,position_history.position.work_location,contacts&get_all=true&active_status=1',
       callback: (response) => response.data.map(function(item) {
         return {
           id: item.identity_card_number,
           text: item.fullname,
           unitEmployee: item.position_history ? item.position_history.position.work_location.detail_name : '',
           positionEmployee: item.position_history ? item.position_history.position.detail_name : '',
+          nrpEmployee: item.employment_status_history ? item.employment_status_history.employee_identify_number : '',
 
         }
       })
@@ -65,11 +66,12 @@
           Swal.showLoading()
         },
       });
-      var selectedidentity = $(this).select2("data")[0].id;
-      var selectedUnit = $(this).select2("data")[0].unitEmployee;
-      var selectedName = $(this).select2("data")[0].text;
+      let selectedidentity = $(this).select2("data")[0].id;
+      let selectedUnit = $(this).select2("data")[0].unitEmployee;
+      let selectedName = $(this).select2("data")[0].text;
+      let selectedNrp = $(this).select2("data")[0].nrpEmployee;
       $('.employee-unit').val(selectedUnit);
-      $('.employee-nrp').val(selectedidentity);
+      $('.employee-nrp').val(selectedNrp);
       $('.employee-name').val(selectedName);
       $('.employee-position').val($(this).select2("data")[0].positionEmployee);
       $.ajax({
