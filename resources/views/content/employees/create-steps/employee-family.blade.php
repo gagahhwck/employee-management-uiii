@@ -76,6 +76,7 @@
     <div class="">
         <h5>
             {{ lang('Martial Status Employee') }}
+            <i class="fa-solid fa-circle-info" data-bs-toggle="tooltip" title="Require for allowance salary (PNPNS Only)"></i>
         </h5>
     </div>
     <div class="">

@@ -8,10 +8,10 @@
         <form id="form-martial-data">
           <div class="modal-body">
             @csrf
-            <input type="text" name="employeeidentitynumber" id="employeeIdentityMarital">
-            <input type="text" id="methodMarital">
-            <input type="text" id="endpointMarital">
-            <input type="text" name="id" id="employeeMaritalId">
+            <input type="hidden" name="employeeidentitynumber" id="employeeIdentityMarital">
+            <input type="hidden" id="methodMarital">
+            <input type="hidden" id="endpointMarital">
+            <input type="hidden" name="id" id="employeeMaritalId">
             <div class="mb-3">
                 <label class="form-label">{{ lang('Marital Status') }} <span class="text-danger">*</span></label>
                 <select class="form-select" name="maritalstatus" id="marriageStatusId"></select>

@@ -3,6 +3,7 @@
     <div>
       <h5>
           {{ lang('Bank') }}
+          <i class="fa-solid fa-circle-info" data-bs-toggle="tooltip" title="require for payroll"></i>
       </h5>
     </div>
     <div>

@@ -17,13 +17,21 @@
                   <select class="form-select" name="contacttypeid" id="contactType"></select>
                   <span class="invalid-feedback"></span>
               </div>
-              <div class="mb-3">
+              <div class="mb-3 account-name-text d-none">
                 <label class="form-label">{{ lang('Account Name') }} <span class="text-danger">*</span></label>
-                <input type="text" class="form-control" name="accountvalue" id="accountValue">
+                <input type="text" class="form-control" name="accountvalue">
+                <span class="invalid-feedback"></span>
+              </div>
+              <div class="mb-3 account-email-text d-none">
+                <label class="form-label">{{ lang('Account Email') }} <span class="text-danger">*</span></label>
+                <div class="input-group">
+                  <input type="text" class="form-control account-value" name="accountvalue" placeholder="email must have @uiii.ac.id">
+                  <button class="btn btn-check-email btn-info" type="button">{{ lang('Check Email') }}</button>
+                </div>
                 <span class="invalid-feedback"></span>
               </div>
               <div class="text-end">
-                  <button class="btn" id="button-contact" type="submit"></button>
+                  <button class="btn" id="button-contact" type="submit" disabled></button>
                   <button type="button" class="btn btn-outline-dark" data-bs-dismiss="modal" aria-label="Close">{{ lang('Close') }}</button>
               </div>
           </form>

@@ -68,6 +68,7 @@
     <div class="">
         <h5>
             {{ lang('Contacts, Social Media and Scientic Profile') }}
+            <i class="fa-solid fa-circle-info" data-bs-toggle="tooltip" title="at least email institution fill"></i>
         </h5>
     </div>
     <div class="">

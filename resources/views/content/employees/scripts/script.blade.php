@@ -157,7 +157,9 @@
       })
     }));
 
-    // school
+    // start school
+
+    // country
     $('#countryEdu').select2(data_select2({
       placeholder: 'Select Country',
       dropdownParent: '#educationModal',
@@ -170,6 +172,7 @@
       })
     }));
 
+    // province
     $("#countryEdu").change(function () {
       $('#provinceEdu').val(null).trigger('change');
       $('#provinceEdu').select2(data_select2({
@@ -185,6 +188,7 @@
       }));
     });
 
+    // city
     $("#provinceEdu").change(function () {
       $('#cityEdu').val(null).trigger('change');
       $('#cityEdu').select2(data_select2({
@@ -200,6 +204,7 @@
       }));
     });
 
+    // highschool
     $("#cityEdu").change(function () {
       $('#HighSchoolEdu').val(null).trigger('change');
       $('#HighSchoolEdu').select2(data_select2({
@@ -217,6 +222,7 @@
 
     // end school
 
+    // institusi
     $('#institutionList').select2(data_select2({
       placeholder: 'Select Institution',
       dropdownParent: '#educationModal',
@@ -229,6 +235,7 @@
       })
     }));
 
+    // education program
     $('#eduProgramList').select2(data_select2({
       placeholder: 'Select Program',
       dropdownParent: '#educationModal',
@@ -293,6 +300,7 @@
       })
     }));
 
+    // spounce name
     $('#spounceNameMaritals').select2(data_select2({
       placeholder: 'Select',
       dropdownParent : '#martialModal',
@@ -307,6 +315,12 @@
         return mappedData;
       }
     }));
+
+    // start id card
+    $('#identityCardNumber').blur(function(){
+      $('.id-card').removeClass('d-none');
+      $('#idCardNumber').val($('#identityCardNumber').val());
+    });
 
     // START PERSONAL DATA
     $('#form-personal-data').submit(function(event){
@@ -377,6 +391,114 @@
               });
             }
             // END ADD NATIONALITY
+            // START ADD ID CARD
+            const formIdCard = new FormData()
+            formIdCard.append('detailname', 'KTP-'+response.identity_card_number+'-'+$('#fullName').val());
+            formIdCard.append('identitynumber',response.identity_card_number);
+            formIdCard.append('documentcategoryid', 1);
+            formIdCard.append('documenttypeid', 11);
+            formIdCard.append('letternumber',$('#idCardNumber').val());
+            formIdCard.append('documentdate', $('#documentDateIdCard').val() ?? "");
+            if ($("#idCardFile")[0].files.length > 0) {
+              formIdCard.append('url', ($("#idCardFile")[0].files[0]));
+            }
+            $.ajax({
+              url: apiUrl + '/852691340a60f4cf23c00d3b8a2ea007',
+              type: 'POST',
+              data: formIdCard,
+              processData: false,
+              contentType: false,
+              success: function(response){
+                if (response.success || response.status == 'Success') {
+                  Swal.close();
+                  const formMappingDoc = new FormData()
+                  formMappingDoc.append('documentid', response.id)
+                  formMappingDoc.append('employeeidentitynumber', $('#identityCardNumber').val())
+                  $.ajax({
+                    url: apiUrl + '/bcd2f602ab8d9caa0bb79dea794f62f2',
+                    type: 'POST',
+                    data: formMappingDoc,
+                    processData: false,
+                    contentType: false,
+                    success: function(response){
+                      if (response.success || response.status == 'Success') {
+                        Swal.close();
+                      } else {
+                        Swal.close();
+                        toastr.error(response.message);
+                      }
+                    },
+                    error: function(res){
+                      Swal.close();
+                      toastr.error(JSON.parse(res.responseText).message);
+                    }
+                  })
+                } else {
+                  Swal.close();
+                  toastr.error(response.message);
+                }
+              },
+              error: function(res){
+                Swal.close();
+                toastr.error(JSON.parse(res.responseText).message);
+              }
+            })
+            // END ADD ID CARD
+
+            // START ADD TAX CARD
+            const formTaxCard = new FormData()
+            formTaxCard.append('detailname', 'NPWP-'+response.identity_card_number+'-'+$('#fullName').val())
+            formTaxCard.append('identitynumber',response.identity_card_number)
+            formTaxCard.append('documentcategoryid', 1)
+            formTaxCard.append('documenttypeid', 13)
+            formTaxCard.append('letternumber',$('#taxCardNumber').val())
+            formTaxCard.append('documentdate', $('#documentDateTaxCard').val() ?? "")
+            if ($("#taxCardFile")[0].files.length > 0) {
+              formTaxCard.append('url', ($("#taxCardFile")[0].files[0]));
+            }
+            $.ajax({
+              url: apiUrl + '/852691340a60f4cf23c00d3b8a2ea007',
+              type: 'POST',
+              data: formTaxCard,
+              processData: false,
+              contentType: false,
+              success: function(response){
+                if (response.success || response.status == 'Success') {
+                  Swal.close();
+                  const formMappingDoc = new FormData()
+                  formMappingDoc.append('documentid', response.id)
+                  formMappingDoc.append('employeeidentitynumber', $('#identityCardNumber').val())
+                  $.ajax({
+                    url: apiUrl + '/bcd2f602ab8d9caa0bb79dea794f62f2',
+                    type: 'POST',
+                    data: formMappingDoc,
+                    processData: false,
+                    contentType: false,
+                    success: function(response){
+                      if (response.success || response.status == 'Success') {
+                        Swal.close();
+                      } else {
+                        Swal.close();
+                        toastr.error(response.message);
+                      }
+                    },
+                    error: function(res){
+                      Swal.close();
+                      toastr.error(JSON.parse(res.responseText).message);
+                    }
+                  })
+                } else {
+                  Swal.close();
+                  toastr.error(response.message);
+                }
+              },
+              error: function(res){
+                Swal.close();
+                toastr.error(JSON.parse(res.responseText).message);
+              }
+            })
+            // END ADD TAX CARD
+
             // START BPJS KESEHATAN
             if ($('#healthInsuranceNumber').val()) {
               const formBpjsKesehatan = new FormData()
@@ -745,7 +867,7 @@
       $('#employeeIdentityContact').val($(this).data('id'))
       $('#methodContact').val('post')
       $('#contactType').html('')
-      $('#accountValue').val('')
+      $('.account-value').val('')
       $('#button-contact').addClass('btn-primary')
       $('#button-contact').html('Submit')
     });
@@ -757,11 +879,56 @@
       $('#idContact').val($(this).data('id_contact'))
       $('#employeeIdentityContact').val($(this).data('employee_contact'))
       $('#contactType').html('<option value='+$(this).data('contact_type_id')+' selected>'+$(this).data('contact_type')+'<option>')
-      $('#accountValue').val($(this).data('account_value'))
+      $('.account-value').val($(this).data('account_value'))
       $('#button-contact').addClass('btn-warning')
       $('#button-contact').html('Update')
     });
     // END MODAL CONTACT
+
+    // START CONTACT CHECK
+    $('#contactType').change(function(){
+      if ($('#contactType').val() == 2) {
+        $('.account-email-text').removeClass('d-none')
+        $('.account-name-text').addClass('d-none')
+      } else {
+        $('.account-name-text').removeClass('d-none')
+        $('.account-email-text').addClass('d-none')
+      }
+    })
+
+    $('.btn-check-email').click(function(){
+      if ($('#contactType').val() == 2) {
+        $('.btn-check-email').html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Checking...');
+        $.ajax({
+          url: apiUrl + '/users?q=' + $('.account-value').val(),
+          type: 'get',
+          success: function(response){
+            if (response.data.length > 0) {
+              $('.btn-check-email').html('Check Email');
+              Swal.fire({
+                title: 'Email Already Registered',
+                text: 'Email already registered, please use another email',
+                icon: 'warning',
+                showConfirmButton: false,
+                timer: 1500
+              });
+              $('#button-contact').attr('disabled',true);
+            } else {
+              $('.btn-check-email').html('Check Email');
+              Swal.fire({
+                title: 'Email Available',
+                text: 'Email available, you can use this email',
+                icon: 'success',
+                showConfirmButton: false,
+                timer: 1500
+              });
+              $('#button-contact').attr('disabled',false);
+            }
+          }
+        })
+      }
+    });
+    // END CONTACT CHECK
 
     // START POST CONTACT
     $('#form-contact').submit(function(event){
@@ -771,8 +938,8 @@
       const formMappingContact = new FormData();
       formContact.append('employeeidentitynumber', $('#employeeIdentityContact').val())
       formContact.append('id', $('#idContact').val() ?? "")
-      formContact.append('contacttypeid', $('#contactType').val() ?? "")
-      formContact.append('accountvalue', $('#accountValue').val() ?? "")
+      formContact.append('contacttypeid', $('#contactType').val())
+      formContact.append('accountvalue', $('.account-value').val())
       formContact.append('accountname', $('#accountName').val() ?? "")
       formContact.append('privacystatus', $('#privacyStatus').val() ?? "")
       formContact.append('mainprioritystatus', $('#mainPriorityStatus').val() ?? "")
@@ -794,13 +961,13 @@
         processData: false,
         contentType: false,
         success: function(response){
-          if ($('#contactType').val() == 2 && $('#accountValue').val().split("@")[1] == 'uiii.ac.id'){
+          if ($('#contactType').val() == 2 && $('.account-value').val().split("@")[1] == 'uiii.ac.id'){
             $.ajax({
               url: apiUrl + '/mapping_employee_user',
               type: 'POST',
               data: {
                 employee_identity_number: $('#employeeIdentityContact').val(),
-                accountvalue: $('#accountValue').val(),
+                accountvalue: $('.account-value').val(),
               },
               success: function(response){
                 if ($('#methodContact').val() == 'put') {
@@ -850,7 +1017,7 @@
                 timer: 1500
               });
             }
-            // location.reload();
+            location.reload();
           } else {
             Swal.fire({
               position: "center",
@@ -1463,7 +1630,7 @@
                               timer: 1500
                             });
                           }
-                          // location.reload();
+                          location.reload();
                         }
                       },
                       error: function(res){

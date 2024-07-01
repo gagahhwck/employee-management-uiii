@@ -1,9 +1,10 @@
 <form id="form-personal-data" method="post">
   @csrf
   <div class="text-center">
-    <img id="previewImage" src="{{ asset(Storage::url('noavatar.png')) }}" alt="{{ asset(Storage::url('noavatar.png')) }}" class="img-fluid profile-pic">
+    <img id="previewImage" src="{{ asset(Storage::url('noavatar.png')) }}" alt="{{ asset(Storage::url('noavatar.png')) }}" class="img-fluid profile-pic mb-2">
     <div class="form-group">
-        <label for="imageUpload" class="custom-file-label">{{ lang('Choose Image') }} <span class="text-danger" data-bs-toggle="tooltip" title="Maximum size 1MB">*</span></label>
+        <label for="imageUpload" class="custom-file-label btn btn-sm btn-danger" data-bs-toggle="tooltip" title="Maximum size 1MB">{{ lang('Choose Image') }}</label>
+        <span class="text-danger">*</span>
         <input class="custom-file-input" type="file" id="imageUpload" name="photourl" accept="image/*" onchange="previewFile()">
     </div>
   </div>
@@ -57,6 +58,36 @@
   <div class="mb-3">
     <label class="form-label">{{ lang('Nationality') }}</label>
     <select name="nationalityid" id="nationality" multiple></select>
+  </div>
+  <div class="id-card d-none">
+    <span class="fw-bold">{{ lang('ID Card Document') }}</span>
+    <hr class="m-0">
+    <div class="mb-3">
+      <label class="form-label">{{ lang('Document Number') }}</label>
+      <input class="form-control" type="text" name="idcardnumber" id="idCardNumber" readonly>
+    </div>
+    <div class="mb-3">
+      <label class="form-label">{{ lang('Document Date') }}</label>
+      <input class="form-control" type="date" name="documentdate" id="documentDateIdCard">
+    </div>
+    <div class="mb-3">
+      <label class="form-label">{{ lang('Upload Evidance') }} <i class="fas fa-info-circle" data-bs-toggle="tooltip" title="{{ lang('document format is jpeg, png and maximum size per document is 2MB') }}"></i></label>
+      <input class="form-control" type="file" name="url" id="idCardFile" accept="image/jpeg, image/png, image/jpg">
+    </div>
+    <span class="fw-bold">{{ lang('Tax Card Document') }}</span>
+    <hr class="m-0">
+    <div class="mb-3">
+      <label class="form-label">{{ lang('Document Number') }}</label>
+      <input class="form-control" type="text" name="taxcardnumber" id="taxCardNumber">
+    </div>
+    <div class="mb-3">
+      <label class="form-label">{{ lang('Document Date') }}</label>
+      <input class="form-control" type="date" name="documentdate" id="documentDateTaxCard">
+    </div>
+    <div class="mb-3">
+      <label class="form-label">{{ lang('Upload Evidance') }} <i class="fas fa-info-circle" data-bs-toggle="tooltip" title="{{ lang('document format is jpeg, png and maximum size per document is 2MB') }}"></i></label>
+      <input class="form-control" type="file" name="url" id="taxCardFile" accept="image/jpeg, image/png, image/jpg">
+    </div>
   </div>
   <span class="fw-bold">{{ lang('Health Insurance (BPJS) Document') }}</span>
   <hr class="m-0">

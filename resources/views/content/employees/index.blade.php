@@ -109,7 +109,7 @@
         <h5>
             {{ lang('Manage Employees') }}
         </h5>
-        <div class="input-group">
+        <div class="input-group mb-sm-3">
           <button type="button" class="btn btn-sm btn-primary">
             <i class="fas fa-file-export"></i> {{ lang('Employee Data Recap ') }}
           </button>
