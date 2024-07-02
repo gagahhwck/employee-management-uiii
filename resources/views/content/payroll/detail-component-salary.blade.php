@@ -5,11 +5,14 @@
 @section('vendor-style')
 <link rel="stylesheet" href="{{ asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.css') }}">
 <link rel="stylesheet" href="{{ asset('assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
+<link rel="stylesheet" href="{{asset('assets/vendor/libs/select2/select2.css')}}" />
 @endsection
 
 @section('vendor-script')
 <script src="{{ asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.js') }}"></script>
 <script src="{{ asset('assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
+<script src="{{asset('assets/vendor/libs/select2/select2.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/cleavejs/cleave.js')}}"></script>
 @endsection
 
 @section('page-style')
@@ -21,6 +24,89 @@
   $('document').ready(function(){
     table_datatable('#table-pendapatan');
     table_datatable('#table-potongan');
+    $.each($('#nominalComponent'), function (key, item) {
+        new Cleave(item, {numeral: true, numeralDecimalMark: ',', delimiter: '.'});
+    });
+
+    $('#component-type').select2(data_select2({
+      placeholder: 'Select',
+      dropdownParent : '#employeeComponent',
+      url: apiUrl + '/komponen-gaji',
+      callback: (response) => response.data.map(function(item) {
+          return {
+              id: item.id,
+              text: item.nama,
+          }
+      })
+    }));
+
+    $('.edit-component').click(function(){
+      $('#employeeComponent').modal('show');
+      $('.title-component').text('Edit Component');
+      $('#componentId').val($(this).data('id'));
+      $('#componentName').val($(this).data('component_name'));
+      $('#component-type').html(`<option value="${$(this).data('tipe_gaji_id')}" selected>${$(this).data('tipe_gaji_nama')}</option>`);
+      $('#payrollId').html(`<option value="${$(this).data('penggajian_id')}" selected>${$(this).data('penggajian_nama')}</option>`);
+      $('#persentaseComponent').val($(this).data('persentase'));
+      $('#nominalComponent').val($(this).data('nominal'));
+      $('#descComponent').val($(this).data('desc'));
+      $('.btn-component').addClass('btn-warning');
+      $('.btn-component').html(`{{ lang('Update') }}`);
+    });
+
+    $('#form-component').submit(function(e){
+      e.preventDefault();
+      const form = $(this);
+      const formData = new FormData();
+      formData.append('id', $('#componentId').val() ?? '');
+      formData.append('nama', $('#componentName').val());
+      formData.append('tipe_gaji_id', $('#component-type').val());
+      formData.append('penggajian_id', $('#payrollId').val());
+      formData.append('persentase_gaji', $('#persentaseComponent').val());
+      formData.append('nominal', $('#nominalComponent').val().replace(/\./g, ''));
+      formData.append('keterangan', $('#descComponent').val());
+      Swal.fire({
+        title: 'Please Wait !',
+        html: 'Processing...',
+        allowOutsideClick: false,
+        allowEscapeKey: false,
+        didOpen: () => {
+            Swal.showLoading();
+        },
+      });
+      $.ajax({
+        url: apiUrl + '/gaji',
+        type: 'POST',
+        data: formData,
+        contentType: false,
+        processData: false,
+        success: function(response){
+          Swal.close();
+          Swal.fire({
+            title: 'Success',
+            text: response.message,
+            icon: 'success',
+            showCancelButton: false,
+            showConfirmButton: false,
+            timer: 1500,
+            timerProgressBar: true,
+          });
+          location.reload();
+        },
+        error: function(xhr){
+          Swal.close();
+          Swal.fire({
+            title: 'Error',
+            text: json.parse(xhr.responseText).message,
+            icon: 'error',
+            showCancelButton: false,
+            showConfirmButton: false,
+            timer: 1500,
+            timerProgressBar: true,
+          });
+        }
+      })
+    });
   });
 </script>
 @endsection
@@ -43,29 +129,83 @@
     <li class="breadcrumb-item active">{{ lang('Detail Components') .' '. $penggajian->nama }}</li>
   </ol>
 </nav>
-<div class="card">
-  <div class="card-header">
-    <h5>{{ lang('Income Component') }}</h5>
+<div class="card mb-3">
+  <div class="card-header d-flex justify-content-between">
+    <div>
+      <h5>{{ lang('Income Component') }}</h5>
+    </div>
+    <div>
+      <a class="btn btn-sm btn-outline-secondary" href="{{ route('payroll.detail-payroll', $penggajian->periode_penggajian_id) }}">{{ lang('Back') }}</a>
+    </div>
   </div>
   <div class="card-body">
     <table class="table table-bordered" id="table-pendapatan">
       <thead class="table-dark">
         <tr>
           <th>{{ lang('No') }}</th>
-          <th>{{ lang('Slip Number') }}</th>
-          <th>{{ lang('NRP') }}</th>
-          <th>{{ lang('Fullname') }}</th>
-          <th>{{ lang('Position') }}</th>
-          <th>{{ lang('Status') }}</th>
+          <th>{{ lang('Component Name') }}</th>
+          <th>{{ lang('persentage') }}</th>
+          <th>{{ lang('Amount') }}</th>
           <th>{{ lang('Action') }}</th>
         </tr>
       </thead>
       <tbody>
         @foreach ($pendapatan as $item)
-
+        <tr>
+          <td>{{ no($pendapatan,$loop) }}</td>
+          <td>{{ $item->nama }}</td>
+          <td>{{ number_format($item->persentase_gaji, 0, '', '') }}%</td>
+          <td>{{ $item->nominal == '.00' ? '-' : 'Rp.'.number_format($item->nominal, 0, ',', '.') }}</td>
+          <td>
+            <a class="btn px-1 edit-component"
+            data-id="{{ $item->id }}"
+            data-penggajian_id="{{ $item->penggajian_id }}"
+            data-penggajian_nama="{{ $item->penggajian->nama }}"
+            data-tipe_gaji_id="{{ $item->tipe_gaji_id }}"
+            data-tipe_gaji_nama="{{ $item->tipe_gaji->nama }}"
+            data-component_name="{{ $item->nama }}"
+            data-persentase="{{ number_format($item->persentase_gaji, 0, '', '') }}"
+            data-nominal="{{ number_format($item->nominal, 0, ',', '.') }}"
+            data-desc="{!! $item->keterangan !!}"
+            data-bs-toggle="tooltip"
+            title="{{ lang('Detail Salary Component') }}">
+              <i class="text-warning fa-solid fa-pen"></i>
+            </a>
+            <button class="btn px-2 remove" data-url="{{ api_url('/komponen-gaji/' . $item->id) }}" data-bs-toggle="tooltip" title="{{ lang('Delete employee component') }}"><i class="text-danger fa-solid fa-trash"></i></button>
+          </td>
+        </tr>
+        </tr>
         @endforeach
       </tbody>
     </table>
   </div>
 </div>
+<div class="card mb-3">
+  <div class="card-header">
+    <h5>{{ lang('paycut Component') }}</h5>
+  </div>
+  <div class="card-body">
+    <table class="table table-bordered" id="table-potongan">
+      <thead class="table-dark">
+        <tr>
+          <th>{{ lang('No') }}</th>
+          <th>{{ lang('Component Name') }}</th>
+          <th>{{ lang('persentage') }}</th>
+          <th>{{ lang('Amount') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @foreach ($potongan as $item)
+        <tr>
+          <td>{{ no($pendapatan,$loop) }}</td>
+          <td>{{ number_format($item->amount, 0, '', '') }}%</td>
+          <td>{{ $item->nominal == '.00' ? '-' : 'Rp.'.number_format($item->nominal, 0, '', '') }}</td>
+        </tr>
+        @endforeach
+      </tbody>
+    </table>
+  </div>
+</div>
+
+@include('content.payroll.modals.employee-component')
 @endsection

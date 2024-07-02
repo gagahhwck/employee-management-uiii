@@ -18,6 +18,18 @@
 
 @section('page-style')
 <link rel="stylesheet" href="{{asset('assets/vendor/css/pages/wizard-ex-checkout.css')}}" />
+<style>
+  .circle {
+    width: 80px; /* adjust as needed */
+    height: 80px; /* adjust as needed */
+    border-radius: 50%;
+    background-color: #003B5C;
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+</style>
 @endsection
 
 @section('page-script')
@@ -37,9 +49,9 @@ $('document').ready(function(){
 
   $('#selectPeriode').change(function(){
     if($(this).val()){
-      $('.btn-next').removeClass('disabled');
+      $('.btn-nextt').removeClass('disabled');
     }else{
-      $('.btn-next').addClass('disabled');
+      $('.btn-nextt').addClass('disabled');
     }
   });
 
@@ -54,7 +66,7 @@ $('document').ready(function(){
     $('#payrollModal').modal('hide');
   });
 
-  $('.btn-next').click(function(){
+  $('.btn-nextt').click(function(){
     Swal.fire({
       title: 'Please Wait !',
       html: 'Fetching Data...',
@@ -108,6 +120,7 @@ $('document').ready(function(){
             showConfirmButton: false,
             timer: 1500
           });
+          location.reload();
         },
         error: function(error){
           Swal.fire({
@@ -125,7 +138,6 @@ $('document').ready(function(){
   $('.btn-run').click(function(){
     const periodeId = $(this).data('periode_id');
     const id = $(this).data('id');
-    console.log(periodeId);
     Swal.fire({
       title: 'Please Wait !',
       html: 'Fetching Data...',
@@ -135,18 +147,68 @@ $('document').ready(function(){
           Swal.showLoading();
       },
     });
-    location.href = baseUrl + '/jalankan-penggajian?form-id='+id+'&periode_penggajian_id=' + periodeId;
+    $.ajax({
+      url: apiUrl + `/penggajian?include=gaji,user.mapping_employee_user.employee.position_history.position,user.mapping_employee_user.employee.employment_rank_function_history.employment_rank&filters[periode_penggajian_id]=${periodeId}&filters[not_null_columns]=verified_by&get_all=true`,
+      type: 'GET',
+      success: function(response){
+        Swal.close();
+        let html = '';
+        if(response.data.length > 0){
+          response.data.map(function(item){
+            html += `<tr>
+                <td class="align-middle">
+                  <div class="d-inline-flex align-items-center">
+                      <div>
+                          <span class="mb-0">
+                              ${item.nama}
+                          </span>
+                          <div class="name mb-0 text-muted" style="font-size: 12px">${item.jabatan}</div>
+                          <span class="badge bg-label-info">${item.golongan}</span>
+                      </div>
+                  </div>
+              </td>
+             `
+             let total = 0;
+              if(item.gaji.length > 0){
+                item.gaji.map(function(gaji){
+                  let nominal = parseInt(gaji.nominal) ? parseInt(gaji.nominal) : 0;
+                  html += `<td>${new Intl.NumberFormat("id-ID", {style: "currency", currency: "IDR"}).format(nominal).replace(/(\.|,)00$/g, '')}</td>`;
+                  total += nominal;
+                })
+              }
+
+              html += `<td>${new Intl.NumberFormat("id-ID", {style: "currency", currency: "IDR"}).format(total).replace(/(\.|,)00$/g, '')}</td></tr>`;
+          })
+        } else {
+          $('.preview-payroll').html(`
+            <div class="text-center">
+              <h5 class="text-center">No Data Found</h5>
+            </div>
+          `);
+        }
+        $('.preview-payroll').html(html);
+      },
+    })
   })
 
   $('.btn-download-excel').click(function(){
-    const periodeId = $(this).data('periode_id');
-    const fromVerified = $(this).data('from-verified');
+    const form = $(this);
+    const formDataVerified = new FormData();
+    formDataVerified.append('periode_penggajian_id', $(this).data('periode_id'));
     $.ajax({
       url: apiUrl + '/penggajian-import-verified',
       type: 'POST',
-      data: {
-        periode_penggajian_id : periodeId,
-        from_verified_by      : fromVerified,
+      data: formDataVerified,
+      contentType: false,
+      processData: false,
+      success: function(response){
+        Swal.fire({
+          position: "center",
+          icon: "success",
+          title: response.message,
+          showConfirmButton: false,
+          timer: 1500
+        });
       },
     })
   })
@@ -193,25 +255,25 @@ $('document').ready(function(){
     <li class="breadcrumb-item">
       <a href="javascript:void(0);">{{ lang('Employee Payroll') }}</a>
     </li>
-    <li class="breadcrumb-item active">{{ lang('Setup Payroll') }}</li>
+    <li class="breadcrumb-item active">{{ lang('Run Payroll') }}</li>
   </ol>
 </nav>
 <!-- Checkout Wizard -->
 <div id="wizard-checkout" class="bs-stepper wizard-icons wizard-icons-example mt-2">
   <div class="bs-stepper-header m-auto border-0">
-    @include('content.personal-employee.step', ['id' => 'payroll-periode', 'no' => '1', 'icon' => '<i class="fa-solid fa-1"></i>','title' => 'Payroll Periode'])
+    @include('content.payroll.step', ['id' => 'payroll-periode', 'no' => '1', 'icon' => '<i class="fa-solid fa-1"></i>','title' => 'Payroll Periode'])
     <div class="line">
       <i class="bx bx-chevron-right"></i>
     </div>
-    @include('content.personal-employee.step', ['id' => 'payroll-validation', 'no' => '2', 'icon' => '<i class="fa-solid fa-2"></i>','title' => 'Validation'])
+    @include('content.payroll.step', ['id' => 'payroll-validation', 'no' => '2', 'icon' => '<i class="fa-solid fa-2"></i>','title' => 'Validation'])
     <div class="line">
       <i class="bx bx-chevron-right"></i>
     </div>
-    @include('content.personal-employee.step', ['id' => 'payroll-review', 'no' => '3', 'icon' => '<i class="fa-solid fa-3"></i>','title' => 'Payroll Review'])
+    @include('content.payroll.step', ['id' => 'payroll-review', 'no' => '3', 'icon' => '<i class="fa-solid fa-3"></i>','title' => 'Payroll Review'])
     <div class="line">
       <i class="bx bx-chevron-right"></i>
     </div>
-    @include('content.personal-employee.step', ['id' => 'payroll-summary', 'no' => '4', 'icon' => '<i class="fa-solid fa-4"></i>','title' => 'Summary'])
+    @include('content.payroll.step', ['id' => 'payroll-summary', 'no' => '4', 'icon' => '<i class="fa-solid fa-4"></i>','title' => 'Summary'])
   </div>
 
   <div id="wizard-checkout-form" class="bs-stepper-content border-top">
@@ -222,7 +284,7 @@ $('document').ready(function(){
         <select class="form-select" id="selectPeriode"></select>
       </div>
       <div class="text-center">
-        <button class="btn btn-sm btn-primary btn-next disabled" data-id="2" type="button">{{ lang('Next') }}</button>
+        <button class="btn btn-sm btn-primary btn-nextt disabled" data-id="2" type="button">{{ lang('Next') }}</button>
       </div>
     </div>
 
@@ -250,7 +312,7 @@ $('document').ready(function(){
           <tbody>
             @foreach ($response->data as $item)
             <tr>
-              <td><input class="{{ $item->to_verified_by != null ? 'disabled' : 'checkEachValidation' }}" type="checkbox" name="id" data-user_id="{{ $item->user_id }}" value="{{ $item->id }}" {{ $item->to_verified_by != null ? 'disabled' : '' }}></td>
+              <td><input class="{{ $item->verified_by != null ? 'disabled' : 'checkEachValidation' }}" type="checkbox" name="id" data-user_id="{{ $item->user_id }}" value="{{ $item->id }}" {{ $item->verified_by != null ? 'disabled' : '' }}></td>
               <td>{{ no($response,$loop) }}</td>
               <td class="align-middle">
                   <div class="d-inline-flex align-items-center">
@@ -280,7 +342,7 @@ $('document').ready(function(){
       </div>
       <div class="text-center">
         @include('_partials.pagination', ['paginator' => $response])
-        <button class="btn btn-sm btn-primary btn-run" data-id="3" data-periode_id="{{ request('periode_penggajian_id') }}" type="button">{{ lang('Next') }}</button>
+        <button class="btn btn-sm btn-primary btn-run btn-next" data-id="3" data-periode_id="{{ request('periode_penggajian_id') }}" type="button">{{ lang('Next') }}</button>
       </div>
       @endif
     </div>
@@ -288,55 +350,29 @@ $('document').ready(function(){
     <!-- review -->
     <div id="payroll-review" class="content">
       <div class="text-end mb-3">
-        <a class="btn btn-sm btn-success btn-download-excel" data-periode_id="{{ request('periode_penggajian_id') }}" data-from-verified="{{ session('user')->email }}" href="{{ route('payroll.export-excel') }}?periode_penggajian_id={{ request('periode_penggajian_id') }}" target="_blank">{{ lang('Download Excel') }}</a>
+        <a class="btn btn-sm btn-success btn-download-excel" type="button" data-periode_id="{{ request('periode_penggajian_id') }}" href="{{ route('payroll.export-excel') }}?periode_penggajian_id={{ request('periode_penggajian_id') }}">{{ lang('Download Excel') }}</a>
       </div>
       @if (request('periode_penggajian_id'))
         <div class="table-responsive mb-2">
           <table id="table-payroll" class="table table-sm table-striped table-hover">
             <thead class="table-dark">
               <tr>
-                <th>No</th>
                 <th>Employee</th>
-                @if (isset($response->data[0]->gaji))
-                    @foreach ($response->data[0]->gaji as $gaji)
+                @if (isset($previews->data[0]->gaji))
+                    @foreach ($previews->data[0]->gaji as $gaji)
                         <th>{{ $gaji->keterangan }}</th>
                     @endforeach
                 @endif
                 <th>total</th>
               </tr>
             </thead>
-            <tbody>
-              @foreach ($response->data as $item)
-              <tr>
-                <td>{{ no($response,$loop) }}</td>
-                <td class="align-middle">
-                    <div class="d-inline-flex align-items-center">
-                        <div>
-                            <span class="mb-0">
-                                {{ $item->nama }}
-                            </span>
-                            <div class="name mb-0 text-muted" style="font-size: 12px">{{ $item->jabatan }}</div>
-                            <span class="badge bg-label-info">{{ $item->golongan }}</span>
-                        </div>
-                    </div>
-                </td>
-                @php
-                    $total = 0;
-                @endphp
-                @foreach ($item->gaji as $item)
-                    <td>{{ number_format($item->nominal, 0, ',','.') }}</td>
-                    @php
-                        $total += $item->nominal;
-                    @endphp
-                @endforeach
-                <td>{{ number_format($total, 0, ',','.') }}</td>
-              </tr>
-              @endforeach
+            <tbody class="preview-payroll">
             </tbody>
           </table>
         </div>
         <div class="text-center">
-          @include('_partials.pagination', ['paginator' => $response])
+          @include('_partials.pagination', ['paginator' => $previews])
+          <button class="btn btn-sm btn-primary btn-prev" data-id="2" type="button">{{ lang('Back') }}</button>
           <button class="btn btn-sm btn-primary btn-summary" data-id="4" data-periode_id="{{ request('periode_penggajian_id') }}" type="button">{{ lang('Next') }}</button>
         </div>
       @endif

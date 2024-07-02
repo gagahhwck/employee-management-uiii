@@ -107,7 +107,6 @@
         <thead class="table-dark">
           <tr>
             <th>{{ lang('No') }}</th>
-            <th>{{ lang('Slip Number') }}</th>
             <th>{{ lang('NRP') }}</th>
             <th>{{ lang('Fullname') }}</th>
             <th>{{ lang('Position') }}</th>
@@ -119,7 +118,7 @@
           @foreach ($response->data as $item)
           <tr>
             <td class="text-center">{{ no($response,$loop) }}</td>
-            <td class="">{!! $item->nomor_slip ? '<a href="">' . $item->nomor_slip . '</a>' : '-'  !!}</td>
+            {{-- <td class="">{!! $item->nomor_slip ? '<a href="">' . $item->nomor_slip . '</a>' : '-'  !!}</td> --}}
             <td>{{ $item->nrp }}</td>
             <td>{{ $item->nama }}</td>
             <td>{{ $item->jabatan }}</td>
