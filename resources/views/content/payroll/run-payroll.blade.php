@@ -155,6 +155,8 @@ $('document').ready(function(){
         let html = '';
         if(response.data.length > 0){
           response.data.map(function(item){
+            console.log(item);
+            $('.btn-download-excel').attr('id', item.id);
             html += `<tr>
                 <td class="align-middle">
                   <div class="d-inline-flex align-items-center">
@@ -167,8 +169,8 @@ $('document').ready(function(){
                       </div>
                   </div>
               </td>
-             `
-             let total = 0;
+            `
+            let total = 0;
               if(item.gaji.length > 0){
                 item.gaji.map(function(gaji){
                   let nominal = parseInt(gaji.nominal) ? parseInt(gaji.nominal) : 0;
@@ -195,6 +197,7 @@ $('document').ready(function(){
     const form = $(this);
     const formDataVerified = new FormData();
     formDataVerified.append('periode_penggajian_id', $(this).data('periode_id'));
+    formDataVerified.append('id', $(this).data('id'));
     $.ajax({
       url: apiUrl + '/penggajian-import-verified',
       type: 'POST',
