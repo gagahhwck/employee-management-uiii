@@ -13,6 +13,7 @@
 <script src="{{ asset('assets/vendor/libs/select2/select2.js')}}"></script>
 <script src="{{ asset('assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
 <script src="{{asset('assets/vendor/libs/cleavejs/cleave.js')}}"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
 @endsection
 
 @section('page-style')
@@ -72,6 +73,78 @@
       $('.btn-import').addClass('btn-success');
     });
 
+    $('#form-import-pendapatan').submit(function(e) {
+      e.preventDefault();
+      const form = $(this);
+      const formDataImport = new FormData();
+      formDataImport.append('posisi_id', $('#position_import_id').val());
+      if ($("#import")[0].files.length > 0) {
+        formDataImport.append('file_import', ($("#import")[0].files[0]));
+      }
+      $("#pendapatanImportModal").modal('hide');
+      Swal.fire({
+        title: 'Please Wait !',
+        html: 'Fetching Data...',
+        allowOutsideClick: false,
+        allowEscapeKey: false,
+        didOpen: () => {
+            Swal.showLoading();
+        },
+      });
+
+      $.ajax({
+        url: apiUrl + '/pendapatan-import',
+        type: 'POST',
+        data: formDataImport,
+        success: function(response) {
+          Swal.close();
+          Swal.fire({
+            icon: 'success',
+            title: 'Success',
+            text: response.message,
+          }).then((result) => {
+            location.reload();
+          });
+        },
+        error: function(response){
+          Swal.close();
+          Swal.fire({
+            icon: 'error',
+            title: 'Oops...',
+            text: JSON.parse(response.responseText).message,
+          });
+        }
+      })
+    });
+
+    document.getElementById('import').addEventListener('change', handleFile, false);
+    let firstSheet, secondSheet, thirdSheet, fortSheet;
+    let jsonData, jsonData2, jsonData3, jsonData4;
+    function handleFile(event) {
+    const file = event.target.files[0];
+    const reader = new FileReader();
+
+    reader.onload = function(e) {
+      const data = new Uint8Array(e.target.result);
+      const workbook = XLSX.read(data, {type: 'array'});
+
+      // Assuming the first sheet
+      firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+      secondSheet = workbook.Sheets[workbook.SheetNames[1]];
+      thirdSheet = workbook.Sheets[workbook.SheetNames[2]];
+      fortSheet = workbook.Sheets[workbook.SheetNames[3]];
+
+      // Convert sheet to JSON
+      jsonData = XLSX.utils.sheet_to_json(firstSheet);
+      jsonData2 = XLSX.utils.sheet_to_json(secondSheet);
+      jsonData3 = XLSX.utils.sheet_to_json(thirdSheet);
+      jsonData4 = XLSX.utils.sheet_to_json(fortSheet);
+      console.log(jsonData, jsonData2, jsonData3, jsonData4);
+    };
+
+    reader.readAsArrayBuffer(file);
+  }
+
     $('#tipe_pendapatan_id').select2(data_select2({
       placeholder: 'Select Type Income',
       dropdownParent: '#modal-pendapatan',
@@ -124,18 +197,6 @@
       placeholder: 'Select Employment Rank',
       dropdownParent: '#modal-pendapatan',
       url: apiUrl + '/79663a73db8d080be13ee387c057585d',
-      callback: (response) => response.data.map(function(item) {
-        return {
-            id: item.id,
-            text: item.name,
-        }
-      })
-    }));
-
-    $('#status_kepegawaian_import_id').select2(data_select2({
-      placeholder: 'Select Position',
-      dropdownParent: '#pendapatanImportModal',
-      url: apiUrl + '/b26a98ce2dcf27a19d94ffc201d1b328',
       callback: (response) => response.data.map(function(item) {
         return {
             id: item.id,
@@ -371,38 +432,5 @@
   </div>
 </div>
 
-<div class="modal fade" id="pendapatanImportModal" data-bs-backdrop="static">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 id="title-import"></h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <form id="formImportPendapatan">
-        @csrf
-        <div class="modal-body">
-          <div class="mb-2">
-            <label class="form-label"></label>{{ lang('Position') }}</label>
-            <select class="form-select" name="position_id" id="position_import_id"></select>
-            <span class="invalid-feedback"></span>
-          </div>
-          <div class="mb-2">
-            <label class="form-label"></label>{{ lang('Employment Status') }}</label>
-            <select class="form-select" name="status_kepegawaian_id" id="status_kepegawaian_import_id"></select>
-            <span class="invalid-feedback"></span>
-          </div>
-          <div class="mb-2">
-            <label class="form-label"></label>{{ lang('Import File') }}</label>
-            <input class="form-control" type="file" name="" id="import">
-            <span class="invalid-feedback"></span>
-          </div>
-          <div class="input-group justify-content-center">
-            <button class="btn btn-sm btn-import" type="submit"></button>
-            <button class="btn btn-sm btn-secondary" type="button" download>{{ lang('Download Format') }}</button>
-          </div>
-        </div>
-      </form>
-    </div>
-  </div>
-</div>
+@include('content.payroll.modals.import-pendapatan')
 @endsection

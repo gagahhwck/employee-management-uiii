@@ -194,6 +194,7 @@ $('document').ready(function(){
   })
 
   $('.btn-download-excel').click(function(){
+    let penggajianId = [];
     const form = $(this);
     const formDataVerified = new FormData();
     formDataVerified.append('periode_penggajian_id', $(this).data('periode_id'));
