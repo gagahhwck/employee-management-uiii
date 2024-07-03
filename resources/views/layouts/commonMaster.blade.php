@@ -36,7 +36,7 @@
   @include('layouts/sections/scriptsIncludes')
 </head>
 
-<body style="">
+<body>
   <!-- Layout Content -->
   @yield('layoutContent')
   <!--/ Layout Content -->
