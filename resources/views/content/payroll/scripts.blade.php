@@ -124,8 +124,8 @@
                   employment_rank_id: responseEmployee.employment_rank_function_history ? responseEmployee.employment_rank_function_history.employment_rank_id : '',
                   lama_kerja: responseEmployee.lama_kerja_tahun,
                   tipe_pendapatan_id: 2,
-                  nama: item.nama,
-                  position_id: responseEmployee.position_history ? responseEmployee.position_history.position_id : '',
+                  "pendapatan.nama": item.nama,
+                  posisi_id: responseEmployee.position_history ? responseEmployee.position_history.position_id : '',
                   status_kepegawaian_id: responseEmployee.employment_status_history ? responseEmployee.employment_status_history.employment_status_id : '',
                   jenjang_pendidikan_id: responseEmployee.education_history ? responseEmployee.education_history.education_categories_id : '',
                   jabatan_fungsional_id: responseEmployee.employment_rank_function_history ? responseEmployee.employment_rank_function_history.employment_function_id : ''
@@ -196,7 +196,19 @@
                             if (response.data.length > 0) {
                               $.each(response.data, function(i, data){
                                 $.ajax({
-                                  url: apiUrl + '/pendapatan?filters[employment_rank_id]='+employeeRankId+'&filters[lama_kerja]='+yearsOfWork+'&filters[tipe_pendapatan_id]=2&filters[nama]='+item.nama+'&filters[position_id]='+(response.position_id)+'&filters[status_kepegawaian_id]='+(responseEmployee.employment_status_history ? responseEmployee.employment_status_history.employment_status_id : ''),
+                                  url: apiUrl + '/pendapatan',
+                                  data: {
+                                    filters: {
+                                      employment_rank_id: responseEmployee.employment_rank_function_history ? responseEmployee.employment_rank_function_history.employment_rank_id : '',
+                                      lama_kerja: responseEmployee.lama_kerja_tahun,
+                                      tipe_pendapatan_id: 2,
+                                      "pendapatan.nama": item.nama,
+                                      posisi_id: responseEmployee.position_history ? responseEmployee.position_history.position_id : '',
+                                      status_kepegawaian_id: responseEmployee.employment_status_history ? responseEmployee.employment_status_history.employment_status_id : '',
+                                      jenjang_pendidikan_id: responseEmployee.education_history ? responseEmployee.education_history.education_categories_id : '',
+                                      jabatan_fungsional_id: responseEmployee.employment_rank_function_history ? responseEmployee.employment_rank_function_history.employment_function_id : ''
+                                    }
+                                  },
                                   type: 'GET',
                                   async: false,
                                   success: function(response){
