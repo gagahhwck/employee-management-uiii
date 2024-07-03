@@ -66,42 +66,45 @@
     $('.import-pendapatan').click(function(){
       $('#pendapatanImportModal').modal('show');
       $('#title-import').text(`{{ lang('Import Income References') }}`);
-      $('#position_import_id').val('');
-      $('#status_kepegawaian_import_id').val('');
+      $('#position_import_id').html('');
       $('#import').val('');
       $('.btn-import').html(`{{ lang('Import') }}`);
       $('.btn-import').addClass('btn-success');
     });
 
-    $('#form-import-pendapatan').submit(function(e) {
+    $('#form-import-pendapatan').submit(function(e){
       e.preventDefault();
       const form = $(this);
       const formDataImport = new FormData();
       formDataImport.append('posisi_id', $('#position_import_id').val());
-      if ($("#import")[0].files.length > 0) {
-        formDataImport.append('file_import', ($("#import")[0].files[0]));
-      }
-      $("#pendapatanImportModal").modal('hide');
+      formDataImport.append('file_import', $('#import')[0].files[0]);
       Swal.fire({
         title: 'Please Wait !',
-        html: 'Fetching Data...',
+        html: 'Importing Data...',
         allowOutsideClick: false,
         allowEscapeKey: false,
         didOpen: () => {
             Swal.showLoading();
         },
       });
-
       $.ajax({
         url: apiUrl + '/pendapatan-import',
         type: 'POST',
         data: formDataImport,
-        success: function(response) {
+        contentType: false,
+        processData: false,
+        success: function(response){
+          let errorHtml = 'error log<br><ul>';
+          $.each(response.errors, function(key, item){
+            errorHtml += `<li>sheet: ${item.sheet}, row: ${item.row}, is error: ${item.message}</li>`;
+          });
+          errorHtml += '</ul>';
           Swal.close();
           Swal.fire({
             icon: 'success',
             title: 'Success',
             text: response.message,
+            html: errorHtml,
           }).then((result) => {
             location.reload();
           });
@@ -114,36 +117,8 @@
             text: JSON.parse(response.responseText).message,
           });
         }
-      })
+      });
     });
-
-    document.getElementById('import').addEventListener('change', handleFile, false);
-    let firstSheet, secondSheet, thirdSheet, fortSheet;
-    let jsonData, jsonData2, jsonData3, jsonData4;
-    function handleFile(event) {
-    const file = event.target.files[0];
-    const reader = new FileReader();
-
-    reader.onload = function(e) {
-      const data = new Uint8Array(e.target.result);
-      const workbook = XLSX.read(data, {type: 'array'});
-
-      // Assuming the first sheet
-      firstSheet = workbook.Sheets[workbook.SheetNames[0]];
-      secondSheet = workbook.Sheets[workbook.SheetNames[1]];
-      thirdSheet = workbook.Sheets[workbook.SheetNames[2]];
-      fortSheet = workbook.Sheets[workbook.SheetNames[3]];
-
-      // Convert sheet to JSON
-      jsonData = XLSX.utils.sheet_to_json(firstSheet);
-      jsonData2 = XLSX.utils.sheet_to_json(secondSheet);
-      jsonData3 = XLSX.utils.sheet_to_json(thirdSheet);
-      jsonData4 = XLSX.utils.sheet_to_json(fortSheet);
-      console.log(jsonData, jsonData2, jsonData3, jsonData4);
-    };
-
-    reader.readAsArrayBuffer(file);
-  }
 
     $('#tipe_pendapatan_id').select2(data_select2({
       placeholder: 'Select Type Income',
