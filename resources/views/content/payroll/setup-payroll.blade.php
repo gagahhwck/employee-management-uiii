@@ -499,7 +499,7 @@ $('document').ready(function(){
   </div>
 </div>
 
-{{-- @include('content.payroll.modals.important-message') --}}
+@include('content.payroll.modals.important-message')
 
 {{-- modal loading with progress bar --}}
 <div class="modal fade" id="loadingModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
