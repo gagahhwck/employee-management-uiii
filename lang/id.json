@@ -156,5 +156,11 @@
     "Leave": "Cuti/Ketidakhadiran",
     "Approval Leave": "Approval Cuti/Ketidakhadiran",
     "Health Insurance (BPJS) Document": "Kartu BPJS Kesehatan",
-    "document format is jpeg, png and maximum size per document is 2MB" : "format dokumen adalah jpeg, png dan maximum ukuran per dokumen 2MB"
+    "document format is jpeg, png and maximum size per document is 2MB" : "format dokumen adalah jpeg, png dan maximum ukuran per dokumen 2MB",
+    "Payroll Data" : "Data Penggajian",
+    "Manage Component" : "Kelola Komponen",
+    "Income Reference" : "Referensi Pendapatan",
+    "Setup Payroll" : "pengaturan Penggajian",
+    "Run Payroll" : "Proses Penggajian",
+    "Employee Personal Salary" : "Data Pribadi Pegawai"
 }
