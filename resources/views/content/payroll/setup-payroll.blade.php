@@ -250,7 +250,7 @@ $('document').ready(function(){
     },
   });
   $.ajax({
-    url: apiUrl + '/employees?include=mapping_employee_user.user,position_history.position.position_category,bank_account.bank,employment_status_history,employment_rank_function_history.employment_rank&get_all=true&active_status=1',
+    url: apiUrl + '/employees?include=mapping_employee_user.user,position_history.position.position_category,bank_account.bank,employment_status_history,employment_rank_function_history.employment_rank,education_history.education_program&get_all=true&active_status=1',
     type: 'GET',
     success: function(response){
       ResEmployees = response.data;
@@ -261,6 +261,7 @@ $('document').ready(function(){
       let positionNull = 0;
       let bankNull = 0;
       let bankNumberNull = 0;
+      let educationNull = 0;
       $.each(ResEmployees, function(index, value){
         if (value.mapping_employee_user == null) {
           $('#importantModal').modal('show');
@@ -302,12 +303,22 @@ $('document').ready(function(){
           </div>`);
           rankNull++;
         }
+        if (value.education_history == null) {
+          $('#importantModal').modal('show');
+          $('.education-employees').removeClass('d-none');
+          $('.employees-education-list').append(`<div class="list-group-item">
+            <div>
+              <a href="`+baseUrl+`/kelola-posisi/kelola-data-pegawai" target="_blank">${value.fullname}</a>
+            </div>
+          </div>`);
+          educationNull++;
+        }
         if (value.position_history == null) {
           $('#importantModal').modal('show');
           $('.position-employees').removeClass('d-none');
           $('.employees-position-list').append(`<div class="list-group-item">
             <div>
-              <a href="`+baseUrl+`/kelola-posisi/kelola-data-pegawai" target="_blank">${value.fullname}</a>
+              <a href="`+baseUrl+`/data-pegawai/${value.identity_card_number}/edit?form-id=3" target="_blank">${value.fullname}</a>
             </div>
           </div>`);
           positionNull++;
@@ -340,7 +351,8 @@ $('document').ready(function(){
       $('.total-position').html(positionNull);
       $('.total-bank-account').html(bankNull);
       $('.total-bank-number').html(bankNumberNull);
-      if (emailNull == 0 && nrpNull == 0 && rankNull == 0 && workStartDateNull == 0 && positionNull == 0 && bankNull == 0 && bankNumberNull == 0) {
+      $('.total-education').html(educationNull);
+      if (emailNull == 0 && nrpNull == 0 && rankNull == 0 && workStartDateNull == 0 && positionNull == 0 && bankNull == 0 && bankNumberNull == 0 && educationNull) {
         Swal.close();
         Swal.fire({
           position: "center",

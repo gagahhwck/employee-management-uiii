@@ -49,7 +49,7 @@
                   <i class="fa-solid fa-ranking-star"></i>
                   <span class="badge bg-danger rounded-pill badge-notifications notification-count hide total-rank"></span>
                 </div>
-                {{ lang('Checking employee not set rank need to action!') }}
+                {{ lang('Checking employees not set rank need to action!') }}
               </button>
             </h2>
             <div id="accordingRank" class="accordion-collapse collapse" data-bs-parent="#accordionStyle1">
@@ -66,12 +66,29 @@
                   <i class="fa-solid fa-calendar-days"></i>
                   <span class="badge bg-danger rounded-pill badge-notifications notification-count hide total-work-date"></span>
                 </div>
-                {{ lang('Employee not set work start date need to action!') }}
+                {{ lang('Employees not set work start date need to action!') }}
               </button>
             </h2>
             <div id="accordingWorkDate" class="accordion-collapse collapse" data-bs-parent="#accordionStyle1">
               <div class="accordion-body">
                 <div class="employees-work-start-list"></div>
+              </div>
+            </div>
+          </div>
+          {{-- education employees --}}
+          <div class="accordion-item card d-none education-employees">
+            <h2 class="accordion-header">
+              <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordingEducation">
+                <div class="dropdown-toggle hide-arrow pe-3">
+                  <i class="fa-solid fa-users-between-lines"></i>
+                  <span class="badge bg-danger rounded-pill badge-notifications notification-count hide total-education"></span>
+                </div>
+                {{ lang('Employees not have education history need to action!') }}
+              </button>
+            </h2>
+            <div id="accordingEducation" class="accordion-collapse collapse" data-bs-parent="#accordionStyle1">
+              <div class="accordion-body">
+                <div class="employees-education-list"></div>
               </div>
             </div>
           </div>
@@ -83,7 +100,7 @@
                   <i class="fa-solid fa-users-between-lines"></i>
                   <span class="badge bg-danger rounded-pill badge-notifications notification-count hide total-position"></span>
                 </div>
-                {{ lang('Employee not set position need to action!') }}
+                {{ lang('Employees not set position need to action!') }}
               </button>
             </h2>
             <div id="accordingPosition" class="accordion-collapse collapse" data-bs-parent="#accordionStyle1">
@@ -100,7 +117,7 @@
                   <i class="fa-solid fa-building-columns"></i>
                   <span class="badge bg-danger rounded-pill badge-notifications notification-count hide total-bank-account"></span>
                 </div>
-                {{ lang('Employee not set Bank Account please add first!') }}
+                {{ lang('Employees not set Bank Account please add first!') }}
               </button>
             </h2>
             <div id="accordingBank" class="accordion-collapse collapse" data-bs-parent="#accordionStyle1">
@@ -117,7 +134,7 @@
                   <i class="fa-solid fa-money-check-dollar"></i>
                   <span class="badge bg-danger rounded-pill badge-notifications notification-count hide total-bank-number"></span>
                 </div>
-                {{ lang('Employee Bank Number not set yet please add first!') }}
+                {{ lang('Employees Bank Number not set yet please add first!') }}
               </button>
             </h2>
             <div id="accordingBankNumber" class="accordion-collapse collapse" data-bs-parent="#accordionStyle1">
@@ -131,7 +148,7 @@
             <h2 class="accordion-header">
               <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordingFamily">
                 <i class="fa-solid fa-people-roof"></i>
-                {{ lang('PTKP employee not set yet please add first!') }}
+                {{ lang('PTKP employees not set yet please add first!') }}
               </button>
             </h2>
             <div id="accordingFamily" class="accordion-collapse collapse" data-bs-parent="#accordionStyle1">
