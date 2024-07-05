@@ -149,6 +149,7 @@
       <h5>{{ lang('Income Component') }}</h5>
     </div>
     <div>
+      <button class="btn btn-sm btn-primary add-component"><i class="fas fa-plus"></i> {{ lang('Add Component') }}</button>
       <a class="btn btn-sm btn-outline-secondary" href="{{ route('payroll.detail-payroll', $penggajian->periode_penggajian_id) }}">{{ lang('Back') }}</a>
     </div>
   </div>
