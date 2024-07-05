@@ -45,6 +45,7 @@
       $('.title-component').html(`{{ lang('Add Component') }}`);
       $('#componentId').val('');
       $('#componentName').val('');
+      $('#ComponentName').removeAttr('readonly');
       $('#component-type').html('');
       $('#payrollId').html('');
       $('#persentaseComponent').val('');
