@@ -40,9 +40,23 @@
       })
     }));
 
+    $('.add-component').click(function(){
+      $('#employeeComponent').modal('show');
+      $('.title-component').html(`{{ lang('Add Component') }}`);
+      $('#componentId').val('');
+      $('#componentName').val('');
+      $('#component-type').html('');
+      $('#payrollId').html('');
+      $('#persentaseComponent').val('');
+      $('#nominalComponent').val('');
+      $('#descComponent').val('');
+      $('.btn-component').addClass('btn-primary');
+      $('.btn-component').html(`{{ lang('Update') }}`);
+    });
+
     $('.edit-component').click(function(){
       $('#employeeComponent').modal('show');
-      $('.title-component').text('Edit Component');
+      $('.title-component').html(`{{ lang('Edit Component') }}`);
       $('#componentId').val($(this).data('id'));
       $('#componentName').val($(this).data('component_name'));
       $('#component-type').html(`<option value="${$(this).data('tipe_gaji_id')}" selected>${$(this).data('tipe_gaji_nama')}</option>`);
