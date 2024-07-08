@@ -22,8 +22,6 @@
 @section('page-script')
 <script>
   $('document').ready(function(){
-    table_datatable('#table-pendapatan');
-    table_datatable('#table-potongan');
     $.each($('#nominalComponent'), function (key, item) {
         new Cleave(item, {numeral: true, numeralDecimalMark: ',', delimiter: '.'});
     });
@@ -147,7 +145,7 @@
 <div class="card mb-3">
   <div class="card-header d-flex justify-content-between">
     <div>
-      <h5>{{ lang('Income Component') }}</h5>
+      <h5>{{ lang('Detail Payroll Component') }}</h5>
     </div>
     <div>
       <button class="btn btn-sm btn-primary add-component"><i class="fas fa-plus"></i> {{ lang('Add Component') }}</button>
@@ -155,7 +153,7 @@
     </div>
   </div>
   <div class="card-body">
-    <table class="table table-bordered" id="table-pendapatan">
+    <table class="table table-sm table-hover table-striped table-bordered">
       <thead class="table-dark">
         <tr>
           <th>{{ lang('No') }}</th>
@@ -166,12 +164,21 @@
         </tr>
       </thead>
       <tbody>
+        <tr>
+          <th colspan="5"><h5 class="mb-0">Income Component</h5></th>
+        </tr>
+        @php
+            $totalIncome = 0;
+        @endphp
         @foreach ($pendapatan as $item)
+        @php
+            $totalIncome += $item->nominal;
+        @endphp
         <tr>
           <td>{{ no($pendapatan,$loop) }}</td>
-          <td>{{ $item->nama }}</td>
-          <td>{{ number_format($item->persentase_gaji, 0, '', '') }}%</td>
-          <td>{{ $item->nominal == '.00' ? '-' : 'Rp.'.number_format($item->nominal, 0, ',', '.') }}</td>
+          <td>{{ $item->keterangan }}</td>
+          <td  class="text-end">{{ number_format($item->persentase_gaji, 0, '', '') }}%</td>
+          <td class="text-end">{{ $item->nominal == '.00' ? '-' : 'Rp.'.number_format($item->nominal, 0, ',', '.') }}</td>
           <td>
             <a class="btn px-1 edit-component"
             data-id="{{ $item->id }}"
@@ -190,32 +197,38 @@
             <button class="btn px-2 remove" data-url="{{ api_url('/komponen-gaji/' . $item->id) }}" data-bs-toggle="tooltip" title="{{ lang('Delete employee component') }}"><i class="text-danger fa-solid fa-trash"></i></button>
           </td>
         </tr>
-        </tr>
         @endforeach
-      </tbody>
-    </table>
-  </div>
-</div>
-<div class="card mb-3">
-  <div class="card-header">
-    <h5>{{ lang('paycut Component') }}</h5>
-  </div>
-  <div class="card-body">
-    <table class="table table-bordered" id="table-potongan">
-      <thead class="table-dark">
         <tr>
-          <th>{{ lang('No') }}</th>
-          <th>{{ lang('Component Name') }}</th>
-          <th>{{ lang('persentage') }}</th>
-          <th>{{ lang('Amount') }}</th>
+          <td colspan="3" class="text-end"><b>Total Income</b></td>
+          <td class="text-end"><b>{{ 'Rp.'.number_format($totalIncome, 0, ',', '.') }}</b></td>
+          <td></td>
         </tr>
-      </thead>
-      <tbody>
+        <tr>
+          <th colspan="5"><h5 class="mb-0">Paycut Component</h5></th>
+        </tr>
         @foreach ($potongan as $item)
         <tr>
           <td>{{ no($pendapatan,$loop) }}</td>
-          <td>{{ number_format($item->amount, 0, '', '') }}%</td>
-          <td>{{ $item->nominal == '.00' ? '-' : 'Rp.'.number_format($item->nominal, 0, '', '') }}</td>
+          <td>{{ $item->keterangan }}</td>
+          <td  class="text-end">{{ number_format($item->persentase_gaji, 0, '', '') }}%</td>
+          <td class="text-end">{{ $item->nominal == '.00' ? '-' : 'Rp.'.number_format($item->nominal, 0, ',', '.') }}</td>
+          <td>
+            <a class="btn px-1 edit-component"
+            data-id="{{ $item->id }}"
+            data-penggajian_id="{{ $item->penggajian_id }}"
+            data-penggajian_nama="{{ $item->penggajian->nama }}"
+            data-tipe_gaji_id="{{ $item->tipe_gaji_id }}"
+            data-tipe_gaji_nama="{{ $item->tipe_gaji->nama }}"
+            data-component_name="{{ $item->nama }}"
+            data-persentase="{{ number_format($item->persentase_gaji, 0, '', '') }}"
+            data-nominal="{{ number_format($item->nominal, 0, ',', '.') }}"
+            data-desc="{!! $item->keterangan !!}"
+            data-bs-toggle="tooltip"
+            title="{{ lang('Detail Salary Component') }}">
+              <i class="text-warning fa-solid fa-pen"></i>
+            </a>
+            <button class="btn px-2 remove" data-url="{{ api_url('/komponen-gaji/' . $item->id) }}" data-bs-toggle="tooltip" title="{{ lang('Delete employee component') }}"><i class="text-danger fa-solid fa-trash"></i></button>
+          </td>
         </tr>
         @endforeach
       </tbody>

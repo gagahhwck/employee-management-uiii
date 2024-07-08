@@ -128,14 +128,13 @@
                   posisi_id: responseEmployee.position_history ? responseEmployee.position_history.position_id : '',
                   status_kepegawaian_id: responseEmployee.employment_status_history ? responseEmployee.employment_status_history.employment_status_id : '',
                   jenjang_pendidikan_id: responseEmployee.education_history ? responseEmployee.education_history.education_categories_id : '',
-                  jabatan_fungsional_id: responseEmployee.employment_rank_function_history ? responseEmployee.employment_rank_function_history.employment_function_id : ''
+                  jabatan_fungsional_id: responseEmployee.employment_rank_function_history ? responseEmployee.employment_rank_function_history.employment_function_id : 0
                 }
               },
               type: 'GET',
               async: false,
               success: function(response){
                 if (response.data.length > 0) {
-                  return console.log(response.data);
                   $.each(response.data, function(i, salary){
                     if (i == 0) {
                       if (salary.nama == "Tunjangan Beras") {
@@ -215,7 +214,7 @@
                                     if (response.data.length > 0) {
                                       $.each(response.data, function(i, salary){
                                         if (salary.nama == "Tunjangan Kinerja") {
-                                          nominal += salary.nominal;
+                                          nominal += salary.nominal * 20/100;
                                         }
                                       });
                                     }
@@ -227,6 +226,7 @@
                           }
                         })
                       } else {
+                        console.log(salary);
                         formDataEmployeeGaji.append('nominal', salary.nominal);
                       }
                     }
