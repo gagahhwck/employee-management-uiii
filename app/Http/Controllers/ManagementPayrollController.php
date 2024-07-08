@@ -32,7 +32,7 @@ class ManagementPayrollController extends Controller
 
   public function export_excel()
   {
-    return Excel::download(new PayrollExport, 'penggajian.xlsx');
+    return Excel::download(new PayrollExport, 'penggajian '.date('now').'.xlsx');
   }
 
   public function reports_payroll()

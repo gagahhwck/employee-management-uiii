@@ -354,7 +354,7 @@ $('document').ready(function(){
     <!-- review -->
     <div id="payroll-review" class="content">
       <div class="text-end mb-3">
-        <a class="btn btn-sm btn-success btn-download-excel" type="button" data-periode_id="{{ request('periode_penggajian_id') }}" href="{{ route('payroll.export-excel') }}?periode_penggajian_id={{ request('periode_penggajian_id') }}">{{ lang('Download Excel') }}</a>
+        <a class="btn btn-sm btn-success" type="button" data-periode_id="{{ request('periode_penggajian_id') }}" href="{{ route('payroll.export-excel') }}?periode_penggajian_id={{ request('periode_penggajian_id') }}">{{ lang('Download Excel') }}</a>
       </div>
       @if (request('periode_penggajian_id'))
         <div class="table-responsive mb-2">

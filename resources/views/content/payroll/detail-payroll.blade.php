@@ -25,6 +25,10 @@
     ajax_remove('.remove', response => location.reload());
     ajax_remove('.remove-periode', response => location.href = baseUrl + '/pengaturan-penggajian');
 
+    $('.add-employee').click(function(){
+      $('#nonEmployment').modal('show');
+    });
+
     $('#employeeLists').select2(data_select2({
       placeholder: 'Select',
       dropdownParent: "#periodeEmployeeModal",
@@ -79,6 +83,7 @@
     </div>
     <div>
       <button class="btn btn-primary btn-sm add-periode-employees" data-bs-toggle="modal" data-bs-target="#periodeEmployeeModal">{{ lang('Add Bulk Employees').' in '.lang('Periode') }}</button>
+      <button class="btn btn-sm btn-secondary add-employee" data-bs-toggle="tooltip" title="Untuk Non Pegawai UIII">{{ lang('Add Employee') }}</button>
       <button class="btn btn-danger btn-sm remove-periode" data-bs-toggle="modal" data-url="{{ api_url('/periode-penggajian/' . $periode_penggajian->id) }}">{{ lang('Delete Periode') }}</button>
     </div>
   </div>
@@ -137,6 +142,8 @@
     @include('_partials.pagination', ['paginator' => $response])
   </div>
 </div>
+
+@include('content.payroll.modals.non-employment')
 
 <div class="modal fade" id="periodeEmployeeModal" data-bs-backdrop="static" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-xl">

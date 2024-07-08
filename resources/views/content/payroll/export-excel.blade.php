@@ -25,12 +25,12 @@
           $total = 0;
       @endphp
       @foreach ($item->gaji as $item)
-          <td style="border: 1px solid black;">{{ round($item->nominal) }}</td>
+          <td style="border: 1px solid black;">{{ number_format($item->nominal, 0, ',', '.') }}</td>
           @php
               $total += $item->nominal;
           @endphp
       @endforeach
-      <td style="border: 1px solid black;">{{ round($total) }}</td>
+      <td style="border: 1px solid black;">{{ number_format($total, 0, ',','.') }}</td>
     </tr>
     @endforeach
   </tbody>
