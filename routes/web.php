@@ -101,6 +101,7 @@ Route::group(['middleware' => ['web', 'auth']], function () {
   Route::post('/reset-device', [ResetDeviceController::class, 'store'])->name('absents.reset-device.store');
   Route::get('/pengaturan', [AttendanceConfigController::class, 'index'])->name('absents.configuration');
   Route::resource('struktur-organisasi', StructurOrganizationController::class)->name('index', 'organizational-structure.data-sotk.index');
+  Route::get('/struktur-organisasi/data-sotk/detail-bagan', [StructurOrganizationController::class, 'detail_chart'])->name('organizational-structure.detail-chart');
   Route::get('/kelola-posisi', [StructurOrganizationController::class, 'employee_position'])->name('organizational-structure.struktur-organisasi');
   Route::get('/kelola-posisi/kelola-data-pegawai', [StructurOrganizationController::class, 'create_employee_position'])->name('organizational-structure.create-employee-position');
   Route::get('/kelola-posisi/kelola-data-pegawai/{employee_identify}', [StructurOrganizationController::class, 'update_employee_position'])->name('organizational-structure.update-employee-position');

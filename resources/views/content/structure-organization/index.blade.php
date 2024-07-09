@@ -107,7 +107,7 @@
       <form>
         <div>
           <a class="btn btn-sm btn-success" href="{{ route('struktur-organisasi.create') }}"><i class="fas fa-plus"></i> {{ lang('Add SOTK') }}</a>
-          {{-- <a class="btn btn-sm btn-primary" href="#"><i class="fas fa-bezier-curve"></i> {{ lang('View Chart') }}</a> --}}
+          <a class="btn btn-sm btn-primary" href="{{ route('organizational-structure.detail-chart') }}"><i class="fas fa-bezier-curve"></i> {{ lang('View Chart') }}</a>
         </div>
       </form>
     </div>
