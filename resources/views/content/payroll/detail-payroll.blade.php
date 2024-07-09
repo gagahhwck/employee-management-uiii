@@ -27,7 +27,65 @@
 
     $('.add-employee').click(function(){
       $('#nonEmployment').modal('show');
+      $('.id-periode').val($(this).data('id_periode'));
+      $('#employmentNrp').val('');
+      $('#employmentFullname').val('');
+      $('#employmentEmail').val('');
+      $('#employmentRank').html('');
+      $('#employmentPosition').html('');
+      $('#employmentBankName').html('');
+      $('#employmentAccountNumber').val('');
     });
+
+    $('#employmentRank').select2(data_select2({
+      placeholder: 'Select',
+      dropdownParent: "#nonEmployment",
+      url: apiUrl + '/06142ac7337f51ef376672a4ffc45338/0/0/1',
+      callback: (response) => response.data.map(function(item) {
+          return {
+              id: item.rankgroup,
+              text: item.rankgroup + ' - ' + item.rankname,
+          }
+      })
+    }));
+
+    $('#employmentPositionCategory').select2(data_select2({
+      placeholder: 'Select',
+      dropdownParent: "#nonEmployment",
+      url: apiUrl + '/d707940521a9c64579d7c70d7bf5089b',
+      callback: (response) => response.data.map(function(item) {
+        return {
+          id: item.id,
+          text: item.name,
+        }
+      })
+    }));
+
+    $("#employmentPositionCategory").change(function () {
+      $('#employmentPosition').select2(data_select2({
+        placeholder: 'Select',
+        dropdownParent: "#nonEmployment",
+        url: apiUrl + '/3dc0984f96abc8947f046c225c87e47e/0/0/' + $(this).val(),
+        callback: (response) => response.data.map(function(item) {
+          return {
+            id: item.name,
+            text: item.name,
+          }
+        })
+      }));
+    });
+
+    $('#employmentBankName').select2(data_select2({
+      placeholder: 'Select',
+      dropdownParent: "#nonEmployment",
+      url: apiUrl + '/4f3a695ae6b42be415e9ffea41fa59a0',
+      callback: (response) => response.Data.map(function(item) {
+          return {
+              id: item.bankname,
+              text: item.bankname,
+          }
+      })
+    }));
 
     $('#employeeLists').select2(data_select2({
       placeholder: 'Select',
@@ -57,6 +115,79 @@
         getEmployeeSalary(0, "{{ $periode_penggajian->id }}", '');
       }
     });
+
+    $('#form-employment').submit(function(e){
+      e.preventDefault();
+      const form = $(this);
+      const formEmployment = new FormData();
+      formEmployment.append('nrp', $('#employmentNrp').val() ?? '');
+      formEmployment.append('nama', $('#employmentFullname').val());
+      formEmployment.append('user_id', $('#employmentEmail').val());
+      formEmployment.append('golongan', $('#employmentRank').val().split('Gol, '));
+      formEmployment.append('jabatan', $('#employmentPosition').val());
+      formEmployment.append('bank', $('#employmentBankName').val());
+      formEmployment.append('no_rekening', $('#employmentAccountNumber').val());
+      formEmployment.append('periode_penggajian_id', $('.id-periode').val());
+      Swal.fire({
+        title: 'Please Wait !',
+        html: 'Processing...',
+        allowOutsideClick: false,
+        allowEscapeKey: false,
+        didOpen: () => {
+            Swal.showLoading();
+        },
+      });
+      $.ajax({
+        url: apiUrl + "/penggajian",
+        type: 'POST',
+        data: formEmployment,
+        contentType: false,
+        processData: false,
+        success: function(response) {
+          Swal.close();
+          Swal.fire({
+            icon: "success",
+            title: "Success",
+            text: response.message,
+            showConfirmButton: false,
+            timer: 1500
+          });
+          $('#nonEmployment').modal('hide');
+          location.reload();
+        },
+        error: function(response) {
+          Swal.close();
+          Swal.fire({
+            icon: "error",
+            title: "Error",
+            text: JSON.parse(response.responseText).message,
+            showConfirmButton: false,
+            timer: 1500
+          });
+          $.each((JSON.parse(response.responseText).data), function(i, e) {
+            toastr.error(e);
+            if (!$(form).find("[name='" + i + "']").hasClass('is-invalid')) {
+              $(form).find("[name='" + i + "']").addClass('is-invalid');
+              $(form).find("[name='" + i + "']").siblings('.invalid-feedback').html(e);
+              if ($(form).find("[name='" + i + "']").is(':radio')) {
+                  $(form).find("[name='" + i + "']").parent().parent()
+                      .siblings(
+                          '.invalid-feedback').html(e);
+              }
+              if ($(form).find("[name='" + i + "']").is(':checkbox')) {
+                  $(form).find("[name='" + i + "']").parent().parent()
+                      .siblings(
+                          '.invalid-feedback').html(e);
+              }
+              if (focus) {
+                  $(form).find("[name='" + i + "']").focus();
+                  focus = false;
+              }
+            }
+          });
+        }
+      });
+    });
   });
 </script>
 @endsection
@@ -83,7 +214,7 @@
     </div>
     <div>
       <button class="btn btn-primary btn-sm add-periode-employees" data-bs-toggle="modal" data-bs-target="#periodeEmployeeModal">{{ lang('Add Bulk Employees').' in '.lang('Periode') }}</button>
-      <button class="btn btn-sm btn-secondary add-employee" data-bs-toggle="tooltip" title="Untuk Non Pegawai UIII">{{ lang('Add Employee') }}</button>
+      <button class="btn btn-sm btn-secondary add-employee" data-id_periode="{{ $periode_penggajian->id }}" data-bs-toggle="tooltip" title="Untuk Non Pegawai UIII">{{ lang('Add Employee') }}</button>
       <button class="btn btn-danger btn-sm remove-periode" data-bs-toggle="modal" data-url="{{ api_url('/periode-penggajian/' . $periode_penggajian->id) }}">{{ lang('Delete Periode') }}</button>
     </div>
   </div>
@@ -124,7 +255,7 @@
           <tr>
             <td class="text-center">{{ no($response,$loop) }}</td>
             {{-- <td class="">{!! $item->nomor_slip ? '<a href="">' . $item->nomor_slip . '</a>' : '-'  !!}</td> --}}
-            <td>{{ $item->nrp }}</td>
+            <td class="text-center">{{ $item->nrp ?? '-' }}</td>
             <td>{{ $item->nama }}</td>
             <td>{{ $item->jabatan }}</td>
             <td>{!! $item->status == 1 ? '<span class="badge bg-success">Paid</span>' : '<span class="badge bg-danger">Not Paid</span>' !!}</td>

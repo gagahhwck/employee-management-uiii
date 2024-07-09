@@ -22,6 +22,8 @@
 @section('page-script')
 <script>
   $('document').ready(function(){
+    ajax_remove('.remove-pendapatan', response => location.reload());
+    ajax_remove('.remove-potongan', response => location.reload());
     $.each($('#nominalComponent'), function (key, item) {
         new Cleave(item, {numeral: true, numeralDecimalMark: ',', delimiter: '.'});
     });
@@ -29,7 +31,7 @@
     $('#component-type').select2(data_select2({
       placeholder: 'Select',
       dropdownParent : '#employeeComponent',
-      url: apiUrl + '/komponen-gaji',
+      url: apiUrl + '/tipe-gaji',
       callback: (response) => response.data.map(function(item) {
           return {
               id: item.id,
@@ -41,16 +43,16 @@
     $('.add-component').click(function(){
       $('#employeeComponent').modal('show');
       $('.title-component').html(`{{ lang('Add Component') }}`);
-      $('#componentId').val('');
+      $('#payrollId').val($(this).data('penggajian_id'));
       $('#componentName').val('');
-      $('#ComponentName').removeAttr('readonly');
+      $('#componentId').val('');
+      $('#componentName').attr('readonly', false);
       $('#component-type').html('');
-      $('#payrollId').html('');
       $('#persentaseComponent').val('');
       $('#nominalComponent').val('');
       $('#descComponent').val('');
       $('.btn-component').addClass('btn-primary');
-      $('.btn-component').html(`{{ lang('Update') }}`);
+      $('.btn-component').html(`{{ lang('Add') }}`);
     });
 
     $('.edit-component').click(function(){
@@ -58,11 +60,14 @@
       $('.title-component').html(`{{ lang('Edit Component') }}`);
       $('#componentId').val($(this).data('id'));
       $('#componentName').val($(this).data('component_name'));
+      $('#componentName').attr('readonly', true);
+      $('#componentName').attr('required', false);
+      $('#payrollId').val($(this).data('penggajian_id'));
       $('#component-type').html(`<option value="${$(this).data('tipe_gaji_id')}" selected>${$(this).data('tipe_gaji_nama')}</option>`);
-      $('#payrollId').html(`<option value="${$(this).data('penggajian_id')}" selected>${$(this).data('penggajian_nama')}</option>`);
       $('#persentaseComponent').val($(this).data('persentase'));
       $('#nominalComponent').val($(this).data('nominal'));
       $('#descComponent').val($(this).data('desc'));
+      $('.component-required').addClass('d-none');
       $('.btn-component').addClass('btn-warning');
       $('.btn-component').html(`{{ lang('Update') }}`);
     });
@@ -95,6 +100,7 @@
         processData: false,
         success: function(response){
           Swal.close();
+          $('#employeeComponent').modal('hide');
           Swal.fire({
             title: 'Success',
             text: response.message,
@@ -106,11 +112,11 @@
           });
           location.reload();
         },
-        error: function(xhr){
+        error: function(response){
           Swal.close();
           Swal.fire({
             title: 'Error',
-            text: json.parse(xhr.responseText).message,
+            text: JSON.parse(response.responseText).message,
             icon: 'error',
             showCancelButton: false,
             showConfirmButton: false,
@@ -148,7 +154,7 @@
       <h5>{{ lang('Detail Payroll Component') }}</h5>
     </div>
     <div>
-      <button class="btn btn-sm btn-primary add-component"><i class="fas fa-plus"></i> {{ lang('Add Component') }}</button>
+      <button class="btn btn-sm btn-primary add-component" data-penggajian_id="{{ $penggajian->id }}"><i class="fas fa-plus"></i> {{ lang('Add Component') }}</button>
       <a class="btn btn-sm btn-outline-secondary" href="{{ route('payroll.detail-payroll', $penggajian->periode_penggajian_id) }}">{{ lang('Back') }}</a>
     </div>
   </div>
@@ -194,7 +200,7 @@
             title="{{ lang('Detail Salary Component') }}">
               <i class="text-warning fa-solid fa-pen"></i>
             </a>
-            <button class="btn px-2 remove" data-url="{{ api_url('/komponen-gaji/' . $item->id) }}" data-bs-toggle="tooltip" title="{{ lang('Delete employee component') }}"><i class="text-danger fa-solid fa-trash"></i></button>
+            <button class="btn px-2 remove-pendapatan" data-url="{{ api_url('/gaji/' . $item->id) }}" data-bs-toggle="tooltip" title="{{ lang('Delete employee component') }}"><i class="text-danger fa-solid fa-trash"></i></button>
           </td>
         </tr>
         @endforeach
@@ -215,19 +221,11 @@
           <td>
             <a class="btn px-1 edit-component"
             data-id="{{ $item->id }}"
-            data-penggajian_id="{{ $item->penggajian_id }}"
-            data-penggajian_nama="{{ $item->penggajian->nama }}"
-            data-tipe_gaji_id="{{ $item->tipe_gaji_id }}"
-            data-tipe_gaji_nama="{{ $item->tipe_gaji->nama }}"
-            data-component_name="{{ $item->nama }}"
-            data-persentase="{{ number_format($item->persentase_gaji, 0, '', '') }}"
-            data-nominal="{{ number_format($item->nominal, 0, ',', '.') }}"
-            data-desc="{!! $item->keterangan !!}"
             data-bs-toggle="tooltip"
             title="{{ lang('Detail Salary Component') }}">
               <i class="text-warning fa-solid fa-pen"></i>
             </a>
-            <button class="btn px-2 remove" data-url="{{ api_url('/komponen-gaji/' . $item->id) }}" data-bs-toggle="tooltip" title="{{ lang('Delete employee component') }}"><i class="text-danger fa-solid fa-trash"></i></button>
+            <button class="btn px-2 remove-potongan" data-url="{{ api_url('/gaji/' . $item->id) }}" data-bs-toggle="tooltip" title="{{ lang('Delete employee component') }}"><i class="text-danger fa-solid fa-trash"></i></button>
           </td>
         </tr>
         @endforeach
