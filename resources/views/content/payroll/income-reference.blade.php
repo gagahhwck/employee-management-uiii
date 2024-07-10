@@ -72,6 +72,10 @@
       $('.btn-import').addClass('btn-success');
     });
 
+    $('.filter-pendapatan').click(function(){
+      $('#modal-filter').modal('show');
+    });
+
     $('#form-import-pendapatan').submit(function(e){
       e.preventDefault();
       const form = $(this);
@@ -203,6 +207,123 @@
         }
       })
     }));
+
+    $('#filter').change(function(){
+      $('#filter').submit();
+    });
+
+    $('#component-name').select2(data_select2({
+      placeholder: 'Select Component',
+      dropdownParent: '#modal-filter',
+      url: apiUrl + '/komponen-gaji',
+      callback: (response) => response.data.map(function(item) {
+        return {
+            id: item.nama,
+            text: item.nama,
+        }
+      })
+    }));
+
+    $('#employee-rank').select2(data_select2({
+      placeholder: 'Select Rank',
+      dropdownParent: '#modal-filter',
+      url: apiUrl + '/06142ac7337f51ef376672a4ffc45338',
+      callback: (response) => response.data.map(function(item) {
+        return {
+            id: item.rankid,
+            text: item.rankgroup.replace('Gol. ', ''),
+        }
+      })
+    }));
+
+    $('#employee-rank').change(function() {
+        $("#employee_rank").val($("#employee-rank :selected").text());
+        $("#filter").submit();
+    });
+
+    $('#employee-education').select2(data_select2({
+      placeholder: 'Select',
+      dropdownParent: '#modal-filter',
+      url: apiUrl + '/pendapatan',
+      callback: (response) => response.data.map(function(item) {
+        return {
+            id: item.id,
+            text: item.name,
+        }
+      })
+    }));
+
+    for (let i = 1; i <= 30; i++) {
+      $('#long-work').append(`<option value="${i}">${i}</option>`);
+    }
+
+    $('#income-type').select2(data_select2({
+      placeholder: 'Select Income',
+      dropdownParent: '#modal-filter',
+      url: apiUrl + '/tipe-pendapatan',
+      callback: (response) => response.data.map(function(item) {
+        return {
+            id: item.id,
+            text: item.nama,
+        }
+      })
+    }));
+
+    $("#income-type").change(function() {
+        $("#incomeType").val($("#income-type :selected").text());
+        $("#filter").submit();
+    });
+
+    $('#position-type').select2(data_select2({
+      placeholder: 'Select Position',
+      dropdownParent: '#modal-filter',
+      url: apiUrl + '/3dc0984f96abc8947f046c225c87e47e',
+      callback: (response) => response.data.map(function(item) {
+        return {
+            id: item.positionid,
+            text: item.name,
+        }
+      })
+    }));
+
+    $('#position-type').change(function() {
+        $("#positionType").val($("#position-type :selected").text());
+        $("#filter").submit();
+    });
+
+    $('#employment-status').select2(data_select2({
+      placeholder: 'Select Employment',
+      dropdownParent: '#modal-filter',
+      url: apiUrl + '/b26a98ce2dcf27a19d94ffc201d1b328/0/0/1/0',
+      callback: (response) => response.data.map(function(item) {
+        return {
+            id: item.id,
+            text: item.name,
+        }
+      })
+    }));
+
+    $('#employment-status').change(function() {
+        $("#employment_status").val($("#employment-status :selected").text());
+        $("#filter").submit();
+    });
+
+    $('#employment-education').select2(data_select2({
+      placeholder: 'Select Educational level',
+      dropdownParent: '#modal-filter',
+      url: apiUrl + '/87db2096cef82b7759f23a7961a01962',
+      callback: (response) => response.Data.map(function(item) {
+        return {
+            id: item.id,
+            text: item.name,
+        }
+      })
+    }));
+
+    $('#employment-education').change(function() {
+        $("#employmentEducation").val($("#employment-education :selected").text());
+        $("#filter").submit();
+    });
   });
 </script>
 @endsection
@@ -240,6 +361,8 @@
               <div class="dropdown-menu dropdown-menu-end">
                 <button class="dropdown-item add-pendapatan" type="button"><i class="fas fa-plus"></i> {{ lang('Add Data') }}</button>
                 <button class="dropdown-item import-pendapatan" type="button"><i class="fa-solid fa-file-import"></i> {{ lang('Import') }}</button>
+                <button class="dropdown-item filter-pendapatan" type="button"><i class="fa-solid fa-filter"></i> {{ lang('Filters') }}</button>
+                <a class="dropdown-item" href="{{ route('payroll.income-reference') }}"><i class="fa-solid fa-rotate"></i>{{ lang('Refresh') }}</a>
               </div>
             @endpermission
           </div>
@@ -334,6 +457,69 @@
   </div>
   <div class="card-footer text-center py-0">
     @include('_partials.pagination', ['paginator' => $response])
+  </div>
+</div>
+
+<div class="modal fade" id="modal-filter" data-bs-backdrop="static">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5>{{ lang('Filters') }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form id="filter">
+          <div class="row">
+            <div class="col-md-6">
+                <select class="form-select" name="filters[pendapatan.nama]" id="component-name">
+                  @if (isset(request()->filters['pendapatan.nama']) && request()->filters['pendapatan.nama'])
+                    <option value="{{ request()->filters['pendapatan.nama'] }}" selected>{{ request()->filters['pendapatan.nama'] }}</option>
+                  @endif
+                </select>
+                <select class="form-select" name="filters[posisi_id]" id="position-type">
+                  @if (isset(request()->filters['posisi_id']) && request()->filters['posisi_id'])
+                    <option value="{{ request()->filters['posisi_id'] }}" selected>{{ request('position_type') }}</option>
+                  @endif
+                </select>
+                <input type="hidden" name="position_type" id="positionType" value="{{ request('position_type') }}">
+                <select class="form-select" name="filters[employment_rank_id]" id="employee-rank">
+                  @if (isset(request()->filters['employment_rank_id']) && request()->filters['employment_rank_id'])
+                    <option value="{{ request()->filters['employment_rank_id'] }}" selected>{{ request('employee_rank') }}</option>
+                  @endif
+                </select>
+                <input type="hidden" name="employee_rank" id="employee_rank" value="{{ request('employee_rank') }}">
+                <select class="form-select" name="filters[status_kepegawaian_id]" id="employment-status">
+                  @if (isset(request()->filters['status_kepegawaian_id']) && request()->filters['status_kepegawaian_id'])
+                    <option value="{{ request()->filters['status_kepegawaian_id'] }}" selected>{{ request('employment_status') }}</option>
+                  @endif
+                </select>
+                <input type="hidden" name="employment_status" id="employment_status" value="{{ request('employment_status') }}">
+            </div>
+            <div class="col-md-6">
+              <select class="form-select" name="filters[tipe_pendapatan_id]" id="income-type">
+                @if (isset(request()->filters['tipe_pendapatan_id']) && request()->filters['tipe_pendapatan_id'])
+                  <option value="{{ request()->filters['tipe_pendapatan_id'] }}" selected>{{ request('income_type') }}</option>
+                @endif
+              </select>
+              <input type="hidden" name="income_type" id="incomeType" value="{{ request('income_type') }}">
+              <select class="form-select" name="filters[lama_kerja]" id="long-work">
+                <option value="">{{ lang('Select Year') }}</option>
+                @if (isset(request()->filters['lama_kerja']) && request()->filters['lama_kerja'])
+                  <option value="{{ request()->filters['lama_kerja'] }}" selected>{{ request()->filters['lama_kerja'] }}</option>
+                @endif
+              </select>
+              <select class="form-select" name="filters[jenjang_pendidikan_id]" id="employment-education">
+                @if (isset(request()->filters['jenjang_pendidikan_id']) && request()->filters['jenjang_pendidikan_id'])
+                  <option value="{{ request()->filters['jenjang_pendidikan_id'] }}" selected>{{ request('employment_education') }}</option>
+                @endif
+              </select>
+              <input type="hidden" name="employment_education" id="employmentEducation" value="{{ request('employment_education') }}">
+            </div>
+          </div>
+        </form>
+      </div>
+      </div>
+    </div>
   </div>
 </div>
 
