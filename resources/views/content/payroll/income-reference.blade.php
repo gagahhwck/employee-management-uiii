@@ -208,10 +208,6 @@
       })
     }));
 
-    $('#filter').change(function(){
-      $('#filter').submit();
-    });
-
     $('#component-name').select2(data_select2({
       placeholder: 'Select Component',
       dropdownParent: '#modal-filter',
@@ -238,7 +234,7 @@
 
     $('#employee-rank').change(function() {
         $("#employee_rank").val($("#employee-rank :selected").text());
-        $("#filter").submit();
+        // $("#filter").submit();
     });
 
     $('#employee-education').select2(data_select2({
@@ -271,7 +267,7 @@
 
     $("#income-type").change(function() {
         $("#incomeType").val($("#income-type :selected").text());
-        $("#filter").submit();
+        // $("#filter").submit();
     });
 
     $('#position-type').select2(data_select2({
@@ -288,7 +284,7 @@
 
     $('#position-type').change(function() {
         $("#positionType").val($("#position-type :selected").text());
-        $("#filter").submit();
+        // $("#filter").submit();
     });
 
     $('#employment-status').select2(data_select2({
@@ -305,7 +301,7 @@
 
     $('#employment-status').change(function() {
         $("#employment_status").val($("#employment-status :selected").text());
-        $("#filter").submit();
+        // $("#filter").submit();
     });
 
     $('#employment-education').select2(data_select2({
@@ -322,7 +318,7 @@
 
     $('#employment-education').change(function() {
         $("#employmentEducation").val($("#employment-education :selected").text());
-        $("#filter").submit();
+        // $("#filter").submit();
     });
   });
 </script>
@@ -460,138 +456,9 @@
   </div>
 </div>
 
-<div class="modal fade" id="modal-filter" data-bs-backdrop="static">
-  <div class="modal-dialog modal-lg">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5>{{ lang('Filters') }}</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body">
-        <form id="filter">
-          <div class="row">
-            <div class="col-md-6">
-                <select class="form-select" name="filters[pendapatan.nama]" id="component-name">
-                  @if (isset(request()->filters['pendapatan.nama']) && request()->filters['pendapatan.nama'])
-                    <option value="{{ request()->filters['pendapatan.nama'] }}" selected>{{ request()->filters['pendapatan.nama'] }}</option>
-                  @endif
-                </select>
-                <select class="form-select" name="filters[posisi_id]" id="position-type">
-                  @if (isset(request()->filters['posisi_id']) && request()->filters['posisi_id'])
-                    <option value="{{ request()->filters['posisi_id'] }}" selected>{{ request('position_type') }}</option>
-                  @endif
-                </select>
-                <input type="hidden" name="position_type" id="positionType" value="{{ request('position_type') }}">
-                <select class="form-select" name="filters[employment_rank_id]" id="employee-rank">
-                  @if (isset(request()->filters['employment_rank_id']) && request()->filters['employment_rank_id'])
-                    <option value="{{ request()->filters['employment_rank_id'] }}" selected>{{ request('employee_rank') }}</option>
-                  @endif
-                </select>
-                <input type="hidden" name="employee_rank" id="employee_rank" value="{{ request('employee_rank') }}">
-                <select class="form-select" name="filters[status_kepegawaian_id]" id="employment-status">
-                  @if (isset(request()->filters['status_kepegawaian_id']) && request()->filters['status_kepegawaian_id'])
-                    <option value="{{ request()->filters['status_kepegawaian_id'] }}" selected>{{ request('employment_status') }}</option>
-                  @endif
-                </select>
-                <input type="hidden" name="employment_status" id="employment_status" value="{{ request('employment_status') }}">
-            </div>
-            <div class="col-md-6">
-              <select class="form-select" name="filters[tipe_pendapatan_id]" id="income-type">
-                @if (isset(request()->filters['tipe_pendapatan_id']) && request()->filters['tipe_pendapatan_id'])
-                  <option value="{{ request()->filters['tipe_pendapatan_id'] }}" selected>{{ request('income_type') }}</option>
-                @endif
-              </select>
-              <input type="hidden" name="income_type" id="incomeType" value="{{ request('income_type') }}">
-              <select class="form-select" name="filters[lama_kerja]" id="long-work">
-                <option value="">{{ lang('Select Year') }}</option>
-                @if (isset(request()->filters['lama_kerja']) && request()->filters['lama_kerja'])
-                  <option value="{{ request()->filters['lama_kerja'] }}" selected>{{ request()->filters['lama_kerja'] }}</option>
-                @endif
-              </select>
-              <select class="form-select" name="filters[jenjang_pendidikan_id]" id="employment-education">
-                @if (isset(request()->filters['jenjang_pendidikan_id']) && request()->filters['jenjang_pendidikan_id'])
-                  <option value="{{ request()->filters['jenjang_pendidikan_id'] }}" selected>{{ request('employment_education') }}</option>
-                @endif
-              </select>
-              <input type="hidden" name="employment_education" id="employmentEducation" value="{{ request('employment_education') }}">
-            </div>
-          </div>
-        </form>
-      </div>
-      </div>
-    </div>
-  </div>
-</div>
+@include('content.payroll.modals.filter-pendapatan')
 
-<div class="modal fade" id="modal-pendapatan" data-bs-backdrop="static">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 id="title-pendapatan"></h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <form id="form-pendapatan" action="{{ api_url('/pendapatan') }}" method="POST">
-        @csrf
-        <div class="modal-body">
-          <input type="hidden" id="id_pendapatan" name="id">
-          <div class="mb-2">
-            <label class="form-label"></label>{{ lang('Income Name') }} <span class="text-danger">*</span></label>
-            <input class="form-control" name="nama" type="text" id="nama_pendapatan">
-            <span class="invalid-feedback"></span>
-          </div>
-          <div class="mb-2">
-            <label class="form-label"></label>{{ lang('Position') }}</label>
-            <select class="form-select" name="position_id" id="position_id"></select>
-            <span class="invalid-feedback"></span>
-          </div>
-          <div class="mb-2">
-            <label class="form-label"></label>{{ lang('Employment Rank') }}</label>
-            <select class="form-select" name="employment_rank_id" id="employment_rank_id"></select>
-            <span class="invalid-feedback"></span>
-          </div>
-          <div class="mb-2">
-            <label class="form-label"></label>{{ lang('Employment Status') }}</label>
-            <select class="form-select" name="status_kepegawaian_id" id="status_kepegawaian_id"></select>
-            <span class="invalid-feedback"></span>
-          </div>
-          <div class="mb-2">
-            <label class="form-label"></label>{{ lang('Educational Level') }}</label>
-            <select class="form-select" name="jenjang_pendidikan_id" id="jenjang_pendidikan_id"></select>
-            <span class="invalid-feedback"></span>
-          </div>
-          <div class="mb-2">
-            <label class="form-label"></label>{{ lang('Functional Rank') }}</label>
-            <select class="form-select" name="jabatan_fungsional_id" id="jabatan_fungsional_id"></select>
-            <span class="invalid-feedback"></span>
-          </div>
-          <div class="mb-2">
-            <label class="form-label"></label>{{ lang('Type Income') }}</label>
-            <select class="form-select" name="tipe_pendapatan_id" id="tipe_pendapatan_id"></select>
-            <span class="invalid-feedback"></span>
-          </div>
-          <div class="mb-2">
-            <label class="form-label"></label>{{ lang('Long Time Working') .' (Year)' }}</label>
-            <input class="form-control" type="number" name="lama_kerja" id="lama_kerja" placeholder="{{ lang('Long Time Working') }}">
-            <span class="invalid-feedback"></span>
-          </div>
-          <div class="mb-2">
-            <label class="form-label"></label>{{ lang('Nominal') }}</label>
-            <input class="form-control thousand" type="text" name="nominal" id="nominal" placeholder="{{ lang('Nominal') }}">
-            <span class="invalid-feedback"></span>
-          </div>
-          <div class="mb-2">
-            <label class="form-label"></label>{{ lang('Description') }}</label>
-            <textarea class="form-control" name="keterangan" id="keterangan"></textarea>
-            <span class="invalid-feedback"></span>
-          </div>
-        </div>
-        <div class="modal-footer justify-content-center">
-          <button class="btn btn-sm btn-pendapatan" type="submit"></button>
-        </div>
-      </form>
-    </div>
-  </div>
-</div>
+@include('content.payroll.modals.pendapatan-modal')
 
 @include('content.payroll.modals.import-pendapatan')
 @endsection
