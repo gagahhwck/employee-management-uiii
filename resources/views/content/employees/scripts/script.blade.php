@@ -1645,7 +1645,7 @@
                             data: {
                               id: resBankWDocId,
                               approvalcomment: "APPROVED",
-                              approvementstatus: 1,
+                              approvalstatus: 1,
                               approveddate: new Date().toISOString().split("T")[0],
                               _method: 'PUT'
                             },
@@ -1770,7 +1770,6 @@
                 type: 'POST',
                 data: {
                   id: $('#employee_bank_id').val(),
-                  approvementstatus: 1,
                   approvalcomment: "APPROVED",
                   approvalstatus: 1,
                   approveddate: new Date().toISOString().split("T")[0],
