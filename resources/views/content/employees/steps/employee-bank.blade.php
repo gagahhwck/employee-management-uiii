@@ -12,6 +12,7 @@
                 type="button" class="btn btn-sm btn-primary add-bank"
                 data-bs-toggle="modal"
                 data-id="{{ $data->employee_identity_number }}"
+                data-permission="{{ hasPermission('old-admin-sdm') ? 1 : 0 }}"
                 data-bs-target="#modalBank">
                   <i class="fas fa-plus"></i> {{ lang('Add Data') }}
             </button>
@@ -59,7 +60,7 @@
                 data-account_name="{{ $item->account_name }}"
                 data-main_priority_status="{{ $item->main_priority_status }}"
                 data-document_id="{{ $item->document_id }}"
-                data-permission="{{ hasPermission('old-admin-sdm') ? true : false }}"
+                data-permission="{{ hasPermission('old-admin-sdm') ? 1 : 0 }}"
                 data-bs-target="#modalBank">
                 <i class="text-warning fas fa-pen"></i>
               </button>

@@ -14,6 +14,7 @@
               <input type="hidden" id="methodAccountBank">
               <input type="hidden" id="endpointAccountBank">
               <input type="hidden" id="bankDocumentId">
+              <input type="hidden" id="permissionBank">
               <div class="row">
                 <div class="col-md-6">
                   <div class="mb-2">

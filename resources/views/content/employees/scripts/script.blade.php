@@ -1474,6 +1474,7 @@
       $('#endpointAccountBank').val('/4b5d69e584f72e529157af82ab9a94d8');
       $('#methodAccountBank').val('post');
       $('#employeeIdentityBank').val($(this).data('id'));
+      $('#permissionBank').val($(this).data('permission'));
       $('#bankList').html('');
       $('#accountName').val('');
       $('#accountNumber').val('');
@@ -1518,6 +1519,7 @@
       $('#accountName').val($(this).data('account_name'));
       $('#accountNumber').val($(this).data('account_number'));
       $('#mainPriority').val($(this).data('main_priority_status'));
+      $('#permissionBank').val($(this).data('permission'));
       Swal.fire({
         title: 'Please Wait !',
         html: 'Processing...',
@@ -1617,6 +1619,7 @@
                     formBankWithDoc.append('bankid', $('#bankList').val());
                     formBankWithDoc.append('accountnumber', $('#accountNumber').val() ?? "");
                     formBankWithDoc.append('accountname', $('#accountName').val() ?? "");
+                    formBankWithDoc.append('activestatus', 1);
                     if ($('#methodAccountBank').val() == 'post') {
                       formBankWithDoc.append('documentid', response.id);
                     } else {
@@ -1634,7 +1637,7 @@
                       success: function(response){
                         let resBankWDocId = response.id;
                         console.log(resBankWDocId);
-                        if ($('.permission-employee').val() == 1) {
+                        if ($('#permissionBank').val() == 1) {
                           $.ajax({
                             url: apiUrl + '/4f6a147213ad8e3368c9f049ca8bc024',
                             type: 'POST',
@@ -1674,7 +1677,7 @@
                               timer: 1500
                             });
                           }
-                          location.reload();
+                          // location.reload();
                         }
                       },
                       error: function(res){
@@ -1739,6 +1742,7 @@
         formBank.append('bankid', $('#bankList').val());
         formBank.append('accountnumber', $('#accountNumber').val() ?? "");
         formBank.append('accountname', $('#accountName').val() ?? "");
+        formBank.append('activestatus', 1);
         formBank.append('documentid', "");
         formBank.append('mainprioritystatus', $('#mainPriority').val() ?? "");
         formBank.append('_method',$('#methodAccountBank').val());
@@ -1759,14 +1763,14 @@
           processData: false,
           contentType: false,
           success: function(response){
-            let resBankId = response.id
             // auto approve bank account if user is admin
-            if ($('.permission-employee').val() == 1) {
+            if ($('#permissionBank').val() == 1) {
               $.ajax({
                 url: apiUrl + '/4f6a147213ad8e3368c9f049ca8bc024',
                 type: 'POST',
                 data: {
-                  id: resBankId,
+                  id: $('#employee_bank_id').val(),
+                  approvementstatus: 1,
                   approvalcomment: "APPROVED",
                   approvalstatus: 1,
                   approveddate: new Date().toISOString().split("T")[0],
@@ -1800,7 +1804,7 @@
                   timer: 1500
                 });
               }
-              // location.reload();
+              location.reload();
             } else {
               Swal.fire({
                 position: "center",
