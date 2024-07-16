@@ -163,7 +163,7 @@
                             <td class="text-center">{!! $item->status_display !!}</td>
                             <td class="text-center">{{ tgl(date('Y-m-d', strtotime($item->created_at))) }}<br>{{ date('H:i', strtotime($item->created_at)) }}</td>
                             <td class="text-center">{{ tgl(date('Y-m-d', strtotime($item->updated_at))) }}<br>{{ date('H:i', strtotime($item->updated_at)) }}</td>
-                            <td>
+                            <td class="text-center">
                                 @if ($item->file_pdf && $item->status == 2)
                                     <a class="mb-1 btn btn-icon" title="Display PDF" data-bs-toggle="tooltip" data-fancybox="pdf" href="{{ minio_url($item->file_pdf) }}">
                                         <i class="text-info fas fa-file-pdf"></i>
