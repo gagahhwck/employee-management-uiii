@@ -13,6 +13,13 @@
             "url": "/performance-reports"
         },
         {
+            "name": "Approval Daily Performance",
+            "icon": "menu-icon tf-icons fas fa-dashboard",
+            "slug": "performance-reports.approval",
+            "permission": "performance-report-approval",
+            "url": "/performance-reports/approval"
+        },
+        {
             "name": "Employee Data",
             "icon": "menu-icon tf-icons fas fa-users",
             "slug": "employee-data",

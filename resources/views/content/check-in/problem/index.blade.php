@@ -160,7 +160,7 @@
                                     <a href="#modal-status" class="status" data-url="{{ api_url("/absents/$item->id") }}">{!! $item->status_display !!}</a>
                                 </td>
                                 <td class="align-middle text-center">
-                                    @if (($item->status == 0 || $item->status == 3) && $item->user_id == session('user')->email)
+                                    @if (($item->status == 0 || $item->status == 3) && $item->user_id == session('user')->username)
                                         @permission('absent-edit')
                                             <a href="{{ route('check-in.problem.edit', $item->id) }}" class="btn"
                                                 title="Edit" data-bs-toggle="tooltip">

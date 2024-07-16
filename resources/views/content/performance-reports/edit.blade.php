@@ -314,9 +314,9 @@
                 </form>
             </div>
         </div>
-        <div class="card-datatable table-responsive">
+        <div class="card-datatable">
             <div class="table-responsive">
-                <table class="table table-striped table-hover border-top">
+                <table class="table table-sm table-striped table-hover border-top">
                     <thead>
                         <tr>
                             <th>#</th>
@@ -349,7 +349,7 @@
                                                 title="View output" class="btn btn-outline-icon"><i
                                                     class="text-primary fas fa-circle-info"></i>
                                             </a>
-                                            @if (session('user')->email == $performance_report->created_by && $performance_report->status != 2)
+                                            @if (session('user')->username == $performance_report->created_by && $performance_report->status != 2)
                                                 <a href="#" class="mb-1 btn btn-icon remove-attachment"
                                                     title="Delete Attachment"
                                                     data-url="{{ api_url('activities/' . $activity->id . '/attachment') }}">
@@ -369,7 +369,7 @@
                                 <td class="text-end">
                                     {{ $activity->file_size ? ceil($activity->file_size / 1024) . ' KB' : '' }}</td>
                                 <td class="text-center">
-                                    @if ($performance_report->create_by->email == session('user')->email && $performance_report->status != 2)
+                                    @if ($performance_report->created_by == session('user')->username && $performance_report->status != 2)
                                         <a href="#activityModal" class="btn btn-icon edit-activity mb-2"
                                             title="Edit Activity" data-bs-toggle="tooltip" data-id="{{ $activity->id }}"
                                             data-activity="{{ $activity->activity }}"
@@ -384,7 +384,7 @@
                                             <i class="text-danger fas fa-trash"></i>
                                         </a>
                                     @endif
-                                    @if ($performance_report->approved_by == session('user')->email)
+                                    @if ($performance_report->approved_by == session('user')->username)
                                         <form class="approve d-inline"
                                             action="{{ api_url('activities/' . $activity->id . '/approve') }}"
                                             method="post">
@@ -420,12 +420,12 @@
         </div>
         @if (count($performance_report->activities) > 0)
             <div class="card-footer text-end">
-                @if ($performance_report->created_by == session('user')->email)
+                @if ($performance_report->created_by == session('user')->username)
                     <button class="btn btn-success submitAll" {{ $performance_report->status != 2 ? '' : 'disabled' }}
                         data-url="{{ api_url('performance-reports/' . $performance_report->id . '/submit') }}"
                         type="button">Submit</button>
                 @endif
-                @if ($performance_report->approved_by == session('user')->email)
+                @if ($performance_report->approved_by == session('user')->username)
                     @php
                         $allApproved = true;
                         foreach ($performance_report->activities as $item) {

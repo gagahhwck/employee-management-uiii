@@ -45,6 +45,7 @@ Route::group(['middleware' => ['web', 'auth']], function () {
   Route::get('/reset-session', [AuthCOntroller::class, 'reset_session'])->name('reset-session');
   Route::get('lang/{locale}', [LocalizationController::class, 'index']);
 
+  Route::get('/performance-reports/approval', [PerformanceReportController::class, 'approval'])->name('performance-reports.approval');
   Route::get('/performance-reports/archive', [PerformanceReportController::class, 'archive'])->name('performance-reports.archive');
   Route::get('/performance-reports/{id}/pdf', [PerformanceReportController::class, 'pdf'])->name('performance-reports.pdf');
   Route::resource('performance-reports', PerformanceReportController::class);

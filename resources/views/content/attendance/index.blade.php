@@ -88,7 +88,7 @@
               <tbody>
               @forelse ($response->data as $present)
                 <tr>
-                  <td><a href="{{ route('presents.user', $present->user->email) }}">{{ $present->user->username }}</a></td>
+                  <td><a href="{{ route('presents.user', $present->user->username) }}">{{ $present->user->username }}</a></td>
                   <td>{{ $present->user->name }}</td>
                   <td>{{ $present->present_status->name }}</td>
                   @if ($present->check_in)
