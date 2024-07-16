@@ -410,7 +410,7 @@
                     </tbody>
                     <tfoot>
                         <tr>
-                            <td colspan="6" class="text-end"><b>Total File Size :<b></td>
+                            <td colspan="7" class="text-end"><b>Total File Size :<b></td>
                             <td class="text-end"><b>{{ ceil($total_file_size / 1024) . ' KB' }}</b></td>
                             <td></td>
                         </tr>
