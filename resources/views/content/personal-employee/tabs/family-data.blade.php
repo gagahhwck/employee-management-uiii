@@ -37,7 +37,7 @@
             <tr>
               <td>{{ $item->marital_status }}</td>
               <td>{{ date('d-m-Y', strtotime($item->marital_status_time)) }}</td>
-              <td>{{ minio_url($item->document_url) }}</td>
+              <td><a href="{{ minio_url($item->document_url) }}"><i class="fa-solid fa-file"></i></a></td>
               <td>{!! $item->approval_status == 1 ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}</td>
               <td>{!! $item->active_status == 1 ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}</td>
               <td>

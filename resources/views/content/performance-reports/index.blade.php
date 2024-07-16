@@ -96,104 +96,105 @@
 
 @section('content')
 <nav aria-label="breadcrumb">
-  <ol class="breadcrumb breadcrumb-style1">
-    <li class="breadcrumb-item">
-      <a href="{{ route('home') }}">{{ lang('Home') }}</a>
-    </li>
-    <li class="breadcrumb-item active">
-      <a href="javascript:void(0);">{{ lang('Daily Performance') }}</a>
-    </li>
-  </ol>
+    <ol class="breadcrumb breadcrumb-style1">
+        <li class="breadcrumb-item">
+            <a href="{{ route('home') }}">{{ lang('Home') }}</a>
+        </li>
+        <li class="breadcrumb-item active">
+            <a href="javascript:void(0);">{{ lang('Daily Performance') }}</a>
+        </li>
+    </ol>
 </nav>
 <div class="card">
-  <div class="card-header d-flex justify-content-between align-items-baseline">
-      <div class="">
-          <h5>
-              {{ lang('Daily Performance') }}
-          </h5>
-      </div>
-      <div class="">
-          <form>
-              <div class="input-group">
-                  <input type="text" class="form-control" name="q" placeholder="Search"
-                      value="{{ request()->q }}">
-                  <div class="input-group-append">
-                      <button class="btn btn-outline-secondary" type="submit">
-                          <i class="fas fa-search"></i>
-                      </button>
-                      <a class="btn btn-primary" href="{{ route('performance-reports.create') }}">
-                          <i class="fas fa-plus"></i>
-                      </a>
-                  </div>
-              </div>
-          </form>
-      </div>
-  </div>
-  <div class="card-datatable table-responsive">
-    <div class="table-responsive">
-        <table class="table table-striped table-hover border-top">
-            <thead>
-                <tr>
-                    <th>{{ lang('Employee') }}</th>
-                    <th><a href="#" class="th-link" data-sort="date">{{ lang('Date') }}</a></th>
-                    <th class="text-center">{{ lang('Activity') }}</th>
-                    <th class="text-center">{{ lang('Status') }}</th>
-                    <th class="text-center"><a href="#" class="th-link" data-sort="created_at">{{ lang('Created At') }}</a></th>
-                    <th class="text-center"><a href="#" class="th-link" data-sort="updated_at">{{ lang('Updated At') }}</a></th>
-                    <th class="text-center">Action</th>
-                </tr>
-            </thead>
-            <tbody>
-                @forelse ($response->data as $item)
-                    <tr>
-                        <td>
-                          <div class="d-flex align-items-center">
-                            <a class="me-2" href="{{ $item->create_by->avatar ? minio_url($item->create_by->avatar) : '/storage/noavatar.png' }}" data-fancybox>
-                              <img src="{{ $item->create_by->avatar ? minio_url($item->create_by->avatar) : '/storage/noavatar.png' }}" alt="Profile Picture" class="profile-img" style="width: 50px; height: 50px;">
-                            </a>
-                            <div style="">
-                              {{ isset($item->create_by) ? $item->create_by->name : '' }}<br>
-                              <span class="text-sm text-muted">{{ $item->create_by->username }}</span>
-                            </div>
-                          </div>
-                        </td>
-                        <td>{{ hari(date('N', strtotime($item->date))) }}, {{ tgl($item->date) }}</td>
-                        <td class="text-center"><span class="badge {{ count($item->activities) == 0 ? 'bg-danger' : 'bg-info' }} rounded-circle">{{ count($item->activities) }}</span></td>
-                        <td class="text-center">{!! $item->status_display !!}</td>
-                        <td class="text-center">{{ tgl(date('Y-m-d', strtotime($item->created_at))) }}<br>{{ date('H:i', strtotime($item->created_at)) }}</td>
-                        <td class="text-center">{{ tgl(date('Y-m-d', strtotime($item->updated_at))) }}<br>{{ date('H:i', strtotime($item->updated_at)) }}</td>
-                        <td>
-                            @if ($item->file_pdf && $item->status == 2)
-                                <a class="mb-1 btn btn-icon" title="Display PDF" data-bs-toggle="tooltip" data-fancybox="pdf" href="{{ minio_url($item->file_pdf) }}">
-                                    <i class="text-info fas fa-file-pdf"></i>
-                                </a>
-                            @endif
-
-                            @if (($item->create_by->email == session('user')->email && $item->status != 2) || ($item->approved_by == session('user')->email && $item->status == 1))
-                                <a class="mb-1 btn btn-icon" title="Edit" data-bs-toggle="tooltip" href="{{ route('performance-reports.edit', $item->id) }}">
-                                  <i class="text-warning fas fa-pen"></i>
-                                </a>
-                            @endif
-
-                            @if (($item->create_by->email == session('user')->email) && $item->status != 2)
-                                <a href="#" class="mb-1 btn btn-icon remove" title="Delete" data-bs-toggle="tooltip" data-url="{{ api_url('performance-reports/' . $item->id) }}">
-                                    <i class="text-danger fas fa-trash"></i>
-                                </a>
-                            @endif
-                        </td>
-                    </tr>
-                @empty
-                    <tr>
-                        <td colspan="10" class="text-center">{{ lang('Data Not Found') }}</td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </table>
-      </div>
+    <div class="card-header d-flex justify-content-between align-items-baseline">
+        <div class="">
+            <h5>
+                {{ lang('Daily Performance') }}
+            </h5>
+        </div>
+        <div class="">
+            <form>
+                <div class="input-group">
+                    <input type="text" class="form-control" name="q" placeholder="Search"
+                        value="{{ request()->q }}">
+                    <div class="input-group-append">
+                        <button class="btn btn-outline-secondary" type="submit">
+                            <i class="fas fa-search"></i>
+                        </button>
+                        <a class="btn btn-primary" href="{{ route('performance-reports.create') }}">
+                            <i class="fas fa-plus"></i>
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
     </div>
-  <div class="card-footer clearfix">
-      @include('_partials.pagination', ['paginator' => $response])
-  </div>
+    <div class="">
+        <div class="table-responsive">
+            <table class="table table-striped table-hover table-sm">
+                <thead class="bg-dark">
+                    <tr>
+                        <th class="text-white">{{ lang('Employee') }}</th>
+                        <th><a href="#" class="th-link" data-sort="date">{{ lang('Date') }}</a></th>
+                        <th class="text-white text-center">{{ lang('Activity') }}</th>
+                        <th class="text-white text-center">{{ lang('Status') }}</th>
+                        <th class="text-white text-center"><a href="#" class="th-link" data-sort="created_at">{{ lang('Created At') }}</a></th>
+                        <th class="text-white text-center"><a href="#" class="th-link" data-sort="updated_at">{{ lang('Updated At') }}</a></th>
+                        <th class="text-white text-center">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse ($response->data as $item)
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <a class="me-2" href="{{ $item->create_by->avatar ? minio_url($item->create_by->avatar) : '/storage/noavatar.png' }}" data-fancybox>
+                                        <img src="{{ $item->create_by->avatar ? minio_url($item->create_by->avatar) : '/storage/noavatar.png' }}" alt="Profile Picture" class="profile-img" style="width: 50px; height: 50px;">
+                                    </a>
+                                    <div style="">
+                                        {{ isset($item->create_by) ? $item->create_by->name : '' }}<br>
+                                        <span class="text-muted" style="">{{ $item->create_by->mapping_employee_user->employee->employment_status_history->employee_identify_number ?? '' }}</span><br>
+                                        <span class="text-muted" style="font-size: 12px">{{ $item->create_by->mapping_employee_user->employee->position_history->position->detail_name ? ucwords(strtolower($item->create_by->mapping_employee_user->employee->position_history->position->detail_name)) : '' }}</span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>{{ hari(date('N', strtotime($item->date))) }}, {{ tgl($item->date) }}</td>
+                            <td class="text-center"><span class="badge {{ count($item->activities) == 0 ? 'bg-danger' : 'bg-info' }} rounded-circle">{{ count($item->activities) }}</span></td>
+                            <td class="text-center">{!! $item->status_display !!}</td>
+                            <td class="text-center">{{ tgl(date('Y-m-d', strtotime($item->created_at))) }}<br>{{ date('H:i', strtotime($item->created_at)) }}</td>
+                            <td class="text-center">{{ tgl(date('Y-m-d', strtotime($item->updated_at))) }}<br>{{ date('H:i', strtotime($item->updated_at)) }}</td>
+                            <td>
+                                @if ($item->file_pdf && $item->status == 2)
+                                    <a class="mb-1 btn btn-icon" title="Display PDF" data-bs-toggle="tooltip" data-fancybox="pdf" href="{{ minio_url($item->file_pdf) }}">
+                                        <i class="text-info fas fa-file-pdf"></i>
+                                    </a>
+                                @endif
+
+                                @if (($item->created_by == session('user')->username && $item->status != 2) || ($item->approved_by == session('user')->username && $item->status == 1))
+                                    <a class="mb-1 btn btn-icon" title="Edit" data-bs-toggle="tooltip" href="{{ route('performance-reports.edit', $item->id) }}">
+                                        <i class="text-warning fas fa-pen"></i>
+                                    </a>
+                                @endif
+
+                                @if (($item->created_by == session('user')->username) && $item->status != 2)
+                                    <a href="#" class="mb-1 btn btn-icon remove" title="Delete" data-bs-toggle="tooltip" data-url="{{ api_url('performance-reports/' . $item->id) }}">
+                                        <i class="text-danger fas fa-trash"></i>
+                                    </a>
+                                @endif
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="10" class="text-center">{{ lang('Data Not Found') }}</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="card-footer clearfix py-0">
+        @include('_partials.pagination', ['paginator' => $response])
+    </div>
 </div>
 
 <div class="modal fade" id="pdfModal" aria-labelledby="pdfModalLabel" aria-hidden="true">

@@ -22,6 +22,10 @@
 
 <!-- flag-icon-css -->
 <link rel="stylesheet" href="{{ asset('assets/vendor/libs/flag-icon-css/css/flag-icon.min.css') }}">
+
+<link rel="stylesheet" href="{{ asset('assets/vendor/libs/datatables-bs5/datatables.bootstrap5.css')}}">
+<link rel="stylesheet" href="{{ asset('assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.css')}}">
+<link rel="stylesheet" href="{{ asset('assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.css')}}">
 <style>
     /* Chrome, Safari, Edge, Opera */
     input::-webkit-outer-spin-button,
@@ -69,6 +73,14 @@
     object-fit: cover;
     border-radius: 50%;
     border: 2px solid #fff;
+  }
+
+  .th-link {
+    color: white;
+}
+
+  .th-link:hover {
+    color: #E3A130;
   }
 </style>
 <!-- Vendor Styles -->

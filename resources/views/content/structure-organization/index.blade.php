@@ -38,59 +38,48 @@
 @section('page-script')
 <script>
   $(document).ready(function() {
-      $('#table-employees').DataTable({
-          lengthMenu: [
-              [10, 25, 50, 100, -1],
-              [10, 25, 50, 100, "All"]
-          ],
-          order: [[0, 'asc']],
-          dom: 'Bfrtip',
-          // buttons: [
-              // {
-              //     text: "{{ lang('Add') }}",
-              //     className: "btn btn-primary",
-              //     action: function (e, dt, node, config) {
-              //         window.location.href = baseUrl + "/data-pegawai/create";
-              //     }
-              // },
-              // {
-              //     text: "{{ lang('Edit') }}",
-              //     className: "btn btn-warning",
-              //     action: function (e, dt, node, config) {
-              //         window.location.href = baseUrl + "/data-pegawai/" + $response.employee_identity_number + '/edit';
-              //     }
-              // },
-              // {
-              //     extend: 'collection',
-              //     text: "{{ lang('Export') }}",
-              //     className: "btn btn-secondary",
-                  // buttons: [
-                  //     'copy',
-                  //     'excel',
-                  //     'csv',
-                  //     'print'
-                  // ]
-              // },
-          // ],
-          responsive: true,
-          language: {
-              searchPlaceholder: "{{ lang('Search') }}",
-              search: "",
-              lengthMenu: "MENU",
-              paginate: {
-                  previous: "<i class='fa-solid fa-less-than'></i>",
-                  next: "<i class='fa-solid fa-greater-than'></i>"
-              }
-          },
+    table_datatable('#table-sotk');
+    $('.switch-status').click(function(){
+      Swal.fire({
+        title: 'Are you sure?',
+        text: "You want to change the status of this SOTK?",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Yes'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          let id = $(this).data('id');
+          $.ajax({
+            url: apiUrl + '/03923427980908b80954fec7be52daa8',
+            type: 'POST',
+            data: {
+              orgverid: $(this).data('id'),
+              activestatus: $(this).prop('checked') ? 1 : 0,
+              _method: 'PUT'
+            },
+            success: function(response) {
+              Swal.fire(
+                'Success!',
+                response.message,
+                'success'
+              );
+              console.log(response);
+              location.reload();
+            },
+            error: function(res){
+              Swal.fire(
+                'Error!',
+                res.responseJSON.message,
+                'error'
+              );
+              location.reload();
+            }
+          });
+        }
       });
-
-      setTimeout(() => {
-          $(".dt-button").removeClass('dt-button');
-          $(".buttons-html5").addClass('btn');
-          $(".buttons-html5").addClass('btn-secondary');
-          $(".buttons-print").addClass('btn');
-          $(".buttons-print").addClass('btn-secondary');
-      }, 100);
+    });
   });
 </script>
 @endsection
@@ -118,14 +107,14 @@
       <form>
         <div>
           <a class="btn btn-sm btn-success" href="{{ route('struktur-organisasi.create') }}"><i class="fas fa-plus"></i> {{ lang('Add SOTK') }}</a>
-          <a class="btn btn-sm btn-primary" href="#"><i class="fas fa-bezier-curve"></i> {{ lang('View Chart') }}</a>
+          <a class="btn btn-sm btn-primary" href="{{ route('organizational-structure.detail-chart') }}"><i class="fas fa-bezier-curve"></i> {{ lang('View Chart') }}</a>
         </div>
       </form>
     </div>
   </div>
   <div class="card-body">
     <div class="table-responsive">
-      <table class="table table-hover table-striped" id="table-employees">
+      <table class="table table-hover table-striped" id="table-sotk">
         <thead class="table-dark">
           <tr>
             <th>{{ lang('No') }}</th>
@@ -144,7 +133,7 @@
             <td class="text-center">{!! $item->activestatus == 1 ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}</td>
             <td>
               <label class="switch">
-                <input type="checkbox" class="switch-input" data-id="{{ $item->orgverid }}" {{ $item->activestatus == 1 ? 'checked' : '' }}>
+                <input type="checkbox" class="switch-input switch-status" data-id="{{ $item->orgverid }}" {{ $item->activestatus == 1 ? 'checked' : '' }}>
                 <span class="switch-toggle-slider">
                 </span>
                 <span class="switch-label">&nbsp;</span>

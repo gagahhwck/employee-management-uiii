@@ -5,21 +5,24 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\HolidayController;
 use App\Http\Controllers\AbsencesController;
 use App\Http\Controllers\ActivityController;
-use App\Http\Controllers\AttendanceConfigController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\AttendanceController;
-use App\Http\Controllers\EmployementStatusController;
-use App\Http\Controllers\EmploymentStatusController;
 use App\Http\Controllers\ResetDeviceController;
 use App\Http\Controllers\LocalizationController;
+use App\Http\Controllers\RequestEmailController;
 use App\Http\Controllers\StatusEmployeeController;
+use App\Http\Controllers\AttendanceConfigController;
 use App\Http\Controllers\EmployeeDocumentController;
+use App\Http\Controllers\EmploymentStatusController;
+use App\Http\Controllers\ManagementStatusController;
 use App\Http\Controllers\PersonalEmployeeController;
+use App\Http\Controllers\ManagementPayrollController;
 use App\Http\Controllers\PerformanceReportController;
 use App\Http\Controllers\ManagementEmployeeController;
 use App\Http\Controllers\EmployeeDataApprovalController;
-use App\Http\Controllers\ManagementStatusController;
 use App\Http\Controllers\StructurOrganizationController;
+use App\Http\Controllers\ManageEmployeeDocumentController;
+use App\Http\Controllers\IncomeReferenceManagementController;
 
 /*
 |--------------------------------------------------------------------------
@@ -42,6 +45,7 @@ Route::group(['middleware' => ['web', 'auth']], function () {
   Route::get('/reset-session', [AuthCOntroller::class, 'reset_session'])->name('reset-session');
   Route::get('lang/{locale}', [LocalizationController::class, 'index']);
 
+  Route::get('/performance-reports/approval', [PerformanceReportController::class, 'approval'])->name('performance-reports.approval');
   Route::get('/performance-reports/archive', [PerformanceReportController::class, 'archive'])->name('performance-reports.archive');
   Route::get('/performance-reports/{id}/pdf', [PerformanceReportController::class, 'pdf'])->name('performance-reports.pdf');
   Route::resource('performance-reports', PerformanceReportController::class);
@@ -65,14 +69,15 @@ Route::group(['middleware' => ['web', 'auth']], function () {
   Route::get('/persetujuan-ketidakhadiran', [AbsencesController::class, 'application'])->name('absents.approval');
 
   Route::resource('/data-status-pegawai', StatusEmployeeController::class)->name('index', 'employment-status.data-status-pegawai.index');
-  Route::resource('/data-status', EmploymentStatusController::class)->name('index', 'employment-status.data-status.index');
+  Route::get('/status-pegawai/data-status', [EmploymentStatusController::class, 'data_status'])->name('employment-status.data-status');
+  Route::get('/status-pegawai/kelola-status', [EmploymentStatusController::class, 'manage_status'])->name('employment-status.manage-status');
+  Route::get('/status-pegawai/kelola-status/detail-status-pegawai/{employee_indentity}', [EmploymentStatusController::class, 'detail_status'])->name('employment-status.detail-status');
 
   Route::resource('/manage-dokumen-pribadi', EmployeeDocumentController::class)->name('index', 'employee-document.manage-dokumen-pribadi.index');
-  // Route::delete('additional-reports/{additional_report}', [AdditionalReportController::class, 'destroy'])->name('additional-reports.destroy');
-  // Route::delete('additionals/{additional}', [AdditionalController::class, 'destroy'])->name('additionals.destroy');
   Route::resource('data-pegawai', ManagementEmployeeController::class)->name('index', 'employee-data.data-pegawai');
   Route::post('/employee-education', [ManagementEmployeeController::class, 'employee_education'])->name('employee-education.store');
   Route::post('/employee-bank', [ManagementEmployeeController::class, 'store_bank_doc'])->name('store-bank');
+  Route::get('/mapping-employee-user/{email}', [ManagementEmployeeController::class, 'mapping_employee_user'])->name('mapping-employee-user');
   Route::delete('/activites/{id}/attachment', [ActivityController::class, 'destroy_attachment'])->name('activities.destroy_attachment');
   Route::resource('activities', ActivityController::class);
   Route::resource('/data-pribadi-pegawai', PersonalEmployeeController::class)->name("index", "employee-data.personal");
@@ -96,10 +101,25 @@ Route::group(['middleware' => ['web', 'auth']], function () {
   Route::get('/reset-device', [ResetDeviceController::class, 'index'])->name('absents.reset-device');
   Route::post('/reset-device', [ResetDeviceController::class, 'store'])->name('absents.reset-device.store');
   Route::get('/pengaturan', [AttendanceConfigController::class, 'index'])->name('absents.configuration');
-  Route::resource('/kelola-status', ManagementStatusController::class)->name('index','employment-status.data-status-pegawai.index');
-  // Route::get('/struktur-organisasi/data-sotk', [StructurOrganizationController::class, 'sotk'])->name('organizational-structure.data-sotk.index');
-  // route::get('/struktur-organisasi/data-sotk/kelola-data-sotk', [StructurOrganizationController::class, 'add_sotk'])->name('add.sotk');
-  // route::get('/struktur-organisasi/data-sotk/{id}',[StructurOrganizationController::class, 'edit_sotk'])->name('edit-sotk');
   Route::resource('struktur-organisasi', StructurOrganizationController::class)->name('index', 'organizational-structure.data-sotk.index');
+  Route::get('/struktur-organisasi/data-sotk/detail-bagan', [StructurOrganizationController::class, 'detail_chart'])->name('organizational-structure.detail-chart');
   Route::get('/kelola-posisi', [StructurOrganizationController::class, 'employee_position'])->name('organizational-structure.struktur-organisasi');
+  Route::get('/kelola-posisi/kelola-data-pegawai', [StructurOrganizationController::class, 'create_employee_position'])->name('organizational-structure.create-employee-position');
+  Route::get('/kelola-posisi/kelola-data-pegawai/{employee_identify}', [StructurOrganizationController::class, 'update_employee_position'])->name('organizational-structure.update-employee-position');
+  Route::get('/kelola-posisi/sotk-pegawai/{employee_identify}', [StructurOrganizationController::class, 'employee_position_sotk'])->name('organizational-structure.employee-position-sotk');
+  Route::get('/struktur-organisasi/sotk-pegawai', [StructurOrganizationController::class, 'personal_position_sotk'])->name('organizational-structure.personal-position-sotk');
+  Route::resource('/kelola-komponen-pegawai', ManagementPayrollController::class)->name('index', 'payroll.manage-component-employee');
+  Route::get('/pengaturan-penggajian', [ManagementPayrollController::class, 'setup_payroll'])->name('payroll.setup-payroll');
+  Route::get('/kelola-penggajian-pegawai', [ManagementPayrollController::class, 'manage_employee_payroll'])->name('payroll.manage-employee-salary');
+  Route::get('/penggajian-tunjangan', [ManagementPayrollController::class, 'run_allowance'])->name('payroll.run-allowance');
+  Route::get('/reports-penggajian', [ManagementPayrollController::class, 'reports_payroll'])->name('payroll.reports-payroll');
+  Route::get('/data-pribadi-penggajian', [ManagementPayrollController::class, 'personal_payroll'])->name('payroll.personal-payroll');
+  Route::get('/penggajian/detail-payroll/detail-komponen-pegawai/{id}', [ManagementPayrollController::class, 'detail_component'])->name('payroll.detail-component-employee');
+  Route::get('/penggajian/detail-payroll/{period_payroll}', [ManagementPayrollController::class, 'detail_payroll'])->name('payroll.detail-payroll');
+  Route::get('/kelola-referensi-pendapatan', [ManagementPayrollController::class, 'income_reference'])->name('payroll.income-reference');
+  Route::get('/kelola-komponen-penggajian', [ManagementPayrollController::class, 'manage_component'])->name('payroll.manage-component');
+  Route::get('/jalankan-penggajian', [ManagementPayrollController::class, 'run_payroll'])->name('payroll.run-payroll');
+  Route::get('/export-excel-penggajian', [ManagementPayrollController::class, 'export_excel'])->name('payroll.export-excel');
+  Route::get('/request-sso', [RequestEmailController::class, 'index'])->name('request-email');
+  Route::get('/dokumen-pegawai', [ManageEmployeeDocumentController::class, 'index'])->name('employee-document.index');
 });
