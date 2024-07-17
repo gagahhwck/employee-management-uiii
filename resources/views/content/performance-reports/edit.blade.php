@@ -369,7 +369,7 @@
                                 <td class="text-end">
                                     {{ $activity->file_size ? ceil($activity->file_size / 1024) . ' KB' : '' }}</td>
                                 <td class="text-center">
-                                    @if ($performance_report->created_by == session('user')->username && $performance_report->status != 2)
+                                    @if ($performance_report->create_by->email == session('user')->email && $performance_report->status != 2)
                                         <a href="#activityModal" class="btn btn-icon edit-activity mb-2"
                                             title="Edit Activity" data-bs-toggle="tooltip" data-id="{{ $activity->id }}"
                                             data-activity="{{ $activity->activity }}"
@@ -384,7 +384,7 @@
                                             <i class="text-danger fas fa-trash"></i>
                                         </a>
                                     @endif
-                                    @if ($performance_report->approved_by == session('user')->username)
+                                    @if ($performance_report->approve_by->email == session('user')->email)
                                         <form class="approve d-inline"
                                             action="{{ api_url('activities/' . $activity->id . '/approve') }}"
                                             method="post">
@@ -420,12 +420,12 @@
         </div>
         @if (count($performance_report->activities) > 0)
             <div class="card-footer text-end">
-                @if ($performance_report->created_by == session('user')->username)
+                @if ($performance_report->create_by->email == session('user')->email)
                     <button class="btn btn-success submitAll" {{ $performance_report->status != 2 ? '' : 'disabled' }}
                         data-url="{{ api_url('performance-reports/' . $performance_report->id . '/submit') }}"
                         type="button">Submit</button>
                 @endif
-                @if ($performance_report->approved_by == session('user')->username)
+                @if ($performance_report->approve_by->email == session('user')->email)
                     @php
                         $allApproved = true;
                         foreach ($performance_report->activities as $item) {
