@@ -170,13 +170,13 @@
                                     </a>
                                 @endif
 
-                                @if (($item->created_by == session('user')->username && $item->status != 2) || ($item->approved_by == session('user')->username && $item->status == 1))
+                                @if ($item->status != 2)
                                     <a class="mb-1 btn btn-icon" title="Edit" data-bs-toggle="tooltip" href="{{ route('performance-reports.edit', $item->id) }}">
                                         <i class="text-warning fas fa-pen"></i>
                                     </a>
                                 @endif
 
-                                @if (($item->created_by == session('user')->username) && $item->status != 2)
+                                @if ($item->status != 2)
                                     <a href="#" class="mb-1 btn btn-icon remove" title="Delete" data-bs-toggle="tooltip" data-url="{{ api_url('performance-reports/' . $item->id) }}">
                                         <i class="text-danger fas fa-trash"></i>
                                     </a>
