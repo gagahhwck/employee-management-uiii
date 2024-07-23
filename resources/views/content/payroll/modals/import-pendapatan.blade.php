@@ -11,7 +11,7 @@
         @csrf
           <div class="mb-2">
             <label class="form-label"></label>{{ lang('Position') }}</label>
-            <select class="form-select" name="posisi_id" id="position_import_id"></select>
+            <select class="form-select" name="posisi_id[]" id="position_import_id" multiple></select>
             <span class="invalid-feedback"></span>
           </div>
           <div class="mb-2">
