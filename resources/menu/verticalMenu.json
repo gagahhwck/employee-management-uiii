@@ -13,46 +13,70 @@
             "url": "/performance-reports"
         },
         {
+            "name": "Approval Daily Performance",
+            "icon": "menu-icon tf-icons fas fa-dashboard",
+            "slug": "performance-reports.approval",
+            "permission": "performance-report-approval",
+            "url": "/performance-reports/approval"
+        },
+        {
             "name": "Employee Data",
             "icon": "menu-icon tf-icons fas fa-users",
             "slug": "employee-data",
-            "permission": "admin-p3i",
             "submenu": [{
                     "name": "Manage Employees",
                     "slug": "employee-data.data-pegawai",
-                    "permission":"admin-p3i",
+                    "permission": "old-admin-sdm",
                     "url": "/data-pegawai"
                 },
                 {
                     "name": "Employee Data Approval",
                     "slug": "employee-data.approval",
-                    "permission":"admin-p3i",
+                    "permission": "old-admin-sdm",
                     "url": "/approval"
                 },
                 {
                     "name": "Employee Personal Data",
                     "slug": "employee-data.personal",
-                    "permission":"admin-p3i",
+                    "permission": "old-pegawai",
                     "url": "/data-pribadi-pegawai"
                 }
             ]
         },
         {
-            "name": "Employee Data Salary",
+            "name": "Payroll Data",
             "icon": "menu-icon tf-icons fas fa-money-check-dollar",
-            "slug": "employee-data.index",
-            "permission": "admin-p3i",
+            "slug": "payroll",
+            "permission": "old-admin-sdm",
             "submenu": [{
-                    "name": "Manage Salary",
-                    "slug": "kelola-penggajian.index",
-                    "permission":"admin-p3i",
-                    "url": "/kelola-penggajian"
+                    "name": "Manage Component",
+                    "slug": "payroll.manage-component",
+                    "permission": "old-admin-sdm",
+                    "url": "/kelola-komponen-penggajian"
                 },
                 {
-                    "name": "Reports Salary",
-                    "slug": "report-penggajian.index",
+                    "name": "Income Reference",
+                    "slug": "payroll.income-reference",
+                    "permission": "old-admin-sdm",
+                    "url": "/kelola-referensi-pendapatan"
+                },
+                {
+                    "name": "Setup Payroll",
+                    "slug": "payroll.setup-payroll",
+                    "permission": "old-admin-sdm",
+                    "url": "/pengaturan-penggajian"
+                },
+                {
+                    "name": "Run Payroll",
+                    "slug": "payroll.run-payroll",
+                    "permission": "old-admin-sdm",
+                    "url": "/jalankan-penggajian"
+                },
+                {
+                    "name": "Employee Personal Salary",
+                    "slug": "payroll.personal-salary",
                     "permission": "admin-p3i",
-                    "url": "/report-penggajian"
+                    "url": "/data-pribadi-penggajian"
                 }
             ]
         },
@@ -64,7 +88,7 @@
             "submenu": [{
                     "name": "SOTK Data",
                     "slug": "organizational-structure.data-sotk.index",
-                    "url": "/struktur-organisasi/data-sotk"
+                    "url": "/struktur-organisasi"
                 },
                 {
                     "name": "Manage Employee Positions",
@@ -72,16 +96,10 @@
                     "url": "/kelola-posisi"
                 },
                 {
-                    "name": "Employee SOTK Data",
-                    "slug": "organizational-structure.sotk-pegawai.index",
-                    "permission": "admin-p3i",
-                    "url": "/sotk-pegawai"
-                },
-                {
                     "name": "Employee Position Data",
-                    "slug": "organizational-structure.employee-position",
+                    "slug": "organizational-structure.personal-position-sotk",
                     "permission": "admin-p3i",
-                    "url": "/struktur-organisasi"
+                    "url": "/struktur-organisasi/sotk-pegawai"
                 }
             ]
         },
@@ -92,15 +110,15 @@
             "permission": "admin-p3i",
             "submenu": [{
                     "name": "Status Data",
-                    "slug": "employment-status.data-status.index",
+                    "slug": "employment-status.data-status",
                     "permission": "admin-p3i",
-                    "url": "/data-status"
+                    "url": "/status-pegawai/data-status"
                 },
                 {
                     "name": "Manage Employee Status",
-                    "slug": "kelola-status.index",
+                    "slug": "employment-status.manage-status",
                     "permission": "admin-p3i",
-                    "url": "/kelola-status"
+                    "url": "/status-pegawai/kelola-status"
                 },
                 {
                     "name": "Historical Data Approval",
@@ -123,7 +141,7 @@
             "permission": "admin-p3i",
             "submenu": [{
                     "name": "Manage Employee Documents",
-                    "slug": "dokumen-pegawai.index",
+                    "slug": "employee-document.index",
                     "permission": "admin-p3i",
                     "url": "/dokumen-pegawai"
                 },
@@ -151,18 +169,17 @@
             "name": "Employee Absents",
             "icon": "menu-icon tf-icons fas fa-clock",
             "slug": "absents",
-            "submenu": [
-                {
-                  "name": "Report Reset Device",
-                  "slug": "absents.reset-device",
-                  "permission":"admin-p3i",
-                  "url": "/reset-device"
+            "submenu": [{
+                    "name": "Report Reset Device",
+                    "slug": "absents.reset-device",
+                    "permission": "admin-p3i",
+                    "url": "/reset-device"
                 },
                 {
-                  "name": "Present Report",
-                  "slug": "absents.reports",
-                  "permission":"admin-p3i",
-                  "url": "/absensi/reports"
+                    "name": "Present Report",
+                    "slug": "absents.reports",
+                    "permission": "admin-p3i",
+                    "url": "/absensi/reports"
                 },
                 {
                     "name": "Holiday",
@@ -182,14 +199,14 @@
                 {
                     "name": "Approval Leave",
                     "slug": "absent.approval",
-                    "permission":"absent-approval",
+                    "permission": "absent-approval",
                     "url": "/persetujuan-ketidakhadiran"
                 },
                 {
-                  "name": "Attendance Configuration",
-                  "slug": "absents.configuration",
-                  "permission":"admin-p3i",
-                  "url": "/pengaturan"
+                    "name": "Attendance Configuration",
+                    "slug": "absents.configuration",
+                    "permission": "admin-p3i",
+                    "url": "/pengaturan"
                 }
             ]
         },
@@ -209,6 +226,13 @@
                     "url": "/riwayat-pemberhentian"
                 }
             ]
+        },
+        {
+            "name": "Manage Single Sign On",
+            "icon": "menu-icon tf-icons fas fa-user-shield",
+            "slug": "request-sso",
+            "permission": "old-admin-sdm",
+            "url": "/request-sso"
         }
     ]
 }

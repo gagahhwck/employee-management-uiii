@@ -168,6 +168,26 @@
                 $("#activityModal .form-control").removeClass("is-invalid");
             });
 
+            $('#attachment').change(function(){
+                if (this.files[0]) {
+                  var fileSize = this.files[0].size/1024;
+                  if (fileSize > 2048) {
+                    $("#btn-save-activity").attr('disabled', true);
+                    toastr.error('The attachment may not be greater than 2048 kilobytes.');
+                    $("#attachment").addClass('is-invalid');
+                    $("#invalid-attachment").html('The attachment may not be greater than 2048 kilobytes.');
+                  } else {
+                    $("#btn-save-activity").removeAttr('disabled');
+                    $("#attachment").removeClass('is-invalid');
+                    $("#invalid-attachment").html('');
+                  }
+                } else {
+                  $("#btn-save-activity").removeAttr('disabled');
+                  $("#attachment").removeClass('is-invalid');
+                  $("#invalid-attachment").html('');
+                }
+            });
+
             $(".declined").click(function() {
                 $("#activityModalLabel").html("Decline");
                 $("#activityModal form")[0].reset();
@@ -294,9 +314,9 @@
                 </form>
             </div>
         </div>
-        <div class="card-datatable table-responsive">
+        <div class="card-datatable">
             <div class="table-responsive">
-                <table class="table table-striped table-hover border-top">
+                <table class="table table-sm table-striped table-hover border-top">
                     <thead>
                         <tr>
                             <th>#</th>
@@ -329,7 +349,7 @@
                                                 title="View output" class="btn btn-outline-icon"><i
                                                     class="text-primary fas fa-circle-info"></i>
                                             </a>
-                                            @if (session('user')->email == $performance_report->created_by && $performance_report->status != 2)
+                                            @if (session('user')->username == $performance_report->created_by && $performance_report->status != 2)
                                                 <a href="#" class="mb-1 btn btn-icon remove-attachment"
                                                     title="Delete Attachment"
                                                     data-url="{{ api_url('activities/' . $activity->id . '/attachment') }}">
@@ -364,7 +384,7 @@
                                             <i class="text-danger fas fa-trash"></i>
                                         </a>
                                     @endif
-                                    @if ($performance_report->approved_by == session('user')->email)
+                                    @if ($performance_report->approve_by->email == session('user')->email)
                                         <form class="approve d-inline"
                                             action="{{ api_url('activities/' . $activity->id . '/approve') }}"
                                             method="post">
@@ -400,12 +420,12 @@
         </div>
         @if (count($performance_report->activities) > 0)
             <div class="card-footer text-end">
-                @if ($performance_report->created_by == session('user')->email)
+                @if ($performance_report->create_by->email == session('user')->email)
                     <button class="btn btn-success submitAll" {{ $performance_report->status != 2 ? '' : 'disabled' }}
                         data-url="{{ api_url('performance-reports/' . $performance_report->id . '/submit') }}"
                         type="button">Submit</button>
                 @endif
-                @if ($performance_report->approved_by == session('user')->email)
+                @if ($performance_report->approve_by->email == session('user')->email)
                     @php
                         $allApproved = true;
                         foreach ($performance_report->activities as $item) {
@@ -464,7 +484,7 @@
                                 <a href="#" id="attachment-preview" class="d-none btn btn-label-primary"
                                     data-fancybox><i class="fas fa-circle-info"></i></a>
                             </div>
-                            <span class="invalid-feedback"></span>
+                            <span class="text-danger" id="invalid-attachment"></span>
                         </div>
                         <div class="mb-3">
                             <label for="description">{{ lang('Description') }}</label>
@@ -474,7 +494,7 @@
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button type="submit" class="btn btn-primary">{{ lang('Save') }}</button>
+                        <button type="submit" class="btn btn-primary" id="btn-save-activity">{{ lang('Save') }}</button>
                         <button type="reset" class="btn btn-secondary"
                             data-bs-dismiss="modal">{{ lang('Close') }}</button>
                     </div>

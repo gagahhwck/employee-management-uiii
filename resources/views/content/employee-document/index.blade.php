@@ -1,5 +1,5 @@
 @extends('layouts/layoutMaster')
-@section('title', lang('Employee Personal Documents'))
+@section('title', lang('Manage Employee Documents'))
 
 @section('page-style')
 <style>
@@ -17,6 +17,14 @@
 </style>
 @endsection
 
+@section('page-script')
+  <script>
+    $('document').ready(function(){
+      table_datatable('#table-documents', 0 , 'desc', 20);
+    });
+  </script>
+@endsection
+
 
 @section('content')
 <nav aria-label="breadcrumb">
@@ -27,13 +35,13 @@
     <li class="breadcrumb-item">
       <a href="javascript:void(0);">{{ lang('Employee Documents') }}</a>
     </li>
-    <li class="breadcrumb-item active">{{ lang('Manage Personal Documents') }}</li>
+    <li class="breadcrumb-item active">{{ lang('Manage Employee Documents') }}</li>
   </ol>
 </nav>
 <div class="card">
   <div class="card-header d-flex justify-content-between align-items-baseline">
     <div>
-      <h5>{{ lang('Manage Personal Documents') }}</h5>
+      <h5>{{ lang('Manage Employee Documents') }}</h5>
     </div>
     <div>
       <form>
@@ -52,12 +60,13 @@
     </div>
   </div>
   <div class="card-body">
-    <table class="table table-responsive table-bordered">
+    <table class="table table-bordered" id="table-documents">
       <thead class="table-dark">
         <tr>
-          <th>{{ lang('Document Category') }}</th>
+          <th><input type="checkbox" id="checkAllDocument"></th>
           <th>{{ lang('Type') }}</th>
-          <th>{{ lang('Document Name') }}</th>
+          <th>{{ lang('Nrp') }}</th>
+          <th>{{ lang('Employee Name') }}</th>
           <th>{{ lang('Document Date') }}</th>
           <th>{{ lang('Input Date') }}</th>
           <th>{{ lang('Approval Date') }}</th>
@@ -68,13 +77,14 @@
       <tbody>
         @forelse ($response as $item)
         <tr>
-          <td>{{ $item->category_name }}</td>
+          <td><input type="checkbox"></td>
           <td>{{ $item->type_name }}</td>
-          <td>{{ $item->detail_name }}</td>
+          <td>{{ $item->identify_number }}</td>
+          <td>{{ $item->fullname }}</td>
           <td>{{ $item->document_date ? date('d-F-Y', strtotime($item->document_date)) : '' }}</td>
-          <td>{{ $item->document_date ? date('d-F-Y H:i', strtotime($item->document_date)) : '' }}</td>
-          <td>{{ $item->approval_final_date ? date('d-F-Y H:i', strtotime($item->approval_final_date)) : '' }}</td>
-          <td class="text-center">{!! $item->approval_final_status == '1' ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}</td>
+          <td>{{ $item->created_at ? date('d-F-Y', strtotime($item->created_at)) : '' }}</td>
+          <td>{{ $item->approval_final_date ? date('d-F-Y', strtotime($item->approval_final_date)) : '' }}</td>
+          <td class="text-center">{!! $item->approval_final_status == 1 ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}</td>
           <td>
             <a class="btn" href="{{ route('data-status-pegawai.show' , $item->document_id) }}" data-bs-toggle="tooltip" title="{{ lang('Detail') }}">
               <i class="text-info fas fa-info-circle"></i>

@@ -5,24 +5,11 @@
 @section('vendor-style')
 <link rel="stylesheet" href="{{ asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.css') }}">
 <link rel="stylesheet" href="{{ asset('assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
-<link rel="stylesheet" href="{{ asset('assets/vendor/libs/datatables-bs5/datatables.bootstrap5.css')}}">
-<link rel="stylesheet" href="{{ asset('assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.css')}}">
-<link rel="stylesheet" href="{{ asset('assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.css')}}">
 @endsection
 
 @section('vendor-script')
 <script src="{{ asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.js') }}"></script>
 <script src="{{ asset('assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
-<script src="{{ asset('assets/vendor/libs/datatables/jquery.dataTables.js')}}"></script>
-<script src="{{ asset('assets/vendor/libs/datatables-bs5/datatables-bootstrap5.js')}}"></script>
-<script src="{{ asset('assets/vendor/libs/datatables-responsive/datatables.responsive.js')}}"></script>
-<script src="{{ asset('assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.js')}}"></script>
-<script src="{{ asset('assets/vendor/libs/datatables-buttons/datatables-buttons.js')}}"></script>
-<script src="{{ asset('assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.js')}}"></script>
-<script src="{{ asset('assets/vendor/libs/jszip/jszip.js')}}"></script>
-<script src="{{ asset('assets/vendor/libs/pdfmake/pdfmake.js')}}"></script>
-<script src="{{ asset('assets/vendor/libs/datatables-buttons/buttons.html5.js')}}"></script>
-<script src="{{ asset('assets/vendor/libs/datatables-buttons/buttons.print.js')}}"></script>
 @endsection
 
 @section('page-style')
@@ -37,60 +24,70 @@
 
 @section('page-script')
 <script>
-  $(document).ready(function() {
-      $('#table-employees').DataTable({
-          lengthMenu: [
-              [10, 25, 50, 100, -1],
-              [10, 25, 50, 100, "All"]
-          ],
-          order: [[0, 'desc']],
-          dom: 'Bfrtip',
-          // buttons: [
-              // {
-              //     text: "{{ lang('Add') }}",
-              //     className: "btn btn-primary",
-              //     action: function (e, dt, node, config) {
-              //         window.location.href = baseUrl + "/data-pegawai/create";
-              //     }
-              // },
-              // {
-              //     text: "{{ lang('Edit') }}",
-              //     className: "btn btn-warning",
-              //     action: function (e, dt, node, config) {
-              //         window.location.href = baseUrl + "/data-pegawai/" + $response.employee_identity_number + '/edit';
-              //     }
-              // },
-              // {
-              //     extend: 'collection',
-              //     text: "{{ lang('Export') }}",
-              //     className: "btn btn-secondary",
-                  // buttons: [
-                  //     'copy',
-                  //     'excel',
-                  //     'csv',
-                  //     'print'
-                  // ]
-              // },
-          // ],
-          responsive: true,
-          language: {
-              searchPlaceholder: "{{ lang('Search') }}",
-              search: "",
-              lengthMenu: "MENU",
-              paginate: {
-                  previous: "<i class='fa-solid fa-less-than'></i>",
-                  next: "<i class='fa-solid fa-greater-than'></i>"
-              }
-          },
-      });
+  $('document').ready(function(){
+    table_datatable('#table-employees', 0 ,'desc', 20);
+    $('#form-import-employees').submit(function(event) {
+        event.preventDefault();
+        console.log('importing data');
+        $("#importModal").modal('hide');
+        $('#loadingModal').modal('show');
 
-      setTimeout(() => {
-          $(".dt-button").removeClass('dt-button');
-          $(".buttons-html5").addClass('btn');
-          $(".buttons-html5").addClass('btn-secondary');
-          $(".buttons-print").addClass('btn');
-          $(".buttons-print").addClass('btn-secondary');
-      }, 100);
+        let result = [];
+        let file = $("#file")[0].files[0];
+        if (!file) {
+            Swal.fire('Error', 'Please select a CSV file first.', 'error');
+            return;
+        }
+        let reader = new FileReader();
+        reader.onload = function(e) {
+          let csvData = e.target.result;
+          let rows = csvData.split('\n');
+          let totalRows = rows.length;
+
+          function processRow(index) {
+              let column = rows[index].split(';');
+              if (index >= totalRows || (column.length < 7 && totalRows - 1 == index)) {
+                  $('#loadingModal').modal('hide');
+                  Swal.fire({
+                      title: 'Success',
+                      text: 'Data imported successfully',
+                      icon: 'success',
+                      confirmButtonText: 'OK'
+                  }).then((result) => {
+                      location.reload();
+                  })
+                  return;
+              }
+              console.log(column);
+              $.ajax({
+                  url: apiUrl + '/96b9ee5518d176d29048e326de47cc76',
+                  type: 'POST',
+                  data: {
+                      import: 'true',
+                      identitycardnumber: column[0].toString().trim(),
+                      fullname: column[1].toString().trim(),
+                      gender: column[2].toString().trim(),
+                      religion: column[3].toString().trim(),
+                      birthdate: column[4].toString().trim(),
+                      birthplace: column[5].toString().trim(),
+                      workstartdate: column[6].toString().trim(),
+                      activestatus: 1,
+                  },
+                  success: function(response) {
+                      $('#progress').css('width', ((index + 1) / totalRows) * 100 + '%');
+                      processRow(index + 1);
+                  },
+                  error: function(xhr, status, error) {
+                      $('#progress').css('width', ((index + 1) / totalRows) * 100 + '%');
+                      toastr.error('Error processing row ' + (index + 1) + ': ' + error);
+                      processRow(index + 1);
+                  }
+              });
+          }
+          processRow(1);
+        };
+        reader.readAsText(file);
+    });
   });
 </script>
 @endsection
@@ -112,11 +109,19 @@
         <h5>
             {{ lang('Manage Employees') }}
         </h5>
+        <div class="input-group mb-sm-3">
+          <button type="button" class="btn btn-sm btn-primary">
+            <i class="fas fa-file-export"></i> {{ lang('Employee Data Recap ') }}
+          </button>
+          <button type="button" class="btn btn-sm btn-secondary" data-bs-toggle="modal" data-bs-target="#importModal">
+            <i class="fas fa-file-import"></i> {{ lang('Import Data') }}
+          </button>
+        </div>
     </div>
     <div>
       <form>
         <div class="input-group">
-            <a class="btn btn-primary" href="{{ route('data-pegawai.create') }}"><i class="fas fa-plus"></i> {{ lang('Add Data') }}</a>
+            <a class="btn btn-sm btn-primary" href="{{ route('data-pegawai.create') }}"><i class="fas fa-plus"></i> {{ lang('Add Data') }}</a>
         </div>
       </form>
     </div>
@@ -136,7 +141,7 @@
             </tr>
           </thead>
           <tbody>
-            @forelse ($response as $item)
+            @foreach ($response as $item)
             @php
                 $work_start_date = Carbon\Carbon::parse($item->work_start_date)->diff(Carbon\Carbon::now());
             @endphp
@@ -148,23 +153,68 @@
               <td>{{ Carbon\Carbon::parse($item->birthdate)->diff(Carbon\Carbon::now())->y }}</td>
               <td class="text-center">{!! $item->active_status == 1 ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}</td>
               <td>
-                <a href="{{ route('data-pegawai.show', $item->employee_identity_number) }}" data-bs-toggle="tooltip" title="detail">
-                  <i class="text-info fas fa-circle-info mx-2"></i>
+                <a class="btn btn-info btn-sm p-2 mb-2" href="{{ route('data-pegawai.show', $item->employee_identity_number) }}" data-bs-toggle="tooltip" title="detail">
+                  <i class="fas fa-circle-info"></i>
                 </a>
-                <a href="{{ route('data-pegawai.edit', $item->employee_identity_number) }}" data-bs-toggle="tooltip" title="Edit">
-                  <i class="text-warning fas fa-pen"></i>
+                <a class="btn btn-warning btn-sm p-2" href="{{ route('data-pegawai.edit', $item->employee_identity_number) }}" data-bs-toggle="tooltip" title="Edit">
+                  <i class="fas fa-pen"></i>
                 </a>
                 <a href="{{ api_url('/') }}"></a>
               </td>
             </tr>
-            @empty
-
-            @endforelse
+            @endforeach
           </tbody>
         </table>
       </div>
     </div>
   </div>
 </div>
+
+{{-- modal import --}}
+<div class="modal fade" id="importModal" data-bs-backdrop="static">
+  <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5>{{ lang('Import Employees Data') }}</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <form id="form-import-employees">
+              @csrf
+              <div class="mb-3">
+                  <label class="form-label">{{ lang('File') }} <span class="text-danger">*</span></label>
+                  <div class="input-group">
+                    <input type="file" accept=".csv" class="form-control" id="file" name="file" required>
+                    <a class="btn btn-secondary" href="{{ asset('files/template/template_bulk_employees.csv') }}" download title="template" data-bs-toggle="tooltip"><i class="fa-solid fa-file-excel"></i></a>
+                  </div>
+                  <span class="invalid-feedback"></span>
+              </div>
+              <div class="text-end">
+                  <button class="btn btn-sm btn-secondary" type="submit">{{ lang('import') }}</button>
+                  <button type="button" class="btn btn-sm btn-outline-dark" data-bs-dismiss="modal" aria-label="Close">{{ lang('Close') }}</button>
+              </div>
+          </form>
+        </div>
+      </div>
+  </div>
+</div>
+
+{{-- modal loading with progress bar --}}
+<div class="modal fade" id="loadingModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+  <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content bg-body">
+          <div class="modal-body">
+              <div class="text-center mb-2">
+                  <i class="fas fa-info-circle fa-5x text-info mb-3"></i>
+                  <h3>Importing Employees Data</h3>
+              </div>
+              <div class="progress">
+                  <div id="progress" class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 0%" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+              </div>
+          </div>
+      </div>
+  </div>
+</div>
+
 
 @endsection
