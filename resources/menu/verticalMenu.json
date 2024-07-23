@@ -74,7 +74,7 @@
                 {
                     "name": "Employee Personal Salary",
                     "slug": "payroll.personal-salary",
-                    "permission": "old-pegawai",
+                    "permission": "admin-p3i",
                     "url": "/data-pribadi-penggajian"
                 }
             ]
@@ -83,6 +83,7 @@
             "name": "Organizational Structure",
             "icon": "menu-icon tf-icons fas fa-layer-group",
             "slug": "organizational-structure",
+            "permission": "old-admin-sdm",
             "submenu": [{
                     "name": "SOTK Data",
                     "slug": "organizational-structure.data-sotk.index",
