@@ -40,7 +40,7 @@
             "name": "Employee Data Salary",
             "icon": "menu-icon tf-icons fas fa-money-check-dollar",
             "slug": "employee-data.index",
-            "permission": "admin-p3i",
+            "permission": "old-admin-sdm",
             "submenu": [{
                     "name": "Manage Salary",
                     "slug": "kelola-penggajian.index",
