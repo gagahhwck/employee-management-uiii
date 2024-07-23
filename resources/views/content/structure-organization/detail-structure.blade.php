@@ -3,477 +3,338 @@
 
 
 @section('vendor-style')
-<link href="https://fonts.googleapis.com/css?family=Inter:400,500,600&amp;subset=latin,latin-ext" rel="stylesheet" type="text/css">
 @endsection
 
 @section('vendor-script')
-<script src="https://unpkg.com/gojs@3.0.7/release/go.js"></script>
 @endsection
 
 @section('page-style')
-<style>
-  :modal {
-    padding: 2rem;
-    border-radius: 0.25rem;
-    border-width: 0;
-    box-shadow: 0 0 #0000, 0 0 #0000, 0 1px 3px 0 rgb(0 0 0 / 0.1);
-  }
+<style id = "myStyles">
+  /*partial*/
+[lcn='hr-team']>rect {
+  fill: #FFCA28;
+}
 
-  #hidden {
-    font: 500 18px Inter;
-    opacity: 0;
-  }
+[lcn='sales-team']>rect {
+  fill: #F57C00;
+}
+
+[lcn='top-management']>rect {
+  fill: #f2f2f2;
+}
+
+[lcn='top-management']>text,
+.assistant>text {
+  fill: #aeaeae;
+}
+
+[lcn='top-management'] circle,
+[lcn='assistant'] {
+  fill: #aeaeae;
+}
+
+.assistant>rect {
+  fill: #ffffff;
+}
+
+.assistant [data-ctrl-n-menu-id]>circle {
+  fill: #aeaeae;
+}
+
+.it-team>rect {
+  fill: #b4ffff;
+}
+
+.hr-team>rect {
+  fill: #fff5d8;
+}
+
+.hr-team>text {
+  fill: #ecaf00;
+}
+
+.hr-team>[data-ctrl-n-menu-id] line {
+  stroke: #ecaf00;
+}
+
+.hr-team>g>.ripple {
+  fill: #ecaf00;
+}
+
+.sales-team>rect {
+  fill: #ffeedd;
+}
+
+.sales-team>text {
+  fill: #F57C00;
+}
+
+.sales-team>[data-ctrl-n-menu-id] line {
+  stroke: #F57C00;
+}
+
+.sales-team>g>.ripple {
+  fill: #F57C00;
+}
 </style>
 @endsection
 
 @section('page-script')
+<script src="{{ asset('assets/js/orgchart.js') }}"></script>
 <script>
-  // document.addEventListener('DOMContentLoaded', function() {
+  //JavaScript
+OrgChart.templates.ana.plus = '<circle cx="15" cy="15" r="15" fill="#ffffff" stroke="#aeaeae" stroke-width="1"></circle>'
+    + '<text text-anchor="middle" style="font-size: 18px;cursor:pointer;" fill="#757575" x="15" y="22">{collapsed-children-count}</text>';
 
-  // });
+OrgChart.templates.itTemplate = Object.assign({}, OrgChart.templates.ana);
+OrgChart.templates.itTemplate.nodeMenuButton = "";
+OrgChart.templates.itTemplate.nodeCircleMenuButton = {
+    radius: 18,
+    x: 250,
+    y: 60,
+    color: '#fff',
+    stroke: '#aeaeae'
+};
 
-  function init() {
-    const $ = go.GraphObject.make;  // for conciseness in defining templates
+OrgChart.templates.invisibleGroup.padding = [20, 0, 0, 0];
 
-    myDiagram =
-      new go.Diagram("myDiagramDiv", // must be the ID or reference to div
-        {
-          allowCopy: false,
-          allowDelete: false,
-          initialAutoScale: go.AutoScale.UniformToFill,
-          maxSelectionCount: 1, // users can select only one part at a time
-          validCycle: go.CycleMode.DestinationTree, // make sure users can only create trees
-          "clickCreatingTool.archetypeNodeData": { // allow double-click in background to create a new node
-            name: "(New person)",
-            title: "(Title)",
-            dept: "(Dept)"
-          },
-          "clickCreatingTool.insertPart": function (loc) {  // method override must be function, not =>
-            const node = go.ClickCreatingTool.prototype.insertPart.call(this, loc);
-            if (node !== null) {
-              this.diagram.select(node);
-              this.diagram.commandHandler.scrollToPart(node);
-              this.diagram.commandHandler.editTextBlock(node.findObject("NAMETB"));
-            }
-            return node;
-          },
-          layout:
-            $(go.TreeLayout,
-              {
-                treeStyle: go.TreeStyle.LastParents,
-                arrangement: go.TreeArrangement.Horizontal,
-                // properties for most of the tree:
-                angle: 90,
-                layerSpacing: 35,
-                // properties for the "last parents":
-                alternateAngle: 90,
-                alternateLayerSpacing: 35,
-                alternateAlignment: go.TreeAlignment.Bus,
-                alternateNodeSpacing: 20
-              }),
-          "undoManager.isEnabled": true, // enable undo & redo
-          "themeManager.changesDivBackground": true,
-          "themeManager.currentTheme": document.getElementById("theme").value
-        });
-
-    // when the document is modified, add a "*" to the title and enable the "Save" button
-    myDiagram.addDiagramListener("Modified", e => {
-      const button = document.getElementById("SaveButton");
-      if (button) button.disabled = !myDiagram.isModified;
-      const idx = document.title.indexOf("*");
-      if (myDiagram.isModified) {
-        if (idx < 0) document.title += "*";
-      } else {
-        if (idx >= 0) document.title = document.title.slice(0, idx);
-      }
-    });
-
-    // set up some colors/fonts for the default ('light') and dark Themes
-    myDiagram.themeManager.set("light", {
-      colors: {
-        background: "#fff",
-        text: "#111827",
-        textHighlight: '#11a8cd',
-        subtext: "#6b7280",
-        badge: "#f0fdf4",
-        badgeBorder: "#16a34a33",
-        badgeText: "#15803d",
-        divider: "#6b7280",
-        shadow: "#9ca3af",
-        tooltip: "#1f2937",
-        levels: ["#AC193D", "#2672EC", "#8C0095", "#5133AB",
-          "#008299", "#D24726", "#008A00", "#094AB2"],
-        dragOver: "#f0f9ff",
-        link: "#9ca3af",
-        div: "#f3f4f6"
-      },
-      fonts: {
-        name: "500 0.875rem Inter, sans-serif",
-        normal: "0.875rem Inter, sans-serif",
-        badge: "500 0.75rem Inter, sans-serif",
-        link: "600 0.875rem Inter, sans-serif"
-      }
-    });
-
-    myDiagram.themeManager.set("dark", {
-      colors: {
-        background: "#111827",
-        text: "#fff",
-        subtext: "#d1d5db",
-        badge: "#22c55e19",
-        badgeBorder: "#22c55e21",
-        badgeText: "#4ade80",
-        shadow: "#111827",
-        dragOver: "#082f49",
-        link: "#6b7280",
-        div: "#1f2937"
-      }
-    });
-
-    // this is used to determine feedback during drags
-    function mayWorkFor(node1, node2) {
-      if (!(node1 instanceof go.Node)) return false;  // must be a Node
-      if (node1 === node2) return false;  // cannot work for yourself
-      if (node2.isInTreeOf(node1)) return false;  // cannot work for someone who works for you
-      return true;
-    }
-
-    // This converter is used by the Picture.
-    // function findHeadShot(pic) {
-    //   if (!pic) return "../structure-organization/samples/1.svg"; // There are only 16 images on the server
-    //   return "../structure-organization/samples/1.svg";
-    // }
-
-    // Used to convert the node's tree level into a theme color
-    function findLevelColor(node) {
-      return node.findTreeLevel();
-    }
-
-    // Gets the text for a tooltip based on the adorned object's name
-    function toolTipTextConverter(obj) {
-      if (obj.name === "EMAIL") return obj.part.data.email;
-      if (obj.name === "PHONE") return obj.part.data.phone;
-    }
-
-    // Align the tooltip based on the adorned object's viewport bounds
-    function toolTipAlignConverter(obj, tt) {
-      const d = obj.diagram;
-      const bot = obj.getDocumentPoint(go.Spot.Bottom);
-      const viewPt = d.transformDocToView(bot).offset(0, 35);
-      // if tooltip would be below viewport, show above instead
-      const align = d.viewportBounds.height >= viewPt.y / d.scale ? new go.Spot(0.5, 1, 0, 6) : new go.Spot(0.5, 0, 0, -6);
-
-      tt.alignment = align;
-      tt.alignmentFocus = align.y === 1 ? go.Spot.Top : go.Spot.Bottom;
-    }
-
-    // a tooltip for the Email and Phone buttons
-    const toolTip =
-      new go.Adornment(go.Panel.Spot, { isShadowed: true, shadowOffset: new go.Point(0, 2) }).add(
-        new go.Placeholder(),
-        new go.Panel(go.Panel.Auto)
-          .add(
-            new go.Shape("RoundedRectangle", { strokeWidth: 0, shadowVisible: true })
-              .theme("fill", "background"),
-            new go.TextBlock({ margin: 2 })
-              .bindObject("text", "adornedObject", toolTipTextConverter)
-              .theme("stroke", "text")
-              .theme("font", "normal")
-          )
-          // sets alignment and alignmentFocus based on adorned object's position in viewport
-          .bindObject("", "adornedObject", toolTipAlignConverter)
-      )
-        .theme("shadowColor", "shadow");
-
-    // define the Node template
-    myDiagram.nodeTemplate =
-      new go.Node(go.Panel.Spot, {
-        isShadowed: true,
-        shadowOffset: new go.Point(0, 2),
-        selectionObjectName: "BODY",
-        // show/hide buttons when mouse enters/leaves
-        mouseEnter: (e, node) => node.findObject("BUTTON").opacity = node.findObject("BUTTONX").opacity = 1,
-        mouseLeave: (e, node) => node.findObject("BUTTON").opacity = node.findObject("BUTTONX").opacity = 0,
-        // handle dragging a Node onto a Node to (maybe) change the reporting relationship
-        mouseDragEnter: (e, node, prev) => {
-          const diagram = node.diagram;
-          const selnode = diagram.selection.first();
-          if (!mayWorkFor(selnode, node)) return;
-          const shape = node.findObject("SHAPE");
-          if (shape) {
-            shape._prevFill = shape.fill;  // remember the original brush
-            shape.fill = diagram.themeManager.findValue("dragOver", "colors"); // "#e0f2fe";
-          }
+var chart = new OrgChart(document.getElementById("tree"), {
+    mouseScrool: OrgChart.action.ctrlZoom,
+    template: "ana",
+    enableSearch: false,
+    enableDragDrop: true,
+    assistantSeparation: 170,
+    nodeCircleMenu: {
+        details: {
+            icon: OrgChart.icon.details(24, 24, '#aeaeae'),
+            text: "Details",
+            color: "white"
         },
-        mouseDragLeave: (e, node, next) => {
-          const shape = node.findObject("SHAPE");
-          if (shape && shape._prevFill) {
-            shape.fill = shape._prevFill;  // restore the original brush
-          }
+        edit: {
+            icon: OrgChart.icon.edit(24, 24, '#aeaeae'),
+            text: "Edit node",
+            color: "white"
         },
-        mouseDrop: (e, node) => {
-          const diagram = node.diagram;
-          const selnode = diagram.selection.first();  // assume just one Node in selection
-          if (mayWorkFor(selnode, node)) {
-            // find any existing link into the selected node
-            const link = selnode.findTreeParentLink();
-            if (link !== null) {  // reconnect any existing link
-              link.fromNode = node;
-            } else {  // else create a new link
-              diagram.toolManager.linkingTool.insertLink(node, node.port, selnode, selnode.port);
-            }
-          }
+        add: {
+            icon: OrgChart.icon.add(24, 24, '#aeaeae'),
+            text: "Add node",
+            color: "white"
+        },
+        remove: {
+            icon: OrgChart.icon.remove(24, 24, '#aeaeae'),
+            text: "Remove node",
+            color: '#fff',
+        },
+        addLink: {
+            icon: OrgChart.icon.link(24, 24, '#aeaeae'),
+            text: "Add C link(drag and drop)",
+            color: '#fff',
+            draggable: true
         }
-      })
-        .add(
-          new go.Panel(go.Panel.Auto, { name: "BODY" }).add(
-            // define the node's outer shape
-            new go.Shape("RoundedRectangle",
-              { name: "SHAPE", strokeWidth: 0, portId: "", spot1: go.Spot.TopLeft, spot2: go.Spot.BottomRight })
-              .theme("fill", "background"),
-            new go.Panel(go.Panel.Table, { margin: 0.5, defaultRowSeparatorStrokeWidth: 0.5 })
-              .theme("defaultRowSeparatorStroke", "divider")
-              .add(
-                new go.Panel(go.Panel.Table, { padding: new go.Margin(18, 18, 18, 24) })
-                  .addColumnDefinition(0, { width: 240 })
-                  .add(
-                    new go.Panel(go.Panel.Table, { column: 0, alignment: go.Spot.Left, stretch: go.Stretch.Vertical, defaultAlignment: go.Spot.Left }).add(
-                      new go.Panel(go.Panel.Horizontal, { row: 0 }).add(
-                        new go.TextBlock({ editable: true, minSize: new go.Size(10, 14) })
-                          .bindTwoWay("text", "name")
-                          .theme("stroke", "text")
-                          .theme("font", "name"),
-                        new go.Panel(go.Panel.Auto, { margin: new go.Margin(0, 0, 0, 10) }).add(
-                          new go.Shape("Capsule", { parameter1: 6, parameter2: 6 })
-                            .theme("fill", "badge")
-                            .theme("stroke", "badgeBorder"),
-                          new go.TextBlock({ editable: true, minSize: new go.Size(10, 12), margin: new go.Margin(2, -1) })
-                            .bindTwoWay("text", "dept")
-                            .theme("stroke", "badgeText")
-                            .theme("font", "badge")
-                        )
-                      ),
-                      new go.TextBlock({ row: 1, editable: true, minSize: new go.Size(10, 14) })
-                        .bindTwoWay("text", "title")
-                        .theme("stroke", "subtext")
-                        .theme("font", "normal")
-                    ),
-                    new go.Panel(go.Panel.Spot, { isClipping: true, column: 1 }).add(
-                      new go.Shape("Circle", { desiredSize: new go.Size(50, 50), strokeWidth: 0 })
-                      // new go.Picture({ name: "PICTURE", source: "../structure-organization/samples/1.svg", desiredSize: new go.Size(50, 50) })
-                        // .bind("source", "pic", findHeadShot)
-                    )
-                  ),
-                new go.Panel(go.Panel.Table, { row: 1, stretch: go.Stretch.Horizontal, defaultColumnSeparatorStrokeWidth: 0.5 })
-                  .theme("defaultColumnSeparatorStroke", "divider")
-                  .add(
-                    makeBottomButton("EMAIL"),
-                    makeBottomButton("PHONE")
-                  )
-              )
-          ),  // end Auto Panel
-          new go.Shape("RoundedLeftRectangle", {
-            alignment: go.Spot.Left, alignmentFocus: go.Spot.Left,
-            stretch: go.Stretch.Vertical, width: 6, strokeWidth: 0
-          })
-            .themeObject("fill", "", "levels", findLevelColor),
-          $("Button",
-            $(go.Shape, "PlusLine", { width: 8, height: 8, stroke: "#0a0a0a", strokeWidth: 2 }),
-            {
-              name: "BUTTON", alignment: go.Spot.Right, opacity: 0,  // initially not visible
-              click: (e, button) => addEmployee(button.part)
+    },
+    menu: {
+        pdfPreview: {
+            text: "Export to PDF",
+            icon: OrgChart.icon.pdf(24, 24, '#7A7A7A'),
+            onClick: preview
+        },
+        csv: { text: "Save as CSV" }
+    },
+    nodeMenu: {
+        details: { text: "Details" },
+        edit: { text: "Edit" },
+        add: { text: "Add" },
+        remove: { text: "Remove" }
+    },
+    align: OrgChart.ORIENTATION,
+    toolbar: {
+        fullScreen: true,
+        zoom: true,
+        fit: true,
+        expandAll: true
+    },
+    nodeBinding: {
+        field_0: "name",
+        field_1: "title",
+        img_0: "img"
+    },
+    tags: {
+        "top-management": {
+            template: "invisibleGroup",
+            subTreeConfig: {
+                orientation: OrgChart.orientation.bottom,
+                collapse: {
+                    level: 1
+                }
+            }
+        },
+        "it-team": {
+            subTreeConfig: {
+                layout: OrgChart.mixed,
+                collapse: {
+                    level: 1
+                }
             },
-            // button is visible either when node is selected or on mouse-over
-            new go.Binding("opacity", "isSelected", s => s ? 1 : 0).ofObject()
-          ),
-          $("TreeExpanderButton",
-            {
-              "_treeExpandedFigure": "LineUp", "_treeCollapsedFigure": "LineDown",
-              name: "BUTTONX", alignment: go.Spot.Bottom, opacity: 0  // initially not visible
+        },
+        "hr-team": {
+            subTreeConfig: {
+                layout: OrgChart.treeRightOffset,
+                collapse: {
+                    level: 1
+                }
             },
-            // button is visible either when node is selected or on mouse-over
-            new go.Binding("opacity", "isSelected", s => s ? 1 : 0).ofObject()
-          )
-        )
-        .theme("shadowColor", "shadow")
-        // for sorting, have the Node.text be the data.name
-        .bind("text", "name")
-        // bind the Part.layerName to control the Node's layer depending on whether it isSelected
-        .bindObject("layerName", "isSelected", sel => sel ? "Foreground" : "")
-        .bindTwoWay("isTreeExpanded");
-
-
-    function makeBottomButton(name) {
-      const phonePath = 'F M2 3.5A1.5 1.5 0 013.5 2h1.148a1.5 1.5 0 011.465 1.175l.716 3.223a1.5 1.5 0 01-1.052 1.767l-.933.267c-.41.117-.643.555-.48.95a11.542 11.542 0 006.254 6.254c.395.163.833-.07.95-.48l.267-.933a1.5 1.5 0 011.767-1.052l3.223.716A1.5 1.5 0 0118 15.352V16.5a1.5 1.5 0 01-1.5 1.5H15c-1.149 0-2.263-.15-3.326-.43A13.022 13.022 0 012.43 8.326 13.019 13.019 0 012 5V3.5z';
-      const emailPath = 'F M3 4a2 2 0 00-2 2v1.161l8.441 4.221a1.25 1.25 0 001.118 0L19 7.162V6a2 2 0 00-2-2H3zM19 8.839l-7.77 3.885a2.75 2.75 0 01-2.46 0L1 8.839V14a2 2 0 002 2h14a2 2 0 002-2V8.839z'
-      const convertSelectedToThemeProp = s => s ? 'textHighlight' : 'text';
-      const isEmail = name === "EMAIL";
-      return new go.Panel(go.Panel.Table,
-        {
-          mouseEnter: (e, obj) => myDiagram.model.set(obj.part.data, name, true),
-          mouseLeave: (e, obj) => myDiagram.model.set(obj.part.data, name, false),
-          name, background: "transparent",
-          cursor: 'Pointer',
-          column: isEmail ? 0 : 1,
-          width: 140, height: 40,
-          toolTip: toolTip,
-          click: (e, obj) => {
-            dialog.firstElementChild.firstElementChild.innerHTML =  // the modal's span
-              `You clicked to ${isEmail ? 'send email to' : 'call'} ${obj.part.data.name} at ${obj.part.data[name.toLowerCase()]}`;
-            dialog.showModal();
-          }
-        })
-        .add(
-          new go.Panel(go.Panel.Horizontal)
-            .add(
-              new go.Shape(
-                {
-                  geometryString: isEmail ? emailPath : phonePath,
-                  strokeWidth: 0,
-                  desiredSize: isEmail ? new go.Size(20, 16) : new go.Size(20, 20),
-                  margin: new go.Margin(0, 12, 0, 0),
-                })
-                .theme("fill", "text")
-                .themeData('fill', name, null, convertSelectedToThemeProp)
-              ,
-              new go.TextBlock(isEmail ? "Email" : "Phone")
-                .theme("stroke", "text")
-                .themeData('stroke', name, null, convertSelectedToThemeProp)
-                .theme("font", "link")
-            )
-        )
-    }
-
-    function addEmployee(node) {
-      if (!node) return;
-      const thisemp = node.data;
-      let newnode;
-      myDiagram.model.commit(m => {
-        const newemp = { name: "(New person)", title: "(Title)", dept: thisemp.dept, parent: thisemp.key };
-        m.addNodeData(newemp);
-        newnode = myDiagram.findNodeForData(newemp);
-        // set location so new node doesn't animate in from top left
-        if (newnode) newnode.location = node.location;
-      }, 'add employee');
-      myDiagram.commandHandler.scrollToPart(newnode);
-    }
-
-    // the context menu allows users to make a position vacant,
-    // remove a role and reassign the subtree, or remove a department
-    myDiagram.nodeTemplate.contextMenu =
-      $("ContextMenu",
-        $("ContextMenuButton",
-          $(go.TextBlock, "Add Employee"),
-          {
-            click: (e, button) => addEmployee(button.part.adornedPart)
-          }
-        ),
-        $("ContextMenuButton",
-          $(go.TextBlock, "Vacate Position"),
-          {
-            click: (e, button) => {
-              const node = button.part.adornedPart;
-              if (node !== null) {
-                const thisemp = node.data;
-                myDiagram.model.commit(m => {
-                  // update the name, picture, email, and phone, but leave the title/department
-                  m.set(thisemp, "name", "(Vacant)");
-                  m.set(thisemp, "pic", "");
-                  m.set(thisemp, "email", "none");
-                  m.set(thisemp, "phone", "none");
-                }, "vacate");
-              }
+        },
+        "sales-team": {
+            subTreeConfig: {
+                layout: OrgChart.treeLeftOffset,
+                collapse: {
+                    level: 1
+                }
+            },
+        },
+        "seo-menu": {
+            nodeMenu: {
+                addSharholder: { text: "Add new sharholder", icon: OrgChart.icon.add(24, 24, "#7A7A7A"), onClick: addSharholder },
+                addDepartment: { text: "Add new department", icon: OrgChart.icon.add(24, 24, "#7A7A7A"), onClick: addDepartment },
+                addAssistant: { text: "Add new assitsant", icon: OrgChart.icon.add(24, 24, "#7A7A7A"), onClick: addAssistant },
+                edit: { text: "Edit" },
+                details: { text: "Details" },
             }
-          }
-        ),
-        $("ContextMenuButton",
-          $(go.TextBlock, "Remove Role"),
-          {
-            click: (e, button) => {
-              // reparent the subtree to this node's boss, then remove the node
-              const node = button.part.adornedPart;
-              if (node !== null) {
-                myDiagram.model.commit(m => {
-                  const chl = node.findTreeChildrenNodes();
-                  // iterate through the children and set their parent key to our selected node's parent key
-                  while (chl.next()) {
-                    const emp = chl.value;
-                    m.setParentKeyForNodeData(emp.data, node.findTreeParentNode().data.key);
-                  }
-                  // and now remove the selected node itself
-                  m.removeNodeData(node.data);
-                }, "reparent remove")
-              }
+        },
+        "menu-without-add": {
+            nodeMenu: {
+                details: { text: "Details" },
+                edit: { text: "Edit" },
+                remove: { text: "Remove" }
             }
-          }
-        ),
-        $("ContextMenuButton",
-          $(go.TextBlock, "Remove Department"),
-          {
-            click: (e, button) => {
-              // remove the whole subtree, including the node itself
-              const node = button.part.adornedPart;
-              if (node !== null) {
-                myDiagram.commit(d => d.removeParts(node.findTreeParts()), "remove dept");
-              }
+        },
+        "department": {
+            template: "group",
+            nodeMenu: {
+                addManager: { text: "Add new manager", icon: OrgChart.icon.add(24, 24, "#7A7A7A"), onClick: addManager },
+                remove: { text: "Remove department" },
+                edit: { text: "Edit department" },
+                nodePdfPreview: { text: "Export department to PDF", icon: OrgChart.icon.pdf(24, 24, "#7A7A7A"), onClick: nodePdfPreview }
             }
-          }
-        )
-      );
+        },
+        "it-team-member": {
+            template: "itTemplate",
+        }
+    },
+    clinks: [
+        { from: 11, to: 18 }
+    ],
+    dottedLines: [
+        { from: 5, to: 1 },
+    ],
+});
 
-    // define the Link template
-    myDiagram.linkTemplate =
-      $(go.Link,
-        { routing: go.Routing.Orthogonal, layerName: "Background", corner: 5 },
-        $(go.Shape, { strokeWidth: 2 },
-          new go.ThemeBinding("stroke", "link")
-        ));  // the link shape
-
-    // read in the JSON-format data from the "mySavedModel" element
-    load();
-
-
-    // Setup zoom to fit button
-    document.getElementById("zoomToFit").addEventListener("click", () => myDiagram.commandHandler.zoomToFit());
-
-    document.getElementById("centerRoot").addEventListener("click", () => {
-      myDiagram.scale = 1;
-      myDiagram.commandHandler.scrollToPart(myDiagram.findNodeForKey(1));
-    });
-  } // end init
-
-
-  function load() {
-    myDiagram.model = go.Model.fromJson(document.getElementById("mySavedModel").value);
-    // make sure new data keys are unique positive integers
-    let lastkey = 1;
-    myDiagram.model.makeUniqueKeyFunction = (model, data) => {
-      let k = data.key || lastkey;
-      while (model.findNodeDataForKey(k)) k++;
-      data.key = lastkey = k;
-      return k;
+chart.nodeCircleMenuUI.on('click', function (sender, args) {
+    switch (args.menuItem.text) {
+        case "Details": chart.editUI.show(args.nodeId, true);
+            break;
+        case "Add node": {
+            var id = chart.generateId();
+            chart.addNode({ id: id, pid: args.nodeId, tags: ["it-team-member"] });
+        }
+            break;
+        case "Edit node": chart.editUI.show(args.nodeId);
+            break;
+        case "Remove node": chart.removeNode(args.nodeId);
+            break;
+        default:
     };
-  }
+});
 
-  function changeTheme() {
-    const myDiagram = go.Diagram.fromDiv("myDiagramDiv");
-    if (myDiagram) {
-      myDiagram.themeManager.currentTheme = document.getElementById("theme").value;
+chart.nodeCircleMenuUI.on('drop', function (sender, args) {
+    chart.addClink(args.from, args.to).draw(OrgChart.action.update);
+});
+
+chart.on("added", function (sender, id) {
+    sender.editUI.show(id);
+});
+
+chart.on('drop', function (sender, draggedNodeId, droppedNodeId) {
+    var draggedNode = sender.getNode(draggedNodeId);
+    var droppedNode = sender.getNode(droppedNodeId);
+    if (droppedNode != undefined) {
+        if (droppedNode.tags.indexOf("department") != -1 && draggedNode.tags.indexOf("department") == -1) {
+            var draggedNodeData = sender.get(draggedNode.id);
+            draggedNodeData.pid = null;
+            draggedNodeData.stpid = droppedNode.id;
+            sender.updateNode(draggedNodeData);
+            return false;
+        }
     }
-  }
 
-  window.addEventListener("DOMContentLoaded", () => {
-    dialog = document.querySelector('dialog');
-    dialog.addEventListener("click", (e) => {
-      dialog.close();
+});
+
+
+chart.on('exportstart', function (sender, args) {
+    args.styles = document.getElementById('myStyles').outerHTML;
+});
+
+chart.load([
+    { id: "top-management", tags: ["top-management"] },
+    { id: "hr-team", pid: "top-management", tags: ["hr-team", "department"], name: "HR department" },
+    { id: "it-team", pid: "top-management", tags: ["it-team", "department"], name: "IT department" },
+    { id: "sales-team", pid: "top-management", tags: ["sales-team", "department"], name: "Sales department" },
+
+    { id: 1, stpid: "top-management", name: "Jamhari", title: "Rektor", img: "https://uiii.ac.id/assets/images/lecturers/web3.jpg", tags: ["seo-menu"] },
+    { id: 2, pid: 1, name: "", title: "Majelis Wali Amanat", img: "https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_1280.png", tags: ["menu-without-add"] },
+
+    { id: 4, stpid: "hr-team", name: "Jordan Harris", title: "HR Manager", img: "https://cdn.balkan.app/shared/4.jpg" },
+    { id: 5, pid: 4, name: "Emerson Adams", title: "Senior HR", img: "https://cdn.balkan.app/shared/5.jpg" },
+    { id: 6, pid: 4, name: "Kai Morgan", title: "Junior HR", img: "https://cdn.balkan.app/shared/6.jpg" },
+
+    { id: 7, stpid: "it-team", name: "Cory Robbins", tags: ["it-team-member"], title: "Core Team Lead", img: "https://cdn.balkan.app/shared/7.jpg" },
+    { id: 8, pid: 7, name: "Billie Roach", tags: ["it-team-member"], title: "Backend Senior Developer", img: "https://cdn.balkan.app/shared/8.jpg" },
+    { id: 9, pid: 7, name: "Maddox Hood", tags: ["it-team-member"], title: "C# Developer", img: "https://cdn.balkan.app/shared/9.jpg" },
+    { id: 10, pid: 7, name: "Sam Tyson", tags: ["it-team-member"], title: "Backend Junior Developer", img: "https://cdn.balkan.app/shared/10.jpg" },
+
+    { id: 11, stpid: "it-team", name: "Lynn Fleming", tags: ["it-team-member"], title: "UI Team Lead", img: "https://cdn.balkan.app/shared/11.jpg" },
+    { id: 12, pid: 11, name: "Jo Baker", tags: ["it-team-member"], title: "JS Developer", img: "https://cdn.balkan.app/shared/12.jpg" },
+    { id: 13, pid: 11, name: "Emerson Lewis", tags: ["it-team-member"], title: "Graphic Designer", img: "https://cdn.balkan.app/shared/13.jpg" },
+    { id: 14, pid: 11, name: "Haiden Atkinson", tags: ["it-team-member"], title: "UX Expert", img: "https://cdn.balkan.app/shared/14.jpg" },
+
+    { id: 15, stpid: "sales-team", name: "Tyler Chavez", title: "Sales Manager", img: "https://cdn.balkan.app/shared/15.jpg" },
+    { id: 16, pid: 15, name: "Raylee Allen", title: "Sales", img: "https://cdn.balkan.app/shared/16.jpg" },
+    { id: 17, pid: 15, name: "Kris Horne", title: "Sales Guru", img: "https://cdn.balkan.app/shared/8.jpg" },
+]);
+
+function preview() {
+    OrgChart.pdfPrevUI.show(chart, {
+        format: 'A4'
     });
-    // setTimeout only to ensure font is loaded before loading diagram
-    // you may want to use an asset loading library for this
-    // to keep this sample simple, it does not
-    setTimeout(() => {
-      init();
-    }, 300);
-  });
+}
+
+function nodePdfPreview(nodeId) {
+    OrgChart.pdfPrevUI.show(chart, {
+        format: 'A4',
+        nodeId: nodeId
+    });
+}
+
+function addSharholder(nodeId) {
+    chart.addNode({ id: OrgChart.randomId(), pid: nodeId, tags: ["menu-without-add"] });
+}
+
+function addAssistant(nodeId) {
+    var node = chart.getNode(nodeId);
+    var data = { id: OrgChart.randomId(), pid: node.stParent.id, tags: ["assistant"] };
+    chart.addNode(data);
+}
+
+
+function addDepartment(nodeId) {
+    var node = chart.getNode(nodeId);
+    var data = { id: OrgChart.randomId(), pid: node.stParent.id, tags: ["department"] };
+    chart.addNode(data);
+}
+
+function addManager(nodeId) {
+    chart.addNode({ id: OrgChart.randomId(), stpid: nodeId });
+}
 </script>
 @endsection
 
@@ -493,51 +354,5 @@
   </ol>
 </nav>
 
-  <div id="allSampleContent" class="w-full">
-
-<div id="sample">
-  <div class="d-flex mb-3">
-    <button class="btn btn-primary me-2" id="zoomToFit">Zoom to Fit</button> <button class="btn btn-primary" id="centerRoot">Center on root</button>
-  </div>
-  <div id="myDiagramDiv" style="border: 1px solid black; height: 625px; position: relative; -webkit-tap-highlight-color: rgba(255, 255, 255, 0); background-color: rgb(31, 41, 55); cursor: auto;"><canvas tabindex="0" width="1557" height="765" style="position: absolute; top: 0px; left: 0px; z-index: 2; user-select: none; touch-action: none; width: 1246px; height: 612px; cursor: auto;"></canvas><div style="position: absolute; overflow: auto; width: 1246px; height: 623px; z-index: 1;"><div style="position: absolute; width: 1902.58px; height: 1px;"></div></div></div>
-
-  <input type="hidden" value="light" id="theme" onchange="changeTheme()">
-
-  <div>
-    {{-- <div>
-      <button id="SaveButton" onclick="save()">Save</button>
-      <button onclick="load()">Load</button>
-      Diagram Model saved in JSON format:
-    </div> --}}
-    <textarea class="d-none" id="mySavedModel" style="width:100%; height:270px;">
-      {"class": "go.TreeModel",
-      "nodeDataArray": [
-        {"key":1, "name":"Jamhari", "title":"Rektor", "dept": "Rektor", "pic":"1.jpg", "email": "jamhari@uiii.ac.id", "phone": "0812-1111-1111" },
-        {"key":2, "name":"Luke Warm", "title":"VP Marketing/Sales", "dept": "Management", "pic":"2.jpg", "email": "lwarm@example.com", "phone": "(234) 555-6789", "parent":1},
-        {"key":3, "name":"Meg Meehan Hoffa", "title":"Sales", "dept": "Sales", "pic":"3.jpg", "email": "mhoffa@example.com", "phone": "(234) 555-6789", "parent":2},
-        {"key":4, "name":"Peggy Flaming", "title":"VP Engineering", "dept": "Management", "pic":"4.jpg", "email": "pflaming@example.com", "phone": "(234) 555-6789", "parent":1},
-        {"key":5, "name":"Saul Wellingood", "title":"Manufacturing", "dept": "Production", "pic":"5.jpg", "email": "swellingood@example.com", "phone": "(234) 555-6789", "parent":4},
-        {"key":6, "name":"Al Ligori", "title":"Marketing", "dept": "Marketing", "pic":"6.jpg", "email": "aligori@example.com", "phone": "(234) 555-6789", "parent":2},
-        {"key":7, "name":"Dot Stubadd", "title":"Sales Rep", "dept": "Sales", "pic":"7.jpg", "email": "dstubadd@example.com", "phone": "(234) 555-6789", "parent":3},
-        {"key":8, "name":"Les Ismore", "title":"Project Mgr", "dept": "Production", "pic":"8.jpg", "email": "lismore@example.com", "phone": "(234) 555-6789", "parent":5},
-        {"key":9, "name":"April Lynn Parris", "title":"Events Mgr", "dept": "Marketing", "pic":"9.jpg", "email": "aparris@example.com", "phone": "(234) 555-6789", "parent":6},
-        {"key":10, "name":"Xavier Breath", "title":"Engineering", "dept": "Engineering", "pic":"10.jpg", "email": "xbreath@example.com", "phone": "(234) 555-6789", "parent":4},
-        {"key":11, "name":"Anita Hammer", "title":"Process", "dept": "Production", "pic":"11.jpg", "email": "ahammer@example.com", "phone": "(234) 555-6789", "parent":5},
-        {"key":12, "name":"Billy Aiken", "title":"Software", "dept": "Engineering", "pic":"12.jpg", "email": "baiken@example.com", "phone": "(234) 555-6789", "parent":10},
-        {"key":13, "name":"Stan Wellback", "title":"Testing", "dept": "Engineering", "pic":"13.jpg", "email": "swellback@example.com", "phone": "(234) 555-6789", "parent":10},
-        {"key":14, "name":"Marge Innovera", "title":"Hardware", "dept": "Engineering", "pic":"14.jpg", "email": "minnovera@example.com", "phone": "(234) 555-6789", "parent":10},
-        {"key":15, "name":"Evan Elpus", "title":"Quality", "dept": "Production", "pic":"15.jpg", "email": "eelpus@example.com", "phone": "(234) 555-6789", "parent":5},
-        {"key":16, "name":"Lotta B. Essen", "title":"Sales Rep", "dept": "Sales", "pic":"16.jpg", "email": "lessen@example.com", "phone": "(234) 555-6789", "parent":3}
-        ]
-      }
-    </textarea>
-  </div>
-  <dialog>
-    <div style="display: flex; flex-direction: column;">
-      <p></p>
-      <p>Click anywhere to close</p>
-    </div>
-  </dialog>
-  </div>
-</div>
+<div id="tree"></div>
 @endsection

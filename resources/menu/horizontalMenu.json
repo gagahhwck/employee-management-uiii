@@ -58,23 +58,22 @@
             "name": "Organizational Structure",
             "icon": "menu-icon tf-icons fas fa-layer-group",
             "slug": "organizational-structure",
-            "permission": "admin-p3i",
             "submenu": [{
                     "name": "SOTK Data",
                     "slug": "organizational-structure.data-sotk.index",
-                    "permission": "admin-p3i",
+                    "permission": "old-admin-sdm",
                     "url": "/data-sotk"
                 },
                 {
                     "name": "Manage Employee Positions",
                     "slug": "organizational-structure.struktur-organisasi",
-                    "permission": "admin-p3i",
+                    "permission": "old-admin-sdm",
                     "url": "/kelola-posisi"
                 },
                 {
                     "name": "Employee SOTK Data",
                     "slug": "organizational-structure.sotk-pegawai.index",
-                    "permission": "admin-p3i",
+                    "permission": "old-admin-sdm",
                     "url": "/sotk-pegawai"
                 },
                 {
@@ -92,19 +91,19 @@
             "submenu": [{
                     "name": "Status Data",
                     "slug": "data-status.index",
-                    "permission": "admin-p3i",
+                    "permission": "old-admin-sdm",
                     "url": "/data-status"
                 },
                 {
                     "name": "Manage Employee Status",
                     "slug": "kelola-status.index",
-                    "permission": "admin-p3i",
+                    "permission": "old-admin-sdm",
                     "url": "/kelola-status"
                 },
                 {
                     "name": "Historical Data Approval",
                     "slug": "persetujuan-data-history.index",
-                    "permission": "admin-p3i",
+                    "permission": "old-admin-sdm",
                     "url": "/persetujuan-data-history"
                 },
                 {
@@ -122,19 +121,19 @@
             "submenu": [{
                     "name": "Manage Employee Documents",
                     "slug": "dokumen-pegawai.index",
-                    "permission": "admin-p3i",
+                    "permission": "old-admin-sdm",
                     "url": "/dokumen-pegawai"
                 },
                 {
                     "name": "Manage Document Types",
                     "slug": "kategori-dokumen.index",
-                    "permission": "admin-p3i",
+                    "permission": "old-admin-sdm",
                     "url": "/kategori-dokumen"
                 },
                 {
                     "name": "Manage Supporting Document Types",
                     "slug": "kategori-dokumen-penunjang.index",
-                    "permission": "admin-p3i",
+                    "permission": "old-admin-sdm",
                     "url": "/kategori-dokumen-penunjang"
                 },
                 {
