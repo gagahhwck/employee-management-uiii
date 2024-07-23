@@ -19,18 +19,19 @@
             "submenu": [{
                     "name": "Manage Employees",
                     "slug": "employee-data.data-pegawai",
-                    "permission": "admin-p3i",
+                    "permission": "old-admin-sdm",
                     "url": "/data-pegawai"
                 },
                 {
                     "name": "Employee Data Approval",
                     "slug": "employee-data.approval",
-                    "permission": "admin-p3i",
+                    "permission": "old-admin-sdm",
                     "url": "/approval"
                 },
                 {
                     "name": "Employee Personal Data",
                     "slug": "employee-data.personal",
+                    "permission": "old-pegawai",
                     "url": "/data-pribadi-pegawai"
                 }
             ]
