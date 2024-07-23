@@ -47,7 +47,6 @@
             "name": "Payroll Data",
             "icon": "menu-icon tf-icons fas fa-money-check-dollar",
             "slug": "payroll",
-            "permission": "old-admin-sdm",
             "submenu": [{
                     "name": "Manage Component",
                     "slug": "payroll.manage-component",
@@ -75,7 +74,7 @@
                 {
                     "name": "Employee Personal Salary",
                     "slug": "payroll.personal-salary",
-                    "permission": "admin-p3i",
+                    "permission": "old-pegawai",
                     "url": "/data-pribadi-penggajian"
                 }
             ]
@@ -84,15 +83,16 @@
             "name": "Organizational Structure",
             "icon": "menu-icon tf-icons fas fa-layer-group",
             "slug": "organizational-structure",
-            "permission": "admin-p3i",
             "submenu": [{
                     "name": "SOTK Data",
                     "slug": "organizational-structure.data-sotk.index",
+                    "permission": "old-admin-sdm",
                     "url": "/struktur-organisasi"
                 },
                 {
                     "name": "Manage Employee Positions",
                     "slug": "organizational-structure.struktur-organisasi",
+                    "permission": "old-admin-sdm",
                     "url": "/kelola-posisi"
                 },
                 {
@@ -107,17 +107,16 @@
             "name": "Employment Status",
             "icon": "menu-icon tf-icons fas fa-users-gear",
             "slug": "employment-status",
-            "permission": "admin-p3i",
             "submenu": [{
                     "name": "Status Data",
                     "slug": "employment-status.data-status",
-                    "permission": "admin-p3i",
+                    "permission": "old-admin-sdm",
                     "url": "/status-pegawai/data-status"
                 },
                 {
                     "name": "Manage Employee Status",
                     "slug": "employment-status.manage-status",
-                    "permission": "admin-p3i",
+                    "permission": "old-admin-sdm",
                     "url": "/status-pegawai/kelola-status"
                 },
                 {
@@ -129,7 +128,7 @@
                 {
                     "name": "Employee Status Data",
                     "slug": "employment-status.data-status-pegawai.index",
-                    "permission": "admin-p3i",
+                    "permission": "old-pegawai",
                     "url": "/data-status-pegawai"
                 }
             ]
@@ -138,11 +137,10 @@
             "name": "Employee Documents",
             "icon": "menu-icon tf-icons fas fa-folder-open",
             "slug": "employee-document",
-            "permission": "admin-p3i",
             "submenu": [{
                     "name": "Manage Employee Documents",
                     "slug": "employee-document.index",
-                    "permission": "admin-p3i",
+                    "permission": "old-admin-sdm",
                     "url": "/dokumen-pegawai"
                 },
                 {
@@ -160,7 +158,7 @@
                 {
                     "name": "Manage Personal Documents",
                     "slug": "employee-document.manage-dokumen-pribadi.index",
-                    "permission": "admin-p3i",
+                    "permission": "old-pegawai",
                     "url": "/manage-dokumen-pribadi"
                 }
             ]
