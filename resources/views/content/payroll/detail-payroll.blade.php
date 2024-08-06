@@ -37,6 +37,10 @@
       $('#employmentAccountNumber').val('');
     });
 
+    $('.import-paycut').click(function(){
+      $('#paycutImportModal').modal('show');
+    });
+
     $('#employmentRank').select2(data_select2({
       placeholder: 'Select',
       dropdownParent: "#nonEmployment",
@@ -188,6 +192,12 @@
         }
       });
     });
+
+    // $('#import-paycut').submit(function(e){
+    //   e.preventDefault();
+    //   const form = $(this);
+    //   const formImport = new FormData();
+    // });
   });
 </script>
 @endsection
@@ -214,7 +224,8 @@
     </div>
     <div>
       <button class="btn btn-primary btn-sm add-periode-employees" data-bs-toggle="modal" data-bs-target="#periodeEmployeeModal">{{ lang('Add Bulk Employees').' in '.lang('Periode') }}</button>
-      <button class="btn btn-sm btn-secondary add-employee" data-id_periode="{{ $periode_penggajian->id }}" data-bs-toggle="tooltip" title="Untuk Non Pegawai UIII">{{ lang('Add Employee') }}</button>
+      <button class="btn btn-sm btn-secondary add-employee" data-id_periode="{{ $periode_penggajian->id }}" data-bs-toggle="tooltip" title="Untuk Non Pegawai UIII">{{ lang('Add Non-employee') }}</button>
+      {{-- <button class="btn btn-success btn-sm import-paycut" data-bs-toggle="tooltip" title="import potongan">{{ lang('Import Paycut') }}</button> --}}
       <button class="btn btn-danger btn-sm remove-periode" data-bs-toggle="modal" data-url="{{ api_url('/periode-penggajian/' . $periode_penggajian->id) }}">{{ lang('Delete Periode') }}</button>
     </div>
   </div>
@@ -275,6 +286,8 @@
 </div>
 
 @include('content.payroll.modals.non-employment')
+
+@include('content.payroll.modals.import-potongan')
 
 <div class="modal fade" id="periodeEmployeeModal" data-bs-backdrop="static" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-xl">

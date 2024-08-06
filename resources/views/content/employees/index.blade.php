@@ -119,16 +119,15 @@
         </div>
     </div>
     <div>
-      <form>
         <div class="input-group">
-            <a class="btn btn-sm btn-primary" href="{{ route('data-pegawai.create') }}"><i class="fas fa-plus"></i> {{ lang('Add Data') }}</a>
+          <input class="form-control" type="text" placeholder="Search">
+          <a class="btn btn-primary" href="{{ route('data-pegawai.create') }}" data-bs-toggle="tooltip" title="Add Employee">{{ lang('Add Data') }}</a>
         </div>
-      </form>
     </div>
   </div>
     <div class="card-body">
       <div class="table-responsive">
-        <table class="table table-hover table-striped" id="table-employees">
+        <table class="table table-hover table-striped">
           <thead class="table-dark">
             <tr>
               <th>{{ lang('NRP') }}</th>
@@ -141,30 +140,32 @@
             </tr>
           </thead>
           <tbody>
-            @foreach ($response as $item)
+            @foreach ($response->data as $item)
             @php
                 $work_start_date = Carbon\Carbon::parse($item->work_start_date)->diff(Carbon\Carbon::now());
             @endphp
             <tr>
               <td>{{ $item->identify_number }}</td>
-              <td>{{ $item->name }}</td>
-              <td>{{ $item->employee_status }}</td>
-              <td>{{ $work_start_date->y }} Tahun {{ $work_start_date->m }} Bulan {{ $work_start_date->d }} Hari</td>
-              <td>{{ Carbon\Carbon::parse($item->birthdate)->diff(Carbon\Carbon::now())->y }}</td>
+              <td>{{ $item->fullname }}</td>
+              <td>{{ $item->mapping_employee_user?->employment_status_history?->employment_status?->detail_name }}</td>
+              <td>{{ $work_start_date?->y }} Tahun {{ $work_start_date?->m }} Bulan {{ $work_start_date?->d }} Hari</td>
+              <td>{{ Carbon\Carbon::parse($item->birth_date)->diff(Carbon\Carbon::now())->y }}</td>
               <td class="text-center">{!! $item->active_status == 1 ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}</td>
               <td>
-                <a class="btn btn-info btn-sm p-2 mb-2" href="{{ route('data-pegawai.show', $item->employee_identity_number) }}" data-bs-toggle="tooltip" title="detail">
-                  <i class="fas fa-circle-info"></i>
+                <a class="btn me-2 p-0" href="{{ route('data-pegawai.show', $item->identity_card_number) }}" data-bs-toggle="tooltip" title="detail">
+                  <i class="fas text-info fa-circle-info"></i>
                 </a>
-                <a class="btn btn-warning btn-sm p-2" href="{{ route('data-pegawai.edit', $item->employee_identity_number) }}" data-bs-toggle="tooltip" title="Edit">
-                  <i class="fas fa-pen"></i>
+                <a class="btn p-0" href="{{ route('data-pegawai.edit', $item->identity_card_number) }}" data-bs-toggle="tooltip" title="Edit">
+                  <i class="fas text-warning fa-pen"></i>
                 </a>
-                <a href="{{ api_url('/') }}"></a>
               </td>
             </tr>
             @endforeach
           </tbody>
         </table>
+        <div class="card-footer clearfix py-0">
+          @include('_partials.pagination', ['paginator' => $response])
+        </div>
       </div>
     </div>
   </div>

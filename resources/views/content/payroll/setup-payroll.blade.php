@@ -323,16 +323,6 @@ $('document').ready(function(){
           </div>`);
           positionNull++;
         }
-        if (value.bank_account ? value.bank_account.bank == null : value.bank_account) {
-          $('#importantModal').modal('show');
-          $('.bank-number-employees').removeClass('d-none');
-          $('.employees-bank-number-list').append(`<div class="list-group-item">
-            <div>
-              <a href="`+baseUrl+`/data-pegawai/${value.identity_card_number}/edit?form-id=4" target="_blank">${value.fullname}</a>
-            </div>
-          </div>`);
-          bankNumberNull++;
-        }
         if (value.bank_account == null) {
           $('#importantModal').modal('show');
           $('.bank-employees').removeClass('d-none');
@@ -342,6 +332,19 @@ $('document').ready(function(){
             </div>
           </div>`);
           bankNull++;
+        }
+        if (value.bank_account ? value.bank_account.bank == null : value.bank_account) {
+          $('#importantModal').modal('show');
+          $('.bank-number-employees').removeClass('d-none');
+          $('.employees-bank-number-list').append(`<div class="list-group-item">
+            <div>
+              <a href="`+baseUrl+`/data-pegawai/${value.identity_card_number}/edit?form-id=4" target="_blank">${value.fullname}</a>
+            </div>
+          </div>`);
+          if (value.fullname == 'SYAFRIZAL') {
+            console.log(value);
+          }
+          bankNumberNull++;
         }
       });
       $('.total-email').html(emailNull);
