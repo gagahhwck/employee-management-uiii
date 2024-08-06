@@ -30,7 +30,6 @@
                   <th>{{ lang('Main Status') }}</th>
                   <th>{{ lang('Active Status') }}</th>
                   <th>{{ lang('Approval Status') }}</th>
-                  <th>{{ lang('Action') }}</th>
               </tr>
           </thead>
           <tbody class="table-border-bottom-0">
@@ -42,11 +41,6 @@
               <td class="text-center">{!! $item->main_priority_status == '1' ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}</td>
               <td class="text-center">{!! $item->active_status == '1' ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}</td>
               <td class="text-center">{!! $item->approvement_status == '1' ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}</td>
-              <td>
-                <a class="btn-sm btn-primary" href="">
-                  <i class="fa-solid fa-eye"></i>
-                </a>
-              </td>
             </tr>
             @endforeach
           </tbody>

@@ -29,7 +29,6 @@
                   <th>{{ lang('Document') }}</th>
                   <th>{{ lang('Approval Status') }}</th>
                   <th>{{ lang('Active Status') }}</th>
-                  <th>{{ lang('Action') }}</th>
               </tr>
           </thead>
           <tbody class="table-border-bottom-0">
@@ -40,11 +39,6 @@
               <td><a href="{{ minio_url($item->document_url) }}"><i class="fa-solid fa-file"></i></a></td>
               <td>{!! $item->approval_status == 1 ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}</td>
               <td>{!! $item->active_status == 1 ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}</td>
-              <td>
-                <a class="btn-sm btn-primary" href="">
-                  <i class="fa-solid fa-info-circle"></i>
-                </a>
-              </td>
             </tr>
             @empty
             <tr>
@@ -88,7 +82,6 @@
                   <th>{{ lang('Age') }}</th>
                   <th>{{ lang('Approval Status') }}</th>
                   <th>{{ lang('Active Status') }}</th>
-                  <th>{{ lang('Action') }}</th>
               </tr>
           </thead>
           <tbody class="table-border-bottom-0">
@@ -100,11 +93,6 @@
               <td>{{ $item->usia }}</td>
               <td>{!! $item->approved_date == 1 ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}</td>
               <td>{!! $item->active_status == 1 ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}</td>
-              <td>
-                <a class="btn-sm btn-primary" href="">
-                  <i class="fa-solid fa-info-circle"></i>
-                </a>
-              </td>
             </tr>
             @empty
             <tr>
