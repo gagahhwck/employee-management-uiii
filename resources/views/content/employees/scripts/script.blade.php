@@ -770,15 +770,18 @@
     $('#form-address').submit(function(event){
       event.preventDefault();
       const form = $(this);
-      const formAddress = new FormData()
-      formAddress.append('employeeidentitynumber', $("#employeeIdentityNumber").val() ?? "")
-      formAddress.append('addresstypeid', $('#addressType').val() ?? "")
-      formAddress.append('cityregionid', $('#city').val() ?? "")
-      formAddress.append('address', $('#address').val() ?? "")
-      formAddress.append('postalcode', $('#postalCode').val() ?? "")
-      formAddress.append('_method',$('#methodAddress').val())
-      formAddress.append('endpoint', $('#endpointAddress').val())
-      formAddress.append('id', $('#idAddress').val() ?? "")
+      const formAddress = new FormData();
+      formAddress.append('employeeidentitynumber', $("#employeeIdentityNumber").val() ?? "");
+      formAddress.append('addresstypeid', $('#addressType').val() ?? "");
+      formAddress.append('cityregionid', $('#city').val() ?? "");
+      formAddress.append('address', $('#address').val() ?? "");
+      formAddress.append('postalcode', $('#postalCode').val() ?? "");
+      formAddress.append('_method',$('#methodAddress').val());
+      formAddress.append('endpoint', $('#endpointAddress').val());
+      formAddress.append('id', $('#idAddress').val() ?? "");
+      if ($('#idAddress').val() && $('.permission-employee').val() == 1) {
+        formAddress.append('activestatus', 1);
+      }
       Swal.fire({
         title: 'Please Wait !',
         html: 'Processing...',
@@ -936,15 +939,18 @@
       const form = $(this);
       const formContact = new FormData();
       const formMappingContact = new FormData();
-      formContact.append('employeeidentitynumber', $('#employeeIdentityContact').val())
-      formContact.append('id', $('#idContact').val() ?? "")
-      formContact.append('contacttypeid', $('#contactType').val())
-      formContact.append('accountvalue', $('.account-value').val())
-      formContact.append('accountname', $('#accountName').val() ?? "")
-      formContact.append('privacystatus', $('#privacyStatus').val() ?? "")
-      formContact.append('mainprioritystatus', $('#mainPriorityStatus').val() ?? "")
-      formContact.append('_method',$('#methodContact').val())
-      formContact.append('endpoint', $('#endpointContact').val())
+      formContact.append('employeeidentitynumber', $('#employeeIdentityContact').val());
+      formContact.append('id', $('#idContact').val() ?? "");
+      formContact.append('contacttypeid', $('#contactType').val());
+      formContact.append('accountvalue', $('.account-value').val());
+      formContact.append('accountname', $('#accountName').val() ?? "");
+      formContact.append('privacystatus', $('#privacyStatus').val() ?? "");
+      formContact.append('mainprioritystatus', $('#mainPriorityStatus').val() ?? "");
+      formContact.append('_method',$('#methodContact').val());
+      formContact.append('endpoint', $('#endpointContact').val());
+      if ($('#idContact').val() && $('.permission-employee').val() == 1) {
+        formContact.append('activestatus', 1);
+      }
       Swal.fire({
         title: 'Please Wait !',
         html: 'Processing...',
