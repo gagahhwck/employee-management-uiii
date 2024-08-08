@@ -660,6 +660,7 @@
         $('#diplomaSchool').val('');
         $('#programName').val('');
         $('#eduProgramList').html('');
+        $('#academicDegree').addClass('d-none');
       }else if(id == 3){
         console.log('user pilih id = sma');
         $("#sd-smp").addClass('d-none');
@@ -670,6 +671,7 @@
         $('#programName').val('');
         $('#eduProgramList').html('');
         $('#institutionList').html('');
+        $('#academicDegree').addClass('d-none');
       }else {
         $("#sd-smp").addClass('d-none');
         $('#eduInstitution').val('');
@@ -679,6 +681,7 @@
         $('#HighSchoolEdu').html();
         $('#HighSchoolEdu').attr('disabled',true);
         $('.sarjana').removeClass('d-none');
+        $('#academicDegree').removeClass('d-none');
       }
     });
 
@@ -1077,7 +1080,7 @@
       $('#approvalStatusBox').addClass('d-none')
       $('#methodEdu').val('POST')
       $("#employeeIdentityEdu").val($(this).data('id'));
-      $('#employeeName').val($(this).data('employee_name'))
+      $('#EmployeeName').val($(this).data('employee_name'));
       $("#eduCategory").html('');
       $("#eduInstitution").val('');
       $("#countryEdu").html('');
@@ -1095,6 +1098,7 @@
       $("#sd-smp").addClass('d-none');
       $("#sma").addClass('d-none');
       $(".sarjana").addClass('d-none');
+      $('#academicDegree').addClass('d-none');
       $('#diplomaDocNumber').val('');
       $('#diplomaDocDate').val('');
       $('#diplomaEvidanceUrl').removeAttr('href');
@@ -1246,26 +1250,33 @@
     $('#form-edu').submit(function(event){
       event.preventDefault();
       const form = $(this);
-      const formEducation = new FormData()
-      formEducation.append('id', $('#educationHistoryId').val() ?? "")
-      formEducation.append('employeeidentitynumber', $("#employeeIdentityEdu").val())
-      formEducation.append('educationcategoryid', $('#eduCategory').val())
+      const formEducation = new FormData();
+      const formEmpTitle = new FormData();
+      formEducation.append('id', $('#educationHistoryId').val() ?? "");
+      formEducation.append('employeeidentitynumber', $("#employeeIdentityEdu").val());
+      formEducation.append('educationcategoryid', $('#eduCategory').val());
       if ($('#eduCategory').val() == 3) {
-        formEducation.append('schoolid', $('#HighSchoolEdu').val() ?? "")
+        formEducation.append('schoolid', $('#HighSchoolEdu').val() ?? "");
         $('#institutionList').attr('disabled',true)
       } else {
-        formEducation.append('schoolid', $('#institutionList').val() ?? "")
-        $('#HighSchoolEdu').attr('disabled',true)
+        formEducation.append('schoolid', $('#institutionList').val() ?? "");
+        $('#HighSchoolEdu').attr('disabled',true);
       }
-      formEducation.append('schoolname', $('#eduInstitution').val() ?? "")
-      formEducation.append('educationprogramid', $('#eduProgramList').val() ?? "")
-      formEducation.append('programname', $('#programName').val() ?? "")
-      formEducation.append('finalscore', $('#finalScore').val() ?? "")
-      formEducation.append('startdate', $('#startDate').val() ?? "")
-      formEducation.append('enddate', $('#endDate').val() ?? "")
-      formEducation.append('graduatedyear', $('#graduatedYear').val() ?? "")
-      formEducation.append('_method',$('#methodEdu').val())
-      formEducation.append('endpoint', $('#endpointEdu').val())
+      formEducation.append('schoolname', $('#eduInstitution').val() ?? "");
+      formEducation.append('educationprogramid', $('#eduProgramList').val() ?? "");
+      formEducation.append('programname', $('#programName').val() ?? "");
+      formEducation.append('finalscore', $('#finalScore').val() ?? "");
+      formEducation.append('startdate', $('#startDate').val() ?? "");
+      formEducation.append('enddate', $('#endDate').val() ?? "");
+      formEducation.append('graduatedyear', $('#graduatedYear').val() ?? "");
+      formEducation.append('_method',$('#methodEdu').val());
+      formEducation.append('endpoint', $('#endpointEdu').val());
+      if ($('#frontTitle').val() || $('#backTitle').val()) {
+        formEmpTitle.append('identitycardnumber', $("#employeeIdentityEdu").val());
+        formEmpTitle.append('fronttitle', $('#frontTitle').val());
+        formEmpTitle.append('backtitle', $('#backTitle').val());
+        formEmpTitle.append('_method','PUT');
+      }
       Swal.fire({
           title: 'Please Wait !',
           html: 'Processing...',
@@ -1274,6 +1285,20 @@
           didOpen: () => {
               Swal.showLoading();
           },
+      });
+      $.ajax({
+        url: apiUrl + '/4149e0e1196050c8ea23f828ea8de038',
+        type: 'POST',
+        data: formEmpTitle,
+        processData: false,
+        contentType: false,
+        async: false,
+        success: function(response){
+          console.log(response.message);
+        },
+        error: function(res){
+          console.log(JSON.parse(res.responseText).message);
+        }
       });
       $.ajax({
         url: apiUrl + $('#endpointEdu').val(),
@@ -1438,7 +1463,7 @@
               //   }
               // })
               Swal.close();
-              location.reload();
+              // location.reload();
             } else {
               Swal.close();
               toastr.error(response.message);
@@ -2283,7 +2308,7 @@
                   timer: 1500
                 });
               }
-              // location.reload();
+              location.reload();
             },
             error: function(res) {
               Swal.close();

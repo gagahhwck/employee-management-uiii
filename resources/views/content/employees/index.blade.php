@@ -88,6 +88,15 @@
         };
         reader.readAsText(file);
     });
+
+    $('#search-text').change(function(){
+      let search = $(this).val();
+      let url = "{{ route('employee-data.data-pegawai') }}";
+      if (search) {
+        url += '?q=' + search;
+      }
+      window.location.href = url;
+    })
   });
 </script>
 @endsection
@@ -120,7 +129,7 @@
     </div>
     <div>
         <div class="input-group">
-          <input class="form-control" type="text" placeholder="Search">
+          <input class="form-control" id="search-text" type="text" placeholder="Search">
           <a class="btn btn-primary" href="{{ route('data-pegawai.create') }}" data-bs-toggle="tooltip" title="Add Employee">{{ lang('Add Data') }}</a>
         </div>
     </div>
