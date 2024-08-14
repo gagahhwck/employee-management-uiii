@@ -262,91 +262,103 @@ $('document').ready(function(){
       let bankNull = 0;
       let bankNumberNull = 0;
       let educationNull = 0;
-      $.each(ResEmployees, function(index, value){
-        if (value.mapping_employee_user == null) {
-          $('#importantModal').modal('show');
-          $('.email-employees').removeClass('d-none');
-          $('.employees-email-list').append(`<div class="list-group-item">
-            <div>
-              <a href="`+baseUrl+`/data-pegawai/${value.identity_card_number}/edit?form-id=2" target="_blank">${value.fullname}</a>
-            </div>
-          </div>`);
-          emailNull++;
-        }
-        if (value.work_start_date== null) {
-          $('#importantModal').modal('show');
-          $('.work-start-employees').removeClass('d-none');
-          $('.employees-work-start-list').append(`<div class="list-group-item">
-            <div>
-              <a href="`+baseUrl+`/data-pegawai/${value.identity_card_number}/edit" target="_blank">${value.fullname}</a>
-            </div>
-          </div>`);
-          workStartDateNull++;
-        }
-        if (value.employment_status_history == null) {
-          $('#importantModal').modal('show');
-          $('.identity-employees').removeClass('d-none');
-          $('.employees-identity-list').append(`<div class="list-group-item">
-            <div>
-              <a href="`+baseUrl+`/status-pegawai/kelola-status/detail-status-pegawai/${value.identity_card_number}" target="_blank">${value.fullname}</a>
-            </div>
-          </div>`);
-          nrpNull++;
-        }
-        if (value.employment_rank_function_history == null) {
-          $('#importantModal').modal('show');
-          $('.rank-employees').removeClass('d-none');
-          $('.employees-rank-list').append(`<div class="list-group-item">
-            <div>
-              <a href="`+baseUrl+`/status-pegawai/kelola-status/detail-status-pegawai/${value.identity_card_number}" target="_blank">${value.fullname}</a>
-            </div>
-          </div>`);
-          rankNull++;
-        }
-        if (value.education_history == null) {
-          $('#importantModal').modal('show');
-          $('.education-employees').removeClass('d-none');
-          $('.employees-education-list').append(`<div class="list-group-item">
-            <div>
-              <a href="`+baseUrl+`/kelola-posisi/kelola-data-pegawai" target="_blank">${value.fullname}</a>
-            </div>
-          </div>`);
-          educationNull++;
-        }
-        if (value.position_history == null) {
-          $('#importantModal').modal('show');
-          $('.position-employees').removeClass('d-none');
-          $('.employees-position-list').append(`<div class="list-group-item">
-            <div>
-              <a href="`+baseUrl+`/data-pegawai/${value.identity_card_number}/edit?form-id=3" target="_blank">${value.fullname}</a>
-            </div>
-          </div>`);
-          positionNull++;
-        }
-        if (value.bank_account == null) {
-          $('#importantModal').modal('show');
-          $('.bank-employees').removeClass('d-none');
-          $('.employees-bank-list').append(`<div class="list-group-item">
-            <div>
-              <a href="`+baseUrl+`/data-pegawai/${value.identity_card_number}/edit?form-id=4" target="_blank">${value.fullname}</a>
-            </div>
-          </div>`);
-          bankNull++;
-        }
-        if (value.bank_account ? value.bank_account.bank == null : value.bank_account) {
-          $('#importantModal').modal('show');
-          $('.bank-number-employees').removeClass('d-none');
-          $('.employees-bank-number-list').append(`<div class="list-group-item">
-            <div>
-              <a href="`+baseUrl+`/data-pegawai/${value.identity_card_number}/edit?form-id=4" target="_blank">${value.fullname}</a>
-            </div>
-          </div>`);
-          if (value.fullname == 'SYAFRIZAL') {
-            console.log(value);
+      if (ResEmployees.length > 0) {
+        $.each(ResEmployees, function(index, value){
+          if (value.mapping_employee_user == null) {
+            $('#importantModal').modal('show');
+            $('.email-employees').removeClass('d-none');
+            $('.employees-email-list').append(`<div class="list-group-item">
+              <div>
+                <a href="`+baseUrl+`/data-pegawai/${value.identity_card_number}/edit?form-id=2" target="_blank">${value.fullname}</a>
+              </div>
+            </div>`);
+            emailNull++;
           }
-          bankNumberNull++;
-        }
-      });
+          if (value.work_start_date== null) {
+            $('#importantModal').modal('show');
+            $('.work-start-employees').removeClass('d-none');
+            $('.employees-work-start-list').append(`<div class="list-group-item">
+              <div>
+                <a href="`+baseUrl+`/data-pegawai/${value.identity_card_number}/edit" target="_blank">${value.fullname}</a>
+              </div>
+            </div>`);
+            workStartDateNull++;
+          }
+          if (value.employment_status_history == null) {
+            $('#importantModal').modal('show');
+            $('.identity-employees').removeClass('d-none');
+            $('.employees-identity-list').append(`<div class="list-group-item">
+              <div>
+                <a href="`+baseUrl+`/status-pegawai/kelola-status/detail-status-pegawai/${value.identity_card_number}" target="_blank">${value.fullname}</a>
+              </div>
+            </div>`);
+            nrpNull++;
+          }
+          if (value.employment_rank_function_history == null) {
+            $('#importantModal').modal('show');
+            $('.rank-employees').removeClass('d-none');
+            $('.employees-rank-list').append(`<div class="list-group-item">
+              <div>
+                <a href="`+baseUrl+`/status-pegawai/kelola-status/detail-status-pegawai/${value.identity_card_number}" target="_blank">${value.fullname}</a>
+              </div>
+            </div>`);
+            rankNull++;
+          }
+          if (value.education_history == null) {
+            $('#importantModal').modal('show');
+            $('.education-employees').removeClass('d-none');
+            $('.employees-education-list').append(`<div class="list-group-item">
+              <div>
+                <a href="`+baseUrl+`/data-pegawai/${value.identity_card_number}/edit?form-id=3" target="_blank">${value.fullname}</a>
+              </div>
+            </div>`);
+            educationNull++;
+          }
+          if (value.position_history == null) {
+            $('#importantModal').modal('show');
+            $('.position-employees').removeClass('d-none');
+            $('.employees-position-list').append(`<div class="list-group-item">
+              <div>
+                <a href="`+baseUrl+`/kelola-posisi/kelola-data-pegawai" target="_blank">${value.fullname}</a>
+              </div>
+            </div>`);
+            positionNull++;
+          }
+          if (value.bank_account == null) {
+            $('#importantModal').modal('show');
+            $('.bank-employees').removeClass('d-none');
+            $('.employees-bank-list').append(`<div class="list-group-item">
+              <div>
+                <a href="`+baseUrl+`/data-pegawai/${value.identity_card_number}/edit?form-id=4" target="_blank">${value.fullname}</a>
+              </div>
+            </div>`);
+            bankNull++;
+          }
+          if (value.bank_account ? value.bank_account.bank == null : value.bank_account) {
+            $('#importantModal').modal('show');
+            $('.bank-number-employees').removeClass('d-none');
+            $('.employees-bank-number-list').append(`<div class="list-group-item">
+              <div>
+                <a href="`+baseUrl+`/data-pegawai/${value.identity_card_number}/edit?form-id=4" target="_blank">${value.fullname}</a>
+              </div>
+            </div>`);
+            if (value.fullname == 'SYAFRIZAL') {
+              console.log(value);
+            }
+            bankNumberNull++;
+          }
+        });
+      } else {
+        $('#importantModal').modal('hide');
+        Swal.fire({
+          position: "center",
+          icon: "success",
+          title: "All employee data is complete",
+          text: "You can proceed to generate payroll",
+          showConfirmButton: false,
+          timer: 1500
+        });
+      }
       $('.total-email').html(emailNull);
       $('.total-nrp').html(nrpNull);
       $('.total-rank').html(rankNull);
