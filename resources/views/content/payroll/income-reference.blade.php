@@ -179,7 +179,7 @@
       callback: (response) => response.data.map(function(item) {
         return {
             id: item.id,
-            text: item.name,
+            text: item.name + ' - ' + item.acronim,
         }
       })
     }));
@@ -311,7 +311,7 @@
       callback: (response) => response.Data.map(function(item) {
         return {
             id: item.id,
-            text: item.name,
+            text: item.name + ' - ' + item.acronim,
         }
       })
     }));

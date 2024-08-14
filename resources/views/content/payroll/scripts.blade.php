@@ -26,7 +26,7 @@
       return;
     } else {
       $.ajax({
-        url: apiUrl + '/employees/'+idCard+'?attributes=lama_kerja_tahun&include=mapping_employee_user.user,position_history.position.position_category,bank_account.bank,employment_status_history,employment_rank_function_history.employment_rank,families,education_history',
+        url: apiUrl + '/employees/'+idCard+'?attributes=lama_kerja_tahun&include=mapping_employee_user.user,position_history.position.position_category,bank_account.bank,employment_status_history,employment_rank_function_history.employment_rank,families,education_history&active_status=1',
         type: 'GET',
         success: function(response){
           responseEmployee = response.data;

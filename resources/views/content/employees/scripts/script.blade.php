@@ -660,6 +660,7 @@
         $('#diplomaSchool').val('');
         $('#programName').val('');
         $('#eduProgramList').html('');
+        $('#academicDegree').addClass('d-none');
       }else if(id == 3){
         console.log('user pilih id = sma');
         $("#sd-smp").addClass('d-none');
@@ -670,6 +671,7 @@
         $('#programName').val('');
         $('#eduProgramList').html('');
         $('#institutionList').html('');
+        $('#academicDegree').addClass('d-none');
       }else {
         $("#sd-smp").addClass('d-none');
         $('#eduInstitution').val('');
@@ -679,6 +681,7 @@
         $('#HighSchoolEdu').html();
         $('#HighSchoolEdu').attr('disabled',true);
         $('.sarjana').removeClass('d-none');
+        $('#academicDegree').removeClass('d-none');
       }
     });
 
@@ -770,15 +773,18 @@
     $('#form-address').submit(function(event){
       event.preventDefault();
       const form = $(this);
-      const formAddress = new FormData()
-      formAddress.append('employeeidentitynumber', $("#employeeIdentityNumber").val() ?? "")
-      formAddress.append('addresstypeid', $('#addressType').val() ?? "")
-      formAddress.append('cityregionid', $('#city').val() ?? "")
-      formAddress.append('address', $('#address').val() ?? "")
-      formAddress.append('postalcode', $('#postalCode').val() ?? "")
-      formAddress.append('_method',$('#methodAddress').val())
-      formAddress.append('endpoint', $('#endpointAddress').val())
-      formAddress.append('id', $('#idAddress').val() ?? "")
+      const formAddress = new FormData();
+      formAddress.append('employeeidentitynumber', $("#employeeIdentityNumber").val() ?? "");
+      formAddress.append('addresstypeid', $('#addressType').val() ?? "");
+      formAddress.append('cityregionid', $('#city').val() ?? "");
+      formAddress.append('address', $('#address').val() ?? "");
+      formAddress.append('postalcode', $('#postalCode').val() ?? "");
+      formAddress.append('_method',$('#methodAddress').val());
+      formAddress.append('endpoint', $('#endpointAddress').val());
+      formAddress.append('id', $('#idAddress').val() ?? "");
+      if ($('#idAddress').val() && $('.permission-employee').val() == 1) {
+        formAddress.append('activestatus', 1);
+      }
       Swal.fire({
         title: 'Please Wait !',
         html: 'Processing...',
@@ -936,15 +942,18 @@
       const form = $(this);
       const formContact = new FormData();
       const formMappingContact = new FormData();
-      formContact.append('employeeidentitynumber', $('#employeeIdentityContact').val())
-      formContact.append('id', $('#idContact').val() ?? "")
-      formContact.append('contacttypeid', $('#contactType').val())
-      formContact.append('accountvalue', $('.account-value').val())
-      formContact.append('accountname', $('#accountName').val() ?? "")
-      formContact.append('privacystatus', $('#privacyStatus').val() ?? "")
-      formContact.append('mainprioritystatus', $('#mainPriorityStatus').val() ?? "")
-      formContact.append('_method',$('#methodContact').val())
-      formContact.append('endpoint', $('#endpointContact').val())
+      formContact.append('employeeidentitynumber', $('#employeeIdentityContact').val());
+      formContact.append('id', $('#idContact').val() ?? "");
+      formContact.append('contacttypeid', $('#contactType').val());
+      formContact.append('accountvalue', $('.account-value').val());
+      formContact.append('accountname', $('#accountName').val() ?? "");
+      formContact.append('privacystatus', $('#privacyStatus').val() ?? "");
+      formContact.append('mainprioritystatus', $('#mainPriorityStatus').val() ?? "");
+      formContact.append('_method',$('#methodContact').val());
+      formContact.append('endpoint', $('#endpointContact').val());
+      if ($('#idContact').val() && $('.permission-employee').val() == 1) {
+        formContact.append('activestatus', 1);
+      }
       Swal.fire({
         title: 'Please Wait !',
         html: 'Processing...',
@@ -1071,7 +1080,7 @@
       $('#approvalStatusBox').addClass('d-none')
       $('#methodEdu').val('POST')
       $("#employeeIdentityEdu").val($(this).data('id'));
-      $('#employeeName').val($(this).data('employee_name'))
+      $('#EmployeeName').val($(this).data('employee_name'));
       $("#eduCategory").html('');
       $("#eduInstitution").val('');
       $("#countryEdu").html('');
@@ -1089,6 +1098,7 @@
       $("#sd-smp").addClass('d-none');
       $("#sma").addClass('d-none');
       $(".sarjana").addClass('d-none');
+      $('#academicDegree').addClass('d-none');
       $('#diplomaDocNumber').val('');
       $('#diplomaDocDate').val('');
       $('#diplomaEvidanceUrl').removeAttr('href');
@@ -1240,26 +1250,33 @@
     $('#form-edu').submit(function(event){
       event.preventDefault();
       const form = $(this);
-      const formEducation = new FormData()
-      formEducation.append('id', $('#educationHistoryId').val() ?? "")
-      formEducation.append('employeeidentitynumber', $("#employeeIdentityEdu").val())
-      formEducation.append('educationcategoryid', $('#eduCategory').val())
+      const formEducation = new FormData();
+      const formEmpTitle = new FormData();
+      formEducation.append('id', $('#educationHistoryId').val() ?? "");
+      formEducation.append('employeeidentitynumber', $("#employeeIdentityEdu").val());
+      formEducation.append('educationcategoryid', $('#eduCategory').val());
       if ($('#eduCategory').val() == 3) {
-        formEducation.append('schoolid', $('#HighSchoolEdu').val() ?? "")
+        formEducation.append('schoolid', $('#HighSchoolEdu').val() ?? "");
         $('#institutionList').attr('disabled',true)
       } else {
-        formEducation.append('schoolid', $('#institutionList').val() ?? "")
-        $('#HighSchoolEdu').attr('disabled',true)
+        formEducation.append('schoolid', $('#institutionList').val() ?? "");
+        $('#HighSchoolEdu').attr('disabled',true);
       }
-      formEducation.append('schoolname', $('#eduInstitution').val() ?? "")
-      formEducation.append('educationprogramid', $('#eduProgramList').val() ?? "")
-      formEducation.append('programname', $('#programName').val() ?? "")
-      formEducation.append('finalscore', $('#finalScore').val() ?? "")
-      formEducation.append('startdate', $('#startDate').val() ?? "")
-      formEducation.append('enddate', $('#endDate').val() ?? "")
-      formEducation.append('graduatedyear', $('#graduatedYear').val() ?? "")
-      formEducation.append('_method',$('#methodEdu').val())
-      formEducation.append('endpoint', $('#endpointEdu').val())
+      formEducation.append('schoolname', $('#eduInstitution').val() ?? "");
+      formEducation.append('educationprogramid', $('#eduProgramList').val() ?? "");
+      formEducation.append('programname', $('#programName').val() ?? "");
+      formEducation.append('finalscore', $('#finalScore').val() ?? "");
+      formEducation.append('startdate', $('#startDate').val() ?? "");
+      formEducation.append('enddate', $('#endDate').val() ?? "");
+      formEducation.append('graduatedyear', $('#graduatedYear').val() ?? "");
+      formEducation.append('_method',$('#methodEdu').val());
+      formEducation.append('endpoint', $('#endpointEdu').val());
+      if ($('#frontTitle').val() || $('#backTitle').val()) {
+        formEmpTitle.append('identitycardnumber', $("#employeeIdentityEdu").val());
+        formEmpTitle.append('fronttitle', $('#frontTitle').val());
+        formEmpTitle.append('backtitle', $('#backTitle').val());
+        formEmpTitle.append('_method','PUT');
+      }
       Swal.fire({
           title: 'Please Wait !',
           html: 'Processing...',
@@ -1268,6 +1285,20 @@
           didOpen: () => {
               Swal.showLoading();
           },
+      });
+      $.ajax({
+        url: apiUrl + '/4149e0e1196050c8ea23f828ea8de038',
+        type: 'POST',
+        data: formEmpTitle,
+        processData: false,
+        contentType: false,
+        async: false,
+        success: function(response){
+          console.log(response.message);
+        },
+        error: function(res){
+          console.log(JSON.parse(res.responseText).message);
+        }
       });
       $.ajax({
         url: apiUrl + $('#endpointEdu').val(),
@@ -1432,7 +1463,7 @@
               //   }
               // })
               Swal.close();
-              location.reload();
+              // location.reload();
             } else {
               Swal.close();
               toastr.error(response.message);
@@ -2277,7 +2308,7 @@
                   timer: 1500
                 });
               }
-              // location.reload();
+              location.reload();
             },
             error: function(res) {
               Swal.close();

@@ -70,6 +70,9 @@
         <li class="nav-item">
           <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#navs-tabs-functional-position">{{ lang('Functional Position') }}</button>
         </li>
+        <li class="nav-item">
+          <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#navs-tabs-functional-inpasing">{{ lang('Inpassing and Promotion') }}</button>
+        </li>
       </ul>
       <div class="tab-content">
         <div class="tab-pane fade show active" id="navs-tabs-line-card-active" role="tabpanel">
@@ -137,6 +140,31 @@
               <tr>
                 <th>No.</th>
                 <th>{{ lang('Position') }}</th>
+                <th>{{ lang('Work Start Date') }}</th>
+                <th>{{ lang('Duration') }}</th>
+                <th>{{ lang('Approval Status') }}</th>
+                <th>{{ lang('Active Status') }}</th>
+                <th>{{ lang('Action') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td colspan="7" class="text-center">{{ lang('No Data Available') }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="tab-pane fade" id="navs-tabs-functional-inpasing" role="tabpanel">
+          <div class="d-flex justify-content-between align-items-baseline mb-3">
+            <div>
+              <span>{{ lang('Inpassing and Promotion History') }}</span>
+            </div>
+          </div>
+          <table class="table table-responsive table-bordered">
+            <thead class="table-dark">
+              <tr>
+                <th>{{ lang('No') }}</th>
+                <th>{{ lang('Rank') }}</th>
                 <th>{{ lang('Work Start Date') }}</th>
                 <th>{{ lang('Duration') }}</th>
                 <th>{{ lang('Approval Status') }}</th>

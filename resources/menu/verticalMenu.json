@@ -83,7 +83,6 @@
             "name": "Organizational Structure",
             "icon": "menu-icon tf-icons fas fa-layer-group",
             "slug": "organizational-structure",
-            "permission": "old-admin-sdm",
             "submenu": [{
                     "name": "SOTK Data",
                     "slug": "organizational-structure.data-sotk.index",
@@ -99,7 +98,7 @@
                 {
                     "name": "Employee Position Data",
                     "slug": "organizational-structure.personal-position-sotk",
-                    "permission": "admin-p3i",
+                    "permission": "old-pegawai",
                     "url": "/struktur-organisasi/sotk-pegawai"
                 }
             ]
@@ -230,7 +229,7 @@
             "name": "Manage Single Sign On",
             "icon": "menu-icon tf-icons fas fa-user-shield",
             "slug": "request-sso",
-            "permission": "old-admin-sdm",
+            "permission": "admin-p3i",
             "url": "/request-sso"
         }
     ]
