@@ -1,191 +1,236 @@
 {
-    "menu": [{
-            "name": "Home",
-            "icon": "menu-icon tf-icons fas fa-house",
-            "slug": "home",
-            "url": "/"
-        },
-        {
-            "name": "Daily Performance",
-            "icon": "menu-icon tf-icons fas fa-dashboard",
-            "slug": "performance-reports.index",
-            "permission": "performance-report-list",
-            "url": "/performance-reports"
-        },
-        {
-            "name": "Employee Data",
-            "icon": "menu-icon tf-icons fas fa-users",
-            "slug": "employee-data",
-            "submenu": [{
-                    "name": "Manage Employees",
-                    "slug": "employee-data.data-pegawai",
-                    "permission": "old-admin-sdm",
-                    "url": "/data-pegawai"
-                },
-                {
-                    "name": "Employee Data Approval",
-                    "slug": "employee-data.approval",
-                    "permission": "old-admin-sdm",
-                    "url": "/approval"
-                },
-                {
-                    "name": "Employee Personal Data",
-                    "slug": "employee-data.personal",
-                    "permission": "old-pegawai",
-                    "url": "/data-pribadi-pegawai"
-                }
-            ]
-        },
-        {
-            "name": "Employee Data Salary",
-            "icon": "menu-icon tf-icons fas fa-money-check-dollar",
-            "slug": "employee-data.index",
-            "permission": "old-admin-sdm",
-            "submenu": [{
-                    "name": "Manage Salary",
-                    "slug": "kelola-penggajian.index",
-                    "permission": "old-admin-sdm",
-                    "url": "/kelola-penggajian"
-                },
-                {
-                    "name": "Reports Salary",
-                    "slug": "report-penggajian.index",
-                    "permission": "old-pegawai",
-                    "url": "/report-penggajian"
-                }
-            ]
-        },
-        {
-            "name": "Organizational Structure",
-            "icon": "menu-icon tf-icons fas fa-layer-group",
-            "slug": "organizational-structure",
-            "submenu": [{
-                    "name": "SOTK Data",
-                    "slug": "organizational-structure.data-sotk.index",
-                    "permission": "old-admin-sdm",
-                    "url": "/data-sotk"
-                },
-                {
-                    "name": "Manage Employee Positions",
-                    "slug": "organizational-structure.struktur-organisasi",
-                    "permission": "old-admin-sdm",
-                    "url": "/kelola-posisi"
-                },
-                {
-                    "name": "Employee SOTK Data",
-                    "slug": "organizational-structure.sotk-pegawai.index",
-                    "permission": "old-admin-sdm",
-                    "url": "/sotk-pegawai"
-                },
-                {
-                    "name": "Employee Position Data",
-                    "slug": "organizational-structure.employee-position.index",
-                    "permission": "old-pegawai",
-                    "url": "/employee-position-data"
-                }
-            ]
-        },
-        {
-            "name": "Employment Status",
-            "icon": "menu-icon tf-icons fas fa-users-gear",
-            "slug": "employment-status",
-            "submenu": [{
-                    "name": "Status Data",
-                    "slug": "data-status.index",
-                    "permission": "old-admin-sdm",
-                    "url": "/data-status"
-                },
-                {
-                    "name": "Manage Employee Status",
-                    "slug": "kelola-status.index",
-                    "permission": "old-admin-sdm",
-                    "url": "/kelola-status"
-                },
-                {
-                    "name": "Historical Data Approval",
-                    "slug": "persetujuan-data-history.index",
-                    "permission": "old-admin-sdm",
-                    "url": "/persetujuan-data-history"
-                },
-                {
-                    "name": "Employee Status Data",
-                    "slug": "employment-status.data-status-pegawai.index",
-                    "permission": "old-pegawai",
-                    "url": "/data-status-pegawai"
-                }
-            ]
-        },
-        {
-            "name": "Employee Documents",
-            "icon": "menu-icon tf-icons fas fa-folder-open",
-            "slug": "employee-document",
-            "submenu": [{
-                    "name": "Manage Employee Documents",
-                    "slug": "dokumen-pegawai.index",
-                    "permission": "old-admin-sdm",
-                    "url": "/dokumen-pegawai"
-                },
-                {
-                    "name": "Manage Document Types",
-                    "slug": "kategori-dokumen.index",
-                    "permission": "old-admin-sdm",
-                    "url": "/kategori-dokumen"
-                },
-                {
-                    "name": "Manage Supporting Document Types",
-                    "slug": "kategori-dokumen-penunjang.index",
-                    "permission": "old-admin-sdm",
-                    "url": "/kategori-dokumen-penunjang"
-                },
-                {
-                    "name": "Manage Personal Documents",
-                    "slug": "employee-document.manage-dokumen-pribadi.index",
-                    "permission": "old-pegawai",
-                    "url": "/manage-dokumen-pribadi"
-                }
-            ]
-        },
-        {
-            "name": "Employee Absents",
-            "icon": "menu-icon tf-icons fas fa-clock",
-            "slug": "absents",
-            "permission": "admin-p3i",
-            "submenu": [{
-                    "name": "Absences",
-                    "slug": "absents.Absences",
-                    "url": "/ketidakhadiran"
-                },
-                {
-                    "name": "Application Problem",
-                    "slug": "absents.problem",
-                    "url": "/aplikasi-error"
-                },
-                {
-                    "name": "Approval of Absence",
-                    "slug": "absents.approval",
-                    "permission": "approval-absence",
-                    "url": "/persetujuan-ketidakhadiran"
-                }
-            ]
-        },
-        {
-            "name": "Discharge",
-            "icon": "menu-icon tf-icons fas fa-file-signature",
-            "slug": "discharge.index",
-            "permission": "admin-p3i",
-            "submenu": [{
-                    "name": "Manage Discharge",
-                    "slug": "kelola-pemberhentian.index",
-                    "permission": "kelola-pemberhentian.index",
-                    "url": "/kelola-pemberhentian"
-                },
-                {
-                    "name": "Discharge History",
-                    "slug": "riwayat-pemberhentian.index",
-                    "permission": "riwayat-pemberhentian.index",
-                    "url": "/riwayat-pemberhentian"
-                }
-            ]
-        }
-    ]
+  "menu": [{
+          "name": "Home",
+          "icon": "menu-icon tf-icons fas fa-house",
+          "slug": "home",
+          "url": "/"
+      },
+      {
+          "name": "Daily Performance",
+          "icon": "menu-icon tf-icons fas fa-dashboard",
+          "slug": "performance-reports.index",
+          "permission": "performance-report-list",
+          "url": "/performance-reports"
+      },
+      {
+          "name": "Approval Daily Performance",
+          "icon": "menu-icon tf-icons fas fa-dashboard",
+          "slug": "performance-reports.approval",
+          "permission": "performance-report-approval",
+          "url": "/performance-reports/approval"
+      },
+      {
+          "name": "Employee Data",
+          "icon": "menu-icon tf-icons fas fa-users",
+          "slug": "employee-data",
+          "submenu": [{
+                  "name": "Manage Employees",
+                  "slug": "employee-data.data-pegawai",
+                  "permission": "old-admin-sdm",
+                  "url": "/data-pegawai"
+              },
+              {
+                  "name": "Employee Data Approval",
+                  "slug": "employee-data.approval",
+                  "permission": "old-admin-sdm",
+                  "url": "/approval"
+              },
+              {
+                  "name": "Employee Personal Data",
+                  "slug": "employee-data.personal",
+                  "permission": "old-pegawai",
+                  "url": "/data-pribadi-pegawai"
+              }
+          ]
+      },
+      {
+          "name": "Payroll Data",
+          "icon": "menu-icon tf-icons fas fa-money-check-dollar",
+          "slug": "payroll",
+          "submenu": [{
+                  "name": "Manage Component",
+                  "slug": "payroll.manage-component",
+                  "permission": "old-admin-sdm",
+                  "url": "/kelola-komponen-penggajian"
+              },
+              {
+                  "name": "Income Reference",
+                  "slug": "payroll.income-reference",
+                  "permission": "old-admin-sdm",
+                  "url": "/kelola-referensi-pendapatan"
+              },
+              {
+                  "name": "Setup Payroll",
+                  "slug": "payroll.setup-payroll",
+                  "permission": "old-admin-sdm",
+                  "url": "/pengaturan-penggajian"
+              },
+              {
+                  "name": "Run Payroll",
+                  "slug": "payroll.run-payroll",
+                  "permission": "old-admin-sdm",
+                  "url": "/jalankan-penggajian"
+              },
+              {
+                  "name": "Employee Personal Salary",
+                  "slug": "payroll.personal-salary",
+                  "permission": "admin-p3i",
+                  "url": "/data-pribadi-penggajian"
+              }
+          ]
+      },
+      {
+          "name": "Organizational Structure",
+          "icon": "menu-icon tf-icons fas fa-layer-group",
+          "slug": "organizational-structure",
+          "submenu": [{
+                  "name": "SOTK Data",
+                  "slug": "organizational-structure.data-sotk.index",
+                  "permission": "old-admin-sdm",
+                  "url": "/struktur-organisasi"
+              },
+              {
+                  "name": "Manage Employee Positions",
+                  "slug": "organizational-structure.struktur-organisasi",
+                  "permission": "old-admin-sdm",
+                  "url": "/kelola-posisi"
+              },
+              {
+                  "name": "Employee Position Data",
+                  "slug": "organizational-structure.personal-position-sotk",
+                  "permission": "old-pegawai",
+                  "url": "/struktur-organisasi/sotk-pegawai"
+              }
+          ]
+      },
+      {
+          "name": "Employment Status",
+          "icon": "menu-icon tf-icons fas fa-users-gear",
+          "slug": "employment-status",
+          "submenu": [{
+                  "name": "Status Data",
+                  "slug": "employment-status.data-status",
+                  "permission": "old-admin-sdm",
+                  "url": "/status-pegawai/data-status"
+              },
+              {
+                  "name": "Manage Employee Status",
+                  "slug": "employment-status.manage-status",
+                  "permission": "old-admin-sdm",
+                  "url": "/status-pegawai/kelola-status"
+              },
+              {
+                  "name": "Historical Data Approval",
+                  "slug": "persetujuan-data-history.index",
+                  "permission": "admin-p3i",
+                  "url": "/persetujuan-data-history"
+              },
+              {
+                  "name": "Employee Status Data",
+                  "slug": "employment-status.data-status-pegawai.index",
+                  "permission": "old-pegawai",
+                  "url": "/data-status-pegawai"
+              }
+          ]
+      },
+      {
+          "name": "Employee Documents",
+          "icon": "menu-icon tf-icons fas fa-folder-open",
+          "slug": "employee-document",
+          "submenu": [{
+                  "name": "Manage Employee Documents",
+                  "slug": "employee-document.index",
+                  "permission": "old-admin-sdm",
+                  "url": "/dokumen-pegawai"
+              },
+              {
+                  "name": "Manage Document Types",
+                  "slug": "kategori-dokumen.index",
+                  "permission": "admin-p3i",
+                  "url": "/kategori-dokumen"
+              },
+              {
+                  "name": "Manage Supporting Document Types",
+                  "slug": "kategori-dokumen-penunjang.index",
+                  "permission": "admin-p3i",
+                  "url": "/kategori-dokumen-penunjang"
+              },
+              {
+                  "name": "Manage Personal Documents",
+                  "slug": "employee-document.manage-dokumen-pribadi.index",
+                  "permission": "old-pegawai",
+                  "url": "/manage-dokumen-pribadi"
+              }
+          ]
+      },
+      {
+          "name": "Employee Absents",
+          "icon": "menu-icon tf-icons fas fa-clock",
+          "slug": "absents",
+          "submenu": [{
+                  "name": "Report Reset Device",
+                  "slug": "absents.reset-device",
+                  "permission": "admin-p3i",
+                  "url": "/reset-device"
+              },
+              {
+                  "name": "Present Report",
+                  "slug": "absents.reports",
+                  "permission": "admin-p3i",
+                  "url": "/absensi/reports"
+              },
+              {
+                  "name": "Holiday",
+                  "slug": "absents.holiday",
+                  "url": "/hari-libur"
+              },
+              {
+                  "name": "Leave",
+                  "slug": "absents.Absences",
+                  "url": "/ketidakhadiran"
+              },
+              {
+                  "name": "Application Error",
+                  "slug": "absents.problem",
+                  "url": "/aplikasi-error"
+              },
+              {
+                  "name": "Approval Leave",
+                  "slug": "absent.approval",
+                  "permission": "absent-approval",
+                  "url": "/persetujuan-ketidakhadiran"
+              },
+              {
+                  "name": "Attendance Configuration",
+                  "slug": "absents.configuration",
+                  "permission": "admin-p3i",
+                  "url": "/pengaturan"
+              }
+          ]
+      },
+      {
+          "name": "Discharge",
+          "icon": "menu-icon tf-icons fas fa-file-signature",
+          "slug": "discharge.index",
+          "permission": "admin-p3i",
+          "submenu": [{
+                  "name": "Manage Discharge",
+                  "slug": "kelola-pemberhentian.index",
+                  "url": "/kelola-pemberhentian"
+              },
+              {
+                  "name": "Discharge History",
+                  "slug": "riwayat-pemberhentian.index",
+                  "url": "/riwayat-pemberhentian"
+              }
+          ]
+      },
+      {
+          "name": "Manage Single Sign On",
+          "icon": "menu-icon tf-icons fas fa-user-shield",
+          "slug": "request-sso",
+          "permission": "admin-p3i",
+          "url": "/request-sso"
+      }
+  ]
 }
