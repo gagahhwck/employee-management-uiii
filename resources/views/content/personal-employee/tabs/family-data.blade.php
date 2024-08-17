@@ -88,7 +88,7 @@
             @forelse ($families as $item)
             <tr>
               <td>{{ $item->relations }}</td>
-              <td>{{ $item->fullname }}</td>
+              <td>{{ $item->fullname_family }}</td>
               <td>{{ $item->gender }}</td>
               <td>{{ $item->usia }}</td>
               <td>{!! $item->approved_date == 1 ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}</td>
