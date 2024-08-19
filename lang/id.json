@@ -164,5 +164,13 @@
     "Income Reference" : "Referensi Pendapatan",
     "Setup Payroll" : "pengaturan Penggajian",
     "Run Payroll" : "Proses Penggajian",
-    "Employee Personal Salary" : "Data Pribadi Pegawai"
+    "Employee Personal Salary" : "Data Pribadi Pegawai",
+    "Employee Position Data" : "Data SOTK Pegawai",
+    "Manage Employee Status" : "Kelola Status Pegawai",
+    "Historical Data Approval" : "Persetujuan Data Histori",
+    "Employee Classifications Details" : "Data Klasifikasi Pegawai",
+    "Inpassing and Promotion" : "Jabatan dan Golongan",
+    "Employee Name" : "Nama Pegawai",
+    "Update Date" : "Tanggal Perbarui"
+
 }

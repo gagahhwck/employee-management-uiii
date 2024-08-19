@@ -22,7 +22,7 @@ class EmploymentStatusController extends Controller
       $inpassing_response = json_decode(http_request('get', '/06142ac7337f51ef376672a4ffc45338/', request()->all()));
       $inpassing = isset($inpassing_response->data) ? $inpassing_response->data : [];
 
-      return view('content.employment-status.index', compact('employment_status', 'academic_position', 'inpassing'));
+      return view('content.employment-status.data-status', compact('employment_status', 'academic_position', 'inpassing'));
     }
 
     public function manage_status()
@@ -41,5 +41,35 @@ class EmploymentStatusController extends Controller
       $rank_histories = json_decode(http_request('get', '/af242c955b79a62d78df57ea84168e42/'. $employee_indentity, request()->all()))->data;
       $clasifications = json_decode(http_request('get', '/d07209edfe3cc7eff70dee0985469658/'. $employee_indentity .'/0', request()->all()))->data;
       return view('content.employment-status.detail-status', compact('personal','graduate','rank','rank_histories','clasifications'));
+    }
+
+    public function approval_history()
+    {
+      $status_histories = json_decode(http_request('get', '/5238d2d5b7006fa1f8b433b2fc1dd199/0/0', request()->all()))->data;
+      return view('content.employment-status.approval-status',compact('status_histories'));
+    }
+
+    public function employee_status()
+    {
+      $data = session('user');
+      $avatar = $data->mapping_employee_user->employee->photo_url;
+      $identify_number = $data->mapping_employee_user->employee->identity_card_number;
+
+      // Panggilan untuk mendapatkan daftar lulusan
+      $graduates_response = json_decode(http_request('get', '/2e029f22248e8141d6cdb669198d51be/' . $identify_number, request()->all()));
+      $graduates = isset($graduates_response->Data) ? $graduates_response->Data : [];
+
+      // Panggilan untuk mendapatkan data personal
+      $personal_response = json_decode(http_request('get', '/77a5b48a29591d1639eb4d02ed7fc07b/' . $identify_number, request()->all()));
+      $personal = isset($personal_response->Data[0]) ? $personal_response->Data[0] : null;
+
+      // Panggilan untuk mendapatkan data lulusan individu
+      $graduate_response = json_decode(http_request('get', '/2e029f22248e8141d6cdb669198d51be/' . $identify_number, request()->all()));
+      $graduate = isset($graduate_response->Data[0]) ? $graduate_response->Data[0] : null;
+
+      // Panggilan untuk mendapatkan respons lainnya
+      $response_response = json_decode(http_request('get', '/d07209edfe3cc7eff70dee0985469658/' . $identify_number, request()->all()));
+      $response = isset($response_response->data) ? $response_response->data : null;
+      return view('content.employment-status.employee-status', compact('data', 'graduates', 'avatar', 'personal', 'graduate', 'response'));
     }
 }

@@ -115,7 +115,7 @@
 
   </form>
 </div>
-<table class="table table-responsive table-bordered">
+<table class="table table-responsive table-bordered" id="table-functional-position-academic">
   <thead class="table-dark">
       <tr>
           <th>No.</th>
@@ -135,9 +135,7 @@
                   ? '<span class="badge bg-success">Active</span>'
                   : '<span class="badge bg-danger">Non-Active</span>' !!}</td>
               <td>
-                  <a class="btn"
-                      href="{{ route('data-status-pegawai.show', $item->activestatus) }}"
-                      data-bs-toggle="tooltip" title="{{ lang('Edit') }}">
+                  <a class="btn" href="" data-bs-toggle="tooltip" title="{{ lang('Edit') }}">
                       <i class="text-warning fas fa-pen"></i>
                   </a>
               </td>

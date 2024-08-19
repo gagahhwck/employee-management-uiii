@@ -25,6 +25,43 @@
                 <input class="form-control" type="text" name="fullname" id="nameFamilyMember" oninput="this.value = this.value.toUpperCase()">
             </div>
             <div class="mb-2">
+              <label class="form-label">{{ lang('Work') }} <span class="text-danger">*</span></label>
+              <select class="form-control" id="workFamilyMember">
+                <option value="0">Select</option>
+                <option value="1">Tidak Bekerja</option>
+                <option value="2">Bekerja</option>
+              </select>
+            </div>
+            <div class="d-none" id="workDetail">
+              <div class="mb-2">
+                <label class="form-label">{{ lang('Field').' '.lang('of Work') }} <span class="text-danger">*</span></label>
+                <select class="form-control" id="fieldOfWork">
+                  <option value="">Select</option>
+                  <option value="PNS">PNS</option>
+                  <option value="NON PNS">NON PNS</option>
+                </select>
+              </div>
+              {{-- <div class="mb-2 d-none" id="civilServant">
+                <label class="form-label">{{ lang('Civil Servant Agency') }} <span class="text-danger">*</span></label>
+                <select class="form-control" id="">
+                  <option value="">Select</option>
+                  <option value="">Kementrian</option>
+                  <option value="">Pemerintah Daerah</option>
+                  <option value="">Badan Usaha Milik Negara/Daerah (BUMN/BUMD)</option>
+                  <option value="">Pendidikan</option>
+                  <option value="">Keuangan</option>
+                </select>
+              </div>
+              <div class="mb-2 d-none" id="nonCivilServant">
+                <label class="form-label">{{ lang('Type').' '.lang('of Work') }} <span class="text-danger">*</span></label>
+                <select class="form-control" id="">
+                  <option value="">Select</option>
+                  <option value="">Bidang Kedokteran</option>
+                  <option value="">Bidang Apalah</option>
+                </select>
+              </div> --}}
+            </div>
+            <div class="mb-2">
               <label class="form-label">{{ lang('Birthplace') }}</label>
               <input class="form-control" type="text" name="birthplace" id="birthPlaceFamilyMember" oninput="this.value = this.value.toUpperCase()">
             </div>

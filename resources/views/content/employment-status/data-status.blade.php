@@ -1,5 +1,5 @@
 @extends('layouts/layoutMaster')
-@section('title', lang('Employee Personal Data'))
+@section('title', lang('Status Data'))
 
 @section('vendor-style')
     <link rel="stylesheet" href="{{ asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.css') }}">
@@ -35,19 +35,11 @@
           table_datatable('#table-line-card-active');
           table_datatable('#table-functional-position-academic');
           table_datatable('#table-functional-position-inpassing');
+
+          $('.add-classification-detail').click(function() {
+            $('#employeeClassificationModal').modal('show');
+          });
         });
-
-        function openModalEmployeeClassification() {
-            $('#employeeClassificationModal').modal('show')
-        }
-
-        function openModalAcademicPosition() {
-            $('#academicPositionModal').modal('show');
-        }
-
-        function openModalInpassingPromotion() {
-            $('#inpassingPromotionModal').modal('show');
-        }
     </script>
 @endsection
 

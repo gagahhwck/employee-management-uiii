@@ -2171,6 +2171,28 @@
     });
     // END POST FAMILY
 
+    // FAMILY WORK DETAIL
+    $('#workFamilyMember').change(function(){
+      if ($(this).val() == 2) {
+        $('#workDetail').removeClass('d-none');
+      } else {
+        $('#workDetail').addClass('d-none');
+      }
+    });
+
+    // $('#fieldOfWork').change(function(){
+    //   if ($(this).val() == 'PNS') {
+    //     console.log('pns');
+    //     $('#civilServant').removeClass('d-none');
+    //     $('#nonCivilServant').addClass('d-none');
+    //   } else if ($(this).val() == 'NON PNS') {
+    //     console.log('non pns');
+    //     $('#civilServant').addClass('d-none');
+    //     $('#nonCivilServant').removeClass('d-none');
+    //   }
+    // });
+    // END FAMILY WORK DETAIL
+
     // DISABLED BUTTON MARITAL
     if ($('#employeeIdentityCardNumber').val()) {
       $.ajax({

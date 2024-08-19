@@ -10,11 +10,9 @@ use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\ResetDeviceController;
 use App\Http\Controllers\LocalizationController;
 use App\Http\Controllers\RequestEmailController;
-use App\Http\Controllers\StatusEmployeeController;
 use App\Http\Controllers\AttendanceConfigController;
 use App\Http\Controllers\EmployeeDocumentController;
 use App\Http\Controllers\EmploymentStatusController;
-use App\Http\Controllers\ManagementStatusController;
 use App\Http\Controllers\PersonalEmployeeController;
 use App\Http\Controllers\ManagementPayrollController;
 use App\Http\Controllers\PerformanceReportController;
@@ -22,7 +20,6 @@ use App\Http\Controllers\ManagementEmployeeController;
 use App\Http\Controllers\EmployeeDataApprovalController;
 use App\Http\Controllers\StructurOrganizationController;
 use App\Http\Controllers\ManageEmployeeDocumentController;
-use App\Http\Controllers\IncomeReferenceManagementController;
 
 /*
 |--------------------------------------------------------------------------
@@ -55,7 +52,7 @@ Route::group(['middleware' => ['web', 'auth']], function () {
   Route::resource('activities', ActivityController::class);
   Route::resource('/data-pribadi-pegawai', PersonalEmployeeController::class)->name("index", "employee-data.personal");
   Route::get('/absensi', [AttendanceController::class, 'index'])->name('absents.index');
-  Route::get('/absensi/show', [AttendanceController::class, 'show'])->name('absents.attendance');
+Route::get('/absensi/show', [AttendanceController::class, 'show'])->name('absents.attendance');
   Route::get('/absensi/reports', [AttendanceController::class, 'reports'])->name('attendance.reports');
   Route::get('/absensi/reports-excel', [AttendanceController::class, 'reports_excel'])->name('attendance.reports-excel');
   Route::get('/absensi/{user}/cari', [AttendanceController::class, 'cari'])->name('attendance.cari');
@@ -68,10 +65,11 @@ Route::group(['middleware' => ['web', 'auth']], function () {
   Route::get('/laporan-aplikasi-bermasalah/{id}/edit', [AbsencesController::class, 'problem_edit'])->name('absents.problem.edit');
   Route::get('/persetujuan-ketidakhadiran', [AbsencesController::class, 'application'])->name('absents.approval');
 
-  Route::resource('/data-status-pegawai', StatusEmployeeController::class)->name('index', 'employment-status.data-status-pegawai.index');
   Route::get('/status-pegawai/data-status', [EmploymentStatusController::class, 'data_status'])->name('employment-status.data-status');
+  Route::get('/status-pegawai/data-status-pegawai', [EmploymentStatusController::class, 'employee_status'])->name('employment-status.employee-status');
   Route::get('/status-pegawai/kelola-status', [EmploymentStatusController::class, 'manage_status'])->name('employment-status.manage-status');
   Route::get('/status-pegawai/kelola-status/detail-status-pegawai/{employee_indentity}', [EmploymentStatusController::class, 'detail_status'])->name('employment-status.detail-status');
+  Route::get('/status-pegawai/persetujuan-data-history', [EmploymentStatusController::class, 'approval_history'])->name('employment-status.approval-history');
 
   Route::resource('/manage-dokumen-pribadi', EmployeeDocumentController::class)->name('index', 'employee-document.manage-dokumen-pribadi.index');
   Route::resource('data-pegawai', ManagementEmployeeController::class)->name('index', 'employee-data.data-pegawai');
@@ -81,6 +79,7 @@ Route::group(['middleware' => ['web', 'auth']], function () {
   Route::delete('/activites/{id}/attachment', [ActivityController::class, 'destroy_attachment'])->name('activities.destroy_attachment');
   Route::resource('activities', ActivityController::class);
   Route::resource('/data-pribadi-pegawai', PersonalEmployeeController::class)->name("index", "employee-data.personal");
+
   Route::get('/absensi', [AttendanceController::class, 'index'])->name('absents.index');
   Route::get('/absensi/show', [AttendanceController::class, 'show'])->name('absents.attendance');
   Route::get('/absensi/reports', [AttendanceController::class, 'reports'])->name('absents.reports');
@@ -94,7 +93,6 @@ Route::group(['middleware' => ['web', 'auth']], function () {
   Route::get('/aplikasi-error/create', [AbsencesController::class, 'problem_create'])->name('absents.problem.create');
   Route::get('/aplikasi-error/{id}/edit', [AbsencesController::class, 'problem_edit'])->name('absents.problem.edit');
   Route::get('/persetujuan-ketidakhadiran', [AbsencesController::class, 'application'])->name('absents.approval');
-  Route::resource('/data-status-pegawai', StatusEmployeeController::class)->name('index', 'employment-status.data-status-pegawai.index');
   Route::resource('/manage-dokumen-pribadi', EmployeeDocumentController::class)->name('index', 'employee-document.manage-dokumen-pribadi.index');
   Route::resource('/hari-libur', HolidayController::class)->name('index', 'absents.holiday');
   Route::get('/approval', [EmployeeDataApprovalController::class, 'index'])->name('employee-data.approval');

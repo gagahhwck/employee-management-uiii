@@ -122,14 +122,14 @@
                 {
                     "name": "Historical Data Approval",
                     "slug": "persetujuan-data-history.index",
-                    "permission": "admin-p3i",
-                    "url": "/persetujuan-data-history"
+                    "permission": "old-admin-sdm",
+                    "url": "/status-pegawai/persetujuan-data-history"
                 },
                 {
                     "name": "Employee Status Data",
                     "slug": "employment-status.data-status-pegawai.index",
                     "permission": "old-pegawai",
-                    "url": "/data-status-pegawai"
+                    "url": "/status-pegawai/data-status-pegawai"
                 }
             ]
         },
