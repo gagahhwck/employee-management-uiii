@@ -43,25 +43,6 @@
         <td class="text-center" colspan="8">{{ lang('No Data Available') }}</td>
       </tr>
       @endforelse
-      {{-- @foreach ($banks as $item)
-      <tr>
-        <td><input class="checkEachBank" type="checkbox" value="{{ $item->employee_identity_number }}"></td>
-        <td>{{ $item->identify_number }}</td>
-        <td>{{ $item->employee_identity_number }}</td>
-        <td>{{ $item->fullname }}</td>
-        <td>{{ date('d/m/Y', strtotime($item->maxdates)) }}</td>
-        <td class="text-center">{{ $item->sumofapprovaldoc }}</td>
-        <td>
-          <button class="btn detail-bank"
-          data-employee_name="{{ $item->fullname }}"
-          data-employee_indentity_number="{{ $item->employee_identity_number }}"
-          data-bs-toggle="modal"
-          data-bs-target="#approveBankModal">
-            <i class="text-info fas fa-info-circle"></i>
-          </button>
-        </td>
-      </tr>
-      @endforeach --}}
     </tbody>
   </table>
 </div>

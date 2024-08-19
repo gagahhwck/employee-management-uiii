@@ -683,6 +683,17 @@
         });
     }
 
+    function loading(){
+      Swal.fire({
+          title: 'Please Wait !',
+          allowOutsideClick: false,
+          allowEscapeKey: false,
+          didOpen: () => {
+              Swal.showLoading();
+          },
+      });
+    }
+
     function submit_passphrase(form, formData, redirect) {
         Swal.fire({
             icon: 'warning',

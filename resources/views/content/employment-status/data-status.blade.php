@@ -36,8 +36,63 @@
           table_datatable('#table-functional-position-academic');
           table_datatable('#table-functional-position-inpassing');
 
+          // classification scripts
           $('.add-classification-detail').click(function() {
             $('#employeeClassificationModal').modal('show');
+            $('#employeeClassificationModalLabel').text(`{{ lang('Add Employee Classification Details') }}`);
+            $('.btn-classification').text(`{{ lang('Save') }}`);
+            $('#endpoint-classification').val($(this).data('url'));
+            $('#method-classification').val('POST');
+          });
+
+          $('.edit-classification-detail').click(function() {
+            $('#employeeClassificationModal').modal('show');
+            $('#employeeClassificationModalLabel').text(`{{ lang('Edit Employee Classification Details') }}`);
+            $('.btn-classification').text(`{{ lang('Update') }}`);
+            $('#endpoint-classification').val($(this).data('url'));
+            $('#method-classification').val('PUT');
+            $('#id-classification').val($(this).data('id'));
+            $('#name-classification').val($(this).data('name'));
+            $('#desc-classification').val($(this).data('desc'));
+            $('#employmentypeid-classification').val($(this).data('employeetypeid'));
+            $('#activestatus-classification').val($(this).data('activestatus'));
+          });
+
+          $('#employeeClassificationForm').submit(function(e){
+            e.preventDefault();
+            const form = $(this);
+            const formClassification = new FormData();
+            formClassification.append('employmentstatusid', $('#id-classification').val() ?? '');
+            formClassification.append('name', $('#name-classification').val());
+            formClassification.append('desc', $('#desc-classification').val() ?? '');
+            formClassification.append('employmentypeid', $('#employmentypeid-classification').val());
+            formClassification.append('activestatus', $('#activestatus-classification').val());
+            formClassification.append('_method', $('#method-classification').val());
+            loading();
+            $.ajax({
+              url : apiUrl + $('#endpoint-classification').val(),
+              type: 'POST',
+              data: formClassification,
+              contentType: false,
+              processData: false,
+              success: function(response){
+                $('#employeeClassificationModal').modal('hide');
+                Swal.fire({
+                  icon: 'success',
+                  title: 'Success',
+                  text: response.message,
+                });
+                location.reload();
+
+              },
+              error: function(res){
+                Swal.fire({
+                  icon: 'success',
+                  title: 'Success',
+                  text: res.responseJSON.message,
+                });
+              }
+            });
           });
         });
     </script>
