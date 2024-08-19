@@ -94,6 +94,23 @@
               }
             });
           });
+
+          // academic position scripts
+          $('.add-position-academic').click(function() {
+            $('#academicPositionModal').modal('show');
+            $('#academicPositionModalLabel').text(`{{ lang('Add Academic Position') }}`);
+            $('.btn-academic').text(`{{ lang('Save') }}`);
+            $('#endpoint-academic').val($(this).data('url'));
+            $('#method-academic').val('POST');
+          });
+
+          $('.edit-position-academic').click(function(){
+            $('#academicPositionModal').modal('show');
+            $('#academicPositionModalLabel').text(`{{ lang('Edit Academic Position') }}`);
+            $('.btn-academic').text(`{{ lang('Update') }}`);
+            $('#endpoint-academic').val($(this).data('url'));
+            $('#method-academic').val('PUT');
+          });
         });
     </script>
 @endsection
