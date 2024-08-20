@@ -4,7 +4,7 @@
   </div>
   <div class="d-flex align-items-center">
     <div class="input-group">
-      <button type="button" class="btn btn-primary ms-2 add-classification-detail" data-url="/61be66f3231bd386bb4ffc0442f932ca">
+      <button type="button" class="btn btn-sm btn-primary ms-2 add-classification-detail" data-url="/61be66f3231bd386bb4ffc0442f932ca">
           <i class="fas fa-plus"></i> {{ lang('Add Employee Classification Details') }}
       </button>
     </div>
@@ -60,9 +60,9 @@
         </div>
         <div class="modal-body">
             <form id="employeeClassificationForm">
-              <input type="text" id="endpoint-classification">
-              <input type="text" id="method-classification">
-              <input type="text" id="id-classification">
+              <input type="hidden" id="endpoint-classification">
+              <input type="hidden" id="method-classification">
+              <input type="hidden" id="id-classification">
                 <div class="mb-3">
                     <label for="name" class="form-label">{{ lang('Name') }} <span class="text-danger">*</span></label>
                     <input type="text" class="form-control" id="name-classification" name="name" oninput="this.value = this.value.toUpperCase()">

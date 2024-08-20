@@ -4,7 +4,7 @@
   </div>
   <form>
       <div class="input-group">
-          <button type="button" class="btn btn-sm btn-primary ms-2 add-position-academic">
+          <button type="button" class="btn btn-sm btn-primary ms-2 add-position-academic" data-url="/fa3f29de97ad421f9bee898dbe692850">
               <i class="fas fa-plus"></i> {{ lang('Add Academic Position') }}
           </button>
       </div>
@@ -28,7 +28,16 @@
               <td>{{ $item->employeetypename }}</td>
               <td class="text-center">{!! $item->activestatus == '1' ? '<span class="badge bg-success">Active</span>' : '<span class="badge bg-danger">Non-Active</span>' !!}</td>
               <td>
-                  <button class="btn edit-position-academic" data-bs-toggle="tooltip" title="{{ lang('Edit') }}">
+                  <button class="btn edit-position-academic"
+                  data-url="/3f9f135303ff775ff147f49049e6ff36"
+                  data-id="{{ $item->id }}"
+                  data-name="{{ $item->name }}"
+                  data-desc="{{ $item->description ?? '' }}"
+                  data-tier="{{ $item->tier ?? '' }}"
+                  data-abbreviation="{{ $item->abbreviation ?? '' }}"
+                  data-employeetypeid="{{ $item->employeetypeid }}"
+                  data-activestatus="{{ $item->activestatus }}"
+                  data-bs-toggle="tooltip" title="{{ lang('Edit') }}">
                     <i class="text-warning fas fa-pen"></i>
                   </button>
               </td>
@@ -51,40 +60,47 @@
           </div>
           <div class="modal-body">
             <form id="academicPositionForm">
+              <input type="text" id="id-academic" name="employmentfunctionid">
+              <input type="text" id="endpoint-academic">
+              <input type="text" id="method-academic">
               <div class="mb-3">
                 <label for="name" class="form-label">{{ lang('Name') }} <span class="text-danger">*</span></label>
-                <input type="text" class="form-control" id="name" name="name" placeholder="Example : Expert Assistant">
+                <input type="text" class="form-control" id="name-academic" name="name" placeholder="Example : Expert Assistant" oninput="this.value = this.value.toUpperCase()">
               </div>
               <div class="mb-3">
                 <label for="employeeType" class="form-label">{{ lang('Employee Classification') }} <span class="text-danger">*</span></label>
-                <select class="form-select" id="employeeType" name="employeeType">
+                <select class="form-select" id="employeeType-academic" name="employmentypeid">
                   <option value="">Choose</option>
                   <option value="1">DOSEN</option>
                   <option value="2">TENAGA KEPENDIDIKAN</option>
                 </select>
               </div>
               <div class="mb-3">
-                <label for="abbreviation" class="form-label">{{ lang('Abbreviation') }} <span class="text-danger">*</span></label>
-                <textarea class="form-control" id="abbreviation" name="abbreviation" placeholder="Example : AA"></textarea>
+                <label for="abbreviation" class="form-label">{{ lang('Abbreviation') }}</label>
+                <input class="form-control" id="abbreviation-academic" name="abbreviation" placeholder="Example : AA" oninput="this.value = this.value.toUpperCase()">
               </div>
               <div class="mb-3">
-                <label for="description" class="form-label">{{ lang('Description') }} <span class="text-danger">*</span></label>
-                <textarea class="form-control" id="description" name="description" placeholder="Example : Description"></textarea>
+                <label for="description" class="form-label">{{ lang('Description') }}</label>
+                <textarea class="form-control" id="description-academic" name="desc" placeholder="Example : Description"></textarea>
               </div>
               <div class="mb-3 number-input">
-                <label for="level" class="form-label">{{ lang('Level') }} <span class="text-danger">*</span></label>
-                <input type="number" class="form-control" id="level" name="level">
+                <label for="level" class="form-label">{{ lang('Level') }}</label>
+                <div class="input-group" style="max-width: 160px;">
+                  <button class="btn btn-outline-light shadow-none" id="btn-tier-minus" type="button"><i class="fa-solid fa-minus"></i></button>
+                  <input type="number" class="form-control tier-academic" id="level-academic" name="tier" readonly value="0">
+                  <button class="btn btn-outline-light" id="btn-tier-plus" type="button"><i class="fa-solid fa-plus"></i></button>
+                </div>
               </div>
               <div class="mb-3">
                 <label for="activeStatus" class="form-label">{{ lang('Active Status') }} <span class="text-danger">*</span></label>
-                <select class="form-select" id="activeStatus" name="activeStatus">
+                <select class="form-select" id="activeStatus-academic" name="activestatus">
                   <option value="">Choose</option>
                   <option value="1">YES</option>
                   <option value="0">NO</option>
                 </select>
               </div>
               <div class="text-center">
-                <button type="button" class="btn btn-sm btn-primary btn-academic"></button>
+                <button type="submit" class="btn btn-sm btn-primary btn-academic"></button>
               </div>
             </form>
           </div>

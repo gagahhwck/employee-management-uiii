@@ -86,10 +86,27 @@
 
               },
               error: function(res){
-                Swal.fire({
-                  icon: 'success',
-                  title: 'Success',
-                  text: res.responseJSON.message,
+                Swal.close();
+                $.each((JSON.parse(res.responseText).data), function(i, e) {
+                  toastr.error(e);
+                  if (!$(form).find("[name='" + i + "']").hasClass('is-invalid')) {
+                    $(form).find("[name='" + i + "']").addClass('is-invalid');
+                    $(form).find("[name='" + i + "']").siblings('.invalid-feedback').html(e);
+                    if ($(form).find("[name='" + i + "']").is(':radio')) {
+                        $(form).find("[name='" + i + "']").parent().parent()
+                            .siblings(
+                                '.invalid-feedback').html(e);
+                    }
+                    if ($(form).find("[name='" + i + "']").is(':checkbox')) {
+                        $(form).find("[name='" + i + "']").parent().parent()
+                            .siblings(
+                                '.invalid-feedback').html(e);
+                    }
+                    if (focus) {
+                        $(form).find("[name='" + i + "']").focus();
+                        focus = false;
+                    }
+                  }
                 });
               }
             });
@@ -110,6 +127,85 @@
             $('.btn-academic').text(`{{ lang('Update') }}`);
             $('#endpoint-academic').val($(this).data('url'));
             $('#method-academic').val('PUT');
+            $('#id-academic').val($(this).data('id'));
+            $('#name-academic').val($(this).data('name'));
+            $('#description-academic').val($(this).data('desc'));
+            $('#level-academic').val($(this).data('tier'));
+            $('#abbreviation-academic').val($(this).data('abbreviation'));
+            $('#employeeType-academic').val($(this).data('employeetypeid'));
+            // $('#activeStatus-academic').html(`<option value="1" ${$(this).data('activestatus') == 1 ? 'selected' : ''}>YES</option><option value="0" ${$(this).data('activestatus') == 0 ? 'selected' : ''}>NO</option>`);
+            $('#activeStatus-academic').val($(this).data('activestatus'));
+          });
+
+          // Ketika tombol tambah diklik
+          $('#btn-tier-plus').click(function() {
+            let $input = $('#level-academic');
+            let currentValue = parseInt($input.val(), 10);
+            $input.val(currentValue + 1);
+          });
+
+          // Ketika tombol kurangi diklik
+          $('#btn-tier-minus').click(function() {
+            let $input = $('#level-academic');
+            let currentValue = parseInt($input.val(), 10);
+            if (currentValue > 0) {
+              $input.val(currentValue - 1);
+            }
+          });
+
+          $('#academicPositionForm').submit(function(e){
+            e.preventDefault();
+            const form = $(this);
+            const formAcademicPosition = new FormData();
+            formAcademicPosition.append('employmentfunctionid', $('#id-academic').val() ?? '');
+            formAcademicPosition.append('name', $('#name-academic').val());
+            formAcademicPosition.append('abbreviation', $('#abbreviation-academic').val() ?? '');
+            formAcademicPosition.append('desc', $('#description-academic').val() ?? '');
+            formAcademicPosition.append('tier', $('#level-academic').val());
+            formAcademicPosition.append('employmentypeid', $('#employeeType-academic').val());
+            formAcademicPosition.append('activestatus', $('#activeStatus-academic').val());
+            formAcademicPosition.append('_method', $('#method-academic').val());
+            loading();
+            $.ajax({
+              url : apiUrl + $('#endpoint-academic').val(),
+              type: 'POST',
+              data: formAcademicPosition,
+              contentType: false,
+              processData: false,
+              success: function(response){
+                $('#academicPositionModal').modal('hide');
+                Swal.fire({
+                  icon: 'success',
+                  title: 'Success',
+                  text: response.message,
+                });
+                location.reload();
+              },
+              error: function(res){
+                Swal.close();
+                $.each((JSON.parse(res.responseText).data), function(i, e) {
+                  toastr.error(e);
+                  if (!$(form).find("[name='" + i + "']").hasClass('is-invalid')) {
+                    $(form).find("[name='" + i + "']").addClass('is-invalid');
+                    $(form).find("[name='" + i + "']").siblings('.invalid-feedback').html(e);
+                    if ($(form).find("[name='" + i + "']").is(':radio')) {
+                        $(form).find("[name='" + i + "']").parent().parent()
+                            .siblings(
+                                '.invalid-feedback').html(e);
+                    }
+                    if ($(form).find("[name='" + i + "']").is(':checkbox')) {
+                        $(form).find("[name='" + i + "']").parent().parent()
+                            .siblings(
+                                '.invalid-feedback').html(e);
+                    }
+                    if (focus) {
+                        $(form).find("[name='" + i + "']").focus();
+                        focus = false;
+                    }
+                  }
+                });
+              }
+            });
           });
         });
     </script>

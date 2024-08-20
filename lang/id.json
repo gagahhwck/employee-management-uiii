@@ -171,6 +171,12 @@
     "Employee Classifications Details" : "Data Klasifikasi Pegawai",
     "Inpassing and Promotion" : "Jabatan dan Golongan",
     "Employee Name" : "Nama Pegawai",
-    "Update Date" : "Tanggal Perbarui"
+    "Update Date" : "Tanggal Perbarui",
+    "Employee Classification Detailed Master Data" : "Data Master Detail Klasifikasi Pegawai",
+    "Employee Classification" : "Klasifikasi Pegawai",
+    "Add Employee Classification Details" : "Tambah Detail Klasifikasi Pegawai",
+    "Edit Employee Classification Details" : "Ubah Detail Klasifikasi Pegawai",
+    "Abbreviation" : "Singkatan",
+    "Level" : "Tingakatan"
 
 }
