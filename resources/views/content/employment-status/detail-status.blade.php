@@ -177,22 +177,32 @@
       }
     });
 
-    $('#classificationNrp').blur(function() {
-      $.ajax({
-        url: apiUrl + '/d07209edfe3cc7eff70dee0985469658/0/0/all/' + $(this).val(),
-        type: 'GET',
-        success: function(response){
-          if (response.data.length > 0) {
-            $('.feedback-nrp').html('NRP sudah digunakan');
-            $('.feedback-nrp').addClass('text-danger');
-            $('.feedback-nrp').removeClass('text-success');
-          } else {
-            $('.feedback-nrp').html('NRP dapat digunakan');
-            $('.feedback-nrp').addClass('text-success');
-            $('.feedback-nrp').removeClass('text-danger');
+    $('#classificationNrp').keyup(function() {
+      let inputNrp = $(this).val();
+      inputNrp = inputNrp.replace(/[^0-9]/g, '');
+
+      if (inputNrp.length > 14) {
+        $('#classificationNrp').addClass('is-invalid');
+        $('.feedback-nrp').addClass('text-danger');
+        $('.feedback-nrp').html('NRP tidak boleh lebih dari 14 karakter');
+      } else {
+        $('#classificationNrp').removeClass('is-invalid');
+        $.ajax({
+          url: apiUrl + '/d07209edfe3cc7eff70dee0985469658/0/0/all/' + $(this).val(),
+          type: 'GET',
+          success: function(response){
+            if (response.data.length > 0) {
+              $('.feedback-nrp').html('NRP sudah digunakan');
+              $('.feedback-nrp').addClass('text-danger');
+              $('.feedback-nrp').removeClass('text-success');
+            } else {
+              $('.feedback-nrp').html('NRP dapat digunakan');
+              $('.feedback-nrp').addClass('text-success');
+              $('.feedback-nrp').removeClass('text-danger');
+            }
           }
-        }
-      })
+        })
+      }
     });
 
     $('.btn-close-evid-class').on('click', function() {
@@ -406,7 +416,8 @@
     });
     // ===== FUNCTIONAL =====
     $('.add-functional').click(function(){
-
+      $('#functionalModal').modal('show');
+      $('#title-functional').text('Add Functional Promotion');
     });
     // ===== INPASSING AND PROMOTION =====
 
@@ -947,7 +958,7 @@
             <div class="d-inline-flex justify-content-around">
               <div class="mb-2 me-4">
                 <label class="form-label">{{ lang('NRP') }} <span class="text-danger">*</span></label>
-                <input class="form-control" type="text" name="employeeidentifynumber" id="classificationNrp" readonly>
+                <input class="form-control" type="number" name="employeeidentifynumber" id="classificationNrp" readonly pattern="\d*" maxlength="14">
                 <small class="feedback-nrp"></small>
               </div>
               <div class="mb-2 me-4">
@@ -989,7 +1000,7 @@
         </div>
         <form id="formEvidanceClassifiction">
           @csrf
-          <input type="text" id="methodEvidClassification">
+          <input type="hidden" id="methodEvidClassification">
           <div class="modal-body">
             <input type="hidden" name="employeeidentitynumber" id="classificationEvidanceIdentity" value="{{ $personal->employee_identity_number }}">
             <div class="row">
@@ -1036,7 +1047,7 @@
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 id="title-fuctional"></h5>
+        <h5 id="title-functional"></h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <form id="formFunctionalEmployee" method="post">

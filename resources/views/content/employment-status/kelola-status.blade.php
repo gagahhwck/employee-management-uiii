@@ -65,11 +65,11 @@
           <th>{{ lang('No') }}</th>
           <th>{{ lang('NRP') }}</th>
           <th>{{ lang('Name') }}</th>
-          <th>{{ lang('Employee Classification Detail') }}</th>
+          <th>{{ lang('Employee Classification') }}</th>
           <th>{{ lang('Academic Position') }}</th>
           <th>{{ lang('Rank') }}</th>
           <th>{{ lang('Functional Promotion') }}</th>
-          <th>{{ lang('Class Promotion') }}</th>
+          {{-- <th>{{ lang('Class Promotion') }}</th> --}}
           <th>{{ lang('Action') }}</th>
         </tr>
       </thead>
@@ -83,7 +83,7 @@
           <td>{{ $item->employmentfunctionname }}</td>
           <td>{{ $item->rankgroup }}</td>
           <td>{{ $item->functionalpromotion }}</td>
-          <td>{{ $item->rankpromotion }}</td>
+          {{-- <td>{{ $item->rankpromotion }}</td> --}}
           <td>
             <a class="btn" href="{{ route('employment-status.detail-status', $item->employeeidentitynumber) }}">
               <i class="text-info fa-solid fa-circle-info"></i>

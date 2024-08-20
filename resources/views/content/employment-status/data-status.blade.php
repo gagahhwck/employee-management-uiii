@@ -348,19 +348,24 @@
       <div>
         <ul class="nav nav-tabs tabs-line" role="tablist">
           <li class="nav-item">
-              <button type="button" class="nav-link active" role="tab" data-bs-toggle="tab"
-                  data-bs-target="#navs-tabs-line-card-active">{{ lang('Employee Classification Details') }}</button>
+            <button type="button" class="nav-link active" role="tab" data-bs-toggle="tab" data-bs-target="#navs-tabs-line-card-active">{{ lang('Employee Classification Details') }}</button>
           </li>
           <li class="nav-item">
-              <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#navs-tabs-functional-position-academic">{{ lang('Academic Position') }}</button>
+            <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#navs-tabs-functional-position-academic">{{ lang('Academic Position') }}</button>
           </li>
           <li class="nav-item">
-              <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#navs-tabs-functional-position-inpassing">{{ lang('Inpassing and Promotion') }}</button>
+            <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#navs-tabs-functional-position-struktural">{{ lang('Structural Position') }}</button>
+          </li>
+          <li class="nav-item">
+            <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#navs-tabs-functional-position-inpassing">{{ lang('Inpassing and Promotion') }}</button>
           </li>
         </ul>
         <div class="tab-content">
           <div class="tab-pane fade show active" id="navs-tabs-line-card-active" role="tabpanel">
             @include('content.employment-status.navs.clasification')
+          </div>
+          <div class="tab-pane fade" id="navs-tabs-functional-position-struktural" role="tabpanel">
+            @include('content.employment-status.navs.academic')
           </div>
           <div class="tab-pane fade" id="navs-tabs-functional-position-academic" role="tabpanel">
             @include('content.employment-status.navs.academic')

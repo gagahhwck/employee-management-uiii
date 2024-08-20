@@ -198,7 +198,7 @@
             cancelButtonColor: "#dc3545",
           }).then((result) => {
             if (result.isConfirmed) {
-              window.location.href = "/";
+              window.location.href = baseUrl + "/status-pegawai/kelola-status/detail-status-pegawai/" + selectedUsrId;
             }
           });
         } else {
