@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="{{ asset('assets/vendor/libs/datatables-bs5/datatables.bootstrap5.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.css') }}">
+    <link rel="stylesheet" href="{{asset('assets/vendor/libs/select2/select2.css')}}" />
 @endsection
 
 @section('vendor-script')
@@ -22,6 +23,7 @@
     <script src="{{ asset('assets/vendor/libs/pdfmake/pdfmake.js') }}"></script>
     <script src="{{ asset('assets/vendor/libs/datatables-buttons/buttons.html5.js') }}"></script>
     <script src="{{ asset('assets/vendor/libs/datatables-buttons/buttons.print.js') }}"></script>
+    <script src="{{asset('assets/vendor/libs/select2/select2.js')}}"></script>
 @endsection
 
 @section('page-style')
@@ -32,9 +34,9 @@
 @section('page-script')
     <script>
         $(document).ready(function() {
-          table_datatable('#table-line-card-active');
-          table_datatable('#table-functional-position-academic');
-          table_datatable('#table-functional-position-inpassing');
+          // table_datatable('#table-line-card-active');
+          // table_datatable('#table-functional-position-academic');
+          // table_datatable('#table-functional-promotion');
 
           // classification scripts
           $('.add-classification-detail').click(function() {
@@ -43,6 +45,11 @@
             $('.btn-classification').text(`{{ lang('Save') }}`);
             $('#endpoint-classification').val($(this).data('url'));
             $('#method-classification').val('POST');
+            $('#id-classification').val('');
+            $('#name-classification').val('');
+            $('#desc-classification').val('');
+            $('#employmentypeid-classification').val('');
+            $('#activestatus-classification').val('');
           });
 
           $('.edit-classification-detail').click(function() {
@@ -119,6 +126,13 @@
             $('.btn-academic').text(`{{ lang('Save') }}`);
             $('#endpoint-academic').val($(this).data('url'));
             $('#method-academic').val('POST');
+            $('#id-academic').val('');
+            $('#name-academic').val('');
+            $('#description-academic').val('');
+            $('#level-academic').val('');
+            $('#abbreviation-academic').val('');
+            $('#employeeType-academic').val('');
+            $('#activeStatus-academic').val('');
           });
 
           $('.edit-position-academic').click(function(){
@@ -133,7 +147,6 @@
             $('#level-academic').val($(this).data('tier'));
             $('#abbreviation-academic').val($(this).data('abbreviation'));
             $('#employeeType-academic').val($(this).data('employeetypeid'));
-            // $('#activeStatus-academic').html(`<option value="1" ${$(this).data('activestatus') == 1 ? 'selected' : ''}>YES</option><option value="0" ${$(this).data('activestatus') == 0 ? 'selected' : ''}>NO</option>`);
             $('#activeStatus-academic').val($(this).data('activestatus'));
           });
 
@@ -207,6 +220,104 @@
               }
             });
           });
+
+          // promotion scripts
+          $('.add-promotion').click(function() {
+            $('#inpassingPromotionModal').modal('show');
+            $('#inpassingPromotionModalLabel').text(`{{ lang('Add Inpassing') }}`);
+            $('.btn-promotion').text(`{{ lang('Save') }}`);
+            $('#endpoint-promotion').val($(this).data('url'));
+            $('#method-promotion').val('POST');
+            $('#id-promotion').val('');
+            $('#rank-promotion').val('');
+            $('#group-promotion').val('');
+            $('#score-promotion').val('');
+            $('#desc-promotion').html('');
+            $('#academic-promotion').html('');
+            $('#activeStatus-promotion').val('');
+          });
+
+          $('.edit-promotion').click(function(){
+            $('#inpassingPromotionModal').modal('show');
+            $('#inpassingPromotionModalLabel').text(`{{ lang('Edit Inpassing') }}`);
+            $('.btn-promotion').text(`{{ lang('Update') }}`);
+            $('#endpoint-promotion').val($(this).data('url'));
+            $('#method-promotion').val('PUT');
+            $('#id-promotion').val($(this).data('id'));
+            $('#rank-promotion').val($(this).data('rankname'));
+            $('#group-promotion').val($(this).data('rankgroup'));
+            $('#score-promotion').val($(this).data('score'));
+            $('#desc-promotion').html($(this).data('rankdesc'));
+            $('#academic-promotion').html(`<option value="${$(this).data('academic_id')}" selected>${$(this).data('academic_name')}</option>`);
+            $('#activeStatus-promotion').val($(this).data('active'));
+          });
+
+          $('#academic-promotion').select2(data_select2({
+            placeholder: 'Select',
+            dropdownParent: $('#inpassingPromotionModal'),
+            url: apiUrl + '/79663a73db8d080be13ee387c057585d/0/0/1',
+            callback: (response) => response.data.map(function(item) {
+                return {
+                    id: item.id,
+                    text: item.name,
+                }
+            })
+          }));
+
+          $('#promotionForm').submit(function(e){
+            e.preventDefault();
+            const form = $(this);
+            const formPromotion = new FormData();
+            formPromotion.append('employmentrankid', $('#id-promotion').val() ?? '');
+            formPromotion.append('name', $('#rank-promotion').val());
+            formPromotion.append('group', $('#group-promotion').val() ?? '');
+            formPromotion.append('desc', $('#desc-promotion').val() ?? '');
+            formPromotion.append('creditscore', $('#score-promotion').val());
+            formPromotion.append('employmenfunctionid', $('#academic-promotion').val());
+            formPromotion.append('activestatus', $('#activeStatus-promotion').val());
+            formPromotion.append('_method', $('#method-promotion').val());
+            loading();
+            $.ajax({
+              url : apiUrl + $('#endpoint-promotion').val(),
+              type: 'POST',
+              data: formPromotion,
+              contentType: false,
+              processData: false,
+              success: function(response){
+                $('#inpassingPromotionModal').modal('hide');
+                Swal.fire({
+                  icon: 'success',
+                  title: 'Success',
+                  text: response.message,
+                });
+                location.reload();
+              },
+              error: function(res){
+                Swal.close();
+                $.each((JSON.parse(res.responseText).data), function(i, e) {
+                  toastr.error(e);
+                  if (!$(form).find("[name='" + i + "']").hasClass('is-invalid')) {
+                    $(form).find("[name='" + i + "']").addClass('is-invalid');
+                    $(form).find("[name='" + i + "']").siblings('.invalid-feedback').html(e);
+                    if ($(form).find("[name='" + i + "']").is(':radio')) {
+                        $(form).find("[name='" + i + "']").parent().parent()
+                            .siblings(
+                                '.invalid-feedback').html(e);
+                    }
+                    if ($(form).find("[name='" + i + "']").is(':checkbox')) {
+                        $(form).find("[name='" + i + "']").parent().parent()
+                            .siblings(
+                                '.invalid-feedback').html(e);
+                    }
+                    if (focus) {
+                        $(form).find("[name='" + i + "']").focus();
+                        focus = false;
+                    }
+                  }
+                });
+              }
+            });
+          });
         });
     </script>
 @endsection
@@ -241,12 +352,10 @@
                   data-bs-target="#navs-tabs-line-card-active">{{ lang('Employee Classification Details') }}</button>
           </li>
           <li class="nav-item">
-              <button type="button" class="nav-link" role="tab" data-bs-toggle="tab"
-                  data-bs-target="#navs-tabs-functional-position-academic">{{ lang('Academic Position') }}</button>
+              <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#navs-tabs-functional-position-academic">{{ lang('Academic Position') }}</button>
           </li>
           <li class="nav-item">
-              <button type="button" class="nav-link" role="tab" data-bs-toggle="tab"
-                  data-bs-target="#navs-tabs-functional-position-inpassing">{{ lang('Inpassing and Promotion') }}</button>
+              <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#navs-tabs-functional-position-inpassing">{{ lang('Inpassing and Promotion') }}</button>
           </li>
         </ul>
         <div class="tab-content">

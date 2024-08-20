@@ -60,9 +60,9 @@
           </div>
           <div class="modal-body">
             <form id="academicPositionForm">
-              <input type="text" id="id-academic" name="employmentfunctionid">
-              <input type="text" id="endpoint-academic">
-              <input type="text" id="method-academic">
+              <input type="hidden" id="id-academic" name="employmentfunctionid">
+              <input type="hidden" id="endpoint-academic">
+              <input type="hidden" id="method-academic">
               <div class="mb-3">
                 <label for="name" class="form-label">{{ lang('Name') }} <span class="text-danger">*</span></label>
                 <input type="text" class="form-control" id="name-academic" name="name" placeholder="Example : Expert Assistant" oninput="this.value = this.value.toUpperCase()">

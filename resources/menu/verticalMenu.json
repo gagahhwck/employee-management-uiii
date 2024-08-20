@@ -226,11 +226,11 @@
             ]
         },
         {
-            "name": "Manage Single Sign On",
-            "icon": "menu-icon tf-icons fas fa-user-shield",
-            "slug": "request-sso",
-            "permission": "admin-p3i",
-            "url": "/request-sso"
+          "name": "Notify Employee",
+          "icon": "menu-icon tf-icons fas fa-user-shield",
+          "slug": "request-sso",
+          "permission": "old-admin-sdm",
+          "url": "/notify-employee"
         }
     ]
 }

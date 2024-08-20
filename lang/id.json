@@ -177,6 +177,14 @@
     "Add Employee Classification Details" : "Tambah Detail Klasifikasi Pegawai",
     "Edit Employee Classification Details" : "Ubah Detail Klasifikasi Pegawai",
     "Abbreviation" : "Singkatan",
-    "Level" : "Tingakatan"
+    "Level" : "Tingakatan",
+    "Edit Academic Position" : "Ubah Jabatan Akademik",
+    "Rank" : "Pangkat",
+    "Group" : "Golongan",
+    "Credit Score" : "Nilai Kredit",
+    "Example" : "Contoh",
+    "Coach" : "Pembina",
+    "YES" : "Ya",
+    "NO" : "Tidak"
 
 }
