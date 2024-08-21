@@ -874,7 +874,7 @@
       $('#employeeIdentityContact').val($(this).data('id'))
       $('#methodContact').val('post')
       $('#contactType').html('')
-      $('.account-value').val('')
+      $('#accountValue').val('')
       $('#button-contact').addClass('btn-primary')
       $('#button-contact').html('Submit')
     });
@@ -886,42 +886,43 @@
       $('#idContact').val($(this).data('id_contact'))
       $('#employeeIdentityContact').val($(this).data('employee_contact'))
       $('#contactType').html('<option value='+$(this).data('contact_type_id')+' selected>'+$(this).data('contact_type')+'<option>')
-      $('.account-value').val($(this).data('account_value'))
+      $('#accountValue').val($(this).data('account_value'))
       $('#button-contact').addClass('btn-warning')
       $('#button-contact').html('Update')
     });
     // END MODAL CONTACT
 
     // START CONTACT CHECK
-    // $('#contactType').change(function(){
-    //   if ($('#contactType').val() == 2) {
-    //     $('.account-email-text').removeClass('d-none')
-    //     $('.account-name-text').addClass('d-none')
-    //   } else {
-    //     $('.account-name-text').removeClass('d-none')
-    //     $('.account-email-text').addClass('d-none')
-    //   }
-    // })
+    $('#contactType').change(function(){
+      $('#input-name').removeClass('d-none');
+      if ($('#contactType').val() == 2) {
+        $('#btn-check-email').removeClass('d-none');
+      } else {
+        $('#btn-check-email').addClass('d-none');
+      }
+    });
+
+    $('#accountValue').keyup(function(){
+      if ($('#accountValue').val()) {
+        $('#button-contact').attr('disabled',false);
+        $('#btn-check-email').attr('disabled',false);
+      } else {
+        $('#button-contact').attr('disabled',true);
+        $('#btn-check-email').attr('disabled',true);
+      }
+    });
 
     $('#btn-check-email').click(function(){
-      if ($('#contactType').val() == 2) {
-        $('#btn-check-email').html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Checking...');
+      $('#btn-check-email').html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Checking...');
+      const emailInstitution = $('#accountValue').val();
+      const regex = /^[a-zA-Z0-9._%+-]+@uiii\.ac\.id$/;
+      if (regex.test(emailInstitution)) {
         $.ajax({
-          url: apiUrl + '/users?q=' + $('.account-value').val(),
+          url: apiUrl + '/4c6a1b1f71da885e04eead0c55bd8eff/' + $('#accountValue').val(),
           type: 'get',
           success: function(response){
-            if (response.data.length > 0) {
-              $('#btn-check-email').html('Check Email');
-              Swal.fire({
-                title: 'Email Already Registered',
-                text: 'Email already registered, please use another email',
-                icon: 'warning',
-                showConfirmButton: false,
-                timer: 1500
-              });
-              $('#button-contact').attr('disabled',true);
-            } else {
-              $('#btn-check-email').html('Check Email');
+            $('#btn-check-email').html('Check Email');
+            if (response.data == null) {
               Swal.fire({
                 title: 'Email Available',
                 text: 'Email available, you can use this email',
@@ -930,9 +931,28 @@
                 timer: 1500
               });
               $('#button-contact').attr('disabled',false);
+            } else {
+              Swal.fire({
+                title: 'Email Already Registered',
+                text: 'Email already registered, please use another email',
+                icon: 'warning',
+                showConfirmButton: false,
+                timer: 1500
+              });
+              $('#button-contact').attr('disabled',true);
             }
           }
-        })
+        });
+      } else {
+        Swal.fire({
+          title: 'Invalid Email',
+          text: 'Please use email with domain uiii.ac.id',
+          icon: 'warning',
+          showConfirmButton: false,
+          timer: 1500
+        });
+        $('#button-contact').attr('disabled',true);
+        $('#btn-check-email').html('Check Email');
       }
     });
     // END CONTACT CHECK
@@ -946,7 +966,7 @@
       formContact.append('employeeidentitynumber', $('#employeeIdentityContact').val());
       formContact.append('id', $('#idContact').val() ?? "");
       formContact.append('contacttypeid', $('#contactType').val());
-      formContact.append('accountvalue', $('.account-value').val());
+      formContact.append('accountvalue', $('#accountValue').val());
       formContact.append('accountname', $('#accountName').val() ?? "");
       formContact.append('privacystatus', $('#privacyStatus').val() ?? "");
       formContact.append('mainprioritystatus', $('#mainPriorityStatus').val() ?? "");

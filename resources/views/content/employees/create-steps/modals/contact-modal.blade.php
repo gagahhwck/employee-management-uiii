@@ -17,19 +17,11 @@
                   <select class="form-select" name="contacttypeid" id="contactType"></select>
                   <span class="invalid-feedback"></span>
               </div>
-              <div class="mb-3 account-name-text d-none">
+              <div class="mb-3 d-none" id="input-name">
                 <label class="form-label">{{ lang('Account Name') }} <span class="text-danger">*</span></label>
                 <div class="input-group">
-                  <input type="text" class="form-control" name="accountvalue">
-                  <button class="btn btn-info" id="btn-check-email" type="button">{{ lang('Check Email') }}</button>
-                </div>
-                <span class="invalid-feedback"></span>
-              </div>
-              <div class="mb-3 account-email-text d-none">
-                <label class="form-label">{{ lang('Account Email') }} <span class="text-danger">*</span></label>
-                <div class="input-group">
-                  <input type="text" class="form-control account-value" name="accountvalue" placeholder="email must have @uiii.ac.id">
-              1
+                  <input type="text" class="form-control" name="accountvalue" id="accountValue">
+                  <button class="btn btn-info d-none" id="btn-check-email" type="button" disabled>{{ lang('Check Email') }}</button>
                 </div>
                 <span class="invalid-feedback"></span>
               </div>
