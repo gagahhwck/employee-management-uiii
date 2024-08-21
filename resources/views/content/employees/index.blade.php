@@ -129,7 +129,7 @@
     </div>
     <div>
         <div class="input-group">
-          <input class="form-control" id="search-text" type="text" placeholder="Search">
+          <input class="form-control" id="search-text" type="text" placeholder="Search" value="{{ request('q') }}">
           <a class="btn btn-primary" href="{{ route('data-pegawai.create') }}" data-bs-toggle="tooltip" title="Add Employee">{{ lang('Add Data') }}</a>
         </div>
     </div>
@@ -154,9 +154,9 @@
                 $work_start_date = Carbon\Carbon::parse($item->work_start_date)->diff(Carbon\Carbon::now());
             @endphp
             <tr>
-              <td>{{ $item->identify_number }}</td>
+              <td>{{ $item->employment_status_history->employee_identify_number ?? '' }}</td>
               <td>{{ $item->fullname }}</td>
-              <td>{{ $item->mapping_employee_user?->employment_status_history?->employment_status?->detail_name }}</td>
+              <td>{{ $item->employment_status_history->employment_status->detail_name ?? '' }}</td>
               <td>{{ $work_start_date?->y }} Tahun {{ $work_start_date?->m }} Bulan {{ $work_start_date?->d }} Hari</td>
               <td>{{ Carbon\Carbon::parse($item->birth_date)->diff(Carbon\Carbon::now())->y }}</td>
               <td class="text-center">{!! $item->active_status == 1 ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}</td>

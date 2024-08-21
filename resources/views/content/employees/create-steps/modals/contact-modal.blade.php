@@ -19,14 +19,17 @@
               </div>
               <div class="mb-3 account-name-text d-none">
                 <label class="form-label">{{ lang('Account Name') }} <span class="text-danger">*</span></label>
-                <input type="text" class="form-control" name="accountvalue">
+                <div class="input-group">
+                  <input type="text" class="form-control" name="accountvalue">
+                  <button class="btn btn-info" id="btn-check-email" type="button">{{ lang('Check Email') }}</button>
+                </div>
                 <span class="invalid-feedback"></span>
               </div>
               <div class="mb-3 account-email-text d-none">
                 <label class="form-label">{{ lang('Account Email') }} <span class="text-danger">*</span></label>
                 <div class="input-group">
                   <input type="text" class="form-control account-value" name="accountvalue" placeholder="email must have @uiii.ac.id">
-                  <button class="btn btn-check-email btn-info" type="button">{{ lang('Check Email') }}</button>
+              1
                 </div>
                 <span class="invalid-feedback"></span>
               </div>
