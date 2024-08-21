@@ -129,7 +129,7 @@
     </div>
     <div>
         <div class="input-group">
-          <input class="form-control" id="search-text" type="text" placeholder="Search">
+          <input class="form-control" id="search-text" type="text" placeholder="Search" value="{{ request('q') }}">
           <a class="btn btn-primary" href="{{ route('data-pegawai.create') }}" data-bs-toggle="tooltip" title="Add Employee">{{ lang('Add Data') }}</a>
         </div>
     </div>
