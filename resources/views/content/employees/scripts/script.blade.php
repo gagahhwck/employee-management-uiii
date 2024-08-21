@@ -330,6 +330,7 @@
       if ($("#imageUpload")[0].files.length > 0) {
         formPersonal.append('photourl', ($("#imageUpload")[0].files[0]));
       }
+      formPersonal.append('identifynumber', $("#identityCardNumber").val() ?? "")
       formPersonal.append('identitycardnumber', $("#identityCardNumber").val() ?? "")
       formPersonal.append('fullname', $('#fullName').val() ?? "")
       formPersonal.append('birthplace', $('#birthPlace').val() ?? "")
@@ -892,25 +893,25 @@
     // END MODAL CONTACT
 
     // START CONTACT CHECK
-    $('#contactType').change(function(){
-      if ($('#contactType').val() == 2) {
-        $('.account-email-text').removeClass('d-none')
-        $('.account-name-text').addClass('d-none')
-      } else {
-        $('.account-name-text').removeClass('d-none')
-        $('.account-email-text').addClass('d-none')
-      }
-    })
+    // $('#contactType').change(function(){
+    //   if ($('#contactType').val() == 2) {
+    //     $('.account-email-text').removeClass('d-none')
+    //     $('.account-name-text').addClass('d-none')
+    //   } else {
+    //     $('.account-name-text').removeClass('d-none')
+    //     $('.account-email-text').addClass('d-none')
+    //   }
+    // })
 
-    $('.btn-check-email').click(function(){
+    $('#btn-check-email').click(function(){
       if ($('#contactType').val() == 2) {
-        $('.btn-check-email').html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Checking...');
+        $('#btn-check-email').html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Checking...');
         $.ajax({
           url: apiUrl + '/users?q=' + $('.account-value').val(),
           type: 'get',
           success: function(response){
             if (response.data.length > 0) {
-              $('.btn-check-email').html('Check Email');
+              $('#btn-check-email').html('Check Email');
               Swal.fire({
                 title: 'Email Already Registered',
                 text: 'Email already registered, please use another email',
@@ -920,7 +921,7 @@
               });
               $('#button-contact').attr('disabled',true);
             } else {
-              $('.btn-check-email').html('Check Email');
+              $('#btn-check-email').html('Check Email');
               Swal.fire({
                 title: 'Email Available',
                 text: 'Email available, you can use this email',

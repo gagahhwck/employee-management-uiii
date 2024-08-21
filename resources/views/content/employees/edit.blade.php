@@ -139,6 +139,7 @@
       if ($("#imageUpload")[0].files.length > 0) {
         formUpdatePersonalData.append('photourl', ($("#imageUpload")[0].files[0]));
       }
+      formUpdatePersonalData.append('identifynumber', $("#identifyNumber").val() ?? "");
       formUpdatePersonalData.append('identitycardnumber', $("#identityCardNumber").val() ?? "");
       formUpdatePersonalData.append('name', $('#fullName').val() ?? "");
       formUpdatePersonalData.append('birthplace', $('#birthPlace').val() ?? "");
