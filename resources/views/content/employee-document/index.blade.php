@@ -86,11 +86,11 @@
           <td>{{ $item->approval_final_date ? date('d-F-Y', strtotime($item->approval_final_date)) : '' }}</td>
           <td class="text-center">{!! $item->approval_final_status == 1 ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}</td>
           <td>
-            <a class="btn" href="{{ route('data-status-pegawai.show' , $item->document_id) }}" data-bs-toggle="tooltip" title="{{ lang('Detail') }}">
+            <a class="btn" href="" data-bs-toggle="tooltip" title="{{ lang('Detail') }}">
               <i class="text-info fas fa-info-circle"></i>
             </a>
             @if ($item->approval_final_status == 0)
-            <a class="btn" href="{{ route('data-status-pegawai.edit', $item->document_id) }}" data-bs-toggle="tooltip" title="{{ lang('Edit') }}">
+            <a class="btn" href="" data-bs-toggle="tooltip" title="{{ lang('Edit') }}">
               <i class="text-warning fas fa-pen"></i>
             </a>
             @endif

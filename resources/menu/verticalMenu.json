@@ -40,6 +40,12 @@
                     "slug": "employee-data.personal",
                     "permission": "old-pegawai",
                     "url": "/data-pribadi-pegawai"
+                },
+                {
+                  "name": "Education Data",
+                  "slug": "employee-data.education",
+                  "permission": "old-pegawai",
+                  "url": "/manage-edukasi"
                 }
             ]
         },

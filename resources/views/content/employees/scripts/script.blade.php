@@ -157,6 +157,10 @@
       })
     }));
 
+    // $('#eduCategory').change(function(){
+    //   $('#other-institution').attr('data-id_decree', $(this).val());
+    // });
+
     // start school
 
     // country
@@ -243,7 +247,7 @@
       callback: (response) => response.Data.map(function(item) {
         return {
           id: item.id,
-          text: item.program_name+' - '+item.acronim,
+          text: item.program_name,
         }
       })
     }));
@@ -662,6 +666,7 @@
         $('#programName').val('');
         $('#eduProgramList').html('');
         $('#academicDegree').addClass('d-none');
+        $('#other-institution').attr('data-id_decree', 1);
       }else if(id == 3){
         console.log('user pilih id = sma');
         $("#sd-smp").addClass('d-none');
@@ -673,6 +678,7 @@
         $('#eduProgramList').html('');
         $('#institutionList').html('');
         $('#academicDegree').addClass('d-none');
+        $('#other-institution').attr('data-id_decree', 1);
       }else {
         $("#sd-smp").addClass('d-none');
         $('#eduInstitution').val('');
@@ -683,6 +689,7 @@
         $('#HighSchoolEdu').attr('disabled',true);
         $('.sarjana').removeClass('d-none');
         $('#academicDegree').removeClass('d-none');
+        $('#other-institution').attr('data-id_decree', 2);
       }
     });
 
@@ -1094,6 +1101,99 @@
     });
     // END POST CONTACT
 
+    // OTHER INSTITUTION
+    $('#other-institution').click(function(e){
+      e.preventDefault();
+      let decreeId = $(this).data('id_decree');
+      $('#institutionList').html('');
+      Swal.fire({
+        title: 'Submit your School Info',
+        html:
+          '<form id="schoolForm">' +
+            '<input type="hidden" name="educationdegreeid" id="educationDecreeId" value="' + decreeId + '">' +
+            '<div class="mb-2">' +
+              '<label class="form-label">School Name</label>' +
+              '<input class="form-control" type="text" name="schoolname" id="schoolName" oninput="this.value = this.value.toUpperCase()">' +
+            '</div>' +
+          '</form>',
+        showCancelButton: true,
+        confirmButtonText: 'Submit',
+        cancelButtonText: 'Cancel',
+        preConfirm: () => {
+          const schoolName = document.getElementById('schoolName').value;
+          const educationDecreeId = document.getElementById('educationDecreeId').value;
+
+          if (!schoolName) {
+            Swal.showValidationMessage('Please fill in both fields');
+          }
+
+          return {
+            name: schoolName,
+            educationdegreeid: educationDecreeId // Menambahkan educationDecreeId ke dalam data yang dikirim
+          };
+        }
+      }).then((result) => {
+        if (result.isConfirmed) {
+          $.ajax({
+            url: apiUrl + '/a9cad555a08a541fc04a4c613297a4a0', // Ganti dengan URL endpoint API yang sesuai
+            type: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify(result.value),
+            success: function(response) {
+              Swal.fire('Success', 'Data has been submitted successfully!', 'success');
+            },
+            error: function(xhr, status, error) {
+              Swal.fire('Error', 'There was an error submitting the data', 'error');
+            }
+          });
+        }
+      });
+    });
+
+    $('#other-study').click(function(e){
+      e.preventDefault();
+      $('#eduProgramList').html('');
+      Swal.fire({
+        title: 'Submit your Study Program Info',
+        html:
+          '<form id="studyForm">' +
+            '<div class="mb-2">' +
+              '<label class="form-label">Program Name</label>' +
+              '<input class="form-control" type="text" name="programname" id="programName" oninput="this.value = this.value.toUpperCase()">' +
+            '</div>' +
+          '</form>',
+        showCancelButton: true,
+        confirmButtonText: 'Submit',
+        cancelButtonText: 'Cancel',
+        preConfirm: () => {
+          const programName = document.getElementById('programName').value;
+
+          if (!programName) {
+            Swal.showValidationMessage('Please fill in both fields');
+          }
+
+          return {
+            programname: programName,
+          };
+        }
+      }).then((result) => {
+        if (result.isConfirmed) {
+          $.ajax({
+            url: apiUrl + '/6031effb1090525ea3426712922b770c', // Ganti dengan URL endpoint API yang sesuai
+            type: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify(result.value),
+            success: function(response) {
+              Swal.fire('Success', 'Data has been submitted successfully!', 'success');
+            },
+            error: function(xhr, status, error) {
+              Swal.fire('Error', 'There was an error submitting the data', 'error');
+            }
+          });
+        }
+      });
+    });
+
     // START EDUCATION MODAL
     $('.add-education').click(function(){
       $("#title-edu").html('Add Education History');
@@ -1273,6 +1373,7 @@
       const form = $(this);
       const formEducation = new FormData();
       const formEmpTitle = new FormData();
+      const formNewInstitution = new FormData();
       formEducation.append('id', $('#educationHistoryId').val() ?? "");
       formEducation.append('employeeidentitynumber', $("#employeeIdentityEdu").val());
       formEducation.append('educationcategoryid', $('#eduCategory').val());
@@ -1283,9 +1384,7 @@
         formEducation.append('schoolid', $('#institutionList').val() ?? "");
         $('#HighSchoolEdu').attr('disabled',true);
       }
-      formEducation.append('schoolname', $('#eduInstitution').val() ?? "");
       formEducation.append('educationprogramid', $('#eduProgramList').val() ?? "");
-      formEducation.append('programname', $('#programName').val() ?? "");
       formEducation.append('finalscore', $('#finalScore').val() ?? "");
       formEducation.append('startdate', $('#startDate').val() ?? "");
       formEducation.append('enddate', $('#endDate').val() ?? "");
@@ -1321,204 +1420,216 @@
           console.log(JSON.parse(res.responseText).message);
         }
       });
-      $.ajax({
-        url: apiUrl + $('#endpointEdu').val(),
-        type: 'POST',
-        data: formEducation,
-        processData: false,
-        contentType: false,
-        success: function(response){
-            if (response.success || response.status == 'Success') {
-              let educationId = response.id
-              if ($('.permission-employee').val() == 1) {
-                $.ajax({
-                  url: apiUrl + '/40efa6b2092e0a769d8692b400e47591',
-                  type: 'POST',
-                  data: {
-                    id: educationId,
-                    approvalcomment: "APPROVED",
-                    approvalstatus: 1,
-                    approveddate: new Date().toISOString().split("T")[0],
-                    _method: 'PUT'
-                  },
-                  success: function(response){
-                    if (response.success || response.status == 'Success') {
-                      Swal.close();
-                    } else {
-                      Swal.close();
-                      toastr.error(response.message);
-                    }
-                  },
-                })
-              }
-              toastr.success(response.message);
+      if ($('#institutionText').val() || $('#studyText').val()) {
+        $.ajax({
+          url: apiUrl + '',
+          type: 'POST',
 
-              // START IZAJAH UPLOAD
-              if ($("#diplomaEvidanceDocument")[0].files.length > 0) {
-                const diplomaDocs = new FormData()
-                diplomaDocs.append('detailname', 'IJAZAH-'+$("#employeeIdentityEdu").val()+'-'+$('#employeeName').val())
-                diplomaDocs.append('identitynumber',$("#employeeIdentityEdu").val())
-                diplomaDocs.append('documentcategoryid', 4)
-                diplomaDocs.append('documenttypeid', 15)
-                diplomaDocs.append('letternumber',$('#diplomaDocNumber').val())
-                diplomaDocs.append('documentdate', $('#diplomaDocDate').val() ?? "")
+        });
+      } else {
+        $.ajax({
+          url: apiUrl + $('#endpointEdu').val(),
+          type: 'POST',
+          data: formEducation,
+          processData: false,
+          contentType: false,
+          success: function(response){
+              if (response.success || response.status == 'Success') {
+                let educationId = response.id
+                if ($('.permission-employee').val() == 1) {
+                  $.ajax({
+                    url: apiUrl + '/40efa6b2092e0a769d8692b400e47591',
+                    type: 'POST',
+                    data: {
+                      id: educationId,
+                      approvalcomment: "APPROVED",
+                      approvalstatus: 1,
+                      approveddate: new Date().toISOString().split("T")[0],
+                      _method: 'PUT'
+                    },
+                    success: function(response){
+                      if (response.success || response.status == 'Success') {
+                        Swal.close();
+                      } else {
+                        Swal.close();
+                        toastr.error(response.message);
+                      }
+                    },
+                  })
+                }
+                toastr.success(response.message);
+
+                // START IZAJAH UPLOAD
                 if ($("#diplomaEvidanceDocument")[0].files.length > 0) {
-                  diplomaDocs.append('url', ($("#diplomaEvidanceDocument")[0].files[0]));
-                }
-                $.ajax({
-                  url: apiUrl + '/852691340a60f4cf23c00d3b8a2ea007',
-                  type: 'POST',
-                  data: diplomaDocs,
-                  processData: false,
-                  contentType: false,
-                  success: function(response){
-                    if (response.success || response.status == 'Success') {
-                      let documentId = response.id
-                      const formMappingDoc2 = new FormData()
-                      formMappingDoc2.append('educationid', educationId)
-                      formMappingDoc2.append('documentid', documentId)
-                      $.ajax({
-                        url: apiUrl + '/26618ee2388a4805474c40963ded90d7',
-                        type: 'POST',
-                        data: formMappingDoc2,
-                        processData: false,
-                        contentType: false,
-                        success: function(response){
-                          if (response.success || response.status == 'Success') {
-                            Swal.close();
-                          } else {
-                            Swal.close();
-                            toastr.error(response.message);
-                          }
-                        },
-                        error: function(res){
-                          Swal.close();
-                          toastr.error(JSON.parse(res.responseText).message);
-                        }
-                      })
-                    } else {
-                      Swal.close();
-                      toastr.error(response.message);
-                    }
-                  },
-                  error: function(res){
-                    Swal.close();
-                    toastr.error(JSON.parse(res.responseText).message);
+                  const diplomaDocs = new FormData()
+                  diplomaDocs.append('detailname', 'IJAZAH-'+$("#employeeIdentityEdu").val()+'-'+$('#employeeName').val())
+                  diplomaDocs.append('identitynumber',$("#employeeIdentityEdu").val())
+                  diplomaDocs.append('documentcategoryid', 4)
+                  diplomaDocs.append('documenttypeid', 15)
+                  diplomaDocs.append('letternumber',$('#diplomaDocNumber').val())
+                  diplomaDocs.append('documentdate', $('#diplomaDocDate').val() ?? "")
+                  if ($("#diplomaEvidanceDocument")[0].files.length > 0) {
+                    diplomaDocs.append('url', ($("#diplomaEvidanceDocument")[0].files[0]));
                   }
-                })
-              }
-              // END IZAJAH UPLOAD
-              // START TRANSCRIPT NILAI
-              if ($("#transcriptEvidanceDocument")[0].files.length > 0) {
-                const transcriptDocs = new FormData()
-                transcriptDocs.append('detailname', 'TRANSKRIP NILAI-'+$("#employeeIdentityEdu").val()+'-'+$('#employeeName').val())
-                transcriptDocs.append('identitynumber',$("#employeeIdentityEdu").val())
-                transcriptDocs.append('documentcategoryid', 1)
-                transcriptDocs.append('documenttypeid', 16)
-                transcriptDocs.append('letternumber',$('#transcriptDocNumber').val())
-                transcriptDocs.append('documentdate', $('#transcriptDocDate').val() ?? "")
+                  $.ajax({
+                    url: apiUrl + '/852691340a60f4cf23c00d3b8a2ea007',
+                    type: 'POST',
+                    data: diplomaDocs,
+                    processData: false,
+                    contentType: false,
+                    success: function(response){
+                      if (response.success || response.status == 'Success') {
+                        let documentId = response.id
+                        const formMappingDoc2 = new FormData()
+                        formMappingDoc2.append('educationid', educationId)
+                        formMappingDoc2.append('documentid', documentId)
+                        $.ajax({
+                          url: apiUrl + '/26618ee2388a4805474c40963ded90d7',
+                          type: 'POST',
+                          data: formMappingDoc2,
+                          processData: false,
+                          contentType: false,
+                          success: function(response){
+                            if (response.success || response.status == 'Success') {
+                              Swal.close();
+                            } else {
+                              Swal.close();
+                              toastr.error(response.message);
+                            }
+                          },
+                          error: function(res){
+                            Swal.close();
+                            toastr.error(JSON.parse(res.responseText).message);
+                          }
+                        })
+                      } else {
+                        Swal.close();
+                        toastr.error(response.message);
+                      }
+                    },
+                    error: function(res){
+                      Swal.close();
+                      toastr.error(JSON.parse(res.responseText).message);
+                    }
+                  })
+                }
+                // END IZAJAH UPLOAD
+                // START TRANSCRIPT NILAI
                 if ($("#transcriptEvidanceDocument")[0].files.length > 0) {
-                  transcriptDocs.append('url', ($("#transcriptEvidanceDocument")[0].files[0]));
-                }
-                $.ajax({
-                  url: apiUrl + '/852691340a60f4cf23c00d3b8a2ea007',
-                  type: 'POST',
-                  data: transcriptDocs,
-                  processData: false,
-                  contentType: false,
-                  success: function(response){
-                    if (response.success || response.status == 'Success') {
-                      let documentId = response.id
-                      const formMappingDoc3 = new FormData()
-                      formMappingDoc3.append('educationid', educationId)
-                      formMappingDoc3.append('documentid', documentId)
-                      $.ajax({
-                        url: apiUrl + '/26618ee2388a4805474c40963ded90d7',
-                        type: 'POST',
-                        data: formMappingDoc3,
-                        processData: false,
-                        contentType: false,
-                        success: function(response){
-                          if (response.success || response.status == 'Success') {
-                            Swal.close();
-                          } else {
-                            Swal.close();
-                            toastr.error(response.message);
-                          }
-                        },
-                        error: function(res){
-                          Swal.close();
-                          toastr.error(JSON.parse(res.responseText).message);
-                        }
-                      })
-                    } else {
-                      Swal.close();
-                      toastr.error(response.message);
-                    }
-                  },
-                  error: function(res){
-                    Swal.close();
-                    toastr.error(JSON.parse(res.responseText).message);
+                  const transcriptDocs = new FormData()
+                  transcriptDocs.append('detailname', 'TRANSKRIP NILAI-'+$("#employeeIdentityEdu").val()+'-'+$('#employeeName').val())
+                  transcriptDocs.append('identitynumber',$("#employeeIdentityEdu").val())
+                  transcriptDocs.append('documentcategoryid', 1)
+                  transcriptDocs.append('documenttypeid', 16)
+                  transcriptDocs.append('letternumber',$('#transcriptDocNumber').val())
+                  transcriptDocs.append('documentdate', $('#transcriptDocDate').val() ?? "")
+                  if ($("#transcriptEvidanceDocument")[0].files.length > 0) {
+                    transcriptDocs.append('url', ($("#transcriptEvidanceDocument")[0].files[0]));
                   }
-                })
-              }
-              // END TRANSCRIPT NILAI
-              // const approveEducation = new FormData()
-              // approveEducation.append('id', educationId)
-              // approveEducation.append('approvalstatus', '1')
-              // approveEducation.append('_method','PUT')
-              // $.ajax({
-              //   url: apiUrl + '/40efa6b2092e0a769d8692b400e47591',
-              //   type: 'POST',
-              //   data: approveEducation,
-              //   processData: false,
-              //   contentType: false,
-              //   success: function(response){
-              //     if (response.success || response.status == 'Success') {
-              //     } else {
-              //       toastr.error(response.message);
-              //     }
-              //   },
-              //   error: function(res){
-              //     toastr.error(JSON.parse(res.responseText).message);
-              //   }
-              // })
-              Swal.close();
-              // location.reload();
-            } else {
-              Swal.close();
-              toastr.error(response.message);
-            }
-          },
-          error: function(res) {
-            Swal.close();
-            let focus = true;
-            toastr.error((JSON.parse(res.responseText).message));
-            $.each((JSON.parse(res.responseText).data), function(i, e) {
-                toastr.error(e);
-                if (!$(form).find("[name='" + i + "']").hasClass('is-invalid')) {
-                    $(form).find("[name='" + i + "']").addClass('is-invalid');
-                    $(form).find("[name='" + i + "']").siblings('.invalid-feedback').html(e);
-                    if ($(form).find("[name='" + i + "']").is(':radio')) {
-                        $(form).find("[name='" + i + "']").parent().parent()
-                            .siblings(
-                                '.invalid-feedback').html(e);
+                  $.ajax({
+                    url: apiUrl + '/852691340a60f4cf23c00d3b8a2ea007',
+                    type: 'POST',
+                    data: transcriptDocs,
+                    processData: false,
+                    contentType: false,
+                    success: function(response){
+                      if (response.success || response.status == 'Success') {
+                        let documentId = response.id
+                        const formMappingDoc3 = new FormData()
+                        formMappingDoc3.append('educationid', educationId)
+                        formMappingDoc3.append('documentid', documentId)
+                        $.ajax({
+                          url: apiUrl + '/26618ee2388a4805474c40963ded90d7',
+                          type: 'POST',
+                          data: formMappingDoc3,
+                          processData: false,
+                          contentType: false,
+                          success: function(response){
+                            if (response.success || response.status == 'Success') {
+                              Swal.close();
+                            } else {
+                              Swal.close();
+                              toastr.error(response.message);
+                            }
+                          },
+                          error: function(res){
+                            Swal.close();
+                            toastr.error(JSON.parse(res.responseText).message);
+                          }
+                        })
+                      } else {
+                        Swal.close();
+                        toastr.error(response.message);
+                      }
+                    },
+                    error: function(res){
+                      Swal.close();
+                      toastr.error(JSON.parse(res.responseText).message);
                     }
-                    if ($(form).find("[name='" + i + "']").is(':checkbox')) {
-                        $(form).find("[name='" + i + "']").parent().parent()
-                            .siblings(
-                                '.invalid-feedback').html(e);
-                    }
-                    if (focus) {
-                        $(form).find("[name='" + i + "']").focus();
-                        focus = false;
-                    }
+                  })
                 }
-            });
-          }
-      })
+                // END TRANSCRIPT NILAI
+                // const approveEducation = new FormData()
+                // approveEducation.append('id', educationId)
+                // approveEducation.append('approvalstatus', '1')
+                // approveEducation.append('_method','PUT')
+                // $.ajax({
+                //   url: apiUrl + '/40efa6b2092e0a769d8692b400e47591',
+                //   type: 'POST',
+                //   data: approveEducation,
+                //   processData: false,
+                //   contentType: false,
+                //   success: function(response){
+                //     if (response.success || response.status == 'Success') {
+                //     } else {
+                //       toastr.error(response.message);
+                //     }
+                //   },
+                //   error: function(res){
+                //     toastr.error(JSON.parse(res.responseText).message);
+                //   }
+                // })
+                Swal.close();
+                // location.reload();
+              } else {
+                Swal.close();
+                toastr.error(response.message);
+              }
+            },
+            error: function(res) {
+              Swal.close();
+              let focus = true;
+              toastr.error((JSON.parse(res.responseText).message));
+              $.each((JSON.parse(res.responseText).data), function(i, e) {
+                  toastr.error(e);
+                  if (!$(form).find("[name='" + i + "']").hasClass('is-invalid')) {
+                      $(form).find("[name='" + i + "']").addClass('is-invalid');
+                      $(form).find("[name='" + i + "']").siblings('.invalid-feedback').html(e);
+                      if ($(form).find("[name='" + i + "']").is(':radio')) {
+                          $(form).find("[name='" + i + "']").parent().parent()
+                              .siblings(
+                                  '.invalid-feedback').html(e);
+                      }
+                      if ($(form).find("[name='" + i + "']").is(':checkbox')) {
+                          $(form).find("[name='" + i + "']").parent().parent()
+                              .siblings(
+                                  '.invalid-feedback').html(e);
+                      }
+                      if (focus) {
+                          $(form).find("[name='" + i + "']").focus();
+                          focus = false;
+                      }
+                  }
+              });
+            }
+        });
+      }
     })
     // END POST EDUCATION
+
+    // START SCHOOL POST
+
+    // END SCHOOL POST
 
     // START BANK MODAL
     $('.add-bank').click(function(){

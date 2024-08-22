@@ -1,4 +1,4 @@
-<div class="modal fade" id="educationModal" data-bs-backdrop="static" tabindex="-1" aria-hidden="true">
+<div class="modal fade" id="educationModal" data-bs-backdrop="static" data-bs-focus="false" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-lg">
       <div class="modal-content">
         <div class="modal-header">
@@ -19,8 +19,8 @@
                   <span class="fw-bold">Approval Info</span>
                   <ul>
                     <li>Approved Status <span style="margin-left: 10px;">:</span> <span id="approvedStatus"></span></li>
-                    <li>Date <span  style="margin-left: 90px;">:</span> <span id="approvedDate"></span></li>
-                    <li>Reason <span  style="margin-left: 72px;">:</span> <span id="approvedReason"></span></li>
+                    <li>Date <span style="margin-left: 90px;">:</span> <span id="approvedDate"></span></li>
+                    <li>Reason <span style="margin-left: 72px;">:</span> <span id="approvedReason"></span></li>
                   </ul>
                 </div>
                 <div class="row">
@@ -55,12 +55,12 @@
                     </div>
                     <div class="sarjana d-none">
                       <div class="mb-2">
-                        <label class="form-label">{{ lang('Istitution') }} <span class="text-danger">*</span></label>
-                        <select class="form-select" name="schoolid" id="institutionList"></select>
+                        <label class="form-label">{{ lang('Istitution') }} <span class="text-danger">*</span> <a href="#" id="other-institution">{{ lang('Add University') }}</a></label>
+                          <select class="form-select" name="schoolid" id="institutionList"></select>
                       </div>
                       <div class="mb-2">
-                        <label class="form-label">{{ lang('Study Program') }}<span class="text-danger">*</span></label>
-                        <select class="form-select" name="educationprogramid" id="eduProgramList"></select>
+                        <label class="form-label">{{ lang('Study Program') }}<span class="text-danger">*</span> <a href="#" id="other-study">{{ lang('Add Study Program') }}</a></label>
+                          <select class="form-select" name="educationprogramid" id="eduProgramList"></select>
                       </div>
                     </div>
                   </div>
@@ -83,7 +83,7 @@
                   <label class="form-label">{{ lang('Academic Degree') }}</label>
                   <div class="input-group">
                     <input class="form-control" id="frontTitle" type="text" name="fronttitle" placeholder="{{ lang('Front Title') }}">
-                    <input class="form-control" id="EmployeeName" type="text" readonly>
+                    <input class="form-control text-center" id="EmployeeName" type="text" readonly>
                     <input class="form-control" id="BackTitle" name="backtitle" type="text" placeholder="{{ lang('Back Title') }}">
                   </div>
                 </div>
@@ -92,15 +92,15 @@
                     <span>{{ lang('Diploma Document') }}</span>
                     <hr class="m-0">
                     <div class="mb-2">
-                      <label class="form-label">{{ lang('Document Number') }} <span class="text-danger">*</span></label>
+                      <label class="form-label">{{ lang('Document Number') }}</label>
                       <input class="form-control" type="text" name="letternumber" id="diplomaDocNumber" oninput="this.value = this.value.toUpperCase()">
                     </div>
                     <div class="mb-2">
-                      <label class="form-label">{{ lang('Document Date') }} <span class="text-danger">*</span></label>
+                      <label class="form-label">{{ lang('Document Date') }}</label>
                       <input class="form-control" type="date" name="documentdate" id="diplomaDocDate">
                     </div>
                     <div class="mb-2">
-                      <label class="form-label">{{ lang('Upload Evidance') }} <span class="text-danger">*</span></label>
+                      <label class="form-label">{{ lang('Upload Evidance') }}</label>
                       <div class="input-group">
                         <input class="form-control" type="file" name="url" id="diplomaEvidanceDocument">
                         <a class="btn btn-info d-none" id="diplomaEvidanceUrl" data-fancybox><i class="fa-solid fa-cloud-arrow-down"></i></a>
@@ -111,15 +111,15 @@
                     <span>{{ lang('Transcript Document') }}</span>
                     <hr class="m-0">
                     <div class="mb-2">
-                      <label class="form-label">{{ lang('Document Number') }} <span class="text-danger">*</span></label>
+                      <label class="form-label">{{ lang('Document Number') }}</label>
                       <input class="form-control" type="text" name="letternumber" id="transcriptDocNumber" oninput="this.value = this.value.toUpperCase()">
                     </div>
                     <div class="mb-2">
-                      <label class="form-label">{{ lang('Document Date') }} <span class="text-danger">*</span></label>
+                      <label class="form-label">{{ lang('Document Date') }}</label>
                       <input class="form-control" type="date" name="documentdate" id="transcriptDocDate">
                     </div>
                     <div class="mb-2">
-                      <label class="form-label">{{ lang('Upload Evidance') }} <span class="text-danger">*</span></label>
+                      <label class="form-label">{{ lang('Upload Evidance') }}</label>
                       <div class="input-group">
                         <input class="form-control" type="file" name="url" id="transcriptEvidanceDocument">
                         <a class="btn btn-info d-none" id="transcriptEvidanceUrl" data-fancybox><i class="fa-solid fa-cloud-arrow-down"></i></a>
@@ -133,7 +133,7 @@
                 <button type="button" class="btn btn-outline-dark" data-bs-dismiss="modal" aria-label="Close">{{ lang('Close') }}</button>
               </div>
             </div>
-          </form>
+        </form>
       </div>
   </div>
 </div>
