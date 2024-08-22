@@ -1590,7 +1590,7 @@
                 //   }
                 // })
                 Swal.close();
-                // location.reload();
+                location.reload();
               } else {
                 Swal.close();
                 toastr.error(response.message);
@@ -1624,7 +1624,7 @@
             }
         });
       }
-    })
+    });
     // END POST EDUCATION
 
     // START SCHOOL POST
