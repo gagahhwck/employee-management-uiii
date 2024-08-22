@@ -90,10 +90,11 @@
       type: 'GET',
       success: function(response){
         Swal.close();
-        let kesehatan = response.Data.filter((item)=> item.document_id && item.document_type_id == 14)
-        let ketenagakerjaan = response.Data.filter((item)=> item.document_id && item.document_type_id == 34)
-        let ktp = response.Data.filter((item)=> item.document_id && item.document_type_id == 11)
-        let npwp = response.Data.filter((item)=> item.document_id && item.document_type_id == 13)
+        let kesehatan = response.Data.filter((item)=> item.document_id && item.document_type_id == 14);
+        let ketenagakerjaan = response.Data.filter((item)=> item.document_id && item.document_type_id == 34);
+        let ktp = response.Data.filter((item)=> item.document_id && item.document_type_id == 11);
+        let npwp = response.Data.filter((item)=> item.document_id && item.document_type_id == 13);
+        console.log(response);
         // KTP
         $('#idCardNumber').val(ktp[0] ? ktp[0].employee_identity_number : '');
         $('#documentDateIdCard').val(ktp[0] ? ktp[0].document_date.split(" ")[0] : '');

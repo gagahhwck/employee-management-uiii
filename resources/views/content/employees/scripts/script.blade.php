@@ -998,7 +998,7 @@
         processData: false,
         contentType: false,
         success: function(response){
-          if ($('#contactType').val() == 2 && $('.account-value').val().split("@")[1] == 'uiii.ac.id'){
+          if ($('#contactType').val() == 2){
             $.ajax({
               url: apiUrl + '/mapping_employee_user',
               type: 'POST',
@@ -1626,10 +1626,6 @@
       }
     });
     // END POST EDUCATION
-
-    // START SCHOOL POST
-
-    // END SCHOOL POST
 
     // START BANK MODAL
     $('.add-bank').click(function(){
