@@ -65,8 +65,8 @@ class ManagementPayrollController extends Controller
 
   public function detail_component($id)
   {
-    $pendapatan = json_decode(http_request('get', '/gaji/', array_merge(['include' => 'gaji,tipe_gaji,penggajian', 'filters' => ['penggajian_id' => $id, 'tipe_gaji_id' => 1] ], request()->all())))->data;
-    $potongan = json_decode(http_request('get', '/gaji/', array_merge(['include' => 'gaji', 'filters' => ['penggajian_id' => $id, 'tipe_gaji_id' => 2] ], request()->all())))->data;
+    $pendapatan = json_decode(http_request('get', '/gaji', array_merge(['get_all' => 'true', 'include' => 'gaji,tipe_gaji,penggajian', 'filters' => ['penggajian_id' => $id, 'tipe_gaji_id' => 1] ], request()->all())))->data;
+    $potongan = json_decode(http_request('get', '/gaji', array_merge(['get_all' => 'true', 'include' => 'gaji', 'filters' => ['penggajian_id' => $id, 'tipe_gaji_id' => 2] ], request()->all())))->data;
     $penggajian = json_decode(http_request('get', '/penggajian/'.$id, array_merge(['include' => 'user,bank_account'], request()->all())))->data;
     return view('content.payroll.detail-component-salary', compact('pendapatan', 'potongan', 'penggajian'));
   }
