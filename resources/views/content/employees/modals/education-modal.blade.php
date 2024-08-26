@@ -84,7 +84,7 @@
                   <div class="input-group">
                     <input class="form-control" id="frontTitle" type="text" name="fronttitle" placeholder="{{ lang('Front Title') }}">
                     <input class="form-control text-center" id="EmployeeName" type="text" readonly>
-                    <input class="form-control" id="BackTitle" name="backtitle" type="text" placeholder="{{ lang('Back Title') }}">
+                    <input class="form-control" id="back-title" name="backtitle" type="text" placeholder="{{ lang('Back Title') }}">
                   </div>
                 </div>
                 <div class="row">

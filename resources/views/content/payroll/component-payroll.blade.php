@@ -50,14 +50,10 @@
       $('.btn-component').addClass('btn-warning');
     });
 
-    // $('.btn-close').click(function(){
-    //   location.reload();
-    // });
-
     $('#typeComponent').select2(data_select2({
       placeholder: 'Select',
       dropdownParent: '#componentModal',
-      url: apiUrl + '/tipe-gaji',
+      url: apiUrl + '/tipe-gaji?order=asc&sort=id',
       callback: (response) => response.data.map(function(item) {
         return {
             id: item.id,
@@ -65,18 +61,6 @@
         }
       })
     }));
-
-    // $('#employeeRank').select2(data_select2({
-    //   placeholder: 'Select',
-    //   dropdownParent: $('#employeeModal'),
-    //   url: apiUrl + '/06142ac7337f51ef376672a4ffc45338',
-    //   callback: (response) => response.data.map(function(item) {
-    //     return {
-    //         id: item.rankid,
-    //         text: item.rankgroup+' - ('+item.rankdesc+')',
-    //     }
-    //   })
-    // }));
 
     $('#form-component').submit(function(event){
       event.preventDefault();

@@ -58,11 +58,7 @@
           <div class="col">
             <div class="d-inline-block">
               {{ $personal->employee_status }}
-            </div>
-          </div>
-          <div class="col">
-            <div class="d-inline-block">
-              <a href="{{ route('employment-status.data-status-pegawai.index') }}">{{ lang('Show History') }}</a>
+              <a href="{{ route('employment-status.employee-status') }}">{{ lang('Show History') }}</a>
             </div>
           </div>
         </div>

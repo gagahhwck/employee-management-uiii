@@ -59,7 +59,7 @@
               {{ $personal->employee_status }}
             </div>
             <div>
-              <a href="{{ route('employment-status.data-status-pegawai.index') }}">{{ lang('Show History') }}</a>
+              <a href="">{{ lang('Show History') }}</a>
             </div>
           </div>
         </div>

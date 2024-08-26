@@ -131,7 +131,7 @@
   </div>
 
 {{-- ADDRESS MODAL --}}
-@include('content.employees.create-steps.modals.address-modal')
+@include('content.employees.modals.address-modal')
 
 {{-- CONTACT MODAL --}}
-@include('content.employees.create-steps.modals.contact-modal')
+@include('content.employees.modals.contact-modal')

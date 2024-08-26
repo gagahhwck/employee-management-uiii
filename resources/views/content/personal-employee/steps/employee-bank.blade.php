@@ -78,4 +78,4 @@
   </div>
 
 {{-- BANK MODAL --}}
-@include('content.employees.create-steps.modals.bank-modal')
+@include('content.employees.modals.bank-modal')

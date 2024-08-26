@@ -141,16 +141,16 @@
       </table>
       <div class="text-center">
         <button class="btn btn-sm btn-primary btn-prev" data-id="4" type="button">{{ lang('Back') }}</button>
-        <a class="btn btn-sm btn-success" href="{{ route('employee-data.data-pegawai') }}">Finish</a>
+        <a class="btn btn-sm btn-success" id="finishBtn" href="#">Finish</a>
       </div>
     </div>
   </div>
 
 {{-- FAMILY MODAL --}}
-@include('content.employees.create-steps.modals.family-modal')
+@include('content.employees.modals.family-modal')
 
 {{-- CONTACT MODAL --}}
-@include('content.employees.create-steps.modals.martial-modal')
+@include('content.employees.modals.martial-modal')
 
 {{-- DOCUMENT MODAL --}}
-@include('content.employees.create-steps.modals.family-certificate-modal')
+@include('content.employees.modals.family-certificate-modal')

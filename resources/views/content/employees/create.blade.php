@@ -122,6 +122,7 @@
         formPersonal.append('photourl', ($("#imageUpload")[0].files[0]));
       }
       formPersonal.append('identitycardnumber', $("#identityCardNumber").val());
+      formPersonal.append('identifynumber', $("#identityCardNumber").val());
       formPersonal.append('fullname', $('#fullName').val());
       formPersonal.append('birthplace', $('#birthPlace').val() ?? "");
       formPersonal.append('birthdate', $('#birthDate').val() ?? "");
@@ -513,7 +514,7 @@
         <label class="form-label">{{ lang('Nationality') }}</label>
         <select name="nationalityid" id="nationality" multiple></select>
       </div>
-      <div class="id-card d-none">
+      <div class="id-card d-none border border-dark rounded p-2 mb-3">
         <span class="fw-bold">{{ lang('ID Card Document') }} <span class="text-danger">*</span></span>
         <hr class="m-0">
         <div class="mb-3">
@@ -543,37 +544,41 @@
           <input class="form-control" type="file" name="url" id="taxCardFile" accept="image/jpeg, image/png, image/jpg">
         </div>
       </div>
-      <span class="fw-bold">{{ lang('Health Insurance (BPJS) Document') }}</span>
-      <hr class="m-0">
-      <div class="mb-3">
-        <label class="form-label">{{ lang('Document Number') }}</label>
-        <input class="form-control" type="text" name="healthinsurancenumber" id="healthInsuranceNumber">
+      <div class="border border-dark rounded p-2 mb-3">
+        <span class="fw-bold">{{ lang('Health Insurance (BPJS) Document') }}</span>
+        <hr class="m-0">
+        <div class="mb-3">
+          <label class="form-label">{{ lang('Document Number') }}</label>
+          <input class="form-control" type="text" name="healthinsurancenumber" id="healthInsuranceNumber">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">{{ lang('Document Date') }}</label>
+          <input class="form-control" type="date" name="documentdate" id="documentDateBpjs">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">{{ lang('Upload Evidance') }} <i class="fas fa-info-circle" data-bs-toggle="tooltip" title="{{ lang('document format is jpeg, png and maximum size per document is 2MB') }}"></i></label>
+          <input class="form-control" type="file" name="url" id="BpjsKesehatanFile" accept="image/jpeg, image/png, image/jpg">
+        </div>
       </div>
-      <div class="mb-3">
-        <label class="form-label">{{ lang('Document Date') }}</label>
-        <input class="form-control" type="date" name="documentdate" id="documentDateBpjs">
-      </div>
-      <div class="mb-3">
-        <label class="form-label">{{ lang('Upload Evidance') }} <i class="fas fa-info-circle" data-bs-toggle="tooltip" title="{{ lang('document format is jpeg, png and maximum size per document is 2MB') }}"></i></label>
-        <input class="form-control" type="file" name="url" id="BpjsKesehatanFile" accept="image/jpeg, image/png, image/jpg">
-      </div>
-      <span class="fw-bold">{{ lang('Employment Insurance (BPJS) Document') }}</span>
-      <hr class="m-0">
-      <div class="mb-3">
-        <label class="form-label">{{ lang('Document Number') }}</label>
-        <input class="form-control" type="text" name="employmentinsurancenumber" id="employmentInsuranceNumber">
-      </div>
-      <div class="mb-3">
-        <label class="form-label">{{ lang('Document Date') }}</label>
-        <input class="form-control" type="date" name="documentdate" id="documentDateBpjsK">
-      </div>
-      <div class="mb-3">
-        <label class="form-label">{{ lang('Upload Evidance') }} <i class="fas fa-info-circle" data-bs-toggle="tooltip" title="{{ lang('document format is jpeg, png and maximum size per document is 2MB') }}"></i></label>
-        <input class="form-control" type="file" name="url" id="BpjsKetenagakerjaanFile" accept="image/jpeg, image/png, image/jpg">
-      </div>
-      <div class="mb-3">
-        <label class="form-label">{{ lang('Work Start Date') }} <span class="text-danger">*</span></label>
-        <input class="form-control" type="date" name="workstartdate" id="workStartDate">
+      <div class="border border-dark rounded p-2 mb-3">
+        <span class="fw-bold">{{ lang('Employment Insurance (BPJS) Document') }}</span>
+        <hr class="m-0">
+        <div class="mb-3">
+          <label class="form-label">{{ lang('Document Number') }}</label>
+          <input class="form-control" type="text" name="employmentinsurancenumber" id="employmentInsuranceNumber">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">{{ lang('Document Date') }}</label>
+          <input class="form-control" type="date" name="documentdate" id="documentDateBpjsK">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">{{ lang('Upload Evidance') }} <i class="fas fa-info-circle" data-bs-toggle="tooltip" title="{{ lang('document format is jpeg, png and maximum size per document is 2MB') }}"></i></label>
+          <input class="form-control" type="file" name="url" id="BpjsKetenagakerjaanFile" accept="image/jpeg, image/png, image/jpg">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">{{ lang('Work Start Date') }} <span class="text-danger">*</span></label>
+          <input class="form-control" type="date" name="workstartdate" id="workStartDate">
+        </div>
       </div>
       <div class="mb-3">
         <label class="form-label">{{ lang('Status Active') }}<span class="text-danger">*</span></label>

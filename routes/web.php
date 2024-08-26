@@ -6,7 +6,6 @@ use App\Http\Controllers\HolidayController;
 use App\Http\Controllers\AbsencesController;
 use App\Http\Controllers\ActivityController;
 use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\EducationController;
 use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\ResetDeviceController;
 use App\Http\Controllers\LocalizationController;
@@ -80,8 +79,6 @@ Route::get('/absensi/show', [AttendanceController::class, 'show'])->name('absent
   Route::delete('/activites/{id}/attachment', [ActivityController::class, 'destroy_attachment'])->name('activities.destroy_attachment');
   Route::resource('activities', ActivityController::class);
   Route::resource('/data-pribadi-pegawai', PersonalEmployeeController::class)->name("index", "employee-data.personal");
-
-  Route::get('/manage-edukasi', [EducationController::class, 'index'])->name('employee-data.education');
 
   Route::get('/absensi', [AttendanceController::class, 'index'])->name('absents.index');
   Route::get('/absensi/show', [AttendanceController::class, 'show'])->name('absents.attendance');

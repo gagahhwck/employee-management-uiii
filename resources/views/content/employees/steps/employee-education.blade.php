@@ -81,4 +81,4 @@
   </div>
 
 {{-- EDUCATION MODAL --}}
-@include('content.employees.create-steps.modals.education-modal')
+@include('content.employees.modals.education-modal')

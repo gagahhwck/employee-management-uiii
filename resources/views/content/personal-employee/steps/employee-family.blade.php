@@ -147,10 +147,10 @@
   </div>
 
 {{-- FAMILY MODAL --}}
-@include('content.employees.create-steps.modals.family-modal')
+@include('content.employees.modals.family-modal')
 
 {{-- CONTACT MODAL --}}
-@include('content.employees.create-steps.modals.martial-modal')
+@include('content.employees.modals.martial-modal')
 
 {{-- DOCUMENT MODAL --}}
-@include('content.employees.create-steps.modals.family-certificate-modal')
+@include('content.employees.modals.family-certificate-modal')
