@@ -33,12 +33,6 @@ class StructurOrganizationController extends Controller
 
     }
 
-    public function personal_position_sotk()
-    {
-      return 'hello world';
-
-    }
-
     /**
      * Show the form for creating a new resource.
      *
