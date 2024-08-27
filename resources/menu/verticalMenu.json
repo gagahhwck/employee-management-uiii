@@ -40,12 +40,6 @@
                     "slug": "employee-data.personal",
                     "permission": "old-pegawai",
                     "url": "/data-pribadi-pegawai"
-                },
-                {
-                  "name": "Education Data",
-                  "slug": "employee-data.education",
-                  "permission": "old-pegawai",
-                  "url": "/manage-edukasi"
                 }
             ]
         },
@@ -151,14 +145,14 @@
                 },
                 {
                     "name": "Manage Document Types",
-                    "slug": "kategori-dokumen.index",
-                    "permission": "admin-p3i",
+                    "slug": "employee-document.document-types",
+                    "permission": "old-admin-sdm",
                     "url": "/kategori-dokumen"
                 },
                 {
                     "name": "Manage Supporting Document Types",
-                    "slug": "kategori-dokumen-penunjang.index",
-                    "permission": "admin-p3i",
+                    "slug": "employee-document.document-support-types",
+                    "permission": "old-admin-sdm",
                     "url": "/kategori-dokumen-penunjang"
                 },
                 {

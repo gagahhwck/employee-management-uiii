@@ -20,6 +20,7 @@ use App\Http\Controllers\ManagementEmployeeController;
 use App\Http\Controllers\EmployeeDataApprovalController;
 use App\Http\Controllers\StructurOrganizationController;
 use App\Http\Controllers\ManageEmployeeDocumentController;
+use App\Http\Controllers\ManagementDocumentTypeController;
 
 /*
 |--------------------------------------------------------------------------
@@ -120,4 +121,7 @@ Route::get('/absensi/show', [AttendanceController::class, 'show'])->name('absent
   Route::get('/export-excel-penggajian', [ManagementPayrollController::class, 'export_excel'])->name('payroll.export-excel');
   Route::get('/request-sso', [RequestEmailController::class, 'index'])->name('request-email');
   Route::get('/dokumen-pegawai', [ManageEmployeeDocumentController::class, 'index'])->name('employee-document.index');
+
+  Route::get('/kategori-dokumen', [ManagementDocumentTypeController::class, 'document_types'])->name('employee-document.document-types');
+  Route::get('/kategori-documen-penunjang', [ManagementDocumentTypeController::class, 'document_support_types'])->name('employee-document.document-support-types');
 });
