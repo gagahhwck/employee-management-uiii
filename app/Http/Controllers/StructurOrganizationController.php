@@ -135,7 +135,7 @@ class StructurOrganizationController extends Controller
 
     public function detail_chart()
     {
-      $data = json_decode(http_request('get', '/15b553b456879fdb3c38ebafe4d33d76', request()->all()))->data;
-      return view('content.structure-organization.detail-structure', compact('data'));
+      $sotk = json_decode(http_request('get', '/positions/structure-organization', request()->all()))->data;
+      return view('content.structure-organization.detail-structure', compact('sotk'));
     }
 }
