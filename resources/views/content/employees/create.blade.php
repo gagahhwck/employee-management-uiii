@@ -529,6 +529,8 @@
           <label class="form-label">{{ lang('Upload Evidance') }} <i class="fas fa-info-circle" data-bs-toggle="tooltip" title="{{ lang('document format is jpeg, png and maximum size per document is 2MB') }}"></i></label>
           <input class="form-control" type="file" name="url" id="idCardFile" accept="image/jpeg, image/png, image/jpg">
         </div>
+      </div>
+      <div class="id-card d-none border border-dark rounded p-2 mb-3">
         <span class="fw-bold">{{ lang('Tax Card Document') }}</span>
         <hr class="m-0">
         <div class="mb-3">
@@ -575,10 +577,10 @@
           <label class="form-label">{{ lang('Upload Evidance') }} <i class="fas fa-info-circle" data-bs-toggle="tooltip" title="{{ lang('document format is jpeg, png and maximum size per document is 2MB') }}"></i></label>
           <input class="form-control" type="file" name="url" id="BpjsKetenagakerjaanFile" accept="image/jpeg, image/png, image/jpg">
         </div>
-        <div class="mb-3">
-          <label class="form-label">{{ lang('Work Start Date') }} <span class="text-danger">*</span></label>
-          <input class="form-control" type="date" name="workstartdate" id="workStartDate">
-        </div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">{{ lang('Work Start Date') }} <span class="text-danger">*</span></label>
+        <input class="form-control" type="date" name="workstartdate" id="workStartDate">
       </div>
       <div class="mb-3">
         <label class="form-label">{{ lang('Status Active') }}<span class="text-danger">*</span></label>

@@ -81,7 +81,7 @@
   </div>
   <div class="border border-dark rounded p-2 mb-3">
     <span class="fw-bold">{{ lang('ID Card Document') }}</span>
-    <input type="text" id="identityCardId" value="{{ $identity_card->document_id ?? '' }}">
+    <input type="hidden" id="identityCardId" value="{{ $identity_card->document_id ?? '' }}">
     <hr class="m-0">
     <div class="mb-3">
       <label class="form-label">{{ lang('Document Number') }}</label>

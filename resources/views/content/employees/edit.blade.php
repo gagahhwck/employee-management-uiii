@@ -2295,7 +2295,7 @@
         denyButtonText: `No`
       }).then((result) => {
         if (result.isConfirmed) {
-          location.href = baseUrl + '/status-pegawai/kelola-status/detail-status-pegawai/{{ $data->identify_number }}' ;
+          location.href = baseUrl + '/status-pegawai/kelola-status/detail-status-pegawai/'+$('#employee-identity').val();
         } else if (result.isDenied) {
           location.href = baseUrl + '/data-pegawai';
         }
@@ -2347,6 +2347,7 @@
   <div id="wizard-checkout-form" class="bs-stepper-content border-top">
       <!-- employee -->
       <input type="hidden" class="permission-employee" value="{{ hasPermission('old-admin-sdm') ? '1' : '0' }}">
+      <input type="hidden" id="employee-identity" value="{{ $data->employee_identity_number }}">
       <div id="employee-data" class="content">
         @include('content.employees.steps.employee-data')
       </div>
