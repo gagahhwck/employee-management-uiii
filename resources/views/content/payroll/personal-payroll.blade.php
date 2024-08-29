@@ -33,7 +33,6 @@
 @section('page-script')
 <script>
   $(document).ready(function() {
-    table_datatable('#table-personal-payroll', 0 ,'desc', 20);
     $('.detail-payroll').on('click', function() {
       $('#detailPayrollModal').modal('show');
     });
@@ -128,7 +127,6 @@
             <thead class="table-dark">
               <tr>
                 <th>{{ lang('No') }}</th>
-                <th>{{ lang('No Slip') }}</th>
                 <th>{{ lang('Period') }}</th>
                 <th>{{ lang('Netto Basic Salary') }}</th>
                 <th>{{ lang('Netto Allowance') }}</th>
@@ -140,10 +138,9 @@
               </tr>
             </thead>
             <tbody>
-              @foreach ($payroll as $item)
+              @forelse ($payroll as $item)
               <tr>
                 <td>{{ no($payroll,$loop) }}</td>
-                <td>{{ $item->nomor_slip ?? '-' }}</td>
                 <td>{{ $item->periode_penggajian->periode ?? '-' }}</td>
                 <td>{{ $item->gaji_pokok_nett ?? '-' }}</td>
                 <td>{{ $item->tunjangan_nett ?? '-' }}</td>
@@ -155,7 +152,11 @@
                   <a href="" data-fancybox><i class="text-info fas fa-info-circle"></i></a>
                 </td>
               </tr>
-              @endforeach
+              @empty
+              <tr>
+                <td colspan="9" class="text-center">{{ lang('No Data Available') }}</td>
+              </tr>
+              @endforelse
             </tbody>
           </table>
         </div>

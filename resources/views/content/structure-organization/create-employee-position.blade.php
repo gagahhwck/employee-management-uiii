@@ -633,6 +633,12 @@
           <button type="button" class="nav-link nav-structural-position" role="tab" data-bs-toggle="tab" data-bs-target="#structure-position">{{ lang('Structure Position') }}</button>
         </li>
         <li class="nav-item">
+          <button type="button" class="nav-link nav-executive-position" role="tab" data-bs-toggle="tab" data-bs-target="#executive-position">{{ lang('Executive Position') }}</button>
+        </li>
+        <li class="nav-item">
+          <button type="button" class="nav-link nav-academic-functional-position" role="tab" data-bs-toggle="tab" data-bs-target="#academic-functional-position">{{ lang('Academic Functional Position') }}</button>
+        </li>
+        <li class="nav-item">
           <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#delegation">{{ lang('Delegation') }}</button>
         </li>
       </ul>
@@ -644,6 +650,14 @@
         {{-- STRUCTURE POSITION --}}
         <div class="tab-pane fade" id="structure-position" role="tabpanel">
           @include('content.structure-organization.navs.create-structure')
+        </div>
+        {{-- EXECUTIVE POSITION --}}
+        <div class="tab-pane fade" id="executive-position" role="tabpanel">
+          <p>UNDER MAINTENANCE</p>
+        </div>
+        {{-- ACADEMIK FUNCTIONAL POSITION --}}
+        <div class="tab-pane fade" id="academic-functional-position" role="tabpanel">
+          <p>UNDER MAINTENANCE</p>
         </div>
         {{-- DELEGATION --}}
         <div class="tab-pane fade" id="delegation" role="tabpanel">

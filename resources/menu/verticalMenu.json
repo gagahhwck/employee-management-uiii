@@ -74,7 +74,7 @@
                 {
                     "name": "Employee Personal Salary",
                     "slug": "payroll.personal-salary",
-                    "permission": "admin-p3i",
+                    "permission": "old-pegawai",
                     "url": "/data-pribadi-penggajian"
                 }
             ]

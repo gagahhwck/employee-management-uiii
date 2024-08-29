@@ -164,7 +164,7 @@
     "Income Reference" : "Referensi Pendapatan",
     "Setup Payroll" : "pengaturan Penggajian",
     "Run Payroll" : "Proses Penggajian",
-    "Employee Personal Salary" : "Data Pribadi Pegawai",
+    "Employee Personal Salary" : "Gaji Pribadi Pegawai",
     "Employee Position Data" : "Data SOTK Pegawai",
     "Manage Employee Status" : "Kelola Status Pegawai",
     "Historical Data Approval" : "Persetujuan Data Histori",
@@ -186,6 +186,7 @@
     "Coach" : "Pembina",
     "YES" : "Ya",
     "NO" : "Tidak",
-    "Structural Position" : "Jabatan Struktural"
+    "Structure Position" : "Jabatan Struktural",
+    "Executive Position" : "Jabatan Pelaksana"
 
 }
