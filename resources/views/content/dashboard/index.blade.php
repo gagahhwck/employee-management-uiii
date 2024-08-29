@@ -2,16 +2,35 @@
 @section('title', lang('Home'))
 
 @section('vendor-style')
-
+<link rel="stylesheet" href="{{ asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.css') }}">
+<link rel="stylesheet" href="{{ asset('assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
+<link rel="stylesheet" href="{{asset('assets/vendor/libs/select2/select2.css')}}" />
 @endsection
 
 @section('vendor-script')
+<script src="{{ asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.js') }}"></script>
+<script src="{{ asset('assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
+<script src="{{asset('assets/vendor/libs/select2/select2.js')}}"></script>
 @endsection
 
 @section('page-script')
 <script>
   $('document').ready(function(){
-    table_datatable('#table-attendance', 0, 'desc', 10);
+    $('.edit-data').click(function(){
+      $('#increaseDocumentModal').modal('show');
+    });
+
+    $('#evidanceType').select2(data_select2({
+      placeholder: 'Select',
+      dropdownParent: '#increaseDocumentModal',
+      url: apiUrl + '/6e0a2791ef2515a50a5e2d76c2ad84c6/35/6',
+      callback: (response) => response.Data.map(function(item) {
+          return {
+              id: item.type_id,
+              text: item.type_name,
+          }
+      })
+    }));
   });
 </script>
 @endsection
@@ -39,9 +58,6 @@
           <div class="col-xl-2 col-lg-2 col-md-4 col-sm-4 col-6 mb-4">
             <div class="card">
               <div class="card-body text-center">
-                {{-- <div class="avatar avatar-md mx-auto mb-3">
-                  {!! $item->icon !!}
-                </div> --}}
                 <span class="d-block mb-1 text-nowrap">{{ $item->name }}</span>
                 <h2 class="mb-0">{{ $item->count }}</h2>
               </div>
@@ -76,7 +92,7 @@
               </div>
             </form>
             <div class="table-responsive">
-              <table class="table table-bordered table-striped table-hover" id="table-attendance">
+              <table class="table table-bordered table-striped table-hover" >
                   <thead>
                       <tr>
                           <th>{{ lang('NRP') }}</th>
@@ -124,118 +140,43 @@
   </div>
   <div class="accordion-item card">
     <h2 class="accordion-header">
-      <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#performance" aria-expanded="false">
-        {{ lang('Performance Payroll') }}
+      <button type="button" class="accordion-button collapsed hide-arrow" data-bs-toggle="collapse" data-bs-target="#reminder-employee" aria-expanded="false">
+        {{ lang('salary increase reminder') }}
+        <span class="badge bg-danger rounded-pill position-absolute" style="left: 195px; top:3px;">1</span>
       </button>
     </h2>
 
-    <div id="performance" class="accordion-collapse collapse" data-bs-parent="#accordionStyle1">
+    <div id="reminder-employee" class="accordion-collapse collapse" data-bs-parent="#accordionStyle1">
       <div class="accordion-body">
-        <ul class="timeline timeline-dashed mt-4">
-          <li class="timeline-item timeline-item-primary mb-4">
-            <span class="timeline-indicator timeline-indicator-primary">
-              <i class="bx bx-paper-plane"></i>
-            </span>
-            <div class="timeline-event">
-              <div class="timeline-header border-bottom mb-3">
-                <h6 class="mb-0">Payroll has been created</h6>
-                <small class="text-muted">3rd October</small>
-              </div>
-              <div class="d-flex justify-content-between flex-wrap mb-2">
-                <div class="d-flex flex-wrap">
-                  <div class="avatar me-3">
-                    <img src="{{asset('assets/img/avatars/6.png')}}" alt="Avatar" class="rounded-circle" />
-                  </div>
-                  <div>
-                    <p class="mb-0">Rebecca Godman</p>
-                    <span class="text-muted">Javascript Developer</span>
-                  </div>
-                </div>
-                <div>
-                  <span>6:30 AM</span>
-                </div>
-              </div>
-            </div>
-          </li>
-          <li class="timeline-item timeline-item-primary mb-4">
-            <span class="timeline-indicator timeline-indicator-primary">
-              <i class="bx bx-paper-plane"></i>
-            </span>
-            <div class="timeline-event">
-              <div class="timeline-header border-bottom mb-3">
-                <h6 class="mb-0">Payroll has been created</h6>
-                <small class="text-muted">3rd October</small>
-              </div>
-              <div class="d-flex justify-content-between flex-wrap mb-2">
-                <div class="d-flex flex-wrap">
-                  <div class="avatar me-3">
-                    <img src="{{asset('assets/img/avatars/6.png')}}" alt="Avatar" class="rounded-circle" />
-                  </div>
-                  <div>
-                    <p class="mb-0">Rebecca Godman</p>
-                    <span class="text-muted">Javascript Developer</span>
-                  </div>
-                </div>
-                <div>
-                  <span>6:30 AM</span>
-                </div>
-              </div>
-            </div>
-          </li>
-          <li class="timeline-item timeline-item-primary mb-4">
-            <span class="timeline-indicator timeline-indicator-primary">
-              <i class="bx bx-paper-plane"></i>
-            </span>
-            <div class="timeline-event">
-              <div class="timeline-header border-bottom mb-3">
-                <h6 class="mb-0">Payroll has been created</h6>
-                <small class="text-muted">3rd October</small>
-              </div>
-              <div class="d-flex justify-content-between flex-wrap mb-2">
-                <div class="d-flex flex-wrap">
-                  <div class="avatar me-3">
-                    <img src="{{asset('assets/img/avatars/6.png')}}" alt="Avatar" class="rounded-circle" />
-                  </div>
-                  <div>
-                    <p class="mb-0">Rebecca Godman</p>
-                    <span class="text-muted">Javascript Developer</span>
-                  </div>
-                </div>
-                <div>
-                  <span>6:30 AM</span>
-                </div>
-              </div>
-            </div>
-          </li>
-          <li class="timeline-item timeline-item-primary mb-4">
-            <span class="timeline-indicator timeline-indicator-primary">
-              <i class="bx bx-paper-plane"></i>
-            </span>
-            <div class="timeline-event">
-              <div class="timeline-header border-bottom mb-3">
-                <h6 class="mb-0">Payroll has been created</h6>
-                <small class="text-muted">3rd October</small>
-              </div>
-              <div class="d-flex justify-content-between flex-wrap mb-2">
-                <div class="d-flex flex-wrap">
-                  <div class="avatar me-3">
-                    <img src="{{asset('assets/img/avatars/6.png')}}" alt="Avatar" class="rounded-circle" />
-                  </div>
-                  <div>
-                    <p class="mb-0">Rebecca Godman</p>
-                    <span class="text-muted">Javascript Developer</span>
-                  </div>
-                </div>
-                <div>
-                  <span>6:30 AM</span>
-                </div>
-              </div>
-            </div>
-          </li>
-          <li class="timeline-end-indicator">
-            <i class="bx bx-check-circle"></i>
-          </li>
-        </ul>
+        <table class="table table-bordered table-striped">
+          <thead>
+          <tr>
+            <th>No</th>
+            <th>Employee</th>
+            <th>Position</th>
+            <th>Before Gapok</th>
+            <th>After Gapok</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1</td>
+            <td>Nur Alief Gagah Wicaksono</td>
+            <td>Pelaksana pada Pusat Teknologi Informasi</td>
+            <td>2.875.000</td>
+            <td>2.990.000</td>
+            <td><span class="badge bg-secondary">Pending</span></td>
+            <td>
+              <button class="btn edit-data">
+                <i class="text-warning fa-solid fa-pen-to-square"></i>
+              </button>
+            </td>
+            {{-- <td colspan="7" class="text-center">{{ lang('No Data Available') }}</td> --}}
+          </tr>
+        </tbody>
+        </table>
       </div>
     </div>
   </div>
@@ -256,6 +197,55 @@
       </div>
     </div>
   </div> --}}
+</div>
+
+<div class="modal fade" id="increaseDocumentModal" data-bs-backdrop="static" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5>{{ lang('Upload Document Evidance') }}</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form id="formEvidanceDocument">
+          @csrf
+          <div class="modal-body">
+            <div class="row">
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label class="form-label">{{ lang('Evidance Title') }} <span class="text-danger">*</span></label>
+                  <input class="form-control" type="text" name="name" id="inpassingEvidanceTitle" placeholder="{{ lang('EVIDANCE TITLE') }}" oninput="this.value = this.value.toUpperCase()">
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">{{ lang('Evidance Number') }} <span class="text-danger">*</span></label>
+                  <input class="form-control" type="text" name="letternumber" id="inpassingEvidanceNumber" placeholder="{{ lang('EVIDANCE NUMBER') }}" oninput="this.value = this.value.toUpperCase()">
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">{{ lang('Evidance Type') }} <span class="text-danger">*</span></label>
+                  <select class="form-select" name="docsubtypemappingid" id="evidanceType"></select>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label class="form-label">{{ lang('Evidance Date') }} <span class="text-danger">*</span></label>
+                  <input class="form-control" type="date" name="start_date" id="inpassingEvidanceDate" value="{{ date('Y-m-d') }}">
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">{{ lang('Evidance') }} <span class="text-danger">*</span></label>
+                  <input class="form-control" type="file" name="url" id="inpassingEvidanceFile">
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">{{ lang('Evidance Description') }}</label>
+                  <textarea class="form-control" name="desc" id="inpassingEvidanceDesc"></textarea>
+                </div>
+              </div>
+            </div>
+            <div class="text-center">
+              <button class="btn btn-sm btn-primary" type="submit">{{ lang('Save') }}</button>
+            </div>
+          </div>
+        </form>
+      </div>
+  </div>
 </div>
 @endrole
 @endsection

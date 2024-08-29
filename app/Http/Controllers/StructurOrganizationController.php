@@ -29,13 +29,8 @@ class StructurOrganizationController extends Controller
       $personal = json_decode(http_request('get', '/77a5b48a29591d1639eb4d02ed7fc07b/'.$employee_identify, request()->all()))->Data[0];
       $status_history = json_decode(http_request('get', '/d07209edfe3cc7eff70dee0985469658/'.$employee_identify, request()->all()))->data[0];
       $response = json_decode(http_request('get', '/54a1ed72613fe023c6d66921ee66844f/1/'.$employee_identify, request()->all()))->data;
+      dd($response);
       return view('content.structure-organization.employee-position-sotk', compact('personal','status_history','response'));
-
-    }
-
-    public function personal_position_sotk()
-    {
-      return 'hello world';
 
     }
 
@@ -71,6 +66,14 @@ class StructurOrganizationController extends Controller
       $delegation = isset($delegation[0]) ? $delegation[0] : null;
       $position_doc = json_decode(http_request('get', '/adeed74755a2e3adb6589e6c96e656d2/0/'. $position->positionhistoryid .'/0/'.$employee_identify , request()->all()))->data;
       return view('content.structure-organization.update-employee-position',compact('data','position','position_doc', 'delegation'));
+    }
+
+    public function personal_position_sotk()
+    {
+      $data = session('user')->mapping_employee_user->employment_status_history->employee_identify_number;
+      $personal = json_decode(http_request('get', '/77a5b48a29591d1639eb4d02ed7fc07b/'.$data, request()->all()))->Data[0];
+      $response = json_decode(http_request('get', '/54a1ed72613fe023c6d66921ee66844f/1/'.$data, request()->all()))->data;
+      return view('content.structure-organization.personal-employment-position', compact('personal','response'));
     }
 
     /**

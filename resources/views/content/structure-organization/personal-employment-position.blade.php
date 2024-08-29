@@ -1,5 +1,5 @@
 @extends('layouts/layoutMaster')
-@section('title', lang('Manage Employee Positions'))
+@section('title', lang('Employee Position Data'))
 
 
 @section('vendor-style')
@@ -58,12 +58,13 @@
             url: apiUrl + '/54a1ed72613fe023c6d66921ee66844f/1/'+ $(this).data('employee_indentity')+'/'+ $(this).data('position_history_id'),
             type: 'GET',
             success: function(response){
+              console.log(response);
               Swal.close();
               $('#detailPositionModal').modal('show');
               $('#nrp').val(response.data[0].employeeidentifynumber);
               $('#name').val(response.data[0].fullname);
               $('#position').val(response.data[0].positionname);
-              $('#parent').val(response.data[0].positionparentname);
+              $('#parent').val(response.data[0].worklocationparentname);
               $('#work-location').val(response.data[0].worklocationname);
               $('#start-date').val(new Date(response.data[0].positionstartdate).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }));
             }
@@ -96,21 +97,21 @@
     <li class="breadcrumb-item">
       <a href="javascript:void(0);">{{ lang('Organizational Structure') }}</a>
     </li>
-    <li class="breadcrumb-item active">{{ lang('Manage Employee Positions') }}</li>
+    <li class="breadcrumb-item active">{{ lang('Employee Position Data') }}</li>
   </ol>
 </nav>
 <div class="card">
   <div class="card-body">
-    <div class="row mb-5">
-      <div class="col-md-2 text-center">
+    <div class="row">
+      <div class="col-md-2 text-center align-content-around">
         <img src="{{ $personal->photo_url ? $personal->photo_url : asset(Storage::url('noavatar.png'))}}" alt="{{ $personal->photo_url ? minio_url($personal->photo_url) : asset(Storage::url('noavatar.png')) }}" class="img-fluid profile-pic">
       </div>
       <div class="col-md-6">
         <p class="fs-3 fw-bold mb-0">{{ ucwords($personal->fullname) }}</p>
-        <p>{{ $personal->employee_identity_number }}</p>
-        <p>{{ $personal->positionname }}</p>
+        <p>{{ $personal->identify_number ?? 'No NRP yet'}}</p>
+        <p>{{ $personal->positionname ?? lang('No Position yet') }}</p>
         <div class="d-inline-block mb-2">
-          {{ $personal->employee_status }}
+          {{ $personal->employee_status ?? lang('No Employee Classification yet') }}
         </div>
         <p>
           @php
@@ -119,8 +120,13 @@
           @endphp
         </p>
       </div>
-      <div class="col-md-4 text-end">
-        &nbsp;
+    </div>
+    <div class="card">
+      <div class="card-header border-bottom">
+        <h5 class="mb-0">{{ lang('Chart of Organizational Structure') }}</h5>
+      </div>
+      <div class="card-body pt-3">
+        <a class="btn btn-sm btn-primary" href="{{ route('organizational-structure.detail-chart') }}">{{ lang('View Chart') }}</a>
       </div>
     </div>
     <div>
@@ -129,7 +135,7 @@
           <button type="button" class="nav-link active" role="tab" data-bs-toggle="tab" data-bs-target="#nav-positions">{{ lang('Position') }}</button>
         </li>
       </ul>
-      <div class="tab-content">
+      <div class="tab-content px-0">
         <div class="tab-pane fade show active" id="nav-positions" role="tabpanel">
           <table class="table table-hover table-striped" id="table-position-history">
             <thead class="table-dark">
@@ -144,13 +150,13 @@
               </tr>
             </thead>
             <tbody>
-              @forelse ($response as $item)
+              @foreach ($response as $item)
               <tr>
                 <td>{{ no($response, $loop) }}</td>
                 <td>{{ $item->positionname }}</td>
                 <td>{{ $item->positiontypename ?? '-' }}</td>
                 <td>{{ $item->worklocationname }}</td>
-                <td>{{ date('d M Y', strtotime($item->positionstartdate)) }}</td>
+                <td>{{ date('d M Y', strtotime($item->positionstartdate)) }} - {{ $item->positionenddate != null ? date('d M Y', strtotime($item->positionenddate)) : lang('Now') }}</td>
                 <td>{!! $item->positionhistoryactivestatus == 1 ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}</td>
                 <td>
                   <button class="btn detail-position"
@@ -161,9 +167,7 @@
                   </button>
                 </td>
               </tr>
-              @empty
-
-              @endforelse
+              @endforeach
             </tbody>
           </table>
         </div>
