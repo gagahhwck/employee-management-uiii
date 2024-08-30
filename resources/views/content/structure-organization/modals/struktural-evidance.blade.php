@@ -19,6 +19,10 @@
                   <label class="form-label">{{ lang('Evidance Number') }} <span class="text-danger">*</span></label>
                   <input class="form-control" type="text" name="letternumber" id="strukturalEvidanceNumber" placeholder="{{ lang('EVIDANCE NUMBER') }}" oninput="this.value = this.value.toUpperCase()">
                 </div>
+                <div class="mb-3">
+                  <label class="form-label">{{ lang('Evidance Type') }} <span class="text-danger">*</span></label>
+                  <select class="form-select" name="docsubtypemappingid" id="structuralEvidanceType"></select>
+                </div>
               </div>
               <div class="col-md-6">
                 <div class="mb-3">

@@ -20,7 +20,6 @@ class StructurOrganizationController extends Controller
     public function employee_position()
     {
       $response = json_decode(http_request('get', '/1765f47fdeda02f2e2a42b5476b4dd1c', request()->all()));
-      // dd($response);
       return view('content.structure-organization.employee-position', compact('response'));
     }
 
@@ -65,6 +64,7 @@ class StructurOrganizationController extends Controller
       $delegation = json_decode(http_request('get', '/2200e114e171737b3588a912a77db23d/0/'. $employee_identify .'/1/0' , request()->all()))->data;
       $delegation = isset($delegation[0]) ? $delegation[0] : null;
       $position_doc = json_decode(http_request('get', '/adeed74755a2e3adb6589e6c96e656d2/0/'. $position->positionhistoryid .'/0/'.$employee_identify , request()->all()))->data;
+
       return view('content.structure-organization.update-employee-position',compact('data','position','position_doc', 'delegation'));
     }
 

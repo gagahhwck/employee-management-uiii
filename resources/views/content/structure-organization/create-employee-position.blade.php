@@ -107,6 +107,19 @@
       })
     }));
 
+    // STRUKTURAL
+    $('#structuralEvidanceType').select2(data_select2({
+      placeholder: 'Select',
+      dropdownParent: '#strukturalEvidanceModal',
+      url: apiUrl + '/9ceb82c25327fa265a4212fa4d07711e/2/0/4',
+      callback: (response) => response.data.map(function(item) {
+          return {
+              id: item.docsubtypemappingid,
+              text: item.docsubtypename,
+          }
+      })
+    }));
+
     $('#delegation-type').select2(data_select2({
       placeholder: 'Select',
       url: apiUrl + '/bef29120a07c9c92cd0199599ae8f593',
@@ -175,12 +188,12 @@
           Swal.showLoading()
         },
       });
-      var selectedUsrId         = $(this).select2("data")[0].usrid;
-      var selectedIndentify     = $(this).select2("data")[0].identify;
-      var selectedStatusName    = $(this).select2("data")[0].employmentStatusName;
-      var selectedPositionName  = $(this).select2("data")[0].positionName;
-      var selectedWorkLocation  = $(this).select2("data")[0].workLocation;
-      var selecteStatusId       = $(this).select2("data")[0].employmentStatusId;
+      let selectedUsrId         = $(this).select2("data")[0].usrid;
+      let selectedIndentify     = $(this).select2("data")[0].identify;
+      let selectedStatusName    = $(this).select2("data")[0].employmentStatusName;
+      let selectedPositionName  = $(this).select2("data")[0].positionName;
+      let selectedWorkLocation  = $(this).select2("data")[0].workLocation;
+      let selecteStatusId       = $(this).select2("data")[0].employmentStatusId;
 
       $.get(apiUrl + '/d07209edfe3cc7eff70dee0985469658/' + selectedUsrId, function(response){
         if (response.data.length == 0) {
@@ -349,7 +362,7 @@
             });
           }
         })
-      })
+      });
 
       // EVIDANCE HOMEBASE
       $('#formEvidanceHomebase').submit(function(event){
@@ -421,7 +434,143 @@
     // END JABATAN(HOMEBASE)
 
     // START STRUKTURAL(JABATAN STRUKTURAL)
+    $('#form-structural').submit(function(event){
+        event.preventDefault();
+        const form = $(this);
+        const formStructural = new FormData();
+        formStructural.append('employeeidentitynumber', $('.employee-identity').val());
+        formStructural.append('positionid', $('#struktural-position').val());
+        formStructural.append('startdate', $('#strukturalStartdate').val());
+        formStructural.append('activestatus', '1');
+        formStructural.append('homebasestatus', '0');
+        formStructural.append('_method', 'post');
+        Swal.fire({
+          title: 'Loading...',
+          allowOutsideClick: false,
+          didOpen: () => {
+            Swal.showLoading()
+          },
+        });
+        // CREATE POSITION HISTORY
+        $.ajax({
+          url : apiUrl + '/8156e5d87e6526ec96b2f15fc1881917',
+          type: 'POST',
+          data: formStructural,
+          contentType: false,
+          processData: false,
+          success: function(response){
+            const formMappingDoc = new FormData();
+            formMappingDoc.append('docid', $('#strukturalDocumentId').val());
+            formMappingDoc.append('positionhistoryid', response.positionhistoryid);
+            // CREATE POSITION HISTORY DOCUMENT
+            $.ajax({
+              url: apiUrl + '/fe2c95096b1913e64661a5add605dd70',
+              type: 'POST',
+              data: formMappingDoc,
+              contentType: false,
+              processData: false,
+              success: function(response){
+                Swal.close();
+                Swal.fire({
+                  position: "center",
+                  icon: "success",
+                  title: response.message,
+                  showConfirmButton: false,
+                });
+                $('.btn-homebase').addClass('disabled');
+                location.href = baseUrl + '/kelola-posisi';
+              },
+              error: function(res){
+                Swal.close();
+                Swal.fire({
+                  position: "center",
+                  icon: "error",
+                  title: res.responseJSON.message,
+                  showConfirmButton: false,
+                });
+              }
+            })
+          },
+          error: function(res){
+            Swal.close();
+            Swal.fire({
+              position: "center",
+              icon: "error",
+              title: res.responseJSON.message,
+              showConfirmButton: false,
+              timer: 1500
+            });
+          }
+        })
+      });
 
+      // EVIDANCE STRUKTURAL
+      $('#form-evidance-struktural').submit(function(event){
+        event.preventDefault();
+        const form = $(this);
+        const DocEviStructural = new FormData();
+        DocEviStructural.append('name', $('#strukturalEvidanceTitle').val());
+        DocEviStructural.append('employeeidentitynumber', $('.employee-identity').val());
+        DocEviStructural.append('letternumber', $('#strukturalEvidanceNumber').val());
+        DocEviStructural.append('docsubtypemappingid', $('#structuralEvidanceType').val());
+        DocEviStructural.append('start_date', $('#strukturalEvidanceDate').val());
+        DocEviStructural.append('desc', $('#strukturalEvidanceDesc').val());
+        if ($('#strukturalEvidanceFile')[0].files.length > 0) {
+          DocEviStructural.append('url', $('#strukturalEvidanceFile')[0].files[0]);
+        }
+        DocEviStructural.append('_method', 'post');
+        Swal.fire({
+          title: 'Loading...',
+          allowOutsideClick: false,
+          didOpen: () => {
+            Swal.showLoading()
+          },
+        });
+        $.ajax({
+          url: apiUrl + '/1706a7aaeeacd72074f364243a271dd9',
+          type: 'POST',
+          data: DocEviStructural,
+          contentType: false,
+          processData: false,
+          success: function(response){
+            Swal.close();
+            Swal.fire({
+              position: "center",
+              icon: "success",
+              title: response.message,
+              showConfirmButton: false,
+              timer: 1500
+            });
+            $('#strukturalDocumentId').val(response.docid);
+            $('#strukturalEvidanceModal').modal('hide');
+            $('.evidance-btn').addClass('disabled');
+          },
+          error: function(res){
+            Swal.close();
+            $.each((JSON.parse(res.responseText).data), function(i, e) {
+              toastr.error(e);
+              if (!$(form).find("[name='" + i + "']").hasClass('is-invalid')) {
+                $(form).find("[name='" + i + "']").addClass('is-invalid');
+                $(form).find("[name='" + i + "']").siblings('.invalid-feedback').html(e);
+                if ($(form).find("[name='" + i + "']").is(':radio')) {
+                    $(form).find("[name='" + i + "']").parent().parent()
+                        .siblings(
+                            '.invalid-feedback').html(e);
+                }
+                if ($(form).find("[name='" + i + "']").is(':checkbox')) {
+                    $(form).find("[name='" + i + "']").parent().parent()
+                        .siblings(
+                            '.invalid-feedback').html(e);
+                }
+                if (focus) {
+                    $(form).find("[name='" + i + "']").focus();
+                    focus = false;
+                }
+              }
+            });
+          }
+        })
+      });
     // END STRUKTURAL(JABATAN STRUKTURAL)
 
     // START DELEGATION(PENUGASAN)

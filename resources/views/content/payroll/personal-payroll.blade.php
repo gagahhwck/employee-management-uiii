@@ -47,6 +47,15 @@
           }
         })
     }));
+
+    $('#periodList').change(function(){
+      let search = $(this).val();
+      let url = "{{ route('payroll.personal-payroll') }}";
+      if (search) {
+        url += '?q=' + search;
+      }
+      window.location.href = url;
+    });
   });
 </script>
 @endsection
@@ -128,10 +137,9 @@
               <tr>
                 <th>{{ lang('No') }}</th>
                 <th>{{ lang('Period') }}</th>
-                <th>{{ lang('Netto Basic Salary') }}</th>
-                <th>{{ lang('Netto Allowance') }}</th>
-                <th>{{ lang('Netto Cut') }}</th>
-                <th>{{ lang('Netto Total') }}</th>
+                <th>{{ lang('Income') }}</th>
+                <th>{{ lang('Income Cut') }}</th>
+                <th>{{ lang('Status') }}</th>
                 <th>{{ lang('Created At') }}</th>
                 <th>{{ lang('Updated At') }}</th>
                 <th>{{ lang('Action') }}</th>
@@ -142,10 +150,9 @@
               <tr>
                 <td>{{ no($payroll,$loop) }}</td>
                 <td>{{ $item->periode_penggajian->periode ?? '-' }}</td>
-                <td>{{ $item->gaji_pokok_nett ?? '-' }}</td>
-                <td>{{ $item->tunjangan_nett ?? '-' }}</td>
-                <td>{{ $item->potongan_nett ?? '-' }}</td>
-                <td>{{ $item->total_nett }}</td>
+                <td>{{ '-' }}</td>
+                <td>{{ '-' }}</td>
+                <td>{{ '-' }}</td>
                 <td>{{ date('d M Y', strtotime($item->created_at)) }}</td>
                 <td>{{ date('d M Y', strtotime($item->updated_at)) }}</td>
                 <td>
