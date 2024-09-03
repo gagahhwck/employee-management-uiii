@@ -1,5 +1,6 @@
+@if ($data->delegatepositionid)
 <form id="form-delegation">
-  <input type="hidden" name="delegationhistoryid" id="delegationHistoryId" value="{{ $delegation->id ?? '' }}">
+  <input type="hidden" name="delegationhistoryid" id="delegationHistoryId">
   <div class="mb-3">
     <label class="form-label">{{ lang('Delegation Type') }} <span class="text-danger">*</span></label>
     <select class="form-select" id="delegation-type"></select>
@@ -40,3 +41,9 @@
     <input class="form-control" type="file" name="" id="">
   </div>
 </form>
+@else
+<div class="bg-label-google-plus rounded-3 p-3">
+  <p>{{ lang('This employee does not delegate data yet. Please add to the add individual data menu') }}</p>
+  <a href="{{ route('organizational-structure.create-employee-position') }}">{{ lang('Click here to add') }}</a>
+</div>
+@endif

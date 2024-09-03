@@ -43,68 +43,33 @@
       })
     }));
 
-    $("#homebasePositionCategory").change(function () {
-      $('#homebasePosition').select2(data_select2({
-        placeholder: 'Select',
-          url: apiUrl + '/3dc0984f96abc8947f046c225c87e47e/0/0/' + $(this).val(),
-          callback: (response) => response.data.map(function(item) {
-            return {
-                id: item.positionid,
-                text: item.name,
-                workLocation: item.worklocationname
-              }
-            })
-          }));
-          $('#homebasePosition').html('');
-          $('#homebaseWorkLocationName').val('');
-        });
-
-        $('#delegation-type').select2(data_select2({
-          placeholder: 'Select',
-          url: apiUrl + '/bef29120a07c9c92cd0199599ae8f593',
-          callback: (response) => response.data.map(function(item) {
-              return {
-                  id: item.id,
-                  text: item.name + ' - ' + item.abbreviation,
-              }
-          })
-        }));
-
-        // GET POSITION CATEGORY AND POSITION BY ID
-        Swal.fire({
-          title: 'Loading...',
-          allowOutsideClick: false,
-          didOpen: () => {
-            Swal.showLoading()
-          },
-        });
-        $.ajax({
-          url: apiUrl + '/3dc0984f96abc8947f046c225c87e47e/0/{{ $position->worklocationid }}/0/{{ $position->positionid }}',
-          type: 'GET',
-          success: function(response){
-            $('#homebasePosition').html('<option value="'+response.data[0].positionid+'" selected>'+response.data[0].name+'</option>');
-            $('#homebaseWorkLocationName').val(response.data[0].worklocationname);
-            $.ajax({
-              url: apiUrl + '/d707940521a9c64579d7c70d7bf5089b/'+response.data[0].category,
-              type: 'GET',
-              success: function(res){
-                Swal.close();
-                $('#homebasePositionCategory').html('<option value="'+res.data[0].id+'">'+res.data[0].name+'</option>');
-              }
-            })
+    $('#homebasePosition').select2(data_select2({
+      placeholder: 'Select',
+        url: apiUrl + '/3dc0984f96abc8947f046c225c87e47e/0/0/{{ $homebase_history->category ?? '' }}',
+        callback: (response) => response.data.map(function(item) {
+          return {
+            id: item.positionid,
+            text: item.name,
+            workLocation: item.worklocationname
           }
-        });
+        })
+      }));
 
-        // GET DELEGATION BY ID
-        $.ajax({
-          url: apiUrl + '/2200e114e171737b3588a912a77db23d/0/{{ $delegation->employeeidentitynumber ?? '' }}/1/0',
-          type: 'GET',
-          success: function(response){
-            Swal.close();
-            $('#delegation-type').html('<option value="'+response.data[0].delegationtypeid+'">'+response.data[0].positiontypename +' - '+response.data[0].positiontypeabbreviation+'</option>');
+    $('#delegation-type').select2(data_select2({
+      placeholder: 'Select',
+      url: apiUrl + '/bef29120a07c9c92cd0199599ae8f593',
+      callback: (response) => response.data.map(function(item) {
+          return {
+              id: item.id,
+              text: item.name + ' - ' + item.abbreviation,
           }
-        });
+      })
+    }));
 
+    $('.evidance-homebase-btn').click(function(){
+      $('#homebaseEvidanceEmployeeIdentify').val($(this).data('employee_idenfify'));
+      $('#homebaseEvidanceModal').modal('show');
+    });
 
     $('#formEvidanceHomebase').submit(function(event){
       event.preventDefault();
@@ -326,7 +291,7 @@
         <a class="btn btn-sm btn-secondary" href="{{ route('organizational-structure.struktur-organisasi') }}">{{ lang('Back') }}</a>
     </div>
     <div>
-      <a class="btn btn-sm btn-primary" href="{{ route('organizational-structure.employee-position-sotk', $position->employeeidentitynumber) }}">{{ lang('View Employee Position History') }}</a>
+      <a class="btn btn-sm btn-primary" href="{{ route('organizational-structure.employee-position-sotk', $data->identifynumber) }}">{{ lang('View Employee Position History') }}</a>
     </div>
   </div>
   <div class="card-body">
@@ -336,13 +301,13 @@
       </div>
       <div class="card-body">
         <div class="row">
-          <div class="employee-list col-md-6 col-md-12">
+          <div class="{{ $data->stucturalpositionid == null ? 'col-md-12' : 'col-md-6' }}">
             <div class="mb-3">
               <label class="form-label">{{ lang('Employee Name') }} <span class="text-danger">*</span></label>
               <input class="form-control" type="text" value="{{ $data->fullname }}" disabled>
             </div>
           </div>
-          <div class="structural-position col-md-6 d-none">
+          <div class="col-md-6 {{ $data->stucturalpositionid == null ? 'd-none' : '' }}">
             <div class="mb-3">
               <label class="form-label">{{ lang('Structural Position') }} <span class="text-danger">*</span></label>
               <input class="form-control" type="text" value="{{ $data->stucturalpositionname }}" disabled>
@@ -397,57 +362,6 @@
         </div>
       </div>
     </div>
-  </div>
-</div>
-
-<div class="modal fade" id="homebaseEvidanceModal" data-bs-backdrop="static" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5>{{ lang('Add Evidance') }}</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <form id="formEvidanceHomebase">
-          @csrf
-          <div class="modal-body">
-            <input type="text" name="employeeidentitynumber" id="homebaseEvidanceEmployeeIdentify" value="{{ $position->employeeidentitynumber }}">
-            <div class="row">
-              <div class="col-md-6">
-                <div class="mb-3">
-                  <label class="form-label">{{ lang('Evidance Title') }} <span class="text-danger">*</span></label>
-                  <input class="form-control" type="text" name="name" id="homebaseEvidanceTitle" placeholder="{{ lang('EVIDANCE TITLE') }}" oninput="this.value = this.value.toUpperCase()">
-                </div>
-                <div class="mb-3">
-                  <label class="form-label">{{ lang('Evidance Number') }} <span class="text-danger">*</span></label>
-                  <input class="form-control" type="text" name="letternumber" id="homebaseEvidanceNumber" placeholder="{{ lang('EVIDANCE NUMBER') }}" oninput="this.value = this.value.toUpperCase()">
-                </div>
-                <div class="mb-3">
-                  <label class="form-label">{{ lang('Evidance Type') }} <span class="text-danger">*</span></label>
-                  <select class="form-select" name="docsubtypemappingid" id="homebaseEvidanceType"></select>
-                </div>
-              </div>
-              <div class="col-md-6">
-                <div class="mb-3">
-                  <label class="form-label">{{ lang('Evidance Date') }} <span class="text-danger">*</span></label>
-                  <input class="form-control" type="date" name="start_date" id="homebaseEvidanceDate" value="{{ date('Y-m-d') }}">
-                </div>
-                <div class="mb-3">
-                  <label class="form-label">{{ lang('Evidance') }} <span class="text-danger">*</span></label>
-                  <input class="form-control" type="file" name="url" id="homebaseEvidanceFile">
-                </div>
-                <div class="mb-3">
-                  <label class="form-label">{{ lang('Evidance Description') }} <span class="text-danger">*</span></label>
-                  <textarea class="form-control" name="desc" id="homebaseEvidanceDesc"></textarea>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="modal-footer">
-            <button class="btn btn-primary" type="submit">{{ lang('Submit') }}</button>
-            <button type="button" class="btn btn-outline-dark" data-bs-dismiss="modal" aria-label="Close">{{ lang('Close') }}</button>
-          </div>
-        </form>
-      </div>
   </div>
 </div>
 

@@ -196,6 +196,7 @@
       let selecteStatusId       = $(this).select2("data")[0].employmentStatusId;
 
       $.get(apiUrl + '/d07209edfe3cc7eff70dee0985469658/' + selectedUsrId, function(response){
+        console.log(response.data[0]);
         if (response.data.length == 0) {
           Swal.fire({
             position: "center",
@@ -215,7 +216,7 @@
             }
           });
         } else {
-          if (response.data[0].employeetypeid == 2) {
+          if (response.data[0].employeetypename == 'DOSEN') {
             $('#homebaseHomebaseStatus').val(1);
           } else {
             $('#homebaseHomebaseStatus').val(0);
