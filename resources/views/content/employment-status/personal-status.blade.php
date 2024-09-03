@@ -84,6 +84,21 @@
       })
     });
 
+    $('.show-classification').click(function(){
+      loading();
+      $.ajax({
+        url: apiUrl + '/f0ea47a99c8f6b9d420bbfa284ba5c2d/0/'+$(this).data("status_history_id")+'/0/'+$(this).data("id"),
+        type: 'GET',
+        success: function(response){
+          Swal.close();
+          console.log(response.data[0]);
+          $('.pdf-classification').attr('src', response.data[0].docurl);
+          $('#title-classification-detail').text('Employee Classification Document');
+          $('#classificationDetailModal').modal('show');
+        }
+      });
+    });
+
     $('.edit-classification').click(function(){
       $('#title-classification').text('Edit Employee Classification Details');
       $('#btn-submit-classification').text('Save');
@@ -815,21 +830,37 @@
                 <td>{!! $item->approvalstatus == '1' ? '<span class="badge bg-success">Approved</span>' : '<span class="badge bg-danger">Decline</span>'!!}</td>
                 <td>{!! $item->activestatus == '1' ? '<span class="badge bg-success">Active</span>' : '<span class="badge bg-danger">Non-Active</span>'!!}</td>
                 <td>
-                  <button class="btn edit-classification"
-                  data-status_history_id="{{ $item->employmentstatushistoryid }}"
-                  data-identify="{{ $item->employeeidentifynumber }}"
-                  data-id="{{ $item->employeeidentitynumber }}"
-                  data-name="{{ $item->fullname }}"
-                  data-employee_type="{{ $item->employmentstatusid }}"
-                  data-employee_type_name="{{ $item->employmentstatusname }}"
-                  data-employee_status="{{ $item->employmentcategoryid }}"
-                  data-employee_status_name="{{ $item->employmentcategoryname }}"
-                  data-start_date="{{ date('Y-m-d', strtotime($item->startdate)) }}"
-                  data-civil_servant="{{ $item->civilservantnumber }}"
-                  data-inst_number="{{ $item->instidentitynumber }}"
-                  data-permission="{{ hasPermission('old-admin-sdm') ? 1 : 0 }}">
-                    <i class="text-warning fa-solid fa-pen-to-square"></i>
+                  <button class="btn show-classification"
+                    data-status_history_id="{{ $item->employmentstatushistoryid }}"
+                    data-identify="{{ $item->employeeidentifynumber }}"
+                    data-id="{{ $item->employeeidentitynumber }}"
+                    data-name="{{ $item->fullname }}"
+                    data-employee_type="{{ $item->employmentstatusid }}"
+                    data-employee_type_name="{{ $item->employmentstatusname }}"
+                    data-employee_status="{{ $item->employmentcategoryid }}"
+                    data-employee_status_name="{{ $item->employmentcategoryname }}"
+                    data-start_date="{{ date('Y-m-d', strtotime($item->startdate)) }}"
+                    data-civil_servant="{{ $item->civilservantnumber }}"
+                    data-inst_number="{{ $item->instidentitynumber }}">
+                      <i class="text-info fa-solid fa-circle-info"></i>
                   </button>
+                  @permission('old-admin-sdm')
+                  <button class="btn edit-classification"
+                    data-status_history_id="{{ $item->employmentstatushistoryid }}"
+                    data-identify="{{ $item->employeeidentifynumber }}"
+                    data-id="{{ $item->employeeidentitynumber }}"
+                    data-name="{{ $item->fullname }}"
+                    data-employee_type="{{ $item->employmentstatusid }}"
+                    data-employee_type_name="{{ $item->employmentstatusname }}"
+                    data-employee_status="{{ $item->employmentcategoryid }}"
+                    data-employee_status_name="{{ $item->employmentcategoryname }}"
+                    data-start_date="{{ date('Y-m-d', strtotime($item->startdate)) }}"
+                    data-civil_servant="{{ $item->civilservantnumber }}"
+                    data-inst_number="{{ $item->instidentitynumber }}"
+                    data-permission="{{ hasPermission('old-admin-sdm') ? 1 : 0 }}">
+                      <i class="text-warning fa-solid fa-pen-to-square"></i>
+                  </button>
+                  @endpermission
                 </td>
               </tr>
               @endforeach
@@ -986,6 +1017,21 @@
           </form>
         </div>
       </form>
+    </div>
+  </div>
+</div>
+
+{{-- classifications detail modal --}}
+<div class="modal fade" id="classificationDetailModal" data-bs-backdrop="static">
+  <div class="modal-dialog modal-xl">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 id="title-classification-detail"></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <embed class="pdf-classification" width="500" height="375" type="application/pdf">
+      </div>
     </div>
   </div>
 </div>
