@@ -51,7 +51,7 @@ class EmploymentStatusController extends Controller
 
     public function employee_status()
     {
-      $data = session('user')->mapping_employee_user->employment_status_history->employee_identify_number;
+      $data = session('user')->mapping_employee_user->employee->identity_card_number;
       $personal = json_decode(http_request('get', '/77a5b48a29591d1639eb4d02ed7fc07b/'.$data, request()->all()))->Data[0];
       $graduate = json_decode(http_request('get', '/2e029f22248e8141d6cdb669198d51be/'.$data, request()->all()))->Data;
       $graduate = isset($graduate[0]) ? $graduate[0] : null;
