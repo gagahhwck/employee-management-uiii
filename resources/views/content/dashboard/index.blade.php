@@ -108,7 +108,7 @@
                   <tbody>
                       @forelse ($response->data as $present)
                           <tr>
-                              <td><a href="{{ route('presents.user', $present->user_id) }}">{{ $present->user->mapping_employee_user->employment_status_history->employee_identify_number }}</a></td>
+                              <td><a href="{{ route('presents.user', $present->user_id) }}">{{ $present->user->mapping_employee_user?->employment_status_history?->employee_identify_number ?? '-' }}</a></td>
                               <td>{{ $present->user->name }}</td>
                               <td>{{ $present->present_status->name }}</td>
                               @if ($present->check_in)

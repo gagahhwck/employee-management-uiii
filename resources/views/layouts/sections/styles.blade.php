@@ -65,6 +65,7 @@
 
     body {
       font-family: "Halyard Text";
+      padding-right: 0 !important;
     }
 
   .profile-img {
