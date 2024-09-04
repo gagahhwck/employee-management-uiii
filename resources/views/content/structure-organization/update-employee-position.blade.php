@@ -66,6 +66,29 @@
       })
     }));
 
+    $('#delegation-position-category').select2(data_select2({
+      placeholder: 'Select',
+      url: apiUrl + '/d707940521a9c64579d7c70d7bf5089b',
+      callback: (response) => response.data.map(function(item) {
+          return {
+              id: item.id,
+              text: item.name,
+          }
+      })
+    }));
+
+    $('#delegationPosition').select2(data_select2({
+      placeholder: 'Select',
+        url: apiUrl + '/3dc0984f96abc8947f046c225c87e47e/0/0',
+        callback: (response) => response.data.map(function(item) {
+          return {
+            id: item.positionid,
+            text: item.name,
+            workLocation: item.worklocationname
+          }
+        })
+      }));
+
     $('.evidance-homebase-btn').click(function(){
       $('#homebaseEvidanceEmployeeIdentify').val($(this).data('employee_idenfify'));
       $('#homebaseEvidanceModal').modal('show');

@@ -68,7 +68,11 @@ class StructurOrganizationController extends Controller
       if ($structure_history) {
         $structure_doc = json_decode(http_request('get', '/adeed74755a2e3adb6589e6c96e656d2/0/'.$structure_history->positionhistoryid.'/0/'.$structure_history->employeeidentitycardnumber, request()->all()))->data;
       }
-      // Dynamically build the array for compact
+      $delegation_history = json_decode(http_request('get', '/2200e114e171737b3588a912a77db23d/0/'.$data->userid.'/1/0', request()->all()))->data;
+      $delegation_history = isset($delegation_history[0]) ? $delegation_history[0] : null;
+      if ($delegation_history) {
+        $delegation_doc = json_decode(http_request('get', '/0cff7074847d7349d584a59d83be55f2/0/'.$delegation_history->id, request()->all()))->data;
+      }
       $viewData = ['data'];
 
       if ($homebase_history) {
@@ -84,6 +88,13 @@ class StructurOrganizationController extends Controller
               $viewData['structure_doc'] = $structure_doc;
           }
       }
+
+      if ($delegation_history) {
+        $viewData['delegation_history'] = $delegation_history;
+        if (isset($delegation_doc)) {
+            $viewData['delegation_doc'] = $delegation_doc;
+        }
+    }
       return view('content.structure-organization.update-employee-position', $viewData, compact('data'));
     }
 
