@@ -135,7 +135,7 @@
             <td>{{ $item->positionname }}</td>
             <td>{{ $item->stucturalpositionname }}</td>
             <td>{{ $item->positiontypeabbreviation ? '('. $item->positiontypeabbreviation .') ' . $item->delegatepositionname : ''  }}</td>
-            <td>{{ date('d M Y', strtotime($item->positionstartdate)) }}</td>
+            <td>{{ $item->positionstartdate ? date('d M Y', strtotime($item->positionstartdate)) : '' }}</td>
             <td>
               <a href="{{ route('organizational-structure.update-employee-position' , $item->userid) }}" data-bs-toggle="tooltip" title="Edit">
                 <i class="text-warning fas fa-pen"></i>
