@@ -7,7 +7,7 @@
     <!-- ! Hide app brand if navbar-full -->
     @if (!isset($navbarFull))
         <div class="app-brand demo" style="background-color: #003B5C !important; height: 62px;">
-            <a href="{{ url('/reset-session') }}" class="app-brand-link">
+            <a href="{{ url('/reset-session') }}" class="app-brand-link" data-bs-toggle="tooltip" title="refresh new session">
                 <span class="demo">
                     <img src="{{ asset('assets/img/logo/Employee-Management.png') }}" alt="Logo" style="height: 45px">
                 </span>
@@ -25,7 +25,7 @@
 
     <div class="container-fluid profile-container text-center mt-3">
       <img src="{{ session('user')->avatar ? minio_url(session('user')->avatar) : asset(Storage::url('noavatar.png')) }}" alt="Profile Picture" class="profile-img" style="width: 80px; height: 80px; object-fit: cover; object-position: top;">
-      <p class="mb-0">{{ session('user')->mapping_employee_user->employee->identity_card_number ?? '-' }}</p>
+      <p class="mb-0">{{ session('user')->mapping_employee_user->employment_status_history->employee_identify_number ?? 'Nrp Not Available' }}</p>
       <p>{{ session('user')->mapping_employee_user ? session('user')->mapping_employee_user->employee->fullname : 'No Name' }}</p>
     </div>
     <ul class="menu-inner py-1">
