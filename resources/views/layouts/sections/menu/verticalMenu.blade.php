@@ -25,7 +25,7 @@
 
     <div class="container-fluid profile-container text-center mt-3">
       <img src="{{ session('user')->avatar ? minio_url(session('user')->avatar) : asset(Storage::url('noavatar.png')) }}" alt="Profile Picture" class="profile-img" style="width: 80px; height: 80px; object-fit: cover; object-position: top;">
-      <p class="mb-0">{{ session('user')->mapping_employee_user->employment_status_history->employee_identify_number }}</p>
+      <p class="mb-0">{{ session('user')->mapping_employee_user->employee->identity_card_number ?? '-' }}</p>
       <p>{{ session('user')->mapping_employee_user ? session('user')->mapping_employee_user->employee->fullname : 'No Name' }}</p>
     </div>
     <ul class="menu-inner py-1">
