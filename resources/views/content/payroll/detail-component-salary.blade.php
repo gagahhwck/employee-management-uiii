@@ -137,7 +137,7 @@
       <a href="{{ route('home') }}">{{ lang('Home') }}</a>
     </li>
     <li class="breadcrumb-item">
-      <a href="javascript:void(0);">{{ lang('Employee Payroll') }}</a>
+      <a href="javascript:void(0);">{{ lang('Payroll Data') }}</a>
     </li>
     <li class="breadcrumb-item">
       <a href="{{ route('payroll.setup-payroll') }}">{{ lang('Setup Payroll') }}</a>

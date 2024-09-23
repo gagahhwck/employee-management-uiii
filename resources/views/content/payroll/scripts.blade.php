@@ -9,7 +9,7 @@
         icon: "success",
         title: "Payroll successfully Generated",
         text: "Run Payroll instead?",
-        html: `Error Log: <br><ul>${errorHtml}</ul>`,
+        html: `${errorHtml ? `Error Log: <br><ul>${errorHtml}</ul>` : ''}`,
         showConfirmButton: true,
         confirmButtonText: "Run Payroll",
         showCancelButton: true,
@@ -226,7 +226,6 @@
                           }
                         })
                       } else {
-                        console.log(salary);
                         formDataEmployeeGaji.append('nominal', salary.nominal);
                       }
                     }

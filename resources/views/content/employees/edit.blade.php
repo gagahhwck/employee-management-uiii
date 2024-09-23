@@ -872,7 +872,6 @@
     $('#eduCategory').change(function(){
       var id = $('#eduCategory').val();
       if (id == 1 || id == 2) {
-      console.log('user pilih id = sd-smp');
         $("#sd-smp").removeClass('d-none');
         $('#sma').addClass('d-none');
         $('#highSchool').val('');
@@ -885,7 +884,6 @@
         $('#academicDegree').addClass('d-none');
         $('#other-institution').attr('data-id_decree', 1);
       }else if(id == 3){
-        console.log('user pilih id = sma');
         $("#sd-smp").addClass('d-none');
         $('#eduInstitution').val('');
         $('#sma').removeClass('d-none');

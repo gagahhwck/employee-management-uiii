@@ -47,23 +47,18 @@
             "name": "Payroll Data",
             "icon": "menu-icon tf-icons fas fa-money-check-dollar",
             "slug": "payroll",
-            "submenu": [{
-                    "name": "Manage Component",
-                    "slug": "payroll.manage-component",
-                    "permission": "old-admin-sdm",
-                    "url": "/kelola-komponen-penggajian"
-                },
-                {
-                    "name": "Income Reference",
-                    "slug": "payroll.income-reference",
-                    "permission": "old-admin-sdm",
-                    "url": "/kelola-referensi-pendapatan"
-                },
+            "submenu": [
                 {
                     "name": "Setup Payroll",
                     "slug": "payroll.setup-payroll",
                     "permission": "old-admin-sdm",
                     "url": "/pengaturan-penggajian"
+                },
+                {
+                  "name": "Tax Configuration",
+                  "slug": "payroll.tax-configuration",
+                  "permission": "old-admin-sdm",
+                  "url": "/konfigurasi-pajak"
                 },
                 {
                     "name": "Run Payroll",
@@ -76,6 +71,31 @@
                     "slug": "payroll.personal-salary",
                     "permission": "old-pegawai",
                     "url": "/data-pribadi-penggajian"
+                },
+                {
+                  "name": "Payroll Configuration",
+                  "slug": "payroll.configuration",
+                  "permission": "old-admin-sdm",
+                  "submenu" : [
+                    {
+                      "name": "Employee Basic Salary",
+                      "slug": "payroll.configuration.employee-basic-salary",
+                      "permission": "old-admin-sdm",
+                      "url": "/kelola-gaji-pokok"
+                    },
+                    {
+                      "name": "Component Salary",
+                      "slug": "payroll.configuration.manage-component",
+                      "permission": "old-admin-sdm",
+                      "url": "/kelola-komponen-penggajian"
+                    },
+                    {
+                        "name": "Income Reference",
+                        "slug": "payroll.configuration.income-reference",
+                        "permission": "old-admin-sdm",
+                        "url": "/kelola-referensi-pendapatan"
+                    }
+                  ]
                 }
             ]
         },

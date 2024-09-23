@@ -14,6 +14,7 @@
 <script src="{{asset('assets/vendor/libs/select2/select2.js')}}"></script>
 <script src="{{asset('assets/vendor/libs/tagify/tagify.js') }}"></script>
 <script src="{{asset('assets/vendor/libs/bs-stepper/bs-stepper.js')}}"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.5/xlsx.full.min.js"></script> <!-- Pastikan ini ada -->
 @endsection
 
 @section('page-style')
@@ -67,15 +68,7 @@ $('document').ready(function(){
   });
 
   $('.btn-nextt').click(function(){
-    Swal.fire({
-      title: 'Please Wait !',
-      html: 'Fetching Data...',
-      allowOutsideClick: false,
-      allowEscapeKey: false,
-      didOpen: () => {
-          Swal.showLoading();
-      },
-    });
+    loading();
     location.href = baseUrl + '/jalankan-penggajian?form-id='+$(this).data('id')+'&periode_penggajian_id=' + $('#selectPeriode').val();
   });
 
@@ -95,15 +88,7 @@ $('document').ready(function(){
       ids.push($(this).val());
       userId.push($(this).data('user_id'));
     });
-    Swal.fire({
-      title: 'Please Wait !',
-      html: 'Fetching Data...',
-      allowOutsideClick: false,
-      allowEscapeKey: false,
-      didOpen: () => {
-          Swal.showLoading();
-      },
-    });
+    loading();
     ids.forEach(function(item){
       $.ajax({
         url: apiUrl + '/penggajian-verified',
@@ -138,15 +123,7 @@ $('document').ready(function(){
   $('.btn-run').click(function(){
     const periodeId = $(this).data('periode_id');
     const id = $(this).data('id');
-    Swal.fire({
-      title: 'Please Wait !',
-      html: 'Fetching Data...',
-      allowOutsideClick: false,
-      allowEscapeKey: false,
-      didOpen: () => {
-          Swal.showLoading();
-      },
-    });
+    loading();
     $.ajax({
       url: apiUrl + `/penggajian?include=gaji,user.mapping_employee_user.employee.position_history.position,user.mapping_employee_user.employee.employment_rank_function_history.employment_rank&filters[periode_penggajian_id]=${periodeId}&filters[not_null_columns]=verified_by&get_all=true`,
       type: 'GET',
@@ -155,7 +132,6 @@ $('document').ready(function(){
         let html = '';
         if(response.data.length > 0){
           response.data.map(function(item){
-            console.log(item);
             $('.btn-download-excel').attr('id', item.id);
             html += `<tr>
                 <td class="align-middle">
@@ -215,23 +191,52 @@ $('document').ready(function(){
         });
       },
     })
-  })
-
-  $('.btn-summary').click(function(){
-    const id = $(this).data('id');
-    const periodeId = $(this).data('periode_id');
-    Swal.fire({
-      title: 'Please Wait !',
-      html: 'Fetching Data...',
-      allowOutsideClick: false,
-      allowEscapeKey: false,
-      didOpen: () => {
-          Swal.showLoading();
-      },
-    });
-    location.href = baseUrl + '/jalankan-penggajian?form-id='+id+'&periode_penggajian_id=' + periodeId;
   });
-});
+
+  // let idArray = [];
+
+  $('.import-tax').click(function(){
+    // loading();
+    // $.ajax({
+    //   url : apiUrl + '/periode-penggajian/' + $(this).data('periode_id') + '?include=penggajian.gaji',
+    //   type: 'GET',
+    //   success: function(response){
+    //     Swal.close();
+    //     dataArray  = response.data.penggajian;
+    //     dataArray.forEach(function(item) {
+    //       idArray.push(item.id);
+    //     });
+    //     $('#exportTaxModal').modal('show');
+    //     console.log(idArray);
+    //   }
+    // });
+    $('#periodeId').val($(this).data('periode_id'));
+    $('#exportTaxModal').modal('show');
+  });
+
+  $('#form-import-tax').submit(function(e){
+    e.preventDefault();
+    // $('#exportTaxModal').modal('hide');
+    // $('#loadingModal').modal('show');
+
+    let result = [];
+    let file = $('#file')[0].files[0];
+    if (!file) {
+      Swal.fire('Error', 'Please upload tax template first.', 'error');
+      return;
+    }
+    let reader = new FileReader();
+    reader.onload = function(e) {
+      const data = new Uint8Array(event.target.result);
+      const workbook = XLSX.read(data, { type: 'array' });
+      const sheetName = workbook.SheetNames[0];
+      const sheet = workbook.Sheets[sheetName];
+      const jsonData = XLSX.utils.sheet_to_json(sheet);
+      console.log(jsonData);
+
+    };
+    reader.readAsArrayBuffer(file);
+  });
 
   $('.btn-finish').click(function(){
     Swal.fire({
@@ -246,6 +251,10 @@ $('document').ready(function(){
       }
     });
   });
+});
+
+
+
 
 </script>
 @endsection
@@ -257,7 +266,7 @@ $('document').ready(function(){
       <a href="{{ route('home') }}">{{ lang('Home') }}</a>
     </li>
     <li class="breadcrumb-item">
-      <a href="javascript:void(0);">{{ lang('Employee Payroll') }}</a>
+      <a href="javascript:void(0);">{{ lang('Payroll Data') }}</a>
     </li>
     <li class="breadcrumb-item active">{{ lang('Run Payroll') }}</li>
   </ol>
@@ -277,7 +286,11 @@ $('document').ready(function(){
     <div class="line">
       <i class="bx bx-chevron-right"></i>
     </div>
-    @include('content.payroll.step', ['id' => 'payroll-summary', 'no' => '4', 'icon' => '<i class="fa-solid fa-4"></i>','title' => 'Summary'])
+    @include('content.payroll.step', ['id' => 'tax-review', 'no' => '4', 'icon' => '<i class="fa-solid fa-4"></i>','title' => 'Tax Review'])
+    <div class="line">
+      <i class="bx bx-chevron-right"></i>
+    </div>
+    @include('content.payroll.step', ['id' => 'payroll-summary', 'no' => '5', 'icon' => '<i class="fa-solid fa-5"></i>','title' => 'Summary'])
   </div>
 
   <div id="wizard-checkout-form" class="bs-stepper-content border-top">
@@ -295,7 +308,9 @@ $('document').ready(function(){
     <!-- validation -->
     <div id="payroll-validation" class="content">
       <div class="mb-2 text-end">
-        <button class="btn btn-sm btn-success btn-approve" data-periode_id="{{ request('periode_penggajian_id') }}">{{ lang('Approve') }}</button>
+        @permission('penggajian-verified')
+          <button class="btn btn-sm btn-success btn-approve" data-periode_id="{{ request('periode_penggajian_id') }}">{{ lang('Approve') }}</button>
+        @endpermission
       </div>
       @if (request('periode_penggajian_id'))
       <div class="table-responsive mb-2">
@@ -354,7 +369,9 @@ $('document').ready(function(){
     <!-- review -->
     <div id="payroll-review" class="content">
       <div class="text-end mb-3">
-        <a class="btn btn-sm btn-success" type="button" data-periode_id="{{ request('periode_penggajian_id') }}" href="{{ route('payroll.export-excel') }}?periode_penggajian_id={{ request('periode_penggajian_id') }}">{{ lang('Download Excel') }}</a>
+        @permission('penggajian-verified')
+          <a class="btn btn-sm btn-success" type="button" data-periode_id="{{ request('periode_penggajian_id') }}" href="{{ route('payroll.export-excel') }}?periode_penggajian_id={{ request('periode_penggajian_id') }}">{{ lang('Download Excel') }}</a>
+        @endpermission
       </div>
       @if (request('periode_penggajian_id'))
         <div class="table-responsive mb-2">
@@ -377,17 +394,73 @@ $('document').ready(function(){
         <div class="text-center">
           @include('_partials.pagination', ['paginator' => $previews])
           <button class="btn btn-sm btn-primary btn-prev" data-id="2" type="button">{{ lang('Back') }}</button>
-          <button class="btn btn-sm btn-primary btn-summary" data-id="4" data-periode_id="{{ request('periode_penggajian_id') }}" type="button">{{ lang('Next') }}</button>
+          <button class="btn btn-sm btn-primary btn-next" data-id="4" data-periode_id="{{ request('periode_penggajian_id') }}" type="button">{{ lang('Next') }}</button>
         </div>
       @endif
     </div>
 
+    <!-- tax review -->
+    <div id="tax-review" class="content">
+      <div class="text-end mb-3">
+        <button class="btn btn-outline-secondary import-tax" type="button" data-periode_id="{{ request('periode_penggajian_id') }}">{{ lang('Import').' '.lang('Tax') }}</button>
+      </div>
+      @if (request('periode_penggajian_id'))
+        <div class="table-responsive mb-2">
+          <table id="table-payroll" class="table table-sm table-striped table-hover">
+            <thead class="table-dark">
+              <tr>
+                <th>Nama</th>
+                @if (isset($taxes->data[0]->gaji))
+                  @foreach ($taxes->data[0]->gaji as $gaji)
+                      <th>{{ $gaji->keterangan }}</th>
+                  @endforeach
+                @endif
+                <th>Gaji Nett</th>
+                <th>Tunjangan Nett</th>
+                <th>Potongan Nett</th>
+                <th>total</th>
+                <th>Updated By</th>
+              </tr>
+            </thead>
+            <tbody>
+              @foreach ($taxes->data as $tax)
+                <tr>
+                <td class="align-middle">
+                  <div class="d-inline-flex align-items-center">
+                    <div>
+                      <span class="mb-0">{{ $tax->nama }}</span>
+                      <div class="name mb-0 text-muted" style="font-size: 12px">{{ $tax->jabatan }}</div>
+                      <span class="badge bg-label-info">{{ $tax->golongan }}</span>
+                    </div>
+                  </div>
+                </td>
+                @foreach ($tax->gaji as $gaji)
+                  <td>@rupiah($gaji->nominal)</td>
+                @endforeach
+                <td>@rupiah($tax->gaji_pokok_nett)</td>
+                <td>@rupiah($tax->tunjangan_nett)</td>
+                <td>@rupiah($tax->potongan_nett)</td>
+                <td>@rupiah($tax->total_nett)</td>
+                <td>{{ $tax->from_verify_by ? $tax->from_verify_by->name : '-' }}</td>
+              </tr>
+              @endforeach
+            </tbody>
+          </table>
+        </div>
+        <div class="text-center">
+          <button class="btn btn-sm btn-primary btn-prev" data-id="4" type="button">{{ lang('Back') }}</button>
+          <button class="btn btn-sm btn-primary btn-summary" data-id="5" data-periode_id="{{ request('periode_penggajian_id') }}" type="button">{{ lang('Next') }}</button>
+        </div>
+      @endif
+
+    </div>
+
     <!-- summary -->
     <div id="payroll-summary" class="content">
-      <h5 class="text-center">{{ lang('Payroll calculation is completed') }}</h5>
-      <p>{{ lang('Here is your summary report') }}</p>
+      <h5 class="text-center">{{ lang('Payroll proccess is completed') }}</h5>
+      {{-- <p>{{ lang('Here is your summary report') }}</p> --}}
       <div class="accordion mt-3 accordion-header-primary" id="accordionWithIcon">
-        <div class="accordion-item card">
+        {{-- <div class="accordion-item card">
           <h2 class="accordion-header d-flex align-items-center">
             <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#salary-detail" aria-expanded="false">
               <i class="bx bx-briefcase me-2"></i>
@@ -403,7 +476,7 @@ $('document').ready(function(){
               Fruitcake chocolate chupa chups.
             </div>
           </div>
-        </div>
+        </div> --}}
 
         <div class="accordion-item card">
           <h2 class="accordion-header d-flex align-items-center">
@@ -413,17 +486,21 @@ $('document').ready(function(){
             </button>
           </h2>
           <div id="payslip" class="accordion-collapse collapse">
-            <div class="accordion-body">
-              Dessert ice cream donut oat cake jelly-o pie sugar plum cheesecake. Bear claw dragée oat cake dragée ice
-              cream
-              halvah tootsie roll. Danish cake oat cake pie macaroon tart donut gummies. Jelly beans candy canes carrot
-              cake.
-              Fruitcake chocolate chupa chups.
+            <div class="accordion-body table-responsive">
+              <table class="table table-bordered table-striped">
+                <thead class="table-dark">
+                  <tr>
+                    <th><input type="checkbox"></th>
+                    <th>{{ lang('Employee') }}</th>
+                    <th>{{ lang('') }}</th>
+                  </tr>
+                </thead>
+              </table>
             </div>
           </div>
         </div>
 
-        <div class="accordion-item card">
+        {{-- <div class="accordion-item card">
           <h2 class="accordion-header d-flex align-items-center">
             <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#tax-detail" aria-expanded="false">
               <i class="bx bx-briefcase me-2"></i>
@@ -439,9 +516,9 @@ $('document').ready(function(){
               Fruitcake chocolate chupa chups.
             </div>
           </div>
-        </div>
+        </div> --}}
 
-        <div class="accordion-item card">
+        {{-- <div class="accordion-item card">
           <h2 class="accordion-header d-flex align-items-center">
             <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#other-reports" aria-expanded="false">
               <i class="bx bx-gift me-2"></i>
@@ -456,7 +533,7 @@ $('document').ready(function(){
               cookie caramels muffin.
             </div>
           </div>
-        </div>
+        </div> --}}
       </div>
       <div class="text-center">
         <button class="btn btn-sm btn-success btn-finish" type="button">{{ lang('Finish') }}</button>
@@ -465,5 +542,48 @@ $('document').ready(function(){
   </div>
 </div>
 <!--/ Checkout Wizard -->
+
+<div class="modal fade" id="exportTaxModal" data-bs-backdrop="static">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5>{{ lang('Import').' '.lang('Tax') }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form id="form-import-tax">
+        <div class="modal-body">
+        @csrf
+          <input type="text" id="periodeId">
+          <div class="mb-2">
+            <label class="form-label"></label>{{ lang('Import File') }}</label>
+            <input class="form-control" type="file" name="file" id="file">
+            <span class="invalid-feedback"></span>
+          </div>
+        </div>
+        <div class="d-flex justify-content-center modal-footer">
+          <button class="btn btn-sm btn-primary" type="submit">{{ lang('Submit') }}</button>
+          <a class="btn btn-sm btn-secondary" href="{{ route('payroll.export-excel-tax') }}?periode_penggajian_id={{ request('periode_penggajian_id') }}" download title="template" data-bs-toggle="tooltip">{{ lang('Download Format') }}</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+{{-- modal loading with progress bar --}}
+<div class="modal fade" id="loadingModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+  <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content bg-body">
+          <div class="modal-body">
+              <div class="text-center mb-2">
+                  <i class="fas fa-info-circle fa-5x text-info mb-3"></i>
+                  <h3>Importing Employee Tax Data</h3>
+              </div>
+              <div class="progress">
+                  <div id="progress" class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 0%" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+              </div>
+          </div>
+      </div>
+  </div>
+</div>
 @endsection
 

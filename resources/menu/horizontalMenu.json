@@ -49,13 +49,13 @@
           "slug": "payroll",
           "submenu": [{
                   "name": "Manage Component",
-                  "slug": "payroll.manage-component",
+                  "slug": "payroll.configuration.manage-component",
                   "permission": "old-admin-sdm",
                   "url": "/kelola-komponen-penggajian"
               },
               {
                   "name": "Income Reference",
-                  "slug": "payroll.income-reference",
+                  "slug": "payroll.configuration.income-reference",
                   "permission": "old-admin-sdm",
                   "url": "/kelola-referensi-pendapatan"
               },
