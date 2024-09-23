@@ -123,7 +123,7 @@
                   </div>
               </td>
               <td>@rupiah($item->pendapatan->nominal)</td>
-              <td>{!! $item->sk_ !!}</td>
+              <td>{!! $item->sk_gaji ? '<a href="'.$item->sk_gaji.'" data-fancybox><i class="fa-solid fa-file-contract"></i></a>' : '-' !!}</td>
               <td>{{ $item->tanggal_berlaku_sk_gaji ? tgl(date('Y-m-d', strtotime($item->tanggal_berlaku_sk_gaji))) : '-' }}</td>
               <td>{{ $item->create_by->name ?? '-' }}</td>
               <td>{{ $item->update_by->name ?? '-' }}</td>
