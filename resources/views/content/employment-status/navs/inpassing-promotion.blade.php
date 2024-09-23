@@ -7,7 +7,7 @@
           <button type="button" class="btn btn-sm btn-primary add-promotion" data-url="/d0a3bab26658a2b6b6b383bd509d5f44">
               <i class="fas fa-plus"></i> {{ lang('Add Inpassing') }}
           </button>
-          <a class="btn btn-sm btn-outline-secondary" href="{{ route('payroll.income-reference') }}">
+          <a class="btn btn-sm btn-outline-secondary" href="{{ route('payroll.configuration.income-reference') }}">
               {{ lang('View').' '.lang('Inpassing').' '.lang('References') }}
           </a>
       </div>

@@ -331,7 +331,10 @@
       <a href="{{ route('home') }}">{{ lang('Home') }}</a>
     </li>
     <li class="breadcrumb-item">
-      <a href="javascript:void(0);">{{ lang('Employee Payroll') }}</a>
+      <a href="javascript:void(0);">{{ lang('Payroll Data') }}</a>
+    </li>
+    <li class="breadcrumb-item">
+      <a href="javascript:void(0);">{{ lang('Payroll Configuration') }}</a>
     </li>
     <li class="breadcrumb-item active">{{ lang('Income Reference Management') }}</li>
   </ol>
@@ -358,7 +361,7 @@
                 <button class="dropdown-item add-pendapatan" type="button"><i class="fas fa-plus"></i> {{ lang('Add Data') }}</button>
                 <button class="dropdown-item import-pendapatan" type="button"><i class="fa-solid fa-file-import"></i> {{ lang('Import') }}</button>
                 <button class="dropdown-item filter-pendapatan" type="button"><i class="fa-solid fa-filter"></i> {{ lang('Filters') }}</button>
-                <a class="dropdown-item" href="{{ route('payroll.income-reference') }}"><i class="fa-solid fa-rotate"></i>{{ lang('Refresh') }}</a>
+                <a class="dropdown-item" href="{{ route('payroll.configuration.income-reference') }}"><i class="fa-solid fa-rotate"></i>{{ lang('Refresh') }}</a>
               </div>
             @endpermission
           </div>

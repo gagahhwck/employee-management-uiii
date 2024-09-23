@@ -342,9 +342,6 @@ $('document').ready(function(){
                 <a href="`+baseUrl+`/data-pegawai/${value.identity_card_number}/edit?form-id=4" target="_blank">${value.fullname}</a>
               </div>
             </div>`);
-            if (value.fullname == 'SYAFRIZAL') {
-              console.log(value);
-            }
             bankNumberNull++;
           }
         });
@@ -429,7 +426,7 @@ $('document').ready(function(){
       <a href="{{ route('home') }}">{{ lang('Home') }}</a>
     </li>
     <li class="breadcrumb-item">
-      <a href="javascript:void(0);">{{ lang('Employee Payroll') }}</a>
+      <a href="javascript:void(0);">{{ lang('Payroll Data') }}</a>
     </li>
     <li class="breadcrumb-item active">{{ lang('Setup Payroll') }}</li>
   </ol>
