@@ -62,7 +62,63 @@
       })
     }));
 
-    ajax_submit('#form-basic-salary', response => location.reload());
+    $('#form-basic-salary').submit(function(e){
+      e.preventDefault();
+      const form = $(this);
+      const formData = new FormData();
+      formData.append('id', $('#settingGajiId').val() ?? '');
+      formData.append('user_id', $('#employeeId').val());
+      formData.append('tanggal_berlaku_sk_gaji', $('#expiredDate').val());
+      if ($('#skGaji')[0].files.length > 0){
+        formData.append('sk_gaji', ($("#skGaji")[0].files[0]));
+      }
+      loading();
+      $.ajax({
+        url: apiUrl + '/setting-gaji',
+        type: 'POST',
+        data: formData,
+        contentType: false,
+        processData: false,
+        success: function(response){
+          Swal.close();
+          console.log(response.message);
+        },
+        error: function(res){
+          Swal.close();
+          if (JSON.parse(res.responseText).message == 'data not configured') {
+            Swal.fire({
+              position: "center",
+              icon: "error",
+              title: "Some Data not configured properly",
+              text: "Please check period employee or inpassing data",
+              showConfirmButton: true,
+              confirmButtonText: "OK",
+            });
+          }
+          $.each((JSON.parse(res.responseText).errors), function(i, e) {
+            toastr.error(e);
+            if (!$(form).find("[name='" + i + "']").hasClass('is-invalid')) {
+              $(form).find("[name='" + i + "']").addClass('is-invalid');
+              $(form).find("[name='" + i + "']").siblings('.invalid-feedback').html(e);
+              if ($(form).find("[name='" + i + "']").is(':radio')) {
+                  $(form).find("[name='" + i + "']").parent().parent()
+                      .siblings(
+                          '.invalid-feedback').html(e);
+              }
+              if ($(form).find("[name='" + i + "']").is(':checkbox')) {
+                  $(form).find("[name='" + i + "']").parent().parent()
+                      .siblings(
+                          '.invalid-feedback').html(e);
+              }
+              if (focus) {
+                  $(form).find("[name='" + i + "']").focus();
+                  focus = false;
+              }
+            }
+          });
+        }
+      })
+    })
   });
 </script>
 @endsection
@@ -108,7 +164,7 @@
           </tr>
         </thead>
         <tbody>
-          @foreach ($response->data as $item)
+          @forelse ($response->data as $item)
           <tr>
             <td class="text-center">{{ no($response,$loop) }}</td>
             <td class="align-middle">
@@ -142,7 +198,11 @@
                 <button class="btn remove" data-url="{{ api_url('/setting-gaji/' . $item->id) }}" data-bs-toggle="tooltip" title="{{ lang('Delete Data') }}"><i class="text-danger fa-solid fa-trash"></i></button>
               </td>
           </tr>
-          @endforeach
+          @empty
+          <tr>
+            <td colspan="9" class="text-center">{{ lang('Data Not Found') }}</td>
+          </tr>
+          @endforelse
         </tbody>
       </table>
     </div>
@@ -162,7 +222,7 @@
       <form id="form-basic-salary" action="{{ api_url('/setting-gaji') }}" enctype="multipart/form-data">
         @csrf
         <div class="modal-body">
-          <input type="text" name="id" id="settingGajiId">
+          <input type="hidden" name="id" id="settingGajiId">
           <div class="mb-2">
             <label class="form-label"></label>{{ lang('Employees') }}</label>
             <select class="form-select" name="user_id" id="employeeId"></select>
