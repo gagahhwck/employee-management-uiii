@@ -56,7 +56,7 @@
       url: apiUrl + '/employees?include=mapping_employee_user&active_status=1',
       callback: (response) => response.data.map(function(item) {
         return {
-            id: item.mapping_employee_user.user_id,
+            id: item.mapping_employee_user.username,
             text: item.fullname,
         }
       })
