@@ -38,6 +38,7 @@
       $('#title-data').text(`{{ lang('Edit Data') }}`);
       $('#settingGajiId').val($(this).data('id'));
       $('#employeeId').html(`<option value="${$(this).data('user_id')}">${$(this).data('employee')}</option>`);
+      $('#employeeId').attr('disabled', true);
       if ($(this).data('document')){
         $('#previewDocument').removeClass('d-none');
         $('#previewDocument').attr('href', $(this).data('document'));
@@ -53,10 +54,11 @@
     $('#employeeId').select2(data_select2({
       placeholder: 'Select',
       dropdownParent: '#dataModal',
-      url: apiUrl + '/employees?include=mapping_employee_user&active_status=1',
+      url: apiUrl + '/employees?include=mapping_employee_user.user&active_status=1',
       callback: (response) => response.data.map(function(item) {
+        console.log(item);
         return {
-            id: item.mapping_employee_user.username,
+            id: item.mapping_employee_user.user.username,
             text: item.fullname,
         }
       })
@@ -81,7 +83,15 @@
         processData: false,
         success: function(response){
           Swal.close();
-          console.log(response.message);
+          Swal.fire({
+            position: "center",
+            icon: "success",
+            title: response.message,
+            showConfirmButton: false,
+            timer: 1500,
+          });
+          $('#dataModal').modal('hide');
+          location.reload();
         },
         error: function(res){
           Swal.close();
@@ -160,6 +170,8 @@
             <th>{{ lang('Create By') }}</th>
             <th>{{ lang('Update By') }}</th>
             <th>{{ lang('Approve By') }}</th>
+            <th>{{ lang('Created At') }}</th>
+            <th>{{ lang('Updated At') }}</th>
             <th>{{ lang('Action') }}</th>
           </tr>
         </thead>
@@ -167,23 +179,15 @@
           @forelse ($response->data as $item)
           <tr>
             <td class="text-center">{{ no($response,$loop) }}</td>
-            <td class="align-middle">
-                  <div class="d-inline-flex align-items-center">
-                      <div>
-                          <span class="mb-0">
-                              {{ $item->user->name }}
-                          </span>
-                          {{-- <div class="name mb-0 text-muted" style="font-size: 12px">{{ $item->jabatan }}</div>
-                          <span class="badge bg-label-info">{{ $item->golongan }}</span> --}}
-                      </div>
-                  </div>
-              </td>
+            <td class="align-middle">{{ $item->user->name }}</td>
               <td>@rupiah($item->pendapatan->nominal)</td>
               <td>{!! $item->sk_gaji ? '<a href="'.$item->sk_gaji.'" data-fancybox><i class="fa-solid fa-file-contract"></i></a>' : '-' !!}</td>
               <td>{{ $item->tanggal_berlaku_sk_gaji ? tgl(date('Y-m-d', strtotime($item->tanggal_berlaku_sk_gaji))) : '-' }}</td>
-              <td>{{ $item->create_by->name ?? '-' }}</td>
-              <td>{{ $item->update_by->name ?? '-' }}</td>
-              <td>{{ $item->approve_by->name ?? '-' }}</td>
+              <td>{{ $item->create_by->nick_name ?? '-' }}</td>
+              <td>{{ $item->update_by->nick_name ?? '-' }}</td>
+              <td>{{ $item->approve_by->nick_name ?? '-' }}</td>
+              <td>{{ $item->created_at ? tgl(date('Y-m-d', strtotime($item->created_at))) : '-' }}</td>
+              <td>{{ $item->updated_at ? tgl(date('Y-m-d', strtotime($item->updated_at))) : '-' }}</td>
               <td>
                 <button class="btn px-1 edit-data"
                 data-bs-toggle="tooltip"
@@ -195,7 +199,7 @@
                 title="{{ lang('Edit Data') }}">
                   <i class="text-warning fa-solid fa-pen-to-square"></i>
                 </button>
-                <button class="btn remove" data-url="{{ api_url('/setting-gaji/' . $item->id) }}" data-bs-toggle="tooltip" title="{{ lang('Delete Data') }}"><i class="text-danger fa-solid fa-trash"></i></button>
+                <button class="btn px-1 remove" data-url="{{ api_url('/setting-gaji/' . $item->id) }}" data-bs-toggle="tooltip" title="{{ lang('Delete Data') }}"><i class="text-danger fa-solid fa-trash"></i></button>
               </td>
           </tr>
           @empty
@@ -224,20 +228,20 @@
         <div class="modal-body">
           <input type="hidden" name="id" id="settingGajiId">
           <div class="mb-2">
-            <label class="form-label"></label>{{ lang('Employees') }}</label>
+            <label class="form-label"></label>{{ lang('Employees') }} <span class="text-danger">*</span></label>
             <select class="form-select" name="user_id" id="employeeId"></select>
             <span class="invalid-feedback"></span>
           </div>
           <div class="mb-2">
-            <label class="form-label"></label>{{ lang('Document') }}</label>
+            <label class="form-label"></label>{{ lang('Document') }} <span class="text-danger">*Maks 1Mb</span></label>
             <div class="input-group">
-              <input class="form-control" type="file" name="sk_gaji" id="skGaji">
+              <input class="form-control" type="file" name="sk_gaji" id="skGaji" accept="application/pdf">
               <button class="btn btn-sm btn-primary d-none" id="previewDocument" type="button" data-fancybox><i class="fa-solid fa-file-contract"></i></button>
             </div>
             <span class="invalid-feedback"></span>
           </div>
           <div class="mb-2">
-            <label class="form-label"></label>{{ lang('Expired Date') }}</label>
+            <label class="form-label"></label>{{ lang('Expired Date') }} <span class="text-danger">*</span></label>
             <input type="date" class="form-control" name="tanggal_berlaku_sk_gaji" id="expiredDate">
             <span class="invalid-feedback"></span>
           </div>
