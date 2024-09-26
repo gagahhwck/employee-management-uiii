@@ -58,7 +58,7 @@
       callback: (response) => response.data.map(function(item) {
         console.log(item);
         return {
-            id: item.mapping_employee_user.user.username,
+            id: item.mapping_employee_user ? (item.mapping_employee_user.user ? item.mapping_employee_user.user.username : '') : '',
             text: item.fullname,
         }
       })
