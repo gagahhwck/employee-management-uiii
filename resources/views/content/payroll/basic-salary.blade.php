@@ -204,7 +204,7 @@
           </tr>
           @empty
           <tr>
-            <td colspan="9" class="text-center">{{ lang('Data Not Found') }}</td>
+            <td colspan="11" class="text-center">{{ lang('Data Not Found') }}</td>
           </tr>
           @endforelse
         </tbody>
