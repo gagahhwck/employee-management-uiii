@@ -148,8 +148,6 @@ $('document').ready(function(){
           Swal.close();
           $('#periodeModal').modal('hide');
           $('#loadingModal').modal('show');
-          console.log(response.log_generate.id);
-
           progress(response.log_generate.id);
         },
         error: function(res){
@@ -185,9 +183,11 @@ $('document').ready(function(){
       url: apiUrl + '/log-generate/'+ id,
       type: 'GET',
       success: function(response){
-        console.log(response.data);
+        console.log('response:' + response.data);
+        console.log('ini jumlah: ' + response.data.jumlah);
+        console.log('ini total:' + response.data.total);
         $('#progress').css('width', ((response.data.jumlah / response.data.total) * 100) + '%');
-        if (response.data.status === 1) {
+        if (response.data.status == 1) {
           progress(id);
         } else {
           $('#loadingModal').modal('hide');
