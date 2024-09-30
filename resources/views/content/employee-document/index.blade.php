@@ -1,6 +1,18 @@
 @extends('layouts/layoutMaster')
 @section('title', lang('Manage Employee Documents'))
 
+@section('vendor-style')
+<link rel="stylesheet" href="{{ asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.css') }}">
+<link rel="stylesheet" href="{{asset('assets/vendor/libs/select2/select2.css')}}" />
+<link rel="stylesheet" href="{{asset('assets/vendor/libs/tagify/tagify.css') }}"/>
+@endsection
+
+@section('vendor-script')
+<script src="{{asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.js') }}"></script>
+<script src="{{asset('assets/vendor/libs/select2/select2.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/tagify/tagify.js') }}"></script>
+@endsection
+
 @section('page-style')
 <style>
   .profile-pic {
@@ -22,16 +34,78 @@
     $('document').ready(function(){
       table_datatable('#table-documents', 0 , 'desc', 20);
 
+      $('#documentCategoryList').select2(data_select2({
+      placeholder: 'Select',
+      url: apiUrl + '/1e1d846660e051003dc76dd5385e19cf',
+      callback: (response) => response.Data.map(function(item) {
+          return {
+              id: item.id,
+              text: item.name,
+          }
+        })
+      }));
+
+      $('#documentTypeList').select2(data_select2({
+      placeholder: 'Select',
+      url: apiUrl + '/6e0a2791ef2515a50a5e2d76c2ad84c6',
+      callback: (response) => response.Data.map(function(item) {
+          return {
+              id: item.type_id,
+              text: item.type_name,
+          }
+        })
+      }));
+
+      $('#documentTypeSupportingList').select2(data_select2({
+      placeholder: 'Select',
+      url: apiUrl + '/adbaa6e121327260f52f22abc9c385d7',
+      callback: (response) => response.Data.map(function(item) {
+          return {
+              id: item.id,
+              text: item.name,
+          }
+        })
+      }));
+
+      $('#unitList').select2(data_select2({
+      placeholder: 'Select',
+      url: apiUrl + '/64d4f7003b9cc79b015f2abad3be857d/1/0/0/1',
+      callback: (response) => response.data.map(function(item) {
+          return {
+              id: item.worklocationid,
+              text: item.name,
+          }
+        })
+      }));
+
       $('.detail-document').click(function(){
         loading();
+        if ($(this).data('permission') == 1) {
+          $('#approval-scope').removeClass('d-none');
+          $('#approval-info').addClass('d-none');
+          $('#btnSubmit').removeClass('d-none');
+        } else {
+          $('#approval-scope').addClass('d-none');
+          $('#approval-info').removeClass('d-none');
+          $('#btnSubmit').addClass('d-none');
+        }
         $.ajax({
           url: apiUrl + '/20764598aa9148dd2e81dff88ab7e247/' + $(this).data('identity') + '/' + $(this).data('doc_category_id') + '/' + $(this).data('doc_type_id'),
           type: 'GET',
             success: function(res){
-            Swal.close();
             documentData = res.Data[0];
+            let EmployeeName = '';
+            $.ajax({
+              url: apiUrl + '/77a5b48a29591d1639eb4d02ed7fc07b/' + documentData.approval_final_by,
+              type: 'GET',
+              success: function(response){
+                Swal.close();
+                EmployeeApproval = response.Data[0];
+                $('#documentApprovalInfo').val(EmployeeApproval.fullname);
+                $('#detailDocumentModal').modal('show');
+              },
+            });
             console.log(documentData);
-            $('#detailDocumentModal').modal('show');
             $('#documentId').val(documentData.document_id);
             $('#employeeIdentifyNumber').val(documentData.identify_number);
             $('#employeeClassificationDetails').val(documentData.employment_status_name);
@@ -45,6 +119,9 @@
             $('#viewDocument').attr('href', documentData.url);
             $('#approvalDocumentStatus').val(documentData.approval_final_status == null ? 'null' : documentData.approval_final_status);
             $('#approvalDocumentComment').val(documentData.approval_final_comment);
+            $('#documentStatusInfo').html(documentData.approval_final_status == null ? '<span class="badge bg-primary">New Submission</span>' : (documentData.approval_final_status == 1 ? '<span class="badge bg-success">Approved</span>' : '<span class="badge bg-danger">Rejected</span>'));
+            $('#documentDateInfo').val(new Date(documentData.approval_final_date).toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' }));
+            $('#documentNotesInfo').html(documentData.approval_final_comment);
           },
           error: function(err){
             Swal.close();
@@ -110,8 +187,20 @@
               }
             });
           }
-        })
-      })
+        });
+      });
+
+      $('#filterBtn').click(function(){
+        $('#filterDocument').toggleClass('d-none');
+      });
+
+      $('#documentCategoryList').change(function(){
+        $('#docCategory').val($(this).text());
+      });
+
+      $('#documentTypeList').change(function(){
+        $('#docType').val($(this).text());
+      });
     });
   </script>
 @endsection
@@ -137,24 +226,70 @@
     <div>
       <form>
         <div class="input-group">
-            <input type="text" class="form-control" name="q" placeholder="Search"
-              value="{{ request()->q }}">
-              <button class="btn btn-outline-secondary" type="submit">
-                  <i class="fas fa-search"></i>
-              </button>
-              <a class="btn btn-primary" href="{{ route('manage-dokumen-pribadi.create') }}">
-                  <i class="fas fa-plus"></i>
-                  {{ lang('Add') }}
-              </a>
+          <a class="btn btn-sm btn-primary" href="{{ route('manage-dokumen-pribadi.create') }}">
+              <i class="fas fa-plus"></i>
+              {{ lang('Add') }}
+          </a>
+          <button class="btn btn-sm btn-secondary" id="filterBtn" type="button">{{ lang('Filter') }}</button>
         </div>
       </form>
     </div>
   </div>
   <div class="card-body">
+    <div class="mb-2 bg-secondary text-white {{ request('doccategoryid') || request('doctypeid') || request('docsupportid') || request('approvalstatus') || request('worklocationid') ? '' : 'd-none' }} rounded" id="filterDocument">
+      <form>
+        <div class="row px-2">
+          <div class="col-md-4">
+            <div class="mb-2">
+              <label class="form-label">{{ lang('Document').' '.lang('Category') }}</label>
+              <select class="form-select" name="doccategoryid" id="documentCategoryList">
+                @if (request('docCategory'))
+                  <option value="{{ request('doccategoryid') }}" selected>{{ request('docCategory') }}</option>
+                @endif
+                </select>
+              <input type="hidden" name="docCategory" id="docCategory" value="{{ request('docCategory') }}">
+            </div>
+            <div class="mb-2">
+              <label class="form-label">{{ lang('Approval').' '.lang('Status') }}</label>
+              <select class="form-select" name="approvalstatus" id="documentApprovalStatus">
+                <option value="">{{ lang('Select') }}</option>
+                <option value="1">{{ lang('Accepted') }}</option>
+                <option value="0">{{ lang('Rejected') }}</option>
+              </select>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="mb-2">
+              <label class="form-label">{{ lang('Document').' '.lang('Type') }}</label>
+              <select class="form-select" name="doctypeid" id="documentTypeList">
+                @if (request('docType'))
+                  <option value="{{ request('doctypeid') }}" selected>{{ request('docType') }}</option>
+                @endif
+              </select>
+              <input type="hidden" name="docType" id="docType" value="{{ request('docType') }}">
+            </div>
+            <div class="mb-2">
+              <label class="form-label">{{ lang('Units') }}</label>
+              <select class="form-select" name="worklocationid" id="unitList"></select>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="mb-2">
+              <label class="form-label">{{ lang('Type').' '.lang('Supporting') }}</label>
+              <select class="form-select" name="docsupportid" id="documentTypeSupportingList"></select>
+            </div>
+          </div>
+        </div>
+        <div class="text-end p-2">
+          <button class="btn btn-sm btn-success" type="submit">{{ lang('Apply') }}</button>
+          <a href="{{ route('employee-document.index') }}" class="btn btn-sm btn-danger">{{ lang('Reset') }}</a>
+        </div>
+      </form>
+    </div>
     <table class="table table-bordered" id="table-documents">
       <thead class="table-dark">
         <tr>
-          <th><input type="checkbox" id="checkAllDocument"></th>
+          {{-- <th class="{{ hasPermission('old-admin-sdm' ? '' : 'd-none') }}"><input type="checkbox" id="checkAllDocument"></th> --}}
           <th>{{ lang('Type') }}</th>
           <th>{{ lang('Nrp') }}</th>
           <th>{{ lang('Employee Name') }}</th>
@@ -168,7 +303,7 @@
       <tbody>
         @forelse ($response as $item)
         <tr>
-          <td><input type="checkbox"></td>
+          {{-- <td class="{{ hasPermission('old-admin-sdm' ? '' : 'd-none') }}"><input type="checkbox"></td> --}}
           <td>{{ $item->type_name }}</td>
           <td>{{ $item->identify_number }}</td>
           <td>{{ $item->fullname }}</td>
@@ -177,7 +312,7 @@
           <td>{{ $item->approval_final_date ? date('d-F-Y', strtotime($item->approval_final_date)) : '' }}</td>
           <td class="text-center">{!! $item->approval_final_status == null ? '<span class="badge bg-secondary"><i class="fa-solid fa-minus"></i></span>' : ($item->approval_final_status == 1 ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>') !!}</td>
           <td>
-            <button class="btn detail-document" data-identity="{{ $item->employee_identity_number }}" data-doc_category_id="{{ $item->document_category_id }}" data-doc_type_id="{{ $item->document_type_id }}" data-bs-toggle="tooltip" title="{{ lang('Detail') }}"><i class="text-info fas fa-info-circle"></i></button>
+            <button class="btn detail-document" data-identity="{{ $item->employee_identity_number }}" data-doc_category_id="{{ $item->document_category_id }}" data-doc_type_id="{{ $item->document_type_id }}" data-permission="{{ hasPermission('old-admin-sdm') ? 1 : 0 }}" data-bs-toggle="tooltip" title="{{ lang('Detail') }}"><i class="text-info fas fa-info-circle"></i></button>
             {{-- @if ($item->approval_final_status == 0)
             <a class="btn" href="" data-bs-toggle="tooltip" title="{{ lang('Edit') }}">
               <i class="text-warning fas fa-pen"></i>
@@ -259,17 +394,44 @@
               </div>
             </div>
           </div>
-          <div class="mb-1">
-            <label class="form-label">{{ lang('Approval').' '.lang('Status') }}</label>
-            <select class="form-select" name="approvalstatus" id="approvalDocumentStatus">
-              <option value="null">{{ lang('Choose') }}</option>
-              <option value="1">{{ lang('Accepted') }}</option>
-              <option value="0">{{ lang('Rejected') }}</option>
-            </select>
+          <div id="approval-scope" class="d-none">
+            <div class="mb-1">
+              <label class="form-label">{{ lang('Approval').' '.lang('Status') }}</label>
+              <select class="form-select" name="approvalstatus" id="approvalDocumentStatus">
+                <option value="null">{{ lang('Choose') }}</option>
+                <option value="1">{{ lang('Accepted') }}</option>
+                <option value="0">{{ lang('Rejected') }}</option>
+              </select>
+            </div>
+            <div class="mb-1">
+              <label class="form-label">{{ lang('Notes') }}</label>
+              <textarea class="form-control" name="approvalcomment" id="approvalDocumentComment"></textarea>
+            </div>
           </div>
-          <div class="mb-1">
-            <label class="form-label">{{ lang('Notes') }}</label>
-            <textarea class="form-control" name="approvalcomment" id="approvalDocumentComment"></textarea>
+          <div id="approval-info" class="d-none">
+            <div class="row">
+              <div class="col-md-6">
+                <div class="mb-1">
+                  <label class="form-label fw-bold">{{ lang('Status') }}</label>
+                  <br>
+                  <span id="documentStatusInfo"></span>
+                </div>
+                <div class="mb-1">
+                  <label class="form-label fw-bold">{{ lang('Approved').'/'.lang('Rejected').' '.lang('by') }}</label>
+                  <input type="text" readonly="" class="form-control-plaintext pt-0" id="documentApprovalInfo">
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="mb-1">
+                  <label class="form-label fw-bold">{{ lang('Date') }}</label>
+                  <input type="text" readonly="" class="form-control-plaintext pt-0" id="documentDateInfo">
+                </div>
+                <div class="mb-1">
+                  <label class="form-label fw-bold">{{ lang('Notes') }}</label>
+                  <textarea class="form-control-plaintext pt-0" id="documentNotesInfo"></textarea>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
         <div class="modal-footer">
