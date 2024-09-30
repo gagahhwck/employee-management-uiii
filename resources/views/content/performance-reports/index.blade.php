@@ -161,7 +161,7 @@
                             <td>{{ hari(date('N', strtotime($item->date))) }}, {{ tgl($item->date) }}</td>
                             <td class="text-center"><span class="badge {{ count($item->activities) == 0 ? 'bg-danger' : 'bg-info' }} rounded-circle">{{ count($item->activities) }}</span></td>
                             <td class="text-center">{!! $item->status_display !!}</td>
-                            <td class="text-center">{{ tgl(date('Y-m-d', strtotime($item->created_at))) }}<br>{{ date('H:i', strtotime($item->created_at)) }}</td>
+                            <td class="text-center">{{ date('Y-m-d', strtotime($item->created_at))) }}<br>{{ date('H:i', strtotime($item->created_at)) }}</td>
                             <td class="text-center">{{ tgl(date('Y-m-d', strtotime($item->updated_at))) }}<br>{{ date('H:i', strtotime($item->updated_at)) }}</td>
                             <td class="text-center">
                                 @if ($item->file_pdf && $item->status == 2)

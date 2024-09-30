@@ -2,8 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Exports\PayrollExport;
+use App\Exports\TaxExport;
 use Illuminate\Http\Request;
+use App\Exports\PayrollExport;
 use Maatwebsite\Excel\Facades\Excel;
 
 class ManagementPayrollController extends Controller
@@ -23,9 +24,10 @@ class ManagementPayrollController extends Controller
   public function run_payroll()
   {
     if (request('periode_penggajian_id')) {
-      $response = json_decode(http_request('get', '/penggajian', array_merge(['include' => 'gaji,user.mapping_employee_user.employee.position_history.position,user.mapping_employee_user.employee.employment_rank_function_history.employment_rank', 'filters' => ['periode_penggajian_id' => request('periode_penggajian_id')]],request()->all())));
-      $previews = json_decode(http_request('get', '/penggajian', array_merge(['include' => 'gaji,user.mapping_employee_user.employee.position_history.position,user.mapping_employee_user.employee.employment_rank_function_history.employment_rank', 'filters' => ['periode_penggajian_id' => request('periode_penggajian_id')], ['not_null_columns' => ['verified_by']]],request()->all())));
-      return view('content.payroll.run-payroll', compact('response', 'previews'));
+      $response = json_decode(http_request('get', '/penggajian', array_merge(['include' => 'gaji,user.mapping_employee_user.employee.position_history.position,user.mapping_employee_user.employee.employment_rank_function_history.employment_rank,from_verify_by', 'filters' => ['periode_penggajian_id' => request('periode_penggajian_id')]],request()->all())));
+      $previews = json_decode(http_request('get', '/penggajian', array_merge(['include' => 'gaji,user.mapping_employee_user.employee.position_history.position,user.mapping_employee_user.employee.employment_rank_function_history.employment_rank', 'filters' => ['not_null_columns' => 'verified_by', 'periode_penggajian_id' => request('periode_penggajian_id')]],request()->all())));
+      $taxes = json_decode(http_request('get', '/penggajian', array_merge(['include' => 'gaji,from_verify_by', 'filters' => ['not_null_columns' => 'verified_by', 'periode_penggajian_id' => request('periode_penggajian_id')]],request()->all())));
+      return view('content.payroll.run-payroll', compact('response', 'previews', 'taxes'));
     }
     return view('content.payroll.run-payroll');
   }
@@ -33,6 +35,11 @@ class ManagementPayrollController extends Controller
   public function export_excel()
   {
     return Excel::download(new PayrollExport, 'penggajian '.date('now').'.xlsx');
+  }
+
+  public function export_excel_tax()
+  {
+    return Excel::download(new TaxExport, 'Template Taxes-'.date('now').'.xlsx');
   }
 
   public function reports_payroll()
@@ -69,6 +76,12 @@ class ManagementPayrollController extends Controller
     $potongan = json_decode(http_request('get', '/gaji', array_merge(['get_all' => 'true', 'include' => 'gaji', 'filters' => ['penggajian_id' => $id, 'tipe_gaji_id' => 2] ], request()->all())))->data;
     $penggajian = json_decode(http_request('get', '/penggajian/'.$id, array_merge(['include' => 'user,bank_account'], request()->all())))->data;
     return view('content.payroll.detail-component-salary', compact('pendapatan', 'potongan', 'penggajian'));
+  }
+
+  public function basic_salary()
+  {
+    $response = json_decode(http_request('get', '/setting-gaji', array_merge(['include' => 'user,pendapatan,update_by,create_by,approve_by'],request()->all())));
+    return view('content.payroll.basic-salary', compact('response'));
   }
 
   public function manage_component()

@@ -180,7 +180,7 @@ $('document').ready(function(){
     Swal.fire({
       position: "center",
       icon: "success",
-      title: "All employee payroll has been run!",
+      title: "All Payroll Data has been run!",
       showConfirmButton: false,
       timer: 1500
     });
@@ -218,7 +218,7 @@ $('.btn-finish').click(function(){
       <a href="{{ route('home') }}">{{ lang('Home') }}</a>
     </li>
     <li class="breadcrumb-item">
-      <a href="javascript:void(0);">{{ lang('Employee Payroll') }}</a>
+      <a href="javascript:void(0);">{{ lang('Payroll Data') }}</a>
     </li>
     <li class="breadcrumb-item active">{{ lang('Setup Payroll') }}</li>
   </ol>

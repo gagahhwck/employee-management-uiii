@@ -57,5 +57,14 @@ class AppServiceProvider extends ServiceProvider
         return in_array($role, session('user')->role_names);
       }
     });
+
+    // Custom Blade directive for Rupiah format
+    Blade::directive('rupiah', function ($nominal) {
+      return "<?php echo 'Rp ' . number_format($nominal ?? 0, 0, ',', '.'); ?>";
+    });
+
+    Blade::directive('rupiah1', function ($nominal) {
+      return "<?php echo number_format($nominal ?? 0, 0, ',', '.'); ?>";
+    });
   }
 }

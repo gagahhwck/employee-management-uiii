@@ -127,24 +127,26 @@ $('document').ready(function(){
     } else {
       const form = $(this);
       const formDataPeriode = new FormData();
+      let schedule = $('#schedulePayroll').val();
+      let scheduleVarchar = schedule.toString();
       formDataPeriode.append('periode', $('#periodePayroll').val());
-      var schedule = $('#schedulePayroll').val();
-      var scheduleVarchar = schedule.toString();
       formDataPeriode.append('jadwal_pembayaran', scheduleVarchar);
       formDataPeriode.append('keterangan', $('#descPayroll').val() ?? "");
-      formDataPeriode.append('is_rutin', 1);
+      formDataPeriode.append('identity_card_number', $('#employeeLists').val());
+      formDataPeriode.append('is_regular', 1);
       formDataPeriode.append('_method', 'POST');
       $('#loadingModal').modal('show');
       $('#periodeModal').modal('hide');
       $.ajax({
-        url: apiUrl + '/periode-penggajian',
+        url: apiUrl + '/generate-payroll',
         type: 'POST',
         data: formDataPeriode,
         contentType: false,
         processData: false,
         success: function(response){
-          let resPeriodId = response.data.id;
-          getEmployeeSalary(0, resPeriodId, '');
+          // let resPeriodId = response.data.id;
+          // getEmployeeSalary(0, resPeriodId, '');
+          console.log(response);
         },
         error: function(res){
           Swal.close();
@@ -342,9 +344,6 @@ $('document').ready(function(){
                 <a href="`+baseUrl+`/data-pegawai/${value.identity_card_number}/edit?form-id=4" target="_blank">${value.fullname}</a>
               </div>
             </div>`);
-            if (value.fullname == 'SYAFRIZAL') {
-              console.log(value);
-            }
             bankNumberNull++;
           }
         });
@@ -429,7 +428,7 @@ $('document').ready(function(){
       <a href="{{ route('home') }}">{{ lang('Home') }}</a>
     </li>
     <li class="breadcrumb-item">
-      <a href="javascript:void(0);">{{ lang('Employee Payroll') }}</a>
+      <a href="javascript:void(0);">{{ lang('Payroll Data') }}</a>
     </li>
     <li class="breadcrumb-item active">{{ lang('Setup Payroll') }}</li>
   </ol>
@@ -506,7 +505,7 @@ $('document').ready(function(){
           </div>
             <div class="mb-2">
             <label class="form-label"></label>{{ lang('Schedule') }} <span class="text-danger">*</span></label>
-            <input class="form-control" type="date" name="periode" id="schedulePayroll" placeholder="{{ lang('Periode') }}">
+            <input class="form-control" type="date" name="jadwal_pembayaran" id="schedulePayroll" placeholder="{{ lang('Periode') }}">
           </div>
           <div class="mb-2">
             <label class="form-label"></label>{{ lang('Description') }}</label>
@@ -514,7 +513,7 @@ $('document').ready(function(){
           </div>
           <div class="mb-2">
             <label class="form-label"></label>{{ lang('Employees') }} <span class="text-danger">*</span></label>
-            <select class="form-control" name="user_id" id="employeeLists" multiple></select>
+            <select class="form-control" name="identity_card_number" id="employeeLists" multiple></select>
           </div>
           <button class="btn btn-sm btn-primary" id="allEmployees" type="button">{{ lang('All Employees') }}</button>
           <div class="text-center">
