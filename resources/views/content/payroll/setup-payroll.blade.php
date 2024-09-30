@@ -16,7 +16,6 @@
 @endsection
 
 @section('page-script')
-@include('content.payroll.scripts')
 <script>
 $('document').ready(function(){
   ajax_remove('.remove', response => location.reload());
@@ -132,11 +131,13 @@ $('document').ready(function(){
       formDataPeriode.append('periode', $('#periodePayroll').val());
       formDataPeriode.append('jadwal_pembayaran', scheduleVarchar);
       formDataPeriode.append('keterangan', $('#descPayroll').val() ?? "");
-      formDataPeriode.append('identity_card_number', $('#employeeLists').val());
+      let employeeList = $('#employeeLists').val();
+      employeeList.forEach(function(item){
+        formDataPeriode.append('identity_card_number[]', item);
+      });
       formDataPeriode.append('is_regular', 1);
       formDataPeriode.append('_method', 'POST');
-      $('#loadingModal').modal('show');
-      $('#periodeModal').modal('hide');
+      loading();
       $.ajax({
         url: apiUrl + '/generate-payroll',
         type: 'POST',
@@ -144,9 +145,12 @@ $('document').ready(function(){
         contentType: false,
         processData: false,
         success: function(response){
-          // let resPeriodId = response.data.id;
-          // getEmployeeSalary(0, resPeriodId, '');
-          console.log(response);
+          Swal.close();
+          $('#periodeModal').modal('hide');
+          $('#loadingModal').modal('show');
+          console.log(response.log_generate.id);
+
+          progress(response.log_generate.id);
         },
         error: function(res){
           Swal.close();
@@ -175,6 +179,30 @@ $('document').ready(function(){
       })
     }
   });
+
+  function progress(id) {
+    $.ajax({
+      url: apiUrl + '/log-generate/'+ id,
+      type: 'GET',
+      success: function(response){
+        console.log(response.data);
+        $('#progress').css('width', ((response.data.jumlah / response.data.total) * 100) + '%');
+        if (response.data.status === 1) {
+          progress(id);
+        } else {
+          $('#loadingModal').modal('hide');
+          Swal.fire({
+            position: "center",
+            icon: "success",
+            title: "Generate payroll success",
+            showConfirmButton: false,
+            timer: 1500
+          });
+          location.reload();
+        }
+      }
+    });
+  }
 
   $('#deleteAllPeriode').click(function(){
     if ($(this).is(':checked')) {
@@ -513,7 +541,7 @@ $('document').ready(function(){
           </div>
           <div class="mb-2">
             <label class="form-label"></label>{{ lang('Employees') }} <span class="text-danger">*</span></label>
-            <select class="form-control" name="identity_card_number" id="employeeLists" multiple></select>
+            <select class="form-control" name="identity_card_number[]" id="employeeLists" multiple></select>
           </div>
           <button class="btn btn-sm btn-primary" id="allEmployees" type="button">{{ lang('All Employees') }}</button>
           <div class="text-center">
