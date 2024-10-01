@@ -55,16 +55,16 @@
                     "url": "/pengaturan-penggajian"
                 },
                 {
-                  "name": "Tax Configuration",
-                  "slug": "payroll.tax-configuration",
-                  "permission": "old-admin-sdm",
-                  "url": "/konfigurasi-pajak"
-                },
-                {
                     "name": "Run Payroll",
                     "slug": "payroll.run-payroll",
                     "permission": "old-admin-sdm",
                     "url": "/jalankan-penggajian"
+                },
+                {
+                  "name": "Tax Configuration",
+                  "slug": "payroll.tax-configuration",
+                  "permission": "old-admin-sdm",
+                  "url": "/konfigurasi-pajak"
                 },
                 {
                     "name": "Employee Personal Salary",
