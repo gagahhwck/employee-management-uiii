@@ -293,6 +293,7 @@ $('document').ready(function(){
       let bankNumberNull = 0;
       let educationNull = 0;
       if (ResEmployees.length > 0) {
+        Swal.close();
         console.log(ResEmployees);
         $.each(ResEmployees, function(index, value){
           if (value.mapping_employee_user == null) {
@@ -378,7 +379,7 @@ $('document').ready(function(){
         });
       } else if (ResEmployees.length == 0) {
         console.log('Data not found '+ ResEmployees);
-
+        Swal.close();
         $('#importantModal').modal('hide');
         Swal.fire({
           position: "center",
