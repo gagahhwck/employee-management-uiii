@@ -397,19 +397,19 @@ $('document').ready(function(){
       $('.total-bank-account').html(bankNull);
       $('.total-bank-number').html(bankNumberNull);
       $('.total-education').html(educationNull);
-      if (emailNull == 0 && nrpNull == 0 && rankNull == 0 && workStartDateNull == 0 && positionNull == 0 && bankNull == 0 && bankNumberNull == 0 && educationNull) {
-        Swal.close();
-        Swal.fire({
-          position: "center",
-          icon: "success",
-          title: "All employee data is complete",
-          showConfirmButton: false,
-          timer: 1500
-        });
-      } else {
-        Swal.close();
-        $('#importantModal').modal('show');
-      }
+      // if (emailNull == 0 && nrpNull == 0 && rankNull == 0 && workStartDateNull == 0 && positionNull == 0 && bankNull == 0 && bankNumberNull == 0 && educationNull) {
+      //   Swal.close();
+      //   Swal.fire({
+      //     position: "center",
+      //     icon: "success",
+      //     title: "All employee data is complete",
+      //     showConfirmButton: false,
+      //     timer: 1500
+      //   });
+      // } else {
+      //   Swal.close();
+      //   $('#importantModal').modal('show');
+      // }
     },
   });
 
