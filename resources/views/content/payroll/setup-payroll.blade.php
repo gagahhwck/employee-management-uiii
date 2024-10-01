@@ -187,9 +187,9 @@ $('document').ready(function(){
         console.log('ini jumlah: ' + response.data.jumlah);
         console.log('ini total:' + response.data.total);
         $('#progress').css('width', ((response.data.jumlah / response.data.total) * 100) + '%');
-        if (response.data.status == 1) {
+        if (response.data.status === 1) {
           progress(id);
-        } else {
+        } else if (response.data.status === 2) {
           $('#loadingModal').modal('hide');
           Swal.fire({
             position: "center",
