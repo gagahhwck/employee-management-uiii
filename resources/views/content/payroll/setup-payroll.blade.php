@@ -295,7 +295,11 @@ $('document').ready(function(){
       if (ResEmployees.length > 0) {
         $.each(ResEmployees, function(index, value){
           if (value.mapping_employee_user == null) {
-            $('#importantModal').modal('show');
+            $('#importantModal').modal({
+              show: true,
+              keyboard: false,
+              backdrop: 'static'
+            });
             $('.email-employees').removeClass('d-none');
             $('.employees-email-list').append(`<div class="list-group-item">
               <div>
