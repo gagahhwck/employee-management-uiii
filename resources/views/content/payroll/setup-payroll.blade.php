@@ -88,7 +88,7 @@ $('document').ready(function(){
         },
     });
     $.ajax({
-      url: apiUrl + '/employees?include=mapping_employee_user.user&get_all=true',
+      url: apiUrl + '/employees?include=mapping_employee_user.user&get_all=true&active_status=1',
       method: 'GET',
       success: function(response) {
         Swal.close();
@@ -295,11 +295,7 @@ $('document').ready(function(){
       if (ResEmployees.length > 0) {
         $.each(ResEmployees, function(index, value){
           if (value.mapping_employee_user == null) {
-            $('#importantModal').modal({
-              show: true,
-              keyboard: false,
-              backdrop: 'static'
-            });
+            $('#importantModal').modal('show');
             $('.email-employees').removeClass('d-none');
             $('.employees-email-list').append(`<div class="list-group-item">
               <div>
