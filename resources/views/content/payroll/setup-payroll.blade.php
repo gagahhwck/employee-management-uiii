@@ -294,7 +294,6 @@ $('document').ready(function(){
       let educationNull = 0;
       if (ResEmployees.length > 0) {
         Swal.close();
-        console.log(ResEmployees);
         $.each(ResEmployees, function(index, value){
           if (value.mapping_employee_user == null) {
             $('#importantModal').modal('show');
