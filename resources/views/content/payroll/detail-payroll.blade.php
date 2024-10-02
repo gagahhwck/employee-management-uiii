@@ -217,7 +217,7 @@
     <li class="breadcrumb-item active">{{ lang('Detail Payroll') }}</li>
   </ol>
 </nav>
-<div class="card">
+<div class="card mb-3">
   <div class="card-header d-flex justify-content-between align-items-baseline">
     <div>
       <h5 class="card-title">{{ lang('Detail Payroll ') . date('F Y', strtotime($periode_penggajian->jadwal_pembayaran)) }}</h5>
@@ -225,7 +225,6 @@
     <div>
       <button class="btn btn-primary btn-sm add-periode-employees" data-bs-toggle="modal" data-bs-target="#periodeEmployeeModal">{{ lang('Add Bulk Employees').' in '.lang('Periode') }}</button>
       <button class="btn btn-sm btn-secondary add-employee" data-id_periode="{{ $periode_penggajian->id }}" data-bs-toggle="tooltip" title="Untuk Non Pegawai UIII">{{ lang('Add Non-employee') }}</button>
-      {{-- <button class="btn btn-success btn-sm import-paycut" data-bs-toggle="tooltip" title="import potongan">{{ lang('Import Paycut') }}</button> --}}
       <button class="btn btn-danger btn-sm remove-periode" data-bs-toggle="modal" data-url="{{ api_url('/periode-penggajian/' . $periode_penggajian->id) }}">{{ lang('Delete Periode') }}</button>
     </div>
   </div>
@@ -250,13 +249,11 @@
   </div>
   <div class="card-datatable">
     <div class="table-responsive">
-      <table class="table table-sm table-hover table-striped" id="table-employee-payroll">
+      <table class="table table-sm table-hover table-striped table-bordered">
         <thead class="table-dark">
           <tr>
             <th>{{ lang('No') }}</th>
-            <th>{{ lang('NRP') }}</th>
-            <th>{{ lang('Fullname') }}</th>
-            <th>{{ lang('Position') }}</th>
+            <th>{{ lang('Employee') }}</th>
             <th>{{ lang('Status') }}</th>
             <th>{{ lang('Action') }}</th>
           </tr>
@@ -265,10 +262,18 @@
           @foreach ($response->data as $item)
           <tr>
             <td class="text-center">{{ no($response,$loop) }}</td>
-            {{-- <td class="">{!! $item->nomor_slip ? '<a href="">' . $item->nomor_slip . '</a>' : '-'  !!}</td> --}}
-            <td class="text-center">{{ $item->nrp ?? '-' }}</td>
-            <td>{{ $item->nama }}</td>
-            <td>{{ $item->jabatan }}</td>
+            <td>
+              <div class="d-flex align-items-center">
+                <a class="me-2" href="{{ $item->user->avatar ? minio_url($item->user->avatar) : '/storage/noavatar.png' }}" data-fancybox>
+                  <img src="{{ $item->user->avatar ? minio_url($item->user->avatar) : '/storage/noavatar.png' }}" alt="Profile Picture" class="profile-img" style="width: 50px; height: 50px;">
+                </a>
+                <div style="">
+                    {{ $item->nama }}<br>
+                    <span class="text-muted" style="">{{ $item->user->mapping_employee_user->employee->employment_status_history->employee_identify_number ?? '' }}</span><br>
+                    <span class="text-muted" style="font-size: 12px">{{ $item->user->mapping_employee_user->employee->position_history->position->detail_name ? ucwords(strtolower($item->user->mapping_employee_user->employee->position_history->position->detail_name)) : '' }}</span>
+                </div>
+              </div>
+            </td>
             <td>{!! $item->status == 1 ? '<span class="badge bg-success">Paid</span>' : '<span class="badge bg-danger">Not Paid</span>' !!}</td>
             <td>
               <a class="btn px-1" data-bs-toggle="tooltip" title="{{ lang('Detail Salary Component') }}" href="{{ route('payroll.detail-component-employee', $item->id) }}"><i class="text-info fa-solid fa-circle-info"></i></a>
@@ -282,6 +287,44 @@
   </div>
   <div class="card-footer">
     @include('_partials.pagination', ['paginator' => $response])
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h5>{{ lang('Failed').' '.lang('Generate').' '.lang('Employees') }}</h5>
+  </div>
+  <div class="card-body table-responsive">
+    <table class="table table-bordered table-striped">
+      <thead>
+        <tr>
+          <th>{{ lang('No') }}</th>
+          <th>{{ lang('Employee') }}</th>
+          <th>{{ lang('Reason') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @forelse ($periode_penggajian->log_generate[0]->failed_log_generates as $failed_data)
+          <tr>
+            <td>{{ no($periode_penggajian->log_generate[0]->failed_log_generates, $loop) }}</td>
+            <td>
+              <div class="d-flex align-items-center">
+                <div style="">
+                    {{ $failed_data->employee->fullname }}<br>
+                    <span class="text-muted" style="">{{ $failed_data->employee?->employment_status_history?->employee_identify_number ?? '' }}</span><br>
+                    <span class="text-muted" style="font-size: 12px">{{ ucwords(strtolower($failed_data->employee?->position_history?->position?->detail_name ?? 'No Data')) }}</span>
+                </div>
+              </div>
+            </td>
+            <td>{{ $failed_data->reason }}</td>
+          </tr>
+        @empty
+          <tr>
+            <td colspan="3">{{ lang('No data Available') }}</td>
+          </tr>
+        @endforelse
+      </tbody>
+    </table>
   </div>
 </div>
 

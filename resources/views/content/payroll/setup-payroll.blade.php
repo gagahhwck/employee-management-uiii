@@ -476,14 +476,18 @@ $('document').ready(function(){
   </div>
   <div class="card-datatable">
     <div class="table-responsive">
-      <table class="table table-sm table-hover table-striped" id="table-payroll">
+      <table class="table table-sm table-hover table-striped table-bordered" id="table-payroll">
         <thead class="table-dark text-center">
           <tr>
             <th><input type="checkbox" id="deleteAllPeriode"></th>
             <th>{{ lang('No') }}</th>
             <th>{{ lang('Periode') }}</th>
-            <th>{{ lang('Employees generate') }}</th>
-            <th width=50%>{{ lang('Description') }}</th>
+            <th>{{ lang('Success').' '.lang('Generate') }}</th>
+            <th>{{ lang('Failed').' '.lang('Generate') }}</th>
+            <th>{{ lang('Total').' '.lang('Generate') }}</th>
+            <th>{{ lang('Description') }}</th>
+            <th>{{ lang('Created At') }}</th>
+            <th>{{ lang('Updated At') }}</th>
             <th width=20%>{{ lang('Action') }}</th>
           </tr>
         </thead>
@@ -494,7 +498,11 @@ $('document').ready(function(){
               <td class="text-center">{{ no($response,$loop) }}</td>
               <td class="text-center">{{ $item->periode }}</td>
               <td class="text-center">{{ count($item->penggajian) }}</td>
+              <td class="text-center">{{ $item->log_generate[0]->total ?? '-' }}</td>
+              <td class="text-center">{{ $item->log_generate[0] ? count($item->log_generate[0]->failed_log_generates) : '-' }}</td>
               <td>{!! $item->keterangan ?? '-' !!}</td>
+              <td>{{ date('d F Y', strtotime($item->created_at)) }}</td>
+              <td>{{ date('d F Y', strtotime($item->updated_at)) }}</td>
               <td class="p-0 text-center">
                 <a class="btn" href="{{ route('payroll.detail-payroll', $item->id) }}" data-bs-toggle="tooltip" title="{{ lang('detail periode') }}"><i class="text-info fa-solid fa-circle-info"></i></a>
                 <button class="btn px-1 edit-periode"
