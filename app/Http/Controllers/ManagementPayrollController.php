@@ -33,7 +33,7 @@ class ManagementPayrollController extends Controller
     if (request('periode_penggajian_id')) {
       $response = json_decode(http_request('get', '/penggajian', array_merge(['include' => 'gaji,user.mapping_employee_user.employee.position_history.position,user.mapping_employee_user.employee.employment_rank_function_history.employment_rank,from_verify_by', 'filters' => ['periode_penggajian_id' => request('periode_penggajian_id')]],request()->all())));
       $previews = json_decode(http_request('get', '/penggajian', array_merge(['include' => 'gaji,user.mapping_employee_user.employee.position_history.position,user.mapping_employee_user.employee.employment_rank_function_history.employment_rank', 'filters' => ['not_null_columns' => 'verified_by', 'periode_penggajian_id' => request('periode_penggajian_id')]],request()->all())));
-      $taxes = json_decode(http_request('get', '/penggajian', array_merge(['include' => 'gaji,from_verify_by', 'filters' => ['not_null_columns' => 'verified_by', 'periode_penggajian_id' => request('periode_penggajian_id')]],request()->all())));
+      $taxes = json_decode(http_request('get', '/penggajian', array_merge(['include' => 'gaji,from_verify_by', 'filters' => ['not_null_columns' => 'verified_by', 'periode_penggajian_id' => request('periode_penggajian_id'), 'get_all' => 'true']],request()->all())));
       return view('content.payroll.run-payroll', compact('response', 'previews', 'taxes'));
     }
     return view('content.payroll.run-payroll');
