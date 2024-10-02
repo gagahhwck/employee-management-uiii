@@ -498,8 +498,8 @@ $('document').ready(function(){
               <td class="text-center">{{ no($response,$loop) }}</td>
               <td class="text-center">{{ $item->periode }}</td>
               <td class="text-center">{{ count($item->penggajian) }}</td>
-              <td class="text-center">{{ $item->log_generate[0]->total ?? '-' }}</td>
               <td class="text-center">{{ $item->log_generate[0] ? count($item->log_generate[0]->failed_log_generates) : '-' }}</td>
+              <td class="text-center">{{ $item->log_generate[0]->total ?? '-' }}</td>
               <td>{!! $item->keterangan ?? '-' !!}</td>
               <td>{{ date('d F Y', strtotime($item->created_at)) }}</td>
               <td>{{ date('d F Y', strtotime($item->updated_at)) }}</td>
