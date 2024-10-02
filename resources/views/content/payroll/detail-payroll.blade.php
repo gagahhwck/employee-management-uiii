@@ -105,7 +105,7 @@
 
     $('#formPeriode').submit(function(e){
       e.preventDefault();
-      if($('#employeeLists').val().length == 0) {
+      if($('#employeeLists').val().length == 0 || $('#jadwal_pembayaran').val() == '') {
         Swal.fire({
           icon: "error",
           title: "Error",
@@ -114,11 +114,85 @@
           timer: 1500
         });
       } else {
-        $('#loadingModal').modal('show');
-        $('#periodeEmployeeModal').modal('hide');
-        getEmployeeSalary(0, "{{ $periode_penggajian->id }}", '');
+        const form = $(this);
+        const formDataPeriode = new FormData();
+        let schedule = $('#jadwal_pembayaran').val();
+        let scheduleVarchar = schedule.toString();
+        formDataPeriode.append('periode', $('#jadwal_pembayaran').val());
+        formDataPeriode.append('jadwal_pembayaran', scheduleVarchar);
+        formDataPeriode.append('keterangan', $('#descPayroll').val() ?? "");
+        let employeeList = $('#employeeLists').val();
+        employeeList.forEach(function(item){
+          formDataPeriode.append('identity_card_number[]', item);
+        });
+        formDataPeriode.append('is_regular', 1);
+        formDataPeriode.append('_method', 'POST');
+        loading();
+        $.ajax({
+          url: apiUrl + '/generate-payroll',
+          type: 'POST',
+          data: formDataPeriode,
+          contentType: false,
+          processData: false,
+          success: function(response){
+            Swal.close();
+            $('#periodeModal').modal('hide');
+            $('#loadingModal').modal('show');
+            progress(response.log_generate.id);
+          },
+          error: function(res){
+            Swal.close();
+            $.each((JSON.parse(res.responseText).data), function(i, e) {
+              toastr.error(e);
+              if (!$(form).find("[name='" + i + "']").hasClass('is-invalid')) {
+                $(form).find("[name='" + i + "']").addClass('is-invalid');
+                $(form).find("[name='" + i + "']").siblings('.invalid-feedback').html(e);
+                if ($(form).find("[name='" + i + "']").is(':radio')) {
+                    $(form).find("[name='" + i + "']").parent().parent()
+                        .siblings(
+                            '.invalid-feedback').html(e);
+                }
+                if ($(form).find("[name='" + i + "']").is(':checkbox')) {
+                    $(form).find("[name='" + i + "']").parent().parent()
+                        .siblings(
+                            '.invalid-feedback').html(e);
+                }
+                if (focus) {
+                    $(form).find("[name='" + i + "']").focus();
+                    focus = false;
+                }
+              }
+            });
+          }
+        })
       }
     });
+
+    function progress(id) {
+      $.ajax({
+        url: apiUrl + '/log-generate/'+ id,
+        type: 'GET',
+        success: function(response){
+          console.log('response:' + response.data);
+          console.log('ini jumlah: ' + response.data.jumlah);
+          console.log('ini total:' + response.data.total);
+          $('#progress').css('width', ((response.data.jumlah / response.data.total) * 100) + '%');
+          if (response.data.status == 1 || response.data.status == 0) {
+            progress(id);
+          } else {
+            $('#loadingModal').modal('hide');
+            Swal.fire({
+              position: "center",
+              icon: "success",
+              title: "Generate payroll success",
+              showConfirmButton: false,
+              timer: 1500
+            });
+            location.reload();
+          }
+        }
+      });
+    }
 
     $('#form-employment').submit(function(e){
       e.preventDefault();
@@ -192,12 +266,6 @@
         }
       });
     });
-
-    // $('#import-paycut').submit(function(e){
-    //   e.preventDefault();
-    //   const form = $(this);
-    //   const formImport = new FormData();
-    // });
   });
 </script>
 @endsection
@@ -310,9 +378,11 @@
             <td>
               <div class="d-flex align-items-center">
                 <div style="">
+                  <a href="{{ route('data-pegawai.edit', $failed_data->employee->identity_card_number) }}" target="_blank">
                     {{ $failed_data->employee->fullname }}<br>
                     <span class="text-muted" style="">{{ $failed_data->employee?->employment_status_history?->employee_identify_number ?? '' }}</span><br>
                     <span class="text-muted" style="font-size: 12px">{{ ucwords(strtolower($failed_data->employee?->position_history?->position?->detail_name ?? 'No Data')) }}</span>
+                  </a>
                 </div>
               </div>
             </td>
@@ -329,8 +399,6 @@
 </div>
 
 @include('content.payroll.modals.non-employment')
-
-@include('content.payroll.modals.import-potongan')
 
 <div class="modal fade" id="periodeEmployeeModal" data-bs-backdrop="static" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-xl">
