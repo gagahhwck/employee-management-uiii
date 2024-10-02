@@ -11,7 +11,7 @@ class ManagementPayrollController extends Controller
 {
   public function setup_payroll()
   {
-    $response = json_decode(http_request('get', '/periode-penggajian', array_merge(['include' => 'penggajian'], request()->all())));
+    $response = json_decode(http_request('get', '/periode-penggajian', array_merge(['include' => 'penggajian,log_generate.failed_log_generates.employee'], request()->all())));
     return view('content.payroll.setup-payroll', compact('response'));
   }
 

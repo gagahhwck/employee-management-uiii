@@ -286,11 +286,11 @@ $('document').ready(function(){
     <div class="line">
       <i class="bx bx-chevron-right"></i>
     </div>
-    @include('content.payroll.step', ['id' => 'tax-review', 'no' => '4', 'icon' => '<i class="fa-solid fa-4"></i>','title' => 'Tax Review'])
+    {{-- @include('content.payroll.step', ['id' => 'tax-review', 'no' => '4', 'icon' => '<i class="fa-solid fa-4"></i>','title' => 'Tax Review'])
     <div class="line">
       <i class="bx bx-chevron-right"></i>
-    </div>
-    @include('content.payroll.step', ['id' => 'payroll-summary', 'no' => '5', 'icon' => '<i class="fa-solid fa-5"></i>','title' => 'Summary'])
+    </div> --}}
+    @include('content.payroll.step', ['id' => 'payroll-summary', 'no' => '4', 'icon' => '<i class="fa-solid fa-4"></i>','title' => 'Summary'])
   </div>
 
   <div id="wizard-checkout-form" class="bs-stepper-content border-top">
@@ -399,142 +399,9 @@ $('document').ready(function(){
       @endif
     </div>
 
-    <!-- tax review -->
-    <div id="tax-review" class="content">
-      <div class="text-end mb-3">
-        <button class="btn btn-outline-secondary import-tax" type="button" data-periode_id="{{ request('periode_penggajian_id') }}">{{ lang('Import').' '.lang('Tax') }}</button>
-      </div>
-      @if (request('periode_penggajian_id'))
-        <div class="table-responsive mb-2">
-          <table id="table-payroll" class="table table-sm table-striped table-hover">
-            <thead class="table-dark">
-              <tr>
-                <th>Nama</th>
-                @if (isset($taxes->data[0]->gaji))
-                  @foreach ($taxes->data[0]->gaji as $gaji)
-                      <th>{{ $gaji->keterangan }}</th>
-                  @endforeach
-                @endif
-                <th>Gaji Nett</th>
-                <th>Tunjangan Nett</th>
-                <th>Potongan Nett</th>
-                <th>total</th>
-                <th>Updated By</th>
-              </tr>
-            </thead>
-            <tbody>
-              @foreach ($taxes->data as $tax)
-                <tr>
-                <td class="align-middle">
-                  <div class="d-inline-flex align-items-center">
-                    <div>
-                      <span class="mb-0">{{ $tax->nama }}</span>
-                      <div class="name mb-0 text-muted" style="font-size: 12px">{{ $tax->jabatan }}</div>
-                      <span class="badge bg-label-info">{{ $tax->golongan }}</span>
-                    </div>
-                  </div>
-                </td>
-                @foreach ($tax->gaji as $gaji)
-                  <td>@rupiah($gaji->nominal)</td>
-                @endforeach
-                <td>@rupiah($tax->gaji_pokok_nett)</td>
-                <td>@rupiah($tax->tunjangan_nett)</td>
-                <td>@rupiah($tax->potongan_nett)</td>
-                <td>@rupiah($tax->total_nett)</td>
-                <td>{{ $tax->from_verify_by ? $tax->from_verify_by->name : '-' }}</td>
-              </tr>
-              @endforeach
-            </tbody>
-          </table>
-        </div>
-        <div class="text-center">
-          <button class="btn btn-sm btn-primary btn-prev" data-id="4" type="button">{{ lang('Back') }}</button>
-          <button class="btn btn-sm btn-primary btn-summary" data-id="5" data-periode_id="{{ request('periode_penggajian_id') }}" type="button">{{ lang('Next') }}</button>
-        </div>
-      @endif
-
-    </div>
-
     <!-- summary -->
     <div id="payroll-summary" class="content">
       <h5 class="text-center">{{ lang('Payroll proccess is completed') }}</h5>
-      {{-- <p>{{ lang('Here is your summary report') }}</p> --}}
-      <div class="accordion mt-3 accordion-header-primary" id="accordionWithIcon">
-        {{-- <div class="accordion-item card">
-          <h2 class="accordion-header d-flex align-items-center">
-            <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#salary-detail" aria-expanded="false">
-              <i class="bx bx-briefcase me-2"></i>
-              {{ lang('Salary Detail') }}
-            </button>
-          </h2>
-          <div id="salary-detail" class="accordion-collapse collapse">
-            <div class="accordion-body">
-              Dessert ice cream donut oat cake jelly-o pie sugar plum cheesecake. Bear claw dragée oat cake dragée ice
-              cream
-              halvah tootsie roll. Danish cake oat cake pie macaroon tart donut gummies. Jelly beans candy canes carrot
-              cake.
-              Fruitcake chocolate chupa chups.
-            </div>
-          </div>
-        </div> --}}
-
-        <div class="accordion-item card">
-          <h2 class="accordion-header d-flex align-items-center">
-            <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#payslip" aria-expanded="false">
-              <i class="bx bx-briefcase me-2"></i>
-              {{ lang('Payslip') }}
-            </button>
-          </h2>
-          <div id="payslip" class="accordion-collapse collapse">
-            <div class="accordion-body table-responsive">
-              <table class="table table-bordered table-striped">
-                <thead class="table-dark">
-                  <tr>
-                    <th><input type="checkbox"></th>
-                    <th>{{ lang('Employee') }}</th>
-                    <th>{{ lang('') }}</th>
-                  </tr>
-                </thead>
-              </table>
-            </div>
-          </div>
-        </div>
-
-        {{-- <div class="accordion-item card">
-          <h2 class="accordion-header d-flex align-items-center">
-            <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#tax-detail" aria-expanded="false">
-              <i class="bx bx-briefcase me-2"></i>
-              {{ lang('Tax Detail') }}
-            </button>
-          </h2>
-          <div id="tax-detail" class="accordion-collapse collapse">
-            <div class="accordion-body">
-              Dessert ice cream donut oat cake jelly-o pie sugar plum cheesecake. Bear claw dragée oat cake dragée ice
-              cream
-              halvah tootsie roll. Danish cake oat cake pie macaroon tart donut gummies. Jelly beans candy canes carrot
-              cake.
-              Fruitcake chocolate chupa chups.
-            </div>
-          </div>
-        </div> --}}
-
-        {{-- <div class="accordion-item card">
-          <h2 class="accordion-header d-flex align-items-center">
-            <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#other-reports" aria-expanded="false">
-              <i class="bx bx-gift me-2"></i>
-              {{ lang('Other Report') }}
-            </button>
-          </h2>
-          <div id="other-reports" class="accordion-collapse collapse">
-            <div class="accordion-body">
-              Oat cake toffee chocolate bar jujubes. Marshmallow brownie lemon drops cheesecake. Bonbon gingerbread
-              marshmallow
-              sweet jelly beans muffin. Sweet roll bear claw candy canes oat cake dragée caramels. Ice cream wafer danish
-              cookie caramels muffin.
-            </div>
-          </div>
-        </div> --}}
-      </div>
       <div class="text-center">
         <button class="btn btn-sm btn-success btn-finish" type="button">{{ lang('Finish') }}</button>
       </div>

@@ -189,7 +189,7 @@ $('document').ready(function(){
         $('#progress').css('width', ((response.data.jumlah / response.data.total) * 100) + '%');
         if (response.data.status === 1) {
           progress(id);
-        } else if (response.data.status === 2) {
+        } else {
           $('#loadingModal').modal('hide');
           Swal.fire({
             position: "center",
