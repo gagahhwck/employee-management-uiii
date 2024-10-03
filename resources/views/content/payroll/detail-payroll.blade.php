@@ -332,8 +332,8 @@
             <td class="text-center">{{ no($response,$loop) }}</td>
             <td>
               <div class="d-flex align-items-center">
-                <a class="me-2" href="{{ $item->user->avatar ? minio_url($item->user->avatar) : '/storage/noavatar.png' }}" data-fancybox>
-                  <img src="{{ $item->user->avatar ? minio_url($item->user->avatar) : '/storage/noavatar.png' }}" alt="Profile Picture" class="profile-img" style="width: 50px; height: 50px;">
+                <a class="me-2" href="{{ $item->user->avatar ? minio_url($item->user->avatar) : '' }}" data-fancybox>
+                  <img src="{{ $item->user->avatar ? minio_url($item->user->avatar) : '' }}" alt="Profile Picture" class="profile-img" style="width: 50px; height: 50px;">
                 </a>
                 <div style="">
                     {{ $item->nama }}<br>

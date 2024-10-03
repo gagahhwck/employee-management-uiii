@@ -516,7 +516,7 @@ $('document').ready(function(){
             </tr>
           @empty
             <tr>
-              <td colspan="6" class="text-center">{{ lang('Data not found') }}</td>
+              <td colspan="10" class="text-center">{{ lang('Data not found') }}</td>
             </tr>
           @endforelse
         </tbody>
