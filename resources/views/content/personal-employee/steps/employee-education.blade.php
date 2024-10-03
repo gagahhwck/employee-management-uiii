@@ -12,7 +12,7 @@
                 type="button" class="btn btn-sm btn-primary add-education"
                 data-bs-toggle="modal"
                 data-id="{{ $data->employee_identity_number }}"
-                data-employee_name="{{ $employee[0]->name ?? '' }}"
+                data-employee_name="{{ $data->fullname }}"
                 data-bs-target="#educationModal">
                   <i class="fas fa-plus"></i> {{ lang('Add Data') }}
             </button>
