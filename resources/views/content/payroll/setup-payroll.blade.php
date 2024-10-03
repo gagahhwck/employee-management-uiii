@@ -136,6 +136,7 @@ $('document').ready(function(){
         formDataPeriode.append('identity_card_number[]', item);
       });
       formDataPeriode.append('is_regular', 1);
+      formDataPeriode.append('status', 0);
       formDataPeriode.append('_method', 'POST');
       loading();
       $.ajax({
