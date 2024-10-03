@@ -27,6 +27,7 @@
       $('#title-data').text(`{{ lang('Add Data') }}`);
       $('.btn-data').html(`{{ lang('Add') }}`);
       $('#employeeId').html('');
+      $('#employeeId').attr('disabled', false);
       $('#skGaji').val('');
       $('#expiredDate').val('');
       $('.btn-data').removeClass('btn-warning');

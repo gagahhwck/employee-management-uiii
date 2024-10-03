@@ -408,7 +408,6 @@ $('document').ready(function(){
                     @endforeach
                 @endif
                 <th>{{ lang('Total') }}</th>
-                {{-- <th>{{ lang('Action') }}</th> --}}
               </tr>
             </thead>
             <tbody>
