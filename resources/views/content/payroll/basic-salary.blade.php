@@ -182,7 +182,7 @@
             <td class="text-center">{{ no($response,$loop) }}</td>
             <td class="align-middle">{{ $item->user->name }}</td>
               <td>@rupiah($item->pendapatan->nominal)</td>
-              <td>{!! $item->sk_gaji ? '<a href="'.$item->sk_gaji.'" data-fancybox><i class="fa-solid fa-file-contract"></i></a>' : '-' !!}</td>
+              <td>{!! $item->sk_gaji ? '<a href="'.minio_url($item->sk_gaji).'" data-fancybox><i class="fa-solid fa-file-contract"></i></a>' : '-' !!}</td>
               <td>{{ $item->tanggal_berlaku_sk_gaji ? tgl(date('Y-m-d', strtotime($item->tanggal_berlaku_sk_gaji))) : '-' }}</td>
               <td>{{ $item->create_by->nick_name ?? '-' }}</td>
               <td>{{ $item->update_by->nick_name ?? '-' }}</td>
@@ -195,7 +195,7 @@
                 data-id="{{ $item->id }}"
                 data-employee="{{ $item->user->name }}"
                 data-user_id="{{ $item->user_id }}"
-                data-document="{{ $item->sk_gaji }}"
+                data-document="{{ minio_url($item->sk_gaji) }}"
                 data-expired="{{ $item->tanggal_berlaku_sk_gaji }}"
                 title="{{ lang('Edit Data') }}">
                   <i class="text-warning fa-solid fa-pen-to-square"></i>
