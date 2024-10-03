@@ -21,6 +21,35 @@
 @section('page-style')
 <link rel="stylesheet" href="{{asset('assets/vendor/css/pages/wizard-ex-checkout.css')}}" />
 <style>
+    .sticky-cols-container {
+        overflow-x: auto;
+    }
+
+    .sticky-cols-table th,
+    .sticky-cols-table td {
+        white-space: nowrap;
+    }
+
+    .sticky-cols-table th.sticky,
+    .sticky-cols-table td.sticky {
+        position: sticky;
+        left: 0;
+        z-index: 2; /* Ensure it's above other columns */
+    }
+    .sticky-cols-table th.sticky-1,
+    .sticky-cols-table td.sticky-1 {
+        position: sticky;
+        left: 30px;
+        z-index: 2; /* Ensure it's above other columns */
+    }
+
+    table thead th {
+        padding: 3px;
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        width: 25vw;
+    }
   .circle {
     width: 80px; /* adjust as needed */
     height: 80px; /* adjust as needed */
@@ -307,13 +336,12 @@ $('document').ready(function(){
         @endpermission
       </div>
       @if (request('periode_penggajian_id'))
-      <div class="table-responsive mb-2">
-        <table id="table-payroll-validate" class="table table-sm table-striped table-hover">
+      <div class="table-responsive mb-2 sticky-cols-container">
+        <table id="table-payroll-validate" class="table table-sm table-striped table-hover sticky-cols-table">
           <thead class="table-dark">
             <tr>
-              <th><input type="checkbox" id="checkAllValidation"></th>
-              <th>No</th>
-              <th>Employee</th>
+              <th class="sticky"><input type="checkbox" id="checkAllValidation"></th>
+              <th class="sticky-1">Employee</th>
               @if (isset($response->data[0]->gaji))
                   @foreach ($response->data[0]->gaji as $gaji)
                       <th>{{ $gaji->keterangan }}</th>
@@ -325,9 +353,8 @@ $('document').ready(function(){
           <tbody>
             @foreach ($response->data as $item)
             <tr>
-              <td><input class="{{ $item->verified_by != null ? 'disabled' : 'checkEachValidation' }}" type="checkbox" name="id" data-user_id="{{ $item->user_id }}" value="{{ $item->id }}" {{ $item->verified_by != null ? 'disabled' : '' }}></td>
-              <td>{{ no($response,$loop) }}</td>
-              <td class="align-middle">
+              <td class="sticky"><input {{ $item->verified_by != null ? 'disabled' : 'checkEachValidation' }}" type="checkbox" name="id" data-user_id="{{ $item->user_id }}" value="{{ $item->id }}" {{ $item->verified_by != null ? 'disabled' : '' }}></td>
+              <td class="sticky-1 align-middle">
                   <div class="d-inline-flex align-items-center">
                       <div>
                           <span class="mb-0">
@@ -368,11 +395,11 @@ $('document').ready(function(){
         @endpermission
       </div>
       @if (request('periode_penggajian_id'))
-        <div class="table-responsive mb-2">
-          <table id="table-payroll" class="table table-sm table-striped table-hover">
+        <div class="table-responsive mb-2 sticky-cols-container">
+          <table id="table-payroll" class="table table-sm table-striped table-hover sticky-cols-container">
             <thead class="table-dark">
               <tr>
-                <th>Employee</th>
+                <th class="sticky">Employee</th>
                 @if (isset($previews->data[0]->gaji))
                     @foreach ($previews->data[0]->gaji as $gaji)
                         <th>{{ $gaji->keterangan }}</th>
