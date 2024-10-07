@@ -57,11 +57,11 @@ class ManagementPayrollController extends Controller
   public function personal_payroll()
   {
     $employee_indentity = session('user')->mapping_employee_user->employee->identity_card_number;
-    $personal = json_decode(http_request('get', '/77a5b48a29591d1639eb4d02ed7fc07b/'.$employee_indentity, request()->all()))->Data[0];
-    $rank = json_decode(http_request('get', '/af242c955b79a62d78df57ea84168e42/'. $employee_indentity, request()->all()))->data;
+    $personal = json_decode(http_request('get', '/77a5b48a29591d1639eb4d02ed7fc07b/'.$employee_indentity))->Data[0];
+    $rank = json_decode(http_request('get', '/af242c955b79a62d78df57ea84168e42/'. $employee_indentity))->data;
     $rank = isset($rank[0]) ? $rank[0] : null;
-    $payroll = json_decode(http_request('get', '/penggajian', array_merge(['include' => 'periode_penggajian', 'filters' => ['user_id' => session('user')->email],'filters' => ['status' => 1]],request()->all())))->data;
-    return view('content.payroll.personal-payroll', compact('personal','rank','payroll'));
+    $reports = json_decode(http_request('get', '/penggajian', array_merge(['include' => 'gaji,periode_penggajian', 'filters' => ['user_id' => session('user')->email],'status' => '3', 'periode_penggajian_id' => request('periode_penggajian_id', null)])));
+    return view('content.payroll.personal-payroll', compact('personal','rank','reports'));
   }
 
   public function manage_employee_payroll()

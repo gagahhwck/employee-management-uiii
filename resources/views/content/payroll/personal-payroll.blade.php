@@ -33,30 +33,82 @@
 @section('page-script')
 <script>
   $(document).ready(function() {
-    $('.detail-payroll').on('click', function() {
-      $('#detailPayrollModal').modal('show');
-    });
-
     $('#periodList').select2(data_select2({
       placeholder: 'Select',
-      url: apiUrl + '/periode-penggajian',
+      url: apiUrl + '/periode-penggajian?filters[status]=3',
       callback: (response) => response.data.map(function(item) {
           return {
               id: item.id,
-              text: item.jadwal_pembayaran,
+              text: item.keterangan,
           }
         })
     }));
+
+    $('#detailPayroll').click(function(){
+      let id = $(this).data('id');
+      loading();
+      $.ajax({
+        url: apiUrl + '/penggajian/' + id + '?include=gaji,periode_penggajian',
+        type: 'GET',
+        success: function(response){
+          Swal.close();
+          const data = response.data;
+          $('#periodeDate').html(data.periode_penggajian.keterangan);
+          $('#employeeName').html(data.nama);
+          $('#employeeNrp').html(data.nrp);
+          $('#employeePosition').html(data.jabatan);
+          $('#employeeInpassing').html(data.golongan);
+          $('#employeeTax').html(data.npwp ?? '-');
+          $('#totalPendapatan').html(totalPendapatan);
+
+          pendapatan = data.gaji.filter((item)=> item.tipe_gaji_id == 1);
+          $('#pendapatanPayroll').html('');
+          pendapatan.map((item) => {
+            console.log(item.nominal);
+
+            $('#pendapatanPayroll').append(`
+              <tr>
+                <th>${item.keterangan}</th>
+                <td>${formatIDR(item.nominal)}</td>
+              </tr>
+            `);
+          });
+          potongan = data.gaji.filter((item)=> item.tipe_gaji_id == 2);
+          $('#potonganPayroll').html('');
+          potongan.map((item) => {
+            $('#potonganPayroll').append(`
+              <tr>
+                <th>${item.keterangan}</th>
+                <td>${formatIDR(item.nominal)}</td>
+              </tr>
+            `);
+          });
+          $('#detailPayrollModal').modal('show');
+        }
+      });
+    });
 
     $('#periodList').change(function(){
       let search = $(this).val();
       let url = "{{ route('payroll.personal-payroll') }}";
       if (search) {
-        url += '?q=' + search;
+        url += '?periode_penggajian_id=' + search;
       }
       window.location.href = url;
     });
   });
+
+  function formatIDR(value) {
+    const num = parseFloat(value);
+    if (num === 0) {
+      return '0';
+    }
+    if (num % 1 !== 0) {
+      return `${num.toLocaleString('id-ID', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
+    } else {
+      return `${num.toLocaleString('id-ID', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
+    }
+  }
 </script>
 @endsection
 
@@ -136,27 +188,22 @@
             <thead class="table-dark">
               <tr>
                 <th>{{ lang('No') }}</th>
-                <th>{{ lang('Period') }}</th>
-                <th>{{ lang('Income') }}</th>
-                <th>{{ lang('Income Cut') }}</th>
+                <th>{{ lang('Date').' '.lang('Payroll') }}</th>
+                <th>{{ lang('Description') }}</th>
                 <th>{{ lang('Status') }}</th>
-                <th>{{ lang('Created At') }}</th>
-                <th>{{ lang('Updated At') }}</th>
                 <th>{{ lang('Action') }}</th>
               </tr>
             </thead>
             <tbody>
-              @forelse ($payroll as $item)
+              @forelse ($reports->data as $report)
               <tr>
-                <td>{{ no($payroll,$loop) }}</td>
-                <td>{{ $item->periode_penggajian->periode ?? '-' }}</td>
-                <td>{{ '-' }}</td>
-                <td>{{ '-' }}</td>
-                <td>{{ '-' }}</td>
-                <td>{{ date('d M Y', strtotime($item->created_at)) }}</td>
-                <td>{{ date('d M Y', strtotime($item->updated_at)) }}</td>
+                <td>{{ no($reports,$loop) }}</td>
+                <td>{{ tgl($report->periode_penggajian->jadwal_pembayaran) }}</td>
+                <td>{{ $report->periode_penggajian?->keterangan ?? '-' }}</td>
+                <td>{!! $report->periode_penggajian?->status_display ?? '-'!!}</td>
                 <td>
-                  <a href="" data-fancybox><i class="text-info fas fa-info-circle"></i></a>
+                  <a href=""></a>
+                  <button class="btn" id="detailPayroll" data-id="{{ $report->id }}"><i class="text-info fas fa-info-circle"></i></button>
                 </td>
               </tr>
               @empty

@@ -98,8 +98,45 @@ $('document').ready(function(){
   });
 
   $('.btn-nextt').click(function(){
+    const pageId = $(this).data('id');
     loading();
-    location.href = baseUrl + '/jalankan-penggajian?form-id='+$(this).data('id')+'&periode_penggajian_id=' + $('#selectPeriode').val();
+    $.ajax({
+      url: apiUrl + '/periode-penggajian/' + $('#selectPeriode').val(),
+      type: 'GET',
+      success: function(response){
+        periode = response.data;
+        $.ajax({
+          url: apiUrl + '/periode-penggajian',
+          type: 'post',
+          data: {
+            id: periode.id,
+            periode: periode.periode,
+            keterangan: periode.keterangan,
+            jadwal_pembayaran: periode.jadwal_pembayaran,
+            is_regular: periode.is_regular,
+            status: 1,
+          },
+          success: function(response){
+            Swal.fire({
+              position: "center",
+              icon: "success",
+              title: "Payroll has been started!",
+              showConfirmButton: false,
+            });
+            location.href = baseUrl + '/jalankan-penggajian?form-id='+pageId+'&periode_penggajian_id=' + response.data.id;
+          },
+          error: function(error){
+            Swal.fire({
+              position: "center",
+              icon: "error",
+              title: error.responseJSON.message,
+              showConfirmButton: false,
+              timer: 1500
+            });
+          }
+        });
+      }
+    });
   });
 
   $('#checkAllValidation').click(function(){
@@ -155,48 +192,83 @@ $('document').ready(function(){
     const id = $(this).data('id');
     loading();
     $.ajax({
-      url: apiUrl + `/penggajian?include=gaji,user.mapping_employee_user.employee.position_history.position,user.mapping_employee_user.employee.employment_rank_function_history.employment_rank&filters[periode_penggajian_id]=${periodeId}&filters[not_null_columns]=verified_by&get_all=true`,
+      url: apiUrl + '/periode-penggajian/' + periodeId,
       type: 'GET',
       success: function(response){
-        Swal.close();
-        let html = '';
-        if(response.data.length > 0){
-          response.data.map(function(item){
-            $('.btn-download-excel').attr('id', item.id);
-            html += `<tr>
-                <td class="align-middle">
-                  <div class="d-inline-flex align-items-center">
-                      <div>
-                          <span class="mb-0">
-                              ${item.nama}
-                          </span>
-                          <div class="name mb-0 text-muted" style="font-size: 12px">${item.jabatan}</div>
-                          <span class="badge bg-label-info">${item.golongan}</span>
-                      </div>
-                  </div>
-              </td>
-            `
-            let total = 0;
-              if(item.gaji.length > 0){
-                item.gaji.map(function(gaji){
-                  let nominal = parseInt(gaji.nominal) ? parseInt(gaji.nominal) : 0;
-                  html += `<td>${new Intl.NumberFormat("id-ID", {style: "currency", currency: "IDR"}).format(nominal).replace(/(\.|,)00$/g, '')}</td>`;
-                  total += nominal;
-                })
-              }
+        periode = response.data;
+        $.ajax({
+          url: apiUrl + '/periode-penggajian',
+          type: 'post',
+          data: {
+            id: periode.id,
+            periode: periode.periode,
+            keterangan: periode.keterangan,
+            jadwal_pembayaran: periode.jadwal_pembayaran,
+            is_regular: periode.is_regular,
+            status: 2,
+          },
+          success: function(response){
+            Swal.fire({
+              position: "center",
+              icon: "success",
+              title: "Payroll validation succcess",
+              showConfirmButton: false,
+            });
+            $.ajax({
+              url: apiUrl + `/penggajian?include=gaji,user.mapping_employee_user.employee.position_history.position,user.mapping_employee_user.employee.employment_rank_function_history.employment_rank&filters[periode_penggajian_id]=${response.data.id}&filters[not_null_columns]=verified_by&get_all=true`,
+              type: 'GET',
+              success: function(response){
+                Swal.close();
+                let html = '';
+                if(response.data.length > 0){
+                  response.data.map(function(item){
+                    html += `<tr>
+                        <td class="align-middle">
+                          <div class="d-inline-flex align-items-center">
+                              <div>
+                                  <span class="mb-0">
+                                      ${item.nama}
+                                  </span>
+                                  <div class="name mb-0 text-muted" style="font-size: 12px">${item.jabatan}</div>
+                                  <span class="badge bg-label-info">${item.golongan}</span>
+                              </div>
+                          </div>
+                      </td>
+                    `
+                    let total = 0;
+                      if(item.gaji.length > 0){
+                        item.gaji.map(function(gaji){
+                          let nominal = parseInt(gaji.nominal) ? parseInt(gaji.nominal) : 0;
+                          html += `<td>${new Intl.NumberFormat("id-ID", {style: "currency", currency: "IDR"}).format(nominal).replace(/(\.|,)00$/g, '')}</td>`;
+                          total += nominal;
+                        })
+                      }
 
-              html += `<td>${new Intl.NumberFormat("id-ID", {style: "currency", currency: "IDR"}).format(total).replace(/(\.|,)00$/g, '')}</td></tr>`;
-          })
-        } else {
-          $('.preview-payroll').html(`
-            <div class="text-center">
-              <h5 class="text-center">No Data Found</h5>
-            </div>
-          `);
-        }
-        $('.preview-payroll').html(html);
-      },
-    })
+                      html += `<td>${new Intl.NumberFormat("id-ID", {style: "currency", currency: "IDR"}).format(total).replace(/(\.|,)00$/g, '')}</td></tr>`;
+                  })
+                } else {
+                  $('.preview-payroll').html(`
+                    <div class="sticky-1 text-center">
+                      <h5 class="text-center">No Data Found</h5>
+                    </div>
+                  `);
+                }
+                $('.preview-payroll').html(html);
+              },
+            });
+          },
+          error: function(error){
+            Swal.fire({
+              position: "center",
+              icon: "error",
+              title: error.responseJSON.message,
+              showConfirmButton: false,
+              timer: 1500
+            });
+          }
+        });
+      }
+    });
   })
 
   $('.btn-download-excel').click(function(){
@@ -220,20 +292,6 @@ $('document').ready(function(){
           timer: 1500
         });
       },
-    })
-  });
-
-  $('.btn-finish').click(function(){
-    Swal.fire({
-      title: "Payroll is completed",
-      text: "You will directed to homepage",
-      icon: "success",
-      confirmButtonColor: "#3085d6",
-      confirmButtonText: "OK"
-    }).then((result) => {
-      if (result.isConfirmed) {
-        location.href = baseUrl + '/';
-      }
     });
   });
 
@@ -277,6 +335,64 @@ $('document').ready(function(){
       }
     });
   })
+
+  $('#btnTax').click(function(){
+    const pageId = $(this).data('id');
+    const periodeId = $(this).data('periode_id');
+    const verifiedBy = $(this).data('verified_by');
+    loading();
+    $.ajax({
+      url: apiUrl + '/periode-penggajian/' + periodeId,
+      type: 'GET',
+      success: function(response){
+        $.ajax({
+          url: apiUrl + '/periode-penggajian',
+          type: 'post',
+          async: false,
+          data: {
+            id: response.data.id,
+            periode: response.data.periode,
+            keterangan: response.data.keterangan,
+            jadwal_pembayaran: response.data.jadwal_pembayaran,
+            is_regular: response.data.is_regular,
+            status: 3,
+          },
+
+        })
+      }
+    });
+    $.ajax({
+      url: apiUrl + '/penggajian?filters[periode_penggajian_id]=' + periodeId,
+      type: 'GET',
+      success: function(response){
+        response.data.map(function(item){
+          $.ajax({
+            url: apiUrl + '/penggajian',
+            type: 'POST',
+            async: false,
+            data: {
+              id: item.id,
+              user_id: item.user_id,
+              periode_penggajian_id: periodeId,
+              status: 1,
+              verified_by: verifiedBy,
+              verified_at: new Date().toISOString().slice(0, 19).replace('T', ' '),
+            },
+            success: function(response){
+              Swal.fire({
+                position: "center",
+                icon: "success",
+                title: "Employee Taxes has been updated!",
+                showConfirmButton: false,
+                timer: 1500
+              });
+            }
+          });
+        });
+      }
+    });
+    location.href = baseUrl + '/jalankan-penggajian?form-id='+pageId+'&periode_penggajian_id=' + periodeId;
+  });
 });
 
 </script>
@@ -309,11 +425,11 @@ $('document').ready(function(){
     <div class="line">
       <i class="bx bx-chevron-right"></i>
     </div>
-    @include('content.payroll.step', ['id' => 'tax-configuration', 'no' => '4', 'icon' => '<i class="fa-solid fa-4"></i>','title' => 'Tax Configuration'])
+    @include('content.payroll.step', ['id' => 'tax-configuration', 'no' => '4', 'icon' => '<i class="fa-solid fa-4"></i>','title' => 'Tax'])
     <div class="line">
       <i class="bx bx-chevron-right"></i>
     </div>
-    @include('content.payroll.step', ['id' => 'payroll-summary', 'no' => '5', 'icon' => '<i class="fa-solid fa-5"></i>','title' => 'Summary'])
+    @include('content.payroll.step', ['id' => 'slip-payroll', 'no' => '5', 'icon' => '<i class="fa-solid fa-4"></i>','title' => 'Slip Payroll'])
   </div>
 
   <div id="wizard-checkout-form" class="bs-stepper-content border-top">
@@ -353,8 +469,8 @@ $('document').ready(function(){
           <tbody>
             @foreach ($response->data as $item)
             <tr>
-              <td class="sticky"><input {{ $item->verified_by != null ? 'disabled' : 'checkEachValidation' }}" type="checkbox" name="id" data-user_id="{{ $item->user_id }}" value="{{ $item->id }}" {{ $item->verified_by != null ? 'disabled' : '' }}></td>
-              <td class="sticky-1 align-middle">
+              <td class="sticky"><input class="{{$item->verified_by != null ? 'disabled' : 'checkEachValidation' }}" type="checkbox" name="id" data-user_id="{{ $item->user_id }}" value="{{ $item->id }}" {{ $item->verified_by != null ? 'disabled' : '' }}></td>
+              <td class="sticky-1 align-middle" style="background: white;">
                   <div class="d-inline-flex align-items-center">
                       <div>
                           <span class="mb-0">
@@ -399,7 +515,7 @@ $('document').ready(function(){
           <table id="table-payroll" class="table table-sm table-striped table-hover sticky-cols-container">
             <thead class="table-dark">
               <tr>
-                <th class="sticky">Employee</th>
+                <th class="sticky-1">Employee</th>
                 @if (isset($previews->data[0]->gaji))
                     @foreach ($previews->data[0]->gaji as $gaji)
                         <th>{{ $gaji->keterangan }}</th>
@@ -423,12 +539,12 @@ $('document').ready(function(){
     <!-- tax -->
     <div id="tax-configuration" class="content">
       @if (request('periode_penggajian_id'))
-        <div class="table-responsive mb-2">
-          <table id="table-payroll" class="table table-sm table-striped table-hover">
+        <div class="table-responsive mb-2 sticky-cols-container">
+          <table id="table-payroll" class="table table-sm table-striped table-hover sticky-cols-container">
             <thead class="table-dark">
               <tr>
-                <th>No</th>
-                <th>Employee</th>
+                <th class="sticky">No</th>
+                <th class="sticky-1">Employee</th>
                 @if (isset($response->data[0]->gaji))
                     @foreach ($response->data[0]->gaji as $gaji)
                         <th>{{ $gaji->keterangan }}</th>
@@ -440,8 +556,8 @@ $('document').ready(function(){
             <tbody>
               @foreach ($taxes->data as $tax)
               <tr>
-                <td>{{ no($taxes,$loop) }}</td>
-                <td class="align-middle">
+                <td class="sticky">{{ no($taxes,$loop) }}</td>
+                <td class="sticky-1 align-middle" style="background: white;">
                     <div class="d-inline-flex align-items-center">
                         <div>
                             <span class="mb-0">
@@ -457,11 +573,12 @@ $('document').ready(function(){
                 @endphp
                 @foreach ($tax->gaji as $component)
                     <td>
-                      @if ($component->tipe_gaji_id == 2)
                       <input class="edit text-end {{ $component->tipe_gaji_id == 1 ? 'pendapatan-'.$component->penggajian_id : 'potongan-'.$component->penggajian_id }}" type="text" data-id="{{ $component->id }}" data-penggajian_id="{{ $component->penggajian_id }}" data-nama="{{ $component->nama }}" data-tipe_gaji_id="{{ $component->tipe_gaji_id }}" data-persentase_gaji="{{ $component->persentase_gaji }}" value="{{ number_format($component->nominal, 0, ',', '') }}">
+                      {{-- @if ($component->tipe_gaji_id == 2)
+
                       @else
                         {{ number_format($component->nominal, 0, ',','.') }}
-                      @endif
+                      @endif --}}
                     </td>
                     @php
                         if ($component->tipe_gaji_id == 1) {
@@ -480,38 +597,18 @@ $('document').ready(function(){
         <div class="text-center">
           {{-- @include('_partials.pagination', ['paginator' => $previews]) --}}
           <button class="btn btn-sm btn-primary btn-prev" data-id="4" type="button">{{ lang('Back') }}</button>
-          <button class="btn btn-sm btn-primary btn-next" data-id="5" data-periode_id="{{ request('periode_penggajian_id') }}" type="button">{{ lang('Next') }}</button>
+          <button class="btn btn-sm btn-primary" id="btnTax" data-verified_by="{{ session('user')->email }}" data-id="5" data-periode_id="{{ request('periode_penggajian_id') }}" type="button">{{ lang('Next') }}</button>
         </div>
       @endif
     </div>
 
-    <!-- summary -->
-    <div id="payroll-summary" class="content">
-      <h5 class="text-center">{{ lang('Payroll proccess is completed') }}</h5>
-      <span>tambah tampilan untuk kirim slip gaji ke email</span>
-      <div class="text-center">
-        <button class="btn btn-sm btn-success btn-finish" type="button">{{ lang('Finish') }}</button>
-      </div>
+    <!-- slip -->
+    <div id="slip-payroll" class="content">
+      @if (request('periode_penggajian_id'))
+      hello gan
+      @endif
     </div>
-  </div>
 </div>
 <!--/ Checkout Wizard -->
-
-{{-- modal loading with progress bar --}}
-<div class="modal fade" id="loadingModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
-  <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content bg-body">
-          <div class="modal-body">
-              <div class="text-center mb-2">
-                  <i class="fas fa-info-circle fa-5x text-info mb-3"></i>
-                  <h3>Importing Employee Tax Data</h3>
-              </div>
-              <div class="progress">
-                  <div id="progress" class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 0%" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
-              </div>
-          </div>
-      </div>
-  </div>
-</div>
 @endsection
 

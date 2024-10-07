@@ -487,6 +487,7 @@ $('document').ready(function(){
             <th>{{ lang('Failed').' '.lang('Generate') }}</th>
             <th>{{ lang('Total').' '.lang('Generate') }}</th>
             <th>{{ lang('Description') }}</th>
+            <th>{{ lang('Status') }}</th>
             <th>{{ lang('Created At') }}</th>
             <th>{{ lang('Updated At') }}</th>
             <th width=20%>{{ lang('Action') }}</th>
@@ -495,17 +496,23 @@ $('document').ready(function(){
         <tbody>
           @forelse ($response->data as $item)
             <tr>
-              <td class="text-center"><input type="checkbox" class="deleteEachPeriode" value="{{ $item->id }}"></td>
+              <td class="text-center">
+                @if ($item->status == 0)
+                  <input type="checkbox" class="deleteEachPeriode" value="{{ $item->id }}">
+                @endif
+              </td>
               <td class="text-center">{{ no($response,$loop) }}</td>
               <td class="text-center">{{ $item->periode }}</td>
               <td class="text-center">{{ count($item->penggajian) }}</td>
               <td class="text-center">{{ $item->log_generate[0] ? count($item->log_generate[0]->failed_log_generates) : '-' }}</td>
               <td class="text-center">{{ $item->log_generate[0]->total ?? '-' }}</td>
               <td>{!! $item->keterangan ?? '-' !!}</td>
+              <td>{!! $item->status_display !!}</td>
               <td>{{ date('d F Y', strtotime($item->created_at)) }}</td>
               <td>{{ date('d F Y', strtotime($item->updated_at)) }}</td>
               <td class="p-0 text-center">
                 <a class="btn" href="{{ route('payroll.detail-payroll', $item->id) }}" data-bs-toggle="tooltip" title="{{ lang('detail periode') }}"><i class="text-info fa-solid fa-circle-info"></i></a>
+                @if ($item->status == 0)
                 <button class="btn px-1 edit-periode"
                 data-bs-target="#periodeModal"
                 data-bs-toggle="modal"
@@ -513,11 +520,12 @@ $('document').ready(function(){
                 data-periode_id="{{ $item->id }}"
                 title="{{ lang('Edit Periode') }}"><i class="text-warning fa-solid fa-pen-to-square"></i></button>
                 <button class="btn remove" data-bs-toggle="tooltip" title="{{ lang('Delete Periode') }}" data-url="{{ api_url('/periode-penggajian/' . $item->id) }}"><i class="text-danger fa-solid fa-trash"></i></button>
+                @endif
               </td>
             </tr>
           @empty
             <tr>
-              <td colspan="10" class="text-center">{{ lang('Data not found') }}</td>
+              <td colspan="11" class="text-center">{{ lang('Data not found') }}</td>
             </tr>
           @endforelse
         </tbody>

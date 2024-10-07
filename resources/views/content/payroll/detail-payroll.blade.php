@@ -120,7 +120,8 @@
         let scheduleVarchar = schedule.toString();
         formDataPeriode.append('periode', $('#jadwal_pembayaran').val());
         formDataPeriode.append('jadwal_pembayaran', scheduleVarchar);
-        formDataPeriode.append('keterangan', $('#descPayroll').val() ?? "");
+        formDataPeriode.append('keterangan', $('#keterangan').val());
+        formDataPeriode.append('id', $('#periodeId').val());
         let employeeList = $('#employeeLists').val();
         employeeList.forEach(function(item){
           formDataPeriode.append('identity_card_number[]', item);
@@ -290,7 +291,7 @@
     <div>
       <h5 class="card-title">{{ lang('Detail Payroll ') . date('F Y', strtotime($periode_penggajian->jadwal_pembayaran)) }}</h5>
     </div>
-    <div>
+    <div class="{{ !$periode_penggajian->status == 0 ? 'd-none' : '' }}">
       <button class="btn btn-primary btn-sm add-periode-employees" data-bs-toggle="modal" data-bs-target="#periodeEmployeeModal">{{ lang('Add Bulk Employees').' in '.lang('Periode') }}</button>
       <button class="btn btn-sm btn-secondary add-employee" data-id_periode="{{ $periode_penggajian->id }}" data-bs-toggle="tooltip" title="Untuk Non Pegawai UIII">{{ lang('Add Non-employee') }}</button>
       <button class="btn btn-danger btn-sm remove-periode" data-bs-toggle="modal" data-url="{{ api_url('/periode-penggajian/' . $periode_penggajian->id) }}">{{ lang('Delete Periode') }}</button>
@@ -312,6 +313,11 @@
         <td width="100px">{{ lang('Description') }}</td>
         <td width="15px">:</td>
         <td>{{ $periode_penggajian->keterangan }}</td>
+      </tr>
+      <tr>
+        <td width="100px">{{ lang('Status') }}</td>
+        <td width="15px">:</td>
+        <td>{!! $periode_penggajian->status_display !!}</td>
       </tr>
     </table>
   </div>
@@ -390,7 +396,7 @@
           </tr>
         @empty
           <tr>
-            <td colspan="3">{{ lang('No data Available') }}</td>
+            <td class="text-center" colspan="3">{{ lang('No data Available') }}</td>
           </tr>
         @endforelse
       </tbody>
@@ -410,6 +416,7 @@
       <form id="formPeriode">
         @csrf
         <div class="modal-body">
+          <input type="hidden" name="id" id="periodeId" value="{{ $periode_penggajian->id }}">
           <div class="mb-3">
             <label class="form-label">{{ lang('Periode') }}</label>
             <input class="form-control" type="text" name="periode" id="periode" value="{{ $periode_penggajian->periode }}" placeholder="{{ lang('Periode') }}" readonly>
@@ -420,7 +427,7 @@
           </div>
           <div class="mb-3">
             <label class="form-label"></label>{{ lang('Description') }}</label>
-            <textarea class="form-control" name="keterangan" id="keterangan" value="{{ $periode_penggajian->keterangan }}" disabled></textarea>
+            <textarea class="form-control" name="keterangan" id="keterangan" disabled>{!! $periode_penggajian->keterangan !!}</textarea>
           </div>
           <div class="mb-3">
             <label class="form-label"></label>{{ lang('Employees') }} <span class="text-danger">*</span></label>
