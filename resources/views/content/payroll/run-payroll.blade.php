@@ -357,8 +357,7 @@ $('document').ready(function(){
             is_regular: response.data.is_regular,
             status: 3,
           },
-
-        })
+        });
       }
     });
     $.ajax({
@@ -392,6 +391,112 @@ $('document').ready(function(){
       }
     });
     location.href = baseUrl + '/jalankan-penggajian?form-id='+pageId+'&periode_penggajian_id=' + periodeId;
+  });
+
+  $('#btnFinish').click(function(){
+    if ($(this).data('approval') == 'KTU.WR.PKPU') {
+      console.log('KTU.WR.PKPU');
+      Swal.fire({
+        title: "Are you sure?",
+        text: "Dengan menyelesaikan proses ini, data tidak dapat diubah kembali. dan slip gaji akan di kirimkan ke email masing-masing karyawan",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonColor: "#3085d6",
+        cancelButtonColor: "#d33",
+        confirmButtonText: "Yes, finish it!",
+      }).then((result) => {
+        if (result.isConfirmed) {
+          $('#periode_id').val($(this).data('periode_id'));
+          $('#passphraseModal').modal('show');
+        }
+      });
+    } else {
+      console.log('other');
+      loading();
+      $.ajax({
+        url: apiUrl + '/periode-penggajian/' + $(this).data('periode_id'),
+        type: 'GET',
+        success: function(response){
+          $.ajax({
+            url: apiUrl + '/periode-penggajian',
+            type: 'post',
+            async: false,
+            data: {
+              id: response.data.id,
+              periode: response.data.periode,
+              keterangan: response.data.keterangan,
+              jadwal_pembayaran: response.data.jadwal_pembayaran,
+              is_regular: response.data.is_regular,
+              status: 4,
+            },
+            success: function(response){
+              Swal.fire({
+                position: "center",
+                icon: "success",
+                title: "Payroll has been finished!",
+                showConfirmButton: false,
+                timer: 1500
+              });
+              location.href = baseUrl + '/jalankan-penggajian';
+            },
+          });
+        }
+      });
+    }
+  });
+
+  $('#passphraseForm').submit(function(e){
+    console.log('submit');
+    e.preventDefault();
+    const form = $(this);
+    const dataApproval = new FormData();
+    dataApproval.append('id', $('#periode_id').val());
+    dataApproval.append('status', 4);
+    dataApproval.append('passphrase', $('#passphraseApproval').val());
+    dataApproval.append('notes', $('#notesApproval').val() ?? '');
+    loading();
+    $.ajax({
+      url: apiUrl + '/periode-penggajian',
+      type: 'POST',
+      data: dataApproval,
+      contentType: false,
+      processData: false,
+      success: function(response){
+        Swal.fire({
+          position: "center",
+          icon: "success",
+          title: "Payroll has been finished!",
+          text: "Anda Akan Diarahkan ke halaman awal run payroll",
+          showConfirmButton: false,
+          timer: 1500
+        });
+        location.href = baseUrl + '/jalankan-penggajian';
+      },
+      error: function(res){
+        Swal.close();
+        $.each((JSON.parse(res.responseText).errors), function(i, e) {
+          toastr.error(e);
+          if (!$(form).find("[name='" + i + "']").hasClass('is-invalid')) {
+            $(form).find("[name='" + i + "']").addClass('is-invalid');
+            $(form).find("[name='" + i + "']").siblings('.invalid-feedback').html(e);
+            if ($(form).find("[name='" + i + "']").is(':radio')) {
+                $(form).find("[name='" + i + "']").parent().parent()
+                    .siblings(
+                        '.invalid-feedback').html(e);
+            }
+            if ($(form).find("[name='" + i + "']").is(':checkbox')) {
+                $(form).find("[name='" + i + "']").parent().parent()
+                    .siblings(
+                        '.invalid-feedback').html(e);
+            }
+            if (focus) {
+                $(form).find("[name='" + i + "']").focus();
+                focus = false;
+            }
+          }
+        });
+      }
+    })
   });
 });
 
@@ -605,10 +710,93 @@ $('document').ready(function(){
     <!-- slip -->
     <div id="slip-payroll" class="content">
       @if (request('periode_penggajian_id'))
-      hello gan
+      <div class="table-responsive mb-2 sticky-cols-container">
+        <table id="table-payroll-validate" class="table table-sm table-striped table-hover sticky-cols-table">
+          <thead class="table-dark">
+            <tr>
+              <th class="sticky">{{ lang('Employee') }}</th>
+              @if (isset($response->data[0]->gaji))
+                  @foreach ($response->data[0]->gaji as $gaji)
+                      <th>{{ $gaji->keterangan }}</th>
+                  @endforeach
+              @endif
+              <th>{{ lang('Total') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @foreach ($response->data as $item)
+            <tr>
+              <td class="sticky align-middle" style="background: white;">
+                  <div class="d-inline-flex align-items-center">
+                      <div>
+                          <span class="mb-0">
+                              {{ $item->nama }}
+                          </span>
+                          <div class="name mb-0 text-muted" style="font-size: 12px">{{ $item->jabatan }}</div>
+                          <span class="badge bg-label-info">{{ $item->golongan }}</span>
+                      </div>
+                  </div>
+              </td>
+              @php
+                  $total = 0;
+              @endphp
+              @foreach ($item->gaji as $item)
+                  <td>{{ number_format($item->nominal, 0, ',','.') }}</td>
+                  @php
+                      $total += $item->nominal;
+                  @endphp
+              @endforeach
+              <td>{{ number_format($total, 0, ',','.') }}</td>
+            </tr>
+            @endforeach
+          </tbody>
+        </table>
+      </div>
+      <div class="text-center">
+        @include('_partials.pagination', ['paginator' => $response])
+        <button class="btn btn-sm btn-primary btn-prev" data-id="3" type="button">{{ lang('Back') }}</button>
+        <button class="btn btn-sm btn-success" id="btnFinish" data-approval="{{ session('user')->mapping_employee_user?->employee?->position_history?->position?->code ?? null }}" data-periode_id="{{ request('periode_penggajian_id') }}" type="button">{{ lang('Finish') }}</button>
+      </div>
+      @else
+      <div class="sticky-1 text-center">
+        <h5 class="text-center">{{ lang('No Data Available') }}</h5>
+      </div>
       @endif
     </div>
 </div>
 <!--/ Checkout Wizard -->
+
+{{-- Passphase --}}
+<div class="modal fade" id="passphraseModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+  <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content">
+      <form id="passphraseForm">
+        @csrf
+        <div class="modal-header">
+          <h5 class="modal-title">{{ lang('Signed').' '.lang('Slip') }}</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="periode_id" name="id">
+          <div class="col mb-3">
+            <label class="form-label">{{ lang('Passphrase') }}</label>
+            <input type="password" name="passphrase" id="passphraseApproval" class="form-control" placeholder="Enter passphrase">
+            <div class="invalid-feedback"></div>
+          </div>
+          <div class="col mb-3">
+            <label class="form-label">{{ lang('Notes') }}</label>
+            <textarea class="form-control" name="notes" id="notesApproval"></textarea>
+            <div class="invalid-feedback"></div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">{{ lang('Close') }}</button>
+          <button type="submit" class="btn btn-primary">{{ lang('Submit') }}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
 @endsection
 
