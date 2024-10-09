@@ -568,48 +568,50 @@
 
     <!-- slip -->
     <div id="slip-payroll" class="content">
-      <div class="table-responsive">
-        <table class="table table-bordered">
-          <thead>
-            <tr>
-              <th>{{ lang('Employee') }}</th>
-              <th>{{ lang('No').' '.lang('Slip') }}</th>
-              <th>{{ lang('Status') }}</th>
-              <th>{{ lang('Slip').' PDF' }}</th>
-              <th>{{ lang('Verified').' '.lang('By') }}</th>
-              <th>{{ lang('Action') }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            @foreach ($reports->data as $report)
-            <tr>
-              <td>
-                <div class="d-inline-flex align-items-center">
-                  <div>
-                      <span class="mb-0">
-                          {{ $report->nama }}
-                      </span>
-                      <div class="name mb-0 text-muted" style="font-size: 12px">{{ $tax->jabatan }}</div>
-                      <span class="badge bg-label-info">{{ $tax->golongan }}</span>
+      @if (request('periode_penggajian_id'))
+        <div class="table-responsive">
+          <table class="table table-bordered">
+            <thead>
+              <tr>
+                <th>{{ lang('Employee') }}</th>
+                <th>{{ lang('No').' '.lang('Slip') }}</th>
+                <th>{{ lang('Status') }}</th>
+                <th>{{ lang('Slip').' PDF' }}</th>
+                <th>{{ lang('Verified').' '.lang('By') }}</th>
+                <th>{{ lang('Action') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @foreach ($reports->data as $report)
+              <tr>
+                <td>
+                  <div class="d-inline-flex align-items-center">
+                    <div>
+                        <span class="mb-0">
+                            {{ $report->nama }}
+                        </span>
+                        <div class="name mb-0 text-muted" style="font-size: 12px">{{ $tax->jabatan }}</div>
+                        <span class="badge bg-label-info">{{ $tax->golongan }}</span>
+                    </div>
                   </div>
-                </div>
-              </td>
-              <td>{{ $report->nomor_slip ?? '-' }}</td>
-              <td>{{ $report->status }}</td>
-              <td>
-                @if ($report->url_pdf_signed != null)
-                  <a href="{{ $report->url_pdf_signed }}" data-fancybox="gallery" class="btn btn-sm btn-primary">{{ lang('View') }}</a>
-                @else
-                  <span class="badge bg-label-secondary">{{ lang('Not Available') }}</span>
-                @endif
-              </td>
-              <td>{{ $report?->verify_by?->name ?? '-' }}</td>
-              <td></td>
-            </tr>
-            @endforeach
-          </tbody>
-        </table>
-      </div>
+                </td>
+                <td>{{ $report->nomor_slip ?? '-' }}</td>
+                <td>{{ $report->status }}</td>
+                <td>
+                  @if ($report->url_pdf_signed != null)
+                    <a href="{{ $report->url_pdf_signed }}" data-fancybox="gallery" class="btn btn-sm btn-primary">{{ lang('View') }}</a>
+                  @else
+                    <span class="badge bg-label-secondary">{{ lang('Not Available') }}</span>
+                  @endif
+                </td>
+                <td>{{ $report?->verify_by?->name ?? '-' }}</td>
+                <td></td>
+              </tr>
+              @endforeach
+            </tbody>
+          </table>
+        </div>
+      @endif
     </div>
 </div>
 <!--/ Checkout Wizard -->
