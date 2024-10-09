@@ -590,8 +590,8 @@
                         <span class="mb-0">
                             {{ $report->nama }}
                         </span>
-                        <div class="name mb-0 text-muted" style="font-size: 12px">{{ $tax->jabatan }}</div>
-                        <span class="badge bg-label-info">{{ $tax->golongan }}</span>
+                        <div class="name mb-0 text-muted" style="font-size: 12px">{{ $report->jabatan }}</div>
+                        <span class="badge bg-label-info">{{ $report->golongan }}</span>
                     </div>
                   </div>
                 </td>
