@@ -198,7 +198,7 @@
               @forelse ($reports->data as $report)
               <tr>
                 <td>{{ no($reports,$loop) }}</td>
-                <td>{{ tgl($report->periode_penggajian->jadwal_pembayaran) }}</td>
+                <td>{{ $report->periode_penggajian?->jadwal_pembayaran ? tgl($report->periode_penggajian->jadwal_pembayaran) : '-' }}</td>
                 <td>{{ $report->periode_penggajian?->keterangan ?? '-' }}</td>
                 <td>{!! $report->periode_penggajian?->status_display ?? '-'!!}</td>
                 <td>
