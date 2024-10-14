@@ -668,7 +668,7 @@
                 </td>
                 <td>
                   @if ($report->url_pdf_signed != null)
-                    <a href="{{ $report->url_pdf_signed }}" data-fancybox class="btn btn-sm btn-primary">{{ lang('View') }}</a>
+                    <a href="{{ minio_url($report->url_pdf_signed) }}" data-fancybox class="btn btn-sm btn-primary">{{ lang('View') }}</a>
                   @else
                     <span class="badge bg-label-secondary">{{ lang('Not Available') }}</span>
                   @endif
