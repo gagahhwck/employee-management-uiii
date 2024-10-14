@@ -184,9 +184,6 @@ $('document').ready(function(){
       url: apiUrl + '/log-generate/'+ id,
       type: 'GET',
       success: function(response){
-        console.log('response:' + response.data);
-        console.log('ini jumlah: ' + response.data.jumlah);
-        console.log('ini total:' + response.data.total);
         $('#progress').css('width', ((response.data.jumlah / response.data.total) * 100) + '%');
         if (response.data.status == 1 || response.data.status == 0) {
           progress(id);
@@ -199,7 +196,7 @@ $('document').ready(function(){
             showConfirmButton: false,
             timer: 1500
           });
-          location.reload();
+          // location.reload();
         }
       }
     });
