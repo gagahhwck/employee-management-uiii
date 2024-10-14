@@ -338,6 +338,76 @@
         }
       });
     });
+
+    $('#send-slip').click(function(){
+      let periode_id = $(this).data('periode_id');
+      let periode = '';
+      $.when(
+        $.getJSON(apiUrl + '/periode-penggajian/' + periode_id)
+      ).done(function(response){
+        periode = response.data.periode;
+      });
+      console.log(periode);
+      const form = $(this);
+      Swal.fire({
+        icon: 'warning',
+        title: 'Are you sure you want to blast payroll?',
+        html: `
+            <div class="mb-3">
+                <label for="passphrase">Passphrase</label>
+                <div class="input-group">
+                    <input type="password" autocomplete="off" class="form-control" id="passphrase" placeholder="Enter Passphrase">
+                        <a href="#" class="input-group-text" id="btn-passphrase-eye"><i class="fas fa-eye"></i></a>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label for="notes">Notes</label>
+                <textarea class="form-control" id="notes" placeholder="Enter Notes"></textarea>
+            </div>
+        `,
+        showCancelButton: true,
+        confirmButtonText: 'Submit',
+        showLoaderOnConfirm: true,
+        preConfirm: () => {
+            const formData = new FormData();
+            formData.append('id', periode_id);
+            formData.append('periode', periode);
+            formData.append('passphrase', $("#passphrase").val() ?? "");
+            formData.append('notes', $("#notes").val() ?? "");
+            formData.append('status', 5);
+
+            return fetch($(form).data('url'), {
+                    method: 'POST',
+                    headers: {
+                        Authorization: 'Bearer ' + authorization
+                    },
+                    body: formData
+                })
+                .then(response => response.json())
+                .then(response => {
+                    if (!response.success) {
+                        throw new Error(response.message);
+                    }
+                    return response;
+                })
+                .catch(error => {
+                    Swal.showValidationMessage(
+                        `${error.message}`
+                    );
+                });
+        },
+        allowOutsideClick: () => !Swal.isLoading()
+    }).then((result) => {
+        if (result.isConfirmed) {
+            Swal.fire({
+                icon: result.value.success ? 'success' : 'error',
+                title: result.value.success ? 'Success' : 'Failed',
+                text: result.value.message
+            });
+            location.reload();
+        }
+    });
+    });
   });
 </script>
 @endsection
@@ -569,22 +639,23 @@
     <!-- slip -->
     <div id="slip-payroll" class="content">
       @if (request('periode_penggajian_id'))
+        <div class="text-end mb-3">
+          <button class="btn btn-sm btn-success" id="send-slip" data-periode_id="{{ request('periode_penggajian_id') }}" data-url="{{ api_url('periode-penggajian') }}" type="button">{{ lang('Blast').' '.lang('Slip') }}</button>
+        </div>
         <div class="table-responsive">
           <table class="table table-bordered">
             <thead>
               <tr>
-                <th>{{ lang('Employee') }}</th>
-                <th>{{ lang('No').' '.lang('Slip') }}</th>
-                <th>{{ lang('Status') }}</th>
+                <th style="width:30%">{{ lang('Employee') }}</th>
                 <th>{{ lang('Slip').' PDF' }}</th>
+                <th>{{ lang('Status') }}</th>
                 <th>{{ lang('Verified').' '.lang('By') }}</th>
-                <th>{{ lang('Action') }}</th>
               </tr>
             </thead>
             <tbody>
               @foreach ($reports->data as $report)
               <tr>
-                <td>
+                <td class="p-1">
                   <div class="d-inline-flex align-items-center">
                     <div>
                         <span class="mb-0">
@@ -595,17 +666,15 @@
                     </div>
                   </div>
                 </td>
-                <td>{{ $report->nomor_slip ?? '-' }}</td>
-                <td>{{ $report->status }}</td>
                 <td>
                   @if ($report->url_pdf_signed != null)
-                    <a href="{{ $report->url_pdf_signed }}" data-fancybox="gallery" class="btn btn-sm btn-primary">{{ lang('View') }}</a>
+                    <a href="{{ $report->url_pdf_signed }}" data-fancybox class="btn btn-sm btn-primary">{{ lang('View') }}</a>
                   @else
                     <span class="badge bg-label-secondary">{{ lang('Not Available') }}</span>
                   @endif
                 </td>
+                <td>{!! $report->status == 0 ? '<span class="badge bg-secondary">'.$report->status_display.'</span>' : ($report->status == 1 ? '<span class="badge bg-info">'.$report->status_display.'</span>' : '<span class="badge bg-success">'.$report->status_display.'</span>')  !!}</td>
                 <td>{{ $report?->verify_by?->name ?? '-' }}</td>
-                <td></td>
               </tr>
               @endforeach
             </tbody>

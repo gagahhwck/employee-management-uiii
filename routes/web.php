@@ -121,6 +121,7 @@ Route::get('/absensi/show', [AttendanceController::class, 'show'])->name('absent
   Route::get('/kelola-komponen-penggajian', [ManagementPayrollController::class, 'manage_component'])->name('payroll.configuration.manage-component');
   Route::get('/jalankan-penggajian', [ManagementPayrollController::class, 'run_payroll'])->name('payroll.run-payroll');
   Route::get('/konfigurasi-pajak', [TaxConfigurationController::class, 'index'])->name('payroll.tax-configuration');
+  Route::get('/report-penggajian', [ManagementPayrollController::class, 'reports'])->name('payroll.reports');
   Route::get('/export-excel-penggajian', [ManagementPayrollController::class, 'export_excel'])->name('payroll.export-excel');
   Route::get('/export-excel-tax', [ManagementPayrollController::class, 'export_excel_tax'])->name('payroll.export-excel-tax');
   Route::get('/request-sso', [RequestEmailController::class, 'index'])->name('request-email');
