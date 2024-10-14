@@ -44,50 +44,6 @@
         })
     }));
 
-    $('#detailPayroll').click(function(){
-      let id = $(this).data('id');
-      loading();
-      $.ajax({
-        url: apiUrl + '/penggajian/' + id + '?include=gaji,periode_penggajian',
-        type: 'GET',
-        success: function(response){
-          Swal.close();
-          const data = response.data;
-          $('#periodeDate').html(data.periode_penggajian.keterangan);
-          $('#employeeName').html(data.nama);
-          $('#employeeNrp').html(data.nrp);
-          $('#employeePosition').html(data.jabatan);
-          $('#employeeInpassing').html(data.golongan);
-          $('#employeeTax').html(data.npwp ?? '-');
-          $('#totalPendapatan').html(totalPendapatan);
-
-          pendapatan = data.gaji.filter((item)=> item.tipe_gaji_id == 1);
-          $('#pendapatanPayroll').html('');
-          pendapatan.map((item) => {
-            console.log(item.nominal);
-
-            $('#pendapatanPayroll').append(`
-              <tr>
-                <th>${item.keterangan}</th>
-                <td>${formatIDR(item.nominal)}</td>
-              </tr>
-            `);
-          });
-          potongan = data.gaji.filter((item)=> item.tipe_gaji_id == 2);
-          $('#potonganPayroll').html('');
-          potongan.map((item) => {
-            $('#potonganPayroll').append(`
-              <tr>
-                <th>${item.keterangan}</th>
-                <td>${formatIDR(item.nominal)}</td>
-              </tr>
-            `);
-          });
-          $('#detailPayrollModal').modal('show');
-        }
-      });
-    });
-
     $('#periodList').change(function(){
       let search = $(this).val();
       let url = "{{ route('payroll.personal-payroll') }}";
@@ -96,6 +52,29 @@
       }
       window.location.href = url;
     });
+
+    if ($('#viewSlipPayroll').val()) {
+      let periode_id = $('#viewSlipPayroll').val();
+      loading();
+      $.ajax({
+        url: apiUrl + '/penggajian/' + periode_id,
+        type: 'GET',
+        success: function(res){
+          Swal.close();
+          if (res.data.url_pdf_signed) {
+            $('#embedUrlPdf').attr('src', res.data.url_pdf_signed);
+            $('#detailPayrollModal').modal('show');
+          } else {
+            Swal.fire({
+              icon: 'error',
+              title: 'Oops...',
+              text: 'Slip Gaji belum tersedia',
+            });
+          }
+        }
+      });
+    }
+
   });
 
   function formatIDR(value) {
@@ -124,6 +103,7 @@
     <li class="breadcrumb-item active">{{ lang('Personal Data Salary') }}</li>
   </ol>
 </nav>
+<input type="text" id="viewSlipPayroll" value="{{ request('slip_gaji') }}">
 <div class="card">
   <div class="card-body">
     <div class="row">
@@ -202,8 +182,7 @@
                 <td>{{ $report->periode_penggajian?->keterangan ?? '-' }}</td>
                 <td>{!! $report->periode_penggajian?->status_display ?? '-'!!}</td>
                 <td>
-                  <a href=""></a>
-                  <button class="btn" id="detailPayroll" data-id="{{ $report->id }}"><i class="text-info fas fa-info-circle"></i></button>
+                  <button class="btn {{ $report->url_pdf_signed ? '' : 'disabled' }}" id="detailPayroll" data-id="{{ $report->id }}" data-bs-toggle="tooltip" title="{{ $report->url_pdf_signed ? 'View Slip' : 'Not yet Finish' }}"><i class="text-info fas fa-info-circle"></i></button>
                 </td>
               </tr>
               @empty
@@ -219,5 +198,24 @@
   </div>
 </div>
 
-@include('content.payroll.modals.payroll-detail')
+<div class="modal fade" id="detailPayrollModal" data-bs-backdrop="static" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5>Detail Payroll</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="card">
+          <div class="card-header">
+            <img src="{{ asset('assets/img/header.png') }}" alt="header-uiii">
+          </div>
+          <div class="card-body">
+            <embed id="embedUrlPdf" src="" width="100%" height="600" type="application/pdf">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 @endsection
