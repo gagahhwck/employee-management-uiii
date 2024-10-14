@@ -338,8 +338,8 @@
             <td class="text-center">{{ no($response,$loop) }}</td>
             <td>
               <div class="d-flex align-items-center">
-                <a class="me-2" href="{{ $item->user->avatar ? minio_url($item->user->avatar) : '' }}" data-fancybox>
-                  <img src="{{ $item->user->avatar ? minio_url($item->user->avatar) : '' }}" alt="Profile Picture" class="profile-img" style="width: 50px; height: 50px;">
+                <a class="me-2" href="{{ $item->user->avatar ? minio_url($item->user->avatar) : asset('assets/img/noavatar.jpg') }}" data-fancybox>
+                  <img src="{{ $item->user->avatar ? minio_url($item->user->avatar) : asset('assets/img/noavatar.jpg') }}" alt="Profile Picture" class="profile-img" style="width: 50px; height: 50px;">
                 </a>
                 <div style="">
                     {{ $item->nama }}<br>
@@ -348,7 +348,7 @@
                 </div>
               </div>
             </td>
-            <td>{!! $item->status == 1 ? '<span class="badge bg-success">Paid</span>' : '<span class="badge bg-danger">Not Paid</span>' !!}</td>
+            <td>{!! $item->status == 0 ? '<span class="badge bg-info">'.$item->status_display.'</span>' : ($item->status == 1 ?? '<span class="badge bg-info">'.$item->status_display.'</span>' : '<span class="badge bg-success">'.$item->status_display.'</span>') !!}</td>
             <td>
               <a class="btn px-1" data-bs-toggle="tooltip" title="{{ lang('Detail Salary Component') }}" href="{{ route('payroll.detail-component-employee', $item->id) }}"><i class="text-info fa-solid fa-circle-info"></i></a>
               <button class="btn px-2 remove" data-url="{{ api_url('/penggajian/' . $item->id) }}" data-bs-toggle="tooltip" title="{{ lang('Delete employee in periode') }}"><i class="text-danger fa-solid fa-trash"></i></button>
