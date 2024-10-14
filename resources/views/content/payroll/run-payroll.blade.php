@@ -374,7 +374,7 @@
             formData.append('periode', periode);
             formData.append('passphrase', $("#passphrase").val() ?? "");
             formData.append('notes', $("#notes").val() ?? "");
-            formData.append('status', 5);
+            formData.append('status', 6);
 
             return fetch($(form).data('url'), {
                     method: 'POST',
