@@ -509,7 +509,7 @@ $('document').ready(function(){
               <td>{{ date('d F Y', strtotime($item->updated_at)) }}</td>
               <td class="p-0 text-center">
                 <a class="btn" href="{{ route('payroll.detail-payroll', $item->id) }}" data-bs-toggle="tooltip" title="{{ lang('detail periode') }}"><i class="text-info fa-solid fa-circle-info"></i></a>
-                @if ($item->status == 0)
+                {{-- @if ($item->status == 0) --}}
                 <button class="btn px-1 edit-periode"
                 data-bs-target="#periodeModal"
                 data-bs-toggle="modal"
@@ -517,7 +517,7 @@ $('document').ready(function(){
                 data-periode_id="{{ $item->id }}"
                 title="{{ lang('Edit Periode') }}"><i class="text-warning fa-solid fa-pen-to-square"></i></button>
                 <button class="btn remove" data-bs-toggle="tooltip" title="{{ lang('Delete Periode') }}" data-url="{{ api_url('/periode-penggajian/' . $item->id) }}"><i class="text-danger fa-solid fa-trash"></i></button>
-                @endif
+                {{-- @endif --}}
               </td>
             </tr>
           @empty
