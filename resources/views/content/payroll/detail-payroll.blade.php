@@ -94,7 +94,7 @@
     $('#employeeLists').select2(data_select2({
       placeholder: 'Select',
       dropdownParent: "#periodeEmployeeModal",
-      url: apiUrl + '/employees?include=mapping_employee_user.user',
+      url: apiUrl + '/setting-gaji?include=user.mapping_employee_user.employee',
       callback: (response) => response.data.map(function(item) {
           return {
               id: item.identity_card_number,
@@ -328,7 +328,9 @@
           <tr>
             <th>{{ lang('No') }}</th>
             <th>{{ lang('Employee') }}</th>
-            <th>{{ lang('Status') }}</th>
+            <th style="width: 10%">{{ lang('Status') }}</th>
+            <th>{{ lang('Create').' '.lang('By') }}</th>
+            <th>{{ lang('Update').' '.lang('By') }}</th>
             <th>{{ lang('Action') }}</th>
           </tr>
         </thead>
@@ -348,7 +350,9 @@
                 </div>
               </div>
             </td>
-            <td>{!! $item->status == 0 ? '<span class="badge bg-info">'.$item->status_display.'</span>' : ($item->status == 1 ?? '<span class="badge bg-info">'.$item->status_display.'</span>' : '<span class="badge bg-success">'.$item->status_display.'</span>') !!}</td>
+            <td class="text-center">{!! $item->status == 0 ? '<span class="badge bg-secondary">'.$item->status_display.'</span>' : ($item->status == 1 ? '<span class="badge bg-info">'.$item->status_display.'</span>' : '<span class="badge bg-success">'.$item->status_display.'</span>')  !!}</td>
+            <td>{{ $item->create_by->name ?? '-' }}</td>
+            <td>{{ $item->update_by->name ?? '-' }}</td>
             <td>
               <a class="btn px-1" data-bs-toggle="tooltip" title="{{ lang('Detail Salary Component') }}" href="{{ route('payroll.detail-component-employee', $item->id) }}"><i class="text-info fa-solid fa-circle-info"></i></a>
               <button class="btn px-2 remove" data-url="{{ api_url('/penggajian/' . $item->id) }}" data-bs-toggle="tooltip" title="{{ lang('Delete employee in periode') }}"><i class="text-danger fa-solid fa-trash"></i></button>

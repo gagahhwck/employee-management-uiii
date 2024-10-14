@@ -68,11 +68,11 @@ $('document').ready(function(){
   $('#employeeLists').select2(data_select2({
     placeholder: 'Select',
     dropdownParent: $('#periodeModal'),
-    url: apiUrl + '/employees?include=mapping_employee_user.user',
+    url: apiUrl + '/setting-gaji?include=user.mapping_employee_user.employee',
     callback: (response) => response.data.map(function(item) {
         return {
-            id: item.identity_card_number,
-            text: item.fullname,
+            id: item.user.mapping_employee_user.employee.identity_card_number,
+            text: item.user.mapping_employee_user.employee.fullname,
         }
     })
   }));
@@ -557,7 +557,7 @@ $('document').ready(function(){
             <textarea class="form-control" name="keterangan" id="descPayroll"></textarea>
           </div>
           <div class="mb-2">
-            <label class="form-label"></label>{{ lang('Employees') }} <span class="text-danger">*</span></label>
+            <label class="form-label"></label>{{ lang('Employees') }} <span class="text-danger">*</span> <a href="{{ route('payroll.configuration.employee-basic-salary') }}">{{ lang('Add').' '.lang('Employee').' '.lang('Basic Salary') }}</a></label>
             <select class="form-control" name="identity_card_number[]" id="employeeLists" multiple></select>
           </div>
           <button class="btn btn-sm btn-primary" id="allEmployees" type="button">{{ lang('All Employees') }}</button>

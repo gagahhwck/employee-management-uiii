@@ -17,7 +17,7 @@ class ManagementPayrollController extends Controller
 
   public function detail_payroll($id)
   {
-    $response = json_decode(http_request('get', '/penggajian',array_merge(['include' => 'periode_penggajian,user.mapping_employee_user.employee.employment_status_history,user.mapping_employee_user.employee.position_history.position', 'filters' => ['periode_penggajian_id' => $id]],request()->all())));
+    $response = json_decode(http_request('get', '/penggajian',array_merge(['include' => 'create_by,update_by,periode_penggajian,user.mapping_employee_user.employee.employment_status_history,user.mapping_employee_user.employee.position_history.position', 'filters' => ['periode_penggajian_id' => $id]],request()->all())));
     $periode_penggajian = json_decode(http_request('get', '/periode-penggajian/'.$id, array_merge(['include' => 'log_generate.failed_log_generates.employee.position_history.position,log_generate.failed_log_generates.employee.employment_status_history'],request()->all())))->data;
     return view('content.payroll.detail-payroll', compact('response','periode_penggajian'));
   }
