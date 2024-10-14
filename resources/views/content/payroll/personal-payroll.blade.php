@@ -103,7 +103,7 @@
     <li class="breadcrumb-item active">{{ lang('Personal Data Salary') }}</li>
   </ol>
 </nav>
-<input type="text" id="viewSlipPayroll" value="{{ request('slip_gaji') }}">
+<input type="hidden" id="viewSlipPayroll" value="{{ request('slip_gaji') }}">
 <div class="card">
   <div class="card-body">
     <div class="row">
