@@ -35,7 +35,7 @@
   $(document).ready(function() {
     $('#periodList').select2(data_select2({
       placeholder: 'Select',
-      url: apiUrl + '/periode-penggajian?filters[status]=3',
+      url: apiUrl + '/periode-penggajian?filters[status]=6',
       callback: (response) => response.data.map(function(item) {
           return {
               id: item.id,
