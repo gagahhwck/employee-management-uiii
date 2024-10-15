@@ -172,23 +172,10 @@
             id                    : item,
           },
           success: function(response){
-            Swal.fire({
-              position: "center",
-              icon: "success",
-              title: "Payroll has been approved!",
-              showConfirmButton: false,
-              timer: 1500
-            });
-            location.reload();
+            toastr.success('Data Approved');
           },
           error: function(error){
-            Swal.fire({
-              position: "center",
-              icon: "error",
-              title: error.responseJSON.message,
-              showConfirmButton: false,
-              timer: 1500
-            });
+            toastr.error('Data failed to approve');
           }
         })
       });
@@ -339,74 +326,122 @@
       });
     });
 
+    $('#btn-done').click(function(){
+      let periode_id = $(this).data('periode_id');
+      let verified_by = $(this).data('verified_by');
+      loading();
+      $.ajax({
+        url: apiUrl + '/periode-penggajian/' + periode_id,
+        type: 'get',
+        success: function(response){
+          $.ajax({
+            url: apiUrl + '/periode-penggajian',
+            type: 'post',
+            data: {
+              id : response.data.id,
+              status: 5
+            },
+            success: function(response){
+              Swal.fire({
+                icon: 'success',
+                title: 'process payroll success',
+                text: "Payroll Periode successfully Taxed,redirected to first stage",
+                timer: 1500
+              });
+              location.href = baseUrl + '/jalankan-penggajian';
+            }
+          });
+        }
+      });
+    });
+
     $('#send-slip').click(function(){
       let periode_id = $(this).data('periode_id');
       let periode = '';
-      $.when(
-        $.getJSON(apiUrl + '/periode-penggajian/' + periode_id)
-      ).done(function(response){
-        periode = response.data.periode;
-      });
-      console.log(periode);
-      const form = $(this);
       Swal.fire({
-        icon: 'warning',
-        title: 'Are you sure you want to blast payroll?',
-        html: `
-            <div class="mb-3">
-                <label for="passphrase">Passphrase</label>
-                <div class="input-group">
-                    <input type="password" autocomplete="off" class="form-control" id="passphrase" placeholder="Enter Passphrase">
-                        <a href="#" class="input-group-text" id="btn-passphrase-eye"><i class="fas fa-eye"></i></a>
-                </div>
-            </div>
-            <div class="mb-3">
-                <label for="notes">Notes</label>
-                <textarea class="form-control" id="notes" placeholder="Enter Notes"></textarea>
-            </div>
-        `,
+        title: "Are you sure?",
+        text: "You won't be able to revert this!",
+        icon: "warning",
         showCancelButton: true,
-        confirmButtonText: 'Submit',
-        showLoaderOnConfirm: true,
-        preConfirm: () => {
-            const formData = new FormData();
-            formData.append('id', periode_id);
-            formData.append('periode', periode);
-            formData.append('passphrase', $("#passphrase").val() ?? "");
-            formData.append('notes', $("#notes").val() ?? "");
-            formData.append('status', 6);
-
-            return fetch($(form).data('url'), {
-                    method: 'POST',
-                    headers: {
-                        Authorization: 'Bearer ' + authorization
-                    },
-                    body: formData
-                })
-                .then(response => response.json())
-                .then(response => {
-                    if (!response.success) {
-                        throw new Error(response.message);
-                    }
-                    return response;
-                })
-                .catch(error => {
-                    Swal.showValidationMessage(
-                        `${error.message}`
-                    );
-                });
-        },
-        allowOutsideClick: () => !Swal.isLoading()
-    }).then((result) => {
+        confirmButtonColor: "#3085d6",
+        cancelButtonColor: "#d33",
+        confirmButtonText: "Yes"
+      }).then((result) => {
         if (result.isConfirmed) {
-            Swal.fire({
-                icon: result.value.success ? 'success' : 'error',
-                title: result.value.success ? 'Success' : 'Failed',
-                text: result.value.message
+          $.when(
+            $.getJSON(apiUrl + '/periode-penggajian/' + periode_id)
+            ).done(function(response){
+              periode = response.data.periode;
             });
-            location.reload();
+            const form = $(this);
+            Swal.fire({
+              icon: 'warning',
+              title: 'Please enter passphrase KTU.WR.PKPU',
+              html: `
+                  <div class="mb-3">
+                      <label for="passphrase">Passphrase</label>
+                      <div class="input-group">
+                          <input type="password" autocomplete="off" class="form-control" id="passphrase" placeholder="Enter Passphrase">
+                              <a href="#" class="input-group-text" id="btn-passphrase-eye"><i class="fas fa-eye"></i></a>
+                      </div>
+                  </div>
+                  <div class="mb-3">
+                      <label for="notes">Notes</label>
+                      <textarea class="form-control" id="notes" placeholder="Enter Notes"></textarea>
+                  </div>
+              `,
+              showCancelButton: true,
+              confirmButtonText: 'Submit',
+              showLoaderOnConfirm: true,
+              preConfirm: () => {
+                  const formData = new FormData();
+                  formData.append('id', periode_id);
+                  formData.append('periode', periode);
+                  formData.append('passphrase', $("#passphrase").val() ?? "");
+                  formData.append('notes', $("#notes").val() ?? "");
+                  formData.append('status', 6);
+
+                  return fetch($(form).data('url'), {
+                          method: 'POST',
+                          headers: {
+                              Authorization: 'Bearer ' + authorization
+                          },
+                          body: formData
+                      })
+                      .then(response => response.json())
+                      .then(response => {
+                          if (!response.success) {
+                              throw new Error(response.message);
+                          }
+                          return response;
+                      })
+                      .catch(error => {
+                          Swal.showValidationMessage(
+                              `${error.message}`
+                          );
+                      });
+              },
+              allowOutsideClick: () => !Swal.isLoading()
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    Swal.fire({
+                        icon: result.value.success ? 'success' : 'error',
+                        title: result.value.success ? 'Success' : 'Failed',
+                        text: result.value.message
+                    });
+                    location.reload();
+                }
+            });
         }
+      });
     });
+
+    $('#checkAllValidation').click(function(){
+      if($(this).is(':checked')){
+        $('.checkEachValidation').prop('checked', true);
+      }else{
+        $('.checkEachValidation').prop('checked', false);
+      }
     });
   });
 </script>
@@ -537,7 +572,7 @@
               </tr>
             </thead>
             <tbody>
-              @foreach ($previews->data as $item)
+              @forelse ($previews->data as $item)
               <tr>
                 <td class="sticky align-middle" style="background: white;">
                     <div class="d-inline-flex align-items-center">
@@ -561,12 +596,17 @@
                 @endforeach
                 <td>{{ number_format($total, 0, ',','.') }}</td>
               </tr>
-              @endforeach
+              @empty
+              <tr>
+                <td colspan="10" class="text-center">{{ lang('There is no data approved in validation') }}</td>
+              </tr>
+              @endforelse
             </tbody>
           </table>
         </div>
         <div class="text-center">
           @include('_partials.pagination', ['paginator' => $previews])
+          <button class="btn btn-sm btn-primary btn-prev" data-id="2" type="button">{{ lang('Back') }}</button>
           <button class="btn btn-sm btn-primary disabled" id="btn-tax" data-periode_id="{{ request('periode_penggajian_id') }}" type="button">{{ lang('Next') }}</button>
         </div>
       @endif
@@ -575,9 +615,6 @@
     <!-- tax configuration -->
     <div id="tax-configuration" class="content">
       @if (request('periode_penggajian_id'))
-        {{-- <div class="text-end mb-3">
-          <button class="btn btn-sm btn-success" id="btn-import" data-periode_id="{{ request('periode_penggajian_id') }}" type="button">{{ lang('Import') }}</button>
-        </div> --}}
         <div class="table-responsive mb-2 sticky-cols-container">
           <table id="table-payroll" class="table table-sm table-striped table-hover sticky-cols-container">
             <thead class="table-dark">
@@ -629,9 +666,12 @@
           </table>
         </div>
         <div class="text-center">
-          {{-- @include('_partials.pagination', ['paginator' => $previews]) --}}
           <button class="btn btn-sm btn-primary btn-prev" data-id="4" type="button">{{ lang('Back') }}</button>
+          @if (session('user')->mapping_employee_user->employee->position_history->position->code == 'KTU.WR.PKPU')
           <button class="btn btn-sm btn-primary" id="btn-slip" data-verified_by="{{ session('user')->mapping_employee_user->employee->position_history->position->code }}" data-periode_id="{{ request('periode_penggajian_id') }}" type="button">{{ lang('Next') }}</button>
+          @else
+          <button class="btn btn-sm btn-success" id="btn-done" data-verified_by="{{ session('user')->mapping_employee_user->employee->position_history->position->code }}" data-periode_id="{{ request('periode_penggajian_id') }}">{{ lang('Finish') }}</button>
+          @endif
         </div>
       @endif
     </div>
@@ -639,9 +679,6 @@
     <!-- slip -->
     <div id="slip-payroll" class="content">
       @if (request('periode_penggajian_id'))
-        <div class="text-end mb-3">
-          <button class="btn btn-sm btn-success" id="send-slip" data-periode_id="{{ request('periode_penggajian_id') }}" data-url="{{ api_url('periode-penggajian') }}" type="button">{{ lang('Blast').' '.lang('Slip') }}</button>
-        </div>
         <div class="table-responsive">
           <table class="table table-bordered">
             <thead>
@@ -673,12 +710,17 @@
                     <span class="badge bg-label-secondary">{{ lang('Not Available') }}</span>
                   @endif
                 </td>
-                <td>{!! $report->status == 0 ? '<span class="badge bg-secondary">'.$report->status_display.'</span>' : ($report->status == 1 ? '<span class="badge bg-info">'.$report->status_display.'</span>' : '<span class="badge bg-success">'.$report->status_display.'</span>')  !!}</td>
+                <td>{!! $report->status_display !!}</td>
                 <td>{{ $report?->verify_by?->name ?? '-' }}</td>
               </tr>
               @endforeach
             </tbody>
           </table>
+        </div>
+        <div class="text-center">
+          {{-- @include('_partials.pagination', ['paginator' => $previews]) --}}
+          <button class="btn btn-sm btn-primary btn-prev" data-id="4" type="button">{{ lang('Back') }}</button>
+          <button class="btn btn-sm btn-success" id="send-slip" data-periode_id="{{ request('periode_penggajian_id') }}" data-url="{{ api_url('periode-penggajian') }}" type="button">{{ lang('Finish') }}</button>
         </div>
       @endif
     </div>

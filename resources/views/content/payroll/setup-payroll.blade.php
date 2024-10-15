@@ -88,7 +88,7 @@ $('document').ready(function(){
         },
     });
     $.ajax({
-      url: apiUrl + '/employees?include=mapping_employee_user.user&get_all=true&active_status=1',
+      url: apiUrl + '/setting-gaji?include=user.mapping_employee_user.employee',
       method: 'GET',
       success: function(response) {
         Swal.close();

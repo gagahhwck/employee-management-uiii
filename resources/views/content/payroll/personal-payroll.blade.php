@@ -75,6 +75,11 @@
       });
     }
 
+    $('#detailPayroll').click(function(){
+      $('#embedUrlPdf').attr('src', $(this).data('file'));
+      $('#detailPayrollModal').modal('show');
+    });
+
   });
 
   function formatIDR(value) {
@@ -182,7 +187,7 @@
                 <td>{{ $report->periode_penggajian?->keterangan ?? '-' }}</td>
                 <td>{!! $report->periode_penggajian?->status_display ?? '-'!!}</td>
                 <td>
-                  <button class="btn {{ $report->url_pdf_signed ? '' : 'disabled' }}" id="detailPayroll" data-id="{{ $report->id }}" data-bs-toggle="tooltip" title="{{ $report->url_pdf_signed ? 'View Slip' : 'Not yet Finish' }}"><i class="text-info fas fa-info-circle"></i></button>
+                  <button class="btn {{ $report->url_pdf_signed ? '' : 'disabled' }}" id="detailPayroll" data-id="{{ $report->id }}" data-file="{{ minio_url($report->url_pdf_signed) }}" data-bs-toggle="tooltip" title="{{ $report->url_pdf_signed ? 'View Slip' : 'Not yet Finish' }}"><i class="text-info fas fa-info-circle"></i></button>
                 </td>
               </tr>
               @empty
@@ -207,9 +212,6 @@
       </div>
       <div class="modal-body">
         <div class="card">
-          <div class="card-header">
-            <img src="{{ asset('assets/img/header.png') }}" alt="header-uiii">
-          </div>
           <div class="card-body">
             <embed id="embedUrlPdf" src="" width="100%" height="600" type="application/pdf">
           </div>

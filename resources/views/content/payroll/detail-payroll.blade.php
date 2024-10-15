@@ -97,8 +97,8 @@
       url: apiUrl + '/setting-gaji?include=user.mapping_employee_user.employee',
       callback: (response) => response.data.map(function(item) {
           return {
-              id: item.identity_card_number,
-              text: item.fullname,
+            id: item.user.mapping_employee_user.employee.identity_card_number,
+            text: item.user.mapping_employee_user.employee.fullname,
           }
       })
     }));
@@ -291,7 +291,7 @@
     <div>
       <h5 class="card-title">{{ lang('Detail Payroll ') . date('F Y', strtotime($periode_penggajian->jadwal_pembayaran)) }}</h5>
     </div>
-    <div class="{{ !$periode_penggajian->status == 0 ? 'd-none' : '' }}">
+    <div>
       <button class="btn btn-primary btn-sm add-periode-employees" data-bs-toggle="modal" data-bs-target="#periodeEmployeeModal">{{ lang('Add Bulk Employees').' in '.lang('Periode') }}</button>
       <button class="btn btn-sm btn-secondary add-employee" data-id_periode="{{ $periode_penggajian->id }}" data-bs-toggle="tooltip" title="Untuk Non Pegawai UIII">{{ lang('Add Non-employee') }}</button>
       <button class="btn btn-danger btn-sm remove-periode" data-bs-toggle="modal" data-url="{{ api_url('/periode-penggajian/' . $periode_penggajian->id) }}">{{ lang('Delete Periode') }}</button>
@@ -350,7 +350,7 @@
                 </div>
               </div>
             </td>
-            <td class="text-center">{!! $item->status == 0 ? '<span class="badge bg-secondary">'.$item->status_display.'</span>' : ($item->status == 1 ? '<span class="badge bg-info">'.$item->status_display.'</span>' : '<span class="badge bg-success">'.$item->status_display.'</span>')  !!}</td>
+            <td class="text-center">{!! $item->status_display  !!}</td>
             <td>{{ $item->create_by->name ?? '-' }}</td>
             <td>{{ $item->update_by->name ?? '-' }}</td>
             <td>
