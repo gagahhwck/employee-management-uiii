@@ -429,7 +429,7 @@
                         title: result.value.success ? 'Success' : 'Failed',
                         text: result.value.message
                     });
-                    location.reload();
+                    location.href = baseUrl + '/jalankan-penggajian';
                 }
             });
         }
