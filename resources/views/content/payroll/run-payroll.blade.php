@@ -173,9 +173,11 @@
           },
           success: function(response){
             toastr.success('Data Approved');
+            Swal.close();
           },
           error: function(error){
             toastr.error('Data failed to approve');
+            Swal.close();
           }
         })
       });
