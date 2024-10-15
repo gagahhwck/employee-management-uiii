@@ -93,11 +93,11 @@ $('document').ready(function(){
       success: function(response) {
         Swal.close();
         response.data.forEach(element => {
-          if (element.mapping_employee_user != null) {
-            $('#employeeLists').append(`<option value="${element.identity_card_number}" selected>${element.fullname}</option>`);
+          if (element.user.mapping_employee_user != null) {
+            $('#employeeLists').append(`<option value="${element.user.mapping_employee_user.employee.identity_card_number}" selected>${element.user.mapping_employee_user.employee.fullname}</option>`);
           }
-          var total = response.data.length;
-          $('#allEmployees').html(`All Employees (${total})`);
+          // let total = response.data.length;
+          // $('#allEmployees').html(`All Employees (${total})`);
         });
         Swal.fire({
           position: "center",
