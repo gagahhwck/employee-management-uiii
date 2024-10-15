@@ -68,20 +68,29 @@
   $('document').ready(function() {
     $('#selectPeriode').select2(data_select2({
       placeholder: 'Select',
-      url: apiUrl + '/periode-penggajian',
+      url: apiUrl + '/periode-penggajian?include=penggajian',
       callback: (response) => response.data.map(function(item) {
         return {
             id: item.id,
-            text: item.periode + ' - ' + (item.keterangan ? item.keterangan : `{{ lang('No Description') }}`),
+            text: item.periode + (item.keterangan ? ' - ' + item.keterangan : `{{ lang('No Description') }}`),
+            status: item.status_display,
+            penggajian: item.penggajian
         }
       })
     }));
 
     $('#selectPeriode').change(function(){
+      let selectedOption = $(this).select2('data')[0];
       if($(this).val()){
         $('#btn-next').removeClass('disabled');
+        $('#info_periode').removeClass('d-none');
+        $('.status_display').html(selectedOption.status);
+        $('.total_employees').html(selectedOption.penggajian.length);
       }else{
         $('#btn-next').addClass('disabled');
+        $('#info_periode').addClass('d-none');
+        $('.status_display').html('');
+        $('.total_employees').html('');
       }
     });
 
@@ -486,6 +495,16 @@
   <div id="wizard-checkout-form" class="bs-stepper-content border-top">
     <!-- period -->
     <div id="payroll-periode" class="content">
+      <div id="info_periode" class="d-none d-flex">
+        <div class="mb-3 me-3">
+          <label class="form-label">{{ lang('Status') }}</label>
+          <div class="status_display"></div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">{{ lang('Total').' '.lang('Employees') }}</label>
+          <div class="total_employees"></div>
+        </div>
+      </div>
       <div class="mb-3">
         <label class="form-label">{{ lang('Payroll').' '.lang('Periode') }}</label>
         <select class="form-select" id="selectPeriode"></select>
