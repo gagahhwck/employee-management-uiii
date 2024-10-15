@@ -62,7 +62,7 @@
         success: function(res){
           Swal.close();
           if (res.data.url_pdf_signed) {
-            let url = '{{ minio_url('+res.data.url_pdf_signed+') }}';
+            let url = `{{ minio_url(`+ res.data.url_pdf_signed +`) }}`;
             $('#embedUrlPdf').attr('src', url);
             $('#detailPayrollModal').modal('show');
           } else {
