@@ -320,6 +320,17 @@
         <td>{!! $periode_penggajian->status_display !!}</td>
       </tr>
     </table>
+    <div class="d-flex justify-content-between">
+      <div></div>
+      <div>
+        <form autocomplete="off">
+          <div class="input-group">
+            <input class="form-control" type="search" name="q" id="q" value="{{ request('q') }}" placeholder="Search Employee">
+            <button class="btn btn-outline-secondary" type="submit"><i class="fa-solid fa-magnifying-glass"></i></button>
+          </div>
+        </form>
+      </div>
+    </div>
   </div>
   <div class="card-datatable">
     <div class="table-responsive">

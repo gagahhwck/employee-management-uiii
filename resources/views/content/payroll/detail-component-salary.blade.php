@@ -221,6 +221,14 @@
           <td>
             <a class="btn px-1 edit-component"
             data-id="{{ $item->id }}"
+            data-penggajian_id="{{ $item->penggajian_id }}"
+            data-penggajian_nama="{{ $item->penggajian->nama }}"
+            data-tipe_gaji_id="{{ $item->tipe_gaji_id }}"
+            data-tipe_gaji_nama="{{ $item->tipe_gaji->nama }}"
+            data-component_name="{{ $item->nama }}"
+            data-persentase="{{ number_format($item->persentase_gaji, 0, '', '') }}"
+            data-nominal="{{ number_format($item->nominal, 0, ',', '.') }}"
+            data-desc="{!! $item->keterangan !!}"
             data-bs-toggle="tooltip"
             title="{{ lang('Detail Salary Component') }}">
               <i class="text-warning fa-solid fa-pen"></i>

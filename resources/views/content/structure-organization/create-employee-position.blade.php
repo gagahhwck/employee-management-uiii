@@ -217,9 +217,9 @@
           });
         } else {
           if (response.data[0].employeetypename == 'DOSEN') {
-            $('#homebaseHomebaseStatus').val(1);
-          } else {
             $('#homebaseHomebaseStatus').val(0);
+          } else {
+            $('#homebaseHomebaseStatus').val(1);
           }
           $.ajax({
             url : apiUrl + '/77a5b48a29591d1639eb4d02ed7fc07b/' + selectedUsrId,
@@ -782,11 +782,11 @@
         <li class="nav-item">
           <button type="button" class="nav-link nav-structural-position" role="tab" data-bs-toggle="tab" data-bs-target="#structure-position">{{ lang('Structure Position') }}</button>
         </li>
-        <li class="nav-item">
+        {{-- <li class="nav-item">
           <button type="button" class="nav-link nav-executive-position" role="tab" data-bs-toggle="tab" data-bs-target="#executive-position">{{ lang('Executive Position') }}</button>
         </li>
         <li class="nav-item">
-          <button type="button" class="nav-link nav-academic-functional-position" role="tab" data-bs-toggle="tab" data-bs-target="#academic-functional-position">{{ lang('Academic Functional Position') }}</button>
+          <button type="button" class="nav-link nav-academic-functional-position" role="tab" data-bs-toggle="tab" data-bs-target="#academic-functional-position">{{ lang('Academic Functional Position') }}</button> --}}
         </li>
         <li class="nav-item">
           <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#delegation">{{ lang('Delegation') }}</button>

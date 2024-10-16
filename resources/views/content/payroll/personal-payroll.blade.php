@@ -75,7 +75,7 @@
       });
     }
 
-    $('#detailPayroll').click(function(){
+    $('.detailPayroll').click(function(){
       $('#embedUrlPdf').attr('src', $(this).data('file'));
       $('#detailPayrollModal').modal('show');
     });
@@ -187,7 +187,7 @@
                 <td>{{ $report->periode_penggajian?->keterangan ?? '-' }}</td>
                 <td>{!! $report->periode_penggajian?->status_display ?? '-'!!}</td>
                 <td>
-                  <button class="btn {{ $report->url_pdf_signed ? '' : 'disabled' }}" id="detailPayroll" data-id="{{ $report->id }}" data-file="{{ minio_url($report->url_pdf_signed) }}" data-bs-toggle="tooltip" title="{{ $report->url_pdf_signed ? 'View Slip' : 'Not yet Finish' }}"><i class="text-info fas fa-info-circle"></i></button>
+                  <button class="btn {{ $report->url_pdf_signed ? '' : 'disabled' }} detailPayroll" data-id="{{ $report->id }}" data-file="{{ minio_url($report->url_pdf_signed) }}" data-bs-toggle="tooltip" title="{{ $report->url_pdf_signed ? 'View Slip' : 'Not yet Finish' }}"><i class="text-info fas fa-info-circle"></i></button>
                 </td>
               </tr>
               @empty

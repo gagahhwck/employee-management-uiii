@@ -1,10 +1,10 @@
 @if ($data->positionid)
 <form id="form-homebase" method="post">
   @csrf
-  <input type="hidden" name="homebasestatus" id="homebaseHomebaseStatus" value="{{ $homebase_history->homebasestatus }}">
-  <input type="hidden" name="docid" id="homebaseDocumentId">
-  <input type="hidden" name="positionhistoryid" id="homebasePositionHistoryId" value="{{ $homebase_history->positionhistoryid }}">
-  <input type="hidden" name="employeeidentitynumber" class="employee-identity" value="{{ $homebase_history->employeeidentitycardnumber }}">
+  <input type="text" name="homebasestatus" id="homebaseHomebaseStatus" value="{{ $homebase_history->homebasestatus }}">
+  <input type="text" name="docid" id="homebaseDocumentId">
+  <input type="text" name="positionhistoryid" id="homebasePositionHistoryId" value="{{ $homebase_history->positionhistoryid }}">
+  <input type="text" name="employeeidentitynumber" class="employee-identity" value="{{ $homebase_history->employeeidentitycardnumber }}">
   <div class="mb-3">
     <label class="form-label">{{ lang('Homebase') }} <span class="text-danger">*</span></label>
     <select class="form-select" id="homebasePosition" name="positionid">

@@ -31,6 +31,103 @@
           }
       })
     }));
+
+    $('.edit-data').click(function(){
+      $('#dataModal').modal('show');
+      $('#title-data').text(`{{ lang('Edit Data') }}`);
+      $('#settingGajiId').val($(this).data('id'));
+      $('#employeeId').html(`<option value="${$(this).data('user_id')}">${$(this).data('employee')}</option>`);
+      $('#employeeId').attr('disabled', true);
+      if ($(this).data('document')){
+        $('#previewDocument').removeClass('d-none');
+        $('#previewDocument').attr('href', $(this).data('document'));
+      } else {
+        $('#previewDocument').addClass('d-none');
+      }
+      $('#expiredDate').val($(this).data('expired'));
+      $('.btn-data').html(`{{ lang('Update') }}`);
+      $('.btn-data').removeClass('btn-success');
+      $('.btn-data').addClass('btn-warning');
+    });
+
+    $('#employeeId').select2(data_select2({
+      placeholder: 'Select',
+      dropdownParent: '#dataModal',
+      url: apiUrl + '/employees?include=mapping_employee_user.user&active_status=1',
+      callback: (response) => response.data.map(function(item) {
+        console.log(item);
+        return {
+            id: item.mapping_employee_user ? (item.mapping_employee_user.user ? item.mapping_employee_user.user.username : '') : '',
+            text: item.fullname,
+        }
+      })
+    }));
+
+    $('#form-basic-salary').submit(function(e){
+      e.preventDefault();
+      const form = $(this);
+      const formData = new FormData();
+      formData.append('id', $('#settingGajiId').val() ?? '');
+      formData.append('user_id', $('#employeeId').val());
+      formData.append('tanggal_berlaku_sk_gaji', $('#expiredDate').val());
+      if ($('#skGaji')[0].files.length > 0){
+        formData.append('sk_gaji', ($("#skGaji")[0].files[0]));
+      }
+      loading();
+      $.ajax({
+        url: apiUrl + '/setting-gaji',
+        type: 'POST',
+        data: formData,
+        contentType: false,
+        processData: false,
+        success: function(response){
+          Swal.close();
+          Swal.fire({
+            position: "center",
+            icon: "success",
+            title: response.message,
+            showConfirmButton: false,
+            timer: 1500,
+          });
+          $('#dataModal').modal('hide');
+          location.reload();
+        },
+        error: function(res){
+          Swal.close();
+          if (JSON.parse(res.responseText).message == 'data not configured') {
+            Swal.fire({
+              position: "center",
+              icon: "error",
+              title: "Some Data not configured properly",
+              text: "Please check period employee or inpassing data",
+              showConfirmButton: true,
+              confirmButtonText: "OK",
+            });
+          }
+          $.each((JSON.parse(res.responseText).errors), function(i, e) {
+            toastr.error(e);
+            if (!$(form).find("[name='" + i + "']").hasClass('is-invalid')) {
+              $(form).find("[name='" + i + "']").addClass('is-invalid');
+              $(form).find("[name='" + i + "']").siblings('.invalid-feedback').html(e);
+              if ($(form).find("[name='" + i + "']").is(':radio')) {
+                  $(form).find("[name='" + i + "']").parent().parent()
+                      .siblings(
+                          '.invalid-feedback').html(e);
+              }
+              if ($(form).find("[name='" + i + "']").is(':checkbox')) {
+                  $(form).find("[name='" + i + "']").parent().parent()
+                      .siblings(
+                          '.invalid-feedback').html(e);
+              }
+              if (focus) {
+                  $(form).find("[name='" + i + "']").focus();
+                  focus = false;
+              }
+            }
+          });
+        }
+      })
+    });
   });
 </script>
 @endsection
@@ -142,7 +239,7 @@
     <h2 class="accordion-header">
       <button type="button" class="accordion-button collapsed hide-arrow" data-bs-toggle="collapse" data-bs-target="#reminder-employee" aria-expanded="false">
         {{ lang('salary increase reminder') }}
-        <span class="badge bg-danger rounded-pill position-absolute" style="left: 195px; top:3px;">1</span>
+        <span class="badge bg-danger rounded-pill position-absolute" style="left: 195px; top:3px;">{{ count($sallaries->data) }}</span>
       </button>
     </h2>
 
@@ -153,28 +250,50 @@
           <tr>
             <th>No</th>
             <th>Employee</th>
-            <th>Position</th>
-            <th>Before Gapok</th>
-            <th>After Gapok</th>
-            <th>Status</th>
+            <th>Gapok</th>
+            <th>Masa Tenggang Kenaikan</th>
+            <th>Approved By</th>
+            <th>Approved At</th>
             <th>Action</th>
           </tr>
         </thead>
         <tbody>
+          @forelse ($sallaries->data as $sallary)
           <tr>
-            <td>1</td>
-            <td>Nur Alief Gagah Wicaksono</td>
-            <td>Pelaksana pada Pusat Teknologi Informasi</td>
-            <td>2.875.000</td>
-            <td>2.990.000</td>
-            <td><span class="badge bg-secondary">Pending</span></td>
+            <td>{{ no($sallaries,$loop) }}</td>
             <td>
-              <button class="btn edit-data">
-                <i class="text-warning fa-solid fa-pen-to-square"></i>
+              <div class="d-inline-flex align-items-center">
+                <div>
+                    <span class="mb-0">
+                        {{ $sallary->user->mapping_employee_user->employee->fullname }}
+                    </span>
+                    <div class="name mb-0 text-muted" style="font-size: 12px">{{ $sallary->user->mapping_employee_user->employee->position_history->position->detail_name }}</div>
+                    <span class="badge bg-label-info">{{ $sallary->user->mapping_employee_user->employee->employment_rank_function_history->employment_rank->group }}</span>
+                </div>
+              </div>
+            </td>
+            <td>@rupiah($sallary->pendapatan->nominal)</td>
+            <td>{{ date('d F Y', strtotime($sallary->tanggal_berlaku_sk_gaji)) }}</td>
+            <td>{{ $sallary?->approve_by?->nick_name ?? '-' }}</td>
+            <td>{{ date('d F Y', $sallary->approved_at) }}</td>
+            <td>
+              <button class="btn px-1 edit-data"
+                data-bs-toggle="tooltip"
+                data-id="{{ $sallary->id }}"
+                data-employee="{{ $sallary->user->mapping_employee_user->employee->fullname }}"
+                data-user_id="{{ $sallary->user_id }}"
+                data-document="{{ minio_url($sallary->sk_gaji) }}"
+                data-expired="{{ $sallary->tanggal_berlaku_sk_gaji }}"
+                title="{{ lang('Edit Data') }}">
+                  <i class="text-warning fa-solid fa-pen-to-square"></i>
               </button>
             </td>
-            {{-- <td colspan="7" class="text-center">{{ lang('No Data Available') }}</td> --}}
           </tr>
+          @empty
+          <tr>
+            <td colspan="7" class="text-center">{{ lang('No Data Available') }}</td>
+          </tr>
+          @endforelse
         </tbody>
         </table>
       </div>
@@ -199,52 +318,41 @@
   </div> --}}
 </div>
 
-<div class="modal fade" id="increaseDocumentModal" data-bs-backdrop="static" tabindex="-1" aria-hidden="true">
+<div class="modal fade" id="dataModal" data-bs-backdrop="static" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5>{{ lang('Upload Document Evidance') }}</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <form id="formEvidanceDocument">
-          @csrf
-          <div class="modal-body">
-            <div class="row">
-              <div class="col-md-6">
-                <div class="mb-3">
-                  <label class="form-label">{{ lang('Evidance Title') }} <span class="text-danger">*</span></label>
-                  <input class="form-control" type="text" name="name" id="inpassingEvidanceTitle" placeholder="{{ lang('EVIDANCE TITLE') }}" oninput="this.value = this.value.toUpperCase()">
-                </div>
-                <div class="mb-3">
-                  <label class="form-label">{{ lang('Evidance Number') }} <span class="text-danger">*</span></label>
-                  <input class="form-control" type="text" name="letternumber" id="inpassingEvidanceNumber" placeholder="{{ lang('EVIDANCE NUMBER') }}" oninput="this.value = this.value.toUpperCase()">
-                </div>
-                <div class="mb-3">
-                  <label class="form-label">{{ lang('Evidance Type') }} <span class="text-danger">*</span></label>
-                  <select class="form-select" name="docsubtypemappingid" id="evidanceType"></select>
-                </div>
-              </div>
-              <div class="col-md-6">
-                <div class="mb-3">
-                  <label class="form-label">{{ lang('Evidance Date') }} <span class="text-danger">*</span></label>
-                  <input class="form-control" type="date" name="start_date" id="inpassingEvidanceDate" value="{{ date('Y-m-d') }}">
-                </div>
-                <div class="mb-3">
-                  <label class="form-label">{{ lang('Evidance') }} <span class="text-danger">*</span></label>
-                  <input class="form-control" type="file" name="url" id="inpassingEvidanceFile">
-                </div>
-                <div class="mb-3">
-                  <label class="form-label">{{ lang('Evidance Description') }}</label>
-                  <textarea class="form-control" name="desc" id="inpassingEvidanceDesc"></textarea>
-                </div>
-              </div>
-            </div>
-            <div class="text-center">
-              <button class="btn btn-sm btn-primary" type="submit">{{ lang('Save') }}</button>
-            </div>
-          </div>
-        </form>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 id="title-data"></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
+      <form id="form-basic-salary" action="{{ api_url('/setting-gaji') }}" enctype="multipart/form-data">
+        @csrf
+        <div class="modal-body">
+          <input type="hidden" name="id" id="settingGajiId">
+          <div class="mb-2">
+            <label class="form-label"></label>{{ lang('Employees') }} <span class="text-danger">*</span></label>
+            <select class="form-select" name="user_id" id="employeeId"></select>
+            <span class="invalid-feedback"></span>
+          </div>
+          <div class="mb-2">
+            <label class="form-label"></label>{{ lang('Document') }} <span class="text-danger">*Maks 1Mb</span></label>
+            <div class="input-group">
+              <input class="form-control" type="file" name="sk_gaji" id="skGaji" accept="application/pdf">
+              <button class="btn btn-sm btn-primary d-none" id="previewDocument" type="button" data-fancybox><i class="fa-solid fa-file-contract"></i></button>
+            </div>
+            <span class="invalid-feedback"></span>
+          </div>
+          <div class="mb-2">
+            <label class="form-label"></label>{{ lang('Expired Date') }} <span class="text-danger">*</span></label>
+            <input type="date" class="form-control" name="tanggal_berlaku_sk_gaji" id="expiredDate">
+            <span class="invalid-feedback"></span>
+          </div>
+        </div>
+        <div class="modal-footer justify-content-center">
+          <button class="btn btn-sm btn-data" type="submit"></button>
+        </div>
+      </form>
+    </div>
   </div>
 </div>
 @endrole
