@@ -49,30 +49,6 @@
             "slug": "payroll",
             "submenu": [
                 {
-                    "name": "Setup Payroll",
-                    "slug": "payroll.setup-payroll",
-                    "permission": "old-admin-sdm",
-                    "url": "/pengaturan-penggajian"
-                },
-                {
-                  "name": "Tax Configuration",
-                  "slug": "payroll.tax-configuration",
-                  "permission": "old-admin-sdm",
-                  "url": "/konfigurasi-pajak"
-                },
-                {
-                    "name": "Run Payroll",
-                    "slug": "payroll.run-payroll",
-                    "permission": "old-admin-sdm",
-                    "url": "/jalankan-penggajian"
-                },
-                {
-                    "name": "Employee Personal Salary",
-                    "slug": "payroll.personal-salary",
-                    "permission": "old-pegawai",
-                    "url": "/data-pribadi-penggajian"
-                },
-                {
                   "name": "Payroll Configuration",
                   "slug": "payroll.configuration",
                   "permission": "old-admin-sdm",
@@ -96,6 +72,24 @@
                         "url": "/kelola-referensi-pendapatan"
                     }
                   ]
+                },
+                {
+                    "name": "Setup Payroll",
+                    "slug": "payroll.setup-payroll",
+                    "permission": "old-admin-sdm",
+                    "url": "/pengaturan-penggajian"
+                },
+                {
+                    "name": "Run Payroll",
+                    "slug": "payroll.run-payroll",
+                    "permission": "old-admin-sdm",
+                    "url": "/jalankan-penggajian"
+                },
+                {
+                    "name": "Employee Personal Salary",
+                    "slug": "payroll.personal-salary",
+                    "permission": "old-pegawai",
+                    "url": "/data-pribadi-penggajian"
                 }
             ]
         },

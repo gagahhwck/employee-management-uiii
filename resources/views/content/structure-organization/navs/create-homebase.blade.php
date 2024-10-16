@@ -1,9 +1,9 @@
 <form id="form-homebase" method="post">
   @csrf
-  <input type="hidden" name="homebasestatus" id="homebaseHomebaseStatus">
-  <input type="hidden" name="docid" id="homebaseDocumentId">
-  <input type="hidden" class="position-history-id" name="positionhistoryid">
-  <input type="hidden" name="employeeidentitynumber" class="employee-identity">
+  <input type="text" name="homebasestatus" id="homebaseHomebaseStatus">
+  <input type="text" name="docid" id="homebaseDocumentId">
+  <input type="text" class="position-history-id" name="positionhistoryid">
+  <input type="text" name="employeeidentitynumber" class="employee-identity">
   <div class="mb-3">
     <label class="form-label">{{ lang('Position Category') }} <span class="text-danger">*</span></label>
     <select class="form-select" id="homebasePositionCategory"></select>

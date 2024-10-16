@@ -16,7 +16,6 @@
 @endsection
 
 @section('page-script')
-@include('content.payroll.scripts')
 <script>
 $('document').ready(function(){
   ajax_remove('.remove', response => location.reload());
@@ -69,11 +68,11 @@ $('document').ready(function(){
   $('#employeeLists').select2(data_select2({
     placeholder: 'Select',
     dropdownParent: $('#periodeModal'),
-    url: apiUrl + '/employees?include=mapping_employee_user.user',
+    url: apiUrl + '/setting-gaji?include=user.mapping_employee_user.employee',
     callback: (response) => response.data.map(function(item) {
         return {
-            id: item.identity_card_number,
-            text: item.fullname,
+            id: item.user.mapping_employee_user.employee.identity_card_number,
+            text: item.user.mapping_employee_user.employee.fullname,
         }
     })
   }));
@@ -89,16 +88,16 @@ $('document').ready(function(){
         },
     });
     $.ajax({
-      url: apiUrl + '/employees?include=mapping_employee_user.user&get_all=true',
+      url: apiUrl + '/setting-gaji?include=user.mapping_employee_user.employee',
       method: 'GET',
       success: function(response) {
         Swal.close();
         response.data.forEach(element => {
-          if (element.mapping_employee_user != null) {
-            $('#employeeLists').append(`<option value="${element.identity_card_number}" selected>${element.fullname}</option>`);
+          if (element.user.mapping_employee_user != null) {
+            $('#employeeLists').append(`<option value="${element.user.mapping_employee_user.employee.identity_card_number}" selected>${element.user.mapping_employee_user.employee.fullname}</option>`);
           }
-          var total = response.data.length;
-          $('#allEmployees').html(`All Employees (${total})`);
+          // let total = response.data.length;
+          // $('#allEmployees').html(`All Employees (${total})`);
         });
         Swal.fire({
           position: "center",
@@ -132,11 +131,14 @@ $('document').ready(function(){
       formDataPeriode.append('periode', $('#periodePayroll').val());
       formDataPeriode.append('jadwal_pembayaran', scheduleVarchar);
       formDataPeriode.append('keterangan', $('#descPayroll').val() ?? "");
-      formDataPeriode.append('identity_card_number', $('#employeeLists').val());
+      let employeeList = $('#employeeLists').val();
+      employeeList.forEach(function(item){
+        formDataPeriode.append('identity_card_number[]', item);
+      });
       formDataPeriode.append('is_regular', 1);
+      formDataPeriode.append('status', 0);
       formDataPeriode.append('_method', 'POST');
-      $('#loadingModal').modal('show');
-      $('#periodeModal').modal('hide');
+      loading();
       $.ajax({
         url: apiUrl + '/generate-payroll',
         type: 'POST',
@@ -144,9 +146,10 @@ $('document').ready(function(){
         contentType: false,
         processData: false,
         success: function(response){
-          // let resPeriodId = response.data.id;
-          // getEmployeeSalary(0, resPeriodId, '');
-          console.log(response);
+          Swal.close();
+          $('#periodeModal').modal('hide');
+          $('#loadingModal').modal('show');
+          progress(response.log_generate.id);
         },
         error: function(res){
           Swal.close();
@@ -175,6 +178,29 @@ $('document').ready(function(){
       })
     }
   });
+
+  function progress(id) {
+    $.ajax({
+      url: apiUrl + '/log-generate/'+ id,
+      type: 'GET',
+      success: function(response){
+        $('#progress').css('width', ((response.data.jumlah / response.data.total) * 100) + '%');
+        if (response.data.status == 1 || response.data.status == 0) {
+          progress(id);
+        } else {
+          $('#loadingModal').modal('hide');
+          Swal.fire({
+            position: "center",
+            icon: "success",
+            title: "Generate payroll success",
+            showConfirmButton: false,
+            timer: 1500
+          });
+          location.reload();
+        }
+      }
+    });
+  }
 
   $('#deleteAllPeriode').click(function(){
     if ($(this).is(':checked')) {
@@ -265,6 +291,7 @@ $('document').ready(function(){
       let bankNumberNull = 0;
       let educationNull = 0;
       if (ResEmployees.length > 0) {
+        Swal.close();
         $.each(ResEmployees, function(index, value){
           if (value.mapping_employee_user == null) {
             $('#importantModal').modal('show');
@@ -347,7 +374,9 @@ $('document').ready(function(){
             bankNumberNull++;
           }
         });
-      } else {
+      } else if (ResEmployees.length == 0) {
+        console.log('Data not found '+ ResEmployees);
+        Swal.close();
         $('#importantModal').modal('hide');
         Swal.fire({
           position: "center",
@@ -366,19 +395,19 @@ $('document').ready(function(){
       $('.total-bank-account').html(bankNull);
       $('.total-bank-number').html(bankNumberNull);
       $('.total-education').html(educationNull);
-      if (emailNull == 0 && nrpNull == 0 && rankNull == 0 && workStartDateNull == 0 && positionNull == 0 && bankNull == 0 && bankNumberNull == 0 && educationNull) {
-        Swal.close();
-        Swal.fire({
-          position: "center",
-          icon: "success",
-          title: "All employee data is complete",
-          showConfirmButton: false,
-          timer: 1500
-        });
-      } else {
-        Swal.close();
-        $('#importantModal').modal('show');
-      }
+      // if (emailNull == 0 && nrpNull == 0 && rankNull == 0 && workStartDateNull == 0 && positionNull == 0 && bankNull == 0 && bankNumberNull == 0 && educationNull) {
+      //   Swal.close();
+      //   Swal.fire({
+      //     position: "center",
+      //     icon: "success",
+      //     title: "All employee data is complete",
+      //     showConfirmButton: false,
+      //     timer: 1500
+      //   });
+      // } else {
+      //   Swal.close();
+      //   $('#importantModal').modal('show');
+      // }
     },
   });
 
@@ -445,27 +474,42 @@ $('document').ready(function(){
   </div>
   <div class="card-datatable">
     <div class="table-responsive">
-      <table class="table table-sm table-hover table-striped" id="table-payroll">
+      <table class="table table-sm table-hover table-striped table-bordered" id="table-payroll">
         <thead class="table-dark text-center">
           <tr>
             <th><input type="checkbox" id="deleteAllPeriode"></th>
             <th>{{ lang('No') }}</th>
             <th>{{ lang('Periode') }}</th>
-            <th>{{ lang('Employees generate') }}</th>
-            <th width=50%>{{ lang('Description') }}</th>
+            <th>{{ lang('Success').' '.lang('Generate') }}</th>
+            <th>{{ lang('Failed').' '.lang('Generate') }}</th>
+            <th>{{ lang('Total').' '.lang('Generate') }}</th>
+            <th>{{ lang('Description') }}</th>
+            <th>{{ lang('Status') }}</th>
+            <th>{{ lang('Created At') }}</th>
+            <th>{{ lang('Updated At') }}</th>
             <th width=20%>{{ lang('Action') }}</th>
           </tr>
         </thead>
         <tbody>
           @forelse ($response->data as $item)
             <tr>
-              <td class="text-center"><input type="checkbox" class="deleteEachPeriode" value="{{ $item->id }}"></td>
+              <td class="text-center">
+                @if ($item->status == 0)
+                  <input type="checkbox" class="deleteEachPeriode" value="{{ $item->id }}">
+                @endif
+              </td>
               <td class="text-center">{{ no($response,$loop) }}</td>
               <td class="text-center">{{ $item->periode }}</td>
               <td class="text-center">{{ count($item->penggajian) }}</td>
+              <td class="text-center">{{ $item->log_generate[0] ? count($item->log_generate[0]->failed_log_generates) : '-' }}</td>
+              <td class="text-center">{{ $item->log_generate[0]->total ?? '-' }}</td>
               <td>{!! $item->keterangan ?? '-' !!}</td>
+              <td>{!! $item->status_display !!}</td>
+              <td>{{ date('d F Y', strtotime($item->created_at)) }}</td>
+              <td>{{ date('d F Y', strtotime($item->updated_at)) }}</td>
               <td class="p-0 text-center">
                 <a class="btn" href="{{ route('payroll.detail-payroll', $item->id) }}" data-bs-toggle="tooltip" title="{{ lang('detail periode') }}"><i class="text-info fa-solid fa-circle-info"></i></a>
+                {{-- @if ($item->status == 0) --}}
                 <button class="btn px-1 edit-periode"
                 data-bs-target="#periodeModal"
                 data-bs-toggle="modal"
@@ -473,11 +517,12 @@ $('document').ready(function(){
                 data-periode_id="{{ $item->id }}"
                 title="{{ lang('Edit Periode') }}"><i class="text-warning fa-solid fa-pen-to-square"></i></button>
                 <button class="btn remove" data-bs-toggle="tooltip" title="{{ lang('Delete Periode') }}" data-url="{{ api_url('/periode-penggajian/' . $item->id) }}"><i class="text-danger fa-solid fa-trash"></i></button>
+                {{-- @endif --}}
               </td>
             </tr>
           @empty
             <tr>
-              <td colspan="6" class="text-center">{{ lang('Data not found') }}</td>
+              <td colspan="11" class="text-center">{{ lang('Data not found') }}</td>
             </tr>
           @endforelse
         </tbody>
@@ -512,8 +557,8 @@ $('document').ready(function(){
             <textarea class="form-control" name="keterangan" id="descPayroll"></textarea>
           </div>
           <div class="mb-2">
-            <label class="form-label"></label>{{ lang('Employees') }} <span class="text-danger">*</span></label>
-            <select class="form-control" name="identity_card_number" id="employeeLists" multiple></select>
+            <label class="form-label"></label>{{ lang('Employees') }} <span class="text-danger">*</span> <a href="{{ route('payroll.configuration.employee-basic-salary') }}">{{ lang('Add').' '.lang('Employee').' '.lang('Basic Salary') }}</a></label>
+            <select class="form-control" name="identity_card_number[]" id="employeeLists" multiple></select>
           </div>
           <button class="btn btn-sm btn-primary" id="allEmployees" type="button">{{ lang('All Employees') }}</button>
           <div class="text-center">

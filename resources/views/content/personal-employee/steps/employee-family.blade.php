@@ -141,7 +141,7 @@
       </table>
       <div class="text-center">
         <button class="btn btn-sm btn-primary btn-prev" data-id="4" type="button">{{ lang('Back') }}</button>
-        <a class="btn btn-sm btn-success" href="{{ route('employee-data.personal') }}">Finish</a>
+        <button class="btn btn-sm btn-success" id="finishBtn" data-employee_identity="{{ $data->employee_identity_number }}">Finish</button>
       </div>
     </div>
   </div>

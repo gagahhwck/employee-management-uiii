@@ -94,18 +94,18 @@
     $('#employeeLists').select2(data_select2({
       placeholder: 'Select',
       dropdownParent: "#periodeEmployeeModal",
-      url: apiUrl + '/employees?include=mapping_employee_user.user',
+      url: apiUrl + '/setting-gaji?include=user.mapping_employee_user.employee',
       callback: (response) => response.data.map(function(item) {
           return {
-              id: item.identity_card_number,
-              text: item.fullname,
+            id: item.user.mapping_employee_user.employee.identity_card_number,
+            text: item.user.mapping_employee_user.employee.fullname,
           }
       })
     }));
 
     $('#formPeriode').submit(function(e){
       e.preventDefault();
-      if($('#employeeLists').val().length == 0) {
+      if($('#employeeLists').val().length == 0 || $('#jadwal_pembayaran').val() == '') {
         Swal.fire({
           icon: "error",
           title: "Error",
@@ -114,11 +114,86 @@
           timer: 1500
         });
       } else {
-        $('#loadingModal').modal('show');
-        $('#periodeEmployeeModal').modal('hide');
-        getEmployeeSalary(0, "{{ $periode_penggajian->id }}", '');
+        const form = $(this);
+        const formDataPeriode = new FormData();
+        let schedule = $('#jadwal_pembayaran').val();
+        let scheduleVarchar = schedule.toString();
+        formDataPeriode.append('periode', $('#jadwal_pembayaran').val());
+        formDataPeriode.append('jadwal_pembayaran', scheduleVarchar);
+        formDataPeriode.append('keterangan', $('#keterangan').val());
+        formDataPeriode.append('id', $('#periodeId').val());
+        let employeeList = $('#employeeLists').val();
+        employeeList.forEach(function(item){
+          formDataPeriode.append('identity_card_number[]', item);
+        });
+        formDataPeriode.append('is_regular', 1);
+        formDataPeriode.append('_method', 'POST');
+        loading();
+        $.ajax({
+          url: apiUrl + '/generate-payroll',
+          type: 'POST',
+          data: formDataPeriode,
+          contentType: false,
+          processData: false,
+          success: function(response){
+            Swal.close();
+            $('#periodeModal').modal('hide');
+            $('#loadingModal').modal('show');
+            progress(response.log_generate.id);
+          },
+          error: function(res){
+            Swal.close();
+            $.each((JSON.parse(res.responseText).data), function(i, e) {
+              toastr.error(e);
+              if (!$(form).find("[name='" + i + "']").hasClass('is-invalid')) {
+                $(form).find("[name='" + i + "']").addClass('is-invalid');
+                $(form).find("[name='" + i + "']").siblings('.invalid-feedback').html(e);
+                if ($(form).find("[name='" + i + "']").is(':radio')) {
+                    $(form).find("[name='" + i + "']").parent().parent()
+                        .siblings(
+                            '.invalid-feedback').html(e);
+                }
+                if ($(form).find("[name='" + i + "']").is(':checkbox')) {
+                    $(form).find("[name='" + i + "']").parent().parent()
+                        .siblings(
+                            '.invalid-feedback').html(e);
+                }
+                if (focus) {
+                    $(form).find("[name='" + i + "']").focus();
+                    focus = false;
+                }
+              }
+            });
+          }
+        })
       }
     });
+
+    function progress(id) {
+      $.ajax({
+        url: apiUrl + '/log-generate/'+ id,
+        type: 'GET',
+        success: function(response){
+          console.log('response:' + response.data);
+          console.log('ini jumlah: ' + response.data.jumlah);
+          console.log('ini total:' + response.data.total);
+          $('#progress').css('width', ((response.data.jumlah / response.data.total) * 100) + '%');
+          if (response.data.status == 1 || response.data.status == 0) {
+            progress(id);
+          } else {
+            $('#loadingModal').modal('hide');
+            Swal.fire({
+              position: "center",
+              icon: "success",
+              title: "Generate payroll success",
+              showConfirmButton: false,
+              timer: 1500
+            });
+            location.reload();
+          }
+        }
+      });
+    }
 
     $('#form-employment').submit(function(e){
       e.preventDefault();
@@ -192,12 +267,6 @@
         }
       });
     });
-
-    // $('#import-paycut').submit(function(e){
-    //   e.preventDefault();
-    //   const form = $(this);
-    //   const formImport = new FormData();
-    // });
   });
 </script>
 @endsection
@@ -217,7 +286,7 @@
     <li class="breadcrumb-item active">{{ lang('Detail Payroll') }}</li>
   </ol>
 </nav>
-<div class="card">
+<div class="card mb-3">
   <div class="card-header d-flex justify-content-between align-items-baseline">
     <div>
       <h5 class="card-title">{{ lang('Detail Payroll ') . date('F Y', strtotime($periode_penggajian->jadwal_pembayaran)) }}</h5>
@@ -225,7 +294,6 @@
     <div>
       <button class="btn btn-primary btn-sm add-periode-employees" data-bs-toggle="modal" data-bs-target="#periodeEmployeeModal">{{ lang('Add Bulk Employees').' in '.lang('Periode') }}</button>
       <button class="btn btn-sm btn-secondary add-employee" data-id_periode="{{ $periode_penggajian->id }}" data-bs-toggle="tooltip" title="Untuk Non Pegawai UIII">{{ lang('Add Non-employee') }}</button>
-      {{-- <button class="btn btn-success btn-sm import-paycut" data-bs-toggle="tooltip" title="import potongan">{{ lang('Import Paycut') }}</button> --}}
       <button class="btn btn-danger btn-sm remove-periode" data-bs-toggle="modal" data-url="{{ api_url('/periode-penggajian/' . $periode_penggajian->id) }}">{{ lang('Delete Periode') }}</button>
     </div>
   </div>
@@ -246,18 +314,34 @@
         <td width="15px">:</td>
         <td>{{ $periode_penggajian->keterangan }}</td>
       </tr>
+      <tr>
+        <td width="100px">{{ lang('Status') }}</td>
+        <td width="15px">:</td>
+        <td>{!! $periode_penggajian->status_display !!}</td>
+      </tr>
     </table>
+    <div class="d-flex justify-content-between">
+      <div></div>
+      <div>
+        <form autocomplete="off">
+          <div class="input-group">
+            <input class="form-control" type="search" name="q" id="q" value="{{ request('q') }}" placeholder="Search Employee">
+            <button class="btn btn-outline-secondary" type="submit"><i class="fa-solid fa-magnifying-glass"></i></button>
+          </div>
+        </form>
+      </div>
+    </div>
   </div>
   <div class="card-datatable">
     <div class="table-responsive">
-      <table class="table table-sm table-hover table-striped" id="table-employee-payroll">
+      <table class="table table-sm table-hover table-striped table-bordered">
         <thead class="table-dark">
           <tr>
             <th>{{ lang('No') }}</th>
-            <th>{{ lang('NRP') }}</th>
-            <th>{{ lang('Fullname') }}</th>
-            <th>{{ lang('Position') }}</th>
-            <th>{{ lang('Status') }}</th>
+            <th>{{ lang('Employee') }}</th>
+            <th style="width: 10%">{{ lang('Status') }}</th>
+            <th>{{ lang('Create').' '.lang('By') }}</th>
+            <th>{{ lang('Update').' '.lang('By') }}</th>
             <th>{{ lang('Action') }}</th>
           </tr>
         </thead>
@@ -265,11 +349,21 @@
           @foreach ($response->data as $item)
           <tr>
             <td class="text-center">{{ no($response,$loop) }}</td>
-            {{-- <td class="">{!! $item->nomor_slip ? '<a href="">' . $item->nomor_slip . '</a>' : '-'  !!}</td> --}}
-            <td class="text-center">{{ $item->nrp ?? '-' }}</td>
-            <td>{{ $item->nama }}</td>
-            <td>{{ $item->jabatan }}</td>
-            <td>{!! $item->status == 1 ? '<span class="badge bg-success">Paid</span>' : '<span class="badge bg-danger">Not Paid</span>' !!}</td>
+            <td>
+              <div class="d-flex align-items-center">
+                <a class="me-2" href="{{ $item->user->avatar ? minio_url($item->user->avatar) : asset('assets/img/noavatar.jpg') }}" data-fancybox>
+                  <img src="{{ $item->user->avatar ? minio_url($item->user->avatar) : asset('assets/img/noavatar.jpg') }}" alt="Profile Picture" class="profile-img" style="width: 50px; height: 50px;">
+                </a>
+                <div style="">
+                    {{ $item->nama }}<br>
+                    <span class="text-muted" style="">{{ $item->user->mapping_employee_user->employee->employment_status_history->employee_identify_number ?? '' }}</span><br>
+                    <span class="text-muted" style="font-size: 12px">{{ $item->user->mapping_employee_user->employee->position_history->position->detail_name ? ucwords(strtolower($item->user->mapping_employee_user->employee->position_history->position->detail_name)) : '' }}</span>
+                </div>
+              </div>
+            </td>
+            <td class="text-center">{!! $item->status_display  !!}</td>
+            <td>{{ $item->create_by->name ?? '-' }}</td>
+            <td>{{ $item->update_by->name ?? '-' }}</td>
             <td>
               <a class="btn px-1" data-bs-toggle="tooltip" title="{{ lang('Detail Salary Component') }}" href="{{ route('payroll.detail-component-employee', $item->id) }}"><i class="text-info fa-solid fa-circle-info"></i></a>
               <button class="btn px-2 remove" data-url="{{ api_url('/penggajian/' . $item->id) }}" data-bs-toggle="tooltip" title="{{ lang('Delete employee in periode') }}"><i class="text-danger fa-solid fa-trash"></i></button>
@@ -285,9 +379,47 @@
   </div>
 </div>
 
-@include('content.payroll.modals.non-employment')
+<div class="card">
+  <div class="card-header">
+    <h5>{{ lang('Failed').' '.lang('Generate').' '.lang('Employees') }}</h5>
+  </div>
+  <div class="card-body table-responsive">
+    <table class="table table-bordered table-striped">
+      <thead>
+        <tr>
+          <th>{{ lang('No') }}</th>
+          <th>{{ lang('Employee') }}</th>
+          <th>{{ lang('Reason') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @forelse ($periode_penggajian->log_generate[0]->failed_log_generates as $failed_data)
+          <tr>
+            <td>{{ no($periode_penggajian->log_generate[0]->failed_log_generates, $loop) }}</td>
+            <td>
+              <div class="d-flex align-items-center">
+                <div style="">
+                  <a href="{{ route('data-pegawai.edit', $failed_data->employee->identity_card_number) }}" target="_blank">
+                    {{ $failed_data->employee->fullname }}<br>
+                    <span class="text-muted" style="">{{ $failed_data->employee?->employment_status_history?->employee_identify_number ?? '' }}</span><br>
+                    <span class="text-muted" style="font-size: 12px">{{ ucwords(strtolower($failed_data->employee?->position_history?->position?->detail_name ?? 'No Data')) }}</span>
+                  </a>
+                </div>
+              </div>
+            </td>
+            <td>{{ $failed_data->reason }}</td>
+          </tr>
+        @empty
+          <tr>
+            <td class="text-center" colspan="3">{{ lang('No data Available') }}</td>
+          </tr>
+        @endforelse
+      </tbody>
+    </table>
+  </div>
+</div>
 
-@include('content.payroll.modals.import-potongan')
+@include('content.payroll.modals.non-employment')
 
 <div class="modal fade" id="periodeEmployeeModal" data-bs-backdrop="static" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-xl">
@@ -299,6 +431,7 @@
       <form id="formPeriode">
         @csrf
         <div class="modal-body">
+          <input type="hidden" name="id" id="periodeId" value="{{ $periode_penggajian->id }}">
           <div class="mb-3">
             <label class="form-label">{{ lang('Periode') }}</label>
             <input class="form-control" type="text" name="periode" id="periode" value="{{ $periode_penggajian->periode }}" placeholder="{{ lang('Periode') }}" readonly>
@@ -309,7 +442,7 @@
           </div>
           <div class="mb-3">
             <label class="form-label"></label>{{ lang('Description') }}</label>
-            <textarea class="form-control" name="keterangan" id="keterangan" value="{{ $periode_penggajian->keterangan }}" disabled></textarea>
+            <textarea class="form-control" name="keterangan" id="keterangan" disabled>{!! $periode_penggajian->keterangan !!}</textarea>
           </div>
           <div class="mb-3">
             <label class="form-label"></label>{{ lang('Employees') }} <span class="text-danger">*</span></label>

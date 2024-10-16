@@ -16,11 +16,6 @@ class AuthController extends Controller
         if (isset($response->data)) {
             session(['token' => $token]);
             session(['user' => $response->data]);
-            // if (hasRole('Admin OKH')) {
-            //   $redirect = route('home');
-            // } else {
-            //   $redirect = route('employee-data.personal');
-            // }
             return redirect('/')->with('success', 'Welcome Back, ' . session('user')->name);
         }
         return redirect(config('app_link.sso') . '/login?redirect=' . url('/login'));

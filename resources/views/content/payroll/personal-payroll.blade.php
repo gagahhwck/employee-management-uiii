@@ -33,17 +33,13 @@
 @section('page-script')
 <script>
   $(document).ready(function() {
-    $('.detail-payroll').on('click', function() {
-      $('#detailPayrollModal').modal('show');
-    });
-
     $('#periodList').select2(data_select2({
       placeholder: 'Select',
-      url: apiUrl + '/periode-penggajian',
+      url: apiUrl + '/periode-penggajian?filters[status]=6',
       callback: (response) => response.data.map(function(item) {
           return {
               id: item.id,
-              text: item.jadwal_pembayaran,
+              text: item.keterangan,
           }
         })
     }));
@@ -52,11 +48,51 @@
       let search = $(this).val();
       let url = "{{ route('payroll.personal-payroll') }}";
       if (search) {
-        url += '?q=' + search;
+        url += '?periode_penggajian_id=' + search;
       }
       window.location.href = url;
     });
+
+    if ($('#viewSlipPayroll').val()) {
+      let periode_id = $('#viewSlipPayroll').val();
+      loading();
+      $.ajax({
+        url: apiUrl + '/penggajian/' + periode_id,
+        type: 'GET',
+        success: function(res){
+          Swal.close();
+          if (res.data.url_pdf_signed) {
+            $('#embedUrlPdf').attr('src', '{{ minio_url('') }}/' + res.data.url_pdf_signed);
+            $('#detailPayrollModal').modal('show');
+          } else {
+            Swal.fire({
+              icon: 'error',
+              title: 'Oops...',
+              text: 'Slip Gaji belum tersedia',
+            });
+          }
+        }
+      });
+    }
+
+    $('.detailPayroll').click(function(){
+      $('#embedUrlPdf').attr('src', $(this).data('file'));
+      $('#detailPayrollModal').modal('show');
+    });
+
   });
+
+  function formatIDR(value) {
+    const num = parseFloat(value);
+    if (num === 0) {
+      return '0';
+    }
+    if (num % 1 !== 0) {
+      return `${num.toLocaleString('id-ID', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
+    } else {
+      return `${num.toLocaleString('id-ID', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
+    }
+  }
 </script>
 @endsection
 
@@ -72,6 +108,7 @@
     <li class="breadcrumb-item active">{{ lang('Personal Data Salary') }}</li>
   </ol>
 </nav>
+<input type="hidden" id="viewSlipPayroll" value="{{ request('slip_gaji') }}">
 <div class="card">
   <div class="card-body">
     <div class="row">
@@ -136,27 +173,21 @@
             <thead class="table-dark">
               <tr>
                 <th>{{ lang('No') }}</th>
-                <th>{{ lang('Period') }}</th>
-                <th>{{ lang('Income') }}</th>
-                <th>{{ lang('Income Cut') }}</th>
+                <th>{{ lang('Date').' '.lang('Payroll') }}</th>
+                <th>{{ lang('Description') }}</th>
                 <th>{{ lang('Status') }}</th>
-                <th>{{ lang('Created At') }}</th>
-                <th>{{ lang('Updated At') }}</th>
                 <th>{{ lang('Action') }}</th>
               </tr>
             </thead>
             <tbody>
-              @forelse ($payroll as $item)
+              @forelse ($reports->data as $report)
               <tr>
-                <td>{{ no($payroll,$loop) }}</td>
-                <td>{{ $item->periode_penggajian->periode ?? '-' }}</td>
-                <td>{{ '-' }}</td>
-                <td>{{ '-' }}</td>
-                <td>{{ '-' }}</td>
-                <td>{{ date('d M Y', strtotime($item->created_at)) }}</td>
-                <td>{{ date('d M Y', strtotime($item->updated_at)) }}</td>
+                <td>{{ no($reports,$loop) }}</td>
+                <td>{{ $report->periode_penggajian?->jadwal_pembayaran ? tgl($report->periode_penggajian->jadwal_pembayaran) : '-' }}</td>
+                <td>{{ $report->periode_penggajian?->keterangan ?? '-' }}</td>
+                <td>{!! $report->periode_penggajian?->status_display ?? '-'!!}</td>
                 <td>
-                  <a href="" data-fancybox><i class="text-info fas fa-info-circle"></i></a>
+                  <button class="btn {{ $report->url_pdf_signed ? '' : 'disabled' }} detailPayroll" data-id="{{ $report->id }}" data-file="{{ minio_url($report->url_pdf_signed) }}" data-bs-toggle="tooltip" title="{{ $report->url_pdf_signed ? 'View Slip' : 'Not yet Finish' }}"><i class="text-info fas fa-info-circle"></i></button>
                 </td>
               </tr>
               @empty
@@ -172,5 +203,21 @@
   </div>
 </div>
 
-@include('content.payroll.modals.payroll-detail')
+<div class="modal fade" id="detailPayrollModal" data-bs-backdrop="static" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5>Detail Payroll</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="card">
+          <div class="card-body">
+            <embed id="embedUrlPdf" src="" width="100%" height="600" type="application/pdf">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 @endsection

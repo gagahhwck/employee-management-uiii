@@ -3,6 +3,7 @@
   <thead>
     <tr>
       <th style="font-weight: bold; text-align: center; background-color: lightgray; border: 1px solid black;">No</th>
+      <th style="font-weight: bold; text-align: center; background-color: lightgray; border: 1px solid black;">NRP</th>
       <th style="font-weight: bold; text-align: center; background-color: lightgray; border: 1px solid black;">Nama</th>
       <th style="font-weight: bold; text-align: center; background-color: lightgray; border: 1px solid black;">Jabatan</th>
       <th style="font-weight: bold; text-align: center; background-color: lightgray; border: 1px solid black;">Golongan</th>
@@ -18,6 +19,7 @@
     @foreach ($response->data as $item)
     <tr>
       <td style="border: 1px solid black;">{{ no($response,$loop) }}</td>
+      <td style="border: 1px solid black;">{{ ucwords(strtolower($item->nrp)) }}</td>
       <td style="border: 1px solid black;">{{ ucwords(strtolower($item->nama)) }}</td>
       <td style="border: 1px solid black;">{{ ucwords(strtolower($item->jabatan)) }}</td>
       <td style="border: 1px solid black;">{{ $item->golongan }}</td>

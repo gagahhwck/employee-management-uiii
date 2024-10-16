@@ -1,6 +1,6 @@
 @extends('layouts/layoutMaster')
 
-@section('title', 'Personal Employee Data')
+@section('title', 'Employee Personal Data')
 
 @section('vendor-style')
 <link rel="stylesheet" href="{{ asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.css') }}">
@@ -57,6 +57,7 @@
 
 @section('page-script')
 <script src="{{asset('assets/js/wizard-employee-data.js')}}"></script>
+{{-- @include('content.employees.scripts.script') --}}
 <script>
   $('document').ready(function(){
     // PERSONAL DATA SECTION
@@ -2284,17 +2285,13 @@
     $('#finishBtn').click(function(){
       Swal.fire({
         title: "Employee Data successfully saved",
-        text: "Do you want to update employee Status?",
         icon: "success",
-        showDenyButton: true,
+        showDenyButton: false,
         showCancelButton: false,
         confirmButtonText: "Yes",
-        denyButtonText: `No`
       }).then((result) => {
         if (result.isConfirmed) {
-          location.href = baseUrl + '/status-pegawai/kelola-status/detail-status-pegawai/'+$('#employee-identity').val();
-        } else if (result.isDenied) {
-          location.href = baseUrl + '/data-pegawai';
+          location.href = baseUrl + '/data-pribadi-pegawai';
         }
       });
     })
@@ -2314,7 +2311,7 @@
       <a href="javascript:void(0);">{{ lang('Employee Data') }}</a>
     </li>
     <li class="breadcrumb-item">
-      <a href="{{ route('employee-data.data-pegawai') }}">{{ lang('Manage Employee Data') }}</a>
+      <a href="{{ route('employee-data.personal') }}">{{ lang('Employee').' '.lang('Personal').' '.lang('Data') }}</a>
     </li>
     <li class="breadcrumb-item active">{{ lang('Edit').' - '. $data->name }}</li>
   </ol>
@@ -2343,6 +2340,8 @@
 
   <div id="wizard-checkout-form" class="bs-stepper-content border-top">
       <!-- employee -->
+      <input type="hidden" class="permission-employee" value="{{ hasPermission('old-admin-sdm') ? '1' : '0' }}">
+      <input type="hidden" id="employee-identity" value="{{ $data->employee_identity_number }}">
       <div id="employee-data" class="content">
         @include('content.personal-employee.steps.employee-data')
       </div>
