@@ -94,6 +94,19 @@
             ]
         },
         {
+          "name": "Employment Tax",
+          "icon": "menu-icon tf-icons fas fa-money-check-dollar",
+          "slug": "tax",
+          "submenu": [
+            {
+              "name": "Configure tax",
+              "slug": "tax.configure-tax",
+              "permission": "old-admin-sdm",
+              "url": "/pengaturan-pajak"
+            }
+          ]
+        },
+        {
             "name": "Organizational Structure",
             "icon": "menu-icon tf-icons fas fa-layer-group",
             "slug": "organizational-structure",

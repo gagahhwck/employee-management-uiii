@@ -239,6 +239,7 @@
         @endforeach
       </tbody>
     </table>
+    <button class="btn btn-primary" id="resubmitEmployee">{{ lang('Re-submit') }}</button>
   </div>
 </div>
 

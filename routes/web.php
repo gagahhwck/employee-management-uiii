@@ -18,10 +18,10 @@ use App\Http\Controllers\ManagementPayrollController;
 use App\Http\Controllers\PerformanceReportController;
 use App\Http\Controllers\ManagementEmployeeController;
 use App\Http\Controllers\EmployeeDataApprovalController;
+use App\Http\Controllers\EmploymentTaxController;
 use App\Http\Controllers\StructurOrganizationController;
 use App\Http\Controllers\ManageEmployeeDocumentController;
 use App\Http\Controllers\ManagementDocumentTypeController;
-use App\Http\Controllers\TaxConfigurationController;
 
 /*
 |--------------------------------------------------------------------------
@@ -120,8 +120,8 @@ Route::get('/absensi/show', [AttendanceController::class, 'show'])->name('absent
   Route::get('/kelola-referensi-pendapatan', [ManagementPayrollController::class, 'income_reference'])->name('payroll.configuration.income-reference');
   Route::get('/kelola-komponen-penggajian', [ManagementPayrollController::class, 'manage_component'])->name('payroll.configuration.manage-component');
   Route::get('/jalankan-penggajian', [ManagementPayrollController::class, 'run_payroll'])->name('payroll.run-payroll');
-  Route::get('/konfigurasi-pajak', [TaxConfigurationController::class, 'index'])->name('payroll.tax-configuration');
   Route::get('/report-penggajian', [ManagementPayrollController::class, 'reports'])->name('payroll.reports');
+  Route::get('/pengaturan-pajak', [EmploymentTaxController::class, 'index'])->name('tax.configure-tax');
   Route::get('/export-excel-penggajian', [ManagementPayrollController::class, 'export_excel'])->name('payroll.export-excel');
   Route::get('/export-excel-tax', [ManagementPayrollController::class, 'export_excel_tax'])->name('payroll.export-excel-tax');
   Route::get('/request-sso', [RequestEmailController::class, 'index'])->name('request-email');

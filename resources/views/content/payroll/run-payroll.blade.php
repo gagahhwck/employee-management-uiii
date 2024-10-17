@@ -73,90 +73,100 @@
         return {
             id: item.id,
             text: item.periode + (item.keterangan ? ' - ' + item.keterangan : `{{ lang('No Description') }}`),
-            status: item.status_display,
+            status: item.status,
             penggajian: item.penggajian
         }
       })
     }));
 
     $('#selectPeriode').change(function(){
+      loading();
       let selectedOption = $(this).select2('data')[0];
       if($(this).val()){
         $('#btn-next').removeClass('disabled');
-        $('#info_periode').removeClass('d-none');
-        $('.status_display').html(selectedOption.status);
-        $('.total_employees').html(selectedOption.penggajian.length);
+        if (selectedOption.status == 1 ) {
+          Swal.close();
+          Swal.fire({
+            icon: 'warning',
+            title: 'This payroll period has been processed',
+            text: "redirect to validation page",
+            timer: 1500
+          });
+          location.href = baseUrl + '/jalankan-penggajian?form-id=2&periode_penggajian_id=' + selectedOption.id;
+        } else {
+          $.ajax({
+          url: apiUrl + '/periode-penggajian',
+          type: 'post',
+          data: {
+            id : selectedOption.id,
+            status: 1
+          },
+          success: function(response){
+            Swal.fire({
+              icon: 'success',
+              title: 'Success',
+              text: "Payroll Periode successfully processed",
+              timer: 1500
+            });
+          },
+          error: function(error){
+            Swal.fire({
+              icon: 'error',
+              title: 'Error',
+              text: "Payroll Periode failed to process",
+              timer: 1500
+            });
+          }
+        });
+        }
       }else{
         $('#btn-next').addClass('disabled');
-        $('#info_periode').addClass('d-none');
-        $('.status_display').html('');
-        $('.total_employees').html('');
       }
     });
 
     $('#btn-next').click(function(){
       let periode_id = $('#selectPeriode').val();
-      let signed_by = $(this).data('signed');
-      loading();
-      $.ajax({
-        url: apiUrl + '/periode-penggajian/' + periode_id,
-        type: 'get',
-        success: function(response){
-          if (response.data.status == 5 && signed_by == 'KTU.WR.PKPU') {
-            location.href = baseUrl + '/jalankan-penggajian?form-id=5&periode_penggajian_id=' + response.data.id;
-          } else if (response.data.status == 5 || response.data.status == 6 ){
-            Swal.fire({
-              icon: 'error',
-              title: 'Payroll cannot be processed',
-              text: "The selected payroll is currently being signed or finished",
-              timer: 1500
-            });
-            $('#selectPeriode').html('');
-          } else {
-            $.ajax({
-              url: apiUrl + '/periode-penggajian',
-              type: 'post',
-              data: {
-                id : response.data.id,
-                status: 1
-              },
-              success: function(response){
-                Swal.fire({
-                  icon: 'success',
-                  title: 'Success',
-                  text: "Payroll Periode has been successfully set",
-                  timer: 1500
-                });
-                location.href = baseUrl + '/jalankan-penggajian?form-id=2&periode_penggajian_id=' + response.data.id;
-              }
-            });
-          }
-        }
-      });
-    });
-
-    $('#btn-review').click(function(){
-      let periode_id = $(this).data('periode_id');
-      loading();
-      $.ajax({
-        url: apiUrl + '/periode-penggajian/' + periode_id,
-        type: 'get',
-        success: function(response){
+      Swal.fire({
+        title: "Are you sure?",
+        text: "By continuing this process, the period will not be able to add any more employee data",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonColor: "#3085d6",
+        cancelButtonColor: "#d33",
+        confirmButtonText: "Yes, Proceed!"
+      }).then((result) => {
+        if (result.isConfirmed) {
+          loading();
           $.ajax({
-            url: apiUrl + '/periode-penggajian',
-            type: 'post',
-            data: {
-              id : response.data.id,
-              status: 2
-            },
+            url: apiUrl + '/periode-penggajian/' + periode_id,
+            type: 'get',
             success: function(response){
-              Swal.fire({
-                icon: 'success',
-                title: 'Success',
-                text: "Payroll Periode successfully validated",
-                timer: 1500
+              $.ajax({
+                url: apiUrl + '/periode-penggajian',
+                type: 'post',
+                data: {
+                  id : response.data.id,
+                  status: 2
+                },
+                success: function(response){
+                  Swal.fire({
+                    icon: 'success',
+                    title: 'Success',
+                    text: "Payroll Periode has been successfully set",
+                    timer: 1500
+                  });
+                  location.href = baseUrl + '/jalankan-penggajian?form-id=2&periode_penggajian_id=' + response.data.id;
+                },
+                error: function(error){
+                  Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: "Payroll Periode failed to set",
+                    timer: 1500
+                  });
+                  location.reload();
+                }
               });
-              location.href = baseUrl + '/jalankan-penggajian?form-id=3&periode_penggajian_id=' + response.data.id;
             }
           });
         }
@@ -179,10 +189,12 @@
           data: {
             periode_penggajian_id : periodeId,
             id                    : item,
+            status                : 1
           },
           success: function(response){
             toastr.success('Data Approved');
             Swal.close();
+            location.reload();
           },
           error: function(error){
             toastr.error('Data failed to approve');
@@ -192,7 +204,43 @@
       });
     });
 
-    $('#updateStatus').click(function(){
+    $('.decline-action').click(function(){
+      let id = $(this).data('id');
+      let periode = $(this).data('periode');
+      let user = $(this).data('user');
+      let verified = $(this).data('verified');
+      loading();
+      $.ajax({
+        url: apiUrl + '/penggajian',
+        type: 'post',
+        data: {
+          id: id,
+          periode_penggajian_id: periode,
+          user_id: user,
+          status: 2,
+          verified_by: verified,
+        },
+        success: function(response){
+          Swal.fire({
+            icon: 'success',
+            title: 'Success',
+            text: "Data has been declined",
+            timer: 1500
+          });
+          location.reload();
+        },
+        error: function(error){
+          Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: "Data failed to decline",
+            timer: 1500
+          });
+        }
+      });
+    });
+
+    $('#btn-review').click(function(){
       let periode_id = $(this).data('periode_id');
       loading();
       $.ajax({
@@ -207,26 +255,53 @@
               status: 3
             },
             success: function(response){
-              $('#btn-tax').removeClass('disabled');
               Swal.fire({
                 icon: 'success',
                 title: 'Success',
-                text: "Payroll Periode successfully exported!",
+                text: "Payroll Periode successfully validated",
                 timer: 1500
               });
+              location.href = baseUrl + '/jalankan-penggajian?form-id=3&periode_penggajian_id=' + response.data.id;
             }
           });
         }
       });
     });
 
-    $('#btn-tax').click(function(){
+    $('#updateStatus').click(function(){
       let periode_id = $(this).data('periode_id');
       loading();
       $.ajax({
         url: apiUrl + '/periode-penggajian/' + periode_id,
         type: 'get',
         success: function(response){
+          $.ajax({
+            url: apiUrl + '/penggajian?filters[status]=1&filters[periode_penggajian_id]=' + response.data.id + '&get_all=true',
+            async: false,
+            type: 'get',
+            success: function(res){
+              res.data.forEach(function(item){
+                $.ajax({
+                  url: apiUrl + '/penggajian',
+                  type: 'post',
+                  async: false,
+                  data: {
+                    periode_penggajian_id : item.periode_penggajian_id,
+                    id                    : item.id,
+                    user_id               : item.user_id,
+                    status                : 3
+                  },
+                  success: function(response){
+
+                  },
+                  error: function(error){
+                    toastr.error('Data failed to process');
+                    Swal.close();
+                  }
+                });
+              });
+            }
+          });
           $.ajax({
             url: apiUrl + '/periode-penggajian',
             type: 'post',
@@ -238,214 +313,37 @@
               Swal.fire({
                 icon: 'success',
                 title: 'Success',
-                text: "Payroll Periode successfully reviewed!",
+                text: "Payroll Periode successfully exported!",
                 timer: 1500
               });
-              location.href = baseUrl + '/jalankan-penggajian?form-id=4&periode_penggajian_id=' + response.data.id;
-            }
-          });
-        }
-      });
-    });
-
-    $('.edit').toArray().forEach(function (field) {
-        new Cleave(field, {numeral: true, numeralDecimalMark: ',', delimiter: '.'});
-    });
-
-    $('.edit').change(function(e){
-      e.preventDefault();
-      const id = $(this).data('id');
-      const penggajianId = $(this).data('penggajian_id');
-      const nominal = $(this).val();
-      const nama = $(this).data('nama');
-      const tipeGajiId = $(this).data('tipe_gaji_id');
-      const persentaseGaji = $(this).data('persentase_gaji');
-      $.ajax({
-        url: apiUrl + '/gaji',
-        type: 'POST',
-        data: {
-          id: id,
-          penggajian_id: penggajianId,
-          nominal: nominal,
-          nama: nama,
-          tipe_gaji_id: tipeGajiId,
-          persentase_gaji: persentaseGaji ? persentaseGaji : 0
-        },
-        success: function(response){
-          toastr.success('Data has been updated');
-          let total = 0;
-          $.each($('.pendapatan-'+penggajianId), function(index, field){
-            total += parseInt($(field).val().replace(/\D/g, ''));
-          });
-          $.each($('.potongan-'+penggajianId), function(index, field){
-            total -= parseInt($(field).val().replace(/\D/g, ''));
-          });
-          $('#total-'+penggajianId).text(new Intl.NumberFormat("id-ID", {style: "currency", currency: "IDR"}).format(total).replace(/(\.|,)00$/g, ''));
-        },
-        error: function(error){
-          toastr.error('Data failed to update');
-        }
-      });
-    });
-
-    // $('#btn-import').click(function(){
-    //   $('#periode_id').val($(this).data('periode_id'));
-    //   $('#importModal').modal('show');
-    // });
-
-    // $('#importTaxForm').submit(function(e){
-    //   e.preventDefault();
-
-    // });
-
-    $('#btn-slip').click(function(){
-      let periode_id = $(this).data('periode_id');
-      let verified_by = $(this).data('verified_by');
-      loading();
-      $.ajax({
-        url: apiUrl + '/periode-penggajian/' + periode_id,
-        type: 'get',
-        success: function(response){
-          $.ajax({
-            url: apiUrl + '/periode-penggajian',
-            type: 'post',
-            data: {
-              id : response.data.id,
-              status: 5
             },
-            success: function(response){
-              if (verified_by == 'KTU.WR.PKPU') {
-                Swal.fire({
-                  icon: 'success',
-                  title: 'success',
-                  text: "Payroll Periode successfully Taxed!",
-                  timer: 1500
-                });
-                location.href = baseUrl + '/jalankan-penggajian?form-id=5&periode_penggajian_id=' + response.data.id;
-              } else {
-                Swal.fire({
-                  icon: 'success',
-                  title: 'process payroll success',
-                  text: "Payroll Periode successfully Taxed,redirected to first stage",
-                  timer: 1500
-                });
-                location.href = baseUrl + '/jalankan-penggajian';
-              }
-            }
-          });
-        }
-      });
-    });
-
-    $('#btn-done').click(function(){
-      let periode_id = $(this).data('periode_id');
-      let verified_by = $(this).data('verified_by');
-      loading();
-      $.ajax({
-        url: apiUrl + '/periode-penggajian/' + periode_id,
-        type: 'get',
-        success: function(response){
-          $.ajax({
-            url: apiUrl + '/periode-penggajian',
-            type: 'post',
-            data: {
-              id : response.data.id,
-              status: 5
-            },
-            success: function(response){
+            error: function(error){
               Swal.fire({
-                icon: 'success',
-                title: 'process payroll success',
-                text: "Payroll Periode successfully Taxed,redirected to first stage",
+                icon: 'error',
+                title: 'Error',
+                text: "Payroll Periode failed to export",
                 timer: 1500
               });
-              location.href = baseUrl + '/jalankan-penggajian';
             }
           });
         }
       });
     });
 
-    $('#send-slip').click(function(){
-      let periode_id = $(this).data('periode_id');
-      let periode = '';
+    $('#btn-finish').click(function(){
       Swal.fire({
-        title: "Are you sure?",
-        text: "You won't be able to revert this!",
-        icon: "warning",
-        showCancelButton: true,
-        confirmButtonColor: "#3085d6",
-        cancelButtonColor: "#d33",
-        confirmButtonText: "Yes"
-      }).then((result) => {
-        if (result.isConfirmed) {
-          $.when(
-            $.getJSON(apiUrl + '/periode-penggajian/' + periode_id)
-            ).done(function(response){
-              periode = response.data.periode;
-            });
-            const form = $(this);
-            Swal.fire({
-              icon: 'warning',
-              title: 'Please enter passphrase KTU.WR.PKPU',
-              html: `
-                  <div class="mb-3">
-                      <label for="passphrase">Passphrase</label>
-                      <div class="input-group">
-                          <input type="password" autocomplete="off" class="form-control" id="passphrase" placeholder="Enter Passphrase">
-                              <a href="#" class="input-group-text" id="btn-passphrase-eye"><i class="fas fa-eye"></i></a>
-                      </div>
-                  </div>
-                  <div class="mb-3">
-                      <label for="notes">Notes</label>
-                      <textarea class="form-control" id="notes" placeholder="Enter Notes"></textarea>
-                  </div>
-              `,
-              showCancelButton: true,
-              confirmButtonText: 'Submit',
-              showLoaderOnConfirm: true,
-              preConfirm: () => {
-                  const formData = new FormData();
-                  formData.append('id', periode_id);
-                  formData.append('periode', periode);
-                  formData.append('passphrase', $("#passphrase").val());
-                  formData.append('notes', $("#notes").val() ?? "Dokumen telah disetujui dan ditandatanngani oleh KTU.WR.PKPU");
-                  formData.append('status', 6);
-
-                  return fetch($(form).data('url'), {
-                          method: 'POST',
-                          headers: {
-                              Authorization: 'Bearer ' + authorization
-                          },
-                          body: formData
-                      })
-                      .then(response => response.json())
-                      .then(response => {
-                          if (!response.success) {
-                              throw new Error(response.message);
-                          }
-                          return response;
-                      })
-                      .catch(error => {
-                          Swal.showValidationMessage(
-                              `${error.message}`
-                          );
-                      });
-              },
-              allowOutsideClick: () => !Swal.isLoading()
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    Swal.fire({
-                        icon: result.value.success ? 'success' : 'error',
-                        title: result.value.success ? 'Success' : 'Failed',
-                        text: result.value.message
-                    });
-                    location.href = baseUrl + '/jalankan-penggajian';
-                }
-            });
-        }
+        position: "center",
+        icon: "success",
+        title: "Payroll Periode successfully processed",
+        text: "Please wait finance processing tax",
+        showConfirmButton: false,
+        timer: 1500
       });
+      setTimeout(function() {
+        location.href = baseUrl + '/';
+      }, 1500);
     });
+
 
     $('#checkAllValidation').click(function(){
       if($(this).is(':checked')){
@@ -482,35 +380,17 @@
       <i class="bx bx-chevron-right"></i>
     </div>
     @include('content.payroll.step', ['id' => 'payroll-review', 'no' => '3', 'icon' => '<i class="fa-solid fa-3"></i>','title' => 'Payroll Review'])
-    <div class="line">
-      <i class="bx bx-chevron-right"></i>
-    </div>
-    @include('content.payroll.step', ['id' => 'tax-configuration', 'no' => '4', 'icon' => '<i class="fa-solid fa-4"></i>','title' => 'Tax'])
-    <div class="line">
-      <i class="bx bx-chevron-right"></i>
-    </div>
-    @include('content.payroll.step', ['id' => 'slip-payroll', 'no' => '5', 'icon' => '<i class="fa-solid fa-5"></i>','title' => 'Slip Payroll'])
   </div>
 
   <div id="wizard-checkout-form" class="bs-stepper-content border-top">
     <!-- period -->
     <div id="payroll-periode" class="content">
-      <div id="info_periode" class="d-none d-flex">
-        <div class="mb-3 me-3">
-          <label class="form-label">{{ lang('Status') }}</label>
-          <div class="status_display"></div>
-        </div>
-        <div class="mb-3">
-          <label class="form-label">{{ lang('Total').' '.lang('Employees') }}</label>
-          <div class="total_employees"></div>
-        </div>
-      </div>
       <div class="mb-3">
         <label class="form-label">{{ lang('Payroll').' '.lang('Periode') }}</label>
         <select class="form-select" id="selectPeriode"></select>
       </div>
       <div class="text-center">
-        <button class="btn btn-sm btn-primary disabled" id="btn-next" data-signed="{{ session('user')->mapping_employee_user->employee->position_history->position->code }}" type="button">{{ lang('Next') }}</button>
+        <button class="btn btn-sm btn-primary disabled" id="btn-next" type="button">{{ lang('Next') }}</button>
       </div>
     </div>
 
@@ -528,18 +408,20 @@
             <tr>
               <th class="sticky"><input type="checkbox" id="checkAllValidation"></th>
               <th class="sticky-1">{{ lang('Employee') }}</th>
+              <th>{{ lang('Status') }}</th>
               @if (isset($validations->data[0]->gaji))
                   @foreach ($validations->data[0]->gaji as $gaji)
                       <th>{{ $gaji->keterangan }}</th>
                   @endforeach
               @endif
               <th>{{ lang('Total') }}</th>
+              <th>{{ lang('Action') }}</th>
             </tr>
           </thead>
           <tbody>
             @foreach ($validations->data as $item)
             <tr>
-              <td class="sticky" style="background: white;"><input class="{{$item->verified_by != null ? 'disabled' : 'checkEachValidation' }}" type="checkbox" name="id" data-user_id="{{ $item->user_id }}" value="{{ $item->id }}" {{ $item->verified_by != null ? 'disabled' : '' }}></td>
+              <td class="sticky" style="background: white;"><input class="{{$item->verified_by != null || $item->status == 2 ? 'disabled' : 'checkEachValidation' }}" type="checkbox" name="id" data-user_id="{{ $item->user_id }}" value="{{ $item->id }}" {{ $item->verified_by != null ? 'disabled' : '' }}></td>
               <td class="sticky-1 align-middle" style="background: white;">
                   <div class="d-inline-flex align-items-center">
                       <div>
@@ -551,16 +433,20 @@
                       </div>
                   </div>
               </td>
+              <td>{!! $item->status_display !!}</td>
               @php
                   $total = 0;
               @endphp
-              @foreach ($item->gaji as $item)
-                  <td>{{ number_format($item->nominal, 0, ',','.') }}</td>
+              @foreach ($item->gaji as $gaji)
+                  <td>{{ number_format($gaji->nominal, 0, ',','.') }}</td>
                   @php
-                      $total += $item->nominal;
+                      $total += $gaji->nominal;
                   @endphp
               @endforeach
               <td>{{ number_format($total, 0, ',','.') }}</td>
+              <td>
+                <button class="btn {{ $item->status == 1 || $item->status == 2 ? 'disabled' : '' }} decline-action" data-bs-toggle="tooltip" title="{{ lang('Decline') }}" data-id="{{ $item->id }}" data-verified="{{ session('user')->username }}" data-periode="{{ request('periode_penggajian_id') }}" data-user="{{ $item->user_id }}"><i class="text-danger fa-solid fa-x"></i></button>
+              </td>
             </tr>
             @endforeach
           </tbody>
@@ -627,14 +513,13 @@
         </div>
         <div class="text-center">
           @include('_partials.pagination', ['paginator' => $previews])
-          <button class="btn btn-sm btn-primary btn-prev" data-id="2" type="button">{{ lang('Back') }}</button>
-          <button class="btn btn-sm btn-primary disabled" id="btn-tax" data-periode_id="{{ request('periode_penggajian_id') }}" type="button">{{ lang('Next') }}</button>
+          <button class="btn btn-sm btn-success" id="btn-finish" type="button">{{ lang('Finish') }}</button>
         </div>
       @endif
     </div>
 
     <!-- tax configuration -->
-    <div id="tax-configuration" class="content">
+    {{-- <div id="tax-configuration" class="content">
       @if (request('periode_penggajian_id'))
         <div class="table-responsive mb-2 sticky-cols-container">
           <table id="table-payroll" class="table table-sm table-striped table-hover sticky-cols-container">
@@ -695,10 +580,10 @@
           @endif
         </div>
       @endif
-    </div>
+    </div> --}}
 
     <!-- slip -->
-    <div id="slip-payroll" class="content">
+    {{-- <div id="slip-payroll" class="content">
       @if (request('periode_penggajian_id'))
         <div class="table-responsive">
           <table class="table table-bordered">
@@ -739,12 +624,11 @@
           </table>
         </div>
         <div class="text-center">
-          {{-- @include('_partials.pagination', ['paginator' => $previews]) --}}
           <button class="btn btn-sm btn-primary btn-prev" data-id="4" type="button">{{ lang('Back') }}</button>
           <button class="btn btn-sm btn-success" id="send-slip" data-periode_id="{{ request('periode_penggajian_id') }}" data-url="{{ api_url('periode-penggajian') }}" type="button">{{ lang('Finish') }}</button>
         </div>
       @endif
-    </div>
+    </div> --}}
 </div>
 <!--/ Checkout Wizard -->
 
