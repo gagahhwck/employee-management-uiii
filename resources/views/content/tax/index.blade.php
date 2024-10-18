@@ -71,7 +71,6 @@
     $('#selectPeriode').change(function(){
       loading();
       let selectedOption = $(this).select2('data')[0];
-      console.log(selectedOption);
       if($(this).val()){
         if (selectedOption.status == 4) {
           Swal.close();
@@ -86,8 +85,8 @@
           Swal.close();
           Swal.fire({
             icon: 'warning',
-            title: 'This payroll period already finish taxing',
-            text: "redirect to review & payslip page",
+            title: 'This payroll period proccessing signed',
+            text: "redirect to validation page",
             timer: 1500
           });
           location.href = baseUrl + '/pengaturan-pajak?form-id=3&periode=' + selectedOption.date;
@@ -95,26 +94,57 @@
           Swal.close();
           Swal.fire({
             icon: 'warning',
-            title: 'This payroll period already finish payslip',
+            title: 'This payroll period has been finished',
             text: "redirect to homepage",
             timer: 1500
           });
         } else {
-          $('#btn-next').removeClass('disabled');
-          $('#btn-next').attr('data-periode', selectedOption.date);
           $('#info_periode').removeClass('d-none');
           $('.status_display').html(selectedOption.status_display);
+          $.ajax({
+            url: apiUrl + '/periode-penggajian',
+            type: 'post',
+            data: {
+              id: selectedOption.id,
+              status: 4
+            },
+            success: function(response){
+              let periode = response.data.jadwal_pembayaran;
+              let penggajian = response.data.penggajian;
+              penggajian.forEach(function(item){
+                $.ajax({
+                  url: apiUrl + '/penggajian',
+                  type: 'POST',
+                  async: false,
+                  data: {
+                    periode_penggajian_id : item.periode_penggajian_id,
+                    id                    : item.id,
+                    user_id               : item.user_id,
+                    status                : 3
+                  },
+                  success: function(response){
+                    Swal.close();
+                    toastr.success('Data has been updated');
+                    location.href = baseUrl + '/pengaturan-pajak?form-id=2&periode=' + periode;
+                  },
+                  error: function(error){
+                    Swal.close();
+                    toastr.error('Data failed to update');
+                  }
+                });
+              });
+            },
+            error: function(error){
+              Swal.close();
+              toastr.error('Periode failed to select');
+            }
+          });
         }
-
       }else{
         $('#btn-next').addClass('disabled');
         $('#info_periode').addClass('d-none');
         $('.status_display').html('');
       }
-    });
-
-    $('#btn-next').click(function(){
-      location.href = baseUrl + '/pengaturan-pajak?form-id=2&periode=' + $(this).data('periode');
     });
 
     $('.edit').toArray().forEach(function (field) {
@@ -157,9 +187,9 @@
       });
     });
 
-    $('#btn-previous').click(function(){
-      location.href = baseUrl + '/pengaturan-pajak';
-    });
+    // $('#btn-previous').click(function(){
+    //   location.href = baseUrl + '/pengaturan-pajak';
+    // });
 
     $('#btn-next-2').click(function(){
       let periode = $(this).data('periode');
@@ -172,6 +202,7 @@
           $.ajax({
             url: apiUrl + '/periode-penggajian',
             type: 'post',
+            async: false,
             data: {
               id: response.data[0].id,
               status: 5
@@ -199,7 +230,7 @@
               toastr.error('Data failed to taxing');
               Swal.close();
             }
-          })
+          });
         });
         location.href = baseUrl + '/pengaturan-pajak?form-id=3&periode=' + periode;
         }
@@ -276,7 +307,7 @@
             icon: "success"
           });
           setTimeout(function() {
-            location.href = baseUrl + '/';
+            location.href = baseUrl + '/pengaturan-pajak';
           }, 2000);
         }
       });
@@ -358,10 +389,10 @@
               <a class="btn btn-sm btn-label-secondary" href="{{ route('home') }}">
                 <span class="d-sm-inline-block d-none">{{ lang('Back') }}</span>
               </a>
-              <button class="btn btn-sm btn-primary disabled" id="btn-next">
+              {{-- <button class="btn btn-sm btn-primary disabled">
                 <span class="d-sm-inline-block d-none me-sm-1">{{ lang('Next') }}</span>
                 <i class="bx bx-chevron-right bx-sm me-sm-n2"></i>
-              </button>
+              </button> --}}
             </div>
           </div>
         </div>
@@ -421,7 +452,7 @@
             </table>
           </div>
           <div class="col-12 d-flex justify-content-between">
-            <button class="btn btn-sm btn-label-secondary" id="btn-previous" data-periode="{{ request('periode') }}">
+            <button class="btn btn-sm btn-label-secondary" disabled>
               <i class="bx bx-chevron-left bx-sm ms-sm-n2"></i>
               <span class="d-sm-inline-block d-none">{{ lang('Previous') }}</span>
             </button>
@@ -495,7 +526,7 @@
             </table>
           </div>
           <div class="col-12 d-flex justify-content-between">
-            <button class="btn btn-sm btn-label-secondary" id="btn-previous-2" data-periode="{{ request('periode') }}">
+            <button class="btn btn-sm btn-label-secondary" disabled>
               <i class="bx bx-chevron-left bx-sm ms-sm-n2"></i>
               <span class="d-sm-inline-block d-none">{{ lang('Previous') }}</span>
             </button>

@@ -298,67 +298,67 @@
       });
     });
 
-    $('#updateStatus').click(function(){
-      let periode_id = $(this).data('periode_id');
-      loading();
-      $.ajax({
-        url: apiUrl + '/periode-penggajian/' + periode_id,
-        type: 'get',
-        success: function(response){
-          $.ajax({
-            url: apiUrl + '/penggajian?filters[status]=1&filters[periode_penggajian_id]=' + response.data.id + '&get_all=true',
-            async: false,
-            type: 'get',
-            success: function(res){
-              res.data.forEach(function(item){
-                $.ajax({
-                  url: apiUrl + '/penggajian',
-                  type: 'post',
-                  async: false,
-                  data: {
-                    periode_penggajian_id : item.periode_penggajian_id,
-                    id                    : item.id,
-                    user_id               : item.user_id,
-                    status                : 3
-                  },
-                  success: function(response){
+    // $('#updateStatus').click(function(){
+    //   let periode_id = $(this).data('periode_id');
+    //   loading();
+    //   $.ajax({
+    //     url: apiUrl + '/periode-penggajian/' + periode_id,
+    //     type: 'get',
+    //     success: function(response){
+    //       $.ajax({
+    //         url: apiUrl + '/penggajian?filters[status]=1&filters[periode_penggajian_id]=' + response.data.id + '&get_all=true',
+    //         async: false,
+    //         type: 'get',
+    //         success: function(res){
+    //           res.data.forEach(function(item){
+    //             $.ajax({
+    //               url: apiUrl + '/penggajian',
+    //               type: 'post',
+    //               async: false,
+    //               data: {
+    //                 periode_penggajian_id : item.periode_penggajian_id,
+    //                 id                    : item.id,
+    //                 user_id               : item.user_id,
+    //                 status                : 3
+    //               },
+    //               success: function(response){
 
-                  },
-                  error: function(error){
-                    toastr.error('Data failed to process');
-                    Swal.close();
-                  }
-                });
-              });
-            }
-          });
-          $.ajax({
-            url: apiUrl + '/periode-penggajian',
-            type: 'post',
-            data: {
-              id : response.data.id,
-              status: 4
-            },
-            success: function(response){
-              Swal.fire({
-                icon: 'success',
-                title: 'Success',
-                text: "Payroll Periode successfully exported!",
-                timer: 1500
-              });
-            },
-            error: function(error){
-              Swal.fire({
-                icon: 'error',
-                title: 'Error',
-                text: "Payroll Periode failed to export",
-                timer: 1500
-              });
-            }
-          });
-        }
-      });
-    });
+    //               },
+    //               error: function(error){
+    //                 toastr.error('Data failed to process');
+    //                 Swal.close();
+    //               }
+    //             });
+    //           });
+    //         }
+    //       });
+    //       $.ajax({
+    //         url: apiUrl + '/periode-penggajian',
+    //         type: 'post',
+    //         data: {
+    //           id : response.data.id,
+    //           status: 4
+    //         },
+    //         success: function(response){
+    //           Swal.fire({
+    //             icon: 'success',
+    //             title: 'Success',
+    //             text: "Payroll Periode successfully exported!",
+    //             timer: 1500
+    //           });
+    //         },
+    //         error: function(error){
+    //           Swal.fire({
+    //             icon: 'error',
+    //             title: 'Error',
+    //             text: "Payroll Periode failed to export",
+    //             timer: 1500
+    //           });
+    //         }
+    //       });
+    //     }
+    //   });
+    // });
 
     $('#btn-finish').click(function(){
       Swal.fire({
@@ -492,7 +492,7 @@
     <!-- review -->
     <div id="payroll-review" class="content">
       <div class="text-end mb-3">
-        <a class="btn btn-sm btn-success" id="updateStatus" type="button" data-periode_id="{{ request('periode_penggajian_id') }}" href="{{ route('payroll.export-excel') }}?periode_penggajian_id={{ request('periode_penggajian_id') }}">{{ lang('Download Excel') }}</a>
+        <a class="btn btn-sm btn-success" type="button" data-periode_id="{{ request('periode_penggajian_id') }}" href="{{ route('payroll.export-excel') }}?periode_penggajian_id={{ request('periode_penggajian_id') }}">{{ lang('Download Excel') }}</a>
       </div>
       @if (request('periode_penggajian_id'))
         <div class="table-responsive mb-2 sticky-cols-container">
@@ -547,118 +547,6 @@
         </div>
       @endif
     </div>
-
-    <!-- tax configuration -->
-    {{-- <div id="tax-configuration" class="content">
-      @if (request('periode_penggajian_id'))
-        <div class="table-responsive mb-2 sticky-cols-container">
-          <table id="table-payroll" class="table table-sm table-striped table-hover sticky-cols-container">
-            <thead class="table-dark">
-              <tr>
-                <th class="sticky">No</th>
-                <th class="sticky-1">Employee</th>
-                @if (isset($taxes->data[0]->gaji))
-                    @foreach ($taxes->data[0]->gaji as $gaji)
-                        <th>{{ $gaji->keterangan }}</th>
-                    @endforeach
-                @endif
-                <th>{{ lang('Total') }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              @foreach ($taxes->data as $tax)
-              <tr>
-                <td class="sticky">{{ no($taxes,$loop) }}</td>
-                <td class="sticky-1 align-middle" style="background: white;">
-                    <div class="d-inline-flex align-items-center">
-                        <div>
-                            <span class="mb-0">
-                                {{ $tax->nama }}
-                            </span>
-                            <div class="name mb-0 text-muted" style="font-size: 12px">{{ $tax->jabatan }}</div>
-                            <span class="badge bg-label-info">{{ $tax->golongan }}</span>
-                        </div>
-                    </div>
-                </td>
-                @php
-                    $total = 0;
-                @endphp
-                @foreach ($tax->gaji as $component)
-                    <td>
-                      <input class="edit text-end {{ $component->tipe_gaji_id == 1 ? 'pendapatan-'.$component->penggajian_id : 'potongan-'.$component->penggajian_id }}" type="text" data-id="{{ $component->id }}" data-penggajian_id="{{ $component->penggajian_id }}" data-nama="{{ $component->nama }}" data-tipe_gaji_id="{{ $component->tipe_gaji_id }}" data-persentase_gaji="{{ $component->persentase_gaji }}" value="{{ number_format($component->nominal, 0, ',', '') }}">
-                    </td>
-                    @php
-                        if ($component->tipe_gaji_id == 1) {
-                            $total += $component->nominal;
-                        } else {
-                            $total -= $component->nominal;
-                        }
-                    @endphp
-                @endforeach
-                <td><span id="total-{{ $component->penggajian_id }}">{{ number_format($total, 0, ',','.') }}</span></td>
-              </tr>
-              @endforeach
-            </tbody>
-          </table>
-        </div>
-        <div class="text-center">
-          <button class="btn btn-sm btn-primary btn-prev" data-id="4" type="button">{{ lang('Back') }}</button>
-          @if (session('user')->mapping_employee_user->employee->position_history->position->code == 'KTU.WR.PKPU')
-          <button class="btn btn-sm btn-primary" id="btn-slip" data-verified_by="{{ session('user')->mapping_employee_user->employee->position_history->position->code }}" data-periode_id="{{ request('periode_penggajian_id') }}" type="button">{{ lang('Next') }}</button>
-          @else
-          <button class="btn btn-sm btn-success" id="btn-done" data-verified_by="{{ session('user')->mapping_employee_user->employee->position_history->position->code }}" data-periode_id="{{ request('periode_penggajian_id') }}">{{ lang('Finish') }}</button>
-          @endif
-        </div>
-      @endif
-    </div> --}}
-
-    <!-- slip -->
-    {{-- <div id="slip-payroll" class="content">
-      @if (request('periode_penggajian_id'))
-        <div class="table-responsive">
-          <table class="table table-bordered">
-            <thead>
-              <tr>
-                <th style="width:30%">{{ lang('Employee') }}</th>
-                <th>{{ lang('Slip').' PDF' }}</th>
-                <th>{{ lang('Status') }}</th>
-                <th>{{ lang('Verified').' '.lang('By') }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              @foreach ($reports->data as $report)
-              <tr>
-                <td class="p-1">
-                  <div class="d-inline-flex align-items-center">
-                    <div>
-                        <span class="mb-0">
-                            {{ $report->nama }}
-                        </span>
-                        <div class="name mb-0 text-muted" style="font-size: 12px">{{ $report->jabatan }}</div>
-                        <span class="badge bg-label-info">{{ $report->golongan }}</span>
-                    </div>
-                  </div>
-                </td>
-                <td>
-                  @if ($report->url_pdf_signed != null)
-                    <a href="{{ minio_url($report->url_pdf_signed) }}" data-fancybox class="btn btn-sm btn-primary">{{ lang('View') }}</a>
-                  @else
-                    <span class="badge bg-label-secondary">{{ lang('Not Available') }}</span>
-                  @endif
-                </td>
-                <td>{!! $report->status_display !!}</td>
-                <td>{{ $report?->verify_by?->name ?? '-' }}</td>
-              </tr>
-              @endforeach
-            </tbody>
-          </table>
-        </div>
-        <div class="text-center">
-          <button class="btn btn-sm btn-primary btn-prev" data-id="4" type="button">{{ lang('Back') }}</button>
-          <button class="btn btn-sm btn-success" id="send-slip" data-periode_id="{{ request('periode_penggajian_id') }}" data-url="{{ api_url('periode-penggajian') }}" type="button">{{ lang('Finish') }}</button>
-        </div>
-      @endif
-    </div> --}}
 </div>
 <!--/ Checkout Wizard -->
 
