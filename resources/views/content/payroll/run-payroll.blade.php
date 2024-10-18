@@ -82,9 +82,9 @@
     $('#selectPeriode').change(function(){
       loading();
       let selectedOption = $(this).select2('data')[0];
+      console.log(selectedOption.status);
       if($(this).val()){
-        $('#btn-next').removeClass('disabled');
-        if (selectedOption.status == 1 ) {
+        if (selectedOption.status == 2 ) {
           Swal.close();
           Swal.fire({
             icon: 'warning',
@@ -93,31 +93,61 @@
             timer: 1500
           });
           location.href = baseUrl + '/jalankan-penggajian?form-id=2&periode_penggajian_id=' + selectedOption.id;
+        } else if (selectedOption.status == 3) {
+          Swal.close();
+          Swal.fire({
+            icon: 'warning',
+            title: 'This payroll period has procceding to review',
+            timer: 1500
+          });
+          location.href = baseUrl + '/jalankan-penggajian?form-id=3&periode_penggajian_id=' + selectedOption.id;
+        } else if (selectedOption.status == 4) {
+          Swal.close();
+          Swal.fire({
+            icon: 'warning',
+            title: 'This payroll period is proccessing tax',
+            timer: 1500
+          });
+        } else if (selectedOption.status == 5) {
+          Swal.close();
+          Swal.fire({
+            icon: 'warning',
+            title: 'This payroll period proccessing signed payslip',
+            timer: 1500
+          });
+        } else if (selectedOption.status == 6) {
+          Swal.close();
+          Swal.fire({
+            icon: 'warning',
+            title: 'This payroll period proccessing completed',
+            timer: 1500
+          });
         } else {
           $.ajax({
-          url: apiUrl + '/periode-penggajian',
-          type: 'post',
-          data: {
-            id : selectedOption.id,
-            status: 1
-          },
-          success: function(response){
-            Swal.fire({
-              icon: 'success',
-              title: 'Success',
-              text: "Payroll Periode successfully processed",
-              timer: 1500
-            });
-          },
-          error: function(error){
-            Swal.fire({
-              icon: 'error',
-              title: 'Error',
-              text: "Payroll Periode failed to process",
-              timer: 1500
-            });
-          }
-        });
+            url: apiUrl + '/periode-penggajian',
+            type: 'post',
+            data: {
+              id : selectedOption.id,
+              status: 1
+            },
+            success: function(response){
+              Swal.fire({
+                icon: 'success',
+                title: 'Success',
+                text: "Payroll Periode successfully processed",
+                timer: 1500
+              });
+              $('#btn-next').removeClass('disabled');
+            },
+            error: function(error){
+              Swal.fire({
+                icon: 'error',
+                title: 'Error',
+                text: "Payroll Periode failed to process",
+                timer: 1500
+              });
+            }
+          });
         }
       }else{
         $('#btn-next').addClass('disabled');

@@ -56,24 +56,56 @@
   $('#document').ready(function(){
     $('#selectPeriode').select2(data_select2({
       placeholder: 'Select',
-      url: apiUrl + '/periode-penggajian?filters[status]=4',
+      url: apiUrl + '/periode-penggajian',
       callback: (response) => response.data.map(function(item) {
         return {
             id: item.id,
             text: item.periode + (item.keterangan ? ' - ' + item.keterangan : `{{ lang('No Description') }}`),
-            status: item.status_display,
-            date: item.jadwal_pembayaran
+            status: item.status,
+            date: item.jadwal_pembayaran,
+            status_display: item.status_display
         }
       })
     }));
 
     $('#selectPeriode').change(function(){
+      loading();
       let selectedOption = $(this).select2('data')[0];
+      console.log(selectedOption);
       if($(this).val()){
-        $('#btn-next').removeClass('disabled');
-        $('#btn-next').attr('data-periode', selectedOption.date);
-        $('#info_periode').removeClass('d-none');
-        $('.status_display').html(selectedOption.status);
+        if (selectedOption.status == 4) {
+          Swal.close();
+          Swal.fire({
+            icon: 'warning',
+            title: 'This payroll period proccessing tax',
+            text: "redirect to validation page",
+            timer: 1500
+          });
+          location.href = baseUrl + '/pengaturan-pajak?form-id=2&periode=' + selectedOption.date;
+        } else if (selectedOption.status == 5) {
+          Swal.close();
+          Swal.fire({
+            icon: 'warning',
+            title: 'This payroll period already finish taxing',
+            text: "redirect to review & payslip page",
+            timer: 1500
+          });
+          location.href = baseUrl + '/pengaturan-pajak?form-id=3&periode=' + selectedOption.date;
+        } else if (selectedOption.status == 6) {
+          Swal.close();
+          Swal.fire({
+            icon: 'warning',
+            title: 'This payroll period already finish payslip',
+            text: "redirect to homepage",
+            timer: 1500
+          });
+        } else {
+          $('#btn-next').removeClass('disabled');
+          $('#btn-next').attr('data-periode', selectedOption.date);
+          $('#info_periode').removeClass('d-none');
+          $('.status_display').html(selectedOption.status_display);
+        }
+
       }else{
         $('#btn-next').addClass('disabled');
         $('#info_periode').addClass('d-none');
