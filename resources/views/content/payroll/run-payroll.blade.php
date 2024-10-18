@@ -451,7 +451,7 @@
           <tbody>
             @foreach ($validations->data as $item)
             <tr>
-              <td class="sticky" style="background: white;"><input class="{{$item->verified_by != null || $item->status == 2 ? 'disabled' : 'checkEachValidation' }}" type="checkbox" name="id" data-user_id="{{ $item->user_id }}" value="{{ $item->id }}" {{ $item->verified_by != null ? 'disabled' : '' }}></td>
+              <td class="sticky" style="background: white;"><input class="checkEachValidation" type="checkbox" name="id" data-user_id="{{ $item->user_id }}" value="{{ $item->id }}" {{ $item->status == 2 ? 'disabled' : '' }}></td>
               <td class="sticky-1 align-middle" style="background: white;">
                   <div class="d-inline-flex align-items-center">
                       <div>

@@ -291,7 +291,7 @@
     <div>
       <h5 class="card-title">{{ lang('Detail Payroll ') . date('F Y', strtotime($periode_penggajian->jadwal_pembayaran)) }}</h5>
     </div>
-    <div class="{{ $periode_penggajian->status >= 0 && $periode_penggajian->status <= 6 ? 'd-none' : '' }}">
+    <div class="{{ $periode_penggajian->status > 0 && $periode_penggajian->status < 6 ? 'd-none' : '' }}">
       <button class="btn btn-primary btn-sm add-periode-employees" data-bs-toggle="modal" data-bs-target="#periodeEmployeeModal">{{ lang('Add Bulk Employees').' in '.lang('Periode') }}</button>
       <button class="btn btn-sm btn-secondary add-employee" data-id_periode="{{ $periode_penggajian->id }}" data-bs-toggle="tooltip" title="Untuk Non Pegawai UIII">{{ lang('Add Non-employee') }}</button>
       <button class="btn btn-danger btn-sm remove-periode" data-bs-toggle="modal" data-url="{{ api_url('/periode-penggajian/' . $periode_penggajian->id) }}">{{ lang('Delete Periode') }}</button>
@@ -365,10 +365,8 @@
             <td>{{ $item->create_by->name ?? '-' }}</td>
             <td>{{ $item->update_by->name ?? '-' }}</td>
             <td>
-              @if ($item->status != 3)
               <a class="btn px-1" data-bs-toggle="tooltip" title="{{ lang('Detail Salary Component') }}" href="{{ route('payroll.detail-component-employee', $item->id) }}"><i class="text-info fa-solid fa-circle-info"></i></a>
               <button class="btn px-2 remove" data-url="{{ api_url('/penggajian/' . $item->id) }}" data-bs-toggle="tooltip" title="{{ lang('Delete employee in periode') }}"><i class="text-danger fa-solid fa-trash"></i></button>
-              @endif
             </td>
           </tr>
           @endforeach
