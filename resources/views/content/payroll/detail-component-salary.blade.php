@@ -126,6 +126,32 @@
         }
       })
     });
+
+    $('#resubmitEmployee').click(function(){
+      let penggajian_id = $(this).data('penggajian_id');
+      let periode_penggajian = $(this).data('periode');
+      let user_id = $(this).data('user');
+      loading();
+      $.ajax({
+        url: apiUrl + '/penggajian',
+        type: 'POST',
+        data: {
+          id: penggajian_id,
+          periode_penggajian_id: periode_penggajian,
+          user_id: user_id,
+          status: 0
+        },
+        success: function(res){
+          Swal.close();
+          toastr.success('Employee re-submitted successfully');
+          location.reload();
+        },
+        error: function(res){
+          Swal.close();
+          toastr.error('Failed to re-submit Employee');
+        }
+      })
+    });
   });
 </script>
 @endsection
@@ -159,7 +185,7 @@
     </div>
   </div>
   <div class="card-body">
-    <table class="table table-sm table-hover table-striped table-bordered">
+    <table class="table table-sm table-hover table-striped table-bordered mb-3">
       <thead class="table-dark">
         <tr>
           <th>{{ lang('No') }}</th>
@@ -239,6 +265,11 @@
         @endforeach
       </tbody>
     </table>
+    @if ($penggajian->status == 2)
+    <div class="text-end">
+      <button class="btn btn-sm btn-primary" id="resubmitEmployee" data-penggajian_id="{{ $penggajian->id }}" data-periode="{{ $penggajian->periode_penggajian_id }}" data-user="{{ $penggajian->user_id }}">{{ lang('Re-submit') }}</button>
+    </div>
+    @endif
   </div>
 </div>
 

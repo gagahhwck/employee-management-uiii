@@ -88,7 +88,7 @@ $('document').ready(function(){
         },
     });
     $.ajax({
-      url: apiUrl + '/setting-gaji?include=user.mapping_employee_user.employee',
+      url: apiUrl + '/setting-gaji?include=user.mapping_employee_user.employee&get_all=true',
       method: 'GET',
       success: function(response) {
         Swal.close();
@@ -96,8 +96,6 @@ $('document').ready(function(){
           if (element.user.mapping_employee_user != null) {
             $('#employeeLists').append(`<option value="${element.user.mapping_employee_user.employee.identity_card_number}" selected>${element.user.mapping_employee_user.employee.fullname}</option>`);
           }
-          // let total = response.data.length;
-          // $('#allEmployees').html(`All Employees (${total})`);
         });
         Swal.fire({
           position: "center",
@@ -494,9 +492,7 @@ $('document').ready(function(){
           @forelse ($response->data as $item)
             <tr>
               <td class="text-center">
-                @if ($item->status == 0)
-                  <input type="checkbox" class="deleteEachPeriode" value="{{ $item->id }}">
-                @endif
+                  <input type="checkbox" class=" {{ $item->status != 1 ? '' : 'deleteEachPeriode' }}" value="{{ $item->id }}">
               </td>
               <td class="text-center">{{ no($response,$loop) }}</td>
               <td class="text-center">{{ $item->periode }}</td>
@@ -509,15 +505,13 @@ $('document').ready(function(){
               <td>{{ date('d F Y', strtotime($item->updated_at)) }}</td>
               <td class="p-0 text-center">
                 <a class="btn" href="{{ route('payroll.detail-payroll', $item->id) }}" data-bs-toggle="tooltip" title="{{ lang('detail periode') }}"><i class="text-info fa-solid fa-circle-info"></i></a>
-                {{-- @if ($item->status == 0) --}}
-                <button class="btn px-1 edit-periode"
+                <button class="btn px-1 edit-periode {{ $item->status != 0 ? 'd-none' : '' }}"
                 data-bs-target="#periodeModal"
                 data-bs-toggle="modal"
                 data-bs-toggle="tooltip"
                 data-periode_id="{{ $item->id }}"
                 title="{{ lang('Edit Periode') }}"><i class="text-warning fa-solid fa-pen-to-square"></i></button>
-                <button class="btn remove" data-bs-toggle="tooltip" title="{{ lang('Delete Periode') }}" data-url="{{ api_url('/periode-penggajian/' . $item->id) }}"><i class="text-danger fa-solid fa-trash"></i></button>
-                {{-- @endif --}}
+                <button class="btn remove {{ $item->status != 0 ? 'd-none' : '' }}" data-bs-toggle="tooltip" title="{{ lang('Delete Periode') }}" data-url="{{ api_url('/periode-penggajian/' . $item->id) }}"><i class="text-danger fa-solid fa-trash"></i></button>
               </td>
             </tr>
           @empty
