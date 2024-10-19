@@ -88,7 +88,7 @@ $('document').ready(function(){
         },
     });
     $.ajax({
-      url: apiUrl + '/setting-gaji?include=user.mapping_employee_user.employee',
+      url: apiUrl + '/setting-gaji?include=user.mapping_employee_user.employee&get_all=true',
       method: 'GET',
       success: function(response) {
         Swal.close();
@@ -96,8 +96,6 @@ $('document').ready(function(){
           if (element.user.mapping_employee_user != null) {
             $('#employeeLists').append(`<option value="${element.user.mapping_employee_user.employee.identity_card_number}" selected>${element.user.mapping_employee_user.employee.fullname}</option>`);
           }
-          // let total = response.data.length;
-          // $('#allEmployees').html(`All Employees (${total})`);
         });
         Swal.fire({
           position: "center",
