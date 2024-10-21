@@ -187,10 +187,6 @@
       });
     });
 
-    // $('#btn-previous').click(function(){
-    //   location.href = baseUrl + '/pengaturan-pajak';
-    // });
-
     $('#btn-next-2').click(function(){
       let periode = $(this).data('periode');
       let from_verified = $(this).data('from_verified');
@@ -243,43 +239,66 @@
 
     $('#send-slip').click(function(){
       let periode = $(this).data('periode');
+      $.ajax({
+        url: apiUrl + '/periode-penggajian?filters[jadwal_pembayaran]=' + periode,
+        type: 'get',
+        success: function(response){
+          console.log(response);
+        },
+        error: function(error){
+          toastr.error('Data failed to approve');
+        }
+      });
 
     });
 
+    // $('#blast-slip').click(function(){
+    //   const periodeId = $(this).data('periode_id');
+    //   const userId = [];
+    //   const ids = [];
+    //   if ($('.checkEachValidation:checked').length > 0) {
+    //     $('.checkEachValidation:checked').each(function(){
+    //       ids.push($(this).val());
+    //       userId.push($(this).data('user_id'));
+    //     });
+    //   } else {
+    //     toastr.error('Please select at least one data');
+    //     return;
+    //   }
+    //   loading();
+    //   ids.forEach(function(item){
+    //     console.log(item);
+    //     // $.ajax({
+    //     //   url: apiUrl + '/penggajian-verified',
+    //     //   type: 'POST',
+    //     //   data: {
+    //     //     periode_penggajian_id : periodeId,
+    //     //     id                    : item,
+    //     //     status                : 1
+    //     //   },
+    //     //   success: function(response){
+    //     //     toastr.success('Data Approved');
+    //     //     Swal.close();
+    //     //     location.reload();
+    //     //   },
+    //     //   error: function(error){
+    //     //     toastr.error('Data failed to approve');
+    //     //     Swal.close();
+    //     //   }
+    //     // })
+    //   });
+    // });
+
     $('#blast-slip').click(function(){
-      const periodeId = $(this).data('periode_id');
-      const userId = [];
-      const ids = [];
-      if ($('.checkEachValidation:checked').length > 0) {
-        $('.checkEachValidation:checked').each(function(){
-          ids.push($(this).val());
-          userId.push($(this).data('user_id'));
-        });
-      } else {
-        toastr.error('Please select at least one data');
-        return;
-      }
-      loading();
-      ids.forEach(function(item){
-        console.log(item);
-        // $.ajax({
-        //   url: apiUrl + '/penggajian-verified',
-        //   type: 'POST',
-        //   data: {
-        //     periode_penggajian_id : periodeId,
-        //     id                    : item,
-        //     status                : 1
-        //   },
-        //   success: function(response){
-        //     toastr.success('Data Approved');
-        //     Swal.close();
-        //     location.reload();
-        //   },
-        //   error: function(error){
-        //     toastr.error('Data failed to approve');
-        //     Swal.close();
-        //   }
-        // })
+      let periode = $(this).data('periode');
+      let url = $(this).data('url');
+      $.ajax({
+        url: apiUrl + '/periode-penggajian',
+        type: 'post',
+        data: {
+          id: periode,
+          status: 6
+        },
       });
     });
 
@@ -289,17 +308,6 @@
       }else{
         $('.checkEachValidation').prop('checked', false);
       }
-    });
-
-    $('.sendEach').click(function(){
-      const form = $(this);
-      const formData = new FormData();
-      formData.append('passphrase', $("#passphrase").val() ?? "");
-      formData.append('notes', $("#notes").val() ?? "");
-      formData.append('id', $(this).data('id'));
-      formData.append('user_id', $(this).data('user_id'));
-      formData.append('periode_penggajian_id', $(this).data('periode_penggajian_id'));
-      submit_passphrase(form, formData, baseUrl + '/pengaturan-pajak?form-id=3&periode=' + $(this).data('periode'));
     });
 
     $('#btn-finish').click(function(){
@@ -525,13 +533,15 @@
                   <td>{!! $report->status_display !!}</td>
                   <td>{{ $report?->from_verify_by?->name ?? '-' }}</td>
                   <td>
-                    <button class="btn sendEach"
-                    data-id="{{ $report->id }}"
-                    data-user_id="{{ $report->user_id }}"
-                    data-periode_penggajian_id="{{ $report->periode_penggajian_id }}"
-                    data-action="{{ api_url('/payslip').$report->id }}">
-                      <i class="text-primary fa-solid fa-file-invoice-dollar"></i>
-                    </button>
+
+                    {{-- <form id="sendEach" action="{{ api_url('/payslip/'.$report->id) }}" method="post">
+                      @csrf
+                      <input type="hidden" id="periode_id" value="{{ $report->periode_penggajian_id }}">
+                      <input type="hidden" id="user_id" value="{{ $report->user_id }}">
+                      <button class="btn" type="submit">
+                        <i class="text-primary fa-solid fa-file-invoice-dollar"></i>
+                      </button>
+                    </form> --}}
                   </td>
                 </tr>
                 @empty

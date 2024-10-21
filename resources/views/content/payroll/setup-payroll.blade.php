@@ -68,11 +68,11 @@ $('document').ready(function(){
   $('#employeeLists').select2(data_select2({
     placeholder: 'Select',
     dropdownParent: $('#periodeModal'),
-    url: apiUrl + '/setting-gaji?include=user.mapping_employee_user.employee',
+    url: apiUrl + '/employees?status_active=1',
     callback: (response) => response.data.map(function(item) {
         return {
-            id: item.user.mapping_employee_user.employee.identity_card_number,
-            text: item.user.mapping_employee_user.employee.fullname,
+            id: item.identity_card_number,
+            text: item.fullname,
         }
     })
   }));
@@ -88,13 +88,13 @@ $('document').ready(function(){
         },
     });
     $.ajax({
-      url: apiUrl + '/setting-gaji?include=user.mapping_employee_user.employee&get_all=true',
+      url: apiUrl + '/employees?active_status=1&get_all=true',
       method: 'GET',
       success: function(response) {
         Swal.close();
         response.data.forEach(element => {
-          if (element.user.mapping_employee_user != null) {
-            $('#employeeLists').append(`<option value="${element.user.mapping_employee_user.employee.identity_card_number}" selected>${element.user.mapping_employee_user.employee.fullname}</option>`);
+          if (element != null) {
+            $('#employeeLists').append(`<option value="${element.identity_card_number}" selected>${element.fullname}</option>`);
           }
         });
         Swal.fire({
@@ -551,7 +551,7 @@ $('document').ready(function(){
             <textarea class="form-control" name="keterangan" id="descPayroll"></textarea>
           </div>
           <div class="mb-2">
-            <label class="form-label"></label>{{ lang('Employees') }} <span class="text-danger">*</span> <a href="{{ route('payroll.configuration.employee-basic-salary') }}">{{ lang('Add').' '.lang('Employee').' '.lang('Basic Salary') }}</a></label>
+            <label class="form-label"></label>{{ lang('Employees') }} <span class="text-danger">*</span></label>
             <select class="form-control" name="identity_card_number[]" id="employeeLists" multiple></select>
           </div>
           <button class="btn btn-sm btn-primary" id="allEmployees" type="button">{{ lang('All Employees') }}</button>
