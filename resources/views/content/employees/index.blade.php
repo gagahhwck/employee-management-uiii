@@ -5,11 +5,13 @@
 @section('vendor-style')
 <link rel="stylesheet" href="{{ asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.css') }}">
 <link rel="stylesheet" href="{{ asset('assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
+<link rel="stylesheet" href="{{asset('assets/vendor/libs/select2/select2.css')}}" />
 @endsection
 
 @section('vendor-script')
 <script src="{{ asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.js') }}"></script>
 <script src="{{ asset('assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
+<script src="{{asset('assets/vendor/libs/select2/select2.js')}}"></script>
 @endsection
 
 @section('page-style')
@@ -89,14 +91,39 @@
         reader.readAsText(file);
     });
 
-    $('#search-text').change(function(){
-      let search = $(this).val();
-      let url = "{{ route('employee-data.data-pegawai') }}";
-      if (search) {
-        url += '?q=' + search;
+    loading();
+    $.ajax({
+      url: apiUrl + '/4c76e10c981326a6fa92231afd15d068/0/1',
+      type: 'GET',
+      success: function(response) {
+        orgverid = response.data[0].orgverid;
+        $('#workLocation').select2(data_select2({
+          placeholder: 'Select',
+          url: apiUrl + '/0f539ca0f07cc61ca4d8b8728be3abe0/'+orgverid+'/0/0/0/0/0/0/1',
+          callback: (response) => response.data.map(function(item) {
+              return {
+                  id: item.worklocationid,
+                  text: item.name,
+              }
+          })
+        }));
+        $('#employeeClassification').select2(data_select2({
+          placeholder: 'Select',
+          url: apiUrl + '/b26a98ce2dcf27a19d94ffc201d1b328/0/0/1',
+          callback: (response) => response.data.map(function(item) {
+              return {
+                  id: item.id,
+                  text: item.name,
+              }
+          })
+        }));
+        Swal.close();
+      },
+      error: function(xhr, status, error) {
+        Swal.close();
+        toastr.error('Error fetching data: ' + error);
       }
-      window.location.href = url;
-    })
+    });
   });
 </script>
 @endsection
@@ -128,13 +155,37 @@
         </div>
     </div>
     <div>
-        <div class="input-group">
-          <input class="form-control" id="search-text" type="text" placeholder="Search" value="{{ request('q') }}">
-          <a class="btn btn-primary" href="{{ route('data-pegawai.create') }}" data-bs-toggle="tooltip" title="Add Employee">{{ lang('Add Data') }}</a>
-        </div>
+      <a class="btn btn-primary" href="{{ route('data-pegawai.create') }}" data-bs-toggle="tooltip" title="Add Employee">{{ lang('Add Data') }}</a>
     </div>
   </div>
     <div class="card-body">
+      <form class="mb-3">
+      <div class="d-flex justify-content-between mb-3">
+          <div class="mx-2">
+            <label class="form-label">{{ lang('Active Status') }}</label>
+            <select class="form-select" name="active_status">
+              <option value=""  {{ request('active_status') == null ? 'selected' : '' }}>{{ lang('Select') }}</option>
+              <option value="1" {{ request('active_status') == '1' ? 'selected' : '' }}>{{ lang('Active') }}</option>
+              <option value="0" {{ request('active_status') == '0' ? 'selected' : '' }}>{{ lang('Non').' '.lang('Active') }}</option>
+            </select>
+          </div>
+          <div class="mx-2">
+            <label class="form-label">{{ lang('Employee Name') }}</label>
+            <input class="form-control" name="q" type="text" placeholder="Search" value="{{ request('q') }}">
+          </div>
+          <div class="mx-2" style="width:40%;">
+            <label class="form-label">{{ lang('Work Location') }}</label>
+            <select class="form-select" id="workLocation" name="worklocation"></select>
+          </div>
+          <div class="mx-2" style="width:40%;">
+            <label class="form-label">{{ lang('Employee').' '.lang('Classification') }}</label>
+            <select class="form-select" id="employeeClassification" name="employee"></select>
+          </div>
+        </div>
+        <div class="text-end">
+          <button class="btn btn-primary" type="submit">{{ lang('Apply') }}</button>
+        </div>
+      </form>
       <div class="table-responsive">
         <table class="table table-hover table-striped">
           <thead class="table-dark">

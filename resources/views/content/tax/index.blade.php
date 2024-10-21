@@ -291,6 +291,17 @@
       }
     });
 
+    $('.sendEach').click(function(){
+      const form = $(this);
+      const formData = new FormData();
+      formData.append('passphrase', $("#passphrase").val() ?? "");
+      formData.append('notes', $("#notes").val() ?? "");
+      formData.append('id', $(this).data('id'));
+      formData.append('user_id', $(this).data('user_id'));
+      formData.append('periode_penggajian_id', $(this).data('periode_penggajian_id'));
+      submit_passphrase(form, formData, baseUrl + '/pengaturan-pajak?form-id=3&periode=' + $(this).data('periode'));
+    });
+
     $('#btn-finish').click(function(){
       Swal.fire({
         title: "Are you sure?",
@@ -514,7 +525,13 @@
                   <td>{!! $report->status_display !!}</td>
                   <td>{{ $report?->from_verify_by?->name ?? '-' }}</td>
                   <td>
-                    <button class="btn" id="send"><i class="text-primary fa-solid fa-file-invoice-dollar"></i></button>
+                    <button class="btn sendEach"
+                    data-id="{{ $report->id }}"
+                    data-user_id="{{ $report->user_id }}"
+                    data-periode_penggajian_id="{{ $report->periode_penggajian_id }}"
+                    data-action="{{ api_url('/payslip').$report->id }}">
+                      <i class="text-primary fa-solid fa-file-invoice-dollar"></i>
+                    </button>
                   </td>
                 </tr>
                 @empty
