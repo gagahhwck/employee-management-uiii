@@ -155,7 +155,7 @@
         </div>
     </div>
     <div>
-      <a class="btn btn-primary" href="{{ route('data-pegawai.create') }}" data-bs-toggle="tooltip" title="Add Employee">{{ lang('Add Data') }}</a>
+      <a class="btn btn-sm btn-primary" href="{{ route('data-pegawai.create') }}" data-bs-toggle="tooltip" title="Add Employee">{{ lang('Add Data') }}</a>
     </div>
   </div>
     <div class="card-body">
@@ -183,7 +183,8 @@
           </div>
         </div>
         <div class="text-end">
-          <button class="btn btn-primary" type="submit">{{ lang('Apply') }}</button>
+          <button class="btn btn-sm btn-primary" type="submit">{{ lang('Apply') }}</button>
+          <a class="btn btn-sm btn-danger" href="{{ route('employee-data.data-pegawai') }}">{{ lang('Reset') }}</a>
         </div>
       </form>
       <div class="table-responsive">
