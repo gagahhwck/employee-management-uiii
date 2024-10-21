@@ -334,7 +334,7 @@
               <option value="4" {{ request('status') == 4 ? 'selected' : '' }}>{{ lang('Tax Complete') }}</option>
               <option value="5" {{ request('status') == 5 ? 'selected' : '' }}>{{ lang('Signed') }}</option>
             </select>
-            <input class="form-control" type="search" name="nama" value="{{ request('nama') }}" placeholder="Search Employee Name">
+            <input class="form-control" type="search" name="nama" value="{{ request('nama') }}" placeholder="Employee Name">
             <button class="btn btn-outline-secondary" type="submit"><i class="fa-solid fa-magnifying-glass"></i></button>
           </div>
         </form>
