@@ -14,7 +14,7 @@ class ManagementEmployeeController extends Controller
 
   public function index()
   {
-    $response = json_decode(http_request('get', '/employees',array_merge(['include' => 'employment_status_history.employment_status', 'active_status' => request('active_status', 1)])));
+    $response = json_decode(http_request('get', '/employees',array_merge(['include' => 'employment_status_history.employment_status'],request()->all())));
     return view('content.employees.index', compact('response'));
   }
 

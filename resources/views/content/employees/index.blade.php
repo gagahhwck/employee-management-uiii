@@ -124,6 +124,14 @@
         toastr.error('Error fetching data: ' + error);
       }
     });
+
+    $('#workLocation').change(function(){
+      $('#work_location').val($(this).text());
+    });
+
+    $('#employeeClassification').change(function(){
+      $('#employee_status').val($(this).text());
+    });
   });
 </script>
 @endsection
@@ -175,11 +183,21 @@
           </div>
           <div class="mx-2" style="width:40%;">
             <label class="form-label">{{ lang('Work Location') }}</label>
-            <select class="form-select" id="workLocation" name="worklocation"></select>
+            <select class="form-select" id="workLocation" name="work_location_id">
+              @if (request('work_location_id'))
+                <option value="{{ request('work_location_id') }}" selected>{{ request('work_location') }}</option>
+              @endif
+            </select>
+            <input type="hidden" name="work_location" id="work_location" value="{{ request('work_location_id') }}">
           </div>
           <div class="mx-2" style="width:40%;">
             <label class="form-label">{{ lang('Employee').' '.lang('Classification') }}</label>
-            <select class="form-select" id="employeeClassification" name="employee"></select>
+            <select class="form-select" id="employeeClassification" name="employment_status_id">
+              @if (request('employment_status_id'))
+                <option value="{{ request('employment_status_id') }}" selected>{{ request('employee_status') }}</option>
+              @endif
+            </select>
+            <input type="hidden" name="employee_status" id="employee_status" value="{{ request('employment_status_id') }}">
           </div>
         </div>
         <div class="text-end">
