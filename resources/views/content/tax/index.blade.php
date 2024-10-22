@@ -423,7 +423,7 @@
         <!-- Periode Select -->
         <div id="account-details" class="content">
           <div class="content-header mb-3">
-            <small>Data periode ini hanya akan tampil apabila status periode penggajian sudah berstatus "Processing Tax" - "Finish"</small>
+            <small>Data periode ini hanya akan tampil apabila status periode penggajian sudah berstatus "Preview Payroll" - "Finish"</small>
           </div>
           <div class="row g-3">
             <div class="col-sm-6">
