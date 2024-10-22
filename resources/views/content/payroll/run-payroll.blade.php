@@ -373,11 +373,25 @@
     <!-- validation -->
     <div id="payroll-validation" class="content">
       @if (request('periode_penggajian_id'))
-      <div class="mb-2 text-end">
-        @permission('penggajian-verified')
-          <button class="btn btn-sm btn-success btn-approve" data-periode_id="{{ request('periode_penggajian_id') }}">{{ lang('Approve') }}</button>
-        @endpermission
+      <div class="d-flex justify-content-between align-items-baseline">
+        <div>
+          <h5>{{ lang('Validation') }}</h5>
+        </div>
+        <div>
+          <form>
+            <div class="input-group">
+              <input type="text" class="form-control" placeholder="{{ lang('Seach').' '.lang('Employee').' '.lang('Name') }}">
+              <button class="btn btn-secondary" type="submit"><i class="fa-solid fa-magnifying-glass"></i></button>
+              <button class="btn btn-success btn-approve" data-periode_id="{{ request('periode_penggajian_id') }}" type="button" {{ request('get_all') == 'true' ? '' : 'disabled' }}><i class="fa-solid fa-check"></i></button>
+            </div>
+          </form>
+        </div>
       </div>
+      {{-- <div class="mb-2 text-end">
+
+        @permission('penggajian-verified')
+        @endpermission
+      </div> --}}
       <div class="table-responsive mb-2 sticky-cols-container">
         <table id="table-payroll-validate" class="table table-sm table-striped table-hover sticky-cols-table">
           <thead class="table-dark">
@@ -398,17 +412,7 @@
             @foreach ($validations->data as $item)
             <tr>
               <td class="sticky" style="background: white;"><input class="{{ $item->status == 2 || $item->status == 1 ? '' : 'checkEachValidation'}}" type="checkbox" name="id" data-user_id="{{ $item->user_id }}" value="{{ $item->id }}" {{ $item->status == 2 || $item->status == 1 ? 'disabled' : '' }}></td>
-              <td class="sticky-1 align-middle" style="background: white;">
-                  <div class="d-inline-flex align-items-center">
-                      <div>
-                          <span class="mb-0">
-                              {{ $item->nama }}
-                          </span>
-                          <div class="name mb-0 text-muted" style="font-size: 12px">{{ $item->jabatan }}</div>
-                          <span class="badge bg-label-info">{{ $item->golongan }}</span>
-                      </div>
-                  </div>
-              </td>
+              <td class="sticky-1 align-middle" style="background: white;">{{ $item->nama }} <span class="badge bg-info">{{ $item->golongan }}</span></td>
               <td>{!! $item->status_display !!}</td>
               @php
                   $total = 0;

@@ -116,7 +116,7 @@ Route::get('/absensi/show', [AttendanceController::class, 'show'])->name('absent
   Route::get('/data-pribadi-penggajian', [ManagementPayrollController::class, 'personal_payroll'])->name('payroll.personal-payroll');
   Route::get('/penggajian/detail-payroll/detail-komponen-pegawai/{id}', [ManagementPayrollController::class, 'detail_component'])->name('payroll.detail-component-employee');
   Route::get('/penggajian/detail-payroll/{period_payroll}', [ManagementPayrollController::class, 'detail_payroll'])->name('payroll.detail-payroll');
-  Route::get('/kelola-gaji-pokok', [ManagementPayrollController::class, 'basic_salary'])->name('payroll.configuration.employee-basic-salary');
+  Route::get('/penggajian/kenaikan-gaji-pegawai', [ManagementPayrollController::class, 'salary_increase'])->name('payroll.configuration.salary-increase');
   Route::get('/kelola-referensi-pendapatan', [ManagementPayrollController::class, 'income_reference'])->name('payroll.configuration.income-reference');
   Route::get('/kelola-komponen-penggajian', [ManagementPayrollController::class, 'manage_component'])->name('payroll.configuration.manage-component');
   Route::get('/jalankan-penggajian', [ManagementPayrollController::class, 'run_payroll'])->name('payroll.run-payroll');

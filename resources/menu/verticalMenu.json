@@ -54,10 +54,10 @@
                   "permission": "old-admin-sdm",
                   "submenu" : [
                     {
-                      "name": "Employee Basic Salary",
-                      "slug": "payroll.configuration.employee-basic-salary",
+                      "name": "Salary Increase Employees",
+                      "slug": "payroll.configuration.salary-increase",
                       "permission": "old-admin-sdm",
-                      "url": "/kelola-gaji-pokok"
+                      "url": "/penggajian/kenaikan-gaji-pegawai"
                     },
                     {
                       "name": "Component Salary",
