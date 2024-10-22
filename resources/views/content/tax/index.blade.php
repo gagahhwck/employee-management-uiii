@@ -96,9 +96,10 @@
           Swal.fire({
             icon: 'warning',
             title: 'This payroll period has been finished',
-            text: "redirect to homepage",
+            text: "redirect to review & payslip page",
             timer: 1500
           });
+          location.href = baseUrl + '/pengaturan-pajak?form-id=3&periode=' + selectedOption.date;
         } else {
           $('#info_periode').removeClass('d-none');
           $('.status_display').html(selectedOption.status_display);
