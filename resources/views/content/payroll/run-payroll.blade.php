@@ -68,7 +68,7 @@
   $('document').ready(function() {
     $('#selectPeriode').select2(data_select2({
       placeholder: 'Select',
-      url: apiUrl + '/periode-penggajian?include=penggajian',
+      url: apiUrl + '/periode-penggajian?include=penggajian&payroll',
       callback: (response) => response.data.map(function(item) {
         return {
             id: item.id,
