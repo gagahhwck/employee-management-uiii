@@ -524,7 +524,7 @@
               <h6 class="mb-0">{{ lang('Review').' & '.lang('Payslip') }}</h6>
             </div>
             <div>
-              <button class="btn btn-sm btn-success" id="send-slip" type="button" data-url="{{ api_url('/periode-penggajian') }}" data-finance_code="{{ session('user')->mapping_employee_user?->employee?->position_history?->position?->code }}" data-periode_penggajian_id="{{ $reports->data[0]->periode_penggajian_id }}">{{ lang('Blast').' '.lang('Payslip') }}</button>
+              <button class="btn btn-sm btn-success" id="send-slip" type="button" data-url="{{ api_url('/periode-penggajian') }}" data-finance_code="{{ session('user')->mapping_employee_user?->employee?->position_history?->position?->code }}" data-periode_penggajian_id="{{ $reports->data[0]->periode_penggajian_id ?? '' }}">{{ lang('Blast').' '.lang('Payslip') }}</button>
             </div>
           </div>
           <div class="table-responsive">
