@@ -72,6 +72,7 @@
       loading();
       let selectedOption = $(this).select2('data')[0];
       if($(this).val()){
+        console.log(selectedOption.status);
         if (selectedOption.status == 4) {
           Swal.close();
           Swal.fire({
