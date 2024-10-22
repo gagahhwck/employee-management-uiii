@@ -56,7 +56,7 @@
   $('#document').ready(function(){
     $('#selectPeriode').select2(data_select2({
       placeholder: 'Select',
-      url: apiUrl + '/periode-penggajian',
+      url: apiUrl + '/periode-penggajian?tax',
       callback: (response) => response.data.map(function(item) {
         return {
             id: item.id,
@@ -237,76 +237,106 @@
       location.href = baseUrl + '/pengaturan-pajak?form-id=2&periode=' + $(this).data('periode');
     });
 
-    $('#send-slip').click(function(){
-      let periode = $(this).data('periode');
-      $.ajax({
-        url: apiUrl + '/periode-penggajian?filters[jadwal_pembayaran]=' + periode,
-        type: 'get',
-        success: function(response){
-          console.log(response);
-        },
-        error: function(error){
-          toastr.error('Data failed to approve');
-        }
-      });
-
-    });
-
-    // $('#blast-slip').click(function(){
-    //   const periodeId = $(this).data('periode_id');
-    //   const userId = [];
-    //   const ids = [];
-    //   if ($('.checkEachValidation:checked').length > 0) {
-    //     $('.checkEachValidation:checked').each(function(){
-    //       ids.push($(this).val());
-    //       userId.push($(this).data('user_id'));
-    //     });
-    //   } else {
-    //     toastr.error('Please select at least one data');
-    //     return;
-    //   }
-    //   loading();
-    //   ids.forEach(function(item){
-    //     console.log(item);
-    //     // $.ajax({
-    //     //   url: apiUrl + '/penggajian-verified',
-    //     //   type: 'POST',
-    //     //   data: {
-    //     //     periode_penggajian_id : periodeId,
-    //     //     id                    : item,
-    //     //     status                : 1
-    //     //   },
-    //     //   success: function(response){
-    //     //     toastr.success('Data Approved');
-    //     //     Swal.close();
-    //     //     location.reload();
-    //     //   },
-    //     //   error: function(error){
-    //     //     toastr.error('Data failed to approve');
-    //     //     Swal.close();
-    //     //   }
-    //     // })
-    //   });
-    // });
-
-    $('#blast-slip').click(function(){
-      let periode = $(this).data('periode');
-      let url = $(this).data('url');
-      $.ajax({
-        url: apiUrl + '/periode-penggajian',
-        type: 'post',
-        data: {
-          id: periode,
-          status: 6
-        },
-      });
-    });
-
     $('#checkAllValidation').click(function(){
       if($(this).is(':checked')){
         $('.checkEachValidation').prop('checked', true);
       }else{
         $('.checkEachValidation').prop('checked', false);
+      }
+    });
+
+    $('#btn-passphrase-eye').click(function(){
+      console.log('clicked');
+
+    });
+
+    $('#send-slip').click(function(){
+      let periode_penggajian_id = $(this).data('periode_penggajian_id');
+      let finance_code = $(this).data('finance_code');
+      if (finance_code == 'KTU.WR.PKPU') {
+        Swal.fire({
+          title: "Are you sure?",
+          text: "You won't be able to revert this!",
+          icon: "warning",
+          showCancelButton: true,
+          confirmButtonColor: "#3085d6",
+          cancelButtonColor: "#d33",
+          confirmButtonText: "Yes"
+        }).then((result) => {
+          if (result.isConfirmed) {
+            $.when(
+            $.getJSON(apiUrl + '/periode-penggajian/' + periode_penggajian_id)
+            ).done(function(response){
+              periode = response.data.periode;
+            });
+              const form = $(this);
+              Swal.fire({
+                icon: 'warning',
+                title: 'Please enter passphrase',
+                html: `
+                    <div class="mb-3">
+                        <label for="passphrase">Passphrase</label>
+                        <div class="input-group">
+                            <input type="password" autocomplete="off" class="form-control" id="passphrase" placeholder="Enter Passphrase">
+                            <button class="input-group-text" id="btn-passphrase-eye" type="button"><i class="fas fa-eye"></i></button>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="notes">Notes</label>
+                        <textarea class="form-control" id="notes" placeholder="Enter Notes"></textarea>
+                    </div>
+                `,
+                showCancelButton: true,
+                confirmButtonText: 'Submit',
+                showLoaderOnConfirm: true,
+                preConfirm: () => {
+                    const formData = new FormData();
+                    formData.append('id', periode_penggajian_id);
+                    formData.append('periode', periode);
+                    formData.append('passphrase', $("#passphrase").val());
+                    formData.append('notes', $("#notes").val() ?? "Dokumen telah disetujui dan ditandatanngani oleh KTU.WR.PKPU");
+                    formData.append('status', 6);
+                    return fetch($(form).data('url'), {
+                            method: 'POST',
+                            headers: {
+                                Authorization: 'Bearer ' + authorization
+                            },
+                            body: formData
+                        })
+                        .then(response => response.json())
+                        .then(response => {
+                            if (!response.success) {
+                                throw new Error(response.message);
+                            }
+                            return response;
+                        })
+                        .catch(error => {
+                            Swal.showValidationMessage(
+                                `${error.message}`
+                            );
+                        });
+                },
+                allowOutsideClick: () => !Swal.isLoading()
+              }).then((result) => {
+                if (result.isConfirmed) {
+                    Swal.fire({
+                        icon: result.value.success ? 'success' : 'error',
+                        title: result.value.success ? 'Success' : 'Failed',
+                        text: result.value.message
+                    });
+                    location.href = baseUrl + '/pengaturan-pajak';
+                }
+              });
+          }
+        });
+      } else {
+        Swal.fire({
+          position: "center",
+          icon: "danger",
+          title: "You are not authorized to send payslip",
+          showConfirmButton: false,
+          timer: 1500
+        });
       }
     });
 
@@ -393,7 +423,7 @@
         <!-- Periode Select -->
         <div id="account-details" class="content">
           <div class="content-header mb-3">
-            <small>Data periode ini hanya akan tampil apabila status periode penggajian sudah berstatus "Preview Payroll"</small>
+            <small>Data periode ini hanya akan tampil apabila status periode penggajian sudah berstatus "Processing Tax" - "Finish"</small>
           </div>
           <div class="row g-3">
             <div class="col-sm-6">
@@ -494,7 +524,7 @@
               <h6 class="mb-0">{{ lang('Review').' & '.lang('Payslip') }}</h6>
             </div>
             <div>
-              <button class="btn btn-sm btn-success" id="blast-slip" data-periode="{{ request('periode') }}" data-url="{{ api_url('periode-penggajian') }}" type="button">{{ lang('Blast').' '.lang('Payslip') }}</button>
+              <button class="btn btn-sm btn-success" id="send-slip" type="button" data-url="{{ api_url('/periode-penggajian') }}" data-finance_code="{{ session('user')->mapping_employee_user?->employee?->position_history?->position?->code }}" data-periode_penggajian_id="{{ $reports->data[0]->periode_penggajian_id }}">{{ lang('Blast').' '.lang('Payslip') }}</button>
             </div>
           </div>
           <div class="table-responsive">
