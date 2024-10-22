@@ -169,7 +169,7 @@
           </div>
         </div>
         <div class="tab-pane fade show active" id="nav-payroll" role="tabpanel">
-          <table class="table table-hover table-striped" id="table-personal-payroll">
+          <table class="table table-hover table-striped table-responsive" id="table-personal-payroll">
             <thead class="table-dark">
               <tr>
                 <th>{{ lang('No') }}</th>

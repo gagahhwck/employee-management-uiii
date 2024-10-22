@@ -56,7 +56,7 @@
                     {
                       "name": "Employee Basic Salary",
                       "slug": "payroll.configuration.employee-basic-salary",
-                      "permission": "old-admin-sdm",
+                      "permission": "admin-p3i",
                       "url": "/kelola-gaji-pokok"
                     },
                     {

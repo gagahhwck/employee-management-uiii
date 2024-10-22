@@ -68,7 +68,7 @@
   $('document').ready(function() {
     $('#selectPeriode').select2(data_select2({
       placeholder: 'Select',
-      url: apiUrl + '/periode-penggajian?include=penggajian',
+      url: apiUrl + '/periode-penggajian?include=penggajian&payroll',
       callback: (response) => response.data.map(function(item) {
         return {
             id: item.id,
@@ -80,12 +80,18 @@
     }));
 
     $('#selectPeriode').change(function(){
-      loading();
       let selectedOption = $(this).select2('data')[0];
       console.log(selectedOption.status);
       if($(this).val()){
-        if (selectedOption.status == 2 ) {
-          Swal.close();
+        Swal.close();
+        if (selectedOption.status == 1) {
+          Swal.fire({
+            title: "This payroll period already processed",
+            text: "click next to continue",
+            icon: "info"
+          });
+          $('#btn-next').removeClass('disabled');
+        } else if (selectedOption.status == 2 ) {
           Swal.fire({
             icon: 'warning',
             title: 'This payroll period has been processed',
@@ -94,7 +100,6 @@
           });
           location.href = baseUrl + '/jalankan-penggajian?form-id=2&periode_penggajian_id=' + selectedOption.id;
         } else if (selectedOption.status == 3) {
-          Swal.close();
           Swal.fire({
             icon: 'warning',
             title: 'This payroll period has procceding to review',
@@ -102,21 +107,18 @@
           });
           location.href = baseUrl + '/jalankan-penggajian?form-id=3&periode_penggajian_id=' + selectedOption.id;
         } else if (selectedOption.status == 4) {
-          Swal.close();
           Swal.fire({
             icon: 'warning',
             title: 'This payroll period is proccessing tax',
             timer: 1500
           });
         } else if (selectedOption.status == 5) {
-          Swal.close();
           Swal.fire({
             icon: 'warning',
             title: 'This payroll period proccessing signed payslip',
             timer: 1500
           });
         } else if (selectedOption.status == 6) {
-          Swal.close();
           Swal.fire({
             icon: 'warning',
             title: 'This payroll period proccessing completed',
@@ -150,6 +152,7 @@
           });
         }
       }else{
+        Swal.close();
         $('#btn-next').addClass('disabled');
       }
     });
@@ -207,10 +210,15 @@
       const periodeId = $(this).data('periode_id');
       const userId = [];
       const ids = [];
-      $('.checkEachValidation:checked').each(function(){
-        ids.push($(this).val());
-        userId.push($(this).data('user_id'));
-      });
+      if ($('.checkEachValidation').is(':checked')) {
+        $('.checkEachValidation:checked').each(function(){
+          ids.push($(this).val());
+          userId.push($(this).data('user_id'));
+        });
+      } else {
+        toastr.error('Please select at least one data');
+        return false;
+      }
       loading();
       ids.forEach(function(item){
         $.ajax({
@@ -297,68 +305,6 @@
         }
       });
     });
-
-    // $('#updateStatus').click(function(){
-    //   let periode_id = $(this).data('periode_id');
-    //   loading();
-    //   $.ajax({
-    //     url: apiUrl + '/periode-penggajian/' + periode_id,
-    //     type: 'get',
-    //     success: function(response){
-    //       $.ajax({
-    //         url: apiUrl + '/penggajian?filters[status]=1&filters[periode_penggajian_id]=' + response.data.id + '&get_all=true',
-    //         async: false,
-    //         type: 'get',
-    //         success: function(res){
-    //           res.data.forEach(function(item){
-    //             $.ajax({
-    //               url: apiUrl + '/penggajian',
-    //               type: 'post',
-    //               async: false,
-    //               data: {
-    //                 periode_penggajian_id : item.periode_penggajian_id,
-    //                 id                    : item.id,
-    //                 user_id               : item.user_id,
-    //                 status                : 3
-    //               },
-    //               success: function(response){
-
-    //               },
-    //               error: function(error){
-    //                 toastr.error('Data failed to process');
-    //                 Swal.close();
-    //               }
-    //             });
-    //           });
-    //         }
-    //       });
-    //       $.ajax({
-    //         url: apiUrl + '/periode-penggajian',
-    //         type: 'post',
-    //         data: {
-    //           id : response.data.id,
-    //           status: 4
-    //         },
-    //         success: function(response){
-    //           Swal.fire({
-    //             icon: 'success',
-    //             title: 'Success',
-    //             text: "Payroll Periode successfully exported!",
-    //             timer: 1500
-    //           });
-    //         },
-    //         error: function(error){
-    //           Swal.fire({
-    //             icon: 'error',
-    //             title: 'Error',
-    //             text: "Payroll Periode failed to export",
-    //             timer: 1500
-    //           });
-    //         }
-    //       });
-    //     }
-    //   });
-    // });
 
     $('#btn-finish').click(function(){
       Swal.fire({
@@ -451,7 +397,7 @@
           <tbody>
             @foreach ($validations->data as $item)
             <tr>
-              <td class="sticky" style="background: white;"><input class="checkEachValidation" type="checkbox" name="id" data-user_id="{{ $item->user_id }}" value="{{ $item->id }}" {{ $item->status == 2 ? 'disabled' : '' }}></td>
+              <td class="sticky" style="background: white;"><input class="{{ $item->status == 2 || $item->status == 1 ? '' : 'checkEachValidation'}}" type="checkbox" name="id" data-user_id="{{ $item->user_id }}" value="{{ $item->id }}" {{ $item->status == 2 || $item->status == 1 ? 'disabled' : '' }}></td>
               <td class="sticky-1 align-middle" style="background: white;">
                   <div class="d-inline-flex align-items-center">
                       <div>
@@ -475,7 +421,7 @@
               @endforeach
               <td>{{ number_format($total, 0, ',','.') }}</td>
               <td>
-                <button class="btn {{ $item->status == 1 || $item->status == 2 ? 'disabled' : '' }} decline-action" data-bs-toggle="tooltip" title="{{ lang('Decline') }}" data-id="{{ $item->id }}" data-verified="{{ session('user')->username }}" data-periode="{{ request('periode_penggajian_id') }}" data-user="{{ $item->user_id }}"><i class="text-danger fa-solid fa-x"></i></button>
+                <button class="btn {{ $item->status == 1 || $item->status == 2 ? 'disabled' : 'decline-action' }}" data-bs-toggle="tooltip" title="{{ lang('Decline') }}" data-id="{{ $item->id }}" data-verified="{{ session('user')->username }}" data-periode="{{ request('periode_penggajian_id') }}" data-user="{{ $item->user_id }}"><i class="text-danger fa-solid fa-x"></i></button>
               </td>
             </tr>
             @endforeach
