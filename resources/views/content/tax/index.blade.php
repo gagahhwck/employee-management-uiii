@@ -99,6 +99,7 @@
             text: "redirect to homepage",
           });
           $('#selectPeriode').html('');
+          location.href = baseUrl + '/report-penggajian';
         } else {
           $('#info_periode').removeClass('d-none');
           $('.status_display').html(selectedOption.status_display);

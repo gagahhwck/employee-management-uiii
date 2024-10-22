@@ -1,19 +1,12 @@
 @extends('layouts/layoutMaster')
-@section('title', lang('Income Reference Management'))
+@section('title', lang('Reports').' '.lang('Payroll'))
 
 @section('vendor-style')
-<link rel="stylesheet" href="{{ asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.css') }}">
-<link rel="stylesheet" href="{{ asset('assets/vendor/libs/select2/select2.css')}}" />
-<link rel="stylesheet" href="{{ asset('assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
 
 @endsection
 
 @section('vendor-script')
-<script src="{{ asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.js') }}"></script>
-<script src="{{ asset('assets/vendor/libs/select2/select2.js')}}"></script>
-<script src="{{ asset('assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
-<script src="{{asset('assets/vendor/libs/cleavejs/cleave.js')}}"></script>
-<script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+
 @endsection
 
 @section('page-style')
@@ -36,4 +29,34 @@
     <li class="breadcrumb-item active">{{ lang('Reports') }}</li>
   </ol>
 </nav>
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-baseline">
+    <div>
+      <h5>{{ lang('Reports').' '.lang('Payroll') }}</h5>
+    </div>
+    <div>
+      <button class="btn btn-secondary">{{ lang('Import') }}</button>
+    </div>
+  </div>
+  <div class="card-body">
+    <div class="table-responsive">
+      <table class="table table-bordered table-striped">
+        <thead class="table-dark">
+          <tr>
+            <th>No</th>
+            <th>Periode</th>
+            <th>Tanggal Pembayaran</th>
+            <th>Jumlah Pegawai</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="text-center" colspan="5">{{ lang('No Data Available') }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
 @endsection
