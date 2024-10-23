@@ -179,7 +179,7 @@
                 type: 'post',
                 data: {
                   id : response.data.id,
-                  status: 4
+                  status: 3
                 },
                 success: function(response){
                   Swal.fire({
