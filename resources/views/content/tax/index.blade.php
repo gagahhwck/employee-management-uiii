@@ -54,6 +54,51 @@
 <script src="{{asset('assets/js/form-wizard-icons.js')}}"></script>
 <script>
   $('#document').ready(function(){
+    $('#formDecline').submit(function(e){
+      e.preventDefault();
+      const form = $(this);
+      const formData = new FormData();
+      formData.append('id', $('#periode_penggajian_id').val());
+      formData.append('reason', $('#reasonDecline').val());
+      formData.append('status', 8);
+      loading();
+      $.ajax({
+        url: apiUrl + '/periode-penggajian',
+        type: 'post',
+        data: formData,
+        contentType: false,
+        processData: false,
+        success: function(response){
+          penggajian = response.data.penggajian;
+          $.each(penggajian, function(index, item){
+            $.ajax({
+              url: apiUrl + '/penggajian',
+              type: 'post',
+              async: false,
+              data: {
+                id: item.id,
+                periode_penggajian_id: item.periode_penggajian_id,
+                user_id: item.user_id,
+                status: 1
+              },
+              success: function(response){
+                Swal.close();
+              },
+              error: function(error){
+                toastr.error('Data failed to reset');
+                Swal.close();
+              }
+            });
+          });
+          toastr.success('Periode has been reset');
+          $('#DeclineModal').modal('hide');
+          location.reload();
+        },
+        error: function(error){
+          toastr.error('Data failed to reset');
+        }
+      });
+    });
     $('#selectPeriode').select2(data_select2({
       placeholder: 'Select',
       url: apiUrl + '/periode-penggajian?tax',
@@ -135,56 +180,8 @@
     // });
 
     $('#resetBtn').click(function(){
-      let periode_id = $(this).data('periode_id');
-      Swal.fire({
-        title: "Are you sure?",
-        text: "With resetting this periode, periode status will be reset to 'Validation' and employee status will be reset to 'submitted'",
-        icon: "warning",
-        showCancelButton: true,
-        confirmButtonColor: "#3085d6",
-        cancelButtonColor: "#d33",
-        confirmButtonText: "Confirm"
-      }).then((result) => {
-        if (result.isConfirmed) {
-          loading();
-          $.ajax({
-            url: apiUrl + '/periode-penggajian',
-            type: 'post',
-            data: {
-              id: periode_id,
-              status: 3
-            },
-            success: function(response){
-              penggajian = response.data.penggajian;
-              $.each(penggajian, function(index, item){
-                $.ajax({
-                  url: apiUrl + '/penggajian',
-                  type: 'post',
-                  async: false,
-                  data: {
-                    id: item.id,
-                    periode_penggajian_id: item.periode_penggajian_id,
-                    user_id: item.user_id,
-                    status: 1
-                  },
-                  success: function(response){
-                    Swal.close();
-                  },
-                  error: function(error){
-                    toastr.error('Data failed to reset');
-                    Swal.close();
-                  }
-                });
-              });
-              toastr.success('Periode has been reset');
-              location.reload();
-            },
-            error: function(error){
-              toastr.error('Data failed to reset');
-            }
-          });
-        }
-      });
+      $('#periode_penggajian_id').val($(this).data('periode_id'));
+      $('#DeclineModal').modal('show');
     });
 
     $('#btn-next').click(function(){
@@ -671,6 +668,34 @@
         </div>
         <div class="modal-footer">
           <button type="submit" class="btn btn-success">{{ lang('Import') }}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+
+<!-- Decline Modal -->
+<div class="modal fade" id="DeclineModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+  <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content">
+      <form id="formDecline" method="post">
+        @csrf
+        <div class="modal-header">
+          <h5 class="modal-title">{{ lang('Reason').' '.lang('Decline') }}</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="periode_penggajian_id" name="id">
+          <div class="col mb-3">
+            <label class="form-label">{{ lang('Reason') }}</label>
+            <textarea class="form-control" name="reason" id="reasonDecline"></textarea>
+            <div class="invalid-feedback"></div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">{{ lang('Close') }}</button>
+          <button type="submit" class="btn btn-primary">{{ lang('Submit') }}</button>
         </div>
       </form>
     </div>
