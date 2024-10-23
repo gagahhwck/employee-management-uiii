@@ -306,12 +306,58 @@
       });
     });
 
+    $('#btn-download').click(function(){
+      loading();
+      let periode_id = $(this).data('periode_id');
+      $.ajax({
+        url: apiUrl + '/periode-penggajian',
+        type: 'post',
+        data: {
+          id : periode_id,
+          status: 4
+        },
+        success: function(response){
+          penggajian = response.data.penggajian;
+          $.each(penggajian, function(index, value){
+            $.ajax({
+              url: apiUrl + '/penggajian',
+              type: 'post',
+              async: false,
+              data: {
+                id : value.id,
+                periode_penggajian_id: value.periode_penggajian_id,
+                user_id: value.user_id,
+                status: 3
+              },
+              success: function(response){
+                Swal.close();
+                console.log(response);
+              },
+              error: function(error){
+                Swal.close();
+                console.log(error);
+              }
+            });
+          });
+          Swal.fire({
+            position: "center",
+            icon: "success",
+            title: "Download Excel successfully",
+            text: "Payroll will ready to processing tax",
+            showConfirmButton: false,
+            timer: 1500
+          });
+          $('#btn-finish').removeClass('disabled');
+        }
+      });
+    });
+
     $('#btn-finish').click(function(){
       Swal.fire({
         position: "center",
         icon: "success",
-        title: "Payroll Periode successfully processed",
-        text: "Please wait finance processing tax",
+        title: "Process Validation Payroll Complete",
+        text: "Payroll will processing by finance team",
         showConfirmButton: false,
         timer: 1500
       });
@@ -373,6 +419,16 @@
     <!-- validation -->
     <div id="payroll-validation" class="content">
       @if (request('periode_penggajian_id'))
+      <span>{{ lang('Description').' :' }}</span>
+      <ul>
+        <li><b>S</b> : Submitted</li>
+        <li><b>VC</b> : Validation Complete</li>
+        <li><b>NR</b> : Need Revision</li>
+        <li><b>PT</b> : Processing Tax</li>
+        <li><b>TC</b> : Tax Complete</li>
+        <li><b>Si</b> : Signed</li>
+      </ul>
+      <small class="mb-3">*Note: table berikut harus berstatus "Validation Complete" secara keseluruhan pegawai agar dapat diproses lebih lanjut</small>
       <div class="d-flex justify-content-between align-items-baseline">
         <div>
           <h5>{{ lang('Validation') }}</h5>
@@ -380,23 +436,24 @@
         <div>
           <form>
             <div class="input-group">
-              <input type="text" class="form-control" placeholder="{{ lang('Seach').' '.lang('Employee').' '.lang('Name') }}">
+              <input type="hidden" name="form-id" value="2">
+              <input type="hidden" name="periode_penggajian_id" value="{{ request('periode_penggajian_id') }}">
+              <input type="text" class="form-control" name="nama" placeholder="{{ lang('Seach').' '.lang('Employee').' '.lang('Name') }}">
               <button class="btn btn-secondary" type="submit"><i class="fa-solid fa-magnifying-glass"></i></button>
+              @permission('penggajian-verified')
               <button class="btn btn-success btn-approve" data-periode_id="{{ request('periode_penggajian_id') }}" type="button" {{ request('get_all') == 'true' ? '' : 'disabled' }}><i class="fa-solid fa-check"></i></button>
+              @endpermission
             </div>
           </form>
         </div>
       </div>
-      {{-- <div class="mb-2 text-end">
-
-        @permission('penggajian-verified')
-        @endpermission
-      </div> --}}
       <div class="table-responsive mb-2 sticky-cols-container">
         <table id="table-payroll-validate" class="table table-sm table-striped table-hover sticky-cols-table">
           <thead class="table-dark">
             <tr>
-              <th class="sticky"><input type="checkbox" id="checkAllValidation"></th>
+              <th class="sticky">
+                <input type="checkbox" id="checkAllValidation">
+              </th>
               <th class="sticky-1">{{ lang('Employee') }}</th>
               <th>{{ lang('Status') }}</th>
               @if (isset($validations->data[0]->gaji))
@@ -434,7 +491,8 @@
       </div>
       <div class="text-center">
         @include('_partials.pagination', ['paginator' => $validations])
-        <button class="btn btn-sm btn-primary" id="btn-review" data-periode_id="{{ request('periode_penggajian_id') }}" type="button">{{ lang('Next') }}</button>
+        <a class="btn btn-sm btn-light" href="{{ route('payroll.run-payroll') }}">{{ lang('Back') }}</a>
+        <button class="btn btn-sm btn-primary" id="btn-review" data-periode_id="{{ request('periode_penggajian_id') }}" type="button" {{ $empValidate == $approveCount ? '' : 'disabled' }}>{{ lang('Next') }}</button>
       </div>
       @endif
     </div>
@@ -442,7 +500,7 @@
     <!-- review -->
     <div id="payroll-review" class="content">
       <div class="text-end mb-3">
-        <a class="btn btn-sm btn-success" type="button" data-periode_id="{{ request('periode_penggajian_id') }}" href="{{ route('payroll.export-excel') }}?periode_penggajian_id={{ request('periode_penggajian_id') }}">{{ lang('Download Excel') }}</a>
+        <a class="btn btn-sm btn-success" id="btn-download" type="button" data-periode_id="{{ request('periode_penggajian_id') }}" href="{{ route('payroll.export-excel') }}?periode_penggajian_id={{ request('periode_penggajian_id') }}">{{ lang('Download Excel') }}</a>
       </div>
       @if (request('periode_penggajian_id'))
         <div class="table-responsive mb-2 sticky-cols-container">
@@ -461,17 +519,7 @@
             <tbody>
               @forelse ($previews->data as $item)
               <tr>
-                <td class="sticky align-middle" style="background: white;">
-                    <div class="d-inline-flex align-items-center">
-                        <div>
-                            <span class="mb-0">
-                                {{ $item->nama }}
-                            </span>
-                            <div class="name mb-0 text-muted" style="font-size: 12px">{{ $item->jabatan }}</div>
-                            <span class="badge bg-label-info">{{ $item->golongan }}</span>
-                        </div>
-                    </div>
-                </td>
+                <td class="sticky align-middle" style="background: white;">{{ $item->nama }}</td>
                 @php
                     $total = 0;
                 @endphp
@@ -493,38 +541,12 @@
         </div>
         <div class="text-center">
           @include('_partials.pagination', ['paginator' => $previews])
-          <button class="btn btn-sm btn-success" id="btn-finish" type="button">{{ lang('Finish') }}</button>
+          <button class="btn btn-sm btn-success disabled" id="btn-finish" type="button">{{ lang('Finish') }}</button>
         </div>
       @endif
     </div>
 </div>
 <!--/ Checkout Wizard -->
-
-{{-- Import --}}
-{{-- <div class="modal fade" id="importModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
-  <div class="modal-dialog" role="document">
-    <div class="modal-content">
-      <form id="importTaxForm">
-        @csrf
-        <div class="modal-header">
-          <h5 class="modal-title">{{ lang('Import').' '.lang('Tax') }}</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div class="modal-body">
-          <input type="hidden" id="periode_id" name="id">
-          <div class="col mb-3">
-            <label class="form-label">{{ lang('File') }}</label>
-            <input type="file" name="file" id="fileTax" class="form-control">
-            <div class="invalid-feedback"></div>
-          </div>
-        </div>
-        <div class="modal-footer">
-          <button type="submit" class="btn btn-success">{{ lang('Import') }}</button>
-        </div>
-      </form>
-    </div>
-  </div>
-</div> --}}
 
 {{-- Passphase --}}
 <div class="modal fade" id="passphraseModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
