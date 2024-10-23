@@ -44,12 +44,12 @@
             ]
         },
         {
-            "name": "Payroll Data",
+            "name": "Financial Employees",
             "icon": "menu-icon tf-icons fas fa-money-check-dollar",
             "slug": "payroll",
             "submenu": [
                 {
-                  "name": "Payroll Configuration",
+                  "name": "Financial Configuration",
                   "slug": "payroll.configuration",
                   "permission": "old-admin-sdm",
                   "submenu" : [
@@ -95,12 +95,12 @@
         },
         {
           "name": "Employment Tax",
-          "icon": "menu-icon tf-icons fas fa-money-check-dollar",
+          "icon": "menu-icon tf-icons fas fa-money-check",
           "slug": "tax",
           "permission": "finance",
           "submenu": [
             {
-              "name": "Configure tax",
+              "name": "Configure Tax",
               "slug": "tax.configure-tax",
               "url": "/pengaturan-pajak"
             }

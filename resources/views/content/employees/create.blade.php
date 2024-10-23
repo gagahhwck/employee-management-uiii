@@ -465,7 +465,7 @@
       </div>
       <div class="mb-3">
         <label class="form-label">{{ lang('Identity Card or Passport') }} <span class="text-danger">*</span></label>
-        <input type="number" class="form-control" name="identitycardnumber" id="identityCardNumber" placeholder="{{ lang('identity card number') }}" autofocus autocomplete="off">
+        <input type="text" class="form-control" name="identitycardnumber" id="identityCardNumber" placeholder="{{ lang('identity card number') }}" autofocus autocomplete="off">
       </div>
       <div class="mb-3">
         <label class="form-label">{{ lang('Full Name') }} <span class="text-danger">*</span></label>
