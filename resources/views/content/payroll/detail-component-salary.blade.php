@@ -139,7 +139,8 @@
           id: penggajian_id,
           periode_penggajian_id: periode_penggajian,
           user_id: user_id,
-          status: 0
+          status: 1,
+          reason: ''
         },
         success: function(res){
           Swal.close();
@@ -265,7 +266,7 @@
         @endforeach
       </tbody>
     </table>
-    @if ($penggajian->status == 2)
+    @if ($penggajian->status == 3)
     <div class="text-end">
       <button class="btn btn-sm btn-primary" id="resubmitEmployee" data-penggajian_id="{{ $penggajian->id }}" data-periode="{{ $penggajian->periode_penggajian_id }}" data-user="{{ $penggajian->user_id }}">{{ lang('Re-submit') }}</button>
     </div>

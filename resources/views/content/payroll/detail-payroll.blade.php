@@ -291,7 +291,7 @@
     <div>
       <h5 class="card-title">{{ lang('Detail Payroll ') . date('F Y', strtotime($periode_penggajian->jadwal_pembayaran)) }}</h5>
     </div>
-    <div class="{{ $periode_penggajian->status > 0 && $periode_penggajian->status < 6 ? 'd-none' : '' }}">
+    <div class="{{ $periode_penggajian->status > 2 && $periode_penggajian->status < 6 ? 'd-none' : '' }}">
       <button class="btn btn-primary btn-sm add-periode-employees" data-bs-toggle="modal" data-bs-target="#periodeEmployeeModal">{{ lang('Add Bulk Employees').' in '.lang('Periode') }}</button>
       <button class="btn btn-sm btn-secondary add-employee" data-id_periode="{{ $periode_penggajian->id }}" data-bs-toggle="tooltip" title="Untuk Non Pegawai UIII">{{ lang('Add Non-employee') }}</button>
       <button class="btn btn-danger btn-sm remove-periode" data-bs-toggle="modal" data-url="{{ api_url('/periode-penggajian/' . $periode_penggajian->id) }}">{{ lang('Delete Periode') }}</button>
@@ -319,6 +319,13 @@
         <td width="15px">:</td>
         <td>{!! $periode_penggajian->status_display !!}</td>
       </tr>
+      @if ($periode_penggajian->reason)
+      <tr>
+        <td width="100px">{{ lang('Reason') }}</td>
+        <td width="15px">:</td>
+        <td>{!! $periode_penggajian->reason !!}</td>
+      </tr>
+      @endif
     </table>
     <div class="d-flex justify-content-between">
       <div></div>
@@ -327,12 +334,12 @@
           <div class="input-group">
             <select class="form-select" name="status">
               <option value="">{{ lang('Select Status') }}</option>
-              <option value="0" {{ request('status') == 0 ? 'selected' : '' }}>{{ lang('Submitted') }}</option>
-              <option value="1" {{ request('status') == 1 ? 'selected' : '' }}>{{ lang('Validation Complete') }}</option>
-              <option value="2" {{ request('status') == 2 ? 'selected' : '' }}>{{ lang('Need Revision') }}</option>
-              <option value="3" {{ request('status') == 3 ? 'selected' : '' }}>{{ lang('Processing Tax') }}</option>
-              <option value="4" {{ request('status') == 4 ? 'selected' : '' }}>{{ lang('Tax Complete') }}</option>
-              <option value="5" {{ request('status') == 5 ? 'selected' : '' }}>{{ lang('Signed') }}</option>
+              <option value="1" {{ request('status') == 1 ? 'selected' : '' }}>{{ lang('Submitted') }}</option>
+              <option value="2" {{ request('status') == 2 ? 'selected' : '' }}>{{ lang('Validation Complete') }}</option>
+              <option value="3" {{ request('status') == 3 ? 'selected' : '' }}>{{ lang('Need Revision') }}</option>
+              <option value="4" {{ request('status') == 4 ? 'selected' : '' }}>{{ lang('Processing Tax') }}</option>
+              <option value="5" {{ request('status') == 5 ? 'selected' : '' }}>{{ lang('Tax Complete') }}</option>
+              <option value="6" {{ request('status') == 6 ? 'selected' : '' }}>{{ lang('Signed') }}</option>
             </select>
             <input class="form-control" type="search" name="nama" value="{{ request('nama') }}" placeholder="Employee Name">
             <button class="btn btn-outline-secondary" type="submit"><i class="fa-solid fa-magnifying-glass"></i></button>
@@ -347,10 +354,12 @@
         <thead class="table-dark">
           <tr>
             <th>{{ lang('No') }}</th>
-            <th>{{ lang('Employee') }}</th>
-            <th style="width: 10%">{{ lang('Status') }}</th>
-            <th>{{ lang('Create').' '.lang('By') }}</th>
-            <th>{{ lang('Update').' '.lang('By') }}</th>
+            <th style="width: 15%">{{ lang('Employee') }}</th>
+            <th style="width: 5%">{{ lang('Status') }}</th>
+            <th>{{ lang('Reason') }}</th>
+            <th>{{ lang('Created').' '.lang('By') }}</th>
+            <th>{{ lang('Verified').' '.lang('By') }}</th>
+            <th>{{ lang('Updated').' '.lang('By') }}</th>
             <th>{{ lang('Action') }}</th>
           </tr>
         </thead>
@@ -371,10 +380,12 @@
               </div>
             </td>
             <td class="text-center">{!! $item->status_display  !!}</td>
+            <td>{!! $item->reason ?? '-' !!}</td>
             <td>{{ $item->create_by->name ?? '-' }}</td>
+            <td>{{ $item->verify_by->name ?? '-' }}</td>
             <td>{{ $item->update_by->name ?? '-' }}</td>
             <td>
-              @if ($item->status == 0 || $item->status == 2)
+              @if ($item->status == 1 || $item->status == 3)
               <a class="btn px-1" data-bs-toggle="tooltip" title="{{ lang('Detail Salary Component') }}" href="{{ route('payroll.detail-component-employee', $item->id) }}"><i class="text-info fa-solid fa-circle-info"></i></a>
               <button class="btn px-2 remove" data-url="{{ api_url('/penggajian/' . $item->id) }}" data-bs-toggle="tooltip" title="{{ lang('Delete employee in periode') }}"><i class="text-danger fa-solid fa-trash"></i></button>
               @endif

@@ -134,7 +134,7 @@ $('document').ready(function(){
         formDataPeriode.append('identity_card_number[]', item);
       });
       formDataPeriode.append('is_regular', 1);
-      formDataPeriode.append('status', 0);
+      formDataPeriode.append('status', 1);
       formDataPeriode.append('_method', 'POST');
       loading();
       $.ajax({
@@ -276,7 +276,7 @@ $('document').ready(function(){
     },
   });
   $.ajax({
-    url: apiUrl + '/employees?include=mapping_employee_user.user,position_history.position.position_category,bank_account.bank,employment_status_history,employment_rank_function_history.employment_rank,education_history.education_program&get_all=true&active_status=1',
+    url: apiUrl + '/employees?include=mapping_employee_user.user,position_history.position.position_category,bank_account.bank,employment_status_history,employment_rank_function_history.employment_rank&get_all=true&active_status=1',
     type: 'GET',
     success: function(response){
       ResEmployees = response.data;
@@ -287,7 +287,7 @@ $('document').ready(function(){
       let positionNull = 0;
       let bankNull = 0;
       let bankNumberNull = 0;
-      let educationNull = 0;
+      // let educationNull = 0;
       if (ResEmployees.length > 0) {
         Swal.close();
         $.each(ResEmployees, function(index, value){
@@ -331,16 +331,16 @@ $('document').ready(function(){
             </div>`);
             rankNull++;
           }
-          if (value.education_history == null) {
-            $('#importantModal').modal('show');
-            $('.education-employees').removeClass('d-none');
-            $('.employees-education-list').append(`<div class="list-group-item">
-              <div>
-                <a href="`+baseUrl+`/data-pegawai/${value.identity_card_number}/edit?form-id=3" target="_blank">${value.fullname}</a>
-              </div>
-            </div>`);
-            educationNull++;
-          }
+          // if (value.education_history == null) {
+          //   $('#importantModal').modal('show');
+          //   $('.education-employees').removeClass('d-none');
+          //   $('.employees-education-list').append(`<div class="list-group-item">
+          //     <div>
+          //       <a href="`+baseUrl+`/data-pegawai/${value.identity_card_number}/edit?form-id=3" target="_blank">${value.fullname}</a>
+          //     </div>
+          //   </div>`);
+          //   educationNull++;
+          // }
           if (value.position_history == null) {
             $('#importantModal').modal('show');
             $('.position-employees').removeClass('d-none');
@@ -392,7 +392,7 @@ $('document').ready(function(){
       $('.total-position').html(positionNull);
       $('.total-bank-account').html(bankNull);
       $('.total-bank-number').html(bankNumberNull);
-      $('.total-education').html(educationNull);
+      // $('.total-education').html(educationNull);
       // if (emailNull == 0 && nrpNull == 0 && rankNull == 0 && workStartDateNull == 0 && positionNull == 0 && bankNull == 0 && bankNumberNull == 0 && educationNull) {
       //   Swal.close();
       //   Swal.fire({
@@ -505,13 +505,13 @@ $('document').ready(function(){
               <td>{{ date('d F Y', strtotime($item->updated_at)) }}</td>
               <td class="p-0 text-center">
                 <a class="btn" href="{{ route('payroll.detail-payroll', $item->id) }}" data-bs-toggle="tooltip" title="{{ lang('detail periode') }}"><i class="text-info fa-solid fa-circle-info"></i></a>
-                <button class="btn px-1 edit-periode {{ $item->status != 0 ? 'd-none' : '' }}"
+                <button class="btn px-1 edit-periode {{ $item->status != 1 ? 'd-none' : '' }}"
                 data-bs-target="#periodeModal"
                 data-bs-toggle="modal"
                 data-bs-toggle="tooltip"
                 data-periode_id="{{ $item->id }}"
                 title="{{ lang('Edit Periode') }}"><i class="text-warning fa-solid fa-pen-to-square"></i></button>
-                <button class="btn remove {{ $item->status != 0 ? 'd-none' : '' }}" data-bs-toggle="tooltip" title="{{ lang('Delete Periode') }}" data-url="{{ api_url('/periode-penggajian/' . $item->id) }}"><i class="text-danger fa-solid fa-trash"></i></button>
+                <button class="btn remove {{ $item->status != 1 ? 'd-none' : '' }}" data-bs-toggle="tooltip" title="{{ lang('Delete Periode') }}" data-url="{{ api_url('/periode-penggajian/' . $item->id) }}"><i class="text-danger fa-solid fa-trash"></i></button>
               </td>
             </tr>
           @empty

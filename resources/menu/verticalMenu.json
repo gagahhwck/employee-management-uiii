@@ -86,6 +86,12 @@
                     "url": "/jalankan-penggajian"
                 },
                 {
+                  "name": "Report Payroll",
+                  "slug": "payroll.personal-salary",
+                  "permission": "old-admin-sdm",
+                  "url": "/penggajian/report-penggajian"
+                },
+                {
                     "name": "Employee Personal Salary",
                     "slug": "payroll.personal-salary",
                     "permission": "old-pegawai",

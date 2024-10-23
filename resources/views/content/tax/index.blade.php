@@ -73,7 +73,7 @@
       let selectedOption = $(this).select2('data')[0];
       if($(this).val()){
         console.log(selectedOption.status);
-        if (selectedOption.status == 5) {
+        if (selectedOption.status == 6) {
           Swal.close();
           Swal.fire({
             icon: 'warning',
@@ -82,7 +82,7 @@
             timer: 1500
           });
           location.href = baseUrl + '/pengaturan-pajak?form-id=3&periode_penggajian_id=' + selectedOption.id;
-        } else if (selectedOption.status == 6) {
+        } else if (selectedOption.status == 7) {
           Swal.close();
           Swal.fire({
             icon: 'warning',
@@ -107,32 +107,32 @@
       }
     });
 
-    $('#importTaxForm').submit(function(e){
-      e.preventDefault();
-      const form = $(this);
-      const formData = new FormData();
-      formData.append('periode_penggajian_id', $('#periode_id').val());
-      if ($("#file")[0].files.length > 0) {
-        formData.append('file', ($("#file")[0].files[0]));
-      }
-      loading();
-      $.ajax({
-        url : apiUrl + '/' // nunggu kevin
-        type: 'POST',
-        data: formData,
-        contentType: false,
-        processData: false,
-        success: function(response){
-          Swal.close();
-          toastr.success('Tax has been imported');
-          $('#importModal').modal('hide');
-        },
-        error: function(error){
-          Swal.close();
-          toastr.error('Tax failed to import');
-        }
-      });
-    });
+    // $('#importTaxForm').submit(function(e){
+    //   e.preventDefault();
+    //   const form = $(this);
+    //   const formData = new FormData();
+    //   formData.append('periode_penggajian_id', $('#periode_id').val());
+    //   if ($("#file")[0].files.length > 0) {
+    //     formData.append('file', ($("#file")[0].files[0]));
+    //   }
+    //   loading();
+    //   $.ajax({
+    //     url : apiUrl + '/' // nunggu kevin
+    //     type: 'POST',
+    //     data: formData,
+    //     contentType: false,
+    //     processData: false,
+    //     success: function(response){
+    //       Swal.close();
+    //       toastr.success('Tax has been imported');
+    //       $('#importModal').modal('hide');
+    //     },
+    //     error: function(error){
+    //       Swal.close();
+    //       toastr.error('Tax failed to import');
+    //     }
+    //   });
+    // });
 
     $('#resetBtn').click(function(){
       let periode_id = $(this).data('periode_id');
@@ -152,7 +152,7 @@
             type: 'post',
             data: {
               id: periode_id,
-              status: 2
+              status: 3
             },
             success: function(response){
               penggajian = response.data.penggajian;
@@ -165,7 +165,7 @@
                     id: item.id,
                     periode_penggajian_id: item.periode_penggajian_id,
                     user_id: item.user_id,
-                    status: 0
+                    status: 1
                   },
                   success: function(response){
                     Swal.close();
@@ -246,7 +246,7 @@
             async: false,
             data: {
               id: response.data[0].id,
-              status: 5
+              status: 6
             },
           });
           employees = response.data[0].penggajian;
@@ -260,7 +260,7 @@
               periode_penggajian_id : item.periode_penggajian_id,
               id                    : item.id,
               user_id               : item.user_id,
-              status                : 4,
+              status                : 5,
               from_verified_by      : from_verified
             },
             success: function(response){
@@ -340,7 +340,7 @@
                     formData.append('periode', periode);
                     formData.append('passphrase', $("#passphrase").val());
                     formData.append('notes', $("#notes").val() ?? "Dokumen telah disetujui dan ditandatanngani oleh KTU.WR.PKPU");
-                    formData.append('status', 6);
+                    formData.append('status', 7);
                     return fetch($(form).data('url'), {
                             method: 'POST',
                             headers: {
