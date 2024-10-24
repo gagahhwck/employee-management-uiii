@@ -17,9 +17,14 @@ class ManagementPayrollController extends Controller
 
   public function detail_payroll($id)
   {
-    $response = json_decode(http_request('get', '/penggajian',array_merge(['include' => 'verify_by,create_by,update_by,periode_penggajian,user.mapping_employee_user.employee.employment_status_history,user.mapping_employee_user.employee.position_history.position', 'filters' => ['periode_penggajian_id' => $id]],request()->all())));
+    $response = json_decode(http_request('get', '/penggajian',array_merge(['include' => 'verify_by,create_by,update_by,periode_penggajian,gaji,user.mapping_employee_user.employee.employment_status_history,user.mapping_employee_user.employee.position_history.position', 'filters' => ['periode_penggajian_id' => $id]],request()->all())));
     $periode_penggajian = json_decode(http_request('get', '/periode-penggajian/'.$id, array_merge(['include' => 'log_generate.failed_log_generates.employee.position_history.position,log_generate.failed_log_generates.employee.employment_status_history'],request()->all())))->data;
-    return view('content.payroll.detail-payroll', compact('response','periode_penggajian'));
+    $empApprove = array_filter($response->data, function($item) {
+      return $item->status == 1;
+    });
+    $payroll_approve = count($empApprove);
+    $periode_emp = count($response->data);
+    return view('content.payroll.detail-payroll', compact('response','periode_penggajian','payroll_approve','periode_emp'));
   }
 
   public function detail_component($id)

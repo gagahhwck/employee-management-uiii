@@ -505,7 +505,7 @@ $('document').ready(function(){
               <td>{{ date('d F Y', strtotime($item->updated_at)) }}</td>
               <td class="p-0 text-center">
                 <a class="btn" href="{{ route('payroll.detail-payroll', $item->id) }}" data-bs-toggle="tooltip" title="{{ lang('detail periode') }}"><i class="text-info fa-solid fa-circle-info"></i></a>
-                <button class="btn px-1 edit-periode {{ $item->status != 1 ? 'd-none' : '' }}"
+                <button class="btn px-1 edit-periode {{ $item->status == 0 ? '' : 'd-none' }}"
                 data-bs-target="#periodeModal"
                 data-bs-toggle="modal"
                 data-bs-toggle="tooltip"
