@@ -216,11 +216,7 @@
             }
           });
         } else {
-          if (response.data[0].employeetypename == 'DOSEN') {
-            $('#homebaseHomebaseStatus').val(0);
-          } else {
-            $('#homebaseHomebaseStatus').val(1);
-          }
+          $('#homebaseHomebaseStatus').val(1);
           $.ajax({
             url : apiUrl + '/77a5b48a29591d1639eb4d02ed7fc07b/' + selectedUsrId,
             type: 'GET',
