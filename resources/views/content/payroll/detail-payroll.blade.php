@@ -127,6 +127,7 @@
           formDataPeriode.append('identity_card_number[]', item);
         });
         formDataPeriode.append('is_regular', 1);
+        formDataPeriode.append('status', 0);
         formDataPeriode.append('_method', 'POST');
         loading();
         $.ajax({
@@ -425,8 +426,12 @@
             <td class="text-center">{{ no($response,$loop) }}</td>
             <td>
               <div class="d-flex align-items-center">
-                {{ \Illuminate\Support\Str::words($item->nama, 3, '...') }}<br>
+                <a href="{{ route('data-pegawai.edit', $item->user->mapping_employee_user->employee->identity_card_number) }}" target="_blank">
+                  {{ \Illuminate\Support\Str::words($item->nama, 3, '...') }}<br>
+                </a>
+                <a href="{{ route('employment-status.detail-status', $item->user->mapping_employee_user->employee->identity_card_number) }}" target="_blank">
                 <span class="badge bg-info mx-1">{{ $item->golongan }}</span><br>
+                </a>
               </div>
             </td>
             <td>{{ date('d-m-y', strtotime($item?->user?->mapping_employee_user?->employee?->work_start_date ?? '')) }}</td>
