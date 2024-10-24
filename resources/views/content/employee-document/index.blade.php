@@ -93,19 +93,20 @@
           url: apiUrl + '/20764598aa9148dd2e81dff88ab7e247/' + $(this).data('identity') + '/' + $(this).data('doc_category_id') + '/' + $(this).data('doc_type_id'),
           type: 'GET',
             success: function(res){
+            Swal.close();
             documentData = res.Data[0];
             let EmployeeName = '';
-            $.ajax({
-              url: apiUrl + '/77a5b48a29591d1639eb4d02ed7fc07b/' + documentData.approval_final_by,
-              type: 'GET',
-              success: function(response){
-                Swal.close();
-                EmployeeApproval = response.Data[0];
-                $('#documentApprovalInfo').val(EmployeeApproval.fullname);
-                $('#detailDocumentModal').modal('show');
-              },
-            });
-            console.log(documentData);
+            // $.ajax({
+            //   url: apiUrl + '/77a5b48a29591d1639eb4d02ed7fc07b/' + documentData.approval_final_by,
+            //   type: 'GET',
+            //   success: function(response){
+            //     Swal.close();
+            //     EmployeeApproval = response.Data[0];
+            //     console.log(EmployeeApproval);
+
+            //     $('#documentApprovalInfo').val(EmployeeApproval.fullname);
+            //   },
+            // });
             $('#documentId').val(documentData.document_id);
             $('#employeeIdentifyNumber').val(documentData.identify_number);
             $('#employeeClassificationDetails').val(documentData.employment_status_name);
@@ -122,6 +123,7 @@
             $('#documentStatusInfo').html(documentData.approval_final_status == null ? '<span class="badge bg-primary">New Submission</span>' : (documentData.approval_final_status == 1 ? '<span class="badge bg-success">Approved</span>' : '<span class="badge bg-danger">Rejected</span>'));
             $('#documentDateInfo').val(new Date(documentData.approval_final_date).toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' }));
             $('#documentNotesInfo').html(documentData.approval_final_comment);
+            $('#detailDocumentModal').modal('show');
           },
           error: function(err){
             Swal.close();
