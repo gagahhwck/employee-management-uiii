@@ -134,7 +134,7 @@ $('document').ready(function(){
         formDataPeriode.append('identity_card_number[]', item);
       });
       formDataPeriode.append('is_regular', 1);
-      formDataPeriode.append('status', 0);
+      formDataPeriode.append('status', 1);
       formDataPeriode.append('_method', 'POST');
       loading();
       $.ajax({
@@ -287,6 +287,7 @@ $('document').ready(function(){
       let positionNull = 0;
       let bankNull = 0;
       let bankNumberNull = 0;
+      // let educationNull = 0;
       if (ResEmployees.length > 0) {
         Swal.close();
         $.each(ResEmployees, function(index, value){
@@ -504,13 +505,13 @@ $('document').ready(function(){
               <td>{{ date('d F Y', strtotime($item->updated_at)) }}</td>
               <td class="p-0 text-center">
                 <a class="btn" href="{{ route('payroll.detail-payroll', $item->id) }}" data-bs-toggle="tooltip" title="{{ lang('detail periode') }}"><i class="text-info fa-solid fa-circle-info"></i></a>
-                <button class="btn px-1 edit-periode {{ $item->status != 0 ? 'd-none' : '' }}"
+                <button class="btn px-1 edit-periode {{ $item->status != 1 ? 'd-none' : '' }}"
                 data-bs-target="#periodeModal"
                 data-bs-toggle="modal"
                 data-bs-toggle="tooltip"
                 data-periode_id="{{ $item->id }}"
                 title="{{ lang('Edit Periode') }}"><i class="text-warning fa-solid fa-pen-to-square"></i></button>
-                <button class="btn remove {{ $item->status != 0 ? 'd-none' : '' }}" data-bs-toggle="tooltip" title="{{ lang('Delete Periode') }}" data-url="{{ api_url('/periode-penggajian/' . $item->id) }}"><i class="text-danger fa-solid fa-trash"></i></button>
+                <button class="btn remove {{ $item->status == 7 ? 'd-none' : '' }}" data-bs-toggle="tooltip" title="{{ lang('Delete Periode') }}" data-url="{{ api_url('/periode-penggajian/' . $item->id) }}"><i class="text-danger fa-solid fa-trash"></i></button>
               </td>
             </tr>
           @empty

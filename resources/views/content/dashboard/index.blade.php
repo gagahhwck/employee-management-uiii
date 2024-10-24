@@ -248,13 +248,13 @@
         <table class="table table-bordered table-striped">
           <thead>
           <tr>
-            <th>No</th>
-            <th>Employee</th>
-            <th>Gapok</th>
-            <th>Masa Tenggang Kenaikan</th>
-            <th>Approved By</th>
-            <th>Approved At</th>
-            <th>Action</th>
+            <th>#</th>
+            <th>{{ lang('Employee') }}</th>
+            <th>{{ lang('Salary') }}</th>
+            <th>{{ lang('Due').' '.lang('Date'). ' SK' }}</th>
+            <th>{{ lang('Approved').' '.lang('By') }}</th>
+            <th>{{ lang('Approved').' '.lang('At') }}</th>
+            <th>{{ lang('Action') }}</th>
           </tr>
         </thead>
         <tbody>

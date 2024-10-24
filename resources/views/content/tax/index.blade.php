@@ -54,6 +54,51 @@
 <script src="{{asset('assets/js/form-wizard-icons.js')}}"></script>
 <script>
   $('#document').ready(function(){
+    $('#formDecline').submit(function(e){
+      e.preventDefault();
+      const form = $(this);
+      const formData = new FormData();
+      formData.append('id', $('#periode_penggajian_id').val());
+      formData.append('reason', $('#reasonDecline').val());
+      formData.append('status', 8);
+      loading();
+      $.ajax({
+        url: apiUrl + '/periode-penggajian',
+        type: 'post',
+        data: formData,
+        contentType: false,
+        processData: false,
+        success: function(response){
+          penggajian = response.data.penggajian;
+          $.each(penggajian, function(index, item){
+            $.ajax({
+              url: apiUrl + '/penggajian',
+              type: 'post',
+              async: false,
+              data: {
+                id: item.id,
+                periode_penggajian_id: item.periode_penggajian_id,
+                user_id: item.user_id,
+                status: 1
+              },
+              success: function(response){
+                Swal.close();
+              },
+              error: function(error){
+                toastr.error('Data failed to reset');
+                Swal.close();
+              }
+            });
+          });
+          toastr.success('Periode has been reset');
+          $('#DeclineModal').modal('hide');
+          location.reload();
+        },
+        error: function(error){
+          toastr.error('Data failed to reset');
+        }
+      });
+    });
     $('#selectPeriode').select2(data_select2({
       placeholder: 'Select',
       url: apiUrl + '/periode-penggajian?tax',
@@ -73,16 +118,7 @@
       let selectedOption = $(this).select2('data')[0];
       if($(this).val()){
         console.log(selectedOption.status);
-        if (selectedOption.status == 4) {
-          Swal.close();
-          Swal.fire({
-            icon: 'warning',
-            title: 'This payroll period proccessing tax',
-            text: "redirect to validation page",
-            timer: 1500
-          });
-          location.href = baseUrl + '/pengaturan-pajak?form-id=2&periode=' + selectedOption.date;
-        } else if (selectedOption.status == 5) {
+        if (selectedOption.status == 6) {
           Swal.close();
           Swal.fire({
             icon: 'warning',
@@ -90,8 +126,8 @@
             text: "redirect to validation page",
             timer: 1500
           });
-          location.href = baseUrl + '/pengaturan-pajak?form-id=3&periode=' + selectedOption.date;
-        } else if (selectedOption.status == 6) {
+          location.href = baseUrl + '/pengaturan-pajak?form-id=3&periode_penggajian_id=' + selectedOption.id;
+        } else if (selectedOption.status == 7) {
           Swal.close();
           Swal.fire({
             icon: 'warning',
@@ -101,52 +137,56 @@
           $('#selectPeriode').html('');
           location.href = baseUrl + '/report-penggajian';
         } else {
+          Swal.close();
+          $('#resetBtn').removeClass('disabled');
+          $('#resetBtn').attr('data-periode_id', selectedOption.id);
           $('#info_periode').removeClass('d-none');
           $('.status_display').html(selectedOption.status_display);
-          $.ajax({
-            url: apiUrl + '/periode-penggajian',
-            type: 'post',
-            data: {
-              id: selectedOption.id,
-              status: 4
-            },
-            success: function(response){
-              let periode = response.data.jadwal_pembayaran;
-              let penggajian = response.data.penggajian;
-              penggajian.forEach(function(item){
-                $.ajax({
-                  url: apiUrl + '/penggajian',
-                  type: 'POST',
-                  async: false,
-                  data: {
-                    periode_penggajian_id : item.periode_penggajian_id,
-                    id                    : item.id,
-                    user_id               : item.user_id,
-                    status                : 3
-                  },
-                  success: function(response){
-                    Swal.close();
-                    toastr.success('Data has been updated');
-                    location.href = baseUrl + '/pengaturan-pajak?form-id=2&periode=' + periode;
-                  },
-                  error: function(error){
-                    Swal.close();
-                    toastr.error('Data failed to update');
-                  }
-                });
-              });
-            },
-            error: function(error){
-              Swal.close();
-              toastr.error('Periode failed to select');
-            }
-          });
+          $('#btn-next').removeClass('disabled');
+          $('#btn-next').attr('data-periode_id', selectedOption.id);
         }
       }else{
         $('#btn-next').addClass('disabled');
         $('#info_periode').addClass('d-none');
         $('.status_display').html('');
       }
+    });
+
+    // $('#importTaxForm').submit(function(e){
+    //   e.preventDefault();
+    //   const form = $(this);
+    //   const formData = new FormData();
+    //   formData.append('periode_penggajian_id', $('#periode_id').val());
+    //   if ($("#file")[0].files.length > 0) {
+    //     formData.append('file', ($("#file")[0].files[0]));
+    //   }
+    //   loading();
+    //   $.ajax({
+    //     url : apiUrl + '/' // nunggu kevin
+    //     type: 'POST',
+    //     data: formData,
+    //     contentType: false,
+    //     processData: false,
+    //     success: function(response){
+    //       Swal.close();
+    //       toastr.success('Tax has been imported');
+    //       $('#importModal').modal('hide');
+    //     },
+    //     error: function(error){
+    //       Swal.close();
+    //       toastr.error('Tax failed to import');
+    //     }
+    //   });
+    // });
+
+    $('#resetBtn').click(function(){
+      $('#periode_penggajian_id').val($(this).data('periode_id'));
+      $('#DeclineModal').modal('show');
+    });
+
+    $('#btn-next').click(function(){
+      $('#importModal').modal('show');
+      $('#periode_id').val($(this).data('periode_id'));
     });
 
     $('.edit').toArray().forEach(function (field) {
@@ -203,7 +243,7 @@
             async: false,
             data: {
               id: response.data[0].id,
-              status: 5
+              status: 6
             },
           });
           employees = response.data[0].penggajian;
@@ -217,7 +257,7 @@
               periode_penggajian_id : item.periode_penggajian_id,
               id                    : item.id,
               user_id               : item.user_id,
-              status                : 4,
+              status                : 5,
               from_verified_by      : from_verified
             },
             success: function(response){
@@ -297,7 +337,7 @@
                     formData.append('periode', periode);
                     formData.append('passphrase', $("#passphrase").val());
                     formData.append('notes', $("#notes").val() ?? "Dokumen telah disetujui dan ditandatanngani oleh KTU.WR.PKPU");
-                    formData.append('status', 6);
+                    formData.append('status', 7);
                     return fetch($(form).data('url'), {
                             method: 'POST',
                             headers: {
@@ -335,7 +375,7 @@
         Swal.fire({
           position: "center",
           icon: "danger",
-          title: "You are not authorized to send payslip",
+          title: "You are not authorized to send payment slip",
           showConfirmButton: false,
           timer: 1500
         });
@@ -354,7 +394,7 @@
       }).then((result) => {
         if (result.isConfirmed) {
           Swal.fire({
-            title: "Payslip finish",
+            title: "payment slip finish",
             icon: "success"
           });
           setTimeout(function() {
@@ -416,7 +456,7 @@
               <use xlink:href='{{asset('assets/svg/icons/form-wizard-submit.svg#wizardSubmit')}}'></use>
             </svg>
           </span>
-          <span class="bs-stepper-label">{{ lang('Review').' & '.lang('Payslip') }}</span>
+          <span class="bs-stepper-label">{{ lang('Review').' & '.lang('payment slip') }}</span>
         </button>
       </div>
     </div>
@@ -440,10 +480,16 @@
               <a class="btn btn-sm btn-label-secondary" href="{{ route('home') }}">
                 <span class="d-sm-inline-block d-none">{{ lang('Back') }}</span>
               </a>
-              {{-- <button class="btn btn-sm btn-primary disabled">
-                <span class="d-sm-inline-block d-none me-sm-1">{{ lang('Next') }}</span>
-                <i class="bx bx-chevron-right bx-sm me-sm-n2"></i>
-              </button> --}}
+              <div>
+                <button class="btn btn-sm btn-danger disabled" id="resetBtn" type="button">
+                  <span class="d-sm-inline-block d-none me-sm-1">{{ lang('Reset').' '.lang('Periode') }}</span>
+                  <i class="bx bx-reset bx-sm me-sm-n2"></i>
+                </button>
+                <button class="btn btn-sm btn-primary disabled" id="btn-next" type="button">
+                  <span class="d-sm-inline-block d-none me-sm-1">{{ lang('Next') }}</span>
+                  <i class="bx bx-chevron-right bx-sm me-sm-n2"></i>
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -523,10 +569,10 @@
           @if (request('periode'))
           <div class="content-header d-flex justify-content-between align-items-baseline mb-3">
             <div>
-              <h6 class="mb-0">{{ lang('Review').' & '.lang('Payslip') }}</h6>
+              <h6 class="mb-0">{{ lang('Review').' & '.lang('payment slip') }}</h6>
             </div>
             <div>
-              <button class="btn btn-sm btn-success" id="send-slip" type="button" data-url="{{ api_url('/periode-penggajian') }}" data-finance_code="{{ session('user')->mapping_employee_user?->employee?->position_history?->position?->code }}" data-periode_penggajian_id="{{ $reports->data[0]->periode_penggajian_id ?? '' }}">{{ lang('Blast').' '.lang('Payslip') }}</button>
+              <button class="btn btn-sm btn-success" id="send-slip" type="button" data-url="{{ api_url('/periode-penggajian') }}" data-finance_code="{{ session('user')->mapping_employee_user?->employee?->position_history?->position?->code }}" data-periode_penggajian_id="{{ $reports->data[0]->periode_penggajian_id ?? '' }}">{{ lang('Blast').' '.lang('payment slip') }}</button>
             </div>
           </div>
           <div class="table-responsive">
@@ -596,6 +642,60 @@
             {{ lang('Please select').' '.lang('Periode').' '.lang('Payroll') }}
           </div>
           @endif
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+{{-- Import --}}
+<div class="modal fade" id="importModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <form id="importTaxForm" >
+        @csrf
+        <div class="modal-header">
+          <h5 class="modal-title">{{ lang('Import').' '.lang('Tax') }}</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="periode_id" name="id">
+          <div class="col mb-3">
+            <label class="form-label">{{ lang('File') }}</label>
+            <input type="file" name="file" id="file" class="form-control">
+            <div class="invalid-feedback"></div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-success">{{ lang('Import') }}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+
+<!-- Decline Modal -->
+<div class="modal fade" id="DeclineModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+  <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content">
+      <form id="formDecline" method="post">
+        @csrf
+        <div class="modal-header">
+          <h5 class="modal-title">{{ lang('Reason').' '.lang('Decline') }}</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="periode_penggajian_id" name="id">
+          <div class="col mb-3">
+            <label class="form-label">{{ lang('Reason') }}</label>
+            <textarea class="form-control" name="reason" id="reasonDecline"></textarea>
+            <div class="invalid-feedback"></div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">{{ lang('Close') }}</button>
+          <button type="submit" class="btn btn-primary">{{ lang('Submit') }}</button>
         </div>
       </form>
     </div>

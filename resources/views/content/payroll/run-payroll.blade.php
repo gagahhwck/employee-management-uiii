@@ -84,14 +84,14 @@
       console.log(selectedOption.status);
       if($(this).val()){
         Swal.close();
-        if (selectedOption.status == 1) {
+        if (selectedOption.status == 2) {
           Swal.fire({
             title: "This payroll period already processed",
             text: "click next to continue",
             icon: "info"
           });
           $('#btn-next').removeClass('disabled');
-        } else if (selectedOption.status == 2 ) {
+        } else if (selectedOption.status == 3 ) {
           Swal.fire({
             icon: 'warning',
             title: 'This payroll period has been processed',
@@ -99,26 +99,26 @@
             timer: 1500
           });
           location.href = baseUrl + '/jalankan-penggajian?form-id=2&periode_penggajian_id=' + selectedOption.id;
-        } else if (selectedOption.status == 3) {
+        } else if (selectedOption.status == 4) {
           Swal.fire({
             icon: 'warning',
             title: 'This payroll period has procceding to review',
             timer: 1500
           });
           location.href = baseUrl + '/jalankan-penggajian?form-id=3&periode_penggajian_id=' + selectedOption.id;
-        } else if (selectedOption.status == 4) {
+        } else if (selectedOption.status == 5) {
           Swal.fire({
             icon: 'warning',
             title: 'This payroll period is proccessing tax',
             timer: 1500
           });
-        } else if (selectedOption.status == 5) {
+        } else if (selectedOption.status == 6) {
           Swal.fire({
             icon: 'warning',
             title: 'This payroll period proccessing signed payslip',
             timer: 1500
           });
-        } else if (selectedOption.status == 6) {
+        } else if (selectedOption.status == 7) {
           Swal.fire({
             icon: 'warning',
             title: 'This payroll period proccessing completed',
@@ -130,7 +130,7 @@
             type: 'post',
             data: {
               id : selectedOption.id,
-              status: 1
+              status: 2
             },
             success: function(response){
               Swal.fire({
@@ -179,7 +179,7 @@
                 type: 'post',
                 data: {
                   id : response.data.id,
-                  status: 2
+                  status: 3
                 },
                 success: function(response){
                   Swal.fire({
@@ -211,6 +211,7 @@
       const userId = [];
       const ids = [];
       if ($('.checkEachValidation').is(':checked')) {
+        loading();
         $('.checkEachValidation:checked').each(function(){
           ids.push($(this).val());
           userId.push($(this).data('user_id'));
@@ -219,19 +220,19 @@
         toastr.error('Please select at least one data');
         return false;
       }
-      loading();
       ids.forEach(function(item){
         $.ajax({
           url: apiUrl + '/penggajian-verified',
           type: 'POST',
+          async: false,
           data: {
             periode_penggajian_id : periodeId,
             id                    : item,
-            status                : 1
+            status                : 2
           },
           success: function(response){
-            toastr.success('Data Approved');
             Swal.close();
+            toastr.success('Data Approved');
             location.reload();
           },
           error: function(error){
@@ -243,21 +244,31 @@
     });
 
     $('.decline-action').click(function(){
-      let id = $(this).data('id');
-      let periode = $(this).data('periode');
-      let user = $(this).data('user');
-      let verified = $(this).data('verified');
+      $('#periodePenggajinId').val($(this).data('periode'));
+      $('#userId').val($(this).data('user'));
+      $('#penggajianId').val($(this).data('id'));
+      $('#penggajianVerified').val($(this).data('verified'));
+      $('#DeclineModal').modal('show');
+    });
+
+    $('#formDecline').submit(function(e){
+      e.preventDefault();
+      const form = $(this);
+      const formData = new FormData();
+      formData.append('periode_penggajian_id', $('#periodePenggajinId').val());
+      formData.append('user_id', $('#userId').val());
+      formData.append('id', $('#penggajianId').val());
+      formData.append('verified_by', $('#penggajianVerified').val());
+      formData.append('reason', $('#reasonDecline').val());
+      formData.append('status', 3);
+      $('#DeclineModal').modal('hide');
       loading();
       $.ajax({
         url: apiUrl + '/penggajian',
         type: 'post',
-        data: {
-          id: id,
-          periode_penggajian_id: periode,
-          user_id: user,
-          status: 2,
-          verified_by: verified,
-        },
+        data: formData,
+        contentType: false,
+        processData: false,
         success: function(response){
           Swal.fire({
             icon: 'success',
@@ -267,12 +278,29 @@
           });
           location.reload();
         },
-        error: function(error){
-          Swal.fire({
-            icon: 'error',
-            title: 'Error',
-            text: "Data failed to decline",
-            timer: 1500
+        error: function(res){
+          Swal.close();
+          $('#DeclineModal').modal('show');
+          $.each((JSON.parse(res.responseText).errors), function(i, e) {
+            toastr.error(e);
+            if (!$(form).find("[name='" + i + "']").hasClass('is-invalid')) {
+                $(form).find("[name='" + i + "']").addClass('is-invalid');
+                $(form).find("[name='" + i + "']").siblings('.invalid-feedback').html(e);
+                if ($(form).find("[name='" + i + "']").is(':radio')) {
+                    $(form).find("[name='" + i + "']").parent().parent()
+                        .siblings(
+                            '.invalid-feedback').html(e);
+                }
+                if ($(form).find("[name='" + i + "']").is(':checkbox')) {
+                    $(form).find("[name='" + i + "']").parent().parent()
+                        .siblings(
+                            '.invalid-feedback').html(e);
+                }
+                if (focus) {
+                    $(form).find("[name='" + i + "']").focus();
+                    focus = false;
+                }
+            }
           });
         }
       });
@@ -290,7 +318,7 @@
             type: 'post',
             data: {
               id : response.data.id,
-              status: 3
+              status: 4
             },
             success: function(response){
               Swal.fire({
@@ -306,12 +334,58 @@
       });
     });
 
+    $('#btn-download').click(function(){
+      loading();
+      let periode_id = $(this).data('periode_id');
+      $.ajax({
+        url: apiUrl + '/periode-penggajian',
+        type: 'post',
+        data: {
+          id : periode_id,
+          status: 5
+        },
+        success: function(response){
+          penggajian = response.data.penggajian;
+          $.each(penggajian, function(index, value){
+            $.ajax({
+              url: apiUrl + '/penggajian',
+              type: 'post',
+              async: false,
+              data: {
+                id : value.id,
+                periode_penggajian_id: value.periode_penggajian_id,
+                user_id: value.user_id,
+                status: 4
+              },
+              success: function(response){
+                Swal.close();
+                console.log(response);
+              },
+              error: function(error){
+                Swal.close();
+                console.log(error);
+              }
+            });
+          });
+          Swal.fire({
+            position: "center",
+            icon: "success",
+            title: "Download Excel successfully",
+            text: "Payroll will ready to processing tax",
+            showConfirmButton: false,
+            timer: 1500
+          });
+          $('#btn-finish').removeClass('disabled');
+        }
+      });
+    });
+
     $('#btn-finish').click(function(){
       Swal.fire({
         position: "center",
         icon: "success",
-        title: "Payroll Periode successfully processed",
-        text: "Please wait finance processing tax",
+        title: "Process Validation Payroll Complete",
+        text: "Payroll will processing by finance team",
         showConfirmButton: false,
         timer: 1500
       });
@@ -373,21 +447,52 @@
     <!-- validation -->
     <div id="payroll-validation" class="content">
       @if (request('periode_penggajian_id'))
-      <div class="mb-2 text-end">
-        @permission('penggajian-verified')
-          <button class="btn btn-sm btn-success btn-approve" data-periode_id="{{ request('periode_penggajian_id') }}">{{ lang('Approve') }}</button>
-        @endpermission
+      <span>{{ lang('Description').' :' }}</span>
+      <ul>
+        <li><b>S</b> : Submitted</li>
+        <li><b>VC</b> : Validation Complete</li>
+        <li><b>NR</b> : Need Revision</li>
+        <li><b>PT</b> : Processing Tax</li>
+        <li><b>TC</b> : Tax Complete</li>
+        <li><b>Si</b> : Signed</li>
+      </ul>
+      <small class="mb-3">*Note: table berikut harus berstatus "Validation Complete" secara keseluruhan pegawai agar dapat diproses lebih lanjut</small>
+      <div class="d-flex justify-content-between align-items-baseline">
+        <div>
+          <h5>{{ lang('Validation') }}</h5>
+        </div>
+        <div>
+          <form>
+            <div class="input-group">
+              <input type="hidden" name="form-id" value="2">
+              <input type="hidden" name="periode_penggajian_id" value="{{ request('periode_penggajian_id') }}">
+              <input type="text" class="form-control" name="nama" placeholder="{{ lang('Search').' '.lang('Employee').' '.lang('Name') }}">
+              <select class="form-select" name="status">
+                <option value="" {{ request('status') == 0 ? 'selected' : '' }}>{{ lang('Select') }}</option>
+                <option value="1" {{ request('status') == 1 ? 'selected' : '' }}>{{ lang('Submitted') }}</option>
+                <option value="2" {{ request('status') == 2 ? 'selected' : '' }}>{{ lang('Validation Complete') }}</option>
+                <option value="3" {{ request('status') == 3 ? 'selected' : '' }}>{{ lang('Need Revision') }}</option>
+              </select>
+              <button class="btn btn-secondary" type="submit"><i class="fa-solid fa-magnifying-glass"></i></button>
+              @permission('penggajian-verified')
+              <button class="btn btn-success btn-approve" data-periode_id="{{ request('periode_penggajian_id') }}" type="button"><i class="fa-solid fa-check"></i></button>
+              @endpermission
+            </div>
+          </form>
+        </div>
       </div>
       <div class="table-responsive mb-2 sticky-cols-container">
         <table id="table-payroll-validate" class="table table-sm table-striped table-hover sticky-cols-table">
           <thead class="table-dark">
             <tr>
-              <th class="sticky"><input type="checkbox" id="checkAllValidation"></th>
+              <th class="sticky">
+                <input type="checkbox" id="checkAllValidation">
+              </th>
               <th class="sticky-1">{{ lang('Employee') }}</th>
               <th>{{ lang('Status') }}</th>
               @if (isset($validations->data[0]->gaji))
                   @foreach ($validations->data[0]->gaji as $gaji)
-                      <th>{{ $gaji->keterangan }}</th>
+                      <th style="width: 5%;">{{ $gaji->keterangan }}</th>
                   @endforeach
               @endif
               <th>{{ lang('Total') }}</th>
@@ -397,18 +502,8 @@
           <tbody>
             @foreach ($validations->data as $item)
             <tr>
-              <td class="sticky" style="background: white;"><input class="{{ $item->status == 2 || $item->status == 1 ? '' : 'checkEachValidation'}}" type="checkbox" name="id" data-user_id="{{ $item->user_id }}" value="{{ $item->id }}" {{ $item->status == 2 || $item->status == 1 ? 'disabled' : '' }}></td>
-              <td class="sticky-1 align-middle" style="background: white;">
-                  <div class="d-inline-flex align-items-center">
-                      <div>
-                          <span class="mb-0">
-                              {{ $item->nama }}
-                          </span>
-                          <div class="name mb-0 text-muted" style="font-size: 12px">{{ $item->jabatan }}</div>
-                          <span class="badge bg-label-info">{{ $item->golongan }}</span>
-                      </div>
-                  </div>
-              </td>
+              <td class="sticky" style="background: white;"><input class="{{ $item->status == 3 || $item->status == 2 ? '' : 'checkEachValidation'}}" type="checkbox" name="id" data-user_id="{{ $item->user_id }}" value="{{ $item->id }}" {{ $item->status == 3 || $item->status == 2 ? 'disabled' : '' }}></td>
+              <td class="sticky-1 align-middle" style="background: white;">{{ Str::limit($item->nama, 20, '...') }} <span class="badge bg-info">{{ $item->golongan }}</span></td>
               <td>{!! $item->status_display !!}</td>
               @php
                   $total = 0;
@@ -421,7 +516,7 @@
               @endforeach
               <td>{{ number_format($total, 0, ',','.') }}</td>
               <td>
-                <button class="btn {{ $item->status == 1 || $item->status == 2 ? 'disabled' : 'decline-action' }}" data-bs-toggle="tooltip" title="{{ lang('Decline') }}" data-id="{{ $item->id }}" data-verified="{{ session('user')->username }}" data-periode="{{ request('periode_penggajian_id') }}" data-user="{{ $item->user_id }}"><i class="text-danger fa-solid fa-x"></i></button>
+                <button class="btn {{ $item->status == 2 || $item->status == 3 ? 'disabled' : 'decline-action' }}" data-bs-toggle="tooltip" title="{{ lang('Decline') }}" data-id="{{ $item->id }}" data-verified="{{ session('user')->username }}" data-periode="{{ request('periode_penggajian_id') }}" data-user="{{ $item->user_id }}"><i class="text-danger fa-solid fa-x"></i></button>
               </td>
             </tr>
             @endforeach
@@ -430,7 +525,8 @@
       </div>
       <div class="text-center">
         @include('_partials.pagination', ['paginator' => $validations])
-        <button class="btn btn-sm btn-primary" id="btn-review" data-periode_id="{{ request('periode_penggajian_id') }}" type="button">{{ lang('Next') }}</button>
+        <a class="btn btn-sm btn-light" href="{{ route('payroll.run-payroll') }}">{{ lang('Back') }}</a>
+        <button class="btn btn-sm btn-primary" id="btn-review" data-periode_id="{{ request('periode_penggajian_id') }}" type="button" {{ $empValidate == $approveCount ? '' : 'disabled' }}>{{ lang('Next') }}</button>
       </div>
       @endif
     </div>
@@ -438,7 +534,7 @@
     <!-- review -->
     <div id="payroll-review" class="content">
       <div class="text-end mb-3">
-        <a class="btn btn-sm btn-success" type="button" data-periode_id="{{ request('periode_penggajian_id') }}" href="{{ route('payroll.export-excel') }}?periode_penggajian_id={{ request('periode_penggajian_id') }}">{{ lang('Download Excel') }}</a>
+        <a class="btn btn-sm btn-success" id="btn-download" type="button" data-periode_id="{{ request('periode_penggajian_id') }}" href="{{ route('payroll.export-excel') }}?periode_penggajian_id={{ request('periode_penggajian_id') }}">{{ lang('Download Excel') }}</a>
       </div>
       @if (request('periode_penggajian_id'))
         <div class="table-responsive mb-2 sticky-cols-container">
@@ -457,17 +553,7 @@
             <tbody>
               @forelse ($previews->data as $item)
               <tr>
-                <td class="sticky align-middle" style="background: white;">
-                    <div class="d-inline-flex align-items-center">
-                        <div>
-                            <span class="mb-0">
-                                {{ $item->nama }}
-                            </span>
-                            <div class="name mb-0 text-muted" style="font-size: 12px">{{ $item->jabatan }}</div>
-                            <span class="badge bg-label-info">{{ $item->golongan }}</span>
-                        </div>
-                    </div>
-                </td>
+                <td class="sticky align-middle" style="background: white;">{{ $item->nama }}</td>
                 @php
                     $total = 0;
                 @endphp
@@ -489,59 +575,31 @@
         </div>
         <div class="text-center">
           @include('_partials.pagination', ['paginator' => $previews])
-          <button class="btn btn-sm btn-success" id="btn-finish" type="button">{{ lang('Finish') }}</button>
+          <button class="btn btn-sm btn-success disabled" id="btn-finish" type="button">{{ lang('Finish') }}</button>
         </div>
       @endif
     </div>
 </div>
 <!--/ Checkout Wizard -->
 
-{{-- Import --}}
-{{-- <div class="modal fade" id="importModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
-  <div class="modal-dialog" role="document">
-    <div class="modal-content">
-      <form id="importTaxForm">
-        @csrf
-        <div class="modal-header">
-          <h5 class="modal-title">{{ lang('Import').' '.lang('Tax') }}</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div class="modal-body">
-          <input type="hidden" id="periode_id" name="id">
-          <div class="col mb-3">
-            <label class="form-label">{{ lang('File') }}</label>
-            <input type="file" name="file" id="fileTax" class="form-control">
-            <div class="invalid-feedback"></div>
-          </div>
-        </div>
-        <div class="modal-footer">
-          <button type="submit" class="btn btn-success">{{ lang('Import') }}</button>
-        </div>
-      </form>
-    </div>
-  </div>
-</div> --}}
-
-{{-- Passphase --}}
-<div class="modal fade" id="passphraseModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+<!--/ Decline Modal -->
+<div class="modal fade" id="DeclineModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
   <div class="modal-dialog modal-dialog-centered" role="document">
     <div class="modal-content">
-      <form id="passphraseForm">
+      <form id="formDecline" method="post">
         @csrf
         <div class="modal-header">
-          <h5 class="modal-title">{{ lang('Signed').' '.lang('Slip') }}</h5>
+          <h5 class="modal-title">{{ lang('Reason').' '.lang('Decline') }}</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <div class="modal-body">
-          <input type="hidden" id="periode_id" name="id">
+          <input type="hidden" name="periode_penggajian_id" id="periodePenggajinId">
+          <input type="hidden" name="user_id" id="userId">
+          <input type="hidden" name="id" id="penggajianId">
+          <input type="hidden" name="verified_by" id="penggajianVerified">
           <div class="col mb-3">
-            <label class="form-label">{{ lang('Passphrase') }}</label>
-            <input type="password" name="passphrase" id="passphraseApproval" class="form-control" placeholder="Enter passphrase">
-            <div class="invalid-feedback"></div>
-          </div>
-          <div class="col mb-3">
-            <label class="form-label">{{ lang('Notes') }}</label>
-            <textarea class="form-control" name="notes" id="notesApproval"></textarea>
+            <label class="form-label">{{ lang('Reason') }}</label>
+            <textarea class="form-control" name="reason" id="reasonDecline"></textarea>
             <div class="invalid-feedback"></div>
           </div>
         </div>

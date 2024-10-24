@@ -10,8 +10,9 @@ use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 use Maatwebsite\Excel\Concerns\WithColumnFormatting;
 use PhpOffice\PhpSpreadsheet\Cell\StringValueBinder;
 use Maatwebsite\Excel\Concerns\WithCustomValueBinder;
+use Maatwebsite\Excel\Concerns\WithTitle;
 
-class PayrollExport extends StringValueBinder implements FromView, ShouldAutoSize, WithCustomValueBinder, WithColumnFormatting
+class PayrollExport extends StringValueBinder implements FromView, ShouldAutoSize, WithCustomValueBinder, WithColumnFormatting, WithTitle
 {
     public function styles(Worksheet $sheet)
     {
@@ -38,5 +39,13 @@ class PayrollExport extends StringValueBinder implements FromView, ShouldAutoSiz
           $response = json_decode(http_request('get', '/penggajian', array_merge(['include' => 'gaji,user.mapping_employee_user.employee.position_history.position,user.mapping_employee_user.employee.employment_rank_function_history.employment_rank', 'get_all' => true, 'filters' => ['periode_penggajian_id' => request('periode_penggajian_id'), 'not_null_columns' => 'verified_by']],request()->all())));
           return view('content.payroll.export-excel', compact('response'));
         }
+    }
+
+    public function title(): string
+    {
+      if (request('periode_penggajian_id')) {
+        $periode_penggajian = json_decode(http_request('get', '/periode-penggajian/'.request('periode_penggajian_id')))->data;
+        return $periode_penggajian->keterangan;
+      }
     }
 }

@@ -44,20 +44,20 @@
             ]
         },
         {
-            "name": "Payroll Data",
+            "name": "Financial Employees",
             "icon": "menu-icon tf-icons fas fa-money-check-dollar",
             "slug": "payroll",
             "submenu": [
                 {
-                  "name": "Payroll Configuration",
+                  "name": "Financial Configuration",
                   "slug": "payroll.configuration",
                   "permission": "old-admin-sdm",
                   "submenu" : [
                     {
-                      "name": "Employee Basic Salary",
-                      "slug": "payroll.configuration.employee-basic-salary",
+                      "name": "Salary Increase Employees",
+                      "slug": "payroll.configuration.salary-increase",
                       "permission": "old-admin-sdm",
-                      "url": "/kelola-gaji-pokok"
+                      "url": "/penggajian/kenaikan-gaji-pegawai"
                     },
                     {
                       "name": "Component Salary",
@@ -86,6 +86,12 @@
                     "url": "/jalankan-penggajian"
                 },
                 {
+                  "name": "Report Payroll",
+                  "slug": "payroll.personal-salary",
+                  "permission": "old-admin-sdm",
+                  "url": "/penggajian/report-penggajian"
+                },
+                {
                     "name": "Employee Personal Salary",
                     "slug": "payroll.personal-salary",
                     "permission": "old-pegawai",
@@ -95,12 +101,12 @@
         },
         {
           "name": "Employment Tax",
-          "icon": "menu-icon tf-icons fas fa-money-check-dollar",
+          "icon": "menu-icon tf-icons fas fa-money-check",
           "slug": "tax",
           "permission": "finance",
           "submenu": [
             {
-              "name": "Configure tax",
+              "name": "Configure Tax",
               "slug": "tax.configure-tax",
               "url": "/pengaturan-pajak"
             }

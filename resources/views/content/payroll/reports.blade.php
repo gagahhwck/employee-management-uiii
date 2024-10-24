@@ -44,16 +44,28 @@
         <thead class="table-dark">
           <tr>
             <th>No</th>
-            <th>Periode</th>
-            <th>Tanggal Pembayaran</th>
-            <th>Jumlah Pegawai</th>
-            <th>Status</th>
+            <th>{{ lang('Periode') }}</th>
+            <th>{{ lang('Description') }}</th>
+            <th>{{ lang('Payment').' '.lang('Date') }}</th>
+            <th>{{ lang('Total').' '.lang('Employees') }}</th>
+            <th>{{ lang('Status') }}</th>
           </tr>
         </thead>
         <tbody>
+          @forelse ($response->data as $item)
+          <tr>
+            <td>{{ no($response,$loop) }}</td>
+            <td><a href="#">{{ $item->periode }}</a></td>
+            <td>{!! $item->keterangan !!}</td>
+            <td>{{ date('d F Y', strtotime($item->jadwal_pembayaran)) }}</td>
+            <td>{{ count($item->penggajian) }}</td>
+            <td>{!! $item->status_display !!}</td>
+          </tr>
+          @empty
           <tr>
             <td class="text-center" colspan="5">{{ lang('No Data Available') }}</td>
           </tr>
+          @endforelse
         </tbody>
       </table>
     </div>
