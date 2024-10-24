@@ -101,6 +101,7 @@ Route::get('/absensi/show', [AttendanceController::class, 'show'])->name('absent
   Route::get('/reset-device', [ResetDeviceController::class, 'index'])->name('absents.reset-device');
   Route::post('/reset-device', [ResetDeviceController::class, 'store'])->name('absents.reset-device.store');
   Route::get('/pengaturan', [AttendanceConfigController::class, 'index'])->name('absents.configuration');
+
   Route::get('/struktur-organisasi/sotk-pegawai', [StructurOrganizationController::class, 'personal_position_sotk'])->name('organizational-structure.personal-position-sotk');
   Route::resource('struktur-organisasi', StructurOrganizationController::class)->name('index', 'organizational-structure.data-sotk.index');
   Route::get('/struktur-organisasi/data-sotk/detail-bagan', [StructurOrganizationController::class, 'detail_chart'])->name('organizational-structure.detail-chart');
@@ -109,6 +110,7 @@ Route::get('/absensi/show', [AttendanceController::class, 'show'])->name('absent
   Route::get('/kelola-posisi/kelola-data-pegawai/{employee_identify}', [StructurOrganizationController::class, 'update_employee_position'])->name('organizational-structure.update-employee-position');
   Route::get('/kelola-posisi/sotk-pegawai/{employee_identify}', [StructurOrganizationController::class, 'employee_position_sotk'])->name('organizational-structure.employee-position-sotk');
   Route::resource('/kelola-komponen-pegawai', ManagementPayrollController::class)->name('index', 'payroll.configuration.manage-component-employee');
+
   Route::get('/pengaturan-penggajian', [ManagementPayrollController::class, 'setup_payroll'])->name('payroll.setup-payroll');
   Route::get('/kelola-penggajian-pegawai', [ManagementPayrollController::class, 'manage_employee_payroll'])->name('payroll.manage-employee-salary');
   Route::get('/reports-penggajian', [ManagementPayrollController::class, 'reports_payroll'])->name('payroll.reports-payroll');
@@ -120,10 +122,13 @@ Route::get('/absensi/show', [AttendanceController::class, 'show'])->name('absent
   Route::get('/kelola-komponen-penggajian', [ManagementPayrollController::class, 'manage_component'])->name('payroll.configuration.manage-component');
   Route::get('/jalankan-penggajian', [ManagementPayrollController::class, 'run_payroll'])->name('payroll.run-payroll');
   Route::get('/penggajian/report-penggajian', [ManagementPayrollController::class, 'reports'])->name('payroll.reports');
-  Route::get('/pengaturan-pajak', [EmploymentTaxController::class, 'index'])->name('tax.configure-tax');
   Route::get('/export-excel-penggajian', [ManagementPayrollController::class, 'export_excel'])->name('payroll.export-excel');
   Route::get('/export-excel-tax', [ManagementPayrollController::class, 'export_excel_tax'])->name('payroll.export-excel-tax');
+
+  Route::get('/pengaturan-pajak', [EmploymentTaxController::class, 'index'])->name('tax.configure-tax');
+
   Route::get('/request-sso', [RequestEmailController::class, 'index'])->name('request-email');
+
   Route::get('/dokumen-pegawai', [ManageEmployeeDocumentController::class, 'index'])->name('employee-document.index');
 
   Route::get('/kategori-dokumen', [ManagementDocumentTypeController::class, 'document_types'])->name('employee-document.document-types');

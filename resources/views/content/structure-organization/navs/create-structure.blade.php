@@ -1,8 +1,8 @@
 <form id="form-structural" method="post">
   @csrf
-  <input type="text" name="docid" id="strukturalDocumentId">
-  <input type="text" class="position-history-id" name="positionhistoryid">
-  <input type="text" name="employeeidentitynumber" class="employee-identity">
+  <input type="hidden" name="docid" id="strukturalDocumentId">
+  <input type="hidden" class="position-history-id" name="positionhistoryid">
+  <input type="hidden" name="employeeidentitynumber" class="employee-identity">
   <div class="mb-3">
     <label class="form-label">{{ lang('Position Category') }} <span class="text-danger">*</span></label>
     <select class="form-select" id="struktural-category"></select>
