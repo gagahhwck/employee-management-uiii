@@ -267,6 +267,54 @@
         }
       });
     });
+
+    $('.approve-payroll').click(function(){
+      let id = $(this).data('id');
+      let user = $(this).data('user');
+      let periode = $(this).data('periode');
+      $.ajax({
+        url: apiUrl + '/penggajian',
+        type: 'POST',
+        data: {
+          id: id,
+          periode_penggajian_id: periode,
+          user_id: user,
+          status: 1
+        },
+        success: function(){
+          toastr.success('Success', 'Approve Payroll');
+          location.reload();
+        },
+        error: function(){
+          toastr.error('Error', 'Approve Payroll');
+        }
+      });
+    });
+
+    $('#approve-periode').click(function(){
+      let id = $(this).data('id');
+      let periode = $(this).data('periode');
+      loading();
+      $.ajax({
+        url: apiUrl + '/periode-penggajian',
+        type: 'POST',
+        data: {
+          id: id,
+          periode: periode,
+          status: 1
+        },
+        success: function(){
+          Swal.close();
+          toastr.success('Success', 'Approve Periode');
+          location.reload();
+        },
+        error: function(){
+          Swal.close();
+          toastr.error('Error', 'Approve Periode');
+        }
+      });
+
+    });
   });
 </script>
 @endsection
@@ -343,6 +391,9 @@
             </select>
             <input class="form-control" type="search" name="nama" value="{{ request('nama') }}" placeholder="Employee Name">
             <button class="btn btn-outline-secondary" type="submit"><i class="fa-solid fa-magnifying-glass"></i></button>
+            @if($periode_penggajian->status == 0)
+            <button type="button" class="btn btn-success {{ $periode_emp == $payroll_approve ? '' : 'disabled' }}" id="approve-periode" data-id="{{ $periode_penggajian->id }}" data-periode="{{ $periode_penggajian->periode }}" data-bs-toggle="tooltip" title="Approve Periode"><i class="fa-solid fa-check"></i></button>
+            @endif
           </div>
         </form>
       </div>
@@ -354,41 +405,47 @@
         <thead class="table-dark">
           <tr>
             <th>{{ lang('No') }}</th>
-            <th style="width: 15%">{{ lang('Employee') }}</th>
-            <th style="width: 5%">{{ lang('Status') }}</th>
-            <th>{{ lang('Reason') }}</th>
+            <th style="width: 23%">{{ lang('Employee') }}</th>
+            <th>{{ lang('Work').' '.lang('Start').' '.lang('Date') }}</th>
+            <th>{{ lang('Periode').' '.lang('Employment') }}</th>
+            <th>{{ lang('Basic').' '.lang('Salary') }}</th>
             <th>{{ lang('Created').' '.lang('By') }}</th>
             <th>{{ lang('Verified').' '.lang('By') }}</th>
             <th>{{ lang('Updated').' '.lang('By') }}</th>
+            <th style="width: 5%">{{ lang('Status') }}</th>
             <th>{{ lang('Action') }}</th>
           </tr>
         </thead>
         <tbody>
           @foreach ($response->data as $item)
+          @php
+                $work_start_date = Carbon\Carbon::parse($item->user->mapping_employee_user->employee->work_start_date)->diff(Carbon\Carbon::now());
+            @endphp
           <tr>
             <td class="text-center">{{ no($response,$loop) }}</td>
             <td>
               <div class="d-flex align-items-center">
-                <a class="me-2" href="{{ $item->user->avatar ? minio_url($item->user->avatar) : asset('assets/img/noavatar.jpg') }}" data-fancybox>
-                  <img src="{{ $item->user->avatar ? minio_url($item->user->avatar) : asset('assets/img/noavatar.jpg') }}" alt="Profile Picture" class="profile-img" style="width: 50px; height: 50px;">
-                </a>
-                <div style="">
-                    {{ $item->nama }}<br>
-                    <span class="text-muted" style="">{{ $item->user->mapping_employee_user->employee->employment_status_history->employee_identify_number ?? '' }}</span><br>
-                    <span class="text-muted" style="font-size: 12px">{{ $item->user->mapping_employee_user->employee->position_history->position->detail_name ? ucwords(strtolower($item->user->mapping_employee_user->employee->position_history->position->detail_name)) : '' }}</span>
-                </div>
+                {{ \Illuminate\Support\Str::words($item->nama, 3, '...') }}<br>
+                <span class="badge bg-info mx-1">{{ $item->golongan }}</span><br>
               </div>
             </td>
-            <td class="text-center">{!! $item->status_display  !!}</td>
-            <td>{!! $item->reason ?? '-' !!}</td>
-            <td>{{ $item->create_by->name ?? '-' }}</td>
-            <td>{{ $item->verify_by->name ?? '-' }}</td>
-            <td>{{ $item->update_by->name ?? '-' }}</td>
+            <td>{{ date('d-m-y', strtotime($item?->user?->mapping_employee_user?->employee?->work_start_date ?? '')) }}</td>
+            <td>{{ $work_start_date?->y .' '.lang('Year') }}  {{ $work_start_date?->m .' '.lang('Month') }}</td>
             <td>
-              @if ($item->status == 1 || $item->status == 3)
-              <a class="btn px-1" data-bs-toggle="tooltip" title="{{ lang('Detail Salary Component') }}" href="{{ route('payroll.detail-component-employee', $item->id) }}"><i class="text-info fa-solid fa-circle-info"></i></a>
-              <button class="btn px-2 remove" data-url="{{ api_url('/penggajian/' . $item->id) }}" data-bs-toggle="tooltip" title="{{ lang('Delete employee in periode') }}"><i class="text-danger fa-solid fa-trash"></i></button>
-              @endif
+              @foreach ($item->gaji as $gaji)
+                @if ($gaji->nama == 'Gaji Pokok')
+                {{ number_format($gaji->nominal, 0, ',', '.') }}
+                @endif
+              @endforeach
+            </td>
+            <td>{{ $item->create_by->nick_name ?? '-' }}</td>
+            <td>{{ $item->verify_by->nick_name ?? '-' }}</td>
+            <td>{{ $item->update_by->nick_name ?? '-' }}</td>
+            <td class="text-center">{!! $item->status_display !!}</td>
+            <td>
+              <button class="btn approve-payroll px-2 {{ $item->status != 0 ? 'd-none' : '' }}" data-id="{{ $item->id }}" data-user="{{ $item->user_id }}" data-periode="{{ $item->periode_penggajian_id }}"><i class="text-success fa-solid fa-check"></i></button>
+              <a class="btn px-1 {{ $item->status == 2 || $item->status > 3 && $item->status < 8 ? 'd-none' : '' }}" data-bs-toggle="tooltip" title="{{ lang('Detail Salary Component') }}" href="{{ route('payroll.detail-component-employee', $item->id) }}"><i class="text-info fa-solid fa-circle-info"></i></a>
+              <button class="btn px-2 remove {{ $item->status == 3 ? '' : 'd-none' }}" data-url="{{ api_url('/penggajian/' . $item->id) }}" data-bs-toggle="tooltip" title="{{ lang('Delete employee in periode') }}"><i class="text-danger fa-solid fa-trash"></i></button>
             </td>
           </tr>
           @endforeach
