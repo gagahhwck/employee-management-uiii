@@ -125,7 +125,7 @@
             text: "redirect to validation page",
             timer: 1500
           });
-          location.href = baseUrl + '/pengaturan-pajak?form-id=3&periode_penggajian_id=' + selectedOption.id;
+          location.href = baseUrl + '/pengaturan-pajak?form-id=2&periode_penggajian_id=' + selectedOption.id;
         } else if (selectedOption.status == 7) {
           Swal.close();
           Swal.fire({
@@ -161,7 +161,7 @@
       }
       loading();
       $.ajax({
-        url : apiUrl + '/import-gaji', // nunggu kevin
+        url : apiUrl + '/import-gaji',
         type: 'POST',
         data: formData,
         contentType: false,
@@ -171,7 +171,7 @@
           toastr.success('Tax has been imported');
           $('#importModal').modal('hide');
           $('#loadingModal').modal('show');
-          progress(response.log_generate.id);
+          progress(response.log_import_gaji.id);
         },
         error: function(error){
           Swal.close();
@@ -186,7 +186,7 @@
       type: 'GET',
       success: function(response){
         $('#progress').css('width', ((response.data.jumlah / response.data.total) * 100) + '%');
-        if (response.data.status == 1 || response.data.status == 0) {
+        if (response.data.total != response.data.jumlah) {
           progress(id);
         } else {
           $('#loadingModal').modal('hide');
@@ -197,7 +197,7 @@
             showConfirmButton: false,
             timer: 1500
           });
-          location.href = baseUrl + '/pengaturan-pajak?form-id=2&periode=' + $('#periodePenggajianId').val();
+          location.href = baseUrl + '/pengaturan-pajak?form-id=2&periode_penggajian_id=' + $('#periodePenggajianId').val();
         }
       }
     });
@@ -254,49 +254,9 @@
     });
 
     $('#btn-next-2').click(function(){
-      let periode = $(this).data('periode');
-      let from_verified = $(this).data('from_verified');
+      let periodeId = $(this).data('periode_penggajian_id');
       loading();
-      $.ajax({
-        url: apiUrl + '/periode-penggajian?include=penggajian&filters[jadwal_pembayaran]=' + periode,
-        type: 'GET',
-        success: function(response){
-          $.ajax({
-            url: apiUrl + '/periode-penggajian',
-            type: 'post',
-            async: false,
-            data: {
-              id: response.data[0].id,
-              status: 6
-            },
-          });
-          employees = response.data[0].penggajian;
-          employees = employees.filter(employee => employee.status == 3);
-          employees.forEach(function(item){
-          $.ajax({
-            url: apiUrl + '/penggajian',
-            type: 'POST',
-            async: false,
-            data: {
-              periode_penggajian_id : item.periode_penggajian_id,
-              id                    : item.id,
-              user_id               : item.user_id,
-              status                : 5,
-              from_verified_by      : from_verified
-            },
-            success: function(response){
-              toastr.success('Data Finish Taxing');
-              Swal.close();
-            },
-            error: function(error){
-              toastr.error('Data failed to taxing');
-              Swal.close();
-            }
-          });
-        });
-        location.href = baseUrl + '/pengaturan-pajak?form-id=3&periode=' + periode;
-        }
-      });
+      location.href = baseUrl + '/pengaturan-pajak?form-id=3&periode_penggajian_id=' + periodeId;
     });
 
     $('#btn-previous-2').click(function(){
@@ -409,7 +369,7 @@
     $('#btn-finish').click(function(){
       Swal.fire({
         title: "Are you sure?",
-        text: "You Will redirect to homepage",
+        text: "You Will redirect to first step",
         icon: "warning",
         showCancelButton: true,
         confirmButtonColor: "#3085d6",
@@ -421,9 +381,7 @@
             title: "payment slip finish",
             icon: "success"
           });
-          setTimeout(function() {
-            location.href = baseUrl + '/pengaturan-pajak';
-          }, 2000);
+          location.href = baseUrl + '/pengaturan-pajak';
         }
       });
     });
@@ -519,7 +477,7 @@
         </div>
         <!-- Employment Tax -->
         <div id="address" class="content">
-          @if (request('periode'))
+          @if (request('periode_penggajian_id'))
           <div class="content-header mb-3">
             <h6 class="mb-0">{{ lang('Employment').' '.lang('Tax') }}</h6>
             <small>table digunakan untuk perpajakan pegawai sebelum pengiriman slip gaji, dan yang tampil disini berdasarkan pegawai yang telah melalui tahap approval validasi</small>
@@ -577,7 +535,7 @@
               <i class="bx bx-chevron-left bx-sm ms-sm-n2"></i>
               <span class="d-sm-inline-block d-none">{{ lang('Previous') }}</span>
             </button>
-            <button class="btn btn-sm btn-primary" id="btn-next-2" data-periode="{{ request('periode') }}" data-from_verified="{{ session('user')->username }}">
+            <button class="btn btn-sm btn-primary" id="btn-next-2" data-periode_penggajian_id="{{ request('periode_penggajian_id') }}">
               <span class="d-sm-inline-block d-none me-sm-1">{{ lang('Next') }}</span>
               <i class="bx bx-chevron-right bx-sm me-sm-n2"></i>
             </button>
@@ -590,7 +548,7 @@
         </div>
         <!-- Review -->
         <div id="review-submit" class="content">
-          @if (request('periode'))
+          @if (request('periode_penggajian_id'))
           <div class="content-header d-flex justify-content-between align-items-baseline mb-3">
             <div>
               <h6 class="mb-0">{{ lang('Review').' & '.lang('payment slip') }}</h6>
@@ -683,7 +641,7 @@
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <div class="modal-body">
-          <input type="text" id="periodePenggajianId" name="periode_penggajian_id">
+          <input type="hidden" id="periodePenggajianId" name="periode_penggajian_id">
           <div class="col mb-3">
             <label class="form-label">{{ lang('File') }}</label>
             <input type="file" name="file_import" id="fileImport" class="form-control">
@@ -733,7 +691,7 @@
           <div class="modal-body">
               <div class="text-center mb-2">
                   <i class="fas fa-info-circle fa-5x text-info mb-3"></i>
-                  <h3>Process Generate Payroll</h3>
+                  <h3>{{ lang('Process').' '.lang('Importing').' '.lang('Tax') }}</h3>
               </div>
               <div class="progress">
                   <div id="progress" class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 0%" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>

@@ -77,6 +77,47 @@ $('document').ready(function(){
     })
   }));
 
+  $('#group_id').select2(data_select2({
+    dropdownParent: $('#offcanvasGroupAddressedTo'),
+    placeholder: '{{ lang('Select Group') }}',
+    dropdownParent: $('#periodeModal'),
+    url: apiUrl + '/d707940521a9c64579d7c70d7bf5089b/0/1',
+    callback: (response) => response.data.map(item => ({
+        id: item.id,
+        text: item.name,
+    }))
+  }));
+
+  $("#group_id").change(function(event){
+      event.preventDefault();
+      if ($("#group_id").val() == null) {
+          toastr.error('Please select group');
+          return false;
+      } else {
+          loading();
+          $.get(apiUrl + '/positions?include=employees.mapping_employee_user&filters[position_category_id]='+ $("#group_id").val(), function (response) {
+              Swal.close();
+              $.each(response.data, function (key_position, position) {
+                  $.each(position.employees, function (key_employee, employee) {
+                    let keep = true;
+                      $.each($("#employeeLists").val(), function (key, value) {
+                          if (value == employee.identity_card_number) {
+                              keep = false;
+                          }
+                      });
+                      if (keep) {
+                        $("#employeeLists").append(
+                          '<option value="' + employee.identity_card_number + '" selected>' +
+                          employee.fullname + '</option>');
+                      }
+                  });
+              });
+          });
+          $('#groups').addClass('d-none');
+          $('#group_id').html('');
+      }
+  });
+
   $('#allEmployees').click(function() {
     Swal.fire({
         title: 'Please Wait !',
@@ -109,6 +150,10 @@ $('document').ready(function(){
         console.log(error);
       }
     });
+  });
+
+  $('#btnUnit').click(function() {
+    $('#groups').toggleClass('d-none');
   });
 
   $('#formPeriode').submit(function(e){
@@ -530,8 +575,8 @@ $('document').ready(function(){
   </div>
 </div>
 
-<div class="modal fade" id="periodeModal">
-  <div class="modal-dialog modal-xl">
+<div class="modal fade" id="periodeModal" tabindex="-1" role="dialog">
+  <div class="modal-dialog modal-dialog-scrollable modal-xl">
     <div class="modal-content">
       <div class="modal-header align-items-baseline pt-2" style="margin-bottom: -10px;">
         <h5 id="title-periode"></h5>
@@ -557,11 +602,17 @@ $('document').ready(function(){
             <label class="form-label"></label>{{ lang('Description') }}</label>
             <input class="form-control" type="text" placeholder="{{ lang('Example').': Penggajian Januari 2024' }}" name="keterangan" id="descPayroll">
           </div>
+          <div class="mb-2 d-none" id="groups">
+            <label for="group_id">{{ lang('Select').' By '.lang('Unit') }}</label>
+            <select name="group_id" id="group_id" class="form-select"></select>
+            <span class="invalid-feedback"></span>
+          </div>
           <div class="mb-2">
             <label class="form-label"></label>{{ lang('Employees') }} <span class="text-danger">*</span></label>
             <select class="form-control" name="identity_card_number[]" id="employeeLists" multiple></select>
           </div>
           <button class="btn btn-sm btn-primary" id="allEmployees" type="button">{{ lang('All Employees') }}</button>
+          <button class="btn btn-sm btn-primary" id="btnUnit" type="button">{{ lang('Select').' '.lang('Units') }}</button>
           <div class="text-center">
             <button class="btn btn-sm btn-periode" type="submit"></button>
             <button type="button" class="btn btn-sm btn-light shadow-none" data-bs-dismiss="modal" aria-label="Close">{{ lang('Close') }}</button>
