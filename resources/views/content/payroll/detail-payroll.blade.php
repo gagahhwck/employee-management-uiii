@@ -422,7 +422,7 @@
           @foreach ($response->data as $item)
           @php
             $work_start_date = null;
-            if ($item->user?->mapping_employee_user?->employee?->work_start_date) {
+            if ($item->user->mapping_employee_user->employee->work_start_date) {
               $work_start_date = Carbon\Carbon::parse($item->user->mapping_employee_user->employee->work_start_date)->diff(Carbon\Carbon::now());
             }
           @endphp
@@ -430,12 +430,20 @@
             <td class="text-center">{{ no($response,$loop) }}</td>
             <td>
               <div class="d-flex align-items-center">
+                @if ($item->user?->mapping_employee_user?->employee?->identity_card_number)
                 <a href="{{ route('data-pegawai.edit', $item->user->mapping_employee_user->employee->identity_card_number) }}" target="_blank">
                   {{ \Illuminate\Support\Str::words($item->nama, 3, '...') }}<br>
                 </a>
+                @else
+                {{ \Illuminate\Support\Str::words($item->nama, 3, '...') }}<br>
+                @endif
+                @if ($item->user?->mapping_employee_user?->employee?->employment_status_history?->identity_card_number)
                 <a href="{{ route('employment-status.detail-status', $item->user->mapping_employee_user->employee->identity_card_number) }}" target="_blank">
-                <span class="badge bg-info mx-1">{{ $item->golongan }}</span><br>
+                  <span class="badge bg-info mx-1">{{ $item->golongan }}</span><br>
                 </a>
+                @else
+                <span class="badge bg-info mx-1">{{ $item->golongan }}</span><br>
+                @endif
               </div>
             </td>
             <td>{{ date('d-m-y', strtotime($item?->user?->mapping_employee_user?->employee?->work_start_date ?? '')) }}</td>
