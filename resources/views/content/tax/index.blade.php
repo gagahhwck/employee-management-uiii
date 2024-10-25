@@ -125,7 +125,7 @@
             text: "redirect to validation page",
             timer: 1500
           });
-          location.href = baseUrl + '/pengaturan-pajak?form-id=3&periode_penggajian_id=' + selectedOption.id;
+          location.href = baseUrl + '/pengaturan-pajak?form-id=2&periode_penggajian_id=' + selectedOption.id;
         } else if (selectedOption.status == 7) {
           Swal.close();
           Swal.fire({
@@ -255,48 +255,8 @@
 
     $('#btn-next-2').click(function(){
       let periodeId = $(this).data('periode_penggajian_id');
-      let from_verified = $(this).data('from_verified');
       loading();
-      $.ajax({
-        url: apiUrl + '/periode-penggajian/'+periodeId+'?include=penggajian',
-        type: 'GET',
-        success: function(response){
-          $.ajax({
-            url: apiUrl + '/periode-penggajian',
-            type: 'post',
-            async: false,
-            data: {
-              id: response.data[0].id,
-              status: 6
-            },
-          });
-          employees = response.data[0].penggajian;
-          employees = employees.filter(employee => employee.status == 3);
-          employees.forEach(function(item){
-          $.ajax({
-            url: apiUrl + '/penggajian',
-            type: 'POST',
-            async: false,
-            data: {
-              periode_penggajian_id : item.periode_penggajian_id,
-              id                    : item.id,
-              user_id               : item.user_id,
-              status                : 5,
-              from_verified_by      : from_verified
-            },
-            success: function(response){
-              toastr.success('Data Finish Taxing');
-              Swal.close();
-            },
-            error: function(error){
-              toastr.error('Data failed to taxing');
-              Swal.close();
-            }
-          });
-        });
-        location.href = baseUrl + '/pengaturan-pajak?form-id=3&periode=' + periodeId;
-        }
-      });
+      location.href = baseUrl + '/pengaturan-pajak?form-id=3&periode_penggajian_id=' + periodeId;
     });
 
     $('#btn-previous-2').click(function(){
@@ -409,7 +369,7 @@
     $('#btn-finish').click(function(){
       Swal.fire({
         title: "Are you sure?",
-        text: "You Will redirect to homepage",
+        text: "You Will redirect to first step",
         icon: "warning",
         showCancelButton: true,
         confirmButtonColor: "#3085d6",
@@ -421,9 +381,7 @@
             title: "payment slip finish",
             icon: "success"
           });
-          setTimeout(function() {
-            location.href = baseUrl + '/pengaturan-pajak';
-          }, 2000);
+          location.href = baseUrl + '/pengaturan-pajak';
         }
       });
     });
@@ -577,7 +535,7 @@
               <i class="bx bx-chevron-left bx-sm ms-sm-n2"></i>
               <span class="d-sm-inline-block d-none">{{ lang('Previous') }}</span>
             </button>
-            <button class="btn btn-sm btn-primary" id="btn-next-2" data-periode_penggajian_id="{{ request('periode_penggajian_id') }}" data-from_verified="{{ session('user')->username }}">
+            <button class="btn btn-sm btn-primary" id="btn-next-2" data-periode_penggajian_id="{{ request('periode_penggajian_id') }}">
               <span class="d-sm-inline-block d-none me-sm-1">{{ lang('Next') }}</span>
               <i class="bx bx-chevron-right bx-sm me-sm-n2"></i>
             </button>
