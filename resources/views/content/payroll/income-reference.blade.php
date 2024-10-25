@@ -331,10 +331,10 @@
       <a href="{{ route('home') }}">{{ lang('Home') }}</a>
     </li>
     <li class="breadcrumb-item">
-      <a href="javascript:void(0);">{{ lang('Payroll Data') }}</a>
+      <a href="javascript:void(0);">{{ lang('Financial Employees') }}</a>
     </li>
     <li class="breadcrumb-item">
-      <a href="javascript:void(0);">{{ lang('Payroll Configuration') }}</a>
+      <a href="javascript:void(0);">{{ lang('Financial Configuration') }}</a>
     </li>
     <li class="breadcrumb-item active">{{ lang('Income Reference Management') }}</li>
   </ol>
