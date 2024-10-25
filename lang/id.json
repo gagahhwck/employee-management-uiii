@@ -221,5 +221,8 @@
     "Present Report": "Laporan Kehadiran",
     "Attendance Configuration": "Konfigurasi Kehadiran",
     "Manage Document Types": "Kelola Jenis Dokumen",
-    "Manage Supporting Document Types": "Kelola Jenis Dokumen Pendukung"
+    "Manage Supporting Document Types": "Kelola Jenis Dokumen Pendukung",
+    "Schedule": "Jadwal",
+    "Employees": "Pegawai",
+    "All Employees": "Semua Pegawai"
 }
