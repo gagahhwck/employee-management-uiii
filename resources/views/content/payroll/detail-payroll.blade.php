@@ -421,7 +421,10 @@
         <tbody>
           @foreach ($response->data as $item)
           @php
-            $work_start_date = Carbon\Carbon::parse($item->user->mapping_employee_user->employee->work_start_date)->diff(Carbon\Carbon::now());
+            $work_start_date = null;
+            if ($item->user->mapping_employee_user->employee->work_start_date) {
+              $work_start_date = Carbon\Carbon::parse($item->user->mapping_employee_user->employee->work_start_date)->diff(Carbon\Carbon::now());
+            }
           @endphp
           <tr>
             <td class="text-center">{{ no($response,$loop) }}</td>
