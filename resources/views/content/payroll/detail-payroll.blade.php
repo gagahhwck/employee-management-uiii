@@ -420,11 +420,15 @@
         </thead>
         <tbody>
           @foreach ($response->data as $item)
+          @if ($item->user->mapping_employee_user->employee->work_start_date != null)
           @php
-            if ($item->user->mapping_employee_user->employee->work_start_date) {
-              $work_start_date = Carbon\Carbon::parse($item->user->mapping_employee_user->employee->work_start_date)->diff(Carbon\Carbon::now());
-            }
+            $work_start_date = Carbon\Carbon::parse($item->user->mapping_employee_user->employee->work_start_date)->diff(Carbon\Carbon::now());
           @endphp
+          @else
+          @php
+            $work_start_date = null;
+          @endphp
+          @endif
           <tr>
             <td class="text-center">{{ no($response,$loop) }}</td>
             <td>
@@ -438,7 +442,7 @@
               </div>
             </td>
             <td>{{ date('d-m-y', strtotime($item?->user?->mapping_employee_user?->employee?->work_start_date ?? '')) }}</td>
-            <td>{{ $work_start_date?->y .' '.lang('Year') }}  {{ $work_start_date?->m .' '.lang('Month') }}</td>
+            <td>{{ $work_start_date ? $work_start_date?->y : '' .' '.lang('Year') }}  {{ $work_start_date ? $work_start_date?->m : '' .' '.lang('Month') }}</td>
             <td>
               @foreach ($item->gaji as $gaji)
                 @if ($gaji->nama == 'Gaji Pokok')
