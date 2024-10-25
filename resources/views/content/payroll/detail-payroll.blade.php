@@ -462,7 +462,7 @@
             <td>
               <button class="btn approve-payroll px-2 {{ $item->status != 0 ? 'd-none' : '' }}" data-id="{{ $item->id }}" data-user="{{ $item->user_id }}" data-periode="{{ $item->periode_penggajian_id }}"><i class="text-success fa-solid fa-check"></i></button>
               <a class="btn px-1 {{ $item->status == 2 || $item->status > 3 && $item->status < 8 ? 'd-none' : '' }}" data-bs-toggle="tooltip" title="{{ lang('Detail Salary Component') }}" href="{{ route('payroll.detail-component-employee', $item->id) }}"><i class="text-info fa-solid fa-circle-info"></i></a>
-              <button class="btn px-2 remove {{ $item->status == 3 || $item->status == 0 ? '' : 'd-none' }}" data-url="{{ api_url('/penggajian/' . $item->id) }}" data-bs-toggle="tooltip" title="{{ lang('Delete employee in periode') }}"><i class="text-danger fa-solid fa-trash"></i></button>
+              <button class="btn px-2 remove {{ $item->status == 3 || $item->status == 0 || hasRole('Super Admin') ? '' : 'd-none' }}" data-url="{{ api_url('/penggajian/' . $item->id) }}" data-bs-toggle="tooltip" title="{{ lang('Delete employee in periode') }}"><i class="text-danger fa-solid fa-trash"></i></button>
             </td>
           </tr>
           @endforeach
