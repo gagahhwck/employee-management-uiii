@@ -437,7 +437,7 @@
                 @else
                 {{ \Illuminate\Support\Str::words($item->nama, 3, '...') }}<br>
                 @endif
-                @if ($item->user?->mapping_employee_user?->employee?->employment_status_history?->identity_card_number)
+                @if ($item->user?->mapping_employee_user?->employee?->identity_card_number)
                 <a href="{{ route('employment-status.detail-status', $item->user->mapping_employee_user->employee->identity_card_number) }}" target="_blank">
                   <span class="badge bg-info mx-1">{{ $item->golongan }}</span><br>
                 </a>
