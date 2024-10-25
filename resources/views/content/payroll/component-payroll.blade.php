@@ -147,6 +147,95 @@
         }
       })
     });
+
+    $('.order-up').click(function(){
+      let element = $(this);
+      let id = $(this).data('id');
+      let order = $(this).data('order');
+      let nama = $(this).data('nama');
+      let tipe_gaji_id = $(this).data('tipe_gaji_id');
+      loading();
+      $.ajax({
+        url: apiUrl + '/komponen-gaji',
+        type: 'POST',
+        data: {
+          id: id,
+          nama: nama,
+          tipe_gaji_id: tipe_gaji_id,
+          order: order - 1
+        },
+        success: function(response){
+          let id_prev = $(element).closest('tr').prev().find('.order-up').data('id');
+          let order = $(element).closest('tr').prev().find('.order-up').data('order');
+          let nama = $(element).closest('tr').prev().find('.order-up').data('nama');
+          let tipe_gaji_id = $(element).closest('tr').prev().find('.order-up').data('tipe_gaji_id');
+          $.ajax({
+            url: apiUrl + '/komponen-gaji',
+            type: 'POST',
+            data: {
+              id: id_prev,
+              nama: nama,
+              tipe_gaji_id: tipe_gaji_id,
+              order: order + 1
+            },
+            success: function(response){
+              Swal.close();
+              toastr.success('Order Successfully Move Up');
+              location.reload();
+            }
+          });
+        }
+      });
+    });
+
+    $('.order-down').click(function(){
+      let element = $(this);
+      let id = $(this).data('id');
+      let order = $(this).data('order');
+      let nama = $(this).data('nama');
+      let tipe_gaji_id = $(this).data('tipe_gaji_id');
+      loading();
+      $.ajax({
+        url: apiUrl + '/komponen-gaji',
+        type: 'POST',
+        data: {
+          id: id,
+          nama: nama,
+          tipe_gaji_id: tipe_gaji_id,
+          order: order + 1
+        },
+        success: function(response){
+          let id_next = $(element).closest('tr').next().find('.order-down').data('id');
+          let order = $(element).closest('tr').next().find('.order-down').data('order');
+          let nama = $(element).closest('tr').next().find('.order-down').data('nama');
+          let tipe_gaji_id = $(element).closest('tr').next().find('.order-down').data('tipe_gaji_id');
+          if (order == 1) {
+            Swal.close();
+            toastr.error('Data Order in the first position');
+          } else {
+            $.ajax({
+              url: apiUrl + '/komponen-gaji',
+              type: 'POST',
+              data: {
+                id: id_next,
+                nama: nama,
+                tipe_gaji_id: tipe_gaji_id,
+                order: order - 1
+              },
+              success: function(response){
+                Swal.close();
+                toastr.success('Order Successfully Move Down');
+                location.reload();
+              },
+              error: function(response){
+                Swal.close();
+                toastr.error('Data Order in the last position');
+              }
+            });
+          }
+        }
+      });
+    });
   });
 </script>
 @endsection
@@ -158,12 +247,12 @@
       <a href="{{ route('home') }}">{{ lang('Home') }}</a>
     </li>
     <li class="breadcrumb-item">
-      <a href="javascript:void(0);">{{ lang('Payroll Data') }}</a>
+      <a href="javascript:void(0);">{{ lang('Financial Employees') }}</a>
     </li>
     <li class="breadcrumb-item">
-      <a href="javascript:void(0);">{{ lang('Payroll Configuration') }}</a>
+      <a href="javascript:void(0);">{{ lang('Financial Configuration') }}</a>
     </li>
-    <li class="breadcrumb-item active">{{ lang('Manage Component') }}</li>
+    <li class="breadcrumb-item active">{{ lang('Payroll Component') }}</li>
   </ol>
 </nav>
 <div class="card">
@@ -178,10 +267,10 @@
   </div>
   <div class="card-datatable">
     <div class="table-responsive">
-      <table class="table table-sm table-hover table-striped" id="table-component">
+      <table class="table table-sm table-hover table-striped table-bordered" id="table-component">
         <thead class="table-dark">
-          <tr>
-            <th>{{ lang('No') }}</th>
+          <tr class="text-center">
+            <th style="width: 7%;">{{ lang('Order') }}</th>
             <th>{{ lang('Name Component') }}</th>
             <th>{{ lang('Type Component') }}</th>
             <th>{{ lang('Persentase'.' '.'(%)') }}</th>
@@ -192,12 +281,28 @@
         <tbody>
           @foreach ($response->data as $item)
           <tr>
-            <td class="text-center">{{ no($response,$loop) }}</td>
+            <td>
+              {{ $item->order}}
+              <button class="btn px-1 order-up {{ $item->order == 1 ? 'disabled' : '' }}"
+                data-id="{{ $item->id }}"
+                data-order="{{ $item->order }}"
+                data-nama="{{ $item->nama }}"
+                data-tipe_gaji_id="{{ $item->tipe_gaji_id }}">
+                  <i class="text-info fa-solid fa-caret-up"></i>
+              </button>
+              <button class="btn px-1 order-down {{ $item->order >= $response->total ? 'disabled' : '' }}"
+                data-id="{{ $item->id }}"
+                data-order="{{ $item->order }}"
+                data-nama="{{ $item->nama }}"
+                data-tipe_gaji_id="{{ $item->tipe_gaji_id }}">
+                <i class="text-info fa-solid fa-caret-down"></i>
+              </button>
+            </td>
             <td>{{ $item->nama ?? '-' }}</td>
             <td>{{ $item->tipe_gaji->nama ?? '-' }}</td>
             <td>{{ $item->persentase }}</td>
             <td>{{ $item->keterangan }}</td>
-            <td>
+            <td class="text-center">
               <button class="btn px-1 edit-component"
               data-bs-toggle="tooltip"
               data-id="{{ $item->id }}"
@@ -206,6 +311,7 @@
               data-tipe_gaji_nama="{{ $item->tipe_gaji->nama }}"
               data-persentase="{{ $item->persentase }}"
               data-keterangan="{!! $item->keterangan !!}"
+              data-order="{{ $item->order }}"
               title="{{ lang('Edit Component') }}">
                 <i class="text-warning fa-solid fa-pen-to-square"></i>
               </button>

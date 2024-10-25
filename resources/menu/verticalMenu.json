@@ -60,7 +60,7 @@
                       "url": "/penggajian/kenaikan-gaji-pegawai"
                     },
                     {
-                      "name": "Component Salary",
+                      "name": "Payroll Component",
                       "slug": "payroll.configuration.manage-component",
                       "permission": "old-admin-sdm",
                       "url": "/kelola-komponen-penggajian"
