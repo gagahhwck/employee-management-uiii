@@ -421,8 +421,10 @@
         <tbody>
           @foreach ($response->data as $item)
           @php
-                $work_start_date = Carbon\Carbon::parse($item->user->mapping_employee_user->employee->work_start_date)->diff(Carbon\Carbon::now());
-            @endphp
+            if ($item->user->mapping_employee_user->employee->work_start_date) {
+              $work_start_date = Carbon\Carbon::parse($item->user->mapping_employee_user->employee->work_start_date)->diff(Carbon\Carbon::now());
+            }
+          @endphp
           <tr>
             <td class="text-center">{{ no($response,$loop) }}</td>
             <td>
@@ -463,6 +465,27 @@
     @include('_partials.pagination', ['paginator' => $response])
   </div>
 </div>
+
+{{-- <div class="accordion mt-3" id="accordionExample">
+  @forelse ($periode_penggajian->log_generate as $log_generate)
+  <div class="card accordion-item">
+    <h2 class="accordion-header" id="headingTwo">
+      <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordionTwo" aria-expanded="false" aria-controls="accordionTwo">
+        Accordion Item 2
+      </button>
+    </h2>
+    <div id="accordionTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#accordionExample">
+      <div class="accordion-body">
+        Dessert ice cream donut oat cake jelly-o pie sugar plum cheesecake. Bear claw dragée oat cake dragée ice
+        cream halvah tootsie roll. Danish cake oat cake pie macaroon tart donut gummies. Jelly beans candy canes
+        carrot cake. Fruitcake chocolate chupa chups.
+      </div>
+    </div>
+  </div>
+  @empty
+  trst
+  @endforelse
+</div> --}}
 
 <div class="card">
   <div class="card-header">
