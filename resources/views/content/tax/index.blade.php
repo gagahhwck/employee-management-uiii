@@ -161,7 +161,7 @@
       }
       loading();
       $.ajax({
-        url : apiUrl + '/import-gaji', // nunggu kevin
+        url : apiUrl + '/import-gaji',
         type: 'POST',
         data: formData,
         contentType: false,
@@ -171,7 +171,7 @@
           toastr.success('Tax has been imported');
           $('#importModal').modal('hide');
           $('#loadingModal').modal('show');
-          progress(response.log_generate.id);
+          progress(response.log_import_gaji.id);
         },
         error: function(error){
           Swal.close();
@@ -186,7 +186,7 @@
       type: 'GET',
       success: function(response){
         $('#progress').css('width', ((response.data.jumlah / response.data.total) * 100) + '%');
-        if (response.data.status == 1 || response.data.status == 0) {
+        if (response.data.total != response.data.jumlah) {
           progress(id);
         } else {
           $('#loadingModal').modal('hide');
@@ -197,7 +197,7 @@
             showConfirmButton: false,
             timer: 1500
           });
-          location.href = baseUrl + '/pengaturan-pajak?form-id=2&periode=' + $('#periodePenggajianId').val();
+          location.href = baseUrl + '/pengaturan-pajak?form-id=2&periode_penggajian_id=' + $('#periodePenggajianId').val();
         }
       }
     });
@@ -254,11 +254,11 @@
     });
 
     $('#btn-next-2').click(function(){
-      let periode = $(this).data('periode');
+      let periodeId = $(this).data('periode_penggajian_id');
       let from_verified = $(this).data('from_verified');
       loading();
       $.ajax({
-        url: apiUrl + '/periode-penggajian?include=penggajian&filters[jadwal_pembayaran]=' + periode,
+        url: apiUrl + '/periode-penggajian/'+periodeId+'?include=penggajian',
         type: 'GET',
         success: function(response){
           $.ajax({
@@ -294,7 +294,7 @@
             }
           });
         });
-        location.href = baseUrl + '/pengaturan-pajak?form-id=3&periode=' + periode;
+        location.href = baseUrl + '/pengaturan-pajak?form-id=3&periode=' + periodeId;
         }
       });
     });
@@ -519,7 +519,7 @@
         </div>
         <!-- Employment Tax -->
         <div id="address" class="content">
-          @if (request('periode'))
+          @if (request('periode_penggajian_id'))
           <div class="content-header mb-3">
             <h6 class="mb-0">{{ lang('Employment').' '.lang('Tax') }}</h6>
             <small>table digunakan untuk perpajakan pegawai sebelum pengiriman slip gaji, dan yang tampil disini berdasarkan pegawai yang telah melalui tahap approval validasi</small>
@@ -577,7 +577,7 @@
               <i class="bx bx-chevron-left bx-sm ms-sm-n2"></i>
               <span class="d-sm-inline-block d-none">{{ lang('Previous') }}</span>
             </button>
-            <button class="btn btn-sm btn-primary" id="btn-next-2" data-periode="{{ request('periode') }}" data-from_verified="{{ session('user')->username }}">
+            <button class="btn btn-sm btn-primary" id="btn-next-2" data-periode_penggajian_id="{{ request('periode_penggajian_id') }}" data-from_verified="{{ session('user')->username }}">
               <span class="d-sm-inline-block d-none me-sm-1">{{ lang('Next') }}</span>
               <i class="bx bx-chevron-right bx-sm me-sm-n2"></i>
             </button>
@@ -590,7 +590,7 @@
         </div>
         <!-- Review -->
         <div id="review-submit" class="content">
-          @if (request('periode'))
+          @if (request('periode_penggajian_id'))
           <div class="content-header d-flex justify-content-between align-items-baseline mb-3">
             <div>
               <h6 class="mb-0">{{ lang('Review').' & '.lang('payment slip') }}</h6>
@@ -683,7 +683,7 @@
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <div class="modal-body">
-          <input type="text" id="periodePenggajianId" name="periode_penggajian_id">
+          <input type="hidden" id="periodePenggajianId" name="periode_penggajian_id">
           <div class="col mb-3">
             <label class="form-label">{{ lang('File') }}</label>
             <input type="file" name="file_import" id="fileImport" class="form-control">
