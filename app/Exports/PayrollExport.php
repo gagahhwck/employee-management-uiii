@@ -18,7 +18,7 @@ class PayrollExport extends StringValueBinder implements FromView, ShouldAutoSiz
     {
         return [
             // Format kolom D (Balance) sebagai mata uang
-            'E' => [
+            'F' => [
                 'numberFormat' => [
                     'formatCode' => NumberFormat::FORMAT_CURRENCY_USD_INTEGER, // Ubah sesuai dengan format mata uang yang diinginkan
                 ],
@@ -29,14 +29,14 @@ class PayrollExport extends StringValueBinder implements FromView, ShouldAutoSiz
     public function columnFormats(): array
     {
         return [
-            'E' => NumberFormat::FORMAT_CURRENCY_USD_INTEGER, // Ubah sesuai dengan format mata uang yang diinginkan
+            'F' => NumberFormat::FORMAT_CURRENCY_USD_INTEGER, // Ubah sesuai dengan format mata uang yang diinginkan
         ];
     }
 
     public function view(): View
     {
         if (request('periode_penggajian_id')) {
-          $response = json_decode(http_request('get', '/penggajian', array_merge(['include' => 'gaji,user.mapping_employee_user.employee.position_history.position,user.mapping_employee_user.employee.employment_rank_function_history.employment_rank', 'get_all' => true, 'filters' => ['periode_penggajian_id' => request('periode_penggajian_id'), 'not_null_columns' => 'verified_by']],request()->all())));
+          $response = json_decode(http_request('get', '/penggajian', array_merge(['include' => 'gaji,user.mapping_employee_user.employee.position_history.position,user.mapping_employee_user.employee.employment_rank_function_history.employment_rank', 'get_all' => 'true', 'filters' => ['periode_penggajian_id' => request('periode_penggajian_id'), 'not_null_columns' => 'verified_by']],request()->all())));
           return view('content.payroll.export-excel', compact('response'));
         }
     }
