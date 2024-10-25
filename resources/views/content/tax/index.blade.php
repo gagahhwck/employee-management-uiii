@@ -691,7 +691,7 @@
           <div class="modal-body">
               <div class="text-center mb-2">
                   <i class="fas fa-info-circle fa-5x text-info mb-3"></i>
-                  <h3>Process Generate Payroll</h3>
+                  <h3>{{ lang('Process').' '.lang('Importing').' '.lang('Tax') }}</h3>
               </div>
               <div class="progress">
                   <div id="progress" class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 0%" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
