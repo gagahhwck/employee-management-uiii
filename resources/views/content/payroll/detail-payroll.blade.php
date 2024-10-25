@@ -343,7 +343,7 @@
     <div class="{{ $periode_penggajian->status > 2 && $periode_penggajian->status < 6 ? 'd-none' : '' }}">
       <button class="btn btn-primary btn-sm add-periode-employees" data-bs-toggle="modal" data-bs-target="#periodeEmployeeModal">{{ lang('Add Bulk Employees').' in '.lang('Periode') }}</button>
       <button class="btn btn-sm btn-secondary add-employee" data-id_periode="{{ $periode_penggajian->id }}" data-bs-toggle="tooltip" title="Untuk Non Pegawai UIII">{{ lang('Add Non-employee') }}</button>
-      <button class="btn btn-danger btn-sm remove-periode" data-bs-toggle="modal" data-url="{{ api_url('/periode-penggajian/' . $periode_penggajian->id) }}">{{ lang('Delete Periode') }}</button>
+      {{-- <button class="btn btn-danger btn-sm remove-periode" data-bs-toggle="modal" data-url="{{ api_url('/periode-penggajian/' . $periode_penggajian->id) }}">{{ lang('Delete Periode') }}</button> --}}
     </div>
   </div>
   <div class="card-body">
