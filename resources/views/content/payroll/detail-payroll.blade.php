@@ -94,11 +94,11 @@
     $('#employeeLists').select2(data_select2({
       placeholder: 'Select',
       dropdownParent: "#periodeEmployeeModal",
-      url: apiUrl + '/setting-gaji?include=user.mapping_employee_user.employee',
+      url: apiUrl + '/employees?status_active=1',
       callback: (response) => response.data.map(function(item) {
           return {
-            id: item.user.mapping_employee_user.employee.identity_card_number,
-            text: item.user.mapping_employee_user.employee.fullname,
+            id: item.identity_card_number,
+            text: item.fullname,
           }
       })
     }));
