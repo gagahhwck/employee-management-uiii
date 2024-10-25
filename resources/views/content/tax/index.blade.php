@@ -117,7 +117,6 @@
       loading();
       let selectedOption = $(this).select2('data')[0];
       if($(this).val()){
-        console.log(selectedOption.status);
         if (selectedOption.status == 6) {
           Swal.close();
           Swal.fire({
@@ -152,32 +151,57 @@
       }
     });
 
-    // $('#importTaxForm').submit(function(e){
-    //   e.preventDefault();
-    //   const form = $(this);
-    //   const formData = new FormData();
-    //   formData.append('periode_penggajian_id', $('#periode_id').val());
-    //   if ($("#file")[0].files.length > 0) {
-    //     formData.append('file', ($("#file")[0].files[0]));
-    //   }
-    //   loading();
-    //   $.ajax({
-    //     url : apiUrl + '/' // nunggu kevin
-    //     type: 'POST',
-    //     data: formData,
-    //     contentType: false,
-    //     processData: false,
-    //     success: function(response){
-    //       Swal.close();
-    //       toastr.success('Tax has been imported');
-    //       $('#importModal').modal('hide');
-    //     },
-    //     error: function(error){
-    //       Swal.close();
-    //       toastr.error('Tax failed to import');
-    //     }
-    //   });
-    // });
+    $('#importTaxForm').submit(function(e){
+      e.preventDefault();
+      const form = $(this);
+      const formData = new FormData();
+      formData.append('periode_penggajian_id', $('#periodePenggajianId').val());
+      if ($("#fileImport")[0].files.length > 0) {
+        formData.append('file_import', ($("#fileImport")[0].files[0]));
+      }
+      loading();
+      $.ajax({
+        url : apiUrl + '/import-gaji', // nunggu kevin
+        type: 'POST',
+        data: formData,
+        contentType: false,
+        processData: false,
+        success: function(response){
+          Swal.close();
+          toastr.success('Tax has been imported');
+          $('#importModal').modal('hide');
+          $('#loadingModal').modal('show');
+          progress(response.log_generate.id);
+        },
+        error: function(error){
+          Swal.close();
+          toastr.error('Tax failed to import');
+        }
+      });
+    });
+
+    function progress(id) {
+    $.ajax({
+      url: apiUrl + '/log-import-gaji/'+ id,
+      type: 'GET',
+      success: function(response){
+        $('#progress').css('width', ((response.data.jumlah / response.data.total) * 100) + '%');
+        if (response.data.status == 1 || response.data.status == 0) {
+          progress(id);
+        } else {
+          $('#loadingModal').modal('hide');
+          Swal.fire({
+            position: "center",
+            icon: "success",
+            title: "Tax has been imported",
+            showConfirmButton: false,
+            timer: 1500
+          });
+          location.href = baseUrl + '/pengaturan-pajak?form-id=2&periode=' + $('#periodePenggajianId').val();
+        }
+      }
+    });
+  }
 
     $('#resetBtn').click(function(){
       $('#periode_penggajian_id').val($(this).data('periode_id'));
@@ -186,7 +210,7 @@
 
     $('#btn-next').click(function(){
       $('#importModal').modal('show');
-      $('#periode_id').val($(this).data('periode_id'));
+      $('#periodePenggajianId').val($(this).data('periode_id'));
     });
 
     $('.edit').toArray().forEach(function (field) {
@@ -465,7 +489,7 @@
         <!-- Periode Select -->
         <div id="account-details" class="content">
           <div class="content-header mb-3">
-            <small>Data periode ini hanya akan tampil apabila status periode penggajian sudah berstatus "Preview Payroll" - "Finish"</small>
+            <small>Data periode ini hanya akan tampil apabila status periode penggajian sudah berstatus "Processing Tax" - "Finish"</small>
           </div>
           <div class="row g-3">
             <div class="col-sm-6">
@@ -652,17 +676,17 @@
 <div class="modal fade" id="importModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
   <div class="modal-dialog" role="document">
     <div class="modal-content">
-      <form id="importTaxForm" >
+      <form id="importTaxForm" method="post" enctype="multipart/form-data">
         @csrf
         <div class="modal-header">
           <h5 class="modal-title">{{ lang('Import').' '.lang('Tax') }}</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <div class="modal-body">
-          <input type="hidden" id="periode_id" name="id">
+          <input type="text" id="periodePenggajianId" name="periode_penggajian_id">
           <div class="col mb-3">
             <label class="form-label">{{ lang('File') }}</label>
-            <input type="file" name="file" id="file" class="form-control">
+            <input type="file" name="file_import" id="fileImport" class="form-control">
             <div class="invalid-feedback"></div>
           </div>
         </div>
@@ -699,6 +723,23 @@
         </div>
       </form>
     </div>
+  </div>
+</div>
+
+{{-- modal loading with progress bar --}}
+<div class="modal fade" id="loadingModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+  <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content bg-body">
+          <div class="modal-body">
+              <div class="text-center mb-2">
+                  <i class="fas fa-info-circle fa-5x text-info mb-3"></i>
+                  <h3>Process Generate Payroll</h3>
+              </div>
+              <div class="progress">
+                  <div id="progress" class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 0%" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+              </div>
+          </div>
+      </div>
   </div>
 </div>
 @endsection

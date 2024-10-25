@@ -27,12 +27,12 @@
           $total = 0;
       @endphp
       @foreach ($item->gaji as $item)
-          <td style="border: 1px solid black; {{ $item->tipe_gaji_id == 2 ? 'background-color: yellow;' : '' }}">{{ number_format($item->nominal, 0, ',', '.') }}</td>
+          <td style="text-align: right; border: 1px solid black; {{ $item->tipe_gaji_id == 2 ? 'background-color: yellow;' : '' }}">{{ number_format($item->nominal, 0, '', '') }}</td>
           @php
               $total += $item->nominal;
           @endphp
       @endforeach
-      <td style="border: 1px solid black;">{{ number_format($total, 0, ',','.') }}</td>
+      <td style="text-align: right; border: 1px solid black;">{{ number_format($total, 0, '','') }}</td>
     </tr>
     @endforeach
   </tbody>
