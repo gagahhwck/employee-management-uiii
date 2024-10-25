@@ -203,7 +203,9 @@ $('document').ready(function(){
   $('#deleteAllPeriode').click(function(){
     if ($(this).is(':checked')) {
       $('.deleteEachPeriode').prop('checked', true);
-      $('.deleteAll').removeClass('d-none');
+      if ($('.deleteEachPeriode').is(':checked')) {
+        $('.deleteAll').removeClass('d-none');
+      }
     } else {
       $('.deleteEachPeriode').prop('checked', false);
       $('.deleteAll').addClass('d-none');
@@ -485,14 +487,14 @@ $('document').ready(function(){
             <th>{{ lang('Status') }}</th>
             <th>{{ lang('Created At') }}</th>
             <th>{{ lang('Updated At') }}</th>
-            <th width=20%>{{ lang('Action') }}</th>
+            <th width=7%>{{ lang('Action') }}</th>
           </tr>
         </thead>
         <tbody>
           @forelse ($response->data as $item)
             <tr>
               <td class="text-center">
-                  <input type="checkbox" class=" {{ $item->status != 1 ? '' : 'deleteEachPeriode' }}" value="{{ $item->id }}">
+                  <input type="checkbox" class=" {{ $item->status != 0 ? '' : 'deleteEachPeriode' }}" value="{{ $item->id }}" {{ $item->status != 0 ? 'disabled' : '' }}>
               </td>
               <td class="text-center">{{ no($response,$loop) }}</td>
               <td class="text-center">{{ $item->periode }}</td>
@@ -504,14 +506,14 @@ $('document').ready(function(){
               <td>{{ date('d F Y', strtotime($item->created_at)) }}</td>
               <td>{{ date('d F Y', strtotime($item->updated_at)) }}</td>
               <td class="p-0 text-center">
-                <a class="btn" href="{{ route('payroll.detail-payroll', $item->id) }}" data-bs-toggle="tooltip" title="{{ lang('detail periode') }}"><i class="text-info fa-solid fa-circle-info"></i></a>
+                <a class="btn px-1" href="{{ route('payroll.detail-payroll', $item->id) }}" data-bs-toggle="tooltip" title="{{ lang('detail periode') }}"><i class="text-info fa-solid fa-circle-info"></i></a>
                 <button class="btn px-1 edit-periode {{ $item->status == 0 ? '' : 'd-none' }}"
                 data-bs-target="#periodeModal"
                 data-bs-toggle="modal"
                 data-bs-toggle="tooltip"
                 data-periode_id="{{ $item->id }}"
                 title="{{ lang('Edit Periode') }}"><i class="text-warning fa-solid fa-pen-to-square"></i></button>
-                <button class="btn remove {{ $item->status == 7 ? 'd-none' : '' }}" data-bs-toggle="tooltip" title="{{ lang('Delete Periode') }}" data-url="{{ api_url('/periode-penggajian/' . $item->id) }}"><i class="text-danger fa-solid fa-trash"></i></button>
+                <button class="btn px-1 remove {{ $item->status != 0 ? 'd-none' : '' }}" data-bs-toggle="tooltip" title="{{ lang('Delete Periode') }}" data-url="{{ api_url('/periode-penggajian/' . $item->id) }}"><i class="text-danger fa-solid fa-trash"></i></button>
               </td>
             </tr>
           @empty
@@ -531,24 +533,29 @@ $('document').ready(function(){
 <div class="modal fade" id="periodeModal">
   <div class="modal-dialog modal-xl">
     <div class="modal-content">
-      <div class="modal-header">
+      <div class="modal-header align-items-baseline pt-2" style="margin-bottom: -10px;">
         <h5 id="title-periode"></h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <form id="formPeriode">
         @csrf
-        <div class="modal-body">
-          <div class="mb-2">
-            <label class="form-label">{{ lang('Periode') }}</label>
-            <input class="form-control" type="text" name="periode" id="periodePayroll" placeholder="{{ lang('Periode') }}" readonly>
-          </div>
-            <div class="mb-2">
-            <label class="form-label"></label>{{ lang('Schedule') }} <span class="text-danger">*</span></label>
-            <input class="form-control" type="date" name="jadwal_pembayaran" id="schedulePayroll" placeholder="{{ lang('Periode') }}">
+        <div class="modal-body" style="padding-top: 0px;">
+          <div class="row">
+            <div class="col-md-6">
+              <div>
+                <label class="form-label">{{ lang('Periode') }}</label>
+                <input class="form-control" type="text" name="periode" id="periodePayroll" placeholder="{{ lang('Periode') }}" readonly>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div>
+                <label class="form-label"></label>{{ lang('Schedule') }} <span class="text-danger">*</span></label>
+                <input class="form-control" type="date" name="jadwal_pembayaran" id="schedulePayroll" placeholder="{{ lang('Periode') }}">
+              </div>
+            </div>
           </div>
           <div class="mb-2">
             <label class="form-label"></label>{{ lang('Description') }}</label>
-            <textarea class="form-control" name="keterangan" id="descPayroll"></textarea>
+            <input class="form-control" type="text" placeholder="{{ lang('Example').': Penggajian Januari 2024' }}" name="keterangan" id="descPayroll">
           </div>
           <div class="mb-2">
             <label class="form-label"></label>{{ lang('Employees') }} <span class="text-danger">*</span></label>
@@ -557,6 +564,7 @@ $('document').ready(function(){
           <button class="btn btn-sm btn-primary" id="allEmployees" type="button">{{ lang('All Employees') }}</button>
           <div class="text-center">
             <button class="btn btn-sm btn-periode" type="submit"></button>
+            <button type="button" class="btn btn-sm btn-light shadow-none" data-bs-dismiss="modal" aria-label="Close">{{ lang('Close') }}</button>
           </div>
         </div>
       </form>
