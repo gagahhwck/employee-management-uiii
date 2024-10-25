@@ -383,6 +383,7 @@
           <div class="input-group">
             <select class="form-select" name="status">
               <option value="">{{ lang('Select Status') }}</option>
+              <option value="0" {{ request('status') == 0 ? 'selected' : '' }}>{{ lang('Draft') }}</option>
               <option value="1" {{ request('status') == 1 ? 'selected' : '' }}>{{ lang('Submitted') }}</option>
               <option value="2" {{ request('status') == 2 ? 'selected' : '' }}>{{ lang('Validation Complete') }}</option>
               <option value="3" {{ request('status') == 3 ? 'selected' : '' }}>{{ lang('Need Revision') }}</option>
