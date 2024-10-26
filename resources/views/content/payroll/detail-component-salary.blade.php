@@ -198,7 +198,7 @@
       </thead>
       <tbody>
         <tr>
-          <th colspan="5"><h5 class="mb-0">Income Component</h5></th>
+          <th colspan="5"><h5 class="mb-0">{{ lang('Income').' '.lang('Components') }}</h5></th>
         </tr>
         @php
             $totalIncome = 0;
@@ -237,7 +237,7 @@
           <td></td>
         </tr>
         <tr>
-          <th colspan="5"><h5 class="mb-0">Paycut Component</h5></th>
+          <th colspan="5"><h5 class="mb-0">{{ lang('Deduction').' '.lang('Components') }}</h5></th>
         </tr>
         @foreach ($potongan as $item)
         <tr>

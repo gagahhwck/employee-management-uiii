@@ -58,8 +58,14 @@ class ManagementPayrollController extends Controller
 
   public function reports()
   {
-    $response = json_decode(http_request('get', '/periode-penggajian', array_merge(['include' => 'penggajian,log_generate.failed_log_generates.employee'], request()->all())));
+    $response = json_decode(http_request('get', '/periode-penggajian', array_merge(['include' => 'penggajian.gaji,log_generate.failed_log_generates.employee'], request()->all())));
     return view('content.payroll.reports', compact('response'));
+  }
+
+  public function report_detail($id)
+  {
+    $response = json_decode(http_request('get', '/penggajian', array_merge(['include' => 'periode_penggajian,gaji','filters' => ['periode_penggajian_id' => $id]],request()->all())));
+    return view('content.payroll.detail-report', compact('response'));
   }
 
   public function personal_payroll()
