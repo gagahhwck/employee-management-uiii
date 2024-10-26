@@ -134,7 +134,7 @@
             text: "redirect to homepage",
           });
           $('#selectPeriode').html('');
-          location.href = baseUrl + '/report-penggajian';
+          location.href = baseUrl + '/penggajian/report-penggajian';
         } else {
           Swal.close();
           $('#resetBtn').removeClass('disabled');
