@@ -295,6 +295,7 @@
     $('#approve-periode').click(function(){
       let id = $(this).data('id');
       let periode = $(this).data('periode');
+      let status = $(this).data('status');
       loading();
       $.ajax({
         url: apiUrl + '/periode-penggajian',
@@ -302,7 +303,8 @@
         data: {
           id: id,
           periode: periode,
-          status: 1
+          status: 1,
+          reason: ''
         },
         success: function(){
           Swal.close();
@@ -314,7 +316,6 @@
           toastr.error('Error', 'Approve Periode');
         }
       });
-
     });
   });
 </script>
@@ -393,8 +394,8 @@
             </select>
             <input class="form-control" type="search" name="nama" value="{{ request('nama') }}" placeholder="Employee Name">
             <button class="btn btn-outline-secondary" type="submit"><i class="fa-solid fa-magnifying-glass"></i></button>
-            @if($periode_penggajian->status == 0)
-            <button type="button" class="btn btn-success {{ $periode_emp == $payroll_approve ? '' : 'disabled' }}" id="approve-periode" data-id="{{ $periode_penggajian->id }}" data-periode="{{ $periode_penggajian->periode }}" data-bs-toggle="tooltip" title="Approve Periode"><i class="fa-solid fa-check"></i></button>
+            @if($periode_penggajian->status == 0 || $periode_penggajian->status == 8)
+            <button type="button" class="btn btn-success {{ $periode_emp == $payroll_approve ? '' : 'disabled' }}" id="approve-periode" data-id="{{ $periode_penggajian->id }}" data-status="{{ $periode_penggajian->status }}" data-periode="{{ $periode_penggajian->periode }}" data-bs-toggle="tooltip" title="Approve Periode"><i class="fa-solid fa-check"></i></button>
             @endif
           </div>
         </form>
@@ -475,28 +476,59 @@
   </div>
 </div>
 
-{{-- <div class="accordion mt-3" id="accordionExample">
+<div class="accordion mt-3" id="accordionExample">
   @forelse ($periode_penggajian->log_generate as $log_generate)
   <div class="card accordion-item">
     <h2 class="accordion-header" id="headingTwo">
-      <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordionTwo" aria-expanded="false" aria-controls="accordionTwo">
-        Accordion Item 2
+      <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordion{{ $log_generate->id }}" aria-expanded="false" aria-controls="accordion{{ $log_generate->id }}">
+        {{ lang('Log Generate').' '.lang('Periode').' '.date('F Y', strtotime($log_generate->created_at)).' - '.lang('Attempt').' '.($loop->index + 1).' - '.lang('Total').' '.count($log_generate->failed_log_generates).' '.lang('Failed').' '.lang('Generates') }}
       </button>
     </h2>
-    <div id="accordionTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#accordionExample">
+    <div id="accordion{{ $log_generate->id }}" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#accordionExample">
       <div class="accordion-body">
-        Dessert ice cream donut oat cake jelly-o pie sugar plum cheesecake. Bear claw dragée oat cake dragée ice
-        cream halvah tootsie roll. Danish cake oat cake pie macaroon tart donut gummies. Jelly beans candy canes
-        carrot cake. Fruitcake chocolate chupa chups.
+        <div class="table-responsive">
+          <table class="table table-bordered table-striped">
+            <thead>
+              <tr>
+                <th>{{ lang('No') }}</th>
+                <th>{{ lang('Employee') }}</th>
+                <th>{{ lang('Reason') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @foreach ($log_generate->failed_log_generates as $failed_data)
+              <tr>
+                <td>{{ no($log_generate->failed_log_generates, $loop) }}</td>
+                <td>
+                  <div class="d-flex align-items-center">
+                    <div>
+                      <a href="{{ route('data-pegawai.edit', $failed_data->employee->identity_card_number) }}" target="_blank">
+                        {{ $failed_data->employee->fullname }}<br>
+                        <span class="text-muted" style="">{{ $failed_data->employee?->employment_status_history?->employee_identify_number ?? '' }}</span><br>
+                        <span class="text-muted" style="font-size: 12px">{{ ucwords(strtolower($failed_data->employee?->position_history?->position?->detail_name ?? 'No Data')) }}</span>
+                      </a>
+                    </div>
+                  </div>
+                </td>
+                <td><span data-bs-toggle="tooltip" title="Pastikan data seperti email institusi, jabatan, golongan, nrp sudah sesuai">{{ $failed_data->reason }}</span></td>
+              </tr>
+              @endforeach
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   </div>
   @empty
-  trst
+  <div class="card">
+    <div class="card-body">
+      <p class="text-center">{{ lang('No data Available') }}</p>
+    </div>
+  </div>
   @endforelse
-</div> --}}
+</div>
 
-<div class="card">
+{{-- <div class="card">
   <div class="card-header">
     <h5>{{ lang('Failed').' '.lang('Generate').' '.lang('Employees') }}</h5>
   </div>
@@ -534,7 +566,7 @@
       </tbody>
     </table>
   </div>
-</div>
+</div> --}}
 
 @include('content.payroll.modals.non-employment')
 

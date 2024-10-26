@@ -38,7 +38,7 @@ class ManagementPayrollController extends Controller
   public function run_payroll()
   {
     if (request('periode_penggajian_id')) {
-      $validations = json_decode(http_request('get', '/penggajian', array_merge(['include' => 'gaji,user.mapping_employee_user.employee.position_history.position,user.mapping_employee_user.employee.employment_rank_function_history.employment_rank,from_verify_by', 'filters' => ['periode_penggajian_id' => request('periode_penggajian_id')]],request()->all())));
+      $validations = json_decode(http_request('get', '/penggajian', array_merge(['include' => 'gaji,user.mapping_employee_user.employee.position_history.position,user.mapping_employee_user.employee.employment_rank_function_history.employment_rank,from_verify_by','status' => '1', 'filters' => ['periode_penggajian_id' => request('periode_penggajian_id')]],request()->all())));
       $approves = array_filter($validations->data, function($item) {
         return $item->status == 2;
       });
@@ -50,9 +50,10 @@ class ManagementPayrollController extends Controller
     return view('content.payroll.run-payroll');
   }
 
-  public function export_excel()
+  public function export_excel($id)
   {
-    return Excel::download(new PayrollExport, 'penggajian '.date('now').'.xlsx');
+    $periode = json_decode(http_request('get', '/periode-penggajian/'.$id))->data;
+    return Excel::download(new PayrollExport, $periode->keterangan .'.xlsx');
   }
 
   public function reports()

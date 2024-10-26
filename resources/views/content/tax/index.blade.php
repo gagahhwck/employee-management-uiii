@@ -55,50 +55,59 @@
 <script>
   $('#document').ready(function(){
     $('#formDecline').submit(function(e){
-      e.preventDefault();
-      const form = $(this);
-      const formData = new FormData();
-      formData.append('id', $('#periode_penggajian_id').val());
-      formData.append('reason', $('#reasonDecline').val());
-      formData.append('status', 8);
-      loading();
-      $.ajax({
-        url: apiUrl + '/periode-penggajian',
-        type: 'post',
-        data: formData,
-        contentType: false,
-        processData: false,
-        success: function(response){
-          penggajian = response.data.penggajian;
-          $.each(penggajian, function(index, item){
-            $.ajax({
-              url: apiUrl + '/penggajian',
-              type: 'post',
-              async: false,
-              data: {
-                id: item.id,
-                periode_penggajian_id: item.periode_penggajian_id,
-                user_id: item.user_id,
-                status: 1
-              },
-              success: function(response){
-                Swal.close();
-              },
-              error: function(error){
+        e.preventDefault();
+        const form = $(this);
+        const formData = new FormData();
+        formData.append('id', $('#periode_penggajian_id').val());
+        formData.append('reason', $('#reasonDecline').val());
+        formData.append('status', 8);
+        $('#DeclineModal').modal('hide');
+        loading();
+        $.ajax({
+            url: apiUrl + '/periode-penggajian',
+            type: 'post',
+            data: formData,
+            contentType: false,
+            processData: false,
+            success: function(response){
+                let penggajian = response.data.penggajian;
+                let ajaxRequests = [];
+
+                $.each(penggajian, function(index, item){
+                    let ajaxRequest = $.ajax({
+                        url: apiUrl + '/penggajian',
+                        type: 'post',
+                        data: {
+                            id: item.id,
+                            periode_penggajian_id: item.periode_penggajian_id,
+                            user_id: item.user_id,
+                            status: 1
+                        }
+                    });
+
+                    ajaxRequests.push(ajaxRequest);
+                });
+
+                Promise.all(ajaxRequests)
+                    .then(function(responses) {
+                        Swal.close();
+                        toastr.success('Periode has been reset');
+                        $('#DeclineModal').modal('hide');
+                        location.reload();
+                    })
+                    .catch(function(errors) {
+                        toastr.error('Data failed to reset');
+                        Swal.close();
+                        $('#DeclineModal').modal('show');
+                    });
+            },
+            error: function(error){
                 toastr.error('Data failed to reset');
-                Swal.close();
-              }
-            });
-          });
-          toastr.success('Periode has been reset');
-          $('#DeclineModal').modal('hide');
-          location.reload();
-        },
-        error: function(error){
-          toastr.error('Data failed to reset');
-        }
-      });
+            }
+        });
     });
+
+
     $('#selectPeriode').select2(data_select2({
       placeholder: 'Select',
       url: apiUrl + '/periode-penggajian?tax',
@@ -499,15 +508,7 @@
                 @foreach ($response->data as $tax)
                 <tr>
                   <td class="sticky" style="background: white;">
-                      <div class="d-inline-flex align-items-center">
-                          <div>
-                              <span class="mb-0">
-                                  {{ $tax->nama }}
-                              </span>
-                              <div class="name mb-0 text-muted" style="font-size: 12px">{{ $tax->jabatan }}</div>
-                              <span class="badge bg-label-info">{{ $tax->golongan }}</span>
-                          </div>
-                      </div>
+                    {!! Str::limit($tax->nama, 20, '...') . ' - <span class="badge bg-info">' . $tax->golongan .'</span>' !!}
                   </td>
                   @php
                       $total = 0;
