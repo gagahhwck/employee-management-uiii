@@ -81,7 +81,6 @@
 
     $('#selectPeriode').change(function(){
       let selectedOption = $(this).select2('data')[0];
-      console.log(selectedOption.status);
       if($(this).val()){
         Swal.close();
         if (selectedOption.status == 2) {
@@ -206,42 +205,47 @@
       });
     });
 
-    $('.btn-approve').click(function(){
+    $('.btn-approve').click(function() {
       const periodeId = $(this).data('periode_id');
       const userId = [];
       const ids = [];
+
       if ($('.checkEachValidation').is(':checked')) {
-        loading();
-        $('.checkEachValidation:checked').each(function(){
-          ids.push($(this).val());
-          userId.push($(this).data('user_id'));
-        });
+          loading();
+          $('.checkEachValidation:checked').each(function() {
+              ids.push($(this).val());
+              userId.push($(this).data('user_id'));
+          });
       } else {
-        toastr.error('Please select at least one data');
-        return false;
+          toastr.error('Please select at least one data');
+          return false;
       }
-      ids.forEach(function(item){
-        $.ajax({
-          url: apiUrl + '/penggajian-verified',
-          type: 'POST',
-          async: false,
-          data: {
-            periode_penggajian_id : periodeId,
-            id                    : item,
-            status                : 2
-          },
-          success: function(response){
-            Swal.close();
-            toastr.success('Data Approved');
-            location.reload();
-          },
-          error: function(error){
-            toastr.error('Data failed to approve');
-            Swal.close();
-          }
-        })
+
+      const ajaxRequests = ids.map(function(item) {
+          return $.ajax({
+              url: apiUrl + '/penggajian-verified',
+              type: 'POST',
+              data: {
+                  periode_penggajian_id: periodeId,
+                  id: item,
+                  status: 2
+              }
+          });
       });
+
+      // Gunakan Promise.all untuk menangani semua permintaan asinkron
+      Promise.all(ajaxRequests)
+        .then(function(responses) {
+            Swal.close();
+            toastr.success('All Data Approved');
+            location.reload();
+        })
+        .catch(function(errors) {
+            toastr.error('Some data failed to approve');
+            Swal.close();
+        });
     });
+
 
     $('.decline-action').click(function(){
       $('#periodePenggajinId').val($(this).data('periode'));
@@ -334,51 +338,61 @@
       });
     });
 
-    $('#btn-download').click(function(){
-      loading();
-      let periode_id = $(this).data('periode_id');
-      $.ajax({
-        url: apiUrl + '/periode-penggajian',
-        type: 'post',
-        data: {
-          id : periode_id,
-          status: 5
-        },
-        success: function(response){
-          penggajian = response.data.penggajian;
-          $.each(penggajian, function(index, value){
-            $.ajax({
-              url: apiUrl + '/penggajian',
-              type: 'post',
-              async: false,
-              data: {
-                id : value.id,
-                periode_penggajian_id: value.periode_penggajian_id,
-                user_id: value.user_id,
-                status: 4
-              },
-              success: function(response){
+    $('#btn-download').click(function() {
+        loading();
+        let periode_id = $(this).data('periode_id');
+        $.ajax({
+            url: apiUrl + '/periode-penggajian',
+            type: 'POST',
+            data: { id: periode_id, status: 5 },
+            success: function(response) {
+                let penggajian = response.data.penggajian;
+                let ajaxRequests = [];
+
+                $.each(penggajian, function(index, value) {
+                    ajaxRequests.push(
+                        $.ajax({
+                            url: apiUrl + '/penggajian',
+                            type: 'POST',
+                            data: {
+                                id: value.id,
+                                periode_penggajian_id: value.periode_penggajian_id,
+                                user_id: value.user_id,
+                                status: 4
+                            }
+                        })
+                    );
+                });
+
+                // Gunakan Promise.all untuk menunggu semua permintaan selesai
+                Promise.all(ajaxRequests)
+                    .then(function(responses) {
+                        Swal.close();
+                        console.log('Semua permintaan berhasil:', responses);
+                        Swal.fire({
+                            position: "center",
+                            icon: "success",
+                            title: "Download Excel successfully",
+                            text: "Payroll will ready to processing tax",
+                            showConfirmButton: false,
+                            timer: 1500
+                        });
+                        $('#btn-finish').removeClass('disabled');
+                    })
+                    .catch(function(errors) {
+                        console.log('Beberapa permintaan gagal:', errors);
+                        Swal.close();
+                        toastr.error('Beberapa data gagal disetujui');
+                    });
+            },
+            error: function(error) {
                 Swal.close();
-                console.log(response);
-              },
-              error: function(error){
-                Swal.close();
-                console.log(error);
-              }
-            });
-          });
-          Swal.fire({
-            position: "center",
-            icon: "success",
-            title: "Download Excel successfully",
-            text: "Payroll will ready to processing tax",
-            showConfirmButton: false,
-            timer: 1500
-          });
-          $('#btn-finish').removeClass('disabled');
-        }
-      });
+                console.log('Gagal mendapatkan periode penggajian:', error);
+                toastr.error('Gagal mendapatkan periode penggajian');
+            }
+        });
     });
+
 
     $('#btn-finish').click(function(){
       Swal.fire({
@@ -534,7 +548,7 @@
     <!-- review -->
     <div id="payroll-review" class="content">
       <div class="text-end mb-3">
-        <a class="btn btn-sm btn-success" id="btn-download" type="button" data-periode_id="{{ request('periode_penggajian_id') }}" href="{{ route('payroll.export-excel') }}?periode_penggajian_id={{ request('periode_penggajian_id') }}">{{ lang('Download Excel') }}</a>
+        <a class="btn btn-sm btn-success" id="btn-download" type="button" data-periode_id="{{ request('periode_penggajian_id') }}" href="{{ request('periode_penggajian_id') ? route('payroll.export-excel', request('periode_penggajian_id')) : '' }}?periode_penggajian_id={{ request('periode_penggajian_id') }}">{{ lang('Download Excel') }}</a>
       </div>
       @if (request('periode_penggajian_id'))
         <div class="table-responsive mb-2 sticky-cols-container">

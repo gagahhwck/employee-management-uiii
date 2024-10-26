@@ -48,18 +48,36 @@
             <th>{{ lang('Description') }}</th>
             <th>{{ lang('Payment').' '.lang('Date') }}</th>
             <th>{{ lang('Total').' '.lang('Employees') }}</th>
+            <th>{{ lang('Total').' '.lang('Payment') }}</th>
             <th>{{ lang('Status') }}</th>
+            <th>{{ lang('Action') }}</th>
           </tr>
         </thead>
         <tbody>
           @forelse ($response->data as $item)
           <tr>
             <td>{{ no($response,$loop) }}</td>
-            <td><a href="#">{{ $item->periode }}</a></td>
+            <td><a href="{{ route('payroll.report-detail', $item->id) }}">{{ $item->periode }}</a></td>
             <td>{!! $item->keterangan !!}</td>
             <td>{{ date('d F Y', strtotime($item->jadwal_pembayaran)) }}</td>
             <td>{{ count($item->penggajian) }}</td>
+            <td>
+              @php
+              $total = 0;
+              @endphp
+              @foreach ($item->penggajian as $penggajian)
+                @foreach ($penggajian->gaji as $gaji)
+                  @php
+                  $total += $gaji->nominal;
+                  @endphp
+                @endforeach
+              @endforeach
+              {{'Rp. '. number_format($total, 0, ',', '.') }}
+            </td>
             <td>{!! $item->status_display !!}</td>
+            <td>
+              <a class="btn" href="{{ route('payroll.export-excel', $item->id) }}" target="_blank"><i class="text-success fa-solid fa-file-excel"></i></a>
+            </td>
           </tr>
           @empty
           <tr>
