@@ -81,7 +81,6 @@
 
     $('#selectPeriode').change(function(){
       let selectedOption = $(this).select2('data')[0];
-      console.log(selectedOption.status);
       if($(this).val()){
         Swal.close();
         if (selectedOption.status == 2) {
