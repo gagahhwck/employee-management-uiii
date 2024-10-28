@@ -2071,15 +2071,15 @@
         formDataFamily.append('job_type_id', $('#fieldOfWork').val() ?? "");
         formDataFamily.append('institution', $('#civilServentAgency').val() ?? "");
         formDataFamily.append('livingstatus', $('#livingStatusFamilyMember').val());
+        formDataFamily.append('deathdate', $('#deathDateFamilyMember').val() ?? "");
         formDataFamily.append('_method', $('#methodFamily').val());
         formDataFamily.append('endpoint', $('#endpointFamily').val());
         formDataFamily.append('id', $('#idFamilyMember').val() ?? "");
-        if ($('#livingStatusFamilyMember').val() === '0') {
-          if ($('#methodFamily').val() === 'put') {
-            formDataFamily.append('deathdate', $('#deathDateFamilyMember').val());
-          } else {
-            formDataFamily.append('death_date', $('#deathDateFamilyMember').val());
-          }
+        if ($('#methodFamily').val() === 'put') {
+          formDataFamily.append('activestatus', 1);
+          formDataFamily.append('approved_date', '');
+          formDataFamily.append('approved_status', '');
+          formDataFamily.append('approved_comment', '');
         }
         Swal.fire({
           title: 'Please Wait !',
@@ -2165,16 +2165,17 @@
       }
     });
 
-        // DISABLED BUTTON MARITAL
-        if ($('#employeeIdentityCardNumber').val()) {
+    // DISABLED BUTTON MARITAL
+    if ($('#identityCardNumber').val()) {
       $.ajax({
-        url: apiUrl + '/9a01bca1e20f48f736f8238943518334/' + $('#employeeIdentityCardNumber').val(),
+        url: apiUrl + '/9a01bca1e20f48f736f8238943518334/' + $('#identityCardNumber').val(),
         type: 'get',
         success: function(response){
+          console.log(response.Data);
           if (response.Data.length > 0 && response.Data.filter((item)=> item.family_relationship_id === 1 || item.family_relationship_id == 2)) {
-            $('.add-martial').removeAttr('disabled');
+            $('.add-martial').removeClass('disabled');
           } else {
-            $('.add-martial').attr('disabled',true);
+            $('.add-martial').addClass('disabled');
           }
         }
       })
