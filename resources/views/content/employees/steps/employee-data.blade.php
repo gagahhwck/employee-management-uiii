@@ -1,7 +1,7 @@
 <form id="form-personal-data" method="post">
   @csrf
   <div class="text-center">
-    <img id="previewImage" src="{{ $data->photo_url ? $data->photo_url : asset(Storage::url('noavatar.png')) }}" alt="{{ $data->photo_url ? $data->photo_url : asset(Storage::url('noavatar.png')) }}" class="img-fluid profile-pic">
+    <img id="previewImage" src="{{ $data->photo_url ? $data->photo_url : asset(Storage::url('noavatar.png')) }}" alt="{{ $data->photo_url ? $data->photo_url : asset(Storage::url('noavatar.png')) }}" class="img-fluid profile-pic" data-fancybox>
     <div class="form-group">
         <label for="imageUpload" class="custom-file-label">{{ lang('Choose Image') }} <span class="text-danger" data-bs-toggle="tooltip" title="Maximum size 1MB">*</span></label>
         <input class="custom-file-input" type="file" id="imageUpload" name="photourl" accept="image/*" onchange="previewFile()">

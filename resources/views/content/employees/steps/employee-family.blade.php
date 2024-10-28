@@ -51,6 +51,8 @@
                 data-birth_place="{{ $item->birth_place }}"
                 data-birth_date="{{ date('Y-m-d', strtotime($item->birth_date ?? "")) }}"
                 data-gender_id="{{ $item->genderid }}"
+                data-job_type_id="{{ $item->job_type_id }}"
+                data-job_type_name="{{ $item->job_type_name }}"
                 data-gender="{{ $item->gender }}"
                 data-living_status="{{ $item->living_status }}"
                 data-health_insurance_number="{{ $item->health_insurance_number }}"
