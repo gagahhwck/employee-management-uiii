@@ -27,7 +27,7 @@
               <input class="form-control" type="date" name="maritalstatustime" id="maritalStatusTime">
               <span class="invalid-feedback"></span>
             </div>
-            <div id="active-status" class="mb-3 d-none">
+            <div class="mb-3">
               <label class="form-label">{{ lang('Active Status') }}</label>
               <select class="form-control" name="activestatus" id="activeStatusMarital">
                 <option value="1">{{ lang('YES') }}</option>

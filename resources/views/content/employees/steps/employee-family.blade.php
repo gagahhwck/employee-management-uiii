@@ -83,7 +83,8 @@
     <div class="">
       <form>
         <div class="input-group">
-          <button type="button" class="btn btn-sm btn-primary disabled add-martial"
+          <button type="button" class="btn btn-sm btn-primary disabled"
+          id="add-martial"
           data-id="{{ $data->employee_identity_number }}"
           data-bs-toggle="modal"
           data-bs-target="#martialModal">
@@ -127,8 +128,7 @@
             <td>
               <button
                 type="button" class="btn edit-martial"
-                data-id="{{ $item->employee_identity_number }}"
-                data-bs-toggle="modal" data-bs-target="#martialModal">
+                data-id="{{ $item->employee_identity_number }}">
                 <i class="text-warning fas fa-pen"></i>
               </button>
             </td>
