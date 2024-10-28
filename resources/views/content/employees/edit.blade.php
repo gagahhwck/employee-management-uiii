@@ -1809,6 +1809,58 @@
     // END BANK SECTION
 
     // START FAMILY SECTION
+    $('#familyStatus').select2(data_select2({
+      placeholder: 'Select',
+      dropdownParent: '#familyModal',
+      url: apiUrl + '/2e1975e6ba12b258c7710296120ac20c',
+      callback: (response) => response.Data.map(function(item) {
+          return {
+              id: item.id,
+              text: item.relations,
+          }
+        })
+    }));
+
+    $('#fieldOfWork').select2(data_select2({
+      placeholder: 'Select',
+      dropdownParent: '#familyModal',
+      url: apiUrl + '/d71df24d732f13050f0b2b3fab395786',
+      callback: (response) => response.data.map(function(item) {
+          return {
+              id: item.id,
+              text: item.name,
+          }
+        })
+    }));
+
+    $('#fieldOfWork').change(function(){
+      if ($(this).val() == 1) {
+        $('#civilServant').removeClass('d-none');
+      } else {
+        $('#civilServant').addClass('d-none');
+      }
+    });
+
+    $('#genderFamilyMember').select2(data_select2({
+      placeholder: 'Select',
+      dropdownParent: '#familyModal',
+      url: apiUrl + '/4dca921574decc447fe18547a9121db7',
+      callback: (response) => response.Data.map(function(item) {
+          return {
+              id: item.id,
+              text: item.name,
+          }
+        })
+    }));
+
+    $('#livingStatusFamilyMember').change(function(){
+      if ($(this).val() == 0) {
+        $('#deathDate').removeClass('d-none');
+      } else {
+        $('#deathDate').addClass('d-none');
+      }
+    });
+
     $('.add-family').click(function(){
       $('#employeeIdentityFamily').val($(this).data('id'));
       // START GET PERSONAL EMPLOYEE
@@ -1880,6 +1932,11 @@
       $('#birthDateFamilyMember').val($(this).data('birth_date'));
       $('#genderFamilyMember').html('<option value='+$(this).data('gender_id')+' selected>'+$(this).data('gender')+'</option>');
       $('#livingStatusFamilyMember').val($(this).data('living_status'));
+      if ($(this).data('job_type_id') == 2) {
+        $('#workFamilyMember').val(2);
+        $('#workDetail').removeClass('d-none');
+        $('#fieldOfWork').html('<option value='+$(this).data('job_type_id')+' selected>'+$(this).data('job_type_name')+'</option>');
+      }
       if ($('#livingStatusFamilyMember').val() === '0') {
         $('#deathDate').removeClass('d-none');
         $('#deathDateFamilyMember').val($(this).data('death_date'));
@@ -2009,9 +2066,11 @@
         formDataFamily.append('identitynumber', $('#identityCardFamilyMember').val());
         formDataFamily.append('fullname', $('#nameFamilyMember').val());
         formDataFamily.append('gender', $('#genderFamilyMember').val());
-        formDataFamily.append('birthplace', $('#birthPlaceFamilyMember').val() ?? "");
-        formDataFamily.append('birthdate', $('#birthDateFamilyMember').val() ?? "");
-        formDataFamily.append('livingstatus', $('#livingStatusFamilyMember').val() ?? "");
+        formDataFamily.append('birthplace', $('#birthPlaceFamilyMember').val());
+        formDataFamily.append('birthdate', $('#birthDateFamilyMember').val());
+        formDataFamily.append('job_type_id', $('#fieldOfWork').val() ?? "");
+        formDataFamily.append('institution', $('#civilServentAgency').val() ?? "");
+        formDataFamily.append('livingstatus', $('#livingStatusFamilyMember').val());
         formDataFamily.append('_method', $('#methodFamily').val());
         formDataFamily.append('endpoint', $('#endpointFamily').val());
         formDataFamily.append('id', $('#idFamilyMember').val() ?? "");
