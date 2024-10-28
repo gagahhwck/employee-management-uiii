@@ -2076,6 +2076,9 @@
         formDataFamily.append('id', $('#idFamilyMember').val() ?? "");
         if ($('#livingStatusFamilyMember').val() === '0') {
           if ($('#methodFamily').val() === 'put') {
+            formDataFamily.append('approved_date', '');
+            formDataFamily.append('approved_status', '');
+            formDataFamily.append('approved_comment', '');
             formDataFamily.append('deathdate', $('#deathDateFamilyMember').val());
           } else {
             formDataFamily.append('death_date', $('#deathDateFamilyMember').val());
