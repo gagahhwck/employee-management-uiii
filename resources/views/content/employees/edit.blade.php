@@ -2071,18 +2071,14 @@
         formDataFamily.append('job_type_id', $('#fieldOfWork').val() ?? "");
         formDataFamily.append('institution', $('#civilServentAgency').val() ?? "");
         formDataFamily.append('livingstatus', $('#livingStatusFamilyMember').val());
+        formDataFamily.append('deathdate', $('#deathDateFamilyMember').val() ?? "");
         formDataFamily.append('_method', $('#methodFamily').val());
         formDataFamily.append('endpoint', $('#endpointFamily').val());
         formDataFamily.append('id', $('#idFamilyMember').val() ?? "");
-        if ($('#livingStatusFamilyMember').val() === '0') {
-          if ($('#methodFamily').val() === 'put') {
-            formDataFamily.append('approved_date', '');
-            formDataFamily.append('approved_status', '0');
-            formDataFamily.append('approved_comment', '');
-            formDataFamily.append('deathdate', $('#deathDateFamilyMember').val());
-          } else {
-            formDataFamily.append('death_date', $('#deathDateFamilyMember').val());
-          }
+        if ($('#methodFamily').val() === 'put') {
+          formDataFamily.append('approved_date', '');
+          formDataFamily.append('approved_status', '0');
+          formDataFamily.append('approved_comment', '');
         }
         Swal.fire({
           title: 'Please Wait !',
