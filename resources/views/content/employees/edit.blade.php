@@ -2118,7 +2118,7 @@
                   timer: 1500
                 });
               }
-
+              $('#familyModal').modal('hide');
               location.reload();
             },
             error: function(res) {
