@@ -2075,10 +2075,8 @@
         formDataFamily.append('_method', $('#methodFamily').val());
         formDataFamily.append('endpoint', $('#endpointFamily').val());
         formDataFamily.append('id', $('#idFamilyMember').val() ?? "");
-        if ($('#deathDateFamilyMember').val()) {
-          $('active_status').val(0);
-        }
         if ($('#methodFamily').val() === 'put') {
+          formDataFamily.append('activestatus', 1);
           formDataFamily.append('approved_date', '');
           formDataFamily.append('approved_status', '');
           formDataFamily.append('approved_comment', '');
