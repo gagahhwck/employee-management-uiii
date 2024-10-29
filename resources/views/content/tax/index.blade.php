@@ -56,14 +56,15 @@
   $('#document').ready(function(){
     $('#formDecline').submit(function(e){
         e.preventDefault();
+        const form = $(this);
+        const formData = new FormData();
+        formData.append('reason', $('#reasonDecline').val());
         $('#DeclineModal').modal('hide');
         loading();
         $.ajax({
             url: apiUrl + '/reset-periode/' + $('#periode_penggajian_id').val(),
             type: 'post',
-            data: {
-              reason: $('#reasonDecline').html(),
-            },
+            data: formData,
             contentType: false,
             processData: false,
             success: function(response){
