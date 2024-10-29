@@ -91,7 +91,6 @@
         type: 'GET',
         success: function(response){
           Swal.close();
-          console.log(response.data[0]);
           $('.pdf-classification').attr('src', response.data[0].docurl);
           $('#title-classification-detail').text('Employee Classification Document');
           $('#classificationDetailModal').modal('show');
@@ -114,13 +113,7 @@
       $('#classificationServantNip').val($(this).data('civil_servant'));
       $('#classificationNidnK').val($(this).data('inst_number'));
       $('#permissionApprovalClassification').val($(this).data('permission'));
-      Swal.fire({
-        title: 'Loading...',
-        allowOutsideClick: false,
-        didOpen: () => {
-          Swal.showLoading()
-        },
-      });
+      loading();
       $.ajax({
         url: apiUrl + '/f0ea47a99c8f6b9d420bbfa284ba5c2d/0/'+$(this).data("status_history_id")+'/0/'+$(this).data("id"),
         type: 'GET',
@@ -489,7 +482,11 @@
               Swal.close();
               docData = r.data[0];
               console.log(docData);
-
+              $('#inpassingDocId').val(docData.docid);
+              $('.evidance-inpassing').attr('href', docData.docurl);
+              if (docData.docurl) {
+                $('.evidance-inpassing').removeClass('d-none');
+              }
               $('#inpassingModal').modal('show');
             }
           });
@@ -499,20 +496,9 @@
           $('#inpassingRank').html('<option value="'+resData.employmentrankid+'" selected>'+resData.employmentrankname+'</option>');
           $('#inpassingStartDate').val(resData.startdate.split(' ')[0]);
           $('#inpassingEndDate').val(resData.enddate ? resData.enddate.split(' ')[0] : '');
+          $('#inpassingEndDate').attr('readonly', false);
         }
       });
-      // $.ajax({
-      //   url: apiUrl + '/af242c955b79a62d78df57ea84168e42/'+$(this).data('id')+'/0/1',
-      //   type: 'GET',
-      //   success: function(response){
-      //     Swal.close();
-      //     console.log(response);
-      //     $('#inpassingModal').modal('show');
-      //     if (response.data.length > 0) {
-      //       $('#existRankHistory').val(response.data[0].employmentrankfunctionhistoryid);
-      //     }
-      //   }
-      // });
     });
 
     $('.btn-close-evid-inpass').on('click', function() {
@@ -567,7 +553,9 @@
       DataInpassing.append('employmentrankid', $('#inpassingRank').val());
       DataInpassing.append('startdate', $('#inpassingStartDate').val());
       DataInpassing.append('enddate', $('#inpassingEndDate').val() ?? "");
-      DataInpassing.append('activestatus', $('#inpassingActiveStatus').val());
+      if ($('#inpassingEndDate').val()) {
+        DataInpassing.append('activestatus', 0);
+      }
       MappingDocInpassing.append('docid', $('#inpassingDocId').val());
       Swal.fire({
         title: 'Loading...',
@@ -1254,11 +1242,11 @@
       <form id="formInpassingEmployee" method="post">
         @csrf
         <div class="modal-body">
-          <input type="hidden" id="inpassingActiveStatus" name="activestatus">
-          <input type="hidden" id="endpointInpassing">
-          <input type="hidden" name="docid" id="inpassingDocId" placeholder="docid">
-          <input type="hidden" id="permissionApprovalInpassing" placeholder="permission">
-          <input type="hidden" id="endpointInpassingMapping">
+          <input type="text" id="inpassingActiveStatus" name="activestatus">
+          <input type="text" id="endpointInpassing">
+          <input type="text" name="docid" id="inpassingDocId" placeholder="docid">
+          <input type="text" id="permissionApprovalInpassing" placeholder="permission">
+          <input type="text" id="endpointInpassingMapping">
           <div class="row">
             <div class="col-md-6">
               <div class="mb-2">
@@ -1282,7 +1270,6 @@
             <a class="evidance-inpassing d-none" href="" data-fancybox><i class="text-info fa-solid fa-cloud-arrow-down"></i></a>
               <button class="btn btn-success btn-sm add-evid-inpass-btn" data-bs-toggle="modal" data-bs-target="#inpassingEvidanceModal" type="button">add file</button>
           </div>
-          <div id="inpassingDocument"></div>
           <div class="row">
             <div class="mb-2 col-md-6">
               <label class="form-label">{{ lang('Start Date') }}</label>

@@ -56,53 +56,23 @@
   $('#document').ready(function(){
     $('#formDecline').submit(function(e){
         e.preventDefault();
-        const form = $(this);
-        const formData = new FormData();
-        formData.append('id', $('#periode_penggajian_id').val());
-        formData.append('reason', $('#reasonDecline').val());
-        formData.append('status', 8);
         $('#DeclineModal').modal('hide');
         loading();
         $.ajax({
-            url: apiUrl + '/periode-penggajian',
+            url: apiUrl + '/reset-periode/' + $('#periode_penggajian_id').val(),
             type: 'post',
-            data: formData,
+            data: {
+              reason: $('#reasonDecline').html(),
+            },
             contentType: false,
             processData: false,
             success: function(response){
-                let penggajian = response.data.penggajian;
-                let ajaxRequests = [];
-
-                $.each(penggajian, function(index, item){
-                    let ajaxRequest = $.ajax({
-                        url: apiUrl + '/penggajian',
-                        type: 'post',
-                        data: {
-                            id: item.id,
-                            periode_penggajian_id: item.periode_penggajian_id,
-                            user_id: item.user_id,
-                            status: 1
-                        }
-                    });
-
-                    ajaxRequests.push(ajaxRequest);
-                });
-
-                Promise.all(ajaxRequests)
-                    .then(function(responses) {
-                        Swal.close();
-                        toastr.success('Periode has been reset');
-                        $('#DeclineModal').modal('hide');
-                        location.reload();
-                    })
-                    .catch(function(errors) {
-                        toastr.error('Data failed to reset');
-                        Swal.close();
-                        $('#DeclineModal').modal('show');
-                    });
+              Swal.close();
+              toastr.success('Data has been reset');
             },
             error: function(error){
-                toastr.error('Data failed to reset');
+              Swal.close();
+              toastr.error('Data failed to reset');
             }
         });
     });
