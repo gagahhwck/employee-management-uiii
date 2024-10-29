@@ -1242,11 +1242,11 @@
       <form id="formInpassingEmployee" method="post">
         @csrf
         <div class="modal-body">
-          <input type="text" id="inpassingActiveStatus" name="activestatus">
-          <input type="text" id="endpointInpassing">
-          <input type="text" name="docid" id="inpassingDocId" placeholder="docid">
-          <input type="text" id="permissionApprovalInpassing" placeholder="permission">
-          <input type="text" id="endpointInpassingMapping">
+          <input type="hidden" id="inpassingActiveStatus" name="activestatus">
+          <input type="hidden" id="endpointInpassing">
+          <input type="hidden" name="docid" id="inpassingDocId" placeholder="docid">
+          <input type="hidden" id="permissionApprovalInpassing" placeholder="permission">
+          <input type="hidden" id="endpointInpassingMapping">
           <div class="row">
             <div class="col-md-6">
               <div class="mb-2">
