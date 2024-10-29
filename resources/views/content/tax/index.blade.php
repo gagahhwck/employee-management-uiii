@@ -70,6 +70,7 @@
             success: function(response){
               Swal.close();
               toastr.success('Data has been reset');
+              location.reload();
             },
             error: function(error){
               Swal.close();
