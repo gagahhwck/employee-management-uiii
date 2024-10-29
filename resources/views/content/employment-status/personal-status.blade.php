@@ -91,7 +91,6 @@
         type: 'GET',
         success: function(response){
           Swal.close();
-          console.log(response.data[0]);
           $('.pdf-classification').attr('src', response.data[0].docurl);
           $('#title-classification-detail').text('Employee Classification Document');
           $('#classificationDetailModal').modal('show');
@@ -114,13 +113,7 @@
       $('#classificationServantNip').val($(this).data('civil_servant'));
       $('#classificationNidnK').val($(this).data('inst_number'));
       $('#permissionApprovalClassification').val($(this).data('permission'));
-      Swal.fire({
-        title: 'Loading...',
-        allowOutsideClick: false,
-        didOpen: () => {
-          Swal.showLoading()
-        },
-      });
+      loading();
       $.ajax({
         url: apiUrl + '/f0ea47a99c8f6b9d420bbfa284ba5c2d/0/'+$(this).data("status_history_id")+'/0/'+$(this).data("id"),
         type: 'GET',
@@ -453,25 +446,59 @@
       $('#permissionApprovalInpassing').val($(this).data('permission_inpassing'));
       $('#endpointInpassing').val('/0ddc7b631a09aeef5ab174d68be236f2');
       $('#endpointInpassingMapping').val('/d8d6fb0ba14ff1be59151d13ec97baa6');
-      Swal.fire({
-        title: 'Loading...',
-        allowOutsideClick: false,
-        didOpen: () => {
-          Swal.showLoading()
-        },
+      loading();
+      $.ajax({
+        url: apiUrl + '/451e7d5daeb8e7fe3f3e904d51cf0afe/' + $(this).data('rank_id')
       });
       $.ajax({
         url: apiUrl + '/af242c955b79a62d78df57ea84168e42/'+$(this).data('id')+'/0/1',
         type: 'GET',
         success: function(response){
           Swal.close();
-          console.log(response);
           $('#inpassingModal').modal('show');
           if (response.data.length > 0) {
             $('#existRankHistory').val(response.data[0].employmentrankfunctionhistoryid);
           }
         }
-      })
+      });
+    });
+
+    $('.edit-inpassing').click(function(){
+      $('#title-inpassing').text('Edit Inpassing and Promotion');
+      $('#btn-submit-inpassing').text('Update');
+      $('#btn-submit-inpassing').addClass('btn-warning');
+      $('#endpointInpassing').val('/2b3f3b26fd2f7cd2ffcac5aa21a0226d');
+      $('#endpointInpassingMapping').val('/1de4195c9938c964df12f52e57efa6c8');
+      loading();
+      $.ajax({
+        url: apiUrl + '/af242c955b79a62d78df57ea84168e42/' + $(this).data('inpassing_identity_number') +'/'+ $(this).data('rank_history_id') + '/1',
+        type: 'GET',
+        success: function(res){
+          resData = res.data[0];
+          $.ajax({
+            url: apiUrl + '/451e7d5daeb8e7fe3f3e904d51cf0afe/0/' + resData.employmentrankfunctionhistoryid + '/0/' + resData.employeeidentitynumber,
+            type: 'GET',
+            success: function(r){
+              Swal.close();
+              docData = r.data[0];
+              console.log(docData);
+              $('#inpassingDocId').val(docData.docid);
+              $('.evidance-inpassing').attr('href', docData.docurl);
+              if (docData.docurl) {
+                $('.evidance-inpassing').removeClass('d-none');
+              }
+              $('#inpassingModal').modal('show');
+            }
+          });
+          $('#inpassingActiveStatus').val(resData.activestatus);
+          $('#inpassingName').val(resData.fullname);
+          $('#inpassingNrp').val(resData.employeeidentifynumber);
+          $('#inpassingRank').html('<option value="'+resData.employmentrankid+'" selected>'+resData.employmentrankname+'</option>');
+          $('#inpassingStartDate').val(resData.startdate.split(' ')[0]);
+          $('#inpassingEndDate').val(resData.enddate ? resData.enddate.split(' ')[0] : '');
+          $('#inpassingEndDate').attr('readonly', false);
+        }
+      });
     });
 
     $('.btn-close-evid-inpass').on('click', function() {
@@ -526,7 +553,9 @@
       DataInpassing.append('employmentrankid', $('#inpassingRank').val());
       DataInpassing.append('startdate', $('#inpassingStartDate').val());
       DataInpassing.append('enddate', $('#inpassingEndDate').val() ?? "");
-      DataInpassing.append('activestatus', $('#inpassingActiveStatus').val());
+      if ($('#inpassingEndDate').val()) {
+        DataInpassing.append('activestatus', 0);
+      }
       MappingDocInpassing.append('docid', $('#inpassingDocId').val());
       Swal.fire({
         title: 'Loading...',
@@ -938,7 +967,10 @@
                 <td>{!! $item->approvalstatus == '1' ? '<span class="badge bg-success">Approved</span>' : '<span class="badge bg-danger">Decline</span>'!!}</td>
                 <td>{!! $item->activestatus == '1' ? '<span class="badge bg-success">Active</span>' : '<span class="badge bg-danger">Not Active</span>'!!}</td>
                 <td>
-                  <button class="btn">
+                  <button class="btn edit-inpassing"
+                    data-rank_history_id="{{ $item->employmentrankfunctionhistoryid }}"
+                    data-inpassing_identity_number="{{ $item->employeeidentitynumber }}"
+                    data-inpassing_identify_number="{{ $item->employeeidentifynumber }}">
                     <i class="text-warning fa-solid fa-pen-to-square"></i>
                   </button>
                 </td>
@@ -1210,11 +1242,11 @@
       <form id="formInpassingEmployee" method="post">
         @csrf
         <div class="modal-body">
-          <input type="hidden" id="inpassingActiveStatus" name="activestatus">
-          <input type="hidden" id="endpointInpassing">
-          <input type="hidden" name="docid" id="inpassingDocId" placeholder="docid">
-          <input type="hidden" id="permissionApprovalInpassing" placeholder="permission">
-          <input type="hidden" id="endpointInpassingMapping">
+          <input type="text" id="inpassingActiveStatus" name="activestatus">
+          <input type="text" id="endpointInpassing">
+          <input type="text" name="docid" id="inpassingDocId" placeholder="docid">
+          <input type="text" id="permissionApprovalInpassing" placeholder="permission">
+          <input type="text" id="endpointInpassingMapping">
           <div class="row">
             <div class="col-md-6">
               <div class="mb-2">

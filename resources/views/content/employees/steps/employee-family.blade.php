@@ -20,13 +20,13 @@
   <div class="table-responsive">
     <table class="table table-striped table-hover">
         <thead class="table-dark">
-            <tr>
+            <tr class="text-center">
                 <th>{{ lang('Family Status') }}</th>
                 <th>{{ lang('Full Name') }}</th>
                 <th>{{ lang('Gender') }}</th>
                 <th>{{ lang('Age Yr') }}</th>
-                <th class="text-center">{{ lang('Approval Status') }}</th>
-                <th class="text-center">{{ lang('Active Status') }}</th>
+                <th>{{ lang('Approval Status') }}</th>
+                <th>{{ lang('Active Status') }}</th>
                 <th>{{ lang('Action') }}</th>
             </tr>
         </thead>
@@ -59,6 +59,7 @@
                 data-birth_certificate_number="{{ $item->birth_certificate_number }}"
                 data-family_card_number="{{ $item->family_card_number }}"
                 data-death_date="{{ date('Y-m-d', strtotime($item->death_date ?? "")) }}"
+                {{-- data-allowance="{{ $item->allowance }}" --}}
                 data-bs-toggle="modal" data-bs-target="#familyModal">
                 <i class="text-warning fas fa-pen"></i>
               </button>
@@ -102,6 +103,7 @@
                 <th>{{ lang('Married Status') }}</th>
                 <th>{{ lang('Date') }}</th>
                 <th>{{ lang('Document') }}</th>
+                <th>{{ lang('Allowance') }}</th>
                 <th class="text-center">{{ lang('Approval Status') }}</th>
                 <th class="text-center">{{ lang('Active Status') }}</th>
                 <th>{{ lang('Action') }}</th>
@@ -118,6 +120,19 @@
               @else
                   <a class="btn btn-sm btn-secondary" href="{{ $item->document_url }}"><i class="fas fa-file"></i></a>
               @endif
+            </td>
+            <td>
+              {{-- <label class="switch switch-primary">
+                <input type="checkbox" class="switch-input" {{ $item->partner_allowance == 1 ? 'checked' : '' }}>
+                <span class="switch-toggle-slider">
+                  <span class="switch-on">
+                    <i class="bx bx-check"></i>
+                  </span>
+                  <span class="switch-off">
+                    <i class="bx bx-x"></i>
+                  </span>
+                </span>
+              </label> --}}
             </td>
             <td class="text-center">
               {!! $item->approval_status == 1 ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}
