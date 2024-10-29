@@ -453,25 +453,66 @@
       $('#permissionApprovalInpassing').val($(this).data('permission_inpassing'));
       $('#endpointInpassing').val('/0ddc7b631a09aeef5ab174d68be236f2');
       $('#endpointInpassingMapping').val('/d8d6fb0ba14ff1be59151d13ec97baa6');
-      Swal.fire({
-        title: 'Loading...',
-        allowOutsideClick: false,
-        didOpen: () => {
-          Swal.showLoading()
-        },
+      loading();
+      $.ajax({
+        url: apiUrl + '/451e7d5daeb8e7fe3f3e904d51cf0afe/' + $(this).data('rank_id')
       });
       $.ajax({
         url: apiUrl + '/af242c955b79a62d78df57ea84168e42/'+$(this).data('id')+'/0/1',
         type: 'GET',
         success: function(response){
           Swal.close();
-          console.log(response);
           $('#inpassingModal').modal('show');
           if (response.data.length > 0) {
             $('#existRankHistory').val(response.data[0].employmentrankfunctionhistoryid);
           }
         }
-      })
+      });
+    });
+
+    $('.edit-inpassing').click(function(){
+      $('#title-inpassing').text('Edit Inpassing and Promotion');
+      $('#btn-submit-inpassing').text('Update');
+      $('#btn-submit-inpassing').addClass('btn-warning');
+      $('#endpointInpassing').val('/2b3f3b26fd2f7cd2ffcac5aa21a0226d');
+      $('#endpointInpassingMapping').val('/1de4195c9938c964df12f52e57efa6c8');
+      loading();
+      $.ajax({
+        url: apiUrl + '/af242c955b79a62d78df57ea84168e42/' + $(this).data('inpassing_identity_number') +'/'+ $(this).data('rank_history_id') + '/1',
+        type: 'GET',
+        success: function(res){
+          resData = res.data[0];
+          $.ajax({
+            url: apiUrl + '/451e7d5daeb8e7fe3f3e904d51cf0afe/0/' + resData.employmentrankfunctionhistoryid + '/0/' + resData.employeeidentitynumber,
+            type: 'GET',
+            success: function(r){
+              Swal.close();
+              docData = r.data[0];
+              console.log(docData);
+
+              $('#inpassingModal').modal('show');
+            }
+          });
+          $('#inpassingActiveStatus').val(resData.activestatus);
+          $('#inpassingName').val(resData.fullname);
+          $('#inpassingNrp').val(resData.employeeidentifynumber);
+          $('#inpassingRank').html('<option value="'+resData.employmentrankid+'" selected>'+resData.employmentrankname+'</option>');
+          $('#inpassingStartDate').val(resData.startdate.split(' ')[0]);
+          $('#inpassingEndDate').val(resData.enddate ? resData.enddate.split(' ')[0] : '');
+        }
+      });
+      // $.ajax({
+      //   url: apiUrl + '/af242c955b79a62d78df57ea84168e42/'+$(this).data('id')+'/0/1',
+      //   type: 'GET',
+      //   success: function(response){
+      //     Swal.close();
+      //     console.log(response);
+      //     $('#inpassingModal').modal('show');
+      //     if (response.data.length > 0) {
+      //       $('#existRankHistory').val(response.data[0].employmentrankfunctionhistoryid);
+      //     }
+      //   }
+      // });
     });
 
     $('.btn-close-evid-inpass').on('click', function() {
@@ -938,7 +979,10 @@
                 <td>{!! $item->approvalstatus == '1' ? '<span class="badge bg-success">Approved</span>' : '<span class="badge bg-danger">Decline</span>'!!}</td>
                 <td>{!! $item->activestatus == '1' ? '<span class="badge bg-success">Active</span>' : '<span class="badge bg-danger">Not Active</span>'!!}</td>
                 <td>
-                  <button class="btn">
+                  <button class="btn edit-inpassing"
+                    data-rank_history_id="{{ $item->employmentrankfunctionhistoryid }}"
+                    data-inpassing_identity_number="{{ $item->employeeidentitynumber }}"
+                    data-inpassing_identify_number="{{ $item->employeeidentifynumber }}">
                     <i class="text-warning fa-solid fa-pen-to-square"></i>
                   </button>
                 </td>
@@ -1238,6 +1282,7 @@
             <a class="evidance-inpassing d-none" href="" data-fancybox><i class="text-info fa-solid fa-cloud-arrow-down"></i></a>
               <button class="btn btn-success btn-sm add-evid-inpass-btn" data-bs-toggle="modal" data-bs-target="#inpassingEvidanceModal" type="button">add file</button>
           </div>
+          <div id="inpassingDocument"></div>
           <div class="row">
             <div class="mb-2 col-md-6">
               <label class="form-label">{{ lang('Start Date') }}</label>
