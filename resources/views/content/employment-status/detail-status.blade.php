@@ -58,16 +58,22 @@
         data = response.data[0];
         $.get(apiUrl + '/f0ea47a99c8f6b9d420bbfa284ba5c2d/0/' + data.employmentstatushistoryid +'/0/'+ data.employeeidentitynumber , function(res) {
           console.log(res);
-          $('#classificationDocumentId').val(res.data[0].docid);
-          $('#classificationEvidanceTitle').val(res.data[0].docname);
-          $('#classificationEvidanceNumber').val(res.data[0].docnumber);
-          $('#classificationEvidanceType').html(`<option value="${res.data[0].docsubtypemappingid}" selected>${res.data[0].docsubtypename}</option>`);
-          $('#classificationEvidanceDesc').val(res.data[0].docdesc);
-          $('#classificationEvidanceDate').val(res.data[0].docstartdate ? res.data[0].docstartdate.split(' ')[0] : '');
-          $('#classificationDocument').removeClass('d-none');
-          $('#classificationDocument').attr('href', res.data[0].docurl);
-          Swal.close();
-          $('#classificationModal').modal('show');
+          if (res.data.length > 0) {
+            doc = res.data[0];
+            $('#classificationDocumentId').val(doc.docid);
+            $('#classificationEvidanceTitle').val(doc.docname);
+            $('#classificationEvidanceNumber').val(doc.docnumber);
+            $('#classificationEvidanceType').html(`<option value="${doc.docsubtypemappingid}" selected>${doc.docsubtypename}</option>`);
+            $('#classificationEvidanceDesc').val(doc.docdesc);
+            $('#classificationEvidanceDate').val(doc.docstartdate ? doc.docstartdate.split(' ')[0] : '');
+            $('#classificationDocument').removeClass('d-none');
+            $('#classificationDocument').attr('href', doc.docurl);
+            Swal.close();
+            $('#classificationModal').modal('show');
+          } else {
+            Swal.close();
+            $('#classificationModal').modal('show');
+          }
         }).fail(function(xhr, status, error) {
           Swal.close();
           $('#classificationModal').modal('show');
@@ -82,6 +88,7 @@
         $('#classificationNidnK').val(data.instidentitynumber);
         $('#employeeClassificationStatus').html(`<option value="${data.employmentcategoryid}" selected>${data.employmentcategoryname}</option>`);
         $('#classificationActiveStatus').val(data.activestatus);
+        $('#classificationApprovalStatus').val(data.approvalstatus);
         $('#approval-info').removeClass('d-none');
         $('#approval-input').removeClass('d-none');
         $('#endpointStatusHistory').val('/48a5284dd87feb48941873c18eef3f54');
@@ -162,9 +169,7 @@
       dataClassification.append('employmentcategoryid', $('#employeeClassificationStatus').val() ?? ''); // nullable create, update
       dataClassification.append('civilservantnumber', $('#classificationServantNip').val() ?? ''); // nullable create, update
       dataClassification.append('_method', $('#methodStatusHistory').val());
-      if ($('#classificationActiveStatus').val() == '') {
-        dataClassification.append('activestatus', '1');
-      }
+      dataClassification.append('activestatus',$('#classificationActiveStatus').val() ?? ''); // nullable create, update
       docClassification.append('docsubtypemappingid', $('#classificationEvidanceType').val()); // required create
       docClassification.append('name', $('#classificationEvidanceTitle').val()); // required create
       docClassification.append('number', $('#classificationEvidanceNumber').val()); // nullable create
@@ -235,6 +240,41 @@
         },
         error: function(xhr, status, error) {
           Swal.close();
+        }
+      });
+    });
+
+    $('#classificationApprovalStatus').change(function(){
+      loading();
+      $.ajax({
+        url: apiUrl + '/4b341b52e3424df25a5f173a01e421c2',
+        type: 'POST',
+        data: {
+          employmentstatushistoryid: $('#employmentStatusHistoryId').val(),
+          approvalstatus: $(this).val(),
+          approvaldate: new Date().toISOString().split('T')[0],
+          approvalcomment: 'APPROVED',
+          _method: 'PUT'
+        },
+        success: function(response){
+          Swal.close();
+          Swal.fire({
+            icon: 'success',
+            title: 'Success',
+            text: 'Approval Status Successfully Updated',
+            showConfirmButton: false,
+            timer: 1500
+          });
+        },
+        error: function(res){
+          Swal.close();
+          Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: 'Failed to update approval status',
+            showConfirmButton: false,
+            timer: 1500
+          });
         }
       });
     });
@@ -348,7 +388,7 @@
                 <td>{{ $item->startdate ? date('d M Y', strtotime($item->startdate)) : '-' }}</td>
                 <td>{{ $item->duration ?? '-' }}</td>
                 <td>{!! $item->approvalstatus === null ? '<span class="badge bg-secondary">-</span>' : ($item->approvalstatus == '1' ? '<span class="badge bg-success">Approved</span>' : '<span class="badge bg-danger">Decline</span>') !!}</td>
-                <td>{!! $item->activestatus === null ? '<span class="badge bg-secondary">-</span>' : ($item->activestatus == '1' ? '<span class="badge bg-success">Approved</span>' : '<span class="badge bg-danger">Decline</span>') !!}</td>
+                <td>{!! $item->activestatus === null ? '<span class="badge bg-secondary">-</span>' : ($item->activestatus == '1' ? '<span class="badge bg-success">Active</span>' : '<span class="badge bg-danger">Not Active</span>') !!}</td>
                 <td>
                   <button class="btn edit-classification"
                   data-employee_identity="{{ $item->employeeidentitynumber }}"

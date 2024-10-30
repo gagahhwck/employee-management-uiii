@@ -61,7 +61,7 @@
             <div class="col-md-6">
               <div class="mb-2">
                 <label class="form-label">{{ lang('Approval Status') }}</label>
-                <select class="form-select" name="" id="">
+                <select class="form-select" name="approvalstatus" id="classificationApprovalStatus">
                   <option value="">{{ lang('Select') }}</option>
                   <option value="1">{{ lang('Approve') }}</option>
                   <option value="0">{{ lang('Reject') }}</option>
