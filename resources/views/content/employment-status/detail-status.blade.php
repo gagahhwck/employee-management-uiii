@@ -82,6 +82,8 @@
         $('#classificationNidnK').val(data.instidentitynumber);
         $('#employeeClassificationStatus').html(`<option value="${data.employmentcategoryid}" selected>${data.employmentcategoryname}</option>`);
         $('#classificationActiveStatus').val(data.activestatus);
+        $('#approval-info').removeClass('d-none');
+        $('#approval-input').removeClass('d-none');
         $('#endpointStatusHistory').val('/48a5284dd87feb48941873c18eef3f54');
         $('#endpointDocumentStatusHistory').val('/b9a9439be9bdf379c1779f598f78dbe8');
         $('#endpointEmployeeStatusDocument').val('/38c50bf1509b6c36a6f57028ce9ed432');
