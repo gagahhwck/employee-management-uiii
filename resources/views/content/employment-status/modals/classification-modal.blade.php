@@ -1,0 +1,146 @@
+<div class="modal fade" id="classificationModal" data-bs-backdrop="static">
+  <div class="modal-dialog modal-xl">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 id="title-classification"></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form id="formClassificationEmployee" method="post">
+        @csrf
+        <input type="hidden" name="employmentstatushistoryid" id="employmentStatusHistoryId">
+        <input type="hidden" id="endpointStatusHistory">
+        <input type="hidden" id="endpointDocumentStatusHistory">
+        <input type="hidden" id="endpointEmployeeStatusDocument">
+        <input type="hidden" id="methodStatusHistory">
+        <div class="modal-body">
+          <div class="row">
+            <div class="col-md-6">
+              <div class="mb-2">
+                <label class="form-label">{{ lang('Name') }}</label>
+                <input class="form-control" type="text" id="classificationName" readonly>
+                <input type="hidden" id="employeeIdentity">
+              </div>
+              <div class="mb-2">
+                <label class="form-label">{{ lang('Status').' '.lang('Employee') }} <span class="text-danger">*</span></label>
+                <select class="form-select" name="employmentcategoryid" id="employeeClassificationStatus"></select>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="mb-2">
+                <label class="form-label">{{ lang('Employee').' '.lang('Classification').' '.lang('Detail') }} <span class="text-danger">*</span></label>
+                <select class="form-select" name="employmentstatusid" id="employeeClassificationDetails"></select>
+              </div>
+              <div class="mb-2">
+                <label class="form-label"></label>{{ lang('Work Start Date') }} <span class="text-danger">*</span></label>
+                <input class="form-control" type="date" id="classificationStartDate" name="start_date">
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-lg-4 col-md-6">
+              <div class="mb-2">
+                <label class="form-label">{{ lang('NRP') }} <span class="text-danger">*</span></label>
+                <input class="form-control" type="number" name="employeeidentifynumber" id="classificationNrp" readonly pattern="\d*" maxlength="14">
+                <small class="feedback-nrp"></small>
+              </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+              <div class="mb-2">
+                <label class="form-label servant-nip">NIP PNS</label>
+                <input class="form-control" type="number" id="classificationServantNip" name="civilservantnumber">
+              </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+              <div class="mb-2">
+                <label class="form-label">{{ lang('NIDN/NIDK/NITK') }}</label>
+                <input class="form-control" type="number" name="instidentitynumber" id="classificationNidnK">
+              </div>
+            </div>
+          </div>
+          <div class="row d-none" id="approval-input">
+            <div class="col-md-6">
+              <div class="mb-2">
+                <label class="form-label">{{ lang('Approval Status') }}</label>
+                <select class="form-select" name="" id="">
+                  <option value="1">{{ lang('Approve') }}</option>
+                  <option value="0">{{ lang('Reject') }}</option>
+                </select>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="mb-2">
+                <label class="form-label">{{ lang('Active Status') }}</label>
+                <select class="form-select" name="active_status" id="classificationActiveStatus">
+                  <option value="1">{{ lang('Active') }}</option>
+                  <option value="0">{{ lang('Not Active') }}</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="d-none" id="approval-info">
+            <h5>{{ lang('Approval Info') }}</h5>
+            <div class="row">
+              <div class="col-md-6">
+                <div class="mb-2">
+                  <label class="form-label">{{ lang('Date') }}</label>
+                  <span></span>
+                </div>
+                <div class="mb-2">
+                  <label class="form-label">{{ lang('Notes') }}</label>
+                  <span></span>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="mb-2">
+                  <label class="form-label">{{ lang('Approved').'/'.lang('Rejected'.' '.lang('by')) }}</label>
+                  <span></span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="border border-2 border-dark px-3 pt-2 mb-3">
+            <h5>{{ lang('Evidance') }}</h5>
+            <input type="hidden" name="docid" id="classificationDocumentId">
+            <div class="row" id="evidanceForm">
+              <div class="col-md-6">
+                <div class="mb-2">
+                  <label class="form-label">{{ lang('Evidance').' '.lang('Title') }} <span class="text-danger">*</span></label>
+                  <input class="form-control" type="text" name="name" id="classificationEvidanceTitle" placeholder="{{ lang('EVIDANCE TITLE') }}" oninput="this.value = this.value.toUpperCase()">
+                </div>
+                <div class="mb-2">
+                  <label class="form-label">{{ lang('Evidance').' '.lang('Number') }} <span class="text-danger">*</span></label>
+                  <input class="form-control" type="text" name="number" id="classificationEvidanceNumber" placeholder="{{ lang('EVIDANCE NUMBER') }}" oninput="this.value = this.value.toUpperCase()">
+                </div>
+                <div class="mb-2">
+                  <label class="form-label">{{ lang('Evidance').' '.lang('Type') }} <span class="text-danger">*</span></label>
+                  <select class="form-select" name="docsubtypemappingid" id="classificationEvidanceType"></select>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="mb-2">
+                  <label class="form-label">{{ lang('Evidance').' '.lang('Date') }}</label>
+                  <input class="form-control" type="date" name="start_date" id="classificationEvidanceDate" value="{{ date('Y-m-d') }}">
+                </div>
+                <div class="mb-2">
+                  <label class="form-label">{{ lang('Evidance') }} <span class="text-danger">*</span></label>
+                  <div class="input-group">
+                    <input class="form-control" type="file" name="url" id="classificationEvidanceFile">
+                    <a class="btn btn-secondary d-none" id="classificationDocument" href=""><i class="fa-solid fa-cloud-arrow-down"></i></a>
+                  </div>
+                </div>
+                <div class="mb-2">
+                  <label class="form-label">{{ lang('Evidance').' '.lang('Description') }}</label>
+                  <textarea class="form-control" name="desc" id="classificationEvidanceDesc"></textarea>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="text-center">
+            <button class="btn btn-sm btn-label-secondary" type="button" data-bs-dismiss="modal" aria-label="Close">{{ lang('Close') }}</button>
+            <button class="btn btn-sm" id="btn-submit-classification" type="submit"></button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

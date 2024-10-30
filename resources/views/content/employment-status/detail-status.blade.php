@@ -37,124 +37,66 @@
     table_datatable('#academic-table');
     table_datatable('#inpassing-table');
 
-    $('.add-classification').on('click', function() {
-      $('#title-classification').text('Add Employee Classification Details');
-      $('#btn-submit-classification').text('Save');
+    // MODAL SECTION
+    $('#add-classification').click(function(){
+      $('#classificationName').val($(this).data('employee_name'));
+      $('#classificationNrp').val($(this).data('employee_identify'));
+      $('#employeeIdentity').val($(this).data('employee_identity'));
+      $('#endpointStatusHistory').val('/264e2674d0df7a97d6613775e5d50de4');
+      $('#endpointDocumentStatusHistory').val('/d0d381539195952bebe3518c56db64da');
+      $('#endpointEmployeeStatusDocument').val('/5c99d26b5320d28a5893593d34b244ee');
+      $('#methodStatusHistory').val('POST');
+      $('#title-classification').text(`{{ lang('Add').' '.lang('Employee').' '.lang('Classification') }}`);
+      $('#btn-submit-classification').text(`{{ lang('Submit') }}`);
       $('#btn-submit-classification').addClass('btn-primary');
-      $('#classificationStatusId').val($(this).data('status_history_id'));
-      $('#employeeIdentityNumber').val($(this).data('id'));
-      $('#classificationName').val($(this).data('name'));
-      $('#classificationNrp').val($(this).data('identify'));
-      if ($('#classificationNrp').val() == '') {
-        $('#classificationNrp').attr('readonly', false);
-      }
-      if ($(this).data('permission')) {
-        $('#classificationActiveStatus').val(1);
-      } else {
-        $('#classificationActiveStatus').val(0);
-      }
-      $('#classificationDocId').val('');
-      $('#employeeClassificationDetails').html('');
-      $('#employeeClassificationStatus').html('');
-      $('#classificationStartDate').val('');
-      $('#classificationServantNip').val('');
-      $('#classificationNidnK').val('');
-      $('#permissionApprovalClassification').val($(this).data('permission'));
-      $('#methodClassification').val('POST');
-      $('#endpointClassification').val('/264e2674d0df7a97d6613775e5d50de4');
-      $('#endpointClassficationMapping').val('/5c99d26b5320d28a5893593d34b244ee');
-      Swal.fire({
-        title: 'Loading...',
-        allowOutsideClick: false,
-        didOpen: () => {
-          Swal.showLoading()
-        },
-      });
-      $.ajax({
-        url: apiUrl + '/d07209edfe3cc7eff70dee0985469658/'+$(this).data('id')+'/0/1',
-        type: 'GET',
-        success: function(response){
-          Swal.close();
-          console.log(response);
-          $('#classificationModal').modal('show');
-          if (response.data.length > 0) {
-            $('#existStatusHistory').val(response.data[0].employmentstatushistoryid);
-          }
-        }
-      })
+      $('#classificationModal').modal('show');
     });
 
     $('.edit-classification').click(function(){
-      $('#title-classification').text('Edit Employee Classification Details');
-      $('#btn-submit-classification').text('Save');
-      $('#btn-submit-classification').addClass('btn-warning');
-      $('#classificationName').val($(this).data('name'));
-      $('#classificationNrp').val($(this).data('identify'));
-      if ($('#classificationNrp').val() == '') {
-        $('#classificationNrp').attr('readonly', false);
-      }
-      $('#employeeClassificationDetails').html('<option value='+$(this).data("employee_type")+' selected>'+$(this).data("employee_type_name")+'</option>');
-      $('#employeeClassificationStatus').html('<option value='+$(this).data("employee_status")+' selected>'+$(this).data("employee_status_name")+'</option>');
-      $('#classificationStartDate').val($(this).data('start_date'));
-      $('#classificationServantNip').val($(this).data('civil_servant'));
-      $('#classificationNidnK').val($(this).data('inst_number'));
-      $('#permissionApprovalClassification').val($(this).data('permission'));
-      Swal.fire({
-        title: 'Loading...',
-        allowOutsideClick: false,
-        didOpen: () => {
-          Swal.showLoading()
-        },
-      });
-      $.ajax({
-        url: apiUrl + '/f0ea47a99c8f6b9d420bbfa284ba5c2d/0/'+$(this).data("status_history_id")+'/0/'+$(this).data("id"),
-        type: 'GET',
-        success: function(response){
-          $('#classificationDocId').val(response.data[0].docid);
-          $('.evidance-exist').attr('href', response.data[0].docurl);
-          if (response.data.length) {
-            $('.evidance-exist').removeClass('d-none');
-          }
+      loading();
+      $.get(apiUrl + '/d07209edfe3cc7eff70dee0985469658/' + $(this).data('employee_identity') +'/'+ $(this).data('status_history_id') , function(response) {
+        data = response.data[0];
+        $.get(apiUrl + '/f0ea47a99c8f6b9d420bbfa284ba5c2d/0/' + data.employmentstatushistoryid +'/0/'+ data.employeeidentitynumber , function(res) {
+          console.log(res);
+          $('#classificationDocumentId').val(res.data[0].docid);
+          $('#classificationEvidanceTitle').val(res.data[0].docname);
+          $('#classificationEvidanceNumber').val(res.data[0].docnumber);
+          $('#classificationEvidanceType').html(`<option value="${res.data[0].docsubtypemappingid}" selected>${res.data[0].docsubtypename}</option>`);
+          $('#classificationEvidanceDesc').val(res.data[0].docdesc);
+          $('#classificationEvidanceDate').val(res.data[0].docstartdate ? res.data[0].docstartdate.split(' ')[0] : '');
+          $('#classificationDocument').removeClass('d-none');
+          $('#classificationDocument').attr('href', res.data[0].docurl);
           Swal.close();
           $('#classificationModal').modal('show');
-        }
-      })
-      $('#methodClassification').val('PUT');
-      $('#endpointClassification').val('/48a5284dd87feb48941873c18eef3f54');
-      $('#endpointClassficationMapping').val('/38c50bf1509b6c36a6f57028ce9ed432');
+        }).fail(function(xhr, status, error) {
+          Swal.close();
+          $('#classificationModal').modal('show');
+        });
+        $('#employmentStatusHistoryId').val(data.employmentstatushistoryid);
+        $('#classificationName').val(data.fullname);
+        $('#classificationNrp').val(data.employeeidentifynumber);
+        $('#employeeIdentity').val(data.employeeidentitynumber);
+        $('#employeeClassificationDetails').html(`<option value="${data.employmentstatusid}" selected>${data.employmentstatusname}</option>`);
+        $('#classificationStartDate').val(data.startdate ? data.startdate.split(' ')[0] : '');
+        $('#classificationServantNip').val(data.civilservantnumber);
+        $('#classificationNidnK').val(data.instidentitynumber);
+        $('#employeeClassificationStatus').html(`<option value="${data.employmentcategoryid}" selected>${data.employmentcategoryname}</option>`);
+        $('#classificationActiveStatus').val(data.activestatus);
+        $('#endpointStatusHistory').val('/48a5284dd87feb48941873c18eef3f54');
+        $('#endpointDocumentStatusHistory').val('/b9a9439be9bdf379c1779f598f78dbe8');
+        $('#endpointEmployeeStatusDocument').val('/38c50bf1509b6c36a6f57028ce9ed432');
+        $('#methodStatusHistory').val('PUT');
+        $('#title-classification').text(`{{ lang('Edit').' '.lang('Employee').' '.lang('Classification') }}`);
+        $('#btn-submit-classification').text(`{{ lang('Update') }}`);
+        $('#btn-submit-classification').addClass('btn-warning');
+      }).fail(function(xhr, status, error) {
+        Swal.close();
+        $('#classificationModal').modal('show');
+      });
     });
+    // END MODAL SECTION
 
-    $('#employeeClassificationDetails').select2(data_select2({
-      placeholder: 'Employee Cassification Details',
-      dropdownParent: '#classificationModal',
-      url: apiUrl + '/b26a98ce2dcf27a19d94ffc201d1b328/0/0/1',
-      callback: (response) => response.data.map(function(item) {
-        return {
-            id: item.id,
-            text: item.name,
-        }
-      })
-    }));
-
-    $('.add-evid-class-btn').click(function(){
-      $('#methodEvidClassification').val('post');
-      $('.title-evidClassfi').html('Add Evidance');
-      $('.btn-evid-classfi-submit').html('Save');
-      $('.btn-evid-classfi-submit').addClass('btn-primary');
-    });
-
-    $('#classificationEvidanceType').select2(data_select2({
-      placeholder: 'Select',
-      dropdownParent: '#classificationEvidanceModal',
-      url: apiUrl + '/9ceb82c25327fa265a4212fa4d07711e/2/0/4',
-      callback: (response) => response.data.map(function(item) {
-          return {
-              id: item.docsubtypemappingid,
-              text: item.docsubtypename,
-          }
-      })
-    }));
-
+    // SELECT2 SECTION
     $('#employeeClassificationStatus').select2(data_select2({
       placeholder: 'Employee Status',
       dropdownParent: '#classificationModal',
@@ -177,304 +119,22 @@
       }
     });
 
-    $('#classificationNrp').keyup(function() {
-      let inputNrp = $(this).val();
-      inputNrp = inputNrp.replace(/[^0-9]/g, '');
-
-      if (inputNrp.length > 14) {
-        $('#classificationNrp').addClass('is-invalid');
-        $('.feedback-nrp').addClass('text-danger');
-        $('.feedback-nrp').html('NRP tidak boleh lebih dari 14 karakter');
-      } else {
-        $('#classificationNrp').removeClass('is-invalid');
-        $.ajax({
-          url: apiUrl + '/d07209edfe3cc7eff70dee0985469658/0/0/all/' + $(this).val(),
-          type: 'GET',
-          success: function(response){
-            if (response.data.length > 0) {
-              $('.feedback-nrp').html('NRP sudah digunakan');
-              $('.feedback-nrp').addClass('text-danger');
-              $('.feedback-nrp').removeClass('text-success');
-            } else {
-              $('.feedback-nrp').html('NRP dapat digunakan');
-              $('.feedback-nrp').addClass('text-success');
-              $('.feedback-nrp').removeClass('text-danger');
-            }
-          }
-        })
-      }
-    });
-
-    $('.btn-close-evid-class').on('click', function() {
-      $('#classificationEvidanceModal').modal('hide');
-      $('#classificationModal').modal('show');
-    });
-
-    $('#formClassificationEmployee').submit(function(e){
-      e.preventDefault();
-      const form = $(this);
-      const DataClassification = new FormData();
-      const MappingDocClassification = new FormData();
-      const ApprovalClassification = new FormData();
-      const nonactiveExistStatusHistory = new FormData();
-      DataClassification.append('employeeidentitynumber', $('#employeeIdentityNumber').val());
-      DataClassification.append('employeeidentifynumber', $('#classificationNrp').val());
-      DataClassification.append('employmentstatusid', $('#employeeClassificationDetails').val());
-      DataClassification.append('startdate', $('#classificationStartDate').val());
-      DataClassification.append('activestatus', $('#classificationActiveStatus').val());
-      DataClassification.append('employmentcategoryid', $('#employeeClassificationStatus').val());
-      DataClassification.append('civilservantnumber', $('#classificationServantNip').val());
-      DataClassification.append('instidentitynumber', $('#classificationNidnK').val());
-      MappingDocClassification.append('docid', $('#classificationDocId').val());
-      Swal.fire({
-        title: 'Loading...',
-        allowOutsideClick: false,
-        didOpen: () => {
-          Swal.showLoading()
-        },
-      });
-      $.ajax({
-        url: apiUrl + $('#endpointClassification').val(),
-        type: 'POST',
-        data: DataClassification,
-        contentType: false,
-        processData: false,
-        success: function(response){
-          MappingDocClassification.append('employmentstatushistoryid', response.employmentstatushistoryid);
-          ApprovalClassification.append('employmentstatushistoryid', response.employmentstatushistoryid);
-          ApprovalClassification.append('approvalstatus', 1);
-          ApprovalClassification.append('approvaldate', "{{ now() }}");
-          ApprovalClassification.append('approvalcomment', 'OK');
-          ApprovalClassification.append('activestatus', 1);
-          ApprovalClassification.append('_method', 'PUT');
-          let messageResponse = response.message;
-          // approved status if admin
-          if ($('#permissionApprovalClassification').val() == '1') {
-            $.ajax({
-              url : apiUrl + '/4b341b52e3424df25a5f173a01e421c2',
-              type: 'POST',
-              data: ApprovalClassification,
-              contentType: false,
-              processData: false,
-              success: function(response){
-                console.log(response);
-              }
-            })
-          }
-          // if data exist status active
-          if ($('#existStatusHistory').val()) {
-            nonactiveExistStatusHistory.append('activestatus', 0);
-            nonactiveExistStatusHistory.append('enddate', "{{ now() }}");
-            nonactiveExistStatusHistory.append('employmentstatushistoryid', $('#existStatusHistory').val());
-            nonactiveExistStatusHistory.append('_method', 'PUT');
-            $.ajax({
-              url: apiUrl + '/54cf91b5670fd7c3e85332beff4bbcbc',
-              type: 'post',
-              data: nonactiveExistStatusHistory,
-              contentType: false,
-              processData: false,
-              success: function(response){
-                console.log(response);
-              }
-            })
-          }
-          $.ajax({
-            url: apiUrl + $('#endpointClassficationMapping').val(),
-            type: 'POST',
-            data: MappingDocClassification,
-            contentType: false,
-            processData: false,
-            success: function(response){
-              Swal.close();
-              Swal.fire({
-                position: "center",
-                icon: "success",
-                title: messageResponse,
-                showConfirmButton: false,
-                timer: 1500
-              });
-              location.reload();
-            },
-            error: function(res){
-              Swal.close();
-              $.each((JSON.parse(res.responseText).data), function(i, e) {
-                toastr.error(e);
-                if (!$(form).find("[name='" + i + "']").hasClass('is-invalid')) {
-                  $(form).find("[name='" + i + "']").addClass('is-invalid');
-                  $(form).find("[name='" + i + "']").siblings('.invalid-feedback').html(e);
-                  if ($(form).find("[name='" + i + "']").is(':radio')) {
-                      $(form).find("[name='" + i + "']").parent().parent()
-                          .siblings(
-                              '.invalid-feedback').html(e);
-                  }
-                  if ($(form).find("[name='" + i + "']").is(':checkbox')) {
-                      $(form).find("[name='" + i + "']").parent().parent()
-                          .siblings(
-                              '.invalid-feedback').html(e);
-                  }
-                  if (focus) {
-                      $(form).find("[name='" + i + "']").focus();
-                      focus = false;
-                  }
-                }
-              });
-            }
-          })
-        },
-        error: function(res){
-          Swal.close();
-          $.each((JSON.parse(res.responseText).data), function(i, e) {
-            toastr.error(e);
-            if (!$(form).find("[name='" + i + "']").hasClass('is-invalid')) {
-              $(form).find("[name='" + i + "']").addClass('is-invalid');
-              $(form).find("[name='" + i + "']").siblings('.invalid-feedback').html(e);
-              if ($(form).find("[name='" + i + "']").is(':radio')) {
-                  $(form).find("[name='" + i + "']").parent().parent()
-                      .siblings(
-                          '.invalid-feedback').html(e);
-              }
-              if ($(form).find("[name='" + i + "']").is(':checkbox')) {
-                  $(form).find("[name='" + i + "']").parent().parent()
-                      .siblings(
-                          '.invalid-feedback').html(e);
-              }
-              if (focus) {
-                  $(form).find("[name='" + i + "']").focus();
-                  focus = false;
-              }
-            }
-          });
+    $('#employeeClassificationDetails').select2(data_select2({
+      placeholder: 'Employee Cassification Details',
+      dropdownParent: '#classificationModal',
+      url: apiUrl + '/b26a98ce2dcf27a19d94ffc201d1b328/0/0/1',
+      callback: (response) => response.data.map(function(item) {
+        return {
+            id: item.id,
+            text: item.name,
         }
       })
-    })
+    }));
 
-    $('#formEvidanceClassifiction').submit(function(e) {
-      e.preventDefault();
-      const form = $(this);
-      const DocEviClassification = new FormData();
-      DocEviClassification.append('employeeidentitynumber', $('#classificationEvidanceIdentity').val());
-      DocEviClassification.append('name', $('#classificationEvidanceTitle').val());
-      DocEviClassification.append('letternumber', $('#classificationEvidanceNumber').val());
-      DocEviClassification.append('docsubtypemappingid', $('#classificationEvidanceType').val());
-      DocEviClassification.append('start_date', $('#classificationEvidanceDate').val());
-      if ($('#classificationEvidanceFile').prop('files').length > 0) {
-        DocEviClassification.append('url', $('#classificationEvidanceFile').prop('files')[0]);
-      }
-      DocEviClassification.append('desc', $('#classificationEvidanceDesc').val() ?? "");
-      Swal.fire({
-        title: 'Loading...',
-        allowOutsideClick: false,
-        didOpen: () => {
-          Swal.showLoading()
-        },
-      });
-      $.ajax({
-        url: apiUrl + '/d0d381539195952bebe3518c56db64da',
-        type: 'POST',
-        data: DocEviClassification,
-        contentType: false,
-        processData: false,
-        success: function(response){
-          Swal.close();
-          Swal.fire({
-            position: "center",
-            icon: "success",
-            title: response.message,
-            showConfirmButton: false,
-            timer: 1500
-          });
-          $('#classificationEvidanceModal').modal('hide');
-          $('#classificationModal').modal('show');
-          $('#classificationDocId').val(response.docid);
-          $('.add-evid-class-btn').addClass('disabled');
-        },
-        error: function(res){
-          Swal.close();
-          $.each((JSON.parse(res.responseText).data), function(i, e) {
-            toastr.error(e);
-            if (!$(form).find("[name='" + i + "']").hasClass('is-invalid')) {
-              $(form).find("[name='" + i + "']").addClass('is-invalid');
-              $(form).find("[name='" + i + "']").siblings('.invalid-feedback').html(e);
-              if ($(form).find("[name='" + i + "']").is(':radio')) {
-                  $(form).find("[name='" + i + "']").parent().parent()
-                      .siblings(
-                          '.invalid-feedback').html(e);
-              }
-              if ($(form).find("[name='" + i + "']").is(':checkbox')) {
-                  $(form).find("[name='" + i + "']").parent().parent()
-                      .siblings(
-                          '.invalid-feedback').html(e);
-              }
-              if (focus) {
-                  $(form).find("[name='" + i + "']").focus();
-                  focus = false;
-              }
-            }
-          });
-        }
-      })
-    });
-    // ===== FUNCTIONAL =====
-    $('.add-functional').click(function(){
-      $('#functionalModal').modal('show');
-      $('#title-functional').text('Add Functional Promotion');
-    });
-    // ===== INPASSING AND PROMOTION =====
-
-    $('.add-inpassing').on('click', function() {
-      $('#title-inpassing').text('Add Inpassing and Promotion');
-      $('#btn-submit-inpassing').text('Save');
-      $('#btn-submit-inpassing').addClass('btn-primary');
-      $('#inpassingIdentityNumber').val($(this).data('id'));
-      $('#inpassingName').val($(this).data('name'));
-      $('#inpassingNrp').val($(this).data('identify'));
-      $('#methodInpassing').val('POST');
-      $('#inpassingModal').modal('show');
-      if ($(this).data('permission')) {
-        $('#inpassingActiveStatus').val(1);
-      } else {
-        $('#inpassingActiveStatus').val(0);
-      }
-      $('#permissionApprovalInpassing').val($(this).data('permission_inpassing'));
-      $('#endpointInpassing').val('/0ddc7b631a09aeef5ab174d68be236f2');
-      $('#endpointInpassingMapping').val('/d8d6fb0ba14ff1be59151d13ec97baa6');
-      Swal.fire({
-        title: 'Loading...',
-        allowOutsideClick: false,
-        didOpen: () => {
-          Swal.showLoading()
-        },
-      });
-      $.ajax({
-        url: apiUrl + '/af242c955b79a62d78df57ea84168e42/'+$(this).data('id')+'/0/1',
-        type: 'GET',
-        success: function(response){
-          Swal.close();
-          console.log(response);
-          $('#inpassingModal').modal('show');
-          if (response.data.length > 0) {
-            $('#existRankHistory').val(response.data[0].employmentrankfunctionhistoryid);
-          }
-        }
-      })
-    });
-
-    $('.btn-close-evid-inpass').on('click', function() {
-      $('#inpassingEvidanceModal').modal('hide');
-      $('#inpassingModal').modal('show');
-    });
-
-    $('.add-evid-inpass-btn').click(function(){
-      $('#methodEvidInpassing').val('post');
-      $('.title-evidInpassing').html('Add Evidance');
-      $('.btn-evid-evidInpassing').html('Save');
-      $('.btn-evid-evidInpassing').addClass('btn-primary');
-    });
-
-    $('#inpassingEvidanceType').select2(data_select2({
+    $('#classificationEvidanceType').select2(data_select2({
       placeholder: 'Select',
-      dropdownParent: '#inpassingEvidanceModal',
-      url: apiUrl + '/5e92c6f93fbe3bc3c9520dc99999700a/112',
+      dropdownParent: '#classificationModal',
+      url: apiUrl + '/9ceb82c25327fa265a4212fa4d07711e/2/0/4',
       callback: (response) => response.data.map(function(item) {
           return {
               id: item.docsubtypemappingid,
@@ -482,226 +142,101 @@
           }
       })
     }));
+    // END SELECT2 SECTION
 
-    $('#inpassingRank').select2(data_select2({
-      placeholder: 'Select',
-      dropdownParent: '#inpassingModal',
-      url: apiUrl + '/06142ac7337f51ef376672a4ffc45338/0/0/1',
-      callback: (response) => response.data.map(function(item) {
-        return {
-          id: item.rankid,
-          text: item.rankgroup+' - '+item.rankname,
-        }
-      })
-    }));
-
-    $('#inpassingStartDate').blur(function() {
-      $('#inpassingEndDate').val(moment($('#inpassingStartDate').val()).add(4, 'years').format('YYYY-MM-DD'));
-      $('#inpassingEndDate').attr('readonly', false);
-    });
-
-    $('#formInpassingEmployee').submit(function(e){
+    // FORM SECTION
+    $('#formClassificationEmployee').submit(function(e){
       e.preventDefault();
       const form = $(this);
-      const DataInpassing = new FormData();
-      const MappingDocInpassing = new FormData();
-      const ApprovalInpassing = new FormData();
-      const nonactiveInpassingStatusHistory = new FormData();
-      DataInpassing.append('employeeidentitynumber', $('#employeeIdentityNumber').val());
-      DataInpassing.append('employmentrankid', $('#inpassingRank').val());
-      DataInpassing.append('startdate', $('#inpassingStartDate').val());
-      DataInpassing.append('enddate', $('#inpassingEndDate').val() ?? "");
-      DataInpassing.append('activestatus', $('#inpassingActiveStatus').val());
-      MappingDocInpassing.append('docid', $('#inpassingDocId').val());
-      Swal.fire({
-        title: 'Loading...',
-        allowOutsideClick: false,
-        didOpen: () => {
-          Swal.showLoading()
-        },
-      });
+      const dataClassification = new FormData();
+      const docClassification = new FormData();
+      const nonActiveClassification = new FormData();
+      dataClassification.append('employeeidentitynumber', $('#employeeIdentity').val()); // required create, update
+      dataClassification.append('employeeidentifynumber', $('#classificationNrp').val()); // required create, update
+      dataClassification.append('employmentstatusid', $('#employeeClassificationDetails').val()); // required create, update
+      dataClassification.append('startdate', $('#classificationStartDate').val()); // required create, update
+      dataClassification.append('employmentstatushistoryid', $('#employmentStatusHistoryId').val() ?? ''); // required update
+      dataClassification.append('instidentitynumber', $('#classificationNidnK').val() ?? ''); // nullable create, update
+      dataClassification.append('employmentcategoryid', $('#employeeClassificationStatus').val() ?? ''); // nullable create, update
+      dataClassification.append('civilservantnumber', $('#classificationServantNip').val() ?? ''); // nullable create, update
+      dataClassification.append('_method', $('#methodStatusHistory').val());
+      if ($('#classificationActiveStatus').val() == '') {
+        dataClassification.append('activestatus', '1');
+      }
+      docClassification.append('docsubtypemappingid', $('#classificationEvidanceType').val()); // required create
+      docClassification.append('name', $('#classificationEvidanceTitle').val()); // required create
+      docClassification.append('number', $('#classificationEvidanceNumber').val()); // nullable create
+      docClassification.append('employeeidentitynumber', $('#employeeIdentity').val()); // required create
+      docClassification.append('description', $('#classificationEvidanceDesc').val()); // required create
+      if ($("#classificationEvidanceFile")[0].files.length > 0) {
+        docClassification.append('url', ($("#classificationEvidanceFile")[0].files[0])); // required create
+      }
+      docClassification.append('_method', $('#methodStatusHistory').val());
+      loading();
+      let employmentstatushistoryid;
+      let documentid;
       $.ajax({
-        url: apiUrl + $('#endpointInpassing').val(),
+        url: apiUrl + $('#endpointStatusHistory').val(),
         type: 'POST',
-        data: DataInpassing,
+        data: dataClassification,
         contentType: false,
         processData: false,
-        success: function(response){
-          console.log(response);
-          MappingDocInpassing.append('rankfunctionhistoryid', response.employmentrankfunctionhistoryid);
-          ApprovalInpassing.append('employmentrankfunctionhistoryid', response.employmentrankfunctionhistoryid);
-          ApprovalInpassing.append('approvalstatus', 1);
-          ApprovalInpassing.append('approvaldate', "{{ now() }}");
-          ApprovalInpassing.append('approvalcomment', 'OK');
-          ApprovalInpassing.append('activestatus', 1);
-          ApprovalInpassing.append('_method', 'PUT');
-          let messageResInpassing = response.message;
-          // approved status if admin
-          if ($('#permissionApprovalInpassing').val() == '1') {
-            $.ajax({
-              url : apiUrl + '/aa33ab4b1cf41ccf5a366b33026e8536',
-              type: 'POST',
-              data: ApprovalInpassing,
-              contentType: false,
-              processData: false,
-              success: function(response){
-                console.log(response);
-              }
-            })
-          }
-          // if data exist status active
-          if ($('#existRankHistory').val()) {
-            nonactiveInpassingStatusHistory.append('activestatus', 0);
-            nonactiveInpassingStatusHistory.append('enddate', "{{ now() }}");
-            nonactiveInpassingStatusHistory.append('employmentrankfunctionhistoryid', $('#existRankHistory').val());
-            nonactiveInpassingStatusHistory.append('_method', 'PUT');
-            $.ajax({
-              url: apiUrl + '/54cf91b5670fd7c3e85332beff4bbcbc',
-              type: 'post',
-              data: nonactiveInpassingStatusHistory,
-              contentType: false,
-              processData: false,
-              success: function(response){
-                console.log(response);
-              }
-            })
-          }
+        success:function(res){
+          employmentstatushistoryid = res.employmentstatushistoryid;
           $.ajax({
-            url: apiUrl + $('#endpointInpassingMapping').val(),
+            url: apiUrl + $('#endpointDocumentStatusHistory').val(),
             type: 'POST',
-            data: MappingDocInpassing,
+            async: false,
+            data: docClassification,
             contentType: false,
             processData: false,
             success: function(response){
+              documentid = response.docid;
+              console.log(documentid);
+
+            },
+            error: function(xhr, status, error) {
               Swal.close();
+            }
+          });
+          console.log(employmentstatushistoryid,documentid);
+          $.ajax({
+            url: apiUrl + $('#endpointEmployeeStatusDocument').val(),
+            type: 'POST',
+            data: {
+              employmentstatushistoryid: employmentstatushistoryid,
+              docid: documentid
+            },
+            success:function(){
+              Swal.close();
+              $('#classificationModal').modal('hide');
               Swal.fire({
-                position: "center",
-                icon: "success",
-                title: messageResInpassing,
+                icon: 'success',
+                title: 'Success',
+                text: 'Status History Successfully Added',
                 showConfirmButton: false,
                 timer: 1500
               });
               location.reload();
             },
-            error: function(res){
+            error: function(xhr, status, error) {
               Swal.close();
-              $.each((JSON.parse(res.responseText).data), function(i, e) {
-                toastr.error(e);
-                if (!$(form).find("[name='" + i + "']").hasClass('is-invalid')) {
-                  $(form).find("[name='" + i + "']").addClass('is-invalid');
-                  $(form).find("[name='" + i + "']").siblings('.invalid-feedback').html(e);
-                  if ($(form).find("[name='" + i + "']").is(':radio')) {
-                      $(form).find("[name='" + i + "']").parent().parent()
-                          .siblings(
-                              '.invalid-feedback').html(e);
-                  }
-                  if ($(form).find("[name='" + i + "']").is(':checkbox')) {
-                      $(form).find("[name='" + i + "']").parent().parent()
-                          .siblings(
-                              '.invalid-feedback').html(e);
-                  }
-                  if (focus) {
-                      $(form).find("[name='" + i + "']").focus();
-                      focus = false;
-                  }
-                }
+              Swal.fire({
+                icon: 'error',
+                title: 'Error',
+                text: 'Failed to add status history',
+                showConfirmButton: false,
+                timer: 1500
               });
             }
-          })
-        },
-        error: function(res){
-          Swal.close();
-          $.each((JSON.parse(res.responseText).data), function(i, e) {
-            toastr.error(e);
-            if (!$(form).find("[name='" + i + "']").hasClass('is-invalid')) {
-              $(form).find("[name='" + i + "']").addClass('is-invalid');
-              $(form).find("[name='" + i + "']").siblings('.invalid-feedback').html(e);
-              if ($(form).find("[name='" + i + "']").is(':radio')) {
-                  $(form).find("[name='" + i + "']").parent().parent()
-                      .siblings(
-                          '.invalid-feedback').html(e);
-              }
-              if ($(form).find("[name='" + i + "']").is(':checkbox')) {
-                  $(form).find("[name='" + i + "']").parent().parent()
-                      .siblings(
-                          '.invalid-feedback').html(e);
-              }
-              if (focus) {
-                  $(form).find("[name='" + i + "']").focus();
-                  focus = false;
-              }
-            }
           });
-        }
-      })
-    })
-
-    $('#formEvidanceInpassing').submit(function(e) {
-      e.preventDefault();
-      const form = $(this);
-      const DocEvidInpassing = new FormData();
-      DocEvidInpassing.append('employeeidentitynumber', $('#inpassingEvidanceIdentity').val());
-      DocEvidInpassing.append('name', $('#inpassingEvidanceTitle').val());
-      DocEvidInpassing.append('letternumber', $('#inpassingEvidanceNumber').val());
-      DocEvidInpassing.append('docsubtypemappingid', $('#inpassingEvidanceType').val());
-      DocEvidInpassing.append('start_date', $('#inpassingEvidanceDate').val());
-      if ($('#inpassingEvidanceFile').prop('files').length > 0) {
-        DocEvidInpassing.append('url', $('#inpassingEvidanceFile').prop('files')[0]);
-      }
-      DocEvidInpassing.append('desc', $('#inpassingEvidanceDesc').val() ?? "");
-      Swal.fire({
-        title: 'Loading...',
-        allowOutsideClick: false,
-        didOpen: () => {
-          Swal.showLoading()
         },
+        error: function(xhr, status, error) {
+          Swal.close();
+        }
       });
-      $.ajax({
-        url: apiUrl + '/90e233d821516f5b4a361fb9f3673412',
-        type: 'POST',
-        data: DocEvidInpassing,
-        contentType: false,
-        processData: false,
-        success: function(response){
-          Swal.close();
-          Swal.fire({
-            position: "center",
-            icon: "success",
-            title: response.message,
-            showConfirmButton: false,
-            timer: 1500
-          });
-          $('#inpassingEvidanceModal').modal('hide');
-          $('#inpassingModal').modal('show');
-          $('#inpassingDocId').val(response.docid);
-          $('.add-evid-inpass-btn').addClass('disabled');
-        },
-        error: function(res){
-          Swal.close();
-          $.each((JSON.parse(res.responseText).data), function(i, e) {
-            toastr.error(e);
-            if (!$(form).find("[name='" + i + "']").hasClass('is-invalid')) {
-              $(form).find("[name='" + i + "']").addClass('is-invalid');
-              $(form).find("[name='" + i + "']").siblings('.invalid-feedback').html(e);
-              if ($(form).find("[name='" + i + "']").is(':radio')) {
-                  $(form).find("[name='" + i + "']").parent().parent()
-                      .siblings(
-                          '.invalid-feedback').html(e);
-              }
-              if ($(form).find("[name='" + i + "']").is(':checkbox')) {
-                  $(form).find("[name='" + i + "']").parent().parent()
-                      .siblings(
-                          '.invalid-feedback').html(e);
-              }
-              if (focus) {
-                  $(form).find("[name='" + i + "']").focus();
-                  focus = false;
-              }
-            }
-          });
-        }
-      })
     });
+    // END FORM SECTION
   });
 </script>
 @endsection
@@ -782,12 +317,10 @@
       <div class="tab-content px-0">
         <div class="tab-pane fade show active" id="employee-classification-detail" role="tabpanel">
           <div class="text-end">
-            <button class="btn btn-sm btn-success add-classification"
-            data-identify="{{ $personal->identify_number }}"
-            data-id="{{ $personal->employee_identity_number }}"
-            data-name="{{ $personal->fullname }}"
-            data-employee_type="{{ $personal->employment_type_id }}"
-            data-permission="{{ hasPermission('old-admin-sdm') ? 1 : 0 }}">
+            <button class="btn btn-sm btn-success" id="add-classification"
+            data-employee_identity="{{ $personal->employee_identity_number }}"
+            data-employee_identify="{{ $personal->identify_number }}"
+            data-employee_name="{{ $personal->name }}">
               <i class="fa-solid fa-plus"></i> {{ lang('Add Data') }}
             </button>
           </div>
@@ -812,22 +345,12 @@
                 <td>{{ $item->employmentcategoryname }}</td>
                 <td>{{ $item->startdate ? date('d M Y', strtotime($item->startdate)) : '-' }}</td>
                 <td>{{ $item->duration ?? '-' }}</td>
-                <td>{!! $item->approvalstatus == '1' ? '<span class="badge bg-success">Approved</span>' : '<span class="badge bg-danger">Decline</span>'!!}</td>
-                <td>{!! $item->activestatus == '1' ? '<span class="badge bg-success">Active</span>' : '<span class="badge bg-danger">Non-Active</span>'!!}</td>
+                <td>{!! $item->approvalstatus === null ? '<span class="badge bg-secondary">-</span>' : ($item->approvalstatus == '1' ? '<span class="badge bg-success">Approved</span>' : '<span class="badge bg-danger">Decline</span>') !!}</td>
+                <td>{!! $item->activestatus === null ? '<span class="badge bg-secondary">-</span>' : ($item->activestatus == '1' ? '<span class="badge bg-success">Approved</span>' : '<span class="badge bg-danger">Decline</span>') !!}</td>
                 <td>
                   <button class="btn edit-classification"
-                  data-status_history_id="{{ $item->employmentstatushistoryid }}"
-                  data-identify="{{ $item->employeeidentifynumber }}"
-                  data-id="{{ $item->employeeidentitynumber }}"
-                  data-name="{{ $item->fullname }}"
-                  data-employee_type="{{ $item->employmentstatusid }}"
-                  data-employee_type_name="{{ $item->employmentstatusname }}"
-                  data-employee_status="{{ $item->employmentcategoryid }}"
-                  data-employee_status_name="{{ $item->employmentcategoryname }}"
-                  data-start_date="{{ date('Y-m-d', strtotime($item->startdate)) }}"
-                  data-civil_servant="{{ $item->civilservantnumber }}"
-                  data-inst_number="{{ $item->instidentitynumber }}"
-                  data-permission="{{ hasPermission('old-admin-sdm') ? 1 : 0 }}">
+                  data-employee_identity="{{ $item->employeeidentitynumber }}"
+                  data-status_history_id="{{ $item->employmentstatushistoryid }}">
                     <i class="text-warning fa-solid fa-pen-to-square"></i>
                   </button>
                 </td>
@@ -838,12 +361,7 @@
         </div>
         <div class="tab-pane fade" id="functional-position" role="tabpanel">
           <div class="text-end">
-            <button class="btn btn-sm btn-success add-functional"
-            data-identify="{{ $personal->identify_number }}"
-            data-id="{{ $personal->employee_identity_number }}"
-            data-name="{{ $personal->fullname }}"
-            data-employee_type="{{ $personal->employment_type_id }}"
-            data-permission="{{ hasPermission('old-admin-sdm') ? 1 : 0 }}">
+            <button class="btn btn-sm btn-success" id="add-functional">
               <i class="fa-solid fa-plus"></i> {{ lang('Add Data') }}
             </button>
           </div>
@@ -876,12 +394,7 @@
         </div>
         <div class="tab-pane fade" id="inpassing-promotion" role="tabpanel">
           <div class="text-end">
-            <button class="btn btn-sm btn-success add-inpassing"
-              data-identify="{{ $personal->identify_number }}"
-              data-id="{{ $personal->employee_identity_number }}"
-              data-name="{{ $personal->fullname }}"
-              data-employee_type="{{ $personal->employment_type_id }}"
-              data-permission_inpassing="{{ hasPermission('old-admin-sdm') ? 1 : 0 }}">
+            <button class="btn btn-sm btn-success" id="add-inpassing">
                 <i class="fa-solid fa-plus"></i> {{ lang('Add Data') }}
             </button>
           </div>
@@ -907,7 +420,7 @@
                 <td>{!! $item->approvalstatus == '1' ? '<span class="badge bg-success">Approved</span>' : '<span class="badge bg-danger">Decline</span>'!!}</td>
                 <td>{!! $item->activestatus == '1' ? '<span class="badge bg-success">Active</span>' : '<span class="badge bg-danger">Not Active</span>'!!}</td>
                 <td>
-                  <button class="btn">
+                  <button class="btn edit-inpassing">
                     <i class="text-warning fa-solid fa-pen-to-square"></i>
                   </button>
                 </td>
@@ -922,73 +435,9 @@
 </div>
 
 {{-- classifications modal --}}
-<div class="modal fade" id="classificationModal" data-bs-backdrop="static">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 id="title-classification"></h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <form id="formClassificationEmployee" method="post">
-        @csrf
-        <div class="modal-body">
-          <input type="hidden" name="activestatus" id="classificationActiveStatus" placeholder="active status">
-          <input type="hidden" name="employeeidentitynumber" id="employeeIdentityNumber" value="{{ $personal->employee_identity_number }}">
-          <input type="hidden" name="docid" id="classificationDocId" placeholder="docid">
-          <input type="hidden" id="methodClassification" placeholder="method classifiction">
-          <input type="hidden" id="endpointClassification">
-          <input type="hidden" id="endpointClassficationMapping">
-          <input type="hidden" id="permissionApprovalClassification" placeholder="permission">
-          <input type="hidden" id="" name="" placeholder="exist history id">
-          <form id="classification-form">
-            <div class="mb-2">
-              <label class="form-label">{{ lang('Name') }}</label>
-              <input class="form-control" type="text" id="classificationName" readonly>
-            </div>
-            <div class="mb-2">
-              <label class="form-label">{{ lang('Employee Classification Details') }} <span class="text-danger">*</span></label>
-              <select class="form-select" name="employmentstatusid" id="employeeClassificationDetails">
-              </select>
-            </div>
-            <div class="mb-2">
-              <label class="form-label">{{ lang('Employee Status') }} <span class="text-danger">*</span></label>
-              <select class="form-select" name="employmentcategoryid" id="employeeClassificationStatus">
-              </select>
-            </div>
-            <div class="d-inline-flex justify-content-around">
-              <div class="mb-2 me-4">
-                <label class="form-label">{{ lang('NRP') }} <span class="text-danger">*</span></label>
-                <input class="form-control" type="number" name="employeeidentifynumber" id="classificationNrp" readonly pattern="\d*" maxlength="14">
-                <small class="feedback-nrp"></small>
-              </div>
-              <div class="mb-2 me-4">
-                <label class="form-label servant-nip">{{ lang('Civil Servant NIP') }}</label>
-                <input class="form-control" type="number" id="classificationServantNip" name="civilservantnumber">
-              </div>
-              <div class="mb-2">
-                <label class="form-label">{{ lang('NIDN/NIDK/NITK') }}</label>
-                <input class="form-control" type="number" name="instidentitynumber" id="classificationNidnK">
-              </div>
-            </div>
-            <div class="mb-2">
-              <label class="form-label"></label>{{ lang('Work Start Date') }} <span class="text-danger">*</span></label>
-              <input class="form-control" type="date" id="classificationStartDate" name="start_date">
-            </div>
-            <div class="mb-2 d-flex justify-content-between">
-              <label class="form-label">{{ lang('Evidance Upload') }}</label>
-              <a class="evidance-exist d-none" href="" data-fancybox><i class="text-info fa-solid fa-cloud-arrow-down"></i></a>
-                <button class="btn btn-success btn-sm add-evid-class-btn" data-bs-toggle="modal" data-bs-target="#classificationEvidanceModal" type="button">add file</button>
-            </div>
-            <div class="text-center">
-              <button class="btn btn-sm btn-label-secondary" type="button" data-bs-dismiss="modal" aria-label="Close">{{ lang('Close') }}</button>
-              <button class="btn btn-sm" id="btn-submit-classification" type="submit"></button>
-            </div>
-          </form>
-        </div>
-      </form>
-    </div>
-  </div>
-</div>
+@include('content.employment-status.modals.classification-modal')
+
+{{-- functional modal --}}
 
 {{-- evidance classification modal --}}
 <div class="modal fade" id="classificationEvidanceModal" data-bs-backdrop="static" tabindex="-1" aria-hidden="true">
