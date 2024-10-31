@@ -132,6 +132,7 @@
       formPersonal.append('religion', $('#religion').val());
       formPersonal.append('height', $('#height').val() ?? "");
       formPersonal.append('weight', $('#weight').val() ?? "");
+      formPersonal.append('taxidnumber', $('#taxCardNumber').val() ?? "");
       formPersonal.append('healthinsurancenumber', $('#healthInsuranceNumber').val() ?? "");
       formPersonal.append('employmentinsurancenumber', $('#employmentInsuranceNumber').val() ?? "");
       formPersonal.append('workstartdate', $('#workStartDate').val() ?? "");

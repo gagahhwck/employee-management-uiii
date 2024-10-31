@@ -155,6 +155,7 @@
       formPersonalData.append('religion', $('#religion').val() ?? "");
       formPersonalData.append('height', $('#height').val() ?? "");
       formPersonalData.append('weight', $('#weight').val() ?? "");
+      formPersonalData.append('taxidnumber', $('#taxCardNumber').val() ?? "");
       formPersonalData.append('healthinsurancenumber', $('#healthInsuranceNumber').val() ?? "");
       formPersonalData.append('employmentinsurancenumber', $('#employmentInsuranceNumber').val() ?? "");
       formPersonalData.append('workstartdate', $('#workStartDate').val() ?? "");
