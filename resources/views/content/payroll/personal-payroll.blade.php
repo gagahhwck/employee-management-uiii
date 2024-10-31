@@ -54,21 +54,21 @@
     });
 
     if ($('#viewSlipPayroll').val()) {
-      let periode_id = $('#viewSlipPayroll').val();
+      let penggajian_id = $('#viewSlipPayroll').val();
       loading();
       $.ajax({
-        url: apiUrl + '/penggajian/' + periode_id,
+        url: apiUrl + '/penggajian/' + penggajian_id,
         type: 'GET',
         success: function(res){
           Swal.close();
-          if (res.data.url_pdf_signed) {
+          if (res.data.url_pdf_signed && res.data.user_id == '{{ session("user")->email }}') {
             $('#embedUrlPdf').attr('src', '{{ minio_url('') }}/' + res.data.url_pdf_signed);
             $('#detailPayrollModal').modal('show');
           } else {
             Swal.fire({
               icon: 'error',
               title: 'Oops...',
-              text: 'Slip Gaji belum tersedia',
+              text: 'Slip Gaji belum tersedia atau bukan slip gaji Anda!',
             });
           }
         }
