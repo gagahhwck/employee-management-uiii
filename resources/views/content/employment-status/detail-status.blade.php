@@ -45,6 +45,10 @@
       $('#endpointStatusHistory').val('/264e2674d0df7a97d6613775e5d50de4');
       $('#endpointDocumentStatusHistory').val('/d0d381539195952bebe3518c56db64da');
       $('#endpointEmployeeStatusDocument').val('/5c99d26b5320d28a5893593d34b244ee');
+      $('#classificationNrp').val($(this).data('identify'));
+      if ($('#classificationNrp').val() == '') {
+        $('#classificationNrp').attr('readonly', false);
+      }
       $('#methodStatusHistory').val('POST');
       $('#title-classification').text(`{{ lang('Add').' '.lang('Employee').' '.lang('Classification') }}`);
       $('#btn-submit-classification').text(`{{ lang('Submit') }}`);
@@ -89,15 +93,19 @@
         $('#employeeClassificationStatus').html(`<option value="${data.employmentcategoryid}" selected>${data.employmentcategoryname}</option>`);
         $('#classificationActiveStatus').val(data.activestatus);
         $('#classificationApprovalStatus').val(data.approvalstatus);
+        $('#approveDate').html(data.approvaldate ? data.approvaldate.split(' ')[0] : '');
+        $('#approveNotes').html(data.approvalcomment ?? '');
+        $('#approveStatus').html(data.approvestatus == 1 ? 'Approved' : (data.approvestatus == 0 ? 'Decline' : '-'));
         $('#approval-info').removeClass('d-none');
         $('#approval-input').removeClass('d-none');
+        $('#btnCollapseClassification').addClass('d-none');
         $('#endpointStatusHistory').val('/48a5284dd87feb48941873c18eef3f54');
         $('#endpointDocumentStatusHistory').val('/b9a9439be9bdf379c1779f598f78dbe8');
         $('#endpointEmployeeStatusDocument').val('/38c50bf1509b6c36a6f57028ce9ed432');
         $('#methodStatusHistory').val('PUT');
         $('#title-classification').text(`{{ lang('Edit').' '.lang('Employee').' '.lang('Classification') }}`);
-        $('#btn-submit-classification').text(`{{ lang('Update') }}`);
         $('#btn-submit-classification').addClass('btn-warning');
+        $('#btn-submit-classification').text(`{{ lang('Update') }}`);
       }).fail(function(xhr, status, error) {
         Swal.close();
         $('#classificationModal').modal('show');
@@ -178,10 +186,9 @@
       if ($("#classificationEvidanceFile")[0].files.length > 0) {
         docClassification.append('url', ($("#classificationEvidanceFile")[0].files[0])); // required create
       }
-      docClassification.append('_method', $('#methodStatusHistory').val());
-      loading();
       let employmentstatushistoryid;
       let documentid;
+      loading();
       $.ajax({
         url: apiUrl + $('#endpointStatusHistory').val(),
         type: 'POST',
@@ -190,56 +197,74 @@
         processData: false,
         success:function(res){
           employmentstatushistoryid = res.employmentstatushistoryid;
-          $.ajax({
-            url: apiUrl + $('#endpointDocumentStatusHistory').val(),
-            type: 'POST',
-            async: false,
-            data: docClassification,
-            contentType: false,
-            processData: false,
-            success: function(response){
-              documentid = response.docid;
-              console.log(documentid);
-
-            },
-            error: function(xhr, status, error) {
-              Swal.close();
-            }
-          });
-          console.log(employmentstatushistoryid,documentid);
-          $.ajax({
-            url: apiUrl + $('#endpointEmployeeStatusDocument').val(),
-            type: 'POST',
-            data: {
-              employmentstatushistoryid: employmentstatushistoryid,
-              docid: documentid
-            },
-            success:function(){
-              Swal.close();
-              $('#classificationModal').modal('hide');
-              Swal.fire({
-                icon: 'success',
-                title: 'Success',
-                text: 'Status History Successfully Added',
-                showConfirmButton: false,
-                timer: 1500
-              });
-              location.reload();
-            },
-            error: function(xhr, status, error) {
-              Swal.close();
-              Swal.fire({
-                icon: 'error',
-                title: 'Error',
-                text: 'Failed to add status history',
-                showConfirmButton: false,
-                timer: 1500
-              });
-            }
-          });
+          if ($("#classificationEvidanceFile")[0].files.length > 0) {
+            $.ajax({
+              url: apiUrl + $('#endpointDocumentStatusHistory').val(),
+              type: 'POST',
+              async: false,
+              data: docClassification,
+              contentType: false,
+              processData: false,
+              success: function(response){
+                documentid = response.docid;
+                console.log(documentid);
+                $.ajax({
+                  url: apiUrl + $('#endpointEmployeeStatusDocument').val(),
+                  type: 'POST',
+                  async: false,
+                  data: {
+                    employmentstatushistoryid: employmentstatushistoryid,
+                    docid: documentid,
+                  },
+                  success:function(){
+                    Swal.close();
+                    Swal.fire({
+                      icon: 'success',
+                      title: 'Success',
+                      text: 'Status History Successfully Updated With Document',
+                      showConfirmButton: false,
+                      timer: 1500
+                    });
+                    location.reload();
+                  },
+                  error: function() {
+                    Swal.close();
+                  }
+                });
+              },
+              error: function() {
+                Swal.close();
+                Swal.fire({
+                  icon: 'success',
+                  title: 'Success',
+                  text: 'Status History Failed Updated',
+                  showConfirmButton: false,
+                  timer: 1500
+                });
+              }
+            });
+          } else {
+            Swal.close();
+            Swal.fire({
+              icon: 'success',
+              title: 'Success',
+              text: 'Status History Successfully Updated Without Document',
+              showConfirmButton: false,
+              timer: 1500
+            });
+            location.reload();
+          }
         },
-        error: function(xhr, status, error) {
+        error: function(res) {
           Swal.close();
+          console.log(res);
+          Swal.fire({
+            icon: 'failed',
+            title: 'failed',
+            text: 'Status History Failed!',
+            showConfirmButton: false,
+            timer: 1500
+          });
         }
       });
     });

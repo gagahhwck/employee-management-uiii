@@ -79,60 +79,66 @@
               </div>
             </div>
           </div>
+          <div class="text-center mt-2">
+            <a class="btn d-none" id="classificationDocument" href="" data-fancybox><i class="text-danger fa-2x fa-solid fa-file-pdf"></i></a>
+          </div>
+          <div class="mb-3 text-end">
+            <button class="btn btn-sm btn-primary" id="btnCollapseClassification" type="button" data-bs-toggle="collapse" data-bs-target="#collapseClassification" aria-expanded="false" aria-controls="collapseClassification">
+              {{ lang('Upload File Area') }}
+            </button>
+          </div>
+          <div class="collapse" id="collapseClassification">
+            <div class="p-3 mb-3 border">
+              <input type="hidden" name="docid" id="classificationDocumentId">
+              <div class="row" id="evidanceForm">
+                <div class="col-md-6">
+                  <div class="mb-2">
+                    <label class="form-label">{{ lang('Evidance').' '.lang('Title') }} <span class="text-danger">*</span></label>
+                    <input class="form-control" type="text" name="name" id="classificationEvidanceTitle" placeholder="{{ lang('EVIDANCE TITLE') }}" oninput="this.value = this.value.toUpperCase()">
+                  </div>
+                  <div class="mb-2">
+                    <label class="form-label">{{ lang('Evidance').' '.lang('Number') }} <span class="text-danger">*</span></label>
+                    <input class="form-control" type="text" name="number" id="classificationEvidanceNumber" placeholder="{{ lang('EVIDANCE NUMBER') }}" oninput="this.value = this.value.toUpperCase()">
+                  </div>
+                  <div class="mb-2">
+                    <label class="form-label">{{ lang('Evidance').' '.lang('Type') }} <span class="text-danger">*</span></label>
+                    <select class="form-select" name="docsubtypemappingid" id="classificationEvidanceType"></select>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="mb-2">
+                    <label class="form-label">{{ lang('Evidance').' '.lang('Date') }}</label>
+                    <input class="form-control" type="date" name="start_date" id="classificationEvidanceDate" value="{{ date('Y-m-d') }}">
+                  </div>
+                  <div class="mb-2">
+                    <label class="form-label">{{ lang('Evidance') }} <span class="text-danger">*</span></label>
+                    <input class="form-control" type="file" name="url" id="classificationEvidanceFile">
+                  </div>
+                  <div class="mb-2">
+                    <label class="form-label">{{ lang('Evidance').' '.lang('Description') }}</label>
+                    <textarea class="form-control" name="desc" id="classificationEvidanceDesc"></textarea>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
           <div class="d-none" id="approval-info">
             <h5>{{ lang('Approval Info') }}</h5>
             <div class="row">
               <div class="col-md-6">
                 <div class="mb-2">
                   <label class="form-label">{{ lang('Date') }}</label>
-                  <span></span>
+                  <p id="approveDate"></p>
                 </div>
                 <div class="mb-2">
                   <label class="form-label">{{ lang('Notes') }}</label>
-                  <span></span>
+                  <p id="approveNotes"></p>
                 </div>
               </div>
               <div class="col-md-6">
                 <div class="mb-2">
                   <label class="form-label">{{ lang('Approved').'/'.lang('Rejected'.' '.lang('by')) }}</label>
-                  <span></span>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="border border-2 border-dark px-3 pt-2 mb-3">
-            <h5>{{ lang('Evidance') }}</h5>
-            <input type="hidden" name="docid" id="classificationDocumentId">
-            <div class="row" id="evidanceForm">
-              <div class="col-md-6">
-                <div class="mb-2">
-                  <label class="form-label">{{ lang('Evidance').' '.lang('Title') }} <span class="text-danger">*</span></label>
-                  <input class="form-control" type="text" name="name" id="classificationEvidanceTitle" placeholder="{{ lang('EVIDANCE TITLE') }}" oninput="this.value = this.value.toUpperCase()">
-                </div>
-                <div class="mb-2">
-                  <label class="form-label">{{ lang('Evidance').' '.lang('Number') }} <span class="text-danger">*</span></label>
-                  <input class="form-control" type="text" name="number" id="classificationEvidanceNumber" placeholder="{{ lang('EVIDANCE NUMBER') }}" oninput="this.value = this.value.toUpperCase()">
-                </div>
-                <div class="mb-2">
-                  <label class="form-label">{{ lang('Evidance').' '.lang('Type') }} <span class="text-danger">*</span></label>
-                  <select class="form-select" name="docsubtypemappingid" id="classificationEvidanceType"></select>
-                </div>
-              </div>
-              <div class="col-md-6">
-                <div class="mb-2">
-                  <label class="form-label">{{ lang('Evidance').' '.lang('Date') }}</label>
-                  <input class="form-control" type="date" name="start_date" id="classificationEvidanceDate" value="{{ date('Y-m-d') }}">
-                </div>
-                <div class="mb-2">
-                  <label class="form-label">{{ lang('Evidance') }} <span class="text-danger">*</span></label>
-                  <div class="input-group">
-                    <input class="form-control" type="file" name="url" id="classificationEvidanceFile">
-                    <a class="btn btn-secondary d-none" id="classificationDocument" href=""><i class="fa-solid fa-cloud-arrow-down"></i></a>
-                  </div>
-                </div>
-                <div class="mb-2">
-                  <label class="form-label">{{ lang('Evidance').' '.lang('Description') }}</label>
-                  <textarea class="form-control" name="desc" id="classificationEvidanceDesc"></textarea>
+                  <p id="approveStatus"></p>
                 </div>
               </div>
             </div>
