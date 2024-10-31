@@ -71,6 +71,13 @@
               text: 'Slip Gaji belum tersedia atau bukan slip gaji Anda!',
             });
           }
+        },
+        error: function(){
+          Swal.fire({
+            icon: 'error',
+            title: 'Oops...',
+            text: 'Slip Gaji belum tersedia atau bukan slip gaji Anda!',
+          });
         }
       });
     }
@@ -169,34 +176,42 @@
           </div>
         </div>
         <div class="tab-pane fade show active" id="nav-payroll" role="tabpanel">
-          <table class="table table-hover table-striped table-responsive" id="table-personal-payroll">
-            <thead class="table-dark">
-              <tr>
-                <th>{{ lang('No') }}</th>
-                <th>{{ lang('Date').' '.lang('Payroll') }}</th>
-                <th>{{ lang('Description') }}</th>
-                <th>{{ lang('Status') }}</th>
-                <th>{{ lang('Action') }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              @forelse ($reports->data as $report)
-              <tr>
-                <td>{{ no($reports,$loop) }}</td>
-                <td>{{ $report->periode_penggajian?->jadwal_pembayaran ? tgl($report->periode_penggajian->jadwal_pembayaran) : '-' }}</td>
-                <td>{{ $report->periode_penggajian?->keterangan ?? '-' }}</td>
-                <td>{!! $report->periode_penggajian?->status_display ?? '-'!!}</td>
-                <td>
-                  <button class="btn {{ $report->url_pdf_signed ? '' : 'disabled' }} detailPayroll" data-id="{{ $report->id }}" data-file="{{ minio_url($report->url_pdf_signed) }}" data-bs-toggle="tooltip" title="{{ $report->url_pdf_signed ? 'View Slip' : 'Not yet Finish' }}"><i class="text-info fas fa-info-circle"></i></button>
-                </td>
-              </tr>
-              @empty
-              <tr>
-                <td colspan="9" class="text-center">{{ lang('No Data Available') }}</td>
-              </tr>
-              @endforelse
-            </tbody>
-          </table>
+          <div class="table-responsive">
+            <table class="table table-hover table-striped table-responsive" id="table-personal-payroll">
+              <thead class="table-dark">
+                <tr>
+                  <th>{{ lang('No') }}</th>
+                  <th>{{ lang('Date').' '.lang('Payroll') }}</th>
+                  <th>{{ lang('Description') }}</th>
+                  <th>{{ lang('Action') }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @forelse ($reports->data as $report)
+                <tr>
+                  <td>{{ no($reports,$loop) }}</td>
+                  <td>{{ $report->periode_penggajian?->jadwal_pembayaran ? tgl($report->periode_penggajian->jadwal_pembayaran) : '-' }}</td>
+                  <td>{{ $report->periode_penggajian?->keterangan ?? '-' }}</td>
+                  <td>
+                    <button class="btn {{ $report->url_pdf_signed ? '' : 'disabled' }} detailPayroll" data-id="{{ $report->id }}" data-file="{{ minio_url($report->url_pdf_signed) }}" data-bs-toggle="tooltip" title="{{ $report->url_pdf_signed ? 'View Slip' : 'Not yet Finish' }}">
+                      <i class="t{{--info fas fa-info-circle"></i>
+                    </button>
+                    @if($report->url_pdf_signed)
+                      <a href="{{ minio_url($report->url_pdf_signed) }}" class="btn btn-primary" download>
+                        <i class="fas fa-download"></i> Download
+                      </a>
+                    @endif
+  --}}ned ? '' : 'disabled' }} detailPayroll" data-id="{{ $report->id }}" data-file="{{ minio_url($report->url_pdf_signed) }}" data-bs-toggle="tooltip" title="{{ $report->url_pdf_signed ? 'View Slip' : 'Not yet Finish' }}"><i class="text-info fas fa-info-circle"></i></button> --}}
+                  </td>
+                </tr>
+                @empty
+                <tr>
+                  <td colspan="9" class="text-center">{{ lang('No Data Available') }}</td>
+                </tr>
+                @endforelse
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>
