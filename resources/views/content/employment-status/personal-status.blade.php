@@ -426,63 +426,7 @@
 </div>
 
 {{-- inpassing atau rank --}}
-<div class="modal fade" id="inpassingModal" data-bs-backdrop="static">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 id="title-inpassing"></h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <form id="formInpassingEmployee" method="post">
-        @csrf
-        <div class="modal-body">
-          <input type="hidden" id="inpassingActiveStatus" name="activestatus">
-          <input type="hidden" id="endpointInpassing">
-          <input type="hidden" name="docid" id="inpassingDocId" placeholder="docid">
-          <input type="hidden" id="permissionApprovalInpassing" placeholder="permission">
-          <input type="hidden" id="endpointInpassingMapping">
-          <div class="row">
-            <div class="col-md-6">
-              <div class="mb-2">
-                <label class="form-label">{{ lang('Name') }}</label>
-                <input class="form-control" type="text" id="inpassingName" readonly>
-              </div>
-            </div>
-            <div class="col-md-6">
-              <div class="mb-2">
-                <label class="form-label">{{ lang('NRP') }} <span class="text-danger">*</span></label>
-                <input class="form-control" type="text" name="employeeidentifynumber" id="inpassingNrp" readonly>
-              </div>
-            </div>
-          </div>
-          <div class="mb-2">
-            <label class="form-label">{{ lang('Rank') }}</label>
-            <select class="form-select" name="employmentrankid" id="inpassingRank"></select>
-          </div>
-          <div class="mb-2 d-flex justify-content-between">
-            <label class="form-label">{{ lang('Evidance Upload') }}</label>
-            <a class="evidance-inpassing d-none" href="" data-fancybox><i class="text-info fa-solid fa-cloud-arrow-down"></i></a>
-              <button class="btn btn-success btn-sm add-evid-inpass-btn" data-bs-toggle="modal" data-bs-target="#inpassingEvidanceModal" type="button">add file</button>
-          </div>
-          <div class="row">
-            <div class="mb-2 col-md-6">
-              <label class="form-label">{{ lang('Start Date') }}</label>
-              <input class="form-control" type="date" name="startdate" id="inpassingStartDate">
-            </div>
-            <div class="mb-2 col-md-6">
-              <label class="form-label">{{ lang('End Date') }}</label>
-              <input class="form-control" type="date" name="enddate" id="inpassingEndDate" readonly>
-            </div>
-          </div>
-          <div class="text-center">
-            <button class="btn btn-sm btn-label-secondary" type="button" data-bs-dismiss="modal" aria-label="Close">{{ lang('Close') }}</button>
-            <button class="btn btn-sm" id="btn-submit-inpassing" type="submit"></button>
-          </div>
-        </div>
-      </form>
-    </div>
-  </div>
-</div>
+
 
 {{-- evidance inpassing modal --}}
 <div class="modal fade" id="inpassingEvidanceModal" data-bs-backdrop="static" tabindex="-1" aria-hidden="true">

@@ -61,7 +61,6 @@
       $.get(apiUrl + '/d07209edfe3cc7eff70dee0985469658/' + $(this).data('employee_identity') +'/'+ $(this).data('status_history_id') , function(response) {
         data = response.data[0];
         $.get(apiUrl + '/f0ea47a99c8f6b9d420bbfa284ba5c2d/0/' + data.employmentstatushistoryid +'/0/'+ data.employeeidentitynumber , function(res) {
-          console.log(res);
           if (res.data.length > 0) {
             doc = res.data[0];
             $('#classificationDocumentId').val(doc.docid);
@@ -78,7 +77,7 @@
             Swal.close();
             $('#classificationModal').modal('show');
           }
-        }).fail(function(xhr, status, error) {
+        }).fail(function() {
           Swal.close();
           $('#classificationModal').modal('show');
         });
@@ -106,9 +105,57 @@
         $('#title-classification').text(`{{ lang('Edit').' '.lang('Employee').' '.lang('Classification') }}`);
         $('#btn-submit-classification').addClass('btn-warning');
         $('#btn-submit-classification').text(`{{ lang('Update') }}`);
-      }).fail(function(xhr, status, error) {
+      }).fail(function() {
         Swal.close();
         $('#classificationModal').modal('show');
+      });
+    });
+
+    $('#add-inpassing').click(function(){
+      $('#inpassingModal').modal('show');
+      $('#inpassingName').val($(this).data('employee_name'));
+      $('#inpassingNrp').val($(this).data('employee_identify'));
+      $('#inpassingIdentity').val($(this).data('employee_identity'));
+      $('#inpassingRank').html('');
+      $('#inpassingStartDate').val('');
+      $('#inpassingEndDate').val('');
+      $('#inpassingActiveStatus').val('');
+      $('#endpointInpassingHistory').val('/0ddc7b631a09aeef5ab174d68be236f2');
+      $('#endpointDocumentInpassingHistory').val('/90e233d821516f5b4a361fb9f3673412');
+      $('#endpointEmployeeInpassingDocument').val('/d8d6fb0ba14ff1be59151d13ec97baa6');
+      $('#methodInpassingHistory').val('POST');
+      $('#title-inpassing').text(`{{ lang('Add').' '.lang('Inpassing').' '.lang('Promotion') }}`);
+      $('#btn-submit-inpassing').text(`{{ lang('Submit') }}`);
+      $('#btn-submit-inpassing').addClass('btn-primary');
+    });
+
+    $('.edit-inpassing').click(function(){
+      loading();
+      $.get(apiUrl + '/af242c955b79a62d78df57ea84168e42/' + $(this).data('employee_identity') +'/'+ $(this).data('inpassing_history_id') , function(response) {
+        data = response.data[0];
+        console.log(data);
+        $('#employmentRankFunctionHistoryId').val(data.employmentrankfunctionhistoryid);
+        $('#inpassingIdentity').val(data.employeeidentitynumber);
+        $('#inpassingName').val(data.fullname);
+        $('#inpassingNrp').val(data.employeeidentifynumber);
+        $('#inpassingRank').html(`<option value="${data.employmentrankid}" selected>${data.employmentrankname}</option>`);
+        $('#inpassingStartDate').val(data.startdate ? data.startdate.split(' ')[0] : '');
+        $('#inpassingEndDate').val(data.enddate ? data.enddate.split(' ')[0] : '');
+        $('#inpassingActiveStatus').val(data.activestatus);
+        $('#endpointInpassingHistory').val('/7a305b1eaa8df33f4696bfe3a0182635');
+        $('#endpointDocumentInpassingHistory').val('/1de4195c9938c964df12f52e57efa6c8');
+        $('#endpointEmployeeInpassingDocument').val('/43e0901f3a7ce27e3a1a2d266309b702');
+        $('#methodInpassingHistory').val('PUT');
+        $('#btnCollapseInpassing').addClass('d-none');
+        $('#approval-inpassing-input').removeClass('d-none');
+        $('#title-inpassing').text(`{{ lang('Edit').' '.lang('Inpassing').' '.lang('Promotion') }}`);
+        $('#btn-submit-inpassing').addClass('btn-warning');
+        $('#btn-submit-inpassing').text(`{{ lang('Update') }}`);
+        Swal.close();
+        $('#inpassingModal').modal('show');
+      }).fail(function() {
+        Swal.close();
+        $('#inpassingModal').modal('show');
       });
     });
     // END MODAL SECTION
@@ -159,6 +206,30 @@
           }
       })
     }));
+
+    $('#inpassingRank').select2(data_select2({
+      placeholder: 'Select',
+      dropdownParent: '#inpassingModal',
+      url: apiUrl + '/06142ac7337f51ef376672a4ffc45338/0/0/1',
+      callback: (response) => response.data.map(function(item) {
+        return {
+          id: item.rankid,
+          text: item.rankgroup+' - '+item.rankname,
+        }
+      })
+    }));
+
+    $('#inpassingEvidanceType').select2(data_select2({
+      placeholder: 'Select',
+      dropdownParent: '#inpassingModal',
+      url: apiUrl + '/9ceb82c25327fa265a4212fa4d07711e/2/0/4',
+      callback: (response) => response.data.map(function(item) {
+          return {
+              id: item.docsubtypemappingid,
+              text: item.docsubtypename,
+          }
+      })
+    }));
     // END SELECT2 SECTION
 
     // FORM SECTION
@@ -167,7 +238,6 @@
       const form = $(this);
       const dataClassification = new FormData();
       const docClassification = new FormData();
-      const nonActiveClassification = new FormData();
       dataClassification.append('employeeidentitynumber', $('#employeeIdentity').val()); // required create, update
       dataClassification.append('employeeidentifynumber', $('#classificationNrp').val()); // required create, update
       dataClassification.append('employmentstatusid', $('#employeeClassificationDetails').val()); // required create, update
@@ -207,7 +277,6 @@
               processData: false,
               success: function(response){
                 documentid = response.docid;
-                console.log(documentid);
                 $.ajax({
                   url: apiUrl + $('#endpointEmployeeStatusDocument').val(),
                   type: 'POST',
@@ -297,6 +366,60 @@
             icon: 'error',
             title: 'Error',
             text: 'Failed to update approval status',
+            showConfirmButton: false,
+            timer: 1500
+          });
+        }
+      });
+    });
+
+    $('#formInpassingEmployee').submit(function(e){
+      e.preventDefault();
+      const form = $(this);
+      const dataInpassing = new FormData();
+      const docInpassing = new FormData();
+      dataInpassing.append('employmentrankfunctionhistoryid', $('#employmentRankFunctionHistoryId').val() ?? ''); // required update
+      dataInpassing.append('employeeidentitynumber', $('#inpassingIdentity').val()); // required create, update
+      dataInpassing.append('employmentrankid', $('#inpassingRank').val()); // required create, update
+      dataInpassing.append('startdate', $('#inpassingStartDate').val()); // required create, update
+      dataInpassing.append('enddate', $('#inpassingEndDate').val() ?? ''); // nullable create, update
+      dataInpassing.append('activestatus', $('#inpassingActiveStatus').val() ?? ''); // nullable create, update
+      dataInpassing.append('_method', $('#methodInpassingHistory').val());
+      docInpassing.append('docsubtypemappingid', $('#inpassingEvidanceType').val()); // required create
+      docInpassing.append('name', $('#inpassingEvidanceTitle').val()); // required create
+      docInpassing.append('number', $('#inpassingEvidanceNumber').val()); // nullable create
+      docInpassing.append('employeeidentitynumber', $('#inpassingIdentity').val()); // required create
+      docInpassing.append('description', $('#inpassingEvidanceDesc').val()); // required create
+      // if ($("#inpassingEvidanceFile")[0].files.length > 0) {
+      //   docInpassing.append('url', ($("#inpassingEvidanceFile")[0].files[0])); // required create
+      // }
+      let employmentrankhistoryid;
+      let documentid;
+      loading();
+      $.ajax({
+        url : apiUrl + $('#endpointInpassingHistory').val(),
+        type: 'POST',
+        data: dataInpassing,
+        contentType: false,
+        processData: false,
+        success: function(res){
+          employmentrankhistoryid = res.employmentrankfunctionhistoryid;
+          Swal.close();
+          Swal.fire({
+            icon: 'success',
+            title: 'Success',
+            text: 'Inpassing History Successfully Updated Without Document',
+            showConfirmButton: false,
+            timer: 1500
+          });
+          location.reload();
+        },
+        error: function(){
+          Swal.close();
+          Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: 'Failed to update inpassing history',
             showConfirmButton: false,
             timer: 1500
           });
@@ -461,7 +584,10 @@
         </div>
         <div class="tab-pane fade" id="inpassing-promotion" role="tabpanel">
           <div class="text-end">
-            <button class="btn btn-sm btn-success" id="add-inpassing">
+            <button class="btn btn-sm btn-success" id="add-inpassing"
+              data-employee_identity="{{ $personal->employee_identity_number }}"
+              data-employee_identify="{{ $personal->identify_number }}"
+              data-employee_name="{{ $personal->name }}" >
                 <i class="fa-solid fa-plus"></i> {{ lang('Add Data') }}
             </button>
           </div>
@@ -484,10 +610,12 @@
                 <td>{{ $item->employmentrankname }}</td>
                 <td>{{ $item->startdate ? date('d M Y', strtotime($item->startdate)) : '-' }}</td>
                 <td>{{ $item->duration ?? '-' }}</td>
-                <td>{!! $item->approvalstatus == '1' ? '<span class="badge bg-success">Approved</span>' : '<span class="badge bg-danger">Decline</span>'!!}</td>
-                <td>{!! $item->activestatus == '1' ? '<span class="badge bg-success">Active</span>' : '<span class="badge bg-danger">Not Active</span>'!!}</td>
+                <td>{!! $item->approvalstatus === null ? '<span class="badge bg-secondary">-</span>' : ($item->approvalstatus == '1' ? '<span class="badge bg-success">Approved</span>' : '<span class="badge bg-danger">Decline</span>') !!}</td>
+                <td>{!! $item->activestatus === null ? '<span class="badge bg-secondary">-</span>' : ($item->activestatus == '1' ? '<span class="badge bg-success">Active</span>' : '<span class="badge bg-danger">Not Active</span>') !!}</td>
                 <td>
-                  <button class="btn edit-inpassing">
+                  <button class="btn edit-inpassing"
+                  data-employee_identity="{{ $item->employeeidentitynumber }}"
+                  data-inpassing_history_id="{{ $item->employmentrankfunctionhistoryid }}">
                     <i class="text-warning fa-solid fa-pen-to-square"></i>
                   </button>
                 </td>
@@ -505,60 +633,6 @@
 @include('content.employment-status.modals.classification-modal')
 
 {{-- functional modal --}}
-
-{{-- evidance classification modal --}}
-<div class="modal fade" id="classificationEvidanceModal" data-bs-backdrop="static" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="title-evidClassfi"></h5>
-          <button type="button" class="btn-close-evid-class btn-close"></button>
-        </div>
-        <form id="formEvidanceClassifiction">
-          @csrf
-          <input type="hidden" id="methodEvidClassification">
-          <div class="modal-body">
-            <input type="hidden" name="employeeidentitynumber" id="classificationEvidanceIdentity" value="{{ $personal->employee_identity_number }}">
-            <div class="row">
-              <div class="col-md-6">
-                <div class="mb-3">
-                  <label class="form-label">{{ lang('Evidance Title') }} <span class="text-danger">*</span></label>
-                  <input class="form-control" type="text" name="name" id="classificationEvidanceTitle" placeholder="{{ lang('EVIDANCE TITLE') }}" oninput="this.value = this.value.toUpperCase()">
-                </div>
-                <div class="mb-3">
-                  <label class="form-label">{{ lang('Evidance Number') }} <span class="text-danger">*</span></label>
-                  <input class="form-control" type="text" name="letternumber" id="classificationEvidanceNumber" placeholder="{{ lang('EVIDANCE NUMBER') }}" oninput="this.value = this.value.toUpperCase()">
-                </div>
-                <div class="mb-3">
-                  <label class="form-label">{{ lang('Evidance Type') }} <span class="text-danger">*</span></label>
-                  <select class="form-select" name="docsubtypemappingid" id="classificationEvidanceType"></select>
-                </div>
-              </div>
-              <div class="col-md-6">
-                <div class="mb-3">
-                  <label class="form-label">{{ lang('Evidance Date') }} <span class="text-danger">*</span></label>
-                  <input class="form-control" type="date" name="start_date" id="classificationEvidanceDate" value="{{ date('Y-m-d') }}">
-                </div>
-                <div class="mb-3">
-                  <label class="form-label">{{ lang('Evidance') }} <span class="text-danger">*</span></label>
-                  <input class="form-control" type="file" name="url" id="classificationEvidanceFile">
-                </div>
-                <div class="mb-3">
-                  <label class="form-label">{{ lang('Evidance Description') }} <span class="text-danger">*</span></label>
-                  <textarea class="form-control" name="desc" id="classificationEvidanceDesc"></textarea>
-                </div>
-              </div>
-            </div>
-            <div class="text-center">
-              <button class="btn btn-sm btn-evid-classfi-submit" type="submit"></button>
-            </div>
-          </div>
-        </form>
-      </div>
-  </div>
-</div>
-
-{{-- functional --}}
 <div class="modal fade" id="functionalModal" data-bs-backdrop="static">
   <div class="modal-dialog">
     <div class="modal-content">
@@ -617,167 +691,7 @@
   </div>
 </div>
 
-{{-- evidance functional modal --}}
-<div class="modal fade" id="functionalEvidanceModal" data-bs-backdrop="static">
-  <div class="modal-dialog">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="title-evidFunctional"></h5>
-          <button type="button" class="btn-close-evid-func btn-close"></button>
-        </div>
-        <form id="formEvidanceFunctional">
-          @csrf
-          <input type="hidden" id="methodEvidFunctional">
-          <div class="modal-body">
-            <input type="hidden" name="employeeidentitynumber" id="functionalEvidanceIdentity" value="{{ $personal->employee_identity_number }}">
-            <div class="row">
-              <div class="col-md-6">
-                <div class="mb-3">
-                  <label class="form-label">{{ lang('Evidance Title') }} <span class="text-danger">*</span></label>
-                  <input class="form-control" type="text" name="name" id="functionalEvidanceTitle" placeholder="{{ lang('EVIDANCE TITLE') }}" oninput="this.value = this.value.toUpperCase()">
-                </div>
-                <div class="mb-3">
-                  <label class="form-label">{{ lang('Evidance Number') }} <span class="text-danger">*</span></label>
-                  <input class="form-control" type="text" name="letternumber" id="functionalEvidanceNumber" placeholder="{{ lang('EVIDANCE NUMBER') }}" oninput="this.value = this.value.toUpperCase()">
-                </div>
-                <div class="mb-3">
-                  <label class="form-label">{{ lang('Evidance Type') }} <span class="text-danger">*</span></label>
-                  <select class="form-select" name="docsubtypemappingid" id="functionalEvidanceType"></select>
-                </div>
-              </div>
-              <div class="col-md-6">
-                <div class="mb-3">
-                  <label class="form-label">{{ lang('Evidance Date') }} <span class="text-danger">*</span></label>
-                  <input class="form-control" type="date" name="start_date" id="functionalEvidanceDate" value="{{ date('Y-m-d') }}">
-                </div>
-                <div class="mb-3">
-                  <label class="form-label">{{ lang('Evidance') }} <span class="text-danger">*</span></label>
-                  <input class="form-control" type="file" name="url" id="functionalEvidanceFile">
-                </div>
-                <div class="mb-3">
-                  <label class="form-label">{{ lang('Evidance Description') }} <span class="text-danger">*</span></label>
-                  <textarea class="form-control" name="desc" id="inpassingEvidanceDesc"></textarea>
-                </div>
-              </div>
-            </div>
-            <div class="text-center">
-              <button class="btn btn-sm btn-evid-evidInpassing" type="submit"></button>
-            </div>
-          </div>
-        </form>
-      </div>
-  </div>
-</div>
-
 {{-- inpassing atau rank --}}
-<div class="modal fade" id="inpassingModal" data-bs-backdrop="static">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 id="title-inpassing"></h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <form id="formInpassingEmployee" method="post">
-        @csrf
-        <div class="modal-body">
-          <input type="hidden" id="inpassingActiveStatus" name="activestatus">
-          <input type="hidden" id="endpointInpassing">
-          <input type="hidden" name="docid" id="inpassingDocId" placeholder="docid">
-          <input type="hidden" id="permissionApprovalInpassing" placeholder="permission">
-          <input type="hidden" id="endpointInpassingMapping">
-          <div class="row">
-            <div class="col-md-6">
-              <div class="mb-2">
-                <label class="form-label">{{ lang('Name') }}</label>
-                <input class="form-control" type="text" id="inpassingName" readonly>
-              </div>
-            </div>
-            <div class="col-md-6">
-              <div class="mb-2">
-                <label class="form-label">{{ lang('NRP') }} <span class="text-danger">*</span></label>
-                <input class="form-control" type="text" name="employeeidentifynumber" id="inpassingNrp" readonly>
-              </div>
-            </div>
-          </div>
-          <div class="mb-2">
-            <label class="form-label">{{ lang('Rank') }}</label>
-            <select class="form-select" name="employmentrankid" id="inpassingRank"></select>
-          </div>
-          <div class="mb-2 d-flex justify-content-between">
-            <label class="form-label">{{ lang('Evidance Upload') }}</label>
-            <a class="evidance-inpassing d-none" href="" data-fancybox><i class="text-info fa-solid fa-cloud-arrow-down"></i></a>
-              <button class="btn btn-success btn-sm add-evid-inpass-btn" data-bs-toggle="modal" data-bs-target="#inpassingEvidanceModal" type="button">add file</button>
-          </div>
-          <div class="row">
-            <div class="mb-2 col-md-6">
-              <label class="form-label">{{ lang('Start Date') }}</label>
-              <input class="form-control" type="date" name="startdate" id="inpassingStartDate">
-            </div>
-            <div class="mb-2 col-md-6">
-              <label class="form-label">{{ lang('End Date') }}</label>
-              <input class="form-control" type="date" name="enddate" id="inpassingEndDate" readonly>
-            </div>
-          </div>
-          <div class="text-center">
-            <button class="btn btn-sm btn-label-secondary" type="button" data-bs-dismiss="modal" aria-label="Close">{{ lang('Close') }}</button>
-            <button class="btn btn-sm" id="btn-submit-inpassing" type="submit"></button>
-          </div>
-        </div>
-      </form>
-    </div>
-  </div>
-</div>
-
-{{-- evidance inpassing modal --}}
-<div class="modal fade" id="inpassingEvidanceModal" data-bs-backdrop="static" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="title-evidInpassing"></h5>
-          <button type="button" class="btn-close-evid-inpass btn-close"></button>
-        </div>
-        <form id="formEvidanceInpassing">
-          @csrf
-          <input type="hidden" id="methodEvidInpassing">
-          <div class="modal-body">
-            <input type="hidden" name="employeeidentitynumber" id="inpassingEvidanceIdentity" value="{{ $personal->employee_identity_number }}">
-            <div class="row">
-              <div class="col-md-6">
-                <div class="mb-3">
-                  <label class="form-label">{{ lang('Evidance Title') }} <span class="text-danger">*</span></label>
-                  <input class="form-control" type="text" name="name" id="inpassingEvidanceTitle" placeholder="{{ lang('EVIDANCE TITLE') }}" oninput="this.value = this.value.toUpperCase()">
-                </div>
-                <div class="mb-3">
-                  <label class="form-label">{{ lang('Evidance Number') }} <span class="text-danger">*</span></label>
-                  <input class="form-control" type="text" name="letternumber" id="inpassingEvidanceNumber" placeholder="{{ lang('EVIDANCE NUMBER') }}" oninput="this.value = this.value.toUpperCase()">
-                </div>
-                <div class="mb-3">
-                  <label class="form-label">{{ lang('Evidance Type') }} <span class="text-danger">*</span></label>
-                  <select class="form-select" name="docsubtypemappingid" id="inpassingEvidanceType"></select>
-                </div>
-              </div>
-              <div class="col-md-6">
-                <div class="mb-3">
-                  <label class="form-label">{{ lang('Evidance Date') }} <span class="text-danger">*</span></label>
-                  <input class="form-control" type="date" name="start_date" id="inpassingEvidanceDate" value="{{ date('Y-m-d') }}">
-                </div>
-                <div class="mb-3">
-                  <label class="form-label">{{ lang('Evidance') }} <span class="text-danger">*</span></label>
-                  <input class="form-control" type="file" name="url" id="inpassingEvidanceFile">
-                </div>
-                <div class="mb-3">
-                  <label class="form-label">{{ lang('Evidance Description') }} <span class="text-danger">*</span></label>
-                  <textarea class="form-control" name="desc" id="inpassingEvidanceDesc"></textarea>
-                </div>
-              </div>
-            </div>
-            <div class="text-center">
-              <button class="btn btn-sm btn-evid-evidInpassing" type="submit"></button>
-            </div>
-          </div>
-        </form>
-      </div>
-  </div>
-</div>
+@include('content.employment-status.modals.inpassing-modal')
 
 @endsection
