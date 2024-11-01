@@ -108,7 +108,7 @@
                 <div class="col-md-6">
                   <div class="mb-2">
                     <label class="form-label">{{ lang('Evidance').' '.lang('Date') }}</label>
-                    <input class="form-control" type="date" name="start_date" id="classificationEvidanceDate" value="{{ date('Y-m-d') }}">
+                    <input class="form-control" type="date" name="start_date" id="classificationEvidanceDate">
                   </div>
                   <div class="mb-2">
                     <label class="form-label">{{ lang('Evidance') }} <span class="text-danger">*</span></label>

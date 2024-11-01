@@ -40,12 +40,28 @@
     // MODAL SECTION
     $('#add-classification').click(function(){
       $('#classificationName').val($(this).data('employee_name'));
-      $('#classificationNrp').val($(this).data('employee_identify'));
       $('#employeeIdentity').val($(this).data('employee_identity'));
+      $('#classificationNrp').val('');
+      $('#employeeClassificationStatus').html('');
+      $('#employeeClassificationDetails').html('');
+      $('#classificationStartDate').val('');
+      $('#civilservantnumber').val('');
+      $('#classificationNidnK').val('');
+      $('#classificationApprovalStatus').val('');
+      $('#classificationActiveStatus').val('');
+      $('#classificationDocumentId').val('');
+      $('#classificationEvidanceTitle').val('');
+      $('#classificationEvidanceNumber').val('');
+      $('#classificationEvidanceType').html('');
+      $('#classificationEvidanceDate').val('');
+      $('#classificationEvidanceFile').val('');
+      $('#approval-info').addClass('d-none');
+      $('#classificationEvidanceDesc').html('');
+      $('#classificationDocument').addClass('d-none');
+      $('#btnCollapseClassification').removeClass('d-none');
       $('#endpointStatusHistory').val('/264e2674d0df7a97d6613775e5d50de4');
       $('#endpointDocumentStatusHistory').val('/d0d381539195952bebe3518c56db64da');
       $('#endpointEmployeeStatusDocument').val('/5c99d26b5320d28a5893593d34b244ee');
-      $('#classificationNrp').val($(this).data('identify'));
       if ($('#classificationNrp').val() == '') {
         $('#classificationNrp').attr('readonly', false);
       }
@@ -120,6 +136,12 @@
       $('#inpassingStartDate').val('');
       $('#inpassingEndDate').val('');
       $('#inpassingActiveStatus').val('');
+      $('#inpassingEvidanceTitle').val('');
+      $('#inpassingEvidanceNumber').val('');
+      $('#inpassingEvidanceType').html('');
+      $('#inpassingEvidanceDate').val('');
+      $('#inpassingEvidanceFile').val('');
+      $('#approval-inpassing-input').addClass('d-none');
       $('#endpointInpassingHistory').val('/0ddc7b631a09aeef5ab174d68be236f2');
       $('#endpointDocumentInpassingHistory').val('/90e233d821516f5b4a361fb9f3673412');
       $('#endpointEmployeeInpassingDocument').val('/d8d6fb0ba14ff1be59151d13ec97baa6');
@@ -133,7 +155,25 @@
       loading();
       $.get(apiUrl + '/af242c955b79a62d78df57ea84168e42/' + $(this).data('employee_identity') +'/'+ $(this).data('inpassing_history_id') , function(response) {
         data = response.data[0];
-        console.log(data);
+        $.get(apiUrl + '/451e7d5daeb8e7fe3f3e904d51cf0afe/0/' + data.employmentrankfunctionhistoryid + '/0/' + data.employeeidentitynumber, function(response){
+          if (response.data.length > 0) {
+            docInpassing = response.data[0];
+            $('#inpassingEvidanceTitle').val(docInpassing.docname);
+            $('#inpassingEvidanceNumber').val(docInpassing.docnumber);
+            $('#inpassingEvidanceType').html(`<option value="${docInpassing.docsubtypemappingid}" selected>${docInpassing.docsubtypename}</option>`);
+            $('#inpassingEvidanceDate').val(docInpassing.docstartdate ? docInpassing.docstartdate.split(' ')[0] : '');
+            $('#inpassingDocument').removeClass('d-none');
+            $('#inpassingDocument').attr('href', docInpassing.docurl);
+            Swal.close();
+            $('#inpassingModal').modal('show');
+          } else {
+            Swal.close();
+            $('#inpassingModal').modal('show');
+          }
+        }).fail(function(){
+          Swal.close();
+          $('#inpassingModal').modal('show');
+        });
         $('#employmentRankFunctionHistoryId').val(data.employmentrankfunctionhistoryid);
         $('#inpassingIdentity').val(data.employeeidentitynumber);
         $('#inpassingName').val(data.fullname);
@@ -141,22 +181,40 @@
         $('#inpassingRank').html(`<option value="${data.employmentrankid}" selected>${data.employmentrankname}</option>`);
         $('#inpassingStartDate').val(data.startdate ? data.startdate.split(' ')[0] : '');
         $('#inpassingEndDate').val(data.enddate ? data.enddate.split(' ')[0] : '');
+        if (data.enddate) {
+          $('#inpassingEndDate').attr('readonly', false);
+        }
         $('#inpassingActiveStatus').val(data.activestatus);
+        $('#inpassingApprovalStatus').val(data.approvalstatus);
+        $('#btnCollapseInpassing').addClass('d-none');
         $('#endpointInpassingHistory').val('/7a305b1eaa8df33f4696bfe3a0182635');
         $('#endpointDocumentInpassingHistory').val('/1de4195c9938c964df12f52e57efa6c8');
         $('#endpointEmployeeInpassingDocument').val('/43e0901f3a7ce27e3a1a2d266309b702');
         $('#methodInpassingHistory').val('PUT');
-        $('#btnCollapseInpassing').addClass('d-none');
         $('#approval-inpassing-input').removeClass('d-none');
         $('#title-inpassing').text(`{{ lang('Edit').' '.lang('Inpassing').' '.lang('Promotion') }}`);
         $('#btn-submit-inpassing').addClass('btn-warning');
         $('#btn-submit-inpassing').text(`{{ lang('Update') }}`);
-        Swal.close();
-        $('#inpassingModal').modal('show');
       }).fail(function() {
         Swal.close();
         $('#inpassingModal').modal('show');
       });
+    });
+
+    $('#add-functional').click(function(){
+      $('#functionalName').val($(this).data('employee_name'));
+      $('#functionalNrp').val($(this).data('employee_identify'));
+      $('#functionalIdentity').val($(this).data('employee_identity'));
+      $('#functionalPosition').html('');
+      $('#functionalStartDate').val('');
+      $('#functionalEndDate').val('');
+      $('#functionalModal').modal('show');
+      $('#endpointFunctional').val('/7564bbe8a5a2a4db7f9aecb2010fc4c1');
+      $('#endpointFunctionalDocument').val('/79e9497597fd6ac4105e0ceca7e1db01');
+      $('#endpointFunctionalMapping').val('/6fb15f445395e074b119bb8d4c4ddc82');
+      $('#title-functional').text(`{{ lang('Add').' '.lang('Functional').' '.lang('Position') }}`);
+      $('#btn-submit-functional').text(`{{ lang('Submit') }}`);
+      $('#btn-submit-functional').addClass('btn-primary');
     });
     // END MODAL SECTION
 
@@ -228,6 +286,18 @@
               id: item.docsubtypemappingid,
               text: item.docsubtypename,
           }
+      })
+    }));
+
+    $('#functionalPosition').select2(data_select2({
+      placeholder: 'Select',
+      dropdownParent: '#functionalModal',
+      url: apiUrl + '/79663a73db8d080be13ee387c057585d/0/0/1',
+      callback: (response) => response.data.map(function(item) {
+        return {
+          id: item.id,
+          text: item.name,
+        }
       })
     }));
     // END SELECT2 SECTION
@@ -306,7 +376,7 @@
                 Swal.fire({
                   icon: 'success',
                   title: 'Success',
-                  text: 'Status History Failed Updated',
+                  text: 'Status History Failed Updated With Document',
                   showConfirmButton: false,
                   timer: 1500
                 });
@@ -345,9 +415,10 @@
         type: 'POST',
         data: {
           employmentstatushistoryid: $('#employmentStatusHistoryId').val(),
+          activestatus: $(this).val(),
           approvalstatus: $(this).val(),
           approvaldate: new Date().toISOString().split('T')[0],
-          approvalcomment: 'APPROVED',
+          approvalcomment: $(this).val() == 1 ? 'APPROVED' : 'REJECTED',
           _method: 'PUT'
         },
         success: function(response){
@@ -390,9 +461,9 @@
       docInpassing.append('number', $('#inpassingEvidanceNumber').val()); // nullable create
       docInpassing.append('employeeidentitynumber', $('#inpassingIdentity').val()); // required create
       docInpassing.append('description', $('#inpassingEvidanceDesc').val()); // required create
-      // if ($("#inpassingEvidanceFile")[0].files.length > 0) {
-      //   docInpassing.append('url', ($("#inpassingEvidanceFile")[0].files[0])); // required create
-      // }
+      if ($("#inpassingEvidanceFile")[0].files.length > 0) {
+        docInpassing.append('url', ($("#inpassingEvidanceFile")[0].files[0])); // required create
+      }
       let employmentrankhistoryid;
       let documentid;
       loading();
@@ -404,11 +475,91 @@
         processData: false,
         success: function(res){
           employmentrankhistoryid = res.employmentrankfunctionhistoryid;
+          if ($("#inpassingEvidanceFile")[0].files.length > 0) {
+            $.ajax({
+              url: apiUrl + $('#endpointDocumentInpassingHistory').val(),
+              type: 'POST',
+              data: docInpassing,
+              contentType: false,
+              processData: false,
+              success: function(response){
+                documentid = response.docid;
+                $.ajax({
+                  url: apiUrl + $('#endpointEmployeeInpassingDocument').val(),
+                  type: 'POST',
+                  data: {
+                    rankfunctionhistoryid: employmentrankhistoryid,
+                    docid: documentid
+                  },
+                  success: function(){
+                    Swal.close();
+                    Swal.fire({
+                      icon: 'success',
+                      title: 'Success',
+                      text: 'Inpassing History Successfully Updated With Document',
+                      showConfirmButton: false,
+                      timer: 1500
+                    });
+                    location.reload();
+                  },
+                  error: function(){
+                    Swal.close();
+                    Swal.fire({
+                      icon: 'error',
+                      title: 'Error',
+                      text: 'Inpassing History Failed Updated With Document',
+                      showConfirmButton: false,
+                      timer: 1500
+                    });
+                  }
+                });
+              }
+            });
+          } else {
+            Swal.close();
+            Swal.fire({
+              icon: 'success',
+              title: 'Success',
+              text: 'Inpassing History Successfully Updated Without Document',
+              showConfirmButton: false,
+              timer: 1500
+            });
+            location.reload();
+          }
+        },
+        error: function(){
           Swal.close();
+          Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: 'Inpassing History Failed Updated Without Document',
+            showConfirmButton: false,
+            timer: 1500
+          });
+        }
+      });
+    });
+
+    $('#inpassingApprovalStatus').change(function(){
+      loading();
+      $.ajax({
+        url: apiUrl + '/aa33ab4b1cf41ccf5a366b33026e8536',
+        type: 'POST',
+        data: {
+          employmentrankfunctionhistoryid : $('#employmentRankFunctionHistoryId').val(),
+          activestatus: $(this).val(),
+          approvalstatus: $(this).val(),
+          approvaldate: new Date().toISOString().split('T')[0],
+          approvalcomment: $(this).val() == 1 ? 'APPROVED' : 'REJECTED',
+          _method: 'PUT'
+        },
+        success: function(){
+          Swal.close();
+          $('#inpassingModal').modal('hide');
           Swal.fire({
             icon: 'success',
             title: 'Success',
-            text: 'Inpassing History Successfully Updated Without Document',
+            text: 'Approval Status Successfully Updated',
             showConfirmButton: false,
             timer: 1500
           });
@@ -416,10 +567,11 @@
         },
         error: function(){
           Swal.close();
+          $('#inpassingModal').modal('hide');
           Swal.fire({
             icon: 'error',
             title: 'Error',
-            text: 'Failed to update inpassing history',
+            text: 'Failed to update approval status',
             showConfirmButton: false,
             timer: 1500
           });
@@ -427,6 +579,13 @@
       });
     });
     // END FORM SECTION
+
+    // FUNCTION SECTION
+    $('#inpassingStartDate').blur(function() {
+      $('#inpassingEndDate').val(moment($('#inpassingStartDate').val()).add(4, 'years').format('YYYY-MM-DD'));
+      $('#inpassingEndDate').attr('readonly', false);
+    });
+    // END FUNCTION SECTION
   });
 </script>
 @endsection
@@ -498,7 +657,7 @@
           <button type="button" class="nav-link active" role="tab" data-bs-toggle="tab" data-bs-target="#employee-classification-detail">{{ lang('Employee Classification Details') }}</button>
         </li>
         <li class="nav-item">
-          <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#functional-position">{{ lang('Functional Position') }}</button>
+          <button type="button" class="nav-link {{ $personal->employment_type_id == 1 ? '' : 'disabled' }}" role="tab" data-bs-toggle="tab" data-bs-target="#functional-position">{{ lang('Functional Position') }}</button>
         </li>
         <li class="nav-item">
           <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#inpassing-promotion">{{ lang('Inpassing and Promotion') }}</button>
@@ -551,7 +710,10 @@
         </div>
         <div class="tab-pane fade" id="functional-position" role="tabpanel">
           <div class="text-end">
-            <button class="btn btn-sm btn-success" id="add-functional">
+            <button class="btn btn-sm btn-success" id="add-functional"
+            data-employee_identity="{{ $personal->employee_identity_number }}"
+            data-employee_identify="{{ $personal->identify_number }}"
+            data-employee_name="{{ $personal->name }}">
               <i class="fa-solid fa-plus"></i> {{ lang('Add Data') }}
             </button>
           </div>
@@ -569,16 +731,18 @@
               </tr>
             </thead>
             <tbody>
+              @foreach ($functionals as $item)
               <tr>
-                <td></td>
-                <td></td>
-                <td></td>
-                <td></td>
-                <td></td>
-                <td></td>
-                <td></td>
-                <td></td>
+                <td>{{ no($functionals, $loop) }}</td>
+                <td>{{ '-' }}</td>
+                <td>{{ '-' }}</td>
+                <td>{{ '-' }}</td>
+                <td>{{ '-' }}</td>
+                <td>{{ '-' }}</td>
+                <td>{{ '-' }}</td>
+                <td>{{ '-' }}</td>
               </tr>
+              @endforeach
             </tbody>
           </table>
         </div>
@@ -633,63 +797,7 @@
 @include('content.employment-status.modals.classification-modal')
 
 {{-- functional modal --}}
-<div class="modal fade" id="functionalModal" data-bs-backdrop="static">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 id="title-functional"></h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <form id="formFunctionalEmployee" method="post">
-        @csrf
-        <div class="modal-body">
-          <input type="text" id="functionalActiveStatus" name="activestatus" placeholder="active status">
-          <input type="text" id="endpointFunctional" placeholder="endpoint">
-          <input type="text" name="docid" id="functionalDocId" placeholder="docid">
-          <input type="text" id="permissionApprovalFunctional" placeholder="permission">
-          <input type="text" id="endpointFunctionalMapping" placeholder="endpoint mapping">
-          <div class="row">
-            <div class="col-md-6">
-              <div class="mb-2">
-                <label class="form-label">{{ lang('Name') }}</label>
-                <input class="form-control" type="text" id="functionalName" readonly>
-              </div>
-            </div>
-            <div class="col-md-6">
-              <div class="mb-2">
-                <label class="form-label">{{ lang('NRP') }} <span class="text-danger">*</span></label>
-                <input class="form-control" type="text" name="employeeidentifynumber" id="functionalNrp" readonly>
-              </div>
-            </div>
-          </div>
-          <div class="mb-2">
-            <label class="form-label">{{ lang('Functional Position') }}</label>
-            <select class="form-select" name="employmentrankid" id="functionalPosition"></select>
-          </div>
-          <div class="mb-2 d-flex justify-content-between">
-            <label class="form-label">{{ lang('Evidance Upload') }}</label>
-            <a class="evidance-functional d-none" href="" data-fancybox><i class="text-info fa-solid fa-cloud-arrow-down"></i></a>
-              <button class="btn btn-success btn-sm add-evid-inpass-btn" data-bs-toggle="modal" data-bs-target="#functionalEvidanceModal" type="button">add file</button>
-          </div>
-          <div class="row">
-            <div class="mb-2 col-md-6">
-              <label class="form-label">{{ lang('Start Date') }}</label>
-              <input class="form-control" type="date" name="startdate" id="functionalStartDate">
-            </div>
-            <div class="mb-2 col-md-6">
-              <label class="form-label">{{ lang('End Date') }}</label>
-              <input class="form-control" type="date" name="enddate" id="functionalEndDate" readonly>
-            </div>
-          </div>
-          <div class="text-center">
-            <button class="btn btn-sm btn-label-secondary" type="button" data-bs-dismiss="modal" aria-label="Close">{{ lang('Close') }}</button>
-            <button class="btn btn-sm" id="btn-submit-functional" type="submit"></button>
-          </div>
-        </div>
-      </form>
-    </div>
-  </div>
-</div>
+@include('content.employment-status.modals.functional-modal')
 
 {{-- inpassing atau rank --}}
 @include('content.employment-status.modals.inpassing-modal')

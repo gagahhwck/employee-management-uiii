@@ -40,7 +40,8 @@ class EmploymentStatusController extends Controller
       $rank = isset($rank[0]) ? $rank[0] : null;
       $rank_histories = json_decode(http_request('get', '/af242c955b79a62d78df57ea84168e42/'. $employee_indentity, request()->all()))->data;
       $clasifications = json_decode(http_request('get', '/d07209edfe3cc7eff70dee0985469658/'. $employee_indentity .'/0', request()->all()))->data;
-      return view('content.employment-status.detail-status', compact('personal','graduate','rank','rank_histories','clasifications'));
+      $functionals = json_decode(http_request('get', '/97e741e5c02ee4098ed4cf5c5cabbd01/'. $employee_indentity .'/0/0', request()->all()))->data;
+      return view('content.employment-status.detail-status', compact('personal','graduate','rank','rank_histories','clasifications','functionals'));
     }
 
     public function approval_history()
@@ -59,6 +60,7 @@ class EmploymentStatusController extends Controller
       $rank = isset($rank[0]) ? $rank[0] : null;
       $rank_histories = json_decode(http_request('get', '/af242c955b79a62d78df57ea84168e42/'. $data, request()->all()))->data;
       $clasifications = json_decode(http_request('get', '/d07209edfe3cc7eff70dee0985469658/'. $data .'/0', request()->all()))->data;
-      return view('content.employment-status.personal-status', compact('personal','graduate','rank','rank_histories','clasifications'));
+      $functionals = json_decode(http_request('get', '/97e741e5c02ee4098ed4cf5c5cabbd01/'. $data .'/0/0', request()->all()))->data;
+      return view('content.employment-status.personal-status', compact('personal','graduate','rank','rank_histories','clasifications', 'functionals'));
     }
 }

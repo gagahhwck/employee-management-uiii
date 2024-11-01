@@ -35,11 +35,12 @@
           <div class="text-center mt-2">
             <a class="btn d-none" id="inpassingDocument" href="" data-fancybox><i class="text-danger fa-2x fa-solid fa-file-pdf"></i></a>
           </div>
-          <div class="mb-2 d-flex justify-content-between" id="btnCollapseInpassing">
+          <div class="mb-2 d-flex justify-content-between">
             <label class="form-label">{{ lang('Evidance Upload') }}</label>
-            {{-- <button class="btn btn-success btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#collapseInpassing" aria-expanded="false" aria-controls="collapseInpassing">add file</button> --}}
+            <a class="btn" href="" id="inpassingDocument" data-fancybox></a>
+            <button class="btn btn-success btn-sm" id="btnCollapseInpassing" type="button" data-bs-toggle="collapse" data-bs-target="#collapseInpassing" aria-expanded="false" aria-controls="collapseInpassing">add file</button>
           </div>
-          {{-- <div class="collapse" id="collapseInpassing">
+          <div class="collapse" id="collapseInpassing">
             <div class="p-3 mb-3 border">
               <input type="hidden" name="docid" id="inpassingDocumentId">
               <div class="row" id="evidanceForm">
@@ -60,7 +61,7 @@
                 <div class="col-md-6">
                   <div class="mb-2">
                     <label class="form-label">{{ lang('Evidance').' '.lang('Date') }}</label>
-                    <input class="form-control" type="date" name="start_date" id="inpassingEvidanceDate" value="{{ date('Y-m-d') }}">
+                    <input class="form-control" type="date" name="start_date" id="inpassingEvidanceDate">
                   </div>
                   <div class="mb-2">
                     <label class="form-label">{{ lang('Evidance') }} <span class="text-danger">*</span></label>
@@ -73,7 +74,7 @@
                 </div>
               </div>
             </div>
-          </div> --}}
+          </div>
           <div class="row">
             <div class="mb-2 col-md-6">
               <label class="form-label">{{ lang('Start Date') }}</label>

@@ -244,9 +244,10 @@
               </tr>
             </thead>
             <tbody>
+              @foreach ($functionals as $item)
               <tr>
-                <td></td>
-                <td></td>
+                <td>{{ no($functionals, $loop) }}</td>
+                <td>{{ '-' }}</td>
                 <td></td>
                 <td></td>
                 <td></td>
@@ -254,6 +255,7 @@
                 <td></td>
                 <td></td>
               </tr>
+              @endforeach
             </tbody>
           </table>
         </div>
