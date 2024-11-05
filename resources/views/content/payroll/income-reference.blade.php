@@ -25,7 +25,7 @@
   sort_table();
   $('document').ready(function(){
     ajax_remove('.remove', response => location.reload());
-    ajax_submit('#form-pendapatan', response => location.reload());
+    // ajax_submit('#form-pendapatan', response => location.reload());
     $.each($('.thousand'), function (key, item) {
         new Cleave(item, {numeral: true, numeralDecimalMark: ',', delimiter: '.'});
     });
@@ -119,6 +119,65 @@
             icon: 'error',
             title: 'Oops...',
             text: JSON.parse(response.responseText).message,
+          });
+        }
+      });
+    });
+
+    $('#form-pendapatan').submit(function(e){
+      e.preventDefault();
+      const form = $(this);
+      const formData = new FormData();
+      formData.append('id', $('#id_pendapatan').val() ?? '');
+      formData.append('employment_rank_id', $('#employment_rank_id').val() ?? '');
+      formData.append('tipe_pendapatan_id', $('#tipe_pendapatan_id').val());
+      formData.append('lama_kerja', $('#lama_kerja').val());
+      formData.append('keterangan', $('#nama_pendapatan').val() ?? '');
+      formData.append('nominal', $('#nominal').val().replace(/\./g, ''));
+      formData.append('nama', $('#nama_pendapatan').val() ?? '');
+      formData.append('status_kepegawaian_id', $('#status_kepegawaian_id').val() ?? '');
+      formData.append('posisi_id', $('#position_id').val() ?? '');
+      formData.append('jabatan_fungsional_id', $('#jabatan_fungsional_id').val() ?? '');
+      formData.append('jenjang_pendidikan_id', $('#jenjang_pendidikan_id').val() ?? '');
+      loading();
+      $.ajax({
+        url: apiUrl + '/pendapatan',
+        type: 'POST',
+        data: formData,
+        contentType: false,
+        processData: false,
+        success: function(response){
+          $('#modal-pendapatan').modal('hide');
+          Swal.fire({
+            icon: 'success',
+            title: 'Success',
+            text: response.message,
+          }).then((result) => {
+            location.reload();
+          });
+        },
+        error: function(response){
+          Swal.close();
+          $.each((JSON.parse(response.responseText).errors), function(i, e) {
+              toastr.error(e);
+              if (!$(form).find("[name='" + i + "']").hasClass('is-invalid')) {
+                  $(form).find("[name='" + i + "']").addClass('is-invalid');
+                  $(form).find("[name='" + i + "']").siblings('.invalid-feedback').html(e);
+                  if ($(form).find("[name='" + i + "']").is(':radio')) {
+                      $(form).find("[name='" + i + "']").parent().parent()
+                          .siblings(
+                              '.invalid-feedback').html(e);
+                  }
+                  if ($(form).find("[name='" + i + "']").is(':checkbox')) {
+                      $(form).find("[name='" + i + "']").parent().parent()
+                          .siblings(
+                              '.invalid-feedback').html(e);
+                  }
+                  if (focus) {
+                      $(form).find("[name='" + i + "']").focus();
+                      focus = false;
+                  }
+              }
           });
         }
       });
