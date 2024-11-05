@@ -131,7 +131,6 @@
     "Document BPJS Insurance": "Dokumen BPJS Ketenagakerjaan",
     "Document Number": "Nomor Dokumen",
     "Document Date" : "Tanggal Dokumen",
-    "Upload Evidance": "Unggah Bukti",
     "Full Name" : "Nama Lengkap",
     "birthplace": "tempat lahir",
     "identity card number": "nomor kartu indentitas",
@@ -226,5 +225,11 @@
     "Employees": "Pegawai",
     "All Employees": "Semua Pegawai",
     "Report Payroll": "Laporan Penggajian",
-    "Approval Daily Performance": "Persetujuan Kinerja Harian"
+    "Approval Daily Performance": "Persetujuan Kinerja Harian",
+    "Evidance": "Bukti",
+    "Submit": "Kirim",
+    "Section": "Bagian",
+    "Duration": "Durasi",
+    "Approval Status": "Status Persetujuan",
+    "Functional": "Fungsional"
 }

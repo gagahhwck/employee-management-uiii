@@ -5,7 +5,7 @@
         <h5 id="title-pendapatan"></h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
-      <form id="form-pendapatan" action="{{ api_url('/pendapatan') }}" method="POST">
+      <form id="form-pendapatan" method="POST">
         @csrf
         <div class="modal-body">
           <input type="hidden" id="id_pendapatan" name="id">
@@ -40,23 +40,18 @@
             <span class="invalid-feedback"></span>
           </div>
           <div class="mb-2">
-            <label class="form-label"></label>{{ lang('Type Income') }}</label>
+            <label class="form-label"></label>{{ lang('Type Income') }} <span class="text-danger">*</span></label>
             <select class="form-select" name="tipe_pendapatan_id" id="tipe_pendapatan_id"></select>
             <span class="invalid-feedback"></span>
           </div>
           <div class="mb-2">
-            <label class="form-label"></label>{{ lang('Long Time Working') .' (Year)' }}</label>
+            <label class="form-label"></label>{{ lang('Long Time Working') .' (Year)' }} <span class="text-danger">*</span></label>
             <input class="form-control" type="number" name="lama_kerja" id="lama_kerja" placeholder="{{ lang('Long Time Working') }}">
             <span class="invalid-feedback"></span>
           </div>
           <div class="mb-2">
-            <label class="form-label"></label>{{ lang('Nominal') }}</label>
+            <label class="form-label"></label>{{ lang('Nominal') }} <span class="text-danger">*</span></label>
             <input class="form-control thousand" type="text" name="nominal" id="nominal" placeholder="{{ lang('Nominal') }}">
-            <span class="invalid-feedback"></span>
-          </div>
-          <div class="mb-2">
-            <label class="form-label"></label>{{ lang('Description') }}</label>
-            <textarea class="form-control" name="keterangan" id="keterangan"></textarea>
             <span class="invalid-feedback"></span>
           </div>
         </div>

@@ -25,7 +25,7 @@
   sort_table();
   $('document').ready(function(){
     ajax_remove('.remove', response => location.reload());
-    ajax_submit('#form-pendapatan', response => location.reload());
+    // ajax_submit('#form-pendapatan', response => location.reload());
     $.each($('.thousand'), function (key, item) {
         new Cleave(item, {numeral: true, numeralDecimalMark: ',', delimiter: '.'});
     });
@@ -54,6 +54,9 @@
       $('#nama_pendapatan').val($(this).data('nama'));
       $('#position_id').html('<option value="'+$(this).data('position_id')+'" selected>'+$(this).data('position')+'</option>');
       $('#employment_rank_id').html('<option value="'+$(this).data('employment_rank_id')+'" selected>'+$(this).data('employment_rank')+'</option>');
+      $('#status_kepegawaian_id').html('<option value="'+$(this).data('status_kepegawaian_id')+'" selected>'+$(this).data('status_kepegawaian')+'</option>');
+      $('#jenjang_pendidikan_id').html('<option value="'+$(this).data('jenjang_pendidikan_id')+'" selected>'+$(this).data('jenjang_pendidikan')+'</option>');
+      $('#jabatan_fungsional_id').html('<option value="'+$(this).data('jabatan_fungsional_id')+'" selected>'+$(this).data('jabatan_fungsional')+'</option>');
       $('#tipe_pendapatan_id').html('<option value="'+$(this).data('tipe_pendapatan_id')+'" selected>'+$(this).data('tipe_pendapatan')+'</option>');
       $('#lama_kerja').val($(this).data('lama_kerja'));
       $('#nominal').val($(this).data('nominal'));
@@ -124,6 +127,64 @@
       });
     });
 
+    $('#form-pendapatan').submit(function(e){
+      e.preventDefault();
+      const form = $(this);
+      const formData = new FormData();
+      formData.append('id', $('#id_pendapatan').val() ?? '');
+      formData.append('employment_rank_id', $('#employment_rank_id').val() ?? '');
+      formData.append('tipe_pendapatan_id', $('#tipe_pendapatan_id').val());
+      formData.append('lama_kerja', $('#lama_kerja').val());
+      formData.append('keterangan', $('#nama_pendapatan').val() ?? '');
+      formData.append('nominal', $('#nominal').val().replace(/\./g, ''));
+      formData.append('nama', $('#nama_pendapatan').val() ?? '');
+      formData.append('status_kepegawaian_id', $('#status_kepegawaian_id').val() ?? '');
+      formData.append('posisi_id', $('#position_id').val() ?? '');
+      formData.append('jabatan_fungsional_id', $('#jabatan_fungsional_id').val() ?? '');
+      formData.append('jenjang_pendidikan_id', $('#jenjang_pendidikan_id').val() ?? '');
+      loading();
+      $.ajax({
+        url: apiUrl + '/pendapatan',
+        type: 'POST',
+        data: formData,
+        contentType: false,
+        processData: false,
+        success: function(response){
+          $('#modal-pendapatan').modal('hide');
+          Swal.fire({
+            icon: 'success',
+            title: 'Success',
+            text: response.message,
+          });
+          location.reload();
+        },
+        error: function(response){
+          Swal.close();
+          $.each((JSON.parse(response.responseText).errors), function(i, e) {
+              toastr.error(e);
+              if (!$(form).find("[name='" + i + "']").hasClass('is-invalid')) {
+                  $(form).find("[name='" + i + "']").addClass('is-invalid');
+                  $(form).find("[name='" + i + "']").siblings('.invalid-feedback').html(e);
+                  if ($(form).find("[name='" + i + "']").is(':radio')) {
+                      $(form).find("[name='" + i + "']").parent().parent()
+                          .siblings(
+                              '.invalid-feedback').html(e);
+                  }
+                  if ($(form).find("[name='" + i + "']").is(':checkbox')) {
+                      $(form).find("[name='" + i + "']").parent().parent()
+                          .siblings(
+                              '.invalid-feedback').html(e);
+                  }
+                  if (focus) {
+                      $(form).find("[name='" + i + "']").focus();
+                      focus = false;
+                  }
+              }
+          });
+        }
+      });
+    });
+
     $('#tipe_pendapatan_id').select2(data_select2({
       placeholder: 'Select Type Income',
       dropdownParent: '#modal-pendapatan',
@@ -164,10 +225,10 @@
       placeholder: 'Select Educational Level',
       dropdownParent: '#modal-pendapatan',
       url: apiUrl + '/87db2096cef82b7759f23a7961a01962',
-      callback: (response) => response.data.map(function(item) {
+      callback: (response) => response.Data.map(function(item) {
         return {
             id: item.id,
-            text: item.name,
+            text: item.name + ' - ' + item.acronim,
         }
       })
     }));
@@ -179,7 +240,7 @@
       callback: (response) => response.data.map(function(item) {
         return {
             id: item.id,
-            text: item.name + ' - ' + item.acronim,
+            text: item.name,
         }
       })
     }));
@@ -432,6 +493,10 @@
                     data-status_kepegawaian="{{ $item->status_kepegawaian }}"
                     data-tipe_pendapatan_id="{{ $item->tipe_pendapatan_id }}"
                     data-tipe_pendapatan="{{ $item->tipe_pendapatan }}"
+                    data-jenjang_pendidikan_id="{{ $item->jenjang_pendidikan_id }}"
+                    data-jenjang_pendidikan="{{ $item->jenjang_pendidikan }}"
+                    data-jabatan_fungsional_id="{{ $item->jabatan_fungsional_id }}"
+                    data-jabatan_fungsional="{{ $item->jabatan_fungsional }}"
                     data-lama_kerja="{{ $item->lama_kerja }}"
                     data-nominal="{{ number_format($item->nominal, 0, ',','.') }}"
                     data-keterangan="{!! $item->keterangan !!}"
