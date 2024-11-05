@@ -54,6 +54,9 @@
       $('#nama_pendapatan').val($(this).data('nama'));
       $('#position_id').html('<option value="'+$(this).data('position_id')+'" selected>'+$(this).data('position')+'</option>');
       $('#employment_rank_id').html('<option value="'+$(this).data('employment_rank_id')+'" selected>'+$(this).data('employment_rank')+'</option>');
+      $('#status_kepegawaian_id').html('<option value="'+$(this).data('status_kepegawaian_id')+'" selected>'+$(this).data('status_kepegawaian')+'</option>');
+      $('#jenjang_pendidikan_id').html('<option value="'+$(this).data('jenjang_pendidikan_id')+'" selected>'+$(this).data('jenjang_pendidikan')+'</option>');
+      $('#jabatan_fungsional_id').html('<option value="'+$(this).data('jabatan_fungsional_id')+'" selected>'+$(this).data('jabatan_fungsional')+'</option>');
       $('#tipe_pendapatan_id').html('<option value="'+$(this).data('tipe_pendapatan_id')+'" selected>'+$(this).data('tipe_pendapatan')+'</option>');
       $('#lama_kerja').val($(this).data('lama_kerja'));
       $('#nominal').val($(this).data('nominal'));
@@ -152,9 +155,8 @@
             icon: 'success',
             title: 'Success',
             text: response.message,
-          }).then((result) => {
-            location.reload();
           });
+          location.reload();
         },
         error: function(response){
           Swal.close();
@@ -226,7 +228,7 @@
       callback: (response) => response.Data.map(function(item) {
         return {
             id: item.id,
-            text: item.name,
+            text: item.name + ' - ' + item.acronim,
         }
       })
     }));
@@ -491,6 +493,10 @@
                     data-status_kepegawaian="{{ $item->status_kepegawaian }}"
                     data-tipe_pendapatan_id="{{ $item->tipe_pendapatan_id }}"
                     data-tipe_pendapatan="{{ $item->tipe_pendapatan }}"
+                    data-jenjang_pendidikan_id="{{ $item->jenjang_pendidikan_id }}"
+                    data-jenjang_pendidikan="{{ $item->jenjang_pendidikan }}"
+                    data-jabatan_fungsional_id="{{ $item->jabatan_fungsional_id }}"
+                    data-jabatan_fungsional="{{ $item->jabatan_fungsional }}"
                     data-lama_kerja="{{ $item->lama_kerja }}"
                     data-nominal="{{ number_format($item->nominal, 0, ',','.') }}"
                     data-keterangan="{!! $item->keterangan !!}"
