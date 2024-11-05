@@ -212,10 +212,65 @@
       $('#endpointFunctional').val('/7564bbe8a5a2a4db7f9aecb2010fc4c1');
       $('#endpointFunctionalDocument').val('/79e9497597fd6ac4105e0ceca7e1db01');
       $('#endpointFunctionalMapping').val('/6fb15f445395e074b119bb8d4c4ddc82');
+      $('#methodFunction').val('POST');
       $('#title-functional').text(`{{ lang('Add').' '.lang('Functional').' '.lang('Position') }}`);
       $('#btn-submit-functional').text(`{{ lang('Submit') }}`);
       $('#btn-submit-functional').addClass('btn-primary');
     });
+
+    $('.edit-functional').click(function(){
+      loading();
+      $.get(apiUrl + '/97e741e5c02ee4098ed4cf5c5cabbd01/' + $(this).data('employee_identity')  + '/' + $(this).data('functional_history_id'), function(response){
+        data = response.data[0];
+        $.get(apiUrl + '/8197eee9d7cd75ffc32548c7963715e0/0/' + data.employmentfunctionhistoryid + '/0/' + data.employeeidentitynumber, function(response){
+          if (response.data.length > 0) {
+            docFunctional = response.data[0];
+            $('#functionalEvidanceTitle').val(docFunctional.docname);
+            $('#functionalEvidanceNumber').val(docFunctional.docnumber);
+            $('#functionalEvidanceType').html(`<option value="${docFunctional.docsubtypemappingid}" selected>${docFunctional.docsubtypename}</option>`);
+            $('#functionalEvidanceDate').val(docFunctional.docstartdate ? docFunctional.docstartdate.split(' ')[0] : '');
+            $('#functionalDocument').removeClass('d-none');
+            $('#functionalDocument').attr('href', docFunctional.docurl);
+            Swal.close();
+            $('#functionalModal').modal('show');
+          } else {
+            Swal.close();
+            $('#functionalModal').modal('show');
+          }
+        }).fail(function(){
+          Swal.close();
+          $('#functionalModal').modal('show');
+        });
+        $('#employmentFunctionHistoryId').val(data.employmentfunctionhistoryid);
+        $('#functionalIdentity').val(data.employeeidentitynumber);
+        $('#functionalName').val(data.fullname);
+        $('#functionalNrp').val(data.employeeidentifynumber);
+        $('#functionalPosition').html(`<option value="${data.employmentfunctionid}" selected>${data.employmentfunctionname}</option>`);
+        $('#functionalStartDate').val(data.startdate ? data.startdate.split(' ')[0] : '');
+        $('#functionalEndDate').val(data.enddate ? data.enddate.split(' ')[0] : '');
+        if (data.enddate) {
+          $('#functionalEndDate').attr('readonly', false);
+        }
+        $('#functionalActiveStatus').val(data.activestatus);
+        $('#approveFunctionalDate').html(data.approvaldate ? data.approvaldate.split(' ')[0] : '');
+        $('#approveFunctionalNotes').html(data.approvalcomment ?? '');
+        $('#approveFunctionalStatus').html(data.approvestatus == 1 ? 'Approved' : (data.approvestatus == 0 ? 'Decline' : '-'));
+        $('#btnCollapseFunctional').addClass('d-none');
+        $('#approval-functional-input').removeClass('d-none');
+        $('#approval-functional-info').removeClass('d-none');
+        $('#endpointFunctional').val('/10516c773cb7f88dc14e00e111346cdc');
+        $('#endpointFunctionalDocument').val('/7305fd6c845c9e4af535da2d78cc5714');
+        $('#endpointFunctionalMapping').val('/7cc0078fcf29dde96a6f0b3fd998575c');
+        $('#methodFunction').val('PUT');
+        $('#title-functional').text(`{{ lang('Edit').' '.lang('Functional').' '.lang('Position') }}`);
+        $('#btn-submit-functional').addClass('btn-warning');
+        $('#btn-submit-functional').text(`{{ lang('Update') }}`);
+      }).fail(function(){
+        Swal.close();
+        $('#functionalModal').modal('show');
+      });
+    });
+
     // END MODAL SECTION
 
     // SELECT2 SECTION
@@ -444,6 +499,103 @@
       });
     });
 
+    $('#formFunctionalEmployee').submit(function(e){
+      e.preventDefault();
+      const form = $(this);
+      const dataFunctional = new FormData();
+      const docFunctional = new FormData();
+      dataFunctional.append('employmentfunctionhistoryid', $('#employmentFunctionHistoryId').val() ?? ''); // required update
+      dataFunctional.append('employeeidentitynumber', $('#functionalIdentity').val()); // required create, update
+      dataFunctional.append('employmentfunctionid', $('#functionalPosition').val()); // required create, update
+      dataFunctional.append('startdate', $('#functionalStartDate').val()); // required create, update
+      dataFunctional.append('enddate', $('#functionalEndDate').val() ?? ''); // nullable create, update
+      dataFunctional.append('activestatus', $('#functionalActiveStatus').val() ?? ''); // nullable create, update
+      dataFunctional.append('_method', $('#methodFunction').val());
+      docFunctional.append('docsubtypemappingid', $('#functionalEvidanceType').val()); // required create
+      docFunctional.append('name', $('#functionalEvidanceTitle').val()); // required create
+      docFunctional.append('number', $('#functionalEvidanceNumber').val()); // nullable create
+      docFunctional.append('employeeidentitynumber', $('#functionalIdentity').val()); // required create
+      docFunctional.append('description', $('#functionalEvidanceDesc').val()); // required create
+      if ($("#functionalEvidanceFile")[0].files.length > 0) {
+        docFunctional.append('url', ($("#functionalEvidanceFile")[0].files[0])); // required create
+      }
+      let employmentfunctionhistoryid;
+      let documentid;
+      loading();
+      $.ajax({
+        url: apiUrl + $('#endpointFunctional').val(),
+        type: 'POST',
+        data: dataFunctional,
+        contentType: false,
+        processData: false,
+        success: function(res){
+          employmentfunctionhistoryid = res.employmentfunctionhistoryid;
+          if ($("#functionalEvidanceFile")[0].files.length > 0) {
+            $.ajax({
+              url: apiUrl + $('#endpointFunctionalDocument').val(),
+              type: 'POST',
+              data: docFunctional,
+              contentType: false,
+              processData: false,
+              success: function(response){
+                documentid = response.docid;
+                $.ajax({
+                  url: apiUrl + $('#endpointFunctionalMapping').val(),
+                  type: 'POST',
+                  data: {
+                    employmentfunctionhistoryid: employmentfunctionhistoryid,
+                    docid: documentid
+                  },
+                  success: function(){
+                    Swal.close();
+                    Swal.fire({
+                      icon: 'success',
+                      title: 'Success',
+                      text: 'Functional History Successfully Updated With Document',
+                      showConfirmButton: false,
+                      timer: 1500
+                    });
+                    location.reload();
+                  },
+                  error: function(){
+                    Swal.close();
+                    Swal.fire({
+                      icon: 'error',
+                      title: 'Error',
+                      text: 'Functional History Failed Updated With Document',
+                      showConfirmButton: false,
+                      timer: 1500
+                    });
+                  }
+                });
+              }
+            });
+          } else {
+            Swal.close();
+            Swal.fire({
+              icon: 'success',
+              title: 'Success',
+              text: 'Functional History Successfully Updated Without Document',
+              showConfirmButton: false,
+              timer: 1500
+            });
+            location.reload();
+          }
+        },
+        error: function(){
+          Swal.close();
+          Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: 'Functional History Failed Updated Without Document',
+            showConfirmButton: false,
+            timer: 1500
+          });
+        }
+      });
+
+    });
+
     $('#formInpassingEmployee').submit(function(e){
       e.preventDefault();
       const form = $(this);
@@ -547,6 +699,45 @@
         type: 'POST',
         data: {
           employmentrankfunctionhistoryid : $('#employmentRankFunctionHistoryId').val(),
+          activestatus: $(this).val(),
+          approvalstatus: $(this).val(),
+          approvaldate: new Date().toISOString().split('T')[0],
+          approvalcomment: $(this).val() == 1 ? 'APPROVED' : 'REJECTED',
+          _method: 'PUT'
+        },
+        success: function(){
+          Swal.close();
+          $('#inpassingModal').modal('hide');
+          Swal.fire({
+            icon: 'success',
+            title: 'Success',
+            text: 'Approval Status Successfully Updated',
+            showConfirmButton: false,
+            timer: 1500
+          });
+          location.reload();
+        },
+        error: function(){
+          Swal.close();
+          $('#inpassingModal').modal('hide');
+          Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: 'Failed to update approval status',
+            showConfirmButton: false,
+            timer: 1500
+          });
+        }
+      });
+    });
+
+    $('#functionalApprovalStatus').change(function(){
+      loading();
+      $.ajax({
+        url: apiUrl + '/aa33ab4b1cf41ccf5a366b33026e8536',
+        type: 'POST',
+        data: {
+          employmentrankfunctionhistoryid : $('#employmentFunctionHistoryId').val(),
           activestatus: $(this).val(),
           approvalstatus: $(this).val(),
           approvaldate: new Date().toISOString().split('T')[0],
@@ -734,13 +925,19 @@
               @foreach ($functionals as $item)
               <tr>
                 <td>{{ no($functionals, $loop) }}</td>
-                <td>{{ '-' }}</td>
-                <td>{{ '-' }}</td>
-                <td>{{ '-' }}</td>
-                <td>{{ '-' }}</td>
-                <td>{{ '-' }}</td>
-                <td>{{ '-' }}</td>
-                <td>{{ '-' }}</td>
+                <td>{{ $item->employmentfunctionname }}</td>
+                <td>{{ $item->startdate ? date('d M Y', strtotime($item->startdate)) : '-' }}</td>
+                <td>{{ $item->duration }}</td>
+                <td>{{ $item->functionalpromotion }}</td>
+                <td>{!! $item->approvalstatus === null ? '<span class="badge bg-secondary">-</span>' : ($item->approvalstatus == '1' ? '<span class="badge bg-success">Approved</span>' : '<span class="badge bg-danger">Decline</span>') !!}</td>
+                <td>{!! $item->activestatus === null ? '<span class="badge bg-secondary">-</span>' : ($item->activestatus == '1' ? '<span class="badge bg-success">Active</span>' : '<span class="badge bg-danger">Not Active</span>') !!}</td>
+                <td>
+                  <button class="btn edit-functional"
+                  data-employee_identity="{{ $item->employeeidentitynumber }}"
+                  data-functional_history_id="{{ $item->employmentfunctionhistoryid }}">
+                    <i class="text-warning fa-solid fa-pen-to-square"></i>
+                  </button>
+                </td>
               </tr>
               @endforeach
             </tbody>
