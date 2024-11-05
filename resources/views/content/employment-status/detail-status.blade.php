@@ -411,6 +411,7 @@
                     docid: documentid,
                   },
                   success:function(){
+                    $('#classificationModal').modal('hide');
                     Swal.close();
                     Swal.fire({
                       icon: 'success',
@@ -438,6 +439,7 @@
               }
             });
           } else {
+            $('#classificationModal').modal('hide');
             Swal.close();
             Swal.fire({
               icon: 'success',
@@ -547,6 +549,7 @@
                     docid: documentid
                   },
                   success: function(){
+                    $('#functionalModal').modal('hide');
                     Swal.close();
                     Swal.fire({
                       icon: 'success',
@@ -571,6 +574,7 @@
               }
             });
           } else {
+            $('#functionalModal').modal('hide');
             Swal.close();
             Swal.fire({
               icon: 'success',
@@ -644,6 +648,7 @@
                     docid: documentid
                   },
                   success: function(){
+                    $('#inpassingModal').modal('hide');
                     Swal.close();
                     Swal.fire({
                       icon: 'success',
@@ -668,6 +673,7 @@
               }
             });
           } else {
+            $('#inpassingModal').modal('hide');
             Swal.close();
             Swal.fire({
               icon: 'success',
