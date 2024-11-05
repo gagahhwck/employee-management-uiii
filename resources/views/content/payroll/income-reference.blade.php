@@ -223,7 +223,7 @@
       placeholder: 'Select Educational Level',
       dropdownParent: '#modal-pendapatan',
       url: apiUrl + '/87db2096cef82b7759f23a7961a01962',
-      callback: (response) => response.data.map(function(item) {
+      callback: (response) => response.Data.map(function(item) {
         return {
             id: item.id,
             text: item.name,
@@ -238,7 +238,7 @@
       callback: (response) => response.data.map(function(item) {
         return {
             id: item.id,
-            text: item.name + ' - ' + item.acronim,
+            text: item.name,
         }
       })
     }));
