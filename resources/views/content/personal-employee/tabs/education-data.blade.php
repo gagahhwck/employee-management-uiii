@@ -38,7 +38,7 @@
           <tbody class="table-border-bottom-0">
             @foreach ($personal->education_histories as $education)
             <tr>
-              <td>{{ $education->school_name ?? '-' }}</td>
+              <td>{{ $education->school?->name ?? '-' }}</td>
               <td>{{ $education->education_program?->program_name ?? '-' }}</td>
               <td>{{ $education->final_score }}</td>
               <td>{{ date('d F Y', strtotime($education->start_date)) }}</td>

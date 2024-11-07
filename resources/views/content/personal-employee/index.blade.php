@@ -88,9 +88,9 @@
         <i class="fa-solid fa-users fa-2xl"></i>
         <p class="fs-normal my-2">{{ $personal->employment_status_history?->employment_category?->detail_name ?? '-' }}</p>
       </div>
-      <div class="text-center" data-bs-toggle="tooltip" title="{{ lang('Employee Status') }}">
+      <div class="text-center" data-bs-toggle="tooltip" title="{{ lang('Employee Graduate') }}">
         <i class="fa-solid fa-user-graduate fa-2xl"></i>
-        <p class="fs-normal my-2">{{ $personal->education_history?->school_name ?? 'No School Name' .' - '. strtoupper($personal->education_history?->education_program?->program_name ?? '-') }}</p>
+        <p class="fs-normal my-2">{{ $personal->education_history ? $personal->education_history->school->name .' - '. strtoupper($personal->education_history->education_program->program_name) : '' }}</p>
       </div>
       <div class="text-center" data-bs-toggle="tooltip" title="{{ lang('Inpassing') }}">
         <i class="fa-solid fa-ranking-star fa-2xl"></i>
