@@ -32,27 +32,31 @@
               </tr>
           </thead>
           <tbody class="table-border-bottom-0">
-            @forelse ($maritals as $item)
+            @forelse ($personal->maritals as $marital)
             @php
-                $fullUrl = $item->document_url;
-                $baseUrl = parse_url($fullUrl, PHP_URL_SCHEME) . '://' . parse_url($fullUrl, PHP_URL_HOST);
+                $fullUrl = $marital?->personal_document?->document ?? '';
+                if ($fullUrl) {
+                  $baseUrl = parse_url($fullUrl, PHP_URL_SCHEME) . '://' . parse_url($fullUrl, PHP_URL_HOST);
+                } else {
+                  $baseUrl = '';
+                }
             @endphp
             <tr>
-              <td>{{ $item->marital_status }}</td>
-              <td>{{ date('d-m-Y', strtotime($item->marital_status_time)) }}</td>
+              <td>{{ $marital->marriage_status?->status ?? '-' }}</td>
+              <td>{{ date('d-m-Y', strtotime($marital->marital_status_time)) }}</td>
               <td>
-                @if ($item->document_url)
+                @if ($marital?->personal_document?->document)
                   @if ($baseUrl == 'https://ema-fileserver.uiii.ac.id')
-                  <a href="{{ $item->document_url }}"><i class="fa-solid fa-file"></i></a>
+                  <a href="{{ $marital->personal_document->document }}"><i class="fa-solid fa-file"></i></a>
                   @else
-                  <a href="{{ minio_url($item->document_url) }}"><i class="fa-solid fa-file"></i></a>
+                  <a href="{{ minio_url($marital->personal_document->document) }}"><i class="fa-solid fa-file"></i></a>
                   @endif
                 @else
                 -
                 @endif
               </td>
-              <td>{!! $item->approval_status == 1 ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}</td>
-              <td>{!! $item->active_status == 1 ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}</td>
+              <td>{!! $marital->approval_status == 1 ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}</td>
+              <td>{!! $marital->active_status == 1 ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}</td>
             </tr>
             @empty
             <tr>
@@ -99,14 +103,14 @@
               </tr>
           </thead>
           <tbody class="table-border-bottom-0">
-            @forelse ($families as $item)
+            @forelse ($personal->families as $family)
             <tr>
-              <td>{{ $item->relations }}</td>
-              <td>{{ $item->fullname_family }}</td>
-              <td>{{ $item->gender }}</td>
-              <td>{{ $item->usia }}</td>
-              <td>{!! $item->status_persetujuan == 1 ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}</td>
-              <td>{!! $item->active_status == 1 ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}</td>
+              <td>{{ $family->family_relationships?->relations ?? '-' }}</td>
+              <td>{{ $family->fullname }}</td>
+              <td>{{ $family->family_gender?->gender ?? '-' }}</td>
+              <td>{{ $family->age }}</td>
+              <td>{!! $family->approval_status == 1 ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}</td>
+              <td>{!! $family->active_status == 1 ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}</td>
             </tr>
             @empty
             <tr>

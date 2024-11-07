@@ -109,8 +109,8 @@ Route::get('/absensi/show', [AttendanceController::class, 'show'])->name('absent
   Route::get('/kelola-posisi/kelola-data-pegawai', [StructurOrganizationController::class, 'create_employee_position'])->name('organizational-structure.create-employee-position');
   Route::get('/kelola-posisi/kelola-data-pegawai/{employee_identify}', [StructurOrganizationController::class, 'update_employee_position'])->name('organizational-structure.update-employee-position');
   Route::get('/kelola-posisi/sotk-pegawai/{employee_identify}', [StructurOrganizationController::class, 'employee_position_sotk'])->name('organizational-structure.employee-position-sotk');
-  Route::resource('/kelola-komponen-pegawai', ManagementPayrollController::class)->name('index', 'payroll.configuration.manage-component-employee');
 
+  Route::resource('/kelola-komponen-pegawai', ManagementPayrollController::class)->name('index', 'payroll.configuration.manage-component-employee');
   Route::get('/pengaturan-penggajian', [ManagementPayrollController::class, 'setup_payroll'])->name('payroll.setup-payroll');
   Route::get('/kelola-penggajian-pegawai', [ManagementPayrollController::class, 'manage_employee_payroll'])->name('payroll.manage-employee-salary');
   Route::get('/reports-penggajian', [ManagementPayrollController::class, 'reports_payroll'])->name('payroll.reports-payroll');

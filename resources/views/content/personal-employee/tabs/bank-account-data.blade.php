@@ -30,17 +30,19 @@
                   <th>{{ lang('Main Status') }}</th>
                   <th>{{ lang('Active Status') }}</th>
                   <th>{{ lang('Approval Status') }}</th>
+                  <th>{{ lang('Action') }}</th>
               </tr>
           </thead>
           <tbody class="table-border-bottom-0">
-            @foreach ($banks as $item)
+            @foreach ($personal->bank_accounts as $bank)
             <tr>
-              <td>{{ $item->bank_name }}</td>
-              <td>{{ $item->account_number }}</td>
-              <td>{{ $item->account_name }}</td>
-              <td class="text-center">{!! $item->main_priority_status == '1' ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}</td>
-              <td class="text-center">{!! $item->active_status == '1' ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}</td>
-              <td class="text-center">{!! $item->approvement_status == '1' ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}</td>
+              <td>{{ $bank->bank?->detail_name ?? '-' }}</td>
+              <td>{{ $bank->account_number }}</td>
+              <td>{{ $bank->account_name }}</td>
+              <td class="text-center">{!! $bank->main_priority_status == '1' ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}</td>
+              <td class="text-center">{!! $bank->active_status == '1' ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}</td>
+              <td class="text-center">{!! $bank->approvement_status == '1' ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}</td>
+              <td></td>
             </tr>
             @endforeach
           </tbody>

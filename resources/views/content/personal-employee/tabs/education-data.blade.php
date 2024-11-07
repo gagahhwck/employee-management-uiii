@@ -32,19 +32,23 @@
                   <th>{{ lang('Duration') }}</th>
                   <th>{{ lang('Academic Degree') }}</th>
                   <th>{{ lang('Approval Status') }}</th>
+                  <th>{{ lang('Action') }}</th>
               </tr>
           </thead>
           <tbody class="table-border-bottom-0">
-            @foreach ($educations as $item)
+            @foreach ($personal->education_histories as $education)
             <tr>
-              <td>{{ $item->school_name }}</td>
-              <td>{{ $item->program_name }}</td>
-              <td>{{ $item->final_score }}</td>
-              <td>{{ date('d F Y', strtotime($item->start_date)) }}</td>
-              <td>{{ date('d F Y', strtotime($item->end_date)) }}</td>
-              <td>{{ $item->durasi }}</td>
-              <td>{{ '-' }}</td>
-              <td class="text-center">{!! $item->approval_status == '1' ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}</td>
+              <td>{{ $education->school_name ?? '-' }}</td>
+              <td>{{ $education->education_program?->program_name ?? '-' }}</td>
+              <td>{{ $education->final_score }}</td>
+              <td>{{ date('d F Y', strtotime($education->start_date)) }}</td>
+              <td>{{ date('d F Y', strtotime($education->end_date)) }}</td>
+              <td>{{ $education->duration ?? '-' }}</td>
+              <td>{{ $education->education_categories?->name ?? '-' }}</td>
+              <td class="text-center">
+                {!! $education->approval_status == '1' ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : ($education->approval_status == '0' ? '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>' : '<span class="badge bg-warning"><i class="fa-solid fa-exclamation"></i></span>') !!}
+              </td>
+              <td></td>
             </tr>
             @endforeach
           </tbody>
