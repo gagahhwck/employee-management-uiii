@@ -75,6 +75,7 @@
     </table>
     <div class="text-center">
       <button class="btn btn-sm btn-primary btn-prev" data-id="3" type="button">{{ lang('Back') }}</button>
+      <a class="btn btn-sm btn-secondary" href="{{ route('employee-data.data-pegawai') }}">{{ lang('Close') }}</a>
       <button class="btn btn-sm btn-primary btn-next" data-id="5" type="button">{{ lang('Next') }}</button>
     </div>
   </div>

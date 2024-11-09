@@ -9,8 +9,8 @@
   </div>
   <div class="mb-3">
     <label class="form-label">{{ lang('Identity Card or Passport') }} <span class="text-danger">*</span></label>
-    <input type="number" class="form-control" name="identifynumber" id="identifyNumber" value="{{ $data->identifynumber }}">
-    <input type="hidden" name="identitycardnumber" id="identityCardNumber" value="{{ $data->employee_identity_number }}">
+    <input type="number" class="form-control" name="identitycardnumber" id="IdentityCardNumber" value="{{ $data->employee_identity_number }}">
+    <input type="hidden" id="identifyNumber" value="{{ $data->identify_number }}">
   </div>
   <div class="mb-3">
     <label class="form-label">{{ lang('Full Name') }} <span class="text-danger">*</span></label>
@@ -79,13 +79,14 @@
       @endforeach
     </select>
   </div>
+
   <div class="border border-dark rounded p-2 mb-3">
     <span class="fw-bold">{{ lang('ID Card Document') }}</span>
     <input type="hidden" id="identityCardId" value="{{ $identity_card->document_id ?? '' }}">
     <hr class="m-0">
     <div class="mb-3">
       <label class="form-label">{{ lang('Document Number') }}</label>
-      <input class="form-control" type="text" name="idcardnumber" id="idCardNumber" value="{{ $data->identifynumber }}" readonly>
+      <input class="form-control" type="text" name="idcardnumber" id="idCardNumber" value="{{ $identity_card->letter_number ?? '' }}" readonly>
     </div>
     <div class="mb-3">
       <label class="form-label">{{ lang('Document Date') }}</label>
@@ -99,8 +100,10 @@
       </div>
     </div>
   </div>
+
   <div class="border border-dark rounded p-2 mb-3">
     <span class="fw-bold">{{ lang('Tax Card Document') }}</span>
+    <input type="hidden" id="taxCardId" value="{{ $tax_card->document_id ?? '' }}">
     <hr class="m-0">
     <div class="mb-3">
       <label class="form-label">{{ lang('Document Number') }}</label>
@@ -118,8 +121,10 @@
       </div>
     </div>
   </div>
+
   <div class="border border-dark rounded p-2 mb-3">
     <span class="fw-bold">{{ lang('Health Insurance (BPJS) Document') }}</span>
+    <input type="hidden" id="healthInsuranceId" value="{{ $insurance_card->document_id ?? '' }}">
     <hr class="m-0">
     <div class="mb-3">
       <label class="form-label">{{ lang('Document Number') }}</label>
@@ -137,8 +142,10 @@
       </div>
     </div>
   </div>
+
   <div class="border border-dark rounded p-2 mb-3">
     <span class="fw-bold">{{ lang('Employment Insurance (BPJS) Document') }}</span>
+    <input type="hidden" id="employeeInsuranceId" value="{{ $employment_card->document_id ?? '' }}">
     <hr class="m-0">
     <div class="mb-3">
       <label class="form-label">{{ lang('Document Number') }}</label>
@@ -156,6 +163,7 @@
       </div>
     </div>
   </div>
+
   <div class="mb-3">
     <label class="form-label">{{ lang('Work Start Date') }} <span class="text-danger">*</span></label>
     <input class="form-control" type="date" name="workstartdate" id="workStartDate" value="{{ $data->work_start_date ? date('Y-m-d', strtotime($data->work_start_date )) : '' }}">
@@ -170,7 +178,7 @@
   </div>
   <div class="text-center">
     <a class="btn btn-sm btn-secondary" href="{{ route('employee-data.data-pegawai') }}">{{ lang('Close') }}</a>
-    <button class="btn btn-sm btn-success" type="submit">{{ lang('Next') }}</button>
-    {{-- <a class="btn btn-sm btn-success" type="button" href="{{ route('data-pegawai.edit', $data->employee_identity_number).'?form-id=2' }}">{{ lang('Next') }}</a> --}}
+    <button class="btn btn-sm btn-success" type="submit">{{ lang('Save') }}</button>
+    <button class="btn btn-sm btn-primary {{ $data->identify_number ? 'btn-next' : '' }}" id="{{ $data->identify_number ? '' : 'validate-identify' }}" type="button" data-identity="{{ $data->employee_identity_number }}" data-id="2">{{ lang('Next') }}</button>
   </div>
 </form>
