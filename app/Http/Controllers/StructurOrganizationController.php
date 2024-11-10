@@ -26,9 +26,10 @@ class StructurOrganizationController extends Controller
     public function employee_position_sotk($employee_identify)
     {
       $personal = json_decode(http_request('get', '/77a5b48a29591d1639eb4d02ed7fc07b/'.$employee_identify, request()->all()))->Data[0];
-      $status_history = json_decode(http_request('get', '/d07209edfe3cc7eff70dee0985469658/'.$employee_identify, request()->all()))->data[0];
-      $response = json_decode(http_request('get', '/54a1ed72613fe023c6d66921ee66844f/1/'.$employee_identify, request()->all()))->data;
-      return view('content.structure-organization.employee-position-sotk', compact('personal','status_history','response'));
+      $status_histories = json_decode(http_request('get', '/54a1ed72613fe023c6d66921ee66844f/1/'.$employee_identify, request()->all()))->data;
+      $status_structurals = json_decode(http_request('get', '/54a1ed72613fe023c6d66921ee66844f/2/'.$employee_identify, request()->all()))->data;
+      $status_delegations = json_decode(http_request('get', '/2200e114e171737b3588a912a77db23d/0/'.$employee_identify.'/1', request()->all()))->data;
+      return view('content.structure-organization.employee-position-sotk', compact('personal','status_histories','status_structurals','status_delegations'));
 
     }
 

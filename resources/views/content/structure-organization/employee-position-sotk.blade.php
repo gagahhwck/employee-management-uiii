@@ -128,6 +128,12 @@
         <li class="nav-item">
           <button type="button" class="nav-link active" role="tab" data-bs-toggle="tab" data-bs-target="#nav-positions">{{ lang('Position') }}</button>
         </li>
+        <li class="nav-item">
+          <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#nav-structurals">{{ lang('Structural') }}</button>
+        </li>
+        <li class="nav-item">
+          <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#nav-delegations">{{ lang('Delegation') }}</button>
+        </li>
       </ul>
       <div class="tab-content">
         <div class="tab-pane fade show active" id="nav-positions" role="tabpanel">
@@ -144,25 +150,94 @@
               </tr>
             </thead>
             <tbody>
-              @forelse ($response as $item)
+              @forelse ($status_histories as $history)
               <tr>
-                <td>{{ no($response, $loop) }}</td>
-                <td>{{ $item->positionname }}</td>
-                <td>{{ $item->positiontypename ?? '-' }}</td>
-                <td>{{ $item->worklocationname }}</td>
-                <td>{{ date('d M Y', strtotime($item->positionstartdate)) }}</td>
-                <td>{!! $item->positionhistoryactivestatus == 1 ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}</td>
+                <td>{{ no($status_histories, $loop) }}</td>
+                <td>{{ $history->positionname }}</td>
+                <td>{{ $history->positiontypename ?? '-' }}</td>
+                <td>{{ $history->worklocationname }}</td>
+                <td>{{ date('d M Y', strtotime($history->positionstartdate)) }}</td>
+                <td>{!! $history->positionhistoryactivestatus == 1 ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}</td>
                 <td>
                   <button class="btn detail-position"
-                  data-employee_indentity="{{ $item->employeeidentitynumber }}"
-                  data-position_history_id="{{ $item->positionhistoryid }}"
-                  data-position_id="{{ $item->positionid }}">
+                  data-employee_indentity="{{ $history->employeeidentitynumber }}"
+                  data-position_history_id="{{ $history->positionhistoryid }}"
+                  data-position_id="{{ $history->positionid }}">
                     <i class="text-info fas fa-info-circle"></i>
                   </button>
                 </td>
               </tr>
               @empty
-
+              <tr>
+                <td colspan="7" class="text-center">{{ lang('No Data Available') }}</td>
+              </tr>
+              @endforelse
+            </tbody>
+          </table>
+        </div>
+        <div class="tab-pane fade" id="nav-structurals" role="tabpanel">
+          <table class="table table-hover table-striped" id="table-position-history">
+            <thead class="table-dark">
+              <tr>
+                <th>{{ lang('No') }}</th>
+                <th>{{ lang('Position') }}</th>
+                <th>{{ lang('Position Type') }}</th>
+                <th>{{ lang('Work Location') }}</th>
+                <th>{{ lang('Work Start Date') }}</th>
+                <th>{{ lang('Active Status') }}</th>
+                <th>{{ lang('Action') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @forelse ($status_structurals as $structural)
+              <tr>
+                <td>{{ no($status_structurals, $loop) }}</td>
+                <td>{{ $structural->positionname }}</td>
+                <td>{{ $structural->positiontypename ?? '-' }}</td>
+                <td>{{ $structural->worklocationname }}</td>
+                <td>{{ date('d M Y', strtotime($structural->positionstartdate)) }}</td>
+                <td>{!! $structural->positionhistoryactivestatus == 1 ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}</td>
+                <td>
+                  <button class="btn detail-position"
+                  data-employee_indentity="{{ $structural->employeeidentitynumber }}"
+                  data-position_history_id="{{ $structural->positionhistoryid }}"
+                  data-position_id="{{ $structural->positionid }}">
+                    <i class="text-info fas fa-info-circle"></i>
+                  </button>
+                </td>
+              </tr>
+              @empty
+              <tr>
+                <td colspan="7" class="text-center">{{ lang('No Data Available') }}</td>
+              </tr>
+              @endforelse
+            </tbody>
+          </table>
+        </div>
+        <div class="tab-pane fade" id="nav-delegations" role="tabpanel">
+          <table class="table table-hover table-striped" id="table-position-history">
+            <thead class="table-dark">
+              <tr>
+                <th>{{ lang('No') }}</th>
+                <th>{{ lang('Position Type') }}</th>
+                <th>{{ lang('Work Location') }}</th>
+                <th>{{ lang('Work Start Date') }}</th>
+                <th>{{ lang('Active Status') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @forelse ($status_delegations as $delegation)
+              <tr>
+                <td>{{ no($status_delegations, $loop) }}</td>
+                <td>{{ $delegation->positiontypename ?? '-' }}</td>
+                <td>{{ $delegation->worklocationname }}</td>
+                <td>{{ date('d M Y', strtotime($delegation->startdate)) }}</td>
+                <td>{!! $delegation->activestatus == 1 ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}</td>
+              </tr>
+              @empty
+              <tr>
+                <td colspan="5" class="text-center">{{ lang('No Data Available') }}</td>
+              </tr>
               @endforelse
             </tbody>
           </table>
