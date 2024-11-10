@@ -99,7 +99,7 @@
 
   <div id="wizard-checkout-form" class="bs-stepper-content border-top">
       <!-- employee -->
-      <input type="hidden" id="employee-identity" value="{{ $data->employee_identity_number }}">
+      <input type="hidden" id="employee-identity" value="{{ $data->identity_card_number }}">
       <div id="employee-data" class="content">
         @include('content.personal-employee.steps.employee-data')
       </div>

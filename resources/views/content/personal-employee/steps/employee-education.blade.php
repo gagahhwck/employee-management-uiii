@@ -11,7 +11,7 @@
             <button
                 type="button" class="btn btn-sm btn-primary add-education"
                 data-bs-toggle="modal"
-                data-id="{{ $data->employee_identity_number }}"
+                data-id="{{ $data->identity_card_number }}"
                 data-employee_name="{{ $data->fullname }}"
                 data-bs-target="#educationModal">
                   <i class="fas fa-plus"></i> {{ lang('Add Data') }}
@@ -35,27 +35,27 @@
             </tr>
         </thead>
         <tbody class="table-border-bottom-0">
-          @forelse ($educations as $item)
+          @forelse ($data->education_histories as $item)
           <tr>
-            <td>{{ $item->school_name }}</td>
-            <td>{{ $item->program_name }}</td>
+            <td>{{ $item->school->name ?? '-' }}</td>
+            <td>{{ $item->education_program->program_name }}</td>
             <td>{{ $item->final_score }}</td>
             <td>{{ date('d-F-Y', strtotime($item->start_date)) }}</td>
             <td>{{ date('d-F-Y', strtotime($item->end_date)) }}</td>
-            <td>{{ $item->durasi }}</td>
+            <td>{{ $item->duration }}</td>
             <td class="text-center">
               {!! $item->approval_status == 1 ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}
             </td>
             <td>
               <button
                 type="button" class="btn edit-education"
-                data-id="{{ $data->employee_identity_number }}"
-                data-education_history_id="{{ $item->education_history_id }}"
-                data-education_program_id="{{ $item->education_program_id }}"
-                data-education_category="{{ $item->education_categories_id }}"
-                data-program_name="{{ $item->program_name }}"
+                data-id="{{ $item->employee_identity_number }}"
+                data-education_history_id="{{ $item->id }}"
+                data-education_program_id="{{ $item->education_program->id }}"
+                data-education_category="{{ $item->education_categories->id }}"
+                data-program_name="{{ $item->education_program->program_name }}"
                 data-school_id="{{ $item->school_id }}"
-                data-school_name="{{ $item->school_name }}"
+                data-school_name="{{ $item->school->name }}"
                 data-final_score="{{ $item->final_score }}"
                 data-start_date="{{ date('Y-m-d', strtotime($item->start_date)) }}"
                 data-end_date="{{ date('Y-m-d', strtotime($item->end_date)) }}"

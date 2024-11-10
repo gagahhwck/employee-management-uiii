@@ -11,8 +11,7 @@
             <button
                 type="button" class="btn btn-sm btn-primary add-bank"
                 data-bs-toggle="modal"
-                data-id="{{ $data->employee_identity_number }}"
-                data-permission="{{ hasPermission('old-admin-sdm') ? 1 : 0 }}"
+                data-id="{{ $data->identity_card_number }}"
                 data-bs-target="#modalBank">
                   <i class="fas fa-plus"></i> {{ lang('Add Data') }}
             </button>
@@ -34,9 +33,9 @@
             </tr>
         </thead>
         <tbody class="table-border-bottom-0">
-          @forelse ($bank as $item)
+          @forelse ($data->bank_accounts as $item)
           <tr>
-            <td>{{ $item->bank_name }}</td>
+            <td>{{ $item->bank?->detail_name ?? '-' }}</td>
             <td>{{ $item->account_number }}</td>
             <td>{{ $item->account_name }}</td>
             <td class="text-center">
@@ -52,15 +51,14 @@
               <button
                 type="button" class="btn edit-bank"
                 data-bs-toggle="modal"
-                data-employee_bank_id="{{ $item->employee_bank_id }}"
-                data-id="{{ $data->employee_identity_number }}"
+                data-employee_bank_id="{{ $item->id }}"
+                data-id="{{ $item->employee_identity_number }}"
                 data-bank_id="{{ $item->bank_id }}"
-                data-bank_name="{{ $item->bank_name }}"
+                data-bank_name="{{ $item->bank->detail_name }}"
                 data-account_number="{{ $item->account_number }}"
                 data-account_name="{{ $item->account_name }}"
                 data-main_priority_status="{{ $item->main_priority_status }}"
-                data-document_id="{{ $item->document_id }}"
-                data-permission="{{ hasPermission('old-admin-sdm') ? 1 : 0 }}"
+                data-document_id="{{ $data->bank_account_doc?->document?->id ?? '' }}"
                 data-bs-target="#modalBank">
                 <i class="text-warning fas fa-pen"></i>
               </button>

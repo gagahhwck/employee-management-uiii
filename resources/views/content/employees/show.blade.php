@@ -58,7 +58,7 @@
           <div class="col">
             <div class="d-inline-block">
               {{ $personal->employment_status_history?->employment_status?->detail_name ?? '-' }}
-              <a href="{{ route('employment-status.employee-status') }}">{{ lang('Show History') }}</a>
+              <a href="{{ route('employment-status.detail-status', $personal->identity_card_number) }}" target="_blank">{{ lang('Show History') }}</a>
             </div>
           </div>
         </div>
@@ -94,7 +94,7 @@
       </div>
       <div class="text-center" data-bs-toggle="tooltip" title="{{ lang('Inpassing') }}">
         <i class="fa-solid fa-ranking-star fa-2xl"></i>
-        <p class="fs-normal my-2">{{ $personal->employment_rank_function_history?->employment_rank?->group ?? '-' }}</p>
+        <p class="fs-normal my-2">{{ $personal->employment_rank_function_history ? $personal->employment_rank_function_history->employment_rank->detail_name.' - '.$personal->employment_rank_function_history->employment_rank->group : ''  }}</p>
       </div>
     </div>
     <hr class="border-bottom border-1">

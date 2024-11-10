@@ -8,11 +8,11 @@
     <div>
       <button
         type="button" class="btn btn-sm btn-primary add-family"
-        data-id="{{ $data->employee_identity_number }}"
-        data-family_card="{{ $family_doc == null ? 0 : 1 }}">
+        data-id="{{ $data->identity_card_number }}"
+        data-family_card="{{ $data->family_card_doc == null ? 0 : 1 }}">
         <i class="fas fa-plus"></i> {{ lang('Add Data') }}
       </button>
-      <a class="btn btn-sm btn-primary {{ $family_doc == null ? 'disabled' : '' }}" data-fancybox="pdf" href="{{ $family_doc ? $family_doc->url : '' }}">
+      <a class="btn btn-sm btn-primary {{ $data->family_card_doc == null ? 'disabled' : '' }}" data-fancybox="pdf" href="{{ $data->family_card_doc ? $data->family_card_doc->document->url : '' }}">
         {{ lang('View Family Card') }}
       </a>
     </div>
@@ -25,33 +25,43 @@
                 <th>{{ lang('Full Name') }}</th>
                 <th>{{ lang('Gender') }}</th>
                 <th>{{ lang('Age Yr') }}</th>
+                <th>{{ lang('Allowance') }}</th>
                 <th class="text-center">{{ lang('Approval Status') }}</th>
                 <th class="text-center">{{ lang('Active Status') }}</th>
                 <th>{{ lang('Action') }}</th>
             </tr>
         </thead>
         <tbody class="table-border-bottom-0">
-          @forelse ($family as $item)
+          @forelse ($data->families as $item)
           <tr>
-            <td>{{ $item->relations }}</td>
-            <td>{{ $item->fullname_family }}</td>
-            <td>{{ $item->gender }}</td>
-            <td>{{ $item->usia }}</td>
-            <td class="text-center">{!! $item->status_persetujuan == 1 ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}</td>
+            <td>{{ $item->family_relationships?->relations ?? '-' }}</td>
+            <td>{{ $item->fullname }}</td>
+            <td>{{ $item->family_gender?->gender ?? '-' }}</td>
+            <td>{{ $item->age }}</td>
+            <td>
+              <label class="switch switch-lg">
+                <input type="checkbox" class="switch-input" disabled />
+                <span class="switch-toggle-slider w-100" >
+                  {!! $item->allowance == 1 ? '<span class="switch-on">Yes</span>' : '<span class="switch-off">No</span>' !!}
+                </span>
+                <span class="switch-label"></span>
+              </label>
+            </td>
+            <td class="text-center">{!! $item->approval_status == 1 ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}</td>
             <td class="text-center">{!! $item->active_status == 1 ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}</td>
             <td>
               <button
                 type="button" class="btn edit-family"
-                data-id_employee_family="{{ $data->employee_identity_number }}"
-                data-family_id="{{ $item->employee_family_id }}"
-                data-family_relation_id="{{ $item->family_relationship_id }}"
-                data-relations="{{ $item->relations }}"
+                data-id_employee_family="{{ $item->employee_identity_number }}"
+                data-family_id="{{ $item->id }}"
+                data-family_relation_id="{{ $item->family_relationships->id }}"
+                data-relations="{{ $item->family_relationships->relations }}"
                 data-identity_number="{{ $item->identity_number }}"
-                data-fullname_family="{{ $item->fullname_family }}"
+                data-fullname_family="{{ $item->fullname }}"
                 data-birth_place="{{ $item->birth_place }}"
                 data-birth_date="{{ date('Y-m-d', strtotime($item->birth_date ?? "")) }}"
-                data-gender_id="{{ $item->genderid }}"
-                data-gender="{{ $item->gender }}"
+                data-gender_id="{{ $item->family_gender->id  }}"
+                data-gender="{{ $item->family_gender->gender }}"
                 data-living_status="{{ $item->living_status }}"
                 data-health_insurance_number="{{ $item->health_insurance_number }}"
                 data-birth_certificate_number="{{ $item->birth_certificate_number }}"
@@ -82,7 +92,7 @@
       <form>
         <div class="input-group">
           <button type="button" class="btn btn-sm btn-primary add-martial"
-          data-id="{{ $data->employee_identity_number }}"
+          data-id="{{ $data->identity_card_number }}"
           disabled
           data-bs-toggle="modal"
           data-bs-target="#martialModal">
@@ -106,15 +116,15 @@
             </tr>
         </thead>
         <tbody class="table-border-bottom-0">
-          @forelse ($marital as $item)
+          @forelse ($data->maritals as $item)
           <tr>
             <td>{{ $item->marital_status }}</td>
             <td>{{ date('d-F-Y', strtotime($item->marital_status_time)) }}</td>
             <td>
-              @if ($item->document_url == null)
+              @if ($item->personal_document == null)
                   -
               @else
-                  <a class="btn btn-sm btn-secondary" href="{{ $item->document_url }}"><i class="fas fa-file"></i></a>
+                  <a class="btn btn-sm btn-secondary" href="{{ $item->personal_document->document->url }}"><i class="fas fa-file"></i></a>
               @endif
             </td>
             <td class="text-center">
@@ -141,7 +151,7 @@
       </table>
       <div class="text-center">
         <button class="btn btn-sm btn-primary btn-prev" data-id="4" type="button">{{ lang('Back') }}</button>
-        <button class="btn btn-sm btn-success" id="finishBtn" data-employee_identity="{{ $data->employee_identity_number }}">Finish</button>
+        <button class="btn btn-sm btn-success" id="finishBtn" data-employee_identity="{{ $data->identity_card_number }}">Finish</button>
       </div>
     </div>
   </div>

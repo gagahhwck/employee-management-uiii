@@ -9,18 +9,18 @@
   </div>
   <div class="mb-3">
     <label class="form-label">{{ lang('Identity Card or Passport') }} <span class="text-danger">*</span></label>
-    <input type="number" class="form-control" name="identitycardnumber" id="IdentityCardNumber" value="{{ $data->employee_identity_number }}">
-    <input type="hidden" id="identifyNumber" value="{{ $data->identify_number }}">
+    <input type="number" class="form-control" name="identitycardnumber" id="IdentityCardNumber" value="{{ $data->identity_card_number }}" readonly>
+    <input type="hidden" name="identifynumber" id="identifyNumber" value="{{ $data->identify_number }}">
   </div>
   <div class="mb-3">
     <label class="form-label">{{ lang('Full Name') }} <span class="text-danger">*</span></label>
-    <input type="text" class="form-control" name="name" id="fullName" placeholder="{{ lang('fullname') }}" autocomplete="off" value="{{ $data->name }}" oninput="this.value = this.value.toUpperCase()">
+    <input type="text" class="form-control" name="name" id="fullName" placeholder="{{ lang('fullname') }}" autocomplete="off" value="{{ $data->fullname }}" oninput="this.value = this.value.toUpperCase()">
   </div>
   <div class="mb-3">
     <label class="form-label">{{ lang('Place & Date of Birth') }} <span class="text-danger">*</span></label>
     <div class="input-group">
-      <input class="form-control" type="text" name="birthplace" id="birthPlace" placeholder="{{ lang('birthplace') }}" value="{{ $data->birthplace }}" oninput="this.value = this.value.toUpperCase()"/>
-      <input class="form-control" type="date" name="birthdate" id="birthDate" value="{{ $data->birthdate ? date('Y-m-d', strtotime($data->birthdate)) : '' }}"/>
+      <input class="form-control" type="text" name="birthplace" id="birthPlace" placeholder="{{ lang('birthplace') }}" value="{{ $data->birth_place }}" oninput="this.value = this.value.toUpperCase()"/>
+      <input class="form-control" type="date" name="birthdate" id="birthDate" value="{{ $data->birth_date ? date('Y-m-d', strtotime($data->birth_date)) : '' }}"/>
     </div>
   </div>
   <div class="mb-3">
@@ -46,16 +46,16 @@
   <div class="mb-3">
     <label class="form-label">{{ lang('Gender') }} <span class="text-danger">*</span></label>
     <select class="form-select select2" name="gender" id="gender">
-      @if ($data->genderid)
-        <option value="{{ $data->genderid }}" selected>{{ $data->gender }}</option>
+      @if ($data->gender)
+        <option value="{{ $data->gender->id }}" selected>{{ $data->gender->gender }}</option>
       @endif
     </select>
   </div>
   <div class="mb-3">
     <label class="form-label">{{ lang('Religion') }} <span class="text-danger">*</span></label>
     <select class="form-select select2" name="religion" id="religion">
-      @if ($data->id)
-        <option value="{{ $data->id }}" selected>{{ $data->religion }}</option>
+      @if ($data->religion)
+        <option value="{{ $data->religion->id }}" selected>{{ $data->religion->religion }}</option>
       @endif
     </select>
   </div>
@@ -74,9 +74,19 @@
   <div class="mb-3">
     <label class="form-label">{{ lang('Nationality') }}</label>
     <select name="nationalityid" id="nationality" multiple>
-      @if ($nationality)
-        @foreach ($nationality as $nation)
-          <option value="{{ $nation->nationality_id }}" selected>{{ $nation->nationality_name }}</option>
+      @if ($data->mapping_nationality)
+        @foreach ($data->mapping_nationality as $nationality)
+          <option value="{{ $nationality->nationality->id }}" selected>{{ $nationality->nationality->nationality }}</option>
+        @endforeach
+      @endif
+    </select>
+  </div>
+  <div class="mb-3">
+    <label class="form-label">{{ lang('Hobby') }}</label>
+    <select name="hobbyid" id="hobby" multiple>
+      @if ($data->mapping_hobby)
+        @foreach ($data->mapping_hobby as $hobby)
+          <option value="{{ $hobby->hobby->id }}" selected>{{ $hobby->hobby->name }}</option>
         @endforeach
       @endif
     </select>
@@ -84,84 +94,84 @@
 
   <div class="border border-dark rounded p-2 mb-3">
     <span class="fw-bold">{{ lang('ID Card Document') }}</span>
-    <input type="hidden" id="identityCardId" value="{{ $identity_card->document_id ?? '' }}">
+    <input type="hidden" id="identityCardId" value="{{ $data->id_card_doc->document->id ?? '' }}">
     <hr class="m-0">
     <div class="mb-3">
       <label class="form-label">{{ lang('Document Number') }}</label>
-      <input class="form-control" type="text" name="idcardnumber" id="idCardNumber" value="{{ $identity_card->letter_number ?? '' }}" readonly>
+      <input class="form-control" type="text" name="idcardnumber" id="idCardNumber" value="{{ $data->id_card_doc->document->letter_number ?? '' }}" readonly>
     </div>
     <div class="mb-3">
       <label class="form-label">{{ lang('Document Date') }}</label>
-      <input class="form-control" type="date" name="documentdate" id="documentDateIdCard" value="{{ $identity_card?->document_date ? date('Y-m-d', strtotime($identity_card->document_date)) : '' }}">
+      <input class="form-control" type="date" name="documentdate" id="documentDateIdCard" value="{{ $data->id_card_doc->document ? date('Y-m-d', strtotime($data->id_card_doc->document->document_date)) : '' }}">
     </div>
     <div class="mb-3">
       <label class="form-label">{{ lang('Upload Evidance') }} <i class="fas fa-info-circle" data-bs-toggle="tooltip" title="{{ lang('document format is jpeg, png and maximum size per document is 2MB') }}"></i></label>
       <div class="input-group">
         <input class="form-control" type="file" name="url" id="idCardFile" accept="image/jpeg, image/png, image/jpg">
-        <a class="btn btn-info btn-id-card {{ $identity_card?->url ? '' : 'd-none' }}" href="{{ $identity_card?->url ?? '' }}" data-fancybox><i class="fa-solid fa-cloud-arrow-down"></i></a>
+        <a class="btn btn-info btn-id-card {{ $data->id_card_doc->document ? '' : 'd-none' }}" href="{{ $data->id_card_doc->document->url ?? '' }}" data-fancybox><i class="fa-solid fa-cloud-arrow-down"></i></a>
       </div>
     </div>
   </div>
 
   <div class="border border-dark rounded p-2 mb-3">
     <span class="fw-bold">{{ lang('Tax Card Document') }}</span>
-    <input type="hidden" id="taxCardId" value="{{ $tax_card->document_id ?? '' }}">
+    <input type="hidden" id="taxCardId" value="{{ $data->tax_card_doc->document->id ?? '' }}">
     <hr class="m-0">
     <div class="mb-3">
       <label class="form-label">{{ lang('Document Number') }}</label>
-      <input class="form-control" type="text" name="taxcardnumber" id="taxCardNumber" value="{{ $tax_card->letter_number ?? '' }}">
+      <input class="form-control" type="text" name="taxcardnumber" id="taxCardNumber" value="{{ $data->tax_card_doc->document->letter_number ?? '' }}">
     </div>
     <div class="mb-3">
       <label class="form-label">{{ lang('Document Date') }}</label>
-      <input class="form-control" type="date" name="documentdate" id="documentDateTaxCard" value="{{ $tax_card?->document_date ? date('Y-m-d', strtotime($tax_card->document_date)) : '' }}">
+      <input class="form-control" type="date" name="documentdate" id="documentDateTaxCard" value="{{ $data->tax_card_doc->document ? date('Y-m-d', strtotime($data->tax_card_doc->document->document_date)) : '' }}">
     </div>
     <div class="mb-3">
       <label class="form-label">{{ lang('Upload Evidance') }} <i class="fas fa-info-circle" data-bs-toggle="tooltip" title="{{ lang('document format is jpeg, png and maximum size per document is 2MB') }}"></i></label>
       <div class="input-group">
         <input class="form-control" type="file" name="url" id="taxCardFile" accept="image/jpeg, image/png, image/jpg">
-        <a class="btn btn-info btn-tax-card {{ $tax_card?->url ? '' : 'd-none' }}" href="{{ $tax_card?->url ?? '' }}" data-fancybox><i class="fa-solid fa-cloud-arrow-down"></i></a>
+        <a class="btn btn-info btn-tax-card {{ $data->tax_card_doc->document ? '' : 'd-none' }}" href="{{ $data->tax_card_doc->document->url ?? '' }}" data-fancybox><i class="fa-solid fa-cloud-arrow-down"></i></a>
       </div>
     </div>
   </div>
 
   <div class="border border-dark rounded p-2 mb-3">
     <span class="fw-bold">{{ lang('Health Insurance (BPJS) Document') }}</span>
-    <input type="hidden" id="healthInsuranceId" value="{{ $insurance_card->document_id ?? '' }}">
+    <input type="hidden" id="healthInsuranceId" value="{{ $data->insurance_card_doc->document->id ?? '' }}">
     <hr class="m-0">
     <div class="mb-3">
       <label class="form-label">{{ lang('Document Number') }}</label>
-      <input class="form-control" type="text" name="healthinsurancenumber" id="healthInsuranceNumber" value="{{ $insurance_card->letter_number ?? '' }}">
+      <input class="form-control" type="text" name="healthinsurancenumber" id="healthInsuranceNumber" value="{{ $data->insurance_card_doc->document->letter_number ?? '' }}">
     </div>
     <div class="mb-3">
       <label class="form-label">{{ lang('Document Date') }}</label>
-      <input class="form-control" type="date" name="documentdate" id="docHealthInsurance" value="{{ $insurance_card?->document_date ? date('Y-m-d', strtotime($insurance_card->document_date)) : '' }}">
+      <input class="form-control" type="date" name="documentdate" id="docHealthInsurance" value="{{ $data->insurance_card_doc->document ? date('Y-m-d', strtotime($data->insurance_card_doc->document->document_date)) : '' }}">
     </div>
     <div class="mb-3">
       <label class="form-label">{{ lang('Upload Evidance') }} <i class="fas fa-info-circle" data-bs-toggle="tooltip" title="{{ lang('document format is jpeg, png and maximum size per document is 2MB') }}"></i></label>
       <div class="input-group">
         <input class="form-control" type="file" name="url" id="BpjsKesehatanFile" accept="image/jpeg, image/png, image/jpg">
-        <a class="btn btn-info {{ $insurance_card?->url ? '' : 'd-none' }}" href="{{ $insurance_card->url ?? '' }}" id="healthInsuranceFile" data-fancybox><i class="fa-solid fa-cloud-arrow-down"></i></a>
+        <a class="btn btn-info {{ $data->insurance_card_doc->document ? '' : 'd-none' }}" href="{{ $data->insurance_card_doc->document->url ?? '' }}" id="healthInsuranceFile" data-fancybox><i class="fa-solid fa-cloud-arrow-down"></i></a>
       </div>
     </div>
   </div>
 
   <div class="border border-dark rounded p-2 mb-3">
     <span class="fw-bold">{{ lang('Employment Insurance (BPJS) Document') }}</span>
-    <input type="hidden" id="employeeInsuranceId" value="{{ $employment_card->document_id ?? '' }}">
+    <input type="hidden" id="employeeInsuranceId" value="{{ $data->employment_ins_card_doc->document->id ?? '' }}">
     <hr class="m-0">
     <div class="mb-3">
       <label class="form-label">{{ lang('Document Number') }}</label>
-      <input class="form-control" type="text" name="employmentinsurancenumber" id="employmentInsuranceNumber" value="{{ $employment_card->letter_number ?? '' }}">
+      <input class="form-control" type="text" name="employmentinsurancenumber" id="employmentInsuranceNumber" value="{{ $data->employment_ins_card_doc->document->letter_number ?? '' }}">
     </div>
     <div class="mb-3">
       <label class="form-label">{{ lang('Document Date') }}</label>
-      <input class="form-control" type="date" name="documentdate" id="documentDateBpjsK" value="{{ $employment_card?->document_date ? date('Y-m-d', strtotime($employment_card->document_date)) : '' }}">
+      <input class="form-control" type="date" name="documentdate" id="documentDateBpjsK" value="{{ $data->employment_ins_card_doc->document ? date('Y-m-d', strtotime($data->employment_ins_card_doc->document->document_date)) : '' }}">
     </div>
     <div class="mb-3">
       <label class="form-label">{{ lang('Upload Evidance') }} <i class="fas fa-info-circle" data-bs-toggle="tooltip" title="{{ lang('document format is jpeg, png and maximum size per document is 2MB') }}"></i></label>
       <div class="input-group">
         <input class="form-control" type="file" name="url" id="BpjsKetenagakerjaanFile" accept="image/jpeg, image/png, image/jpg">
-        <a class="btn btn-info {{ $employment_card?->url ? '' : 'd-none' }}" href="{{ $employment_card->url ?? '' }}" id="bpjsKfile" data-fancybox><i class="fa-solid fa-cloud-arrow-down"></i></a>
+        <a class="btn btn-info {{ $data->employment_ins_card_doc->document ? '' : 'd-none' }}" href="{{ $data->employment_ins_card_doc->document->url ?? '' }}" id="bpjsKfile" data-fancybox><i class="fa-solid fa-cloud-arrow-down"></i></a>
       </div>
     </div>
   </div>
@@ -179,8 +189,8 @@
     </select>
   </div>
   <div class="text-center">
-    <a class="btn btn-sm btn-secondary" href="{{ route('employee-data.data-pegawai') }}">{{ lang('Close') }}</a>
+    <a class="btn btn-sm btn-secondary" href="{{ route('employee-data.personal') }}">{{ lang('Close') }}</a>
     <button class="btn btn-sm btn-success" type="submit">{{ lang('Save') }}</button>
-    <button class="btn btn-sm btn-primary {{ $data->identify_number ? 'btn-next' : '' }}" id="{{ $data->identify_number ? '' : 'validate-identify' }}" type="button" data-identity="{{ $data->employee_identity_number }}" data-id="2">{{ lang('Next') }}</button>
+    <button class="btn btn-sm btn-primary btn-next" type="button" data-identity="{{ $data->identity_card_number }}" data-id="2">{{ lang('Next') }}</button>
   </div>
 </form>

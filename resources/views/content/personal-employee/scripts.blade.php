@@ -51,6 +51,17 @@
         })
     }));
 
+    $('#hobby').select2(data_select2({
+      placeholder: 'Select',
+      url: apiUrl + '/f22bd21e471eb02a44dbc85600ba82a7',
+      callback: (response) => response.Data.map(function(item) {
+          return {
+              id: item.hobby_id,
+              text: item.hobby_name,
+          }
+        })
+    }));
+
     $('#gender').select2(data_select2({
       placeholder: 'Select',
       url: apiUrl + '/4dca921574decc447fe18547a9121db7',
@@ -73,10 +84,6 @@
       })
     }));
 
-    $('#identifyNumber').keyup(function(){
-      $('#idCardNumber').val($(this).val());
-    });
-
     $('#form-personal-data').submit(function(e){
       e.preventDefault();
       const form = $(this);
@@ -84,18 +91,19 @@
       if ($("#imageUpload")[0].files.length > 0) {
         formPersonalData.append('photourl', ($("#imageUpload")[0].files[0]));
       }
-      formPersonalData.append('identifynumber', $("#identifyNumber").val() ?? "");
-      formPersonalData.append('identitycardnumber', $("#identityCardNumber").val() ?? "");
-      formPersonalData.append('name', $('#fullName').val() ?? "");
-      formPersonalData.append('birthplace', $('#birthPlace').val() ?? "");
-      formPersonalData.append('birthdate', $('#birthDate').val() ?? "");
+      formPersonalData.append('identifynumber', $("#identifyNumber").val()); // required update
+      formPersonalData.append('identitycardnumber', $("#IdentityCardNumber").val()); // required update
+      formPersonalData.append('name', $('#fullName').val()); // required update
+      formPersonalData.append('birthplace', $('#birthPlace').val()); // required update
+      formPersonalData.append('birthdate', $('#birthDate').val()); // required update
       formPersonalData.append('bloodtype', $('#bloodType').val() ?? "");
       formPersonalData.append('rhesustype', $('#rhesusType').val() ?? "");
-      formPersonalData.append('gender', $('#gender').val() ?? "");
+      formPersonalData.append('gender', $('#gender').val()); // required update
       formPersonalData.append('religion', $('#religion').val() ?? "");
       formPersonalData.append('height', $('#height').val() ?? "");
       formPersonalData.append('weight', $('#weight').val() ?? "");
       formPersonalData.append('healthinsurancenumber', $('#healthInsuranceNumber').val() ?? "");
+      formPersonalData.append('taxidnumber', $('#taxCardNumber').val() ?? "");
       formPersonalData.append('employmentinsurancenumber', $('#employmentInsuranceNumber').val() ?? "");
       formPersonalData.append('workstartdate', $('#workStartDate').val() ?? "");
       formPersonalData.append('activestatus', $('#activeStatus').val() ?? "");
@@ -108,101 +116,357 @@
         processData: false,
         contentType: false,
         success: function(response){
-          const formIdCard = new FormData();
-          const formIdentityCard = new FormData();
-          if ($('#identityCardId').val() && $("#idCardFile")[0].files.length > 0) {
-            formIdCard.append('docid', $('#identityCardId').val());
-            formIdCard.append('detailname', 'KTP-'+$('#identityCardNumber').val()+'-'+$('#fullName').val());
-            formIdCard.append('identitynumber',$('#identityCardNumber').val());
-            formIdCard.append('documentcategoryid', 1);
-            formIdCard.append('documenttypeid', 11);
-            formIdCard.append('letternumber',$('#idCardNumber').val());
-            formIdCard.append('documentdate', $('#documentDateIdCard').val() ?? "");
-            formIdCard.append('_method', 'PUT');
+          // update file id card
+          if ($('#idCardFile').val() && $('#identityCardId').val()) {
+            const formIdCardFile = new FormData();
+            const formIdCard = new FormData();
+            formIdCardFile.append('docid', $('#identityCardId').val()); // required update
+            formIdCardFile.append('identitynumber', $('#IdentityCardNumber').val()); // required update
+            formIdCardFile.append('documentcategoryid', 1); // required update
+            formIdCardFile.append('documenttypeid', 11); // required update
+            formIdCardFile.append('url', $('#idCardFile')[0].files[0]);
+            formIdCard.append('docid', $('#identityCardId').val()); // required update
+            formIdCard.append('identitynumber', $('#IdentityCardNumber').val()); // required update
+            formIdCard.append('documentcategoryid', 1); // required update
+            formIdCard.append('documenttypeid', 11); // required update
+            formIdCard.append('detailname', 'KTP-'+$('#IdentityCardNumber').val()+'-'+$('#fullName').val());
+            formIdCard.append('letternumber', $('#idCardNumber').val() ?? '');
+            formIdCard.append('documentdate', $('#documentDateIdCard').val() ?? '');
             $.ajax({
-              url: apiUrl + '/61217e2aaf74522090ad373d48161b98',
+              url : apiUrl + '/03ad4a6721f6c14e6f5a13f66575faed',
+              type: 'POST',
+              data: formIdCardFile,
+              async: false,
+              processData: false,
+              contentType: false,
+              success: function(){
+                toastr.success('ID Card File successfully updated');
+              },
+              error: function(){
+                toastr.error('ID Card File failed updated');
+              }
+            });
+            // mapping id card
+            $.ajax({
+              url : apiUrl + '/61217e2aaf74522090ad373d48161b98',
               type: 'POST',
               data: formIdCard,
               async: false,
               processData: false,
               contentType: false,
-              success: function(response){
-                Swal.close();
+              success: function(){
+                toastr.success('ID Card Mapping successfully updated');
               },
-              error: function(res){
-                Swal.close();
-                toastr.error(JSON.parse(res.responseText).message);
+              error: function(){
+                toastr.error('ID Card Mapping failed updated');
               }
             });
-            formIdentityCard.append('docid', $('#identityCardId').val());
-            formIdentityCard.append('identitynumber',$('#identityCardNumber').val());
-            formIdentityCard.append('documentcategoryid', 1);
-            formIdentityCard.append('documenttypeid', 11);
-            formIdentityCard.append('_method', 'PUT');
-            if ($("#idCardFile")[0].files.length > 0) {
-              formIdentityCard.append('url', ($("#idCardFile")[0].files[0]));
-            }
+          }
+          // update file npwp
+          if ($('#taxCardFile').val() && $('#taxCardId').val()) {
+            const formNpwpFile = new FormData();
+            const formNpwp = new FormData();
+            formNpwpFile.append('docid', $('#taxCardId').val()); // required update
+            formNpwpFile.append('identitynumber', $('#IdentityCardNumber').val()); // required update
+            formNpwpFile.append('documentcategoryid', 1); // required update
+            formNpwpFile.append('documenttypeid', 13); // required update
+            formNpwpFile.append('url', $('#taxCardFile')[0].files[0]);
+            formNpwp.append('docid', $('#taxCardId').val()); // required update
+            formNpwp.append('identitynumber', $('#IdentityCardNumber').val()); // required update
+            formNpwp.append('documentcategoryid', 1); // required update
+            formNpwp.append('documenttypeid', 13); // required update
+            formNpwp.append('detailname', 'NPWP-'+$('#IdentityCardNumber').val()+'-'+$('#fullName').val());
+            formNpwp.append('letternumber', $('#taxCardNumber').val() ?? '');
+            formNpwp.append('documentdate', $('#documentDateTaxCard').val() ?? '');
             $.ajax({
-              url: apiUrl + '/03ad4a6721f6c14e6f5a13f66575faed',
+              url : apiUrl + '/03ad4a6721f6c14e6f5a13f66575faed',
               type: 'POST',
-              data: formIdentityCard,
+              data: formNpwpFile,
               async: false,
               processData: false,
               contentType: false,
-              success: function(response){
-                Swal.close();
+              success: function(){
+                toastr.success('Employee Tax Card File successfully updated');
               },
-              error: function(res){
-                Swal.close();
-                toastr.error(JSON.parse(res.responseText).message);
+              error: function(){
+                toastr.error('Employee Tax Card File failed updated');
               }
             });
-          } else {
-            // START ADD ID CARD
-            if ($("#idCardFile")[0].files.length > 0) {
-              formIdCard.append('detailname', 'KTP-'+$('#identityCardNumber').val()+'-'+$('#fullName').val());
-              formIdCard.append('identitynumber',$('#identityCardNumber').val());
-              formIdCard.append('documentcategoryid', 1);
-              formIdCard.append('documenttypeid', 11);
-              formIdCard.append('letternumber',$('#idCardNumber').val());
-              formIdCard.append('documentdate', $('#documentDateIdCard').val() ?? "");
-              if ($("#idCardFile")[0].files.length > 0) {
-                formIdCard.append('url', ($("#idCardFile")[0].files[0]));
+            // mapping npwp
+            $.ajax({
+              url : apiUrl + '/61217e2aaf74522090ad373d48161b98',
+              type: 'POST',
+              data: formNpwp,
+              async: false,
+              processData: false,
+              contentType: false,
+              success: function(){
+                toastr.success('Employee Tax Card Mapping successfully updated');
+              },
+              error: function(){
+                toastr.error('Employee Tax Card Mapping failed updated');
               }
-              $.ajax({
-                url: apiUrl + '/852691340a60f4cf23c00d3b8a2ea007',
-                type: 'POST',
-                data: formIdCard,
-                async: false,
-                processData: false,
-                contentType: false,
-                success: function(response){
-                  const formMappingDoc = new FormData()
-                  formMappingDoc.append('documentid', response.id)
-                  formMappingDoc.append('employeeidentitynumber', $('#identityCardNumber').val())
-                  $.ajax({
-                    url: apiUrl + '/bcd2f602ab8d9caa0bb79dea794f62f2',
-                    type: 'POST',
-                    data: formMappingDoc,
-                    async: false,
-                    processData: false,
-                    contentType: false,
-                    success: function(response){
-                      Swal.close();
-                    },
-                    error: function(res){
-                      Swal.close();
-                      toastr.error(JSON.parse(res.responseText).message);
-                    }
-                  });
-                },
-                error: function(res){
-                  Swal.close();
-                  toastr.error(JSON.parse(res.responseText).message);
-                }
-              });
-            }
-            // END ADD ID CARD
+            });
+          }
+          // update file bpjs
+          if ($('#BpjsKesehatanFile').val() && $('#healthInsuranceId').val()) {
+            const formBpjsFile = new FormData();
+            const formBpjs = new FormData();
+            formBpjsFile.append('docid', $('#healthInsuranceId').val()); // required update
+            formBpjsFile.append('identitynumber', $('#IdentityCardNumber').val()); // required update
+            formBpjsFile.append('documentcategoryid', 1); // required update
+            formBpjsFile.append('documenttypeid', 14); // required update
+            formBpjsFile.append('url', $('#BpjsKesehatanFile')[0].files[0]);
+            formBpjs.append('docid', $('#healthInsuranceId').val()); // required update
+            formBpjs.append('identitynumber', $('#IdentityCardNumber').val()); // required update
+            formBpjs.append('documentcategoryid', 1); // required update
+            formBpjs.append('documenttypeid', 14); // required update
+            formBpjs.append('detailname', 'BPJS Kesehatan-'+$('#IdentityCardNumber').val()+'-'+$('#fullName').val());
+            formBpjs.append('letternumber', $('#healthInsuranceNumber').val() ?? '');
+            formBpjs.append('documentdate', $('#docHealthInsurance').val() ?? '');
+            $.ajax({
+              url : apiUrl + '/03ad4a6721f6c14e6f5a13f66575faed',
+              type: 'POST',
+              data: formBpjsFile,
+              async: false,
+              processData: false,
+              contentType: false,
+              success: function(){
+                toastr.success('Health Insurance File successfully updated');
+              },
+              error: function(){
+                toastr.error('Health Insurance File failed updated');
+              }
+            });
+            // mapping bpjs
+            $.ajax({
+              url : apiUrl + '/61217e2aaf74522090ad373d48161b98',
+              type: 'POST',
+              data: formBpjs,
+              async: false,
+              processData: false,
+              contentType: false,
+              success: function(){
+                toastr.success('Health Insurance Mapping successfully updated');
+              },
+              error: function(){
+                toastr.error('Health Insurance Mapping failed updated');
+              }
+            });
+          }
+          // update file insurance
+          if ($('#BpjsKetenagakerjaanFile').val() && $('#employeeInsuranceId').val()) {
+            const formInsuranceFile = new FormData();
+            const formInsurance = new FormData();
+            formInsuranceFile.append('docid', $('#employeeInsuranceId').val()); // required update
+            formInsuranceFile.append('identitynumber', $('#IdentityCardNumber').val()); // required update
+            formInsuranceFile.append('documentcategoryid', 1); // required update
+            formInsuranceFile.append('documenttypeid', 34); // required update
+            formInsuranceFile.append('url', $('#BpjsKetenagakerjaanFile')[0].files[0]);
+            formInsurance.append('docid', $('#employeeInsuranceId').val()); // required update
+            formInsurance.append('identitynumber', $('#IdentityCardNumber').val()); // required update
+            formInsurance.append('documentcategoryid', 1); // required update
+            formInsurance.append('documenttypeid', 34); // required update
+            formInsurance.append('detailname', 'BPJS Ketenagakerjaan-'+$('#IdentityCardNumber').val()+'-'+$('#fullName').val());
+            formInsurance.append('letternumber', $('#employmentInsuranceNumber').val() ?? '');
+            formInsurance.append('documentdate', $('#documentDateBpjsK').val() ?? '');
+            $.ajax({
+              url : apiUrl + '/03ad4a6721f6c14e6f5a13f66575faed',
+              type: 'POST',
+              data: formInsuranceFile,
+              async: false,
+              processData: false,
+              contentType: false,
+              success: function(){
+                toastr.success('Employment Insurance File successfully updated');
+              },
+              error: function(){
+                toastr.error('Employment Insurance File failed updated');
+              }
+            });
+            // mapping insurance
+            $.ajax({
+              url : apiUrl + '/61217e2aaf74522090ad373d48161b98',
+              type: 'POST',
+              data: formInsurance,
+              async: false,
+              processData: false,
+              contentType: false,
+              success: function(){
+                toastr.success('Employment Insurance Mapping successfully updated');
+              },
+              error: function(){
+                toastr.error('Employment Insurance Mapping failed updated');
+              }
+            });
+          }
+
+          // add id card
+          if ($('#idCardFile').val() && !$('#identityCardId').val()) {
+            const formIdCard = new FormData();
+            formIdCard.append('detailname', 'KTP-'+$('#IdentityCardNumber').val()+'-'+$('#fullName').val()); // required create
+            formIdCard.append('identitynumber',$('#IdentityCardNumber').val()); // required create
+            formIdCard.append('documentcategoryid', 1); // required create
+            formIdCard.append('documenttypeid', 11); // required create
+            formIdCard.append('letternumber',$('#idCardNumber').val()); // required create
+            formIdCard.append('documentdate', $('#documentDateIdCard').val() ?? "");
+            formIdCard.append('url', $('#idCardFile')[0].files[0]);
+            formIdCard.append('description', 'KARTU TANDA PENDUDUK');
+            $.ajax({
+              url: apiUrl + '/852691340a60f4cf23c00d3b8a2ea007',
+              type: 'POST',
+              data: formIdCard,
+              async: false,
+              contentType: false,
+              processData: false,
+              success: function(response){
+                //Tambah mappingan data dokumen personal
+                $.ajax({
+                  url: apiUrl + '/bcd2f602ab8d9caa0bb79dea794f62f2',
+                  type: 'POST',
+                  async: false,
+                  data: {
+                    employeeidentitynumber: $('#IdentityCardNumber').val(),
+                    documentid: response.id
+                  },
+                  success: function(){
+                    toastr.success('Employee ID Card successfully added');
+                  },
+                  error: function(){
+                    toastr.error('Employee ID Card failed to add');
+                  }
+                });
+              },
+              error: function(){
+                toastr.error('Employee ID Card failed to add');
+              }
+            });
+          }
+
+          // add npwp
+          if ($('#taxCardFile').val() && !$('#taxCardId').val()) {
+            const formNpwp = new FormData();
+            formNpwp.append('detailname', 'NPWP-'+$('#IdentityCardNumber').val()+'-'+$('#fullName').val()); // required create
+            formNpwp.append('identitynumber',$('#IdentityCardNumber').val()); // required create
+            formNpwp.append('documentcategoryid', 1); // required create
+            formNpwp.append('documenttypeid', 13); // required create
+            formNpwp.append('letternumber',$('#taxCardNumber').val()); // required create
+            formNpwp.append('documentdate', $('#documentDateTaxCard').val() ?? "");
+            formNpwp.append('url', $('#taxCardFile')[0].files[0]);
+            formNpwp.append('description', 'NPWP');
+            $.ajax({
+              url: apiUrl + '/852691340a60f4cf23c00d3b8a2ea007',
+              type: 'POST',
+              data: formNpwp,
+              async: false,
+              contentType: false,
+              processData: false,
+              success: function(response){
+                //Tambah mappingan data dokumen personal
+                $.ajax({
+                  url: apiUrl + '/bcd2f602ab8d9caa0bb79dea794f62f2',
+                  type: 'POST',
+                  async: false,
+                  data: {
+                    employeeidentitynumber: $('#IdentityCardNumber').val(),
+                    documentid: response.id
+                  },
+                  success: function(){
+                    toastr.success('Employee Tax Card successfully added');
+                  },
+                  error: function(){
+                    toastr.error('Employee Tax Card failed to add');
+                  }
+                });
+              },
+              error: function(){
+                toastr.error('Employee Tax Card failed to add');
+              }
+            });
+          }
+
+          // add bpjs
+          if ($('#BpjsKesehatanFile').val() && !$('#healthInsuranceId').val()) {
+            const formBpjs = new FormData();
+            formBpjs.append('detailname', 'BPJS Kesehatan-'+$('#IdentityCardNumber').val()+'-'+$('#fullName').val()); // required create
+            formBpjs.append('identitynumber',$('#IdentityCardNumber').val()); // required create
+            formBpjs.append('documentcategoryid', 1); // required create
+            formBpjs.append('documenttypeid', 14); // required create
+            formBpjs.append('letternumber',$('#healthInsuranceNumber').val()); // required create
+            formBpjs.append('documentdate', $('#docHealthInsurance').val() ?? "");
+            formBpjs.append('url', $('#BpjsKesehatanFile')[0].files[0]);
+            formBpjs.append('description', 'BPJS KESEHATAN');
+            $.ajax({
+              url: apiUrl + '/852691340a60f4cf23c00d3b8a2ea007',
+              type: 'POST',
+              data: formBpjs,
+              async: false,
+              contentType: false,
+              processData: false,
+              success: function(response){
+                //Tambah mappingan data dokumen personal
+                $.ajax({
+                  url: apiUrl + '/bcd2f602ab8d9caa0bb79dea794f62f2',
+                  type: 'POST',
+                  async: false,
+                  data: {
+                    employeeidentitynumber: $('#IdentityCardNumber').val(),
+                    documentid: response.id
+                  },
+                  success: function(){
+                    toastr.success('Employee Health Insurance successfully added');
+                  },
+                  error: function(){
+                    toastr.error('Employee Health Insurance failed to add');
+                  }
+                });
+              },
+              error: function(){
+                toastr.error('Employee Health Insurance failed to add');
+              }
+            });
+          }
+
+          // add insurance
+          if ($('#BpjsKetenagakerjaanFile').val() && !$('#employeeInsuranceId').val()) {
+            const formInsurance = new FormData();
+            formInsurance.append('detailname', 'BPJS Ketenagakerjaan-'+$('#IdentityCardNumber').val()+'-'+$('#fullName').val()); // required create
+            formInsurance.append('identitynumber',$('#IdentityCardNumber').val()); // required create
+            formInsurance.append('documentcategoryid', 1); // required create
+            formInsurance.append('documenttypeid', 34); // required create
+            formInsurance.append('letternumber',$('#employmentInsuranceNumber').val()); // required create
+            formInsurance.append('documentdate', $('#documentDateBpjsK').val() ?? "");
+            formInsurance.append('url', $('#BpjsKetenagakerjaanFile')[0].files[0]);
+            formInsurance.append('description', 'BPJS KETENAGAKERJAAN');
+            $.ajax({
+              url: apiUrl + '/852691340a60f4cf23c00d3b8a2ea007',
+              type: 'POST',
+              data: formInsurance,
+              async: false,
+              contentType: false,
+              processData: false,
+              success: function(response){
+                //Tambah mappingan data dokumen personal
+                $.ajax({
+                  url: apiUrl + '/bcd2f602ab8d9caa0bb79dea794f62f2',
+                  type: 'POST',
+                  async: false,
+                  data: {
+                    employeeidentitynumber: $('#IdentityCardNumber').val(),
+                    documentid: response.id
+                  },
+                  success: function(){
+                    toastr.success('Employee Employment Insurance successfully added');
+                  },
+                  error: function(){
+                    toastr.error('Employee Employment Insurance failed to add');
+                  }
+                });
+              },
+              error: function(){
+                toastr.error('Employee Employment Insurance failed to add');
+              }
+            });
           }
           Swal.close();
           Swal.fire({
@@ -212,7 +476,7 @@
             showConfirmButton: false,
             timer: 1500
           });
-          location.href = baseUrl + '/data-pegawai/' + $('#identityCardNumber').val() + '/edit?form-id=2';
+          location.reload();
         },
         error:function(res){
           Swal.close();
@@ -478,6 +742,7 @@
       $('#methodContact').val('post');
       $('#contactType').html('');
       $('#accountValue').val('');
+      $('#mainPriorityStatus').val('');
       $('#button-contact').addClass('btn-primary');
       $('#button-contact').html('Submit');
     });
@@ -497,6 +762,7 @@
       $('#methodContact').val('put');
       $('#idContact').val($(this).data('id_contact'));
       $('#employeeIdentityContact').val($(this).data('employee_contact'));
+      $('#mainPriorityStatus').val($(this).data('main_priority'));
       $('#contactType').html('<option value='+$(this).data('contact_type_id')+' selected>'+$(this).data('contact_type')+'<option>');
       $('#accountValue').val($(this).data('account_value'));
       $('#button-contact').addClass('btn-warning');
@@ -1533,29 +1799,6 @@
                       contentType: false,
                       success: function(response){
                         let resBankWDocId = response.id;
-                        console.log(resBankWDocId);
-                        if ($('#permissionBank').val() == 1) {
-                          $.ajax({
-                            url: apiUrl + '/4f6a147213ad8e3368c9f049ca8bc024',
-                            type: 'POST',
-                            async: false,
-                            data: {
-                              id: resBankWDocId,
-                              approvalcomment: "APPROVED",
-                              approvalstatus: 1,
-                              approveddate: new Date().toISOString().split("T")[0],
-                              _method: 'PUT'
-                            },
-                            success: function(response){
-                              if (response.success || response.status == 'Success') {
-                                Swal.close();
-                              } else {
-                                Swal.close();
-                                toastr.error(response.message);
-                              }
-                            },
-                          })
-                        }
                         if(response.success || response.status == 'Success'){
                           if ($('#methodAccountBank').val() == 'post') {
                             Swal.fire({
