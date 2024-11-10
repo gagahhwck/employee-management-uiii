@@ -224,10 +224,10 @@
                 $work_start_date = Carbon\Carbon::parse($item->work_start_date)->diff(Carbon\Carbon::now());
             @endphp
             <tr>
-              <td>{{ $item->employment_status_history->employee_identify_number ?? '' }}</td>
+              <td>{{ $item->employment_status_history->employee_identify_number ?? '-' }}</td>
               <td>{{ $item->fullname }}</td>
-              <td>{{ $item->employment_status_history->employment_status->detail_name ?? '' }}</td>
-              <td>{{ $work_start_date?->y }} Tahun {{ $work_start_date?->m }} Bulan {{ $work_start_date?->d }} Hari</td>
+              <td>{{ $item->employment_status_history->employment_status->detail_name ?? '-' }}</td>
+              <td>{{ $work_start_date?->y .' '.lang('Year').' '.$work_start_date?->m.' '.lang('Month').' '.$work_start_date?->d.' '.lang('Day') }}</td>
               <td>{{ Carbon\Carbon::parse($item->birth_date)->diff(Carbon\Carbon::now())->y }}</td>
               <td class="text-center">{!! $item->active_status == 1 ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}</td>
               <td>

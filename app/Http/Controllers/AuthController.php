@@ -19,6 +19,7 @@ class AuthController extends Controller
             return redirect('/')->with('success', 'Welcome Back, ' . session('user')->name);
         }
         return redirect(config('app_link.sso') . '/login?redirect=' . url('/login'));
+        // return view('content.auth.login');
     }
 
     public function reset_session(Request $request)
@@ -27,11 +28,6 @@ class AuthController extends Controller
       if (isset($response->data)) {
           session(['user' => $response->data]);
         }
-        // if (hasRole('Admin OKH')) {
-        //   $redirect = route('home');
-        // } else {
-        //   $redirect = route('employee-data.personal');
-        // }
         return redirect('/')->with('success', 'Welcome Back, ' . session('user')->name);
     }
 

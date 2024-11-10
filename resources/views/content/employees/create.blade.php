@@ -52,6 +52,46 @@
         }
     });
 
+    $('#idCardFile').change(function(){
+      if (this.files[0]) {
+        let fileSize = this.files[0].size/1024;
+        if (fileSize > 2048) {
+          toastr.error('The attachment may not be greater than 2048 kilobytes.');
+          $('#idCardFile').val('');
+        }
+      }
+    });
+
+    $('#taxCardFile').change(function(){
+      if (this.files[0]) {
+        let fileSize = this.files[0].size/1024;
+        if (fileSize > 2048) {
+          toastr.error('The attachment may not be greater than 2048 kilobytes.');
+          $('#taxCardFile').val('');
+        }
+      }
+    });
+
+    $('#BpjsKesehatanFile').change(function(){
+      if (this.files[0]) {
+        let fileSize = this.files[0].size/1024;
+        if (fileSize > 2048) {
+          toastr.error('The attachment may not be greater than 2048 kilobytes.');
+          $('#BpjsKesehatanFile').val('');
+        }
+      }
+    });
+
+    $('#BpjsKetenagakerjaanFile').change(function(){
+      if (this.files[0]) {
+        let fileSize = this.files[0].size/1024;
+        if (fileSize > 2048) {
+          toastr.error('The attachment may not be greater than 2048 kilobytes.');
+          $('#BpjsKetenagakerjaanFile').val('');
+        }
+      }
+    });
+
     $('#bloodType').select2(data_select2({
       placeholder: 'Select',
       url: apiUrl + '/5c2545d4cc76ebfd7923d61d28f0f638',
@@ -107,7 +147,6 @@
       })
     }));
 
-    // remove d-none class when identity card number is filled
     $('#identityCardNumber').blur(function(){
       $('.id-card').removeClass('d-none');
       $('#idCardNumber').val($('#identityCardNumber').val());
@@ -118,40 +157,41 @@
       e.preventDefault();
       const form = $(this);
       const formPersonal = new FormData();
+      formPersonal.append('identitycardnumber', $('#identityCardNumber').val()); // required create
+      formPersonal.append('fullname', $('#fullName').val()); // required create
+      formPersonal.append('birthplace', $('#birthPlace').val() ?? '');
+      formPersonal.append('birthdate', $('#birthDate').val() ?? '');
+      formPersonal.append('bloodtype', $('#bloodType').val() ?? '');
+      formPersonal.append('rhesustype', $('#rhesusType').val() ?? '');
+      formPersonal.append('religion', $('#religion').val()); // required create
+      formPersonal.append('gender', $('#gender').val()); // required create
       if ($("#imageUpload")[0].files.length > 0) {
         formPersonal.append('photourl', ($("#imageUpload")[0].files[0]));
       }
-      formPersonal.append('identitycardnumber', $("#identityCardNumber").val());
-      formPersonal.append('identifynumber', $("#identityCardNumber").val());
-      formPersonal.append('fullname', $('#fullName').val());
-      formPersonal.append('birthplace', $('#birthPlace').val() ?? "");
-      formPersonal.append('birthdate', $('#birthDate').val() ?? "");
-      formPersonal.append('bloodtype', $('#bloodType').val() ?? "");
-      formPersonal.append('rhesustype', $('#rhesusType').val() ?? "");
-      formPersonal.append('gender', $('#gender').val());
-      formPersonal.append('religion', $('#religion').val());
-      formPersonal.append('height', $('#height').val() ?? "");
-      formPersonal.append('weight', $('#weight').val() ?? "");
-      formPersonal.append('taxidnumber', $('#taxCardNumber').val() ?? "");
-      formPersonal.append('healthinsurancenumber', $('#healthInsuranceNumber').val() ?? "");
-      formPersonal.append('employmentinsurancenumber', $('#employmentInsuranceNumber').val() ?? "");
-      formPersonal.append('workstartdate', $('#workStartDate').val() ?? "");
-      formPersonal.append('activestatus', $('#activeStatus').val() ?? "");
+      formPersonal.append('activestatus', $('#activeStatus').val()); // required create
+      formPersonal.append('workstartdate', $('#workStartDate').val()); // required create
+      formPersonal.append('height', $('#height').val() ?? '');
+      formPersonal.append('weight', $('#weight').val() ?? '');
+      formPersonal.append('taxidnumber', $('#taxCardNumber').val() ?? '');
+      formPersonal.append('healthinsurancenumber', $('#healthInsuranceNumber').val() ?? '');
+      formPersonal.append('employmentinsurancenumber', $('#employmentInsuranceNumber').val() ?? '');
       loading();
+      let identityCardNumber;
       $.ajax({
         url: apiUrl + '/96b9ee5518d176d29048e326de47cc76',
         type: 'POST',
         data: formPersonal,
-        processData: false,
         contentType: false,
-        success: function(response){
-          // START ADD NATIONALITY
+        processData: false,
+        success: function(res){
+          identityCardNumber = res.identity_card_number;
+          // if nationalty is not empty
           if ($('#nationality').val()) {
             $.each($('#nationality').val(), function(key, item){
               let formNationality = new FormData()
-              formNationality.append('nationalityid', parseInt(item))
-              formNationality.append('activestatus', 1)
-              formNationality.append('employeeidentitynumber', response.identity_card_number)
+              formNationality.append('nationalityid', parseInt(item));
+              formNationality.append('activestatus', 1);
+              formNationality.append('employeeidentitynumber', identityCardNumber);
               $.ajax({
                 url: apiUrl + '/cfddad1709e4bb0b4c8d07128d99520f',
                 type: 'POST',
@@ -159,265 +199,215 @@
                 async: false,
                 processData: false,
                 contentType: false,
-                success: function(response){
-                  if (response.success || response.status == 'Success') {
-                    Swal.close();
-                  } else {
-                    Swal.close();
-                    toastr.error(response.message);
-                  }
+                success: function(){
+                  toastr.success('Employee Nationality successfully added');
                 },
-                error: function(res){
-                  Swal.close();
-                  toastr.error(JSON.parse(res.responseText).message);
+                error: function(){
+                  toastr.error('Employee Nationality failed to add');
                 }
               })
             });
           }
-          // END ADD NATIONALITY
-          // START ADD ID CARD
-          const formIdCard = new FormData()
-          formIdCard.append('detailname', 'KTP-'+response.identity_card_number+'-'+$('#fullName').val());
-          formIdCard.append('identitynumber',response.identity_card_number);
-          formIdCard.append('documentcategoryid', 1);
-          formIdCard.append('documenttypeid', 11);
-          formIdCard.append('letternumber',$('#idCardNumber').val());
-          formIdCard.append('documentdate', $('#documentDateIdCard').val() ?? "");
-          if ($("#idCardFile")[0].files.length > 0) {
-            formIdCard.append('url', ($("#idCardFile")[0].files[0]));
+          // if id card is not empty
+          if ($('#idCardFile').val()) {
+            const formIdCard = new FormData();
+            formIdCard.append('detailname', 'KTP-'+identityCardNumber+'-'+$('#fullName').val()); // required create
+            formIdCard.append('identitynumber',identityCardNumber); // required create
+            formIdCard.append('documentcategoryid', 1); // required create
+            formIdCard.append('documenttypeid', 11); // required create
+            formIdCard.append('letternumber',$('#idCardNumber').val()); // required create
+            formIdCard.append('documentdate', $('#documentDateIdCard').val() ?? "");
+            formIdCard.append('url', $('#idCardFile')[0].files[0]);
+            formIdCard.append('description', 'KARTU TANDA PENDUDUK');
+            $.ajax({
+              url: apiUrl + '/852691340a60f4cf23c00d3b8a2ea007',
+              type: 'POST',
+              data: formIdCard,
+              async: false,
+              contentType: false,
+              processData: false,
+              success: function(response){
+                //Tambah mappingan data dokumen personal
+                $.ajax({
+                  url: apiUrl + '/bcd2f602ab8d9caa0bb79dea794f62f2',
+                  type: 'POST',
+                  async: false,
+                  data: {
+                    employeeidentitynumber: identityCardNumber,
+                    documentid: response.id
+                  },
+                  success: function(){
+                    toastr.success('Employee ID Card successfully added');
+                  },
+                  error: function(){
+                    toastr.error('Employee ID Card failed to add');
+                  }
+                });
+              },
+              error: function(){
+                toastr.error('Employee ID Card failed to add');
+              }
+            });
           }
-          $.ajax({
-            url: apiUrl + '/852691340a60f4cf23c00d3b8a2ea007',
-            type: 'POST',
-            data: formIdCard,
-            async: false,
-            processData: false,
-            contentType: false,
-            success: function(response){
-              const formMappingDoc = new FormData()
-              formMappingDoc.append('documentid', response.id)
-              formMappingDoc.append('employeeidentitynumber', $('#identityCardNumber').val())
-              $.ajax({
-                url: apiUrl + '/bcd2f602ab8d9caa0bb79dea794f62f2',
-                type: 'POST',
-                data: formMappingDoc,
-                async: false,
-                processData: false,
-                contentType: false,
-                success: function(response){
-                  Swal.close();
-                },
-                error: function(res){
-                  Swal.close();
-                  toastr.error(JSON.parse(res.responseText).message);
-                }
-              });
-            },
-            error: function(res){
-              Swal.close();
-              toastr.error(JSON.parse(res.responseText).message);
-            }
-          })
-          // END ADD ID CARD
-          // START ADD TAX CARD
-          if ($('#taxCardNumber').val()) {
-            const formTaxCard = new FormData()
-            formTaxCard.append('detailname', 'NPWP-'+response.identity_card_number+'-'+$('#fullName').val())
-            formTaxCard.append('identitynumber',response.identity_card_number)
-            formTaxCard.append('documentcategoryid', 1)
-            formTaxCard.append('documenttypeid', 13)
-            formTaxCard.append('letternumber',$('#taxCardNumber').val())
-            formTaxCard.append('documentdate', $('#documentDateTaxCard').val() ?? "")
-            if ($("#taxCardFile")[0].files.length > 0) {
-              formTaxCard.append('url', ($("#taxCardFile")[0].files[0]));
-            }
+          // if tax card is not empty
+          if ($('#taxCardFile').val()) {
+            const formTaxCard = new FormData();
+            formTaxCard.append('detailname', 'NPWP-'+identityCardNumber+'-'+$('#fullName').val()); // required create
+            formTaxCard.append('identitynumber',identityCardNumber); // required create
+            formTaxCard.append('documentcategoryid', 1); // required create
+            formTaxCard.append('documenttypeid', 13); // required create
+            formTaxCard.append('letternumber',$('#taxCardNumber').val());
+            formTaxCard.append('documentdate', $('#documentDateTaxCard').val() ?? "");
+            formTaxCard.append('url', ($("#taxCardFile")[0].files[0]));
+            formTaxCard.append('description', 'KARTU NPWP');
             $.ajax({
               url: apiUrl + '/852691340a60f4cf23c00d3b8a2ea007',
               type: 'POST',
               data: formTaxCard,
               async: false,
-              processData: false,
               contentType: false,
+              processData: false,
               success: function(response){
-                Swal.close();
-                const formMappingDoc = new FormData()
-                formMappingDoc.append('documentid', response.id)
-                formMappingDoc.append('employeeidentitynumber', $('#identityCardNumber').val())
+                //Tambah mappingan data dokumen personal
                 $.ajax({
                   url: apiUrl + '/bcd2f602ab8d9caa0bb79dea794f62f2',
                   type: 'POST',
-                  data: formMappingDoc,
                   async: false,
-                  processData: false,
-                  contentType: false,
-                  success: function(response){
-                    Swal.close();
+                  data: {
+                    employeeidentitynumber: identityCardNumber,
+                    documentid: response.id
                   },
-                  error: function(res){
-                    Swal.close();
-                    toastr.error(JSON.parse(res.responseText).message);
+                  success: function(){
+                    toastr.success('Employee Tax Card successfully added');
+                  },
+                  error: function(){
+                    toastr.error('Employee Tax Card failed to add');
                   }
                 });
               },
-              error: function(res){
-                Swal.close();
-                toastr.error(JSON.parse(res.responseText).message);
+              error: function(){
+                toastr.error('Employee Tax Card failed to add');
               }
             });
           }
-          // END ADD TAX CARD
-          // START BPJS KESEHATAN
-          if ($('#healthInsuranceNumber').val()) {
-            const formBpjsKesehatan = new FormData()
-            formBpjsKesehatan.append('detailname', 'BPJS-'+response.identity_card_number+'-'+$('#fullName').val())
-            formBpjsKesehatan.append('identitynumber',response.identity_card_number)
-            formBpjsKesehatan.append('documentcategoryid', 1)
-            formBpjsKesehatan.append('documenttypeid', 14)
-            formBpjsKesehatan.append('letternumber',$('#healthInsuranceNumber').val())
-            formBpjsKesehatan.append('documentdate', $('#documentDateBpjs').val() ?? "")
-            if ($("#BpjsKesehatanFile")[0].files.length > 0) {
-              formBpjsKesehatan.append('url', ($("#BpjsKesehatanFile")[0].files[0]));
-            }
+          // if health insurance is not empty
+          if ($('#BpjsKesehatanFile').val()) {
+            const formHealthInsurance = new FormData();
+            formHealthInsurance.append('detailname', 'BPJS Kesehatan-'+identityCardNumber+'-'+$('#fullName').val()); // required create
+            formHealthInsurance.append('identitynumber',identityCardNumber); // required create
+            formHealthInsurance.append('documentcategoryid', 1); // required create
+            formHealthInsurance.append('documenttypeid', 14); // required create
+            formHealthInsurance.append('letternumber',$('#healthInsuranceNumber').val());
+            formHealthInsurance.append('documentdate', $('#documentDateBpjs').val() ?? "");
+            formHealthInsurance.append('url', ($("#BpjsKesehatanFile")[0].files[0]));
+            formHealthInsurance.append('description', 'BPJS KESEHATAN');
             $.ajax({
               url: apiUrl + '/852691340a60f4cf23c00d3b8a2ea007',
               type: 'POST',
-              data: formBpjsKesehatan,
+              data: formHealthInsurance,
               async: false,
-              processData: false,
               contentType: false,
+              processData: false,
               success: function(response){
-                if (response.success || response.status == 'Success') {
-                  Swal.close();
-                  const formMappingDoc = new FormData()
-                  formMappingDoc.append('documentid', response.id)
-                  formMappingDoc.append('employeeidentitynumber', $('#identityCardNumber').val())
-                  $.ajax({
-                    url: apiUrl + '/bcd2f602ab8d9caa0bb79dea794f62f2',
-                    type: 'POST',
-                    data: formMappingDoc,
-                    async: false,
-                    processData: false,
-                    contentType: false,
-                    success: function(response){
-                      Swal.close();
-                    },
-                    error: function(res){
-                      Swal.close();
-                      toastr.error(JSON.parse(res.responseText).message);
-                    }
-                  })
-                } else {
-                  Swal.close();
-                  toastr.error(response.message);
-                }
+                //Tambah mappingan data dokumen personal
+                $.ajax({
+                  url: apiUrl + '/bcd2f602ab8d9caa0bb79dea794f62f2',
+                  type: 'POST',
+                  async: false,
+                  data: {
+                    employeeidentitynumber: identityCardNumber,
+                    documentid: response.id
+                  },
+                  success: function(){
+                    toastr.success('Employee Health Insurance successfully added');
+                  },
+                  error: function(){
+                    toastr.error('Employee Health Insurance failed to add');
+                  }
+                });
               },
-              error: function(res){
-                Swal.close();
-                toastr.error(JSON.parse(res.responseText).message);
+              error: function(){
+                toastr.error('Employee Health Insurance failed to add');
               }
-            })
+            });
           }
-          // END BPJS KESEHATAN
-          // START BPJS KETENAGAKERJAAN
-          if ($('#employmentInsuranceNumber').val()) {
-            const formBpjsKetenagakerjaan = new FormData()
-            formBpjsKetenagakerjaan.append('detailname', 'BPJSK-'+response.identity_card_number+'-'+$('#fullName').val())
-            formBpjsKetenagakerjaan.append('identitynumber',response.identity_card_number)
-            formBpjsKetenagakerjaan.append('documentcategoryid', 1)
-            formBpjsKetenagakerjaan.append('documenttypeid', 34)
-            formBpjsKetenagakerjaan.append('letternumber',$('#employmentInsuranceNumber').val())
-            formBpjsKetenagakerjaan.append('documentdate', $('#documentDateBpjsK').val() ?? "")
-            if ($("#BpjsKetenagakerjaanFile")[0].files.length > 0) {
-              formBpjsKetenagakerjaan.append('url', ($("#BpjsKetenagakerjaanFile")[0].files[0]));
-            }
+          // if employment insurance is not empty
+          if ($('#BpjsKetenagakerjaanFile').val()) {
+            const formEmploymentInsurance = new FormData();
+            formEmploymentInsurance.append('detailname', 'BPJS Ketenagakerjaan-'+identityCardNumber+'-'+$('#fullName').val()); // required create
+            formEmploymentInsurance.append('identitynumber',identityCardNumber); // required create
+            formEmploymentInsurance.append('documentcategoryid', 1); // required create
+            formEmploymentInsurance.append('documenttypeid', 34); // required create
+            formEmploymentInsurance.append('letternumber',$('#employmentInsuranceNumber').val());
+            formEmploymentInsurance.append('documentdate', $('#documentDateBpjsK').val() ?? "");
+            formEmploymentInsurance.append('url', ($("#BpjsKetenagakerjaanFile")[0].files[0]));
+            formEmploymentInsurance.append('description', 'BPJS KETENAGAKERJAAN');
             $.ajax({
               url: apiUrl + '/852691340a60f4cf23c00d3b8a2ea007',
               type: 'POST',
-              data: formBpjsKetenagakerjaan,
+              data: formEmploymentInsurance,
               async: false,
-              processData: false,
               contentType: false,
+              processData: false,
               success: function(response){
-                if (response.success || response.status == 'Success') {
-                  Swal.close();
-                  const formMappingDoc = new FormData()
-                  formMappingDoc.append('documentid', response.id)
-                  formMappingDoc.append('employeeidentitynumber', $('#identityCardNumber').val())
-                  $.ajax({
-                    url: apiUrl + '/bcd2f602ab8d9caa0bb79dea794f62f2',
-                    type: 'POST',
-                    data: formMappingDoc,
-                    async: false,
-                    processData: false,
-                    contentType: false,
-                    success: function(response){
-                      Swal.close();
-                    },
-                    error: function(res){
-                      Swal.close();
-                      toastr.error(JSON.parse(res.responseText).message);
-                    }
-                  })
-                } else {
-                  Swal.close();
-                  toastr.error(response.message);
-                }
+                //Tambah mappingan data dokumen personal
+                $.ajax({
+                  url: apiUrl + '/bcd2f602ab8d9caa0bb79dea794f62f2',
+                  type: 'POST',
+                  async: false,
+                  data: {
+                    employeeidentitynumber: identityCardNumber,
+                    documentid: response.id
+                  },
+                  success: function(){
+                    toastr.success('Employee Employment Insurance successfully added');
+                  },
+                  error: function(){
+                    toastr.error('Employee Employment Insurance failed to add');
+                  }
+                });
               },
-              error: function(res){
-                Swal.close();
-                toastr.error(JSON.parse(res.responseText).message);
+              error: function(){
+                toastr.error('Employee Employment Insurance failed to add');
               }
-            })
+            });
           }
-          // END BPJS KETENAGAKERJAAN
-          Swal.close();
           Swal.fire({
-            title: "Employee Data Successfully Created",
-            text: "Do you want add additional employee data?",
-            icon: "info",
-            showCancelButton: true,
-            confirmButtonColor: "#3085d6",
-            cancelButtonColor: "#d33",
-            confirmButtonText: "Yes"
+            title: 'Success',
+            text: res.message,
+            icon: 'success',
+            confirmButtonText: 'OK'
           }).then((result) => {
             if (result.isConfirmed) {
-              loading();
-              location.href = baseUrl + '/data-pegawai/' + response.identity_card_number + '/edit?form-id=2';
-            } else if (result.dismiss === Swal.DismissReason.cancel) {
-              Swal.fire({
-                title: "Data has been saved successfully",
-                icon: "success"
-              });
+              location.href = baseUrl + '/data-pegawai/'+identityCardNumber+'/edit'
+            } else {
               location.href = baseUrl + '/data-pegawai'
             }
           });
+          console.log(identityCardNumber);
         },
-        error:function(){
+        error: function(err){
           Swal.close();
-          $.each((JSON.parse(res.responseText).data), function(i, e) {
-              toastr.error(e);
-              if (!$(form).find("[name='" + i + "']").hasClass('is-invalid')) {
-                  $(form).find("[name='" + i + "']").addClass('is-invalid');
-                  $(form).find("[name='" + i + "']").siblings('.invalid-feedback').html(e);
-                  if ($(form).find("[name='" + i + "']").is(':radio')) {
-                      $(form).find("[name='" + i + "']").parent().parent()
-                          .siblings(
-                              '.invalid-feedback').html(e);
-                  }
-                  if ($(form).find("[name='" + i + "']").is(':checkbox')) {
-                      $(form).find("[name='" + i + "']").parent().parent()
-                          .siblings(
-                              '.invalid-feedback').html(e);
-                  }
-                  if (focus) {
-                      $(form).find("[name='" + i + "']").focus();
-                      focus = false;
-                  }
-              }
-          });
+          toastr.error(err.responseJSON.message);
         }
       });
     });
+
+    function validateForm() {
+        let isValid = true;
+        $('.required').each(function() {
+            if ($(this).val() === '') {
+                isValid = false;
+                return false; // Exit the loop if any field is empty
+            }
+        });
+        $('#btnSubmit').prop('disabled', !isValid);
+    }
+
+    $('.required').on('input change', function() {
+        validateForm();
+    });
+
   });
 
   function previewFile() {
@@ -460,17 +450,17 @@
       <div class="text-center">
         <img id="previewImage" src="{{ asset(Storage::url('noavatar.png')) }}" alt="{{ asset(Storage::url('noavatar.png')) }}" class="img-fluid profile-pic mb-2">
         <div class="form-group">
-            <label for="imageUpload" class="custom-file-label btn btn-sm btn-danger" data-bs-toggle="tooltip" title="Maximum size 1MB">{{ lang('Choose Image') }}</label>
-            <input class="custom-file-input" type="file" id="imageUpload" name="photourl" accept="image/*" onchange="previewFile()">
+          <label for="imageUpload" class="custom-file-label btn btn-sm btn-danger" data-bs-toggle="tooltip" title="Maximum size 1MB">{{ lang('Choose Image') }}</label>
+          <input class="custom-file-input" type="file" id="imageUpload" name="photourl" accept="image/*" onchange="previewFile()">
         </div>
       </div>
       <div class="mb-3">
         <label class="form-label">{{ lang('Identity Card or Passport') }} <span class="text-danger">*</span></label>
-        <input type="text" class="form-control" name="identitycardnumber" id="identityCardNumber" placeholder="{{ lang('identity card number') }}" autofocus autocomplete="off">
+        <input type="text" class="form-control required" name="identitycardnumber" id="identityCardNumber" placeholder="{{ lang('identity card number') }}" autofocus autocomplete="off">
       </div>
       <div class="mb-3">
         <label class="form-label">{{ lang('Full Name') }} <span class="text-danger">*</span></label>
-        <input type="text" class="form-control" name="fullname" id="fullName" placeholder="{{ lang('fullname') }}" autocomplete="off" oninput="this.value = this.value.toUpperCase()">
+        <input type="text" class="form-control required" name="fullname" id="fullName" placeholder="{{ lang('fullname') }}" autocomplete="off" oninput="this.value = this.value.toUpperCase()">
       </div>
       <div class="mb-3">
         <label class="form-label">{{ lang('Place & Date of Birth') }}</label>
@@ -493,11 +483,11 @@
       </div>
       <div class="mb-3">
         <label class="form-label">{{ lang('Gender') }} <span class="text-danger">*</span></label>
-        <select class="form-select select2" name="gender" id="gender"></select>
+        <select class="form-select select2 required" name="gender" id="gender"></select>
       </div>
       <div class="mb-3">
         <label class="form-label">{{ lang('Religion') }} <span class="text-danger">*</span></label>
-        <select class="form-select select2" name="religion" id="religion"></select>
+        <select class="form-select select2 required" name="religion" id="religion"></select>
       </div>
       <div class="mb-3">
         <div class="row">
@@ -515,85 +505,90 @@
         <label class="form-label">{{ lang('Nationality') }}</label>
         <select name="nationalityid" id="nationality" multiple></select>
       </div>
+
       <div class="id-card d-none border border-dark rounded p-2 mb-3">
         <span class="fw-bold">{{ lang('ID Card Document') }} <span class="text-danger">*</span></span>
         <hr class="m-0">
         <div class="mb-3">
           <label class="form-label">{{ lang('Document Number') }}</label>
-          <input class="form-control" type="text" name="idcardnumber" id="idCardNumber" readonly>
+          <input class="form-control required" type="text" name="idcardnumber" id="idCardNumber" readonly>
         </div>
         <div class="mb-3">
           <label class="form-label">{{ lang('Document Date') }}</label>
-          <input class="form-control" type="date" name="documentdate" id="documentDateIdCard">
+          <input class="form-control required" type="date" name="documentdate" id="documentDateIdCard">
         </div>
         <div class="mb-3">
           <label class="form-label">{{ lang('Upload Evidance') }} <i class="fas fa-info-circle" data-bs-toggle="tooltip" title="{{ lang('document format is jpeg, png and maximum size per document is 2MB') }}"></i></label>
-          <input class="form-control" type="file" name="url" id="idCardFile" accept="image/jpeg, image/png, image/jpg">
+          <input class="form-control required" type="file" name="url" id="idCardFile" accept="image/jpeg, image/png, image/jpg">
         </div>
       </div>
+
       <div class="id-card d-none border border-dark rounded p-2 mb-3">
-        <span class="fw-bold">{{ lang('Tax Card Document') }}</span>
+        <span class="fw-bold">{{ lang('Tax Card Document') }} <span class="text-danger">*</span></span>
         <hr class="m-0">
         <div class="mb-3">
           <label class="form-label">{{ lang('Document Number') }}</label>
-          <input class="form-control" type="text" name="taxcardnumber" id="taxCardNumber">
+          <input class="form-control required" type="text" name="taxcardnumber" id="taxCardNumber">
         </div>
         <div class="mb-3">
           <label class="form-label">{{ lang('Document Date') }}</label>
-          <input class="form-control" type="date" name="documentdate" id="documentDateTaxCard">
+          <input class="form-control required" type="date" name="documentdate" id="documentDateTaxCard">
         </div>
         <div class="mb-3">
           <label class="form-label">{{ lang('Upload Evidance') }} <i class="fas fa-info-circle" data-bs-toggle="tooltip" title="{{ lang('document format is jpeg, png and maximum size per document is 2MB') }}"></i></label>
-          <input class="form-control" type="file" name="url" id="taxCardFile" accept="image/jpeg, image/png, image/jpg">
+          <input class="form-control required" type="file" name="url" id="taxCardFile" accept="image/jpeg, image/png, image/jpg">
         </div>
       </div>
+
       <div class="border border-dark rounded p-2 mb-3">
-        <span class="fw-bold">{{ lang('Health Insurance (BPJS) Document') }}</span>
+        <span class="fw-bold">{{ lang('Health Insurance (BPJS) Document') }} <span class="text-danger">*</span></span>
         <hr class="m-0">
         <div class="mb-3">
           <label class="form-label">{{ lang('Document Number') }}</label>
-          <input class="form-control" type="text" name="healthinsurancenumber" id="healthInsuranceNumber">
+          <input class="form-control required" type="text" name="healthinsurancenumber" id="healthInsuranceNumber">
         </div>
         <div class="mb-3">
           <label class="form-label">{{ lang('Document Date') }}</label>
-          <input class="form-control" type="date" name="documentdate" id="documentDateBpjs">
+          <input class="form-control required" type="date" name="documentdate" id="documentDateBpjs">
         </div>
         <div class="mb-3">
           <label class="form-label">{{ lang('Upload Evidance') }} <i class="fas fa-info-circle" data-bs-toggle="tooltip" title="{{ lang('document format is jpeg, png and maximum size per document is 2MB') }}"></i></label>
-          <input class="form-control" type="file" name="url" id="BpjsKesehatanFile" accept="image/jpeg, image/png, image/jpg">
+          <input class="form-control required" type="file" name="url" id="BpjsKesehatanFile" accept="image/jpeg, image/png, image/jpg">
         </div>
       </div>
+
       <div class="border border-dark rounded p-2 mb-3">
-        <span class="fw-bold">{{ lang('Employment Insurance (BPJS) Document') }}</span>
+        <span class="fw-bold">{{ lang('Employment Insurance (BPJS) Document') }} <span class="text-danger">*</span></span>
         <hr class="m-0">
         <div class="mb-3">
           <label class="form-label">{{ lang('Document Number') }}</label>
-          <input class="form-control" type="text" name="employmentinsurancenumber" id="employmentInsuranceNumber">
+          <input class="form-control required" type="text" name="employmentinsurancenumber" id="employmentInsuranceNumber">
         </div>
         <div class="mb-3">
           <label class="form-label">{{ lang('Document Date') }}</label>
-          <input class="form-control" type="date" name="documentdate" id="documentDateBpjsK">
+          <input class="form-control required" type="date" name="documentdate" id="documentDateBpjsK">
         </div>
         <div class="mb-3">
           <label class="form-label">{{ lang('Upload Evidance') }} <i class="fas fa-info-circle" data-bs-toggle="tooltip" title="{{ lang('document format is jpeg, png and maximum size per document is 2MB') }}"></i></label>
-          <input class="form-control" type="file" name="url" id="BpjsKetenagakerjaanFile" accept="image/jpeg, image/png, image/jpg">
+          <input class="form-control required" type="file" name="url" id="BpjsKetenagakerjaanFile" accept="image/jpeg, image/png, image/jpg">
         </div>
       </div>
+
       <div class="mb-3">
         <label class="form-label">{{ lang('Work Start Date') }} <span class="text-danger">*</span></label>
-        <input class="form-control" type="date" name="workstartdate" id="workStartDate">
+        <input class="form-control required" type="date" name="workstartdate" id="workStartDate">
       </div>
       <div class="mb-3">
         <label class="form-label">{{ lang('Status Active') }}<span class="text-danger">*</span></label>
-        <select class="form-select" name="activestatus" id="activeStatus">
+        <select class="form-select required" name="activestatus" id="activeStatus">
           <option value="">Select</option>
-          <option value="1">YES</option>
+          <option value="1" selected>YES</option>
           <option value="0">NO</option>
         </select>
       </div>
       <div class="text-center pt-5">
         <a class="btn btn-sm btn-secondary" href="{{ route('employee-data.data-pegawai') }}">{{ lang('Close') }}</a>
-        <button class="btn btn-sm btn-success" type="submit" id="btnSubmit">{{ lang('Submit') }}</button>
+        <button class="btn btn-sm btn-success" type="submit" id="btnSubmit" disabled>{{ lang('Submit') }}</button>
       </div>
     </form>
   </div>

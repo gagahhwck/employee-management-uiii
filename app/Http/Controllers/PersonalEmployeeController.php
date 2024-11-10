@@ -13,22 +13,9 @@ class PersonalEmployeeController extends Controller
      */
     public function index()
     {
-      $data = session('user');
-      $avatar = $data->mapping_employee_user->employee->photo_url;
-      $identity_number = $data->mapping_employee_user->employee->identity_card_number;
-      $personal = json_decode(http_request('get', '/77a5b48a29591d1639eb4d02ed7fc07b/'.$identity_number, request()->all()))->Data[0];
-      $graduate = json_decode(http_request('get', '/2e029f22248e8141d6cdb669198d51be/'.$identity_number, request()->all()))->Data;
-      $graduate = isset($graduate[0]) ? $graduate[0] : null;
-      $hobbies = json_decode(http_request('get', '/f22bd21e471eb02a44dbc85600ba82a7/'. $identity_number, request()->all()))->Data;
-      $contacts = json_decode(http_request('get', '/8386c04d4c9a631ead065bf69e16227f/'. $identity_number, request()->all()))->Data;
-      $addresses = json_decode(http_request('get', '/5b3b899da475e8e90ba819b93b8000ed/'. $identity_number, request()->all()))->Data;
-      $educations = json_decode(http_request('get', '/2e029f22248e8141d6cdb669198d51be/'. $identity_number, request()->all()))->Data;
-      $banks = json_decode(http_request('get', '/149662757a4ffa04448303b4b4715ede/'. $identity_number, request()->all()))->Data;
-      $maritals = json_decode(http_request('get', '/ce615625f27ad8a56a45037ab2364141/'. $identity_number, request()->all()))->Data;
-      $families = json_decode(http_request('get', '/9a01bca1e20f48f736f8238943518334/'. $identity_number, request()->all()))->Data;
-      $rank = json_decode(http_request('get', '/af242c955b79a62d78df57ea84168e42/'. $identity_number, request()->all()))->data;
-      $rank = isset($rank[0]) ? $rank[0] : null;
-      return view('content.personal-employee.index',compact('data','personal','graduate','hobbies','contacts','addresses','educations','banks','families','maritals','rank'));
+      $identity_card_number = session('user')->mapping_employee_user->employee->identity_card_number;
+      $personal = json_decode(http_request('get', '/employees/'. $identity_card_number, array_merge(['include' => 'religion,gender,mapping_employee_user.employee,mapping_nationality.nationality,position_history.position,mapping_hobby.hobby,contacts.contact_type,addresses.address_type,addresses.city_region,education_history.school,education_history.education_categories,education_history.education_program,education_histories.school,education_histories.education_categories,education_histories.education_program,bank_account,bank_accounts.bank,maritals.marriage_status,maritals.personalDocument.documet,maritals,families.family_gender,families.family_relationships,employment_rank_function_history.employment_rank,employment_status_history.employment_category,employment_status_history.employment_status.employment_type'],request()->all())))->data;
+      return view('content.personal-employee.index',compact('personal'));
     }
 
     /**

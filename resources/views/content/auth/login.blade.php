@@ -69,15 +69,15 @@
                         </a>
                     </div>
                     <!-- /Logo -->
-                    <h4 class="mb-2">Welcome to {{ config('variables.templateSuffix') }}</h4>
+                    {{-- <h4 class="mb-2">Welcome to {{ config('variables.templateSuffix') }}</h4> --}}
                     <p class="mb-4">Enter your username and password</p>
 
-                    <form id="formAuthentication" class="mb-3" action="{{ route('login') }}" method="POST">
+                    <form id="formAuthentication" class="mb-3" action="{{ api_url('/login') }}" method="POST">
                         @csrf
                         <div class="mb-3">
-                            <label for="email" class="form-label">NRP/NIM</label>
+                            <label for="email" class="form-label">Username</label>
                             <input type="text" class="form-control" id="email" name="email"
-                                placeholder="Enter your NRP/NIM" autofocus>
+                                placeholder="Enter your Username" autofocus>
                             <span class="invalid-feedback"></span>
                         </div>
                         <div class="mb-3 form-password-toggle">
@@ -93,24 +93,24 @@
                             <span class="invalid-feedback"></span>
                         </div>
                         <div class="mb-3">
-                            <div class="form-check">
+                            {{-- <div class="form-check">
                                 <input class="form-check-input" type="checkbox" id="remember-me" name="remember_me">
                                 <label class="form-check-label" for="remember-me">
                                     Remember me
                                 </label>
-                            </div>
+                            </div> --}}
                         </div>
                         <div class="mb-3">
                             <button class="btn btn-primary d-grid w-100 justify-content-center"
                                 type="submit">Login</button>
                         </div>
                     </form>
-                    <div class="text-center mt-5">
+                    {{-- <div class="text-center mt-5">
                         <div class="text-muted">- Powered By -</div>
                         <a href="https://bsre.bssn.go.id/" target="_blank">
                             <img src="{{ asset('logo/bsre-logo-full.png') }}" class="w-50" alt="">
                         </a>
-                    </div>
+                    </div> --}}
                 </div>
             </div>
             <!-- /Login -->

@@ -126,7 +126,7 @@
                     "name": "Manage Employee Positions",
                     "slug": "organizational-structure.struktur-organisasi",
                     "permission": "old-admin-sdm",
-                    "url": "/kelola-posisi"
+                    "url": "/struktur-organisasi/kelola-posisi"
                 },
                 {
                     "name": "Employee Position Data",

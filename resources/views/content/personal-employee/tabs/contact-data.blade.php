@@ -27,16 +27,20 @@
                   <th>{{ lang('City') }}</th>
                   <th>{{ lang('Postal Code') }}</th>
                   <th>{{ lang('Active Status') }}</th>
+                  <th>{{ lang('Action') }}</th>
               </tr>
           </thead>
           <tbody class="table-border-bottom-0">
-            @foreach ($addresses as $item)
+            @foreach ($personal->addresses as $address)
             <tr>
-              <td>{{ $item->address_type_name }}</td>
-              <td>{{ $item->address }}</td>
-              <td>{{ $item->city_region_name }}</td>
-              <td>{{ $item->postal_code }}</td>
-              <td class="text-center">{!! $item->active_status == '1' ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}</td>
+              <td>{{ $address->address_type?->detail_name ?? '-'}}</td>
+              <td>{{ $address->address }}</td>
+              <td>{{ $address->city_region?->detail_name ?? '-' }}</td>
+              <td>{{ $address->postal_code }}</td>
+              <td class="text-center">
+                {!! is_null($address->active_status) ? '<span class="badge bg-secondary">-</span>' : ($address->active_status == '1' ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>') !!}
+              </td>
+              <td></td>
             </tr>
             @endforeach
           </tbody>
@@ -71,16 +75,16 @@
                 <th>{{ lang('Contact Type') }}</th>
                 <th>{{ lang('Priority') }}</th>
                 <th>{{ lang('Description') }}</th>
-                <th>{{ lang('Active Status') }}</th>
+                <th>{{ lang('Action') }}</th>
             </tr>
         </thead>
         <tbody class="table-border-bottom-0">
-          @foreach ($contacts as $data)
+          @foreach ($personal->contacts as $contact)
           <tr>
-            <td>{{ $data->contacttype }}</td>
-            <td>{{ $data->priority }}</td>
-            <td>{{ $data->account_value }}</td>
-            <td class="text-center">{!! $data->active_status == 'Y' ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}</td>
+            <td>{{ $contact->contact_type?->type ?? '-' }}</td>
+            <td>{{ $contact->main_priority_status ? 'Utama' : 'Alternatif' }}</td>
+            <td>{{ $contact->account_value }}</td>
+            <td></td>
           </tr>
           @endforeach
         </tbody>
