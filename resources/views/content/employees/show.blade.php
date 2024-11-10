@@ -29,6 +29,7 @@
 @endsection
 
 @section('page-script')
+
 @endsection
 
 @section('content')
@@ -40,7 +41,7 @@
     <li class="breadcrumb-item">
       <a href="javascript:void(0);">{{ lang('Employee Data') }}</a>
     </li>
-    <li class="breadcrumb-item active">{{ lang('Employee Personal Data') }}</li>
+    <li class="breadcrumb-item active">{{ lang('Detail Employee') }}</li>
   </ol>
 </nav>
 <div class="card">
@@ -51,15 +52,13 @@
       </div>
       <div class="col-md-6">
         <p class="fs-3 fw-bold mb-0">{{ ucwords($personal->fullname) }}</p>
-        <p class="mb-0">{{ $personal->employee_identity_number }}</p>
-        <p class="mb-0">{{ $personal->positionname }}</p>
+        <p class="mb-0">{{ $personal->identity_card_number }}</p>
+        <p class="mb-0">{{ $personal->position_history?->position?->detail_name ?? '-' }}</p>
         <div class="row mb-2">
-          <div class="d-flex">
-            <div class="pe-2">
-              {{ $personal->employee_status }}
-            </div>
-            <div>
-              <a href="">{{ lang('Show History') }}</a>
+          <div class="col">
+            <div class="d-inline-block">
+              {{ $personal->employment_status_history?->employment_status?->detail_name ?? '-' }}
+              <a href="{{ route('employment-status.employee-status') }}">{{ lang('Show History') }}</a>
             </div>
           </div>
         </div>
@@ -74,7 +73,7 @@
         {{-- <a href="{{ route('data-pribadi-pegawai.show', $personal->employee_identity_number) }}" data-bs-toggle="tooltip" title="Open CV">
           <i class="text-primary fas fa-file fa-xl me-3"></i>
         </a> --}}
-        <a href="{{ route('data-pegawai.edit', $personal->employee_identity_number) }}" data-bs-toggle="tooltip" title="Edit">
+        <a href="{{ route('data-pegawai.edit', $personal->identity_card_number) }}" data-bs-toggle="tooltip" title="{{ lang('Edit') }}">
           <i class="text-warning fas fa-user-edit fa-xl me-3"></i>
         </a>
       </div>
@@ -83,19 +82,19 @@
     <div class="d-flex justify-content-between px-5 py">
       <div class="text-center" data-bs-toggle="tooltip" title="{{ lang('Years') }}">
         <i class="fa-solid fa-cake-candles fa-2xl"></i>
-        <p class="fs-normal my-2">{{ $personal->age ? Carbon\Carbon::parse($personal->birthdate)->diff(Carbon\Carbon::now())->y .' '. strtoupper(lang('Years')) : '-'}}</p>
+        <p class="fs-normal my-2">{{ $personal->age ? $personal->age .' '. strtoupper(lang('Years')) : '-'}}</p>
       </div>
       <div class="text-center" data-bs-toggle="tooltip" title="{{ lang('Employee Status') }}">
         <i class="fa-solid fa-users fa-2xl"></i>
-        <p class="fs-normal my-2">{{ $personal->employmentcategoryname ? $personal->employmentcategoryname : '-' }}</p>
+        <p class="fs-normal my-2">{{ $personal->employment_status_history?->employment_category?->detail_name ?? '-' }}</p>
       </div>
-      <div class="text-center" data-bs-toggle="tooltip" title="{{ lang('Employee Status') }}">
+      <div class="text-center" data-bs-toggle="tooltip" title="{{ lang('Employee Graduate') }}">
         <i class="fa-solid fa-user-graduate fa-2xl"></i>
-        <p class="fs-normal my-2">@if($graduate){{ $graduate->school_name .' - '. strtoupper($graduate->program_name) }}@endif</p>
+        <p class="fs-normal my-2">{{ $personal->education_history ? $personal->education_history->school->name .' - '. strtoupper($personal->education_history->education_program->program_name) : '-' }}</p>
       </div>
       <div class="text-center" data-bs-toggle="tooltip" title="{{ lang('Inpassing') }}">
         <i class="fa-solid fa-ranking-star fa-2xl"></i>
-        <p class="fs-normal my-2">{{ $rank == null ? '-' : $rank->employmentrankname }}</p>
+        <p class="fs-normal my-2">{{ $personal->employment_rank_function_history?->employment_rank?->group ?? '-' }}</p>
       </div>
     </div>
     <hr class="border-bottom border-1">
@@ -119,19 +118,19 @@
       </ul>
       <div class="tab-content">
         <div class="tab-pane fade show active" id="navs-personal-data" role="tabpanel">
-          @include('content.personal-employee.tabs.personal-data')
+          @include('content.employees.tabs.personal-data')
         </div>
         <div class="tab-pane fade" id="navs-contact" role="tabpanel">
-          @include('content.personal-employee.tabs.contact-data')
+          @include('content.employees.tabs.contact-data')
         </div>
         <div class="tab-pane fade" id="navs-education" role="tabpanel">
-          @include('content.personal-employee.tabs.education-data')
+          @include('content.employees.tabs.education-data')
         </div>
         <div class="tab-pane fade" id="navs-bank-account" role="tabpanel">
-          @include('content.personal-employee.tabs.bank-account-data')
+          @include('content.employees.tabs.bank-account-data')
         </div>
         <div class="tab-pane fade" id="navs-family" role="tabpanel">
-          @include('content.personal-employee.tabs.family-data')
+          @include('content.employees.tabs.family-data')
         </div>
       </div>
     </div>

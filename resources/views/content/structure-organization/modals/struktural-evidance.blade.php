@@ -33,10 +33,10 @@
                   <label class="form-label">{{ lang('Evidance') }} <span class="text-danger">*</span></label>
                   <input class="form-control" type="file" name="url" id="strukturalEvidanceFile">
                 </div>
-              </div>
-              <div class="mb-3">
-                <label class="form-label">{{ lang('Evidance Description') }} <span class="text-danger">*</span></label>
-                <textarea class="form-control" name="desc" id="strukturalEvidanceDesc"></textarea>
+                <div class="mb-3">
+                  <label class="form-label">{{ lang('Evidance Description') }} <span class="text-danger">*</span></label>
+                  <textarea class="form-control" name="desc" id="strukturalEvidanceDesc"></textarea>
+                </div>
               </div>
             </div>
           </div>

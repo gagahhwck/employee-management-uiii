@@ -74,9 +74,11 @@
   <div class="mb-3">
     <label class="form-label">{{ lang('Nationality') }}</label>
     <select name="nationalityid" id="nationality" multiple>
-      @foreach ($nationality as $nation)
-        <option value="{{ $nation->nationality_id }}" selected>{{ $nation->nationality_name }}</option>
-      @endforeach
+      @if ($nationality)
+        @foreach ($nationality as $nation)
+          <option value="{{ $nation->nationality_id }}" selected>{{ $nation->nationality_name }}</option>
+        @endforeach
+      @endif
     </select>
   </div>
 

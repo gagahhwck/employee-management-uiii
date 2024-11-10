@@ -1,8 +1,8 @@
 <form id="form-delegation" method="post">
   @csrf
   <input type="hidden" name="docid" id="delegationDocumentId">
-  <input type="hidden" class="position-history-id" name="positionhistoryid">
-  <input type="hidden" name="employeeidentitynumber" class="employee-identity">
+  <input type="hidden" id="prevDelegationHistoryId" name="delegationhistoryid">
+  <input type="hidden" name="employeeidentitynumber" class="employeeIdentityNumber">
   <div class="mb-3">
     <label class="form-label">{{ lang('Delegation Type') }} <span class="text-danger">*</span></label>
     <select class="form-select" id="delegation-type" name="positiontypeid"></select>
@@ -31,7 +31,7 @@
   </div>
   <div class="mb-3 d-flex justify-content-between">
     <label class="form-label align-content-center">{{ lang('Evidance Upload') }}</label>
-    <button class="btn btn-sm btn-success evidance-btn" data-bs-toggle="modal" data-bs-target="#delegationEvidanceModal" type="button">add file</button>
+    <button class="btn btn-sm btn-success evidance-delegation-btn" data-bs-toggle="modal" data-bs-target="#delegationEvidanceModal" type="button">add file</button>
   </div>
   <div class="text-center">
     <button class="btn btn-sm btn-success btn-delegation" type="submit">{{ lang('Save') }}</button>

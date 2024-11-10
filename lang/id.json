@@ -232,5 +232,7 @@
     "Duration": "Durasi",
     "Approval Status": "Status Persetujuan",
     "Functional": "Fungsional",
-    "Please continue filling in employee status (required)": "Silahkan lanjutkan mengisi status pegawai (wajib)"
+    "Please continue filling in employee status (required)": "Silahkan lanjutkan mengisi status pegawai (wajib)",
+    "Homebase": "Jabatan",
+    "Delegation": "Penugasan"
 }
