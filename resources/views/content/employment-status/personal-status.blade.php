@@ -161,7 +161,7 @@
         @endif
         <div class="text-center" data-bs-toggle="tooltip" title="{{ lang('Inpassing') }}">
           <i class="fa-solid fa-ranking-star fa-2xl"></i>
-          <p class="fs-normal my-2">{{ $rank == null ? '-' : $rank->employmentrankname }}</p>
+          <p class="fs-normal my-2">{{ $rank == null ? '-' : $rank->employmentranknamegroup }}</p>
         </div>
       </div>
       <hr>
@@ -306,13 +306,8 @@
 
 {{-- functional modal --}}
 
-{{-- classifications detail modal --}}
-@include('content.employment-status.modals.classification-detail-modal')
 
 {{-- inpassing modal --}}
-
-{{-- evidance classification modal --}}
-@include('content.employment-status.modals.classification-evidance-modal')
 
 {{-- evidance inpassing modal --}}
 

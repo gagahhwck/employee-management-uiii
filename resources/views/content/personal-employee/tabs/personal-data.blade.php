@@ -55,9 +55,15 @@
         <div class="form-group smb-2">
             <label class="mb-0">{{lang('Nationality')}}</label>
             <div *ngIf="dataNationality" id="nationality-chips">
-                <span *ngFor="let ls of dataNationality; let i = index;" class="pr-2 pb-2">
-                    <label class="badge badge-dark border-light f-14">{{$personal->mapping_nationality?->nationality?->nationality ?? '-'}}</label>
-                </span>
+              <div class="py-2">
+                <div class="py-2">
+                    <div *ngFor="let ls of chipHobby; let i = index;" class="pb-1">
+                      @foreach ($personal->mapping_nationality as $nation)
+                      <button class="btn btn-secondary btn-sm btn-border-radius-lg">{{$nation->nationality?->nationality ?? '-'}}</button>
+                      @endforeach
+                    </div>
+                </div>
+            </div>
             </div>
         </div>
     </div>

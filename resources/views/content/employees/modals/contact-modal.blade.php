@@ -17,6 +17,15 @@
                   <select class="form-select" name="contacttypeid" id="contactType"></select>
                   <span class="invalid-feedback"></span>
               </div>
+              <div class="mb-3">
+                <label class="form-label">{{ lang('Priority') }} <span class="text-danger">*</span></label>
+                <select class="form-select" name="mainprioritystatus" id="mainPriorityStatus">
+                  <option value="">{{ lang('Select') }}</option>
+                  <option value="1">{{ lang('Main') }}</option>
+                  <option value="0">{{ lang('Alternative') }}</option>
+                </select>
+                <span class="invalid-feedback"></span>
+            </div>
               <div class="mb-3 d-none" id="input-name">
                 <label class="form-label">{{ lang('Account Name') }} <span class="text-danger">*</span></label>
                 <div class="input-group">

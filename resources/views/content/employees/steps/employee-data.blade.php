@@ -10,7 +10,7 @@
   <div class="mb-3">
     <label class="form-label">{{ lang('Identity Card or Passport') }} <span class="text-danger">*</span></label>
     <input type="number" class="form-control" name="identitycardnumber" id="IdentityCardNumber" value="{{ $data->employee_identity_number }}">
-    <input type="hidden" id="identifyNumber" value="{{ $data->identify_number }}">
+    <input type="hidden" name="identifynumber" id="identifyNumber" value="{{ $data->identifynumber }}">
   </div>
   <div class="mb-3">
     <label class="form-label">{{ lang('Full Name') }} <span class="text-danger">*</span></label>

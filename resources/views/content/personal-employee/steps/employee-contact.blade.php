@@ -11,7 +11,7 @@
             <button
                 type="button" class="btn btn-sm btn-primary add-address"
                 data-bs-toggle="modal"
-                data-id="{{ $data->employee_identity_number }}"
+                data-id="{{ $data->identity_card_number }}"
                 data-bs-target="#addressModal">
                 <i class="fas fa-plus"></i> {{ lang('Add Data') }}
             </button>
@@ -32,23 +32,23 @@
             </tr>
         </thead>
         <tbody class="table-border-bottom-0">
-          @forelse ($address as $item)
+          @forelse ($data->addresses as $item)
           <tr>
-            <td>{{ $item->address_type_name }}</td>
+            <td>{{ $item->address_type?->detail_name ?? '-' }}</td>
             <td>{{ $item->address }}</td>
-            <td>{{ $item->city_region_name }}</td>
+            <td>{{ $item->city_region->detail_name }}</td>
             <td>{{ $item->postal_code }}</td>
             <td class="text-center">{!! $item->active_status == 1 ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}</td>
             <td>
               <button
                 type="button" class="btn edit-address"
-                data-id="{{ $item->employee_address_id }}"
+                data-id="{{ $item->id }}"
                 data-employee="{{ $item->employee_identity_number }}"
-                data-address_type_id="{{ $item->address_type_id }}"
-                data-address_type="{{ $item->address_type_name }}"
+                data-address_type_id="{{ $item->address_type->id }}"
+                data-address_type="{{ $item->address_type->detail_name }}"
                 data-address="{{ $item->address }}"
-                data-city_id="{{ $item->city_region_id }}"
-                data-city="{{ $item->city_region_name }}"
+                data-city_id="{{ $item->city_region->id }}"
+                data-city="{{ $item->city_region->detail_name }}"
                 data-postal_code="{{ $item->postal_code }}"
                 data-bs-toggle="modal" data-bs-target="#addressModal">
                 <i class="text-warning fas fa-pen"></i>
@@ -75,7 +75,7 @@
         <div class="input-group">
           <button
             type="button" class="btn btn-sm btn-primary add-contact"
-            data-id="{{ $data->employee_identity_number }}"
+            data-id="{{ $data->identity_card_number }}"
             data-bs-toggle="modal"
             data-bs-target="#contactModal">
             <i class="fas fa-plus"></i> {{ lang('Add Data') }}
@@ -90,27 +90,28 @@
         <thead class="table-dark">
             <tr>
                 <th>{{ lang('Contact Type') }}</th>
+                <th>{{ lang('Priority') }}</th>
                 <th>{{ lang('Description') }}</th>
-                <th class="text-center">{{ lang('Active Status') }}</th>
                 <th>{{ lang('Action') }}</th>
             </tr>
         </thead>
         <tbody class="table-border-bottom-0">
-          @forelse ($contacts as $item)
+          @forelse ($data->contacts as $item)
           <tr>
-            <td>{{ $item->contacttype }}</td>
-            <td>{{ $item->account_value }}</td>
-            <td class="text-center">
-              {!! $item->active_status == 'Y' ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}
+            <td>{{ $item->contact_type?->type ?? '-' }}</td>
+            <td>
+              {{ $item->main_priority_status == 1 ? lang('Main') : lang('Alternative') }}
             </td>
+            <td>{{ $item->account_value }}</td>
             <td>
               <button
                 type="button" class="btn edit-contact"
-                data-id_contact="{{ $item->id_contact }}"
+                data-id_contact="{{ $item->id }}"
                 data-employee_contact="{{ $item->employee_identity_number }}"
-                data-contact_type_id="{{ $item->id_contacttype }}"
-                data-contact_type="{{ $item->contacttype }}"
+                data-contact_type_id="{{ $item->contact_type->id }}"
+                data-contact_type="{{ $item->contact_type->type }}"
                 data-account_value="{{ $item->account_value }}"
+                data-main_priority="{{ $item->main_priority_status }}"
                 data-bs-toggle="modal" data-bs-target="#contactModal">
                 <i class="text-warning fas fa-pen"></i>
               </button>

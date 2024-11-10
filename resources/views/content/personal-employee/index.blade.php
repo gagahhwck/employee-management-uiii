@@ -73,7 +73,7 @@
         {{-- <a href="{{ route('data-pribadi-pegawai.show', $personal->employee_identity_number) }}" data-bs-toggle="tooltip" title="Open CV">
           <i class="text-primary fas fa-file fa-xl me-3"></i>
         </a> --}}
-        <a href="{{ route('data-pribadi-pegawai.edit', $personal->identify_number) }}" data-bs-toggle="tooltip" title="Edit Personal Data">
+        <a href="{{ route('data-pribadi-pegawai.edit', $personal->identity_card_number) }}" data-bs-toggle="tooltip" title="Edit Personal Data">
           <i class="text-warning fas fa-user-edit fa-xl me-3"></i>
         </a>
       </div>
@@ -94,7 +94,7 @@
       </div>
       <div class="text-center" data-bs-toggle="tooltip" title="{{ lang('Inpassing') }}">
         <i class="fa-solid fa-ranking-star fa-2xl"></i>
-        <p class="fs-normal my-2">{{ $personal->employment_rank_function_history?->employment_rank?->group ?? '-' }}</p>
+        <p class="fs-normal my-2">{{ $personal->employment_rank_function_history ? $personal->employment_rank_function_history->employment_rank->detail_name.' - '.$personal->employment_rank_function_history->employment_rank->group : ''  }}</p>
       </div>
     </div>
     <hr class="border-bottom border-1">

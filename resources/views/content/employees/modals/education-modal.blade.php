@@ -6,7 +6,7 @@
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <form id="form-edu">
-          <div class="modal-body py-2">
+          <div class="modal-body">
                 @csrf
                 @method('post')
                 <input type="hidden" name="id" id="educationHistoryId">
@@ -128,7 +128,7 @@
                   </div>
                 </div>
                 <p class="font-italic">Document formats are jpg, jpeg, png, pdf, docx, doc and the maximum size per document is 2MB</p>
-              <div class="modal-footer">
+              <div class="text-end">
                 <button class="btn" id="button-edu" type="submit"></button>
                 <button type="button" class="btn btn-outline-dark" data-bs-dismiss="modal" aria-label="Close">{{ lang('Close') }}</button>
               </div>
