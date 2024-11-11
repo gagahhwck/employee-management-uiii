@@ -252,9 +252,17 @@
       }
     });
 
-    $('#btn-passphrase-eye').click(function(){
-      console.log('clicked');
-
+    let passphrase = true;
+    $(document).on("click", "#btn-passphrase-eye", function(event) {
+        event.preventDefault();
+        passphrase = !passphrase;
+        if (passphrase) {
+            $("#passphrase").attr('type', 'password');
+            $("#btn-passphrase-eye").html('<i class="fas fa-eye"></i>');
+        } else {
+            $("#passphrase").attr('type', 'text');
+            $("#btn-passphrase-eye").html('<i class="fas fa-eye-slash"></i>');
+        }
     });
 
     $('#send-slip').click(function(){
@@ -334,6 +342,78 @@
                     location.href = baseUrl + '/pengaturan-pajak';
                 }
               });
+          }
+        });
+      } else {
+        Swal.fire({
+          position: "center",
+          icon: "danger",
+          title: "You are not authorized to send payment slip",
+          showConfirmButton: false,
+          timer: 1500
+        });
+      }
+    });
+
+    $('.sendEach').click(function(){
+      let form = $(this);
+      if ($(this).data('finance_code') == 'KTU.WR.PKPU') {
+        Swal.fire({
+          icon: 'warning',
+          title: 'Please enter passphrase',
+          html: `
+              <div class="mb-3">
+                  <label for="passphrase">Passphrase</label>
+                  <div class="input-group">
+                      <input type="password" autocomplete="off" class="form-control" id="passphrase" placeholder="Enter Passphrase">
+                      <button class="input-group-text" id="btn-passphrase-eye" type="button"><i class="fas fa-eye"></i></button>
+                  </div>
+              </div>
+              <div class="mb-3">
+                  <label for="notes">Notes</label>
+                  <textarea class="form-control" id="notes" placeholder="Enter Notes"></textarea>
+              </div>
+          `,
+          showCancelButton: true,
+          confirmButtonText: 'Submit',
+          showLoaderOnConfirm: true,
+          preConfirm: () => {
+              const formData = new FormData();
+              formData.append('id', $(this).data('id'));
+              formData.append('periode', $(this).data('periode_id'));
+              formData.append('user_id', $(this).data('user_id'));
+              formData.append('passphrase', $("#passphrase").val());
+              formData.append('notes', $("#notes").val() ?? "Dokumen telah disetujui dan ditandatanngani oleh KTU.WR.PKPU");
+              formData.append('status', 7);
+              return fetch($(form).data('url'), {
+                      method: 'POST',
+                      headers: {
+                          Authorization: 'Bearer ' + authorization
+                      },
+                      body: formData
+                  })
+                  .then(response => response.json())
+                  .then(response => {
+                      if (!response.success) {
+                          throw new Error(response.message);
+                      }
+                      return response;
+                  })
+                  .catch(error => {
+                      Swal.showValidationMessage(
+                          `${error.message}`
+                      );
+                  });
+          },
+          allowOutsideClick: () => !Swal.isLoading()
+        }).then((result) => {
+          if (result.isConfirmed) {
+              Swal.fire({
+                  icon: result.value.success ? 'success' : 'error',
+                  title: result.value.success ? 'Success' : 'Failed',
+                  text: result.value.message
+              });
+              location.href = baseUrl + '/pengaturan-pajak?form-id=3&periode_penggajian_id=' + $(this).data('periode_id');
           }
         });
       } else {
@@ -537,6 +617,7 @@
                   <th style="width:5%"><input type="checkbox" id="checkAllValidation"></th>
                   <th style="width:30%">{{ lang('Employee') }}</th>
                   <th>{{ lang('Slip').' PDF' }}</th>
+                  <th>{{ lang('Tax Number') }}</th>
                   <th>{{ lang('Status') }}</th>
                   <th>{{ lang('Taxed').' '.lang('By') }}</th>
                   <th>{{ lang('Action') }}</th>
@@ -545,7 +626,7 @@
               <tbody>
                 @forelse ($reports->data as $report)
                 <tr>
-                  <td><input class="{{$report->status == 4 ? 'checkEachValidation' : 'disabled' }}" type="checkbox" name="id" data-user_id="{{ $report->user_id }}" value="{{ $report->id }}"></td>
+                  <td><input class="{{$report->status == 4 ? 'checkEachValidation' : 'disabled' }}" type="checkbox" name="id" data-finance_code="{{ session('user')->mapping_employee_user?->employee?->position_history?->position?->code ?? '' }}" data-user_id="{{ $report->user_id }}" value="{{ $report->id }}"></td>
                   <td>
                     <div class="d-inline-flex align-items-center">
                       <div>
@@ -563,18 +644,13 @@
                       <span class="badge bg-label-secondary">{{ lang('Not Available') }}</span>
                     @endif
                   </td>
+                  <td>{{ empty($report->user->mapping_employee_user) ? lang('Employee Not Sync to SSO') : (empty($report->user->mapping_employee_user->employee->tax_id_number) ? lang('Employee not updated NPWP') : $report->user->mapping_employee_user->employee->tax_id_number) }}</td>
                   <td>{!! $report->status_display !!}</td>
                   <td>{{ $report?->from_verify_by?->name ?? '-' }}</td>
                   <td>
-
-                    {{-- <form id="sendEach" action="{{ api_url('/payslip/'.$report->id) }}" method="post">
-                      @csrf
-                      <input type="hidden" id="periode_id" value="{{ $report->periode_penggajian_id }}">
-                      <input type="hidden" id="user_id" value="{{ $report->user_id }}">
-                      <button class="btn" type="submit">
-                        <i class="text-primary fa-solid fa-file-invoice-dollar"></i>
-                      </button>
-                    </form> --}}
+                    <button class="btn sendEach" type="button" data-id="{{ $report->id }}" data-periode_id="{{ $report->periode_penggajian_id }}" data-user_id="{{ $report->user_id }}" data-url="{{ api_url('/payslip/'.$report->id) }}">
+                      <i class="text-secondary fa-solid fa-file-invoice"></i>
+                    </button>
                   </td>
                 </tr>
                 @empty
