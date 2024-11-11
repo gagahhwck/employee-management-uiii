@@ -489,7 +489,6 @@
     <table class="table table-bordered" id="table-documents">
       <thead class="table-dark">
         <tr>
-          {{-- <th class="{{ hasPermission('old-admin-sdm' ? '' : 'd-none') }}"><input type="checkbox" id="checkAllDocument"></th> --}}
           <th>{{ lang('Type') }}</th>
           <th>{{ lang('Nrp') }}</th>
           <th>{{ lang('Employee Name') }}</th>
@@ -503,7 +502,6 @@
       <tbody>
         @forelse ($response as $item)
         <tr>
-          {{-- <td class="{{ hasPermission('old-admin-sdm' ? '' : 'd-none') }}"><input type="checkbox"></td> --}}
           <td>{{ $item->type_name }}</td>
           <td>{{ $item->identify_number }}</td>
           <td>{{ $item->fullname }}</td>
@@ -513,12 +511,15 @@
           <td class="text-center">{!! $item->approval_final_status == null ? '<span class="badge bg-secondary"><i class="fa-solid fa-minus"></i></span>' : ($item->approval_final_status == 1 ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>') !!}</td>
           <td>
             <a class="btn view-document px-2" href="{{ $item->url }}" data-fancybox><i class="text-secondary fa-solid fa-file"></i></a>
-            <button class="btn detail-document px-0" data-permission="{{ hasPermission('old-admin-sdm') ? 1 : 0 }}" data-identity="{{ $item->employee_identity_number }}" data-doc_category_id="{{ $item->document_category_id }}" data-doc_type_id="{{ $item->document_type_id }}" data-permission="{{ hasPermission('old-admin-sdm') ? 1 : 0 }}" data-bs-toggle="tooltip" title="{{ lang('Detail') }}"><i class="text-info fas fa-info-circle"></i></button>
-            {{-- @if ($item->approval_final_status == 0)
-            <a class="btn" href="" data-bs-toggle="tooltip" title="{{ lang('Edit') }}">
-              <i class="text-warning fas fa-pen"></i>
-            </a>
-            @endif --}}
+            <button class="btn detail-document px-0"
+            data-identity="{{ $item->employee_identity_number }}"
+            data-doc_category_id="{{ $item->document_category_id }}"
+            data-doc_type_id="{{ $item->document_type_id }}"
+            data-permission="{{ hasPermission('old-admin-sdm') ? 1 : 0 }}"
+            data-bs-toggle="tooltip"
+            title="{{ lang('Detail') }}">
+              <i class="text-info fas fa-info-circle"></i>
+            </button>
           </td>
         </tr>
         @empty
