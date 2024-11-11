@@ -2213,20 +2213,19 @@
       }
     });
 
-        // DISABLED BUTTON MARITAL
-        if ($('#employeeIdentityCardNumber').val()) {
-      $.ajax({
-        url: apiUrl + '/9a01bca1e20f48f736f8238943518334/' + $('#employeeIdentityCardNumber').val(),
-        type: 'get',
-        success: function(response){
-          if (response.Data.length > 0 && response.Data.filter((item)=> item.family_relationship_id === 1 || item.family_relationship_id == 2)) {
-            $('.add-martial').removeAttr('disabled');
-          } else {
-            $('.add-martial').attr('disabled',true);
-          }
+    // DISABLED BUTTON MARITAL
+    $.ajax({
+      url: apiUrl + '/9a01bca1e20f48f736f8238943518334/' + $('#employee-identity').val(),
+      type: 'get',
+      success: function(response){
+        console.log(response.Data);
+        if (response.Data.length > 0 && response.Data.filter((item)=> item.family_relationship_id === 1 || item.family_relationship_id == 2)) {
+          $('.add-martial').removeAttr('disabled');
+        } else {
+          $('.add-martial').attr('disabled',true);
         }
-      })
-    }
+      }
+    });
     // DISABLED BUTTON MARITAL
 
     // START MODAL MARTIAL STATUS
