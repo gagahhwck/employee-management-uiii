@@ -2213,6 +2213,43 @@
       }
     });
 
+    // END FAMILY SECTION
+
+    // START MARITAL STATUS
+    $('#marriageStatusId').select2(data_select2({
+      placeholder: 'Select',
+      dropdownParent: '#martialModal',
+      url: apiUrl + '/d2544b6ed728ba61d3123ebc5d750f2c',
+      callback: (response) => response.Data.map(function(item) {
+        return {
+            id: item.id,
+            text: item.marriage_status,
+        }
+      })
+    }));
+
+    $('#marriageStatusId').change(function(){
+      if ($(this).val() == 1) {
+        $('#spounse-name').addClass('d-none');
+      } else {
+        $('#spounse-name').removeClass('d-none');
+      }
+    });
+
+    $('#spounceNameMaritals').select2(data_select2({
+      placeholder: 'Select',
+      dropdownParent: '#martialModal',
+      url: apiUrl + '/9a01bca1e20f48f736f8238943518334/' + $('#employee-identity').val(),
+      callback: (response) => response.Data
+      .filter(item => item.family_relationship_id == 1 || item.family_relationship_id == 2)
+      .map(function(item) {
+        return {
+          id: item.employee_family_id,
+          text: item.fullname_family,
+        }
+      })
+    }));
+
     // DISABLED BUTTON MARITAL
     $.ajax({
       url: apiUrl + '/9a01bca1e20f48f736f8238943518334/' + $('#employee-identity').val(),
@@ -2306,83 +2343,76 @@
       var formMaritalData = new FormData();
       formMaritalData.append('id', $('#employeeMaritalId').val() ?? "");
       formMaritalData.append('employeeidentitynumber', $('#employeeIdentityMarital').val());
-      formMaritalData.append('familyid', $('#spounceNameMaritals').val());
+      formMaritalData.append('familyid', $('#spounceNameMaritals').val() ?? 0);
       formMaritalData.append('maritalstatus', $('#marriageStatusId').val());
       formMaritalData.append('maritalstatustime', $('#maritalStatusTime').val());
       formMaritalData.append('activestatus', $('#activeStatusMarital').val() ?? "");
       formMaritalData.append('_method', $('#methodMarital').val());
       formMaritalData.append('endpoint', $('#endpointMarital').val());
-      Swal.fire({
-          title: 'Please Wait !',
-          html: 'Processing...',
-          allowOutsideClick: false,
-          allowEscapeKey: false,
-          didOpen: () => {
-              Swal.showLoading();
-          },
-        });
-        // Make AJAX request
-        $.ajax({
-            url: apiUrl + $('#endpointMarital').val(),
-            type: 'POST',
-            data: formMaritalData,
-            async: true,
-            cache: false,
-            contentType: false,
-            processData: false,
-            success: function(response) {
-              if ($('#methodMarital').val() === 'POST') {
-                Swal.close();
-                Swal.fire({
-                  position: "center",
-                  icon: "success",
-                  title: "Marital successfully added",
-                  showConfirmButton: false,
-                  timer: 1500
-                });
-              } else {
-                Swal.fire({
-                  position: "center",
-                  icon: "success",
-                  title: "Marital successfully updated",
-                  showConfirmButton: false,
-                  timer: 1500
-                });
-              }
-              location.reload();
-            },
-            error: function(res) {
+      loading();
+      $('#martialModal').modal('hide');
+      $.ajax({
+          url: apiUrl + $('#endpointMarital').val(),
+          type: 'POST',
+          data: formMaritalData,
+          async: true,
+          cache: false,
+          contentType: false,
+          processData: false,
+          success: function(response) {
+            if ($('#methodMarital').val() === 'POST') {
               Swal.close();
               Swal.fire({
                 position: "center",
-                icon: "error",
-                title: "Marital failed added",
+                icon: "success",
+                title: "Marital successfully added",
                 showConfirmButton: false,
                 timer: 1500
               });
-              $.each((JSON.parse(res.responseText).data), function(i, e) {
-                toastr.error(e);
-                if (!$(form).find("[name='" + i + "']").hasClass('is-invalid')) {
-                  $(form).find("[name='" + i + "']").addClass('is-invalid');
-                  $(form).find("[name='" + i + "']").siblings('.invalid-feedback').html(e);
-                  if ($(form).find("[name='" + i + "']").is(':radio')) {
-                      $(form).find("[name='" + i + "']").parent().parent()
-                          .siblings(
-                              '.invalid-feedback').html(e);
-                  }
-                  if ($(form).find("[name='" + i + "']").is(':checkbox')) {
-                      $(form).find("[name='" + i + "']").parent().parent()
-                          .siblings(
-                              '.invalid-feedback').html(e);
-                  }
-                  if (focus) {
-                      $(form).find("[name='" + i + "']").focus();
-                      focus = false;
-                  }
-                }
+            } else {
+              Swal.fire({
+                position: "center",
+                icon: "success",
+                title: "Marital successfully updated",
+                showConfirmButton: false,
+                timer: 1500
               });
             }
-        });
+            location.reload();
+          },
+          error: function(res) {
+            $('#martialModal').modal('show');
+            Swal.close();
+            Swal.fire({
+              position: "center",
+              icon: "error",
+              title: "Marital failed added",
+              showConfirmButton: false,
+              timer: 1500
+            });
+            $.each((JSON.parse(res.responseText).data), function(i, e) {
+              toastr.error(e);
+              if (!$(form).find("[name='" + i + "']").hasClass('is-invalid')) {
+                $(form).find("[name='" + i + "']").addClass('is-invalid');
+                $(form).find("[name='" + i + "']").siblings('.invalid-feedback').html(e);
+                if ($(form).find("[name='" + i + "']").is(':radio')) {
+                    $(form).find("[name='" + i + "']").parent().parent()
+                        .siblings(
+                            '.invalid-feedback').html(e);
+                }
+                if ($(form).find("[name='" + i + "']").is(':checkbox')) {
+                    $(form).find("[name='" + i + "']").parent().parent()
+                        .siblings(
+                            '.invalid-feedback').html(e);
+                }
+                if (focus) {
+                    $(form).find("[name='" + i + "']").focus();
+                    focus = false;
+                }
+              }
+            });
+          }
+      });
     });
     // END POST MARITAL STATUS
     // END FAMILY SECTION
