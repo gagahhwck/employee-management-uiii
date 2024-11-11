@@ -91,39 +91,27 @@
         reader.readAsText(file);
     });
 
-    loading();
-    $.ajax({
-      url: apiUrl + '/4c76e10c981326a6fa92231afd15d068/0/1',
-      type: 'GET',
-      success: function(response) {
-        orgverid = response.data[0].orgverid;
-        $('#workLocation').select2(data_select2({
-          placeholder: 'Select',
-          url: apiUrl + '/0f539ca0f07cc61ca4d8b8728be3abe0/'+orgverid+'/0/0/0/0/0/0/1',
-          callback: (response) => response.data.map(function(item) {
-              return {
-                  id: item.worklocationid,
-                  text: item.name,
-              }
-          })
-        }));
-        $('#employeeClassification').select2(data_select2({
-          placeholder: 'Select',
-          url: apiUrl + '/b26a98ce2dcf27a19d94ffc201d1b328/0/0/1',
-          callback: (response) => response.data.map(function(item) {
-              return {
-                  id: item.id,
-                  text: item.name,
-              }
-          })
-        }));
-        Swal.close();
-      },
-      error: function(xhr, status, error) {
-        Swal.close();
-        toastr.error('Error fetching data: ' + error);
-      }
-    });
+    // loading();
+    $('#workLocation').select2(data_select2({
+      placeholder: 'Select',
+      url: apiUrl + '/0f539ca0f07cc61ca4d8b8728be3abe0/{{ $orgverid->orgverid }}/0/0/0/0/0/0/1',
+      callback: (response) => response.data.map(function(item) {
+          return {
+              id: item.worklocationid,
+              text: item.name,
+          }
+      })
+    }));
+    $('#employeeClassification').select2(data_select2({
+      placeholder: 'Select',
+      url: apiUrl + '/b26a98ce2dcf27a19d94ffc201d1b328/0/0/1',
+      callback: (response) => response.data.map(function(item) {
+          return {
+              id: item.id,
+              text: item.name,
+          }
+      })
+    }));
 
     $('#workLocation').change(function(){
       $('#work_location').val($(this).text());
