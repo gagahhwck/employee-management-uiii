@@ -40,9 +40,14 @@
             <td>{{ $item->age }}</td>
             <td>
               <label class="switch switch-lg">
-                <input type="checkbox" class="switch-input" disabled />
-                <span class="switch-toggle-slider w-100" >
-                  {!! $item->allowance == 1 ? '<span class="switch-on">Yes</span>' : '<span class="switch-off">No</span>' !!}
+                <input type="checkbox" class="switch-input" disabled {{ $item->allowance == 1 ? 'checked' : '' }}>
+                <span class="switch-toggle-slider">
+                  <span class="switch-on">
+                    {{ lang('Yes') }}
+                  </span>
+                  <span class="switch-off">
+                    {{ lang('No') }}
+                  </span>
                 </span>
                 <span class="switch-label"></span>
               </label>

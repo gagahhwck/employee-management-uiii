@@ -2108,6 +2108,32 @@
         })
     }));
 
+    $('.allowance-family').change(function(){
+      loading();
+      $.ajax({
+        url: apiUrl + '/update-allowance-family',
+        type: 'post',
+        data: {
+          id: $(this).data('family_id'),
+          allowance: $(this).data('allowance') == 1 ? 0 : 1
+        },
+        success: function(res){
+          Swal.close();
+          Swal.fire({
+            position: 'center',
+            icon: 'success',
+            title: 'Family Allowance Updated',
+            showConfirmButton: false,
+            timer: 1500
+          });
+        },
+        error: function(res){
+          Swal.close();
+          toastr.error(res.responseJSON.message);
+        }
+      });
+    });
+
     $('#livingStatusFamilyMember').change(function(){
       if ($(this).val() == 0) {
         $('#deathDate').removeClass('d-none');
@@ -2145,13 +2171,7 @@
               type: 'get',
               success: function(response){
                 roleName = response.data.role_names.filter((item)=> item == 'Admin OKH');
-                if (roleName == 'Admin OKH') {
-                  console.log('admin');
-                  $('#familyCardModal').modal('show');
-                } else {
-                  console.log('bkn admin');
-                  location.href = baseUrl + '/manage-dokumen-pribadi';
-                }
+                location.href = baseUrl + '/manage-dokumen-pribadi';
               }
             })
           }
