@@ -93,7 +93,6 @@
         <div class="input-group">
           <button type="button" class="btn btn-sm btn-primary add-martial"
           data-id="{{ $data->identity_card_number }}"
-          disabled
           data-bs-toggle="modal"
           data-bs-target="#martialModal">
             <i class="fas fa-plus"></i> {{ lang('Add Data') }}
