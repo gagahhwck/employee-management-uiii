@@ -58,7 +58,7 @@
           <div class="col">
             <div class="d-inline-block">
               {{ $personal->employment_status_history?->employment_status?->detail_name ?? '-' }}
-              <a href="{{ route('employment-status.employee-status') }}">{{ lang('Show History') }}</a>
+              <a href="{{ route('employment-status.employee-status') }}" target="_blank">{{ lang('Show History') }}</a>
             </div>
           </div>
         </div>

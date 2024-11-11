@@ -23,6 +23,7 @@ use App\Http\Controllers\EmployeeDataApprovalController;
 use App\Http\Controllers\StructurOrganizationController;
 use App\Http\Controllers\ManageEmployeeDocumentController;
 use App\Http\Controllers\ManagementDocumentTypeController;
+use App\Http\Controllers\PersonalEmployeeDocumentController;
 
 /*
 |--------------------------------------------------------------------------
@@ -77,7 +78,6 @@ Route::get('/absensi/show', [AttendanceController::class, 'show'])->name('absent
   Route::get('/struktur-organisasi/kelola-posisi', [EmploymentPositionController::class, 'index'])->name('organizational-structure.struktur-organisasi');
   Route::get('/struktur-organisasi/kelola-posisi/kelola-data-pegawai', [EmploymentPositionController::class, 'create'])->name('organizational-structure.create-employee-position');
 
-  Route::resource('/manage-dokumen-pribadi', EmployeeDocumentController::class)->name('index', 'employee-document.manage-dokumen-pribadi.index');
   Route::resource('data-pegawai', ManagementEmployeeController::class)->name('index', 'employee-data.data-pegawai');
   Route::post('/employee-education', [ManagementEmployeeController::class, 'employee_education'])->name('employee-education.store');
   Route::post('/employee-bank', [ManagementEmployeeController::class, 'store_bank_doc'])->name('store-bank');
@@ -100,7 +100,6 @@ Route::get('/absensi/show', [AttendanceController::class, 'show'])->name('absent
   Route::get('/aplikasi-error/create', [AbsencesController::class, 'problem_create'])->name('absents.problem.create');
   Route::get('/aplikasi-error/{id}/edit', [AbsencesController::class, 'problem_edit'])->name('absents.problem.edit');
   Route::get('/persetujuan-ketidakhadiran', [AbsencesController::class, 'application'])->name('absents.approval');
-  Route::resource('/manage-dokumen-pribadi', EmployeeDocumentController::class)->name('index', 'employee-document.manage-dokumen-pribadi.index');
   Route::resource('/hari-libur', HolidayController::class)->name('index', 'absents.holiday');
   Route::get('/approval', [EmployeeDataApprovalController::class, 'index'])->name('employee-data.approval');
   Route::get('/reset-device', [ResetDeviceController::class, 'index'])->name('absents.reset-device');
@@ -139,4 +138,6 @@ Route::get('/absensi/show', [AttendanceController::class, 'show'])->name('absent
 
   Route::get('/kategori-dokumen', [ManagementDocumentTypeController::class, 'document_types'])->name('employee-document.document-types');
   Route::get('/kategori-dokumen-penunjang', [ManagementDocumentTypeController::class, 'document_support_types'])->name('employee-document.document-support-types');
+
+  Route::get('/manage-dokumen-pribadi', [PersonalEmployeeDocumentController::class, 'index'])->name('index', 'employee-document.manage-dokumen-pribadi.index');
 });

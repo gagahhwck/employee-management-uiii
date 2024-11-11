@@ -160,7 +160,7 @@
                 },
                 {
                     "name": "Employee Status Data",
-                    "slug": "employment-status.data-status-pegawai.index",
+                    "slug": "employment-status.employee-status",
                     "permission": "old-pegawai",
                     "url": "/status-pegawai/data-status-pegawai"
                 }

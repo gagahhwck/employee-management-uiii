@@ -25,13 +25,13 @@
     <tbody>
       @forelse ($status_histories as $history)
       <tr>
-        <td></td>
+        <td>{{ no($status_histories,$loop) }}</td>
         <td>{{ $history->employeeidentifynumber ?? '-' }}</td>
         <td>{{ $history->employeeidentitynumber ?? '-' }}</td>
         <td>{{ $history->fullname ?? '-' }}</td>
         <td>{{ $history->employmentcategoryname ?? '-' }}</td>
         <td>{{ $history->employmentstatusname ?? '-' }}</td>
-        <td>{{ date('d M Y H:i:s', $history->createdat) ?? '-' }}</td>
+        <td>{{ date('d M Y', strtotime($history->createdat)) }}</td>
         <td>
           <button class="btn">
             <i class="text-info fa-solid fa-circle-info"></i>
