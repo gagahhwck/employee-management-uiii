@@ -24,24 +24,22 @@
                 <label class="form-label">{{ lang('Full Name') }} <span class="text-danger">*</span></label>
                 <input class="form-control" type="text" name="fullname" id="nameFamilyMember" oninput="this.value = this.value.toUpperCase()">
             </div>
-            <div class="border border-2 border-dark px-2">
+            <div class="mb-2">
+              <label class="form-label">{{ lang('Work') }} <span class="text-danger">*</span></label>
+              <select class="form-control" id="workFamilyMember">
+                <option value="0">{{ lang('Select') }}</option>
+                <option value="1">{{ lang('Not').' '.lang('Work') }}</option>
+                <option value="2">{{ lang('Work') }}</option>
+              </select>
+            </div>
+            <div class="d-none" id="workDetail">
               <div class="mb-2">
-                <label class="form-label">{{ lang('Work') }} <span class="text-danger">*</span></label>
-                <select class="form-control" id="workFamilyMember">
-                  <option value="0">{{ lang('Select') }}</option>
-                  <option value="1">{{ lang('Not').' '.lang('Work') }}</option>
-                  <option value="2">{{ lang('Work') }}</option>
-                </select>
+                <label class="form-label">{{ lang('Field').' '.lang('of Work') }} <span class="text-danger">*</span></label>
+                <select class="form-control" id="fieldOfWork" name="job_type_id"></select>
               </div>
-              <div class="d-none" id="workDetail">
-                <div class="mb-2">
-                  <label class="form-label">{{ lang('Field').' '.lang('of Work') }} <span class="text-danger">*</span></label>
-                  <select class="form-control" id="fieldOfWork" name="job_type_id"></select>
-                </div>
-                <div class="mb-2 d-none" id="civilServant">
-                  <label class="form-label">{{ lang('Civil Servant Agency') }} <span class="text-danger">*</span></label>
-                  <input class="form-control" type="text" id="civilServentAgency" name="institution">
-                </div>
+              <div class="mb-2 d-none" id="civilServant">
+                <label class="form-label">{{ lang('Civil Servant Agency') }} <span class="text-danger">*</span></label>
+                <input class="form-control" type="text" id="civilServentAgency" name="institution">
               </div>
             </div>
             <div class="mb-2">

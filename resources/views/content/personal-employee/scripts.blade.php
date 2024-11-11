@@ -2002,7 +2002,59 @@
           $('#employeeNameFamily').val(response.Data[0].name);
           $('#identity-card-number').val(response.Data[0].employee_identity_number);
         }
-      })
+      });
+
+      $('#familyStatus').select2(data_select2({
+        placeholder: 'Select',
+        dropdownParent: '#familyModal',
+        url: apiUrl + '/2e1975e6ba12b258c7710296120ac20c',
+        callback: (response) => response.Data.map(function(item) {
+            return {
+                id: item.id,
+                text: item.relations,
+            }
+          })
+      }));
+
+      $('#fieldOfWork').select2(data_select2({
+      placeholder: 'Select',
+      dropdownParent: '#familyModal',
+      url: apiUrl + '/d71df24d732f13050f0b2b3fab395786',
+      callback: (response) => response.data.map(function(item) {
+          return {
+              id: item.id,
+              text: item.name,
+          }
+        })
+    }));
+
+    $('#fieldOfWork').change(function(){
+      if ($(this).val() == 1) {
+        $('#civilServant').removeClass('d-none');
+      } else {
+        $('#civilServant').addClass('d-none');
+      }
+    });
+
+    $('#genderFamilyMember').select2(data_select2({
+      placeholder: 'Select',
+      dropdownParent: '#familyModal',
+      url: apiUrl + '/4dca921574decc447fe18547a9121db7',
+      callback: (response) => response.Data.map(function(item) {
+          return {
+              id: item.id,
+              text: item.name,
+          }
+        })
+    }));
+
+    $('#livingStatusFamilyMember').change(function(){
+      if ($(this).val() == 0) {
+        $('#deathDate').removeClass('d-none');
+      } else {
+        $('#deathDate').addClass('d-none');
+      }
+    });
 
       // END GET PERSONAL EMPLOYEE
       if ($(this).data('family_card') == 0) {
@@ -2016,20 +2068,7 @@
           confirmButtonText: "OK"
         }).then((result) => {
           if (result.isConfirmed) {
-            $.ajax({
-              url: apiUrl + '/profile',
-              type: 'get',
-              success: function(response){
-                roleName = response.data.role_names.filter((item)=> item == 'Admin OKH');
-                if (roleName == 'Admin OKH') {
-                  console.log('admin');
-                  $('#familyCardModal').modal('show');
-                } else {
-                  console.log('bkn admin');
-                  location.href = baseUrl + '/manage-dokumen-pribadi';
-                }
-              }
-            })
+            location.href = baseUrl + '/manage-dokumen-pribadi';
           }
         });
       }else{
@@ -2074,115 +2113,6 @@
       $('#btn-family').addClass('btn-warning');
     })
 
-    // START POST FAMILY CARD
-    $('#form-family-card').submit(function(event){
-      event.preventDefault();
-      const form = $(this);
-      const familyCardDocs = new FormData();
-      familyCardDocs.append('detailname', 'KARTU KELUARGA-'+$('#identity-card-number').val()+'-'+$('#employeeNameFamily').val());
-      familyCardDocs.append('identitynumber', $('#identity-card-number').val());
-      familyCardDocs.append('documentcategoryid', 1);
-      familyCardDocs.append('documenttypeid', 7);
-      familyCardDocs.append('letternumber',$('#DocNumFamilyCard').val() ?? "");
-      familyCardDocs.append('documentdate', $('#DocDateFamilyCard').val() ?? "");
-      if ($("#DocUrlFamilyCard")[0].files.length > 0) {
-        familyCardDocs.append('url', ($("#DocUrlFamilyCard")[0].files[0]));
-      }
-      Swal.fire({
-        title: 'Please Wait !',
-        html: 'Processing...',
-        allowOutsideClick: false,
-        allowEscapeKey: false,
-        didOpen: () => {
-            Swal.showLoading();
-        },
-      });
-      $.ajax({
-        url: apiUrl + '/852691340a60f4cf23c00d3b8a2ea007',
-        type: 'POST',
-        data: familyCardDocs,
-        processData: false,
-        contentType: false,
-        success: function(response){
-          if (response.success || response.status == 'Success') {
-            const formMappingDoc5 = new FormData()
-            formMappingDoc5.append('documentid', response.id)
-            formMappingDoc5.append('employeeidentitynumber', $('#identity-card-number').val())
-            $.ajax({
-              url: apiUrl + '/bcd2f602ab8d9caa0bb79dea794f62f2',
-              type: 'POST',
-              data: formMappingDoc5,
-              processData: false,
-              contentType: false,
-              success: function(response){
-                if (response.success || response.status == 'Success') {
-                  Swal.fire({
-                    position: "center",
-                    icon: "success",
-                    title: "Family Card successfully saved",
-                    showConfirmButton: false,
-                    timer: 1500
-                  });
-                  Swal.close();
-                  location.reload();
-                } else {
-                  Swal.fire({
-                    position: "center",
-                    icon: "error",
-                    title: "Family Card failed saved",
-                    showConfirmButton: false,
-                    timer: 1500
-                  });
-                  Swal.close();
-                  toastr.error(response.message);
-                }
-              },
-              error: function(res){
-                Swal.close();
-                toastr.error(JSON.parse(res.responseText).message);
-              }
-            })
-          } else {
-            Swal.close();
-            toastr.error(response.message);
-          }
-        },
-        error: function(res){
-          Swal.fire({
-            position: "center",
-            icon: "error",
-            title: "Family Card failed saved",
-            showConfirmButton: false,
-            timer: 1500
-          });
-          toastr.error(JSON.parse(res.responseText).message);
-          $.each((JSON.parse(res.responseText).data), function(i, e) {
-            toastr.error(e);
-            if (!$(form).find("[name='" + i + "']").hasClass('is-invalid')) {
-                $(form).find("[name='" + i + "']").addClass('is-invalid');
-                $(form).find("[name='" + i + "']").siblings('.invalid-feedback').html(e);
-                if ($(form).find("[name='" + i + "']").is(':radio')) {
-                    $(form).find("[name='" + i + "']").parent().parent()
-                        .siblings(
-                            '.invalid-feedback').html(e);
-                }
-                if ($(form).find("[name='" + i + "']").is(':checkbox')) {
-                    $(form).find("[name='" + i + "']").parent().parent()
-                        .siblings(
-                            '.invalid-feedback').html(e);
-                }
-                if (focus) {
-                    $(form).find("[name='" + i + "']").focus();
-                    focus = false;
-                }
-            }
-        });
-        }
-      });
-
-    })
-    // END POST FAMILY CARD
-
     // POST FAMILY
     $('#form-family-data').submit(function(e) {
         e.preventDefault();
@@ -2205,15 +2135,8 @@
             formDataFamily.append('death_date', $('#deathDateFamilyMember').val());
           }
         }
-        Swal.fire({
-          title: 'Please Wait !',
-          html: 'Processing...',
-          allowOutsideClick: false,
-          allowEscapeKey: false,
-          didOpen: () => {
-              Swal.showLoading();
-          },
-        });
+        loading();
+        $('#familyModal').modal('hide');
         // Make AJAX request
         $.ajax({
             url: apiUrl + $('#endpointFamily').val(),
@@ -2246,6 +2169,7 @@
               location.reload();
             },
             error: function(res) {
+              $('#familyModal').modal('show');
               Swal.close();
               Swal.fire({
                 position: "center",
