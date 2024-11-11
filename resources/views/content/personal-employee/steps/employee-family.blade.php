@@ -161,6 +161,3 @@
 
 {{-- CONTACT MODAL --}}
 @include('content.employees.modals.martial-modal')
-
-{{-- DOCUMENT MODAL --}}
-@include('content.employees.modals.family-certificate-modal')
