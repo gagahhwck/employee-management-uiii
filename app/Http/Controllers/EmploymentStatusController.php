@@ -56,7 +56,7 @@ class EmploymentStatusController extends Controller
       $personal = json_decode(http_request('get', '/77a5b48a29591d1639eb4d02ed7fc07b/'.$data, request()->all()))->Data[0];
       $graduate = json_decode(http_request('get', '/2e029f22248e8141d6cdb669198d51be/'.$data, request()->all()))->Data;
       $graduate = isset($graduate[0]) ? $graduate[0] : null;
-      $rank = json_decode(http_request('get', '/af242c955b79a62d78df57ea84168e42/'. $data, request()->all()))->data;
+      $rank = json_decode(http_request('get', '/1267c0a33266014b441ba9121a65a86d/'. $data, request()->all()))->data; // GetEmploymentRankFunctionHistoryActive
       $rank = isset($rank[0]) ? $rank[0] : null;
       $rank_histories = json_decode(http_request('get', '/af242c955b79a62d78df57ea84168e42/'. $data, request()->all()))->data;
       $clasifications = json_decode(http_request('get', '/d07209edfe3cc7eff70dee0985469658/'. $data .'/0', request()->all()))->data;
