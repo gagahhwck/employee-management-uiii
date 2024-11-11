@@ -25,6 +25,7 @@
                 <th>{{ lang('Full Name') }}</th>
                 <th>{{ lang('Gender') }}</th>
                 <th>{{ lang('Age Yr') }}</th>
+                <th>{{ lang('Allowance') }}</th>
                 <th>{{ lang('Approval Status') }}</th>
                 <th>{{ lang('Active Status') }}</th>
                 <th>{{ lang('Action') }}</th>
@@ -37,6 +38,20 @@
             <td>{{ $item->fullname_family }}</td>
             <td>{{ $item->gender }}</td>
             <td>{{ $item->usia }}</td>
+            <td>
+              <label class="switch switch-lg">
+                <input type="checkbox" class="switch-input allowance-family" data-allowance="{{ $item->allowance == 0 ? 0 : 1  }}" data-family_id="{{ $item->employee_family_id }}" {{ $item->allowance == 1 ? 'checked' : '' }}>
+                <span class="switch-toggle-slider" >
+                  <span class="switch-on">
+                    {{ lang('Yes') }}
+                  </span>
+                  <span class="switch-off">
+                    {{ lang('No') }}
+                  </span>
+                </span>
+                <span class="switch-label"></span>
+              </label>
+            </td>
             <td class="text-center">{!! $item->status_persetujuan == 1 ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}</td>
             <td class="text-center">{!! $item->active_status == 1 ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}</td>
             <td>
@@ -103,7 +118,6 @@
                 <th>{{ lang('Married Status') }}</th>
                 <th>{{ lang('Date') }}</th>
                 <th>{{ lang('Document') }}</th>
-                <th>{{ lang('Allowance') }}</th>
                 <th class="text-center">{{ lang('Approval Status') }}</th>
                 <th class="text-center">{{ lang('Active Status') }}</th>
                 <th>{{ lang('Action') }}</th>
@@ -120,19 +134,6 @@
               @else
                   <a class="btn btn-sm btn-secondary" href="{{ $item->document_url }}"><i class="fas fa-file"></i></a>
               @endif
-            </td>
-            <td>
-              {{-- <label class="switch switch-primary">
-                <input type="checkbox" class="switch-input" {{ $item->partner_allowance == 1 ? 'checked' : '' }}>
-                <span class="switch-toggle-slider">
-                  <span class="switch-on">
-                    <i class="bx bx-check"></i>
-                  </span>
-                  <span class="switch-off">
-                    <i class="bx bx-x"></i>
-                  </span>
-                </span>
-              </label> --}}
             </td>
             <td class="text-center">
               {!! $item->approval_status == 1 ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}
@@ -167,6 +168,3 @@
 
 {{-- CONTACT MODAL --}}
 @include('content.employees.modals.martial-modal')
-
-{{-- DOCUMENT MODAL --}}
-@include('content.employees.modals.family-certificate-modal')
