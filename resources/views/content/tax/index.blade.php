@@ -310,7 +310,7 @@
                     formData.append('periode', periode);
                     formData.append('passphrase', $("#passphrase").val());
                     formData.append('notes', $("#notes").val() ?? "Dokumen telah disetujui dan ditandatanngani oleh KTU.WR.PKPU");
-                    formData.append('status', 7);
+                    formData.append('status', 6);
                     return fetch($(form).data('url'), {
                             method: 'POST',
                             headers: {
@@ -430,7 +430,7 @@
     $('#btn-finish').click(function(){
       Swal.fire({
         title: "Are you sure?",
-        text: "You Will redirect to first step",
+        text: "With this action, The process has been declared complete and cannot be changed any further",
         icon: "warning",
         showCancelButton: true,
         confirmButtonColor: "#3085d6",
@@ -438,6 +438,14 @@
         confirmButtonText: "Oke"
       }).then((result) => {
         if (result.isConfirmed) {
+          // $.ajax({
+          //   url: apiUrl + '/periode-penggajian',
+          //   type: 'POST',
+          //   data: {
+          //     id: $(this).data('periode_penggajian_id'),
+          //     status: 7
+          //   },
+          // });
           Swal.fire({
             title: "payment slip finish",
             icon: "success"
@@ -655,7 +663,7 @@
                 </tr>
                 @empty
                 <tr>
-                  <td colspan="6" class="text-center">{{ lang('No Data') }}</td>
+                  <td colspan="7" class="text-center">{{ lang('No Data') }}</td>
                 </tr>
                 @endforelse
               </tbody>
