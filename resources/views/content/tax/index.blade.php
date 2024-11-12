@@ -445,12 +445,21 @@
           //     id: $(this).data('periode_penggajian_id'),
           //     status: 7
           //   },
+          //   success: function(response){
+          //     Swal.fire({
+          //       title: "payment slip finish",
+          //       icon: "success"
+          //     });
+          //     location.href = baseUrl + '/pengaturan-pajak';
+          //   },
+          //   error: function(error){
+          //     Swal.fire({
+          //       title: "payment slip failed to finish",
+          //       text: 'Please try again, if still error please contact IT Support',
+          //       icon: "error"
+          //     });
+          //   }
           // });
-          Swal.fire({
-            title: "payment slip finish",
-            icon: "success"
-          });
-          location.href = baseUrl + '/pengaturan-pajak';
         }
       });
     });
