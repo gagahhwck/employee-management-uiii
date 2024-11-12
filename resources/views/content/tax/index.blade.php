@@ -357,7 +357,7 @@
 
     $('.sendEach').click(function(){
       let form = $(this);
-      if ($(this).data('finance_code') == 'KTU.WR.PKPU') {
+      if ($(this).data('position_code') == 'KTU.WR.PKPU') {
         Swal.fire({
           icon: 'warning',
           title: 'Please enter passphrase',
@@ -648,7 +648,7 @@
                   <td>{!! $report->status_display !!}</td>
                   <td>{{ $report?->from_verify_by?->name ?? '-' }}</td>
                   <td>
-                    <button class="btn sendEach" type="button" data-id="{{ $report->id }}" data-periode_id="{{ $report->periode_penggajian_id }}" data-user_id="{{ $report->user_id }}" data-url="{{ api_url('/payslip/'.$report->id) }}">
+                    <button class="btn sendEach" type="button" data-id="{{ $report->id }}" data-periode_id="{{ $report->periode_penggajian_id }}" data-user_id="{{ $report->user_id }}" data-url="{{ api_url('/payslip/'.$report->id) }}" data-position_code="{{ session('user')->mapping_employee_user?->employee?->position_history?->position?->code ?? '' }}">
                       <i class="text-secondary fa-solid fa-file-invoice"></i>
                     </button>
                   </td>
