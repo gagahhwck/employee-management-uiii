@@ -1,5 +1,5 @@
 @extends('layouts/layoutMaster')
-@section('title', lang('Manage Basic Salary'))
+@section('title', lang('Manage Increase Salary'))
 
 @section('vendor-style')
 <link rel="stylesheet" href="{{ asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.css') }}">
@@ -29,7 +29,9 @@
       $('#employeeId').html('');
       $('#employeeId').attr('disabled', false);
       $('#skGaji').val('');
-      $('#expiredDate').val('');
+      let currentDate = new Date();
+      let futureDate = new Date(currentDate.setFullYear(currentDate.getFullYear() + 2));
+      $('#expiredDate').val(futureDate.toISOString().split('T')[0]);
       $('.btn-data').removeClass('btn-warning');
       $('.btn-data').addClass('btn-success');
     });
@@ -152,7 +154,7 @@
 <div class="card">
   <div class="card-header d-flex justify-content-between">
     <div>
-      <h5>{{ lang('Basic Salary Employees') }}</h5>
+      <h5>{{ lang('Increase Salary Employees') }}</h5>
     </div>
     <div>
       <button class="btn btn-sm btn-success add-data"><i class="fas fa-plus"></i> {{ lang('Add Data') }}</button>
@@ -234,7 +236,7 @@
             <span class="invalid-feedback"></span>
           </div>
           <div class="mb-2">
-            <label class="form-label"></label>{{ lang('Document') }} <span class="text-danger">*Maks 1Mb</span></label>
+            <label class="form-label"></label>{{ lang('Document') }}</label>
             <div class="input-group">
               <input class="form-control" type="file" name="sk_gaji" id="skGaji" accept="application/pdf">
               <button class="btn btn-sm btn-primary d-none" id="previewDocument" type="button" data-fancybox><i class="fa-solid fa-file-contract"></i></button>

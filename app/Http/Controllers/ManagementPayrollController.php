@@ -88,7 +88,7 @@ class ManagementPayrollController extends Controller
   public function salary_increase()
   {
     $response = json_decode(http_request('get', '/setting-gaji', array_merge(['include' => 'user,pendapatan,update_by,create_by,approve_by'],request()->all())));
-    return view('content.payroll.basic-salary', compact('response'));
+    return view('content.payroll.increase-salary', compact('response'));
   }
 
   public function manage_component()

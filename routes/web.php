@@ -56,7 +56,7 @@ Route::group(['middleware' => ['web', 'auth']], function () {
   Route::resource('activities', ActivityController::class);
   Route::resource('/data-pribadi-pegawai', PersonalEmployeeController::class)->name("index", "employee-data.personal");
   Route::get('/absensi', [AttendanceController::class, 'index'])->name('absents.index');
-Route::get('/absensi/show', [AttendanceController::class, 'show'])->name('absents.attendance');
+  Route::get('/absensi/show', [AttendanceController::class, 'show'])->name('absents.attendance');
   Route::get('/absensi/reports', [AttendanceController::class, 'reports'])->name('attendance.reports');
   Route::get('/absensi/reports-excel', [AttendanceController::class, 'reports_excel'])->name('attendance.reports-excel');
   Route::get('/absensi/{user}/cari', [AttendanceController::class, 'cari'])->name('attendance.cari');
@@ -86,7 +86,6 @@ Route::get('/absensi/show', [AttendanceController::class, 'show'])->name('absent
   Route::resource('activities', ActivityController::class);
   Route::resource('/data-pribadi-pegawai', PersonalEmployeeController::class)->name("index", "employee-data.personal");
 
-
   Route::get('/absensi', [AttendanceController::class, 'index'])->name('absents.index');
   Route::get('/absensi/show', [AttendanceController::class, 'show'])->name('absents.attendance');
   Route::get('/absensi/reports', [AttendanceController::class, 'reports'])->name('absents.reports');
@@ -109,8 +108,6 @@ Route::get('/absensi/show', [AttendanceController::class, 'show'])->name('absent
   Route::get('/struktur-organisasi/sotk-pegawai', [StructurOrganizationController::class, 'personal_position_sotk'])->name('organizational-structure.personal-position-sotk');
   Route::resource('struktur-organisasi', StructurOrganizationController::class)->name('index', 'organizational-structure.data-sotk.index');
   Route::get('/struktur-organisasi/data-sotk/detail-bagan', [StructurOrganizationController::class, 'detail_chart'])->name('organizational-structure.detail-chart');
-  // Route::get('/kelola-posisi', [StructurOrganizationController::class, 'employee_position'])->name('organizational-structure.struktur-organisasi');
-  // Route::get('/kelola-posisi/kelola-data-pegawai', [StructurOrganizationController::class, 'create_employee_position'])->name('organizational-structure.create-employee-position');
   Route::get('/kelola-posisi/kelola-data-pegawai/{employee_identify}', [StructurOrganizationController::class, 'update_employee_position'])->name('organizational-structure.update-employee-position');
   Route::get('/kelola-posisi/sotk-pegawai/{employee_identify}', [StructurOrganizationController::class, 'employee_position_sotk'])->name('organizational-structure.employee-position-sotk');
 

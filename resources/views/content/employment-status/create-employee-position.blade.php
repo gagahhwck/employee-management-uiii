@@ -78,11 +78,13 @@
                   if (response.Data[0].employment_type_id == 1) {
                     $('.employee-list').removeClass('col-md-12');
                     $('.structural-position').removeClass('d-none');
-                    $('.nav-structural-position').removeClass('disabled');
+                    $('.functional-academic').removeClass('disabled');
+                    $('.functional-employment').addClass('disabled');
                   } else {
                     $('.employee-list').addClass('col-md-12');
                     $('.structural-position').addClass('d-none');
-                    $('.nav-structural-position').addClass('disabled');
+                    $('.functional-academic').addClass('disabled');
+                    $('.functional-employment').removeClass('disabled');
                   }
                   $('#employeePositionHistory').attr('href', baseUrl + '/kelola-posisi/sotk-pegawai/'+ response.Data[0].identify_number);
                   $('#employeePositionHistory').removeClass('disabled');
@@ -261,6 +263,17 @@
           }
       })
     }));
+
+    // FUNCTIONAL TYPE
+    $('#functionalType').change(function(){
+      if ($(this).val() == 1) {
+        $('#functionalSkill').removeClass('d-none');
+        $('#functionalTalent').addClass('d-none');
+      } else {
+        $('#functionalSkill').addClass('d-none');
+        $('#functionalTalent').removeClass('d-none');
+      }
+    });
 
     // HOMEBASE / JABATAN FORM
     $('#form-homebase').submit(function(e){
@@ -759,7 +772,13 @@
           <button type="button" class="nav-link active" role="tab" data-bs-toggle="tab" data-bs-target="#homebase">{{ lang('Homebase') }}</button>
         </li>
         <li class="nav-item">
-          <button type="button" class="nav-link nav-structural-position" role="tab" data-bs-toggle="tab" data-bs-target="#structure-position">{{ lang('Structure Position') }}</button>
+          <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#structure">{{ lang('Structure Position') }}</button>
+        </li>
+        <li class="nav-item">
+          <button type="button" class="nav-link functional-academic" role="tab" data-bs-toggle="tab" data-bs-target="#functional-academic">{{ lang('Fuctional Academic Position') }}</button>
+        </li>
+        <li class="nav-item">
+          <button type="button" class="nav-link functional-employment" role="tab" data-bs-toggle="tab" data-bs-target="#functional">{{ lang('Fuctional Position') }}</button>
         </li>
         <li class="nav-item">
           <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#delegation">{{ lang('Delegation') }}</button>
@@ -768,15 +787,23 @@
       <div class="tab-content">
         {{-- HOMEBASE --}}
         <div class="tab-pane fade show active" id="homebase" role="tabpanel">
-          @include('content.structure-organization.navs.create-homebase')
+          @include('content.employment-status.navs.create-homebase')
         </div>
         {{-- STRUCTURE POSITION --}}
-        <div class="tab-pane fade" id="structure-position" role="tabpanel">
-          @include('content.structure-organization.navs.create-structure')
+        <div class="tab-pane fade" id="structure" role="tabpanel">
+          @include('content.employment-status.navs.create-structure')
+        </div>
+        {{-- FUNCTIONAL POSITION --}}
+        <div class="tab-pane fade" id="functional-academic" role="tabpanel">
+          @include('content.employment-status.navs.create-functional-academic')
+        </div>
+        {{-- FUNCTIONAL POSITION --}}
+        <div class="tab-pane fade" id="functional" role="tabpanel">
+          @include('content.employment-status.navs.create-functional')
         </div>
         {{-- DELEGATION --}}
         <div class="tab-pane fade" id="delegation" role="tabpanel">
-          @include('content.structure-organization.navs.create-delegation')
+          @include('content.employment-status.navs.create-delegation')
         </div>
       </div>
     </div>
@@ -784,12 +811,15 @@
 </div>
 
 {{-- MODAL HOMEBASE EVIDANCE --}}
-@include('content.structure-organization.modals.homebase-evidance')
+@include('content.employment-status.modals.homebase-evidance')
+
+{{-- FUNCTIONAL EVIDANCE MODAL --}}
+@include('content.employment-status.modals.functional-evidance')
 
 {{-- STRUKTURAL EVIDANCE MODAL --}}
-@include('content.structure-organization.modals.struktural-evidance')
+@include('content.employment-status.modals.struktural-evidance')
 
 {{-- DELEGATION EVIDANCE MODAL --}}
-@include('content.structure-organization.modals.delegation-evidance')
+@include('content.employment-status.modals.delegation-evidance')
 
 @endsection
