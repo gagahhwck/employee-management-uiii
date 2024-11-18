@@ -29,7 +29,9 @@
       $('#employeeId').html('');
       $('#employeeId').attr('disabled', false);
       $('#skGaji').val('');
-      $('#expiredDate').val('');
+      let currentDate = new Date();
+      let futureDate = new Date(currentDate.setFullYear(currentDate.getFullYear() + 2));
+      $('#expiredDate').val(futureDate.toISOString().split('T')[0]);
       $('.btn-data').removeClass('btn-warning');
       $('.btn-data').addClass('btn-success');
     });
@@ -234,7 +236,7 @@
             <span class="invalid-feedback"></span>
           </div>
           <div class="mb-2">
-            <label class="form-label"></label>{{ lang('Document') }} <span class="text-danger">*Maks 1Mb</span></label>
+            <label class="form-label"></label>{{ lang('Document') }}</label>
             <div class="input-group">
               <input class="form-control" type="file" name="sk_gaji" id="skGaji" accept="application/pdf">
               <button class="btn btn-sm btn-primary d-none" id="previewDocument" type="button" data-fancybox><i class="fa-solid fa-file-contract"></i></button>
@@ -243,7 +245,7 @@
           </div>
           <div class="mb-2">
             <label class="form-label"></label>{{ lang('Expired Date') }} <span class="text-danger">*</span></label>
-            <input type="date" class="form-control" name="tanggal_berlaku_sk_gaji" id="expiredDate" value="{{ \Carbon\Carbon::now()->addYears(2)->format('Y-m-d') }}">
+            <input type="date" class="form-control" name="tanggal_berlaku_sk_gaji" id="expiredDate">
             <span class="invalid-feedback"></span>
           </div>
         </div>

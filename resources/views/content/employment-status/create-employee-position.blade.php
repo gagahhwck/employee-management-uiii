@@ -78,9 +78,13 @@
                   if (response.Data[0].employment_type_id == 1) {
                     $('.employee-list').removeClass('col-md-12');
                     $('.structural-position').removeClass('d-none');
+                    $('.functional-academic').removeClass('disabled');
+                    $('.functional-employment').addClass('disabled');
                   } else {
                     $('.employee-list').addClass('col-md-12');
                     $('.structural-position').addClass('d-none');
+                    $('.functional-academic').addClass('disabled');
+                    $('.functional-employment').removeClass('disabled');
                   }
                   $('#employeePositionHistory').attr('href', baseUrl + '/kelola-posisi/sotk-pegawai/'+ response.Data[0].identify_number);
                   $('#employeePositionHistory').removeClass('disabled');
@@ -259,6 +263,17 @@
           }
       })
     }));
+
+    // FUNCTIONAL TYPE
+    $('#functionalType').change(function(){
+      if ($(this).val() == 1) {
+        $('#functionalSkill').removeClass('d-none');
+        $('#functionalTalent').addClass('d-none');
+      } else {
+        $('#functionalSkill').addClass('d-none');
+        $('#functionalTalent').removeClass('d-none');
+      }
+    });
 
     // HOMEBASE / JABATAN FORM
     $('#form-homebase').submit(function(e){
@@ -760,7 +775,10 @@
           <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#structure">{{ lang('Structure Position') }}</button>
         </li>
         <li class="nav-item">
-          <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#functional">{{ lang('Fuctional Position') }}</button>
+          <button type="button" class="nav-link functional-academic" role="tab" data-bs-toggle="tab" data-bs-target="#functional-academic">{{ lang('Fuctional Academic Position') }}</button>
+        </li>
+        <li class="nav-item">
+          <button type="button" class="nav-link functional-employment" role="tab" data-bs-toggle="tab" data-bs-target="#functional">{{ lang('Fuctional Position') }}</button>
         </li>
         <li class="nav-item">
           <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#delegation">{{ lang('Delegation') }}</button>
@@ -774,6 +792,10 @@
         {{-- STRUCTURE POSITION --}}
         <div class="tab-pane fade" id="structure" role="tabpanel">
           @include('content.employment-status.navs.create-structure')
+        </div>
+        {{-- FUNCTIONAL POSITION --}}
+        <div class="tab-pane fade" id="functional-academic" role="tabpanel">
+          @include('content.employment-status.navs.create-functional-academic')
         </div>
         {{-- FUNCTIONAL POSITION --}}
         <div class="tab-pane fade" id="functional" role="tabpanel">

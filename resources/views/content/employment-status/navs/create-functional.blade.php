@@ -4,16 +4,42 @@
   <input type="hidden" id="prevPositionHistoryId" name="positionhistoryid">
   <input type="hidden" name="employeeidentitynumber" class="employeeIdentityNumber">
   <div class="mb-3">
-    <label class="form-label">{{ lang('Position Category') }} <span class="text-danger">*</span></label>
-    <select class="form-select" id="homebasePositionCategory"></select>
+    <label class="form-label">{{ lang('Functional Type') }} <span class="text-danger">*</span></label>
+    <select class="form-select" id="functionalType">
+      <option value="">Select</option>
+      <option value="1">jabatan fungsional keahlian</option>
+      <option value="2">jabatan fungsional keterampilan</option>
+    </select>
   </div>
-  <div class="mb-3">
-    <label class="form-label">{{ lang('Position') }} <span class="text-danger">*</span></label>
-    <select class="form-select" id="homebasePosition" name="positionid"></select>
+  <div id="functionalSkill" class="d-none">
+    <div class="mb-3">
+      <label class="form-label">{{ lang('Functional Category') }} <span class="text-danger">*</span></label>
+      <select class="form-select">
+        <option value="">ahli pertama</option>
+        <option value="">ahli muda</option>
+        <option value="">ahli madya</option>
+        <option value="">ahli utama</option>
+      </select>
+    </div>
+    <div class="mb-3">
+      <label class="form-label">{{ lang('Functional Position') }} <span class="text-danger">*</span></label>
+      <select class="form-select">
+        <option value="">Auditor</option>
+        <option value="">Arsiparis</option>
+        <option value="">Pranata Keuangan</option>
+        <option value="">SDM Aparatur</option>
+      </select>
+    </div>
   </div>
-  <div class="mb-3">
-    <label class="form-label">{{ lang('Work Location') }}</label>
-    <input class="form-control" id="homebaseWorkLocationName" type="text" readonly>
+  <div id="functionalTalent" class="d-none">
+    <div class="mb-3">
+      <label class="form-label">{{ lang('Functional Position') }} <span class="text-danger">*</span></label>
+      <select class="form-select">
+        <option value="">Terampil</option>
+        <option value="">Mahir</option>
+        <option value="">Penyelia</option>
+      </select>
+    </div>
   </div>
   <div class="mb-3">
     <label class="form-label">{{ lang('Start Date') }} <span class="text-danger">*</span></label>
