@@ -1,5 +1,5 @@
 @extends('layouts/layoutMaster')
-@section('title', lang('Manage Basic Salary'))
+@section('title', lang('Manage Increase Salary'))
 
 @section('vendor-style')
 <link rel="stylesheet" href="{{ asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.css') }}">
@@ -152,7 +152,7 @@
 <div class="card">
   <div class="card-header d-flex justify-content-between">
     <div>
-      <h5>{{ lang('Basic Salary Employees') }}</h5>
+      <h5>{{ lang('Increase Salary Employees') }}</h5>
     </div>
     <div>
       <button class="btn btn-sm btn-success add-data"><i class="fas fa-plus"></i> {{ lang('Add Data') }}</button>
@@ -243,7 +243,7 @@
           </div>
           <div class="mb-2">
             <label class="form-label"></label>{{ lang('Expired Date') }} <span class="text-danger">*</span></label>
-            <input type="date" class="form-control" name="tanggal_berlaku_sk_gaji" id="expiredDate">
+            <input type="date" class="form-control" name="tanggal_berlaku_sk_gaji" id="expiredDate" value="{{ \Carbon\Carbon::now()->addYears(2)->format('Y-m-d') }}">
             <span class="invalid-feedback"></span>
           </div>
         </div>
