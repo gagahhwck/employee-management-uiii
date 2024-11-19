@@ -122,6 +122,7 @@
     "Employee Classification Details" : "Detail Klasifikasi Pegawai",
     "Academic Position": "Jabatan Akademik",
     "Functional Position": "Jabatan Fungsional",
+    "Functional Academic Position": "Jabatan Fungsional Akademik",
     "History of Employee Classification Details" : "Riwayat Detail Klasifikasi Pegawai",
     "previous upload": "Dokumen Sebelumnya",
     "Identity Card or Passport": "NIK",
@@ -235,7 +236,6 @@
     "Please continue filling in employee status (required)": "Silahkan lanjutkan mengisi status pegawai (wajib)",
     "Homebase": "Jabatan",
     "Delegation": "Penugasan",
-    "Fuctional Position": "Jabatan Fungsional",
     "Increase Salary Employee": "Kenaikan Gaji Pegawai",
     "Manage Increase Salary": "Kelola Kenaikan Gaji"
 }
