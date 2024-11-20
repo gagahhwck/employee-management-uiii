@@ -530,7 +530,7 @@
                     } else {
                         $total -= $gaji->nominal;
                     }
-                    @endphp
+                  @endphp
               @endforeach
               <td>{{ number_format($total, 0, ',','.') }}</td>
               <td>
@@ -583,7 +583,7 @@
                     } else {
                         $total -= $item->nominal;
                     }
-                    @endphp
+                  @endphp
                 @endforeach
                 <td>{{ number_format($total, 0, ',','.') }}</td>
               </tr>
