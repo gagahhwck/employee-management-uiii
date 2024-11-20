@@ -525,8 +525,12 @@
               @foreach ($item->gaji as $gaji)
                   <td>{{ number_format($gaji->nominal, 0, ',','.') }}</td>
                   @php
-                      $total += $gaji->nominal;
-                  @endphp
+                    if ($gaji->tipe_gaji_id == 1) {
+                        $total += $gaji->nominal;
+                    } else {
+                        $total -= $gaji->nominal;
+                    }
+                    @endphp
               @endforeach
               <td>{{ number_format($total, 0, ',','.') }}</td>
               <td>

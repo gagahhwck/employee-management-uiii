@@ -591,9 +591,9 @@
                       </td>
                       @php
                           if ($component->tipe_gaji_id == 1) {
-                              $total += $component->nominal;
+                            $total += $component->nominal;
                           } else {
-                              $total -= $component->nominal;
+                            $total -= $component->nominal;
                           }
                       @endphp
                   @endforeach
