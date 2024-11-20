@@ -574,14 +574,13 @@
                 @foreach ($item->gaji as $item)
                     <td>{{ number_format($item->nominal, 0, ',','.') }}</td>
                     @if ($item->tipe_gaji_id == 1)
-                      @php
+                    @php
+                    if ($item->tipe_gaji_id == 1) {
                         $total += $item->nominal;
-                      @endphp
-                    @elseif ($item->tipe_gaji_id == 2)
-                      @php
+                    } else {
                         $total -= $item->nominal;
-                      @endphp
-                    @endif
+                    }
+                    @endphp
                 @endforeach
                 <td>{{ number_format($total, 0, ',','.') }}</td>
               </tr>
