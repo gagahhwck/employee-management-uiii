@@ -4,12 +4,7 @@
   <input type="hidden" name="employeeidentitynumber" class="employeeIdentityNumber">
   <div class="mb-3">
     <label class="form-label">{{ lang('Functional Category') }} <span class="text-danger">*</span></label>
-    <select class="form-select">
-      <option value="">asisten ahli</option>
-      <option value="">lektor</option>
-      <option value="">lektor kepala</option>
-      <option value="">profesor</option>
-    </select>
+    <select class="form-select functional-category"></select>
   </div>
   <div class="row">
     <div class="col-md-6 col-lg-12">
