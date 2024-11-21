@@ -812,6 +812,7 @@
               functionalhistoryid : $('#prevFunctionalHistoryId').val(),
               activestatus: 0,
               enddate: new Date().toISOString().split('T')[0],
+              _method: 'PUT'
             },
             success: function(){
               toastr.success('Previous Functional Position has been successfully ended');
@@ -974,6 +975,7 @@
               functionalhistoryid : $('#prevFunctionalAcHistoryId').val(),
               activestatus: 0,
               enddate: new Date().toISOString().split('T')[0],
+              _method: 'PUT'
             },
             success: function(){
               toastr.success('Previous Functional Academic has been successfully ended');
