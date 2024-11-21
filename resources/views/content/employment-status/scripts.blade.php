@@ -208,7 +208,7 @@
           });
           // END DELEGATION
 
-          // START FUNCTIONAL
+          // START FUNCTIONAL EMPLOYEE
           $('#functional-category').select2(data_select2({
             placeholder: 'Select',
             url: apiUrl + '/d707940521a9c64579d7c70d7bf5089b/0/1',
@@ -220,6 +220,7 @@
             })
           }));
 
+          //  FUNCTIONAL POSITION
           $('#functional-category').change(function(){
             $('#functionalPositionId').select2(data_select2({
               placeholder: 'Select',
@@ -234,8 +235,36 @@
             }));
           });
 
+          // WORK LOCATION EMPLOYEE FUNCTIONAL
           $('#functionalPositionId').change(function(){
             $('#functional-work-location').val($(this).select2("data")[0].workLocationName);
+          });
+
+          // START FUNCTIONAL ACADEMIC
+          $('#functional-ac-category').select2(data_select2({
+            placeholder: 'Select',
+            url: apiUrl + '/d707940521a9c64579d7c70d7bf5089b/0/1',
+            callback: (response) => response.data.map(function(item) {
+                return {
+                    id: item.id,
+                    text: item.name,
+                }
+            })
+          }));
+
+          //  FUNCTIONAL POSITION
+          $('#functional-ac-category').change(function(){
+            $('#functionalAcPositionId').select2(data_select2({
+              placeholder: 'Select',
+              url: apiUrl + '/3dc0984f96abc8947f046c225c87e47e/{{ $orgverid->orgverid }}/0/' + $(this).val() + '/0/1',
+              callback: (response) => response.data.map(function(item) {
+                return {
+                    id: item.positionid,
+                    text: item.name,
+                    workLocationName: item.worklocationname
+                }
+              })
+            }));
           });
           // END FUNCTIONAL
 
@@ -320,6 +349,18 @@
           $('#functionalCategoryEmployee').html('');
         }
       });
+
+      // FUNCTIONAL CATEGORY ACAEMIC
+      $('#functionalCategoryAcademic').select2(data_select2({
+          placeholder: 'Select',
+          url: apiUrl + '/functional-category?functional_type_id=3',
+          callback: (response) => response.data.map(function(item) {
+              return {
+                  id: item.id,
+                  text: item.name,
+              }
+          })
+        }));
 
       // END FUNCTIONAL POSITION
 
@@ -749,7 +790,7 @@
         })
       });
 
-      // FUNCTIONAL FORM
+      // FUNCTIONAL EMPLOYEE FORM
       $('#form-functional-employee').submit(function(e){
         e.preventDefault();
         const form = $(this);
@@ -845,7 +886,7 @@
         });
       });
 
-      // EVIDANCE FUNCTIONAL
+      // EVIDANCE FUNCTIONAL EMPLOYEE
       $('#formEvidancefunctional').submit(function(e){
         e.preventDefault();
         const form = $(this);
@@ -885,6 +926,168 @@
             $('#functionalEvidanceModal').modal('hide');
             $('#evidance-functional-btn').addClass('disabled');
             $('#btn-add-functional').removeClass('disabled');
+          },
+          error: function(res){
+            Swal.close();
+            $.each((JSON.parse(res.responseText).data), function(i, e) {
+              toastr.error(e);
+              if (!$(form).find("[name='" + i + "']").hasClass('is-invalid')) {
+                $(form).find("[name='" + i + "']").addClass('is-invalid');
+                $(form).find("[name='" + i + "']").siblings('.invalid-feedback').html(e);
+                if ($(form).find("[name='" + i + "']").is(':radio')) {
+                    $(form).find("[name='" + i + "']").parent().parent()
+                        .siblings(
+                            '.invalid-feedback').html(e);
+                }
+                if ($(form).find("[name='" + i + "']").is(':checkbox')) {
+                    $(form).find("[name='" + i + "']").parent().parent()
+                        .siblings(
+                            '.invalid-feedback').html(e);
+                }
+                if (focus) {
+                    $(form).find("[name='" + i + "']").focus();
+                    focus = false;
+                }
+              }
+            });
+          }
+        })
+      });
+
+      // FUNCTIONAL EMPLOYEE FORM
+      $('#form-functional-academic').submit(function(e){
+        e.preventDefault();
+        const form = $(this);
+        const FunctionalAcademic = new FormData();
+        FunctionalAcademic.append('employeeidentitynumber', $('.employeeIdentityNumber').val());
+        FunctionalAcademic.append('positionid', $('#functionalAcPositionId').val());
+        FunctionalAcademic.append('functionalcategoryid', $('#functionalCategoryAcademic').val() ?? '');
+        FunctionalAcademic.append('startdate', $('#functionalStartdate').val());
+        FunctionalAcademic.append('activestatus', 1);
+        FunctionalAcademic.append('academicstatus', 1);
+        loading();
+        if ($('#prevFunctionalAcHistoryId').val()) {
+          $.ajax({
+            url: apiUrl + '/nonactive-functional-history',
+            type: 'POST',
+            data: {
+              functionalhistoryid : $('#prevFunctionalAcHistoryId').val(),
+              activestatus: 0,
+              enddate: new Date().toISOString().split('T')[0],
+            },
+            success: function(){
+              toastr.success('Previous Functional Academic has been successfully ended');
+            },
+            error: function(err){
+              toastr.error('Failed to end the previous position');
+            }
+          });
+        }
+        $.ajax({
+          url: apiUrl + '/employee-functional-history',
+          type: 'POST',
+          data: FunctionalAcademic,
+          contentType: false,
+          processData: false,
+          success: function(res){
+            $.ajax({
+              url: apiUrl + '/functional-history-mapping-document',
+              type: 'POST',
+              async: false,
+              data: {
+                functionalhistoryid: res.functionalhistoryid,
+                docid: $('#funcAcademicDocumentId').val()
+              },
+              success: function(){
+                Swal.close();
+                Swal.fire({
+                  position: "center",
+                  icon: "success",
+                  title: "Employee Functional Academic Successfully Added",
+                  showConfirmButton: false,
+                  timer: 1500
+                });
+                location.reload();
+              },
+              error: function(err){
+                Swal.close();
+                Swal.fire({
+                  position: "center",
+                  icon: "error",
+                  title: "Failed to add employee Functional Academic",
+                  showConfirmButton: false,
+                  timer: 1500
+                });
+              }
+            });
+          },
+          error: function(err){
+            Swal.close();
+            $.each((JSON.parse(err.responseText).data), function(i, e) {
+              toastr.error(e);
+              if (!$(form).find("[name='" + i + "']").hasClass('is-invalid')) {
+                $(form).find("[name='" + i + "']").addClass('is-invalid');
+                $(form).find("[name='" + i + "']").siblings('.invalid-feedback').html(e);
+                if ($(form).find("[name='" + i + "']").is(':radio')) {
+                    $(form).find("[name='" + i + "']").parent().parent()
+                        .siblings(
+                            '.invalid-feedback').html(e);
+                }
+                if ($(form).find("[name='" + i + "']").is(':checkbox')) {
+                    $(form).find("[name='" + i + "']").parent().parent()
+                        .siblings(
+                            '.invalid-feedback').html(e);
+                }
+                if (focus) {
+                    $(form).find("[name='" + i + "']").focus();
+                    focus = false;
+                }
+              }
+            });
+          }
+        });
+      });
+
+      // EVIDANCE FUNCTIONAL EMPLOYEE
+      $('#formEvidancefunctionalAcademic').submit(function(e){
+        e.preventDefault();
+        const form = $(this);
+        const FunctionalAcademicEvidance = new FormData();
+        FunctionalAcademicEvidance.append('name', $('#functionalAcEvidanceTitle').val());
+        FunctionalAcademicEvidance.append('employeeidentitynumber', $('#employeeIdentityNumber').val());
+        FunctionalAcademicEvidance.append('letternumber', $('#functionalAcEvidanceNumber').val());
+        FunctionalAcademicEvidance.append('startdate', $('#functionalAcEvidanceDate').val());
+        FunctionalAcademicEvidance.append('desc', $('#functionalAcEvidanceDesc').val());
+        if ($('#functionalAcEvidanceFile')[0].files.length > 0) {
+          FunctionalAcademicEvidance.append('url', $('#functionalAcEvidanceFile')[0].files[0]);
+        }
+        FunctionalAcademicEvidance.append('_method', 'post');
+        Swal.fire({
+          title: 'Loading...',
+          allowOutsideClick: false,
+          didOpen: () => {
+            Swal.showLoading()
+          },
+        });
+        $.ajax({
+          url: apiUrl + '/functional-history-document',
+          type: 'POST',
+          data: FunctionalAcademicEvidance,
+          contentType: false,
+          processData: false,
+          success: function(response){
+            Swal.close();
+            Swal.fire({
+              position: "center",
+              icon: "success",
+              title: response.message,
+              showConfirmButton: false,
+              timer: 1500
+            });
+            $('#funcAcademicDocumentId').val(response.docid);
+            $('#functionalAcEvidanceModal').modal('hide');
+            $('#evidance-functional-ac-btn').addClass('disabled');
+            $('#btn-function-ac').removeClass('disabled');
           },
           error: function(res){
             Swal.close();

@@ -133,6 +133,9 @@
 {{-- MODAL HOMEBASE EVIDANCE --}}
 @include('content.employment-status.modals.homebase-evidance')
 
+{{-- FUNCTIONAL ACADEMIC EVIDANCE MODAL --}}
+@include('content.employment-status.modals.functional-ac-evidance')
+
 {{-- FUNCTIONAL EVIDANCE MODAL --}}
 @include('content.employment-status.modals.functional-evidance')
 
