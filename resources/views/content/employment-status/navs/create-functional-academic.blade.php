@@ -1,6 +1,6 @@
 <form id="form-functional-academic" method="post">
   @csrf
-  <input type="text" name="docid" id="funcAcademicDocumentId">
+  <input type="hidden" name="docid" id="funcAcademicDocumentId">
   <input type="hidden" id="prevFunctionalAcHistoryId" name="functionalhistoryid">
   <input type="hidden" name="employeeidentitynumber" class="employeeIdentityNumber">
   <div class="row">

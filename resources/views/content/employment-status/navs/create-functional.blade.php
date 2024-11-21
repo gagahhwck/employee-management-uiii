@@ -1,7 +1,7 @@
 <form id="form-functional-employee" method="post">
   @csrf
   <input type="hidden" name="docid" id="functionalDocumentId">
-  <input type="text" id="prevFunctionalHistoryId" name="functionalhistoryid">
+  <input type="hidden" id="prevFunctionalHistoryId" name="functionalhistoryid">
   <input type="hidden" name="employeeidentitynumber" class="employeeIdentityNumber">
   <div class="row">
     <div class="col-md-4">
