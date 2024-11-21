@@ -339,73 +339,25 @@
     });
 
     $('#btn-download').click(function() {
-        loading();
-        let periode_id = $(this).data('periode_id');
-        $.ajax({
-            url: apiUrl + '/periode-penggajian',
-            type: 'POST',
-            data: { id: periode_id, status: 5 },
-            success: function(response) {
-                let penggajian = response.data.penggajian;
-                let ajaxRequests = [];
-
-                $.each(penggajian, function(index, value) {
-                    ajaxRequests.push(
-                        $.ajax({
-                            url: apiUrl + '/penggajian',
-                            type: 'POST',
-                            data: {
-                                id: value.id,
-                                periode_penggajian_id: value.periode_penggajian_id,
-                                user_id: value.user_id,
-                                status: 4
-                            }
-                        })
-                    );
-                });
-
-                // Gunakan Promise.all untuk menunggu semua permintaan selesai
-                Promise.all(ajaxRequests)
-                    .then(function(responses) {
-                        Swal.close();
-                        console.log('Semua permintaan berhasil:', responses);
-                        Swal.fire({
-                            position: "center",
-                            icon: "success",
-                            title: "Download Excel successfully",
-                            text: "Payroll will ready to processing tax",
-                            showConfirmButton: false,
-                            timer: 1500
-                        });
-                        $('#btn-finish').removeClass('disabled');
-                    })
-                    .catch(function(errors) {
-                        console.log('Beberapa permintaan gagal:', errors);
-                        Swal.close();
-                        toastr.error('Beberapa data gagal disetujui');
-                    });
-            },
-            error: function(error) {
-                Swal.close();
-                console.log('Gagal mendapatkan periode penggajian:', error);
-                toastr.error('Gagal mendapatkan periode penggajian');
-            }
-        });
+      $('#btn-finish').removeClass('disabled');
     });
 
-
     $('#btn-finish').click(function(){
-      Swal.fire({
-        position: "center",
-        icon: "success",
-        title: "Process Validation Payroll Complete",
-        text: "Payroll will processing by finance team",
-        showConfirmButton: false,
-        timer: 1500
+      loading();
+      $.ajax({
+        url: apiUrl + '/review-periode/' + $(this).data('periode_id'),
+        type: 'POST',
+        success: function(response){
+          Swal.fire({
+            position: "center",
+            icon: "success",
+            title: response.message,
+            showConfirmButton: false,
+            timer: 1500
+          });
+          location.href = baseUrl + '/';
+        }
       });
-      setTimeout(function() {
-        location.href = baseUrl + '/';
-      }, 1500);
     });
 
 
@@ -552,7 +504,7 @@
     <!-- review -->
     <div id="payroll-review" class="content">
       <div class="text-end mb-3">
-        <a class="btn btn-sm btn-success" id="btn-download" type="button" data-periode_id="{{ request('periode_penggajian_id') }}" href="{{ request('periode_penggajian_id') ? route('payroll.export-excel', request('periode_penggajian_id')) : '' }}?periode_penggajian_id={{ request('periode_penggajian_id') }}">{{ lang('Download Excel') }}</a>
+        <a class="btn btn-sm btn-success" id="btn-download" type="button" href="{{ request('periode_penggajian_id') ? route('payroll.export-excel', request('periode_penggajian_id')) : '' }}?periode_penggajian_id={{ request('periode_penggajian_id') }}">{{ lang('Download Excel') }}</a>
       </div>
       @if (request('periode_penggajian_id'))
         <div class="table-responsive mb-2 sticky-cols-container">
@@ -597,7 +549,7 @@
         </div>
         <div class="text-center">
           @include('_partials.pagination', ['paginator' => $previews])
-          <button class="btn btn-sm btn-success disabled" id="btn-finish" type="button">{{ lang('Finish') }}</button>
+          <button class="btn btn-sm btn-success disabled" id="btn-finish" data-periode_id="{{ request('periode_penggajian_id') }}" type="button">{{ lang('Finish') }}</button>
         </div>
       @endif
     </div>
