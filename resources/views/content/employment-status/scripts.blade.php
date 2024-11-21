@@ -797,9 +797,9 @@
         const Functional = new FormData();
         Functional.append('employeeidentitynumber', $('.employeeIdentityNumber').val());
         Functional.append('positionid', $('#functionalPositionId').val());
-        Functional.append('functionaltypeid', $('#functionalType').val());
+        Functional.append('functionaltypeid', $('#functionalType').val() ?? '');
         Functional.append('functionalcategoryid', $('#functionalCategoryEmployee').val() ?? '');
-        Functional.append('functionalpositionid', $('#functionalPositionSkill').val() ?? $('#functionalPositionTalent').val());
+        Functional.append('functionalid', $('#functionalPositionSkill').val() ?? $('#functionalPositionTalent').val());
         Functional.append('startdate', $('#functionalStartdate').val());
         Functional.append('activestatus', 1);
         Functional.append('academicstatus', 0);
