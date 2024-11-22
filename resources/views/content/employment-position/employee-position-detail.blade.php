@@ -44,8 +44,6 @@
 @section('page-script')
     <script>
       $(document).ready(function() {
-        table_datatable('#table-position-history');
-
         $('.detail-position').click(function(){
           Swal.fire({
             title: 'Loading...',
@@ -96,7 +94,10 @@
     <li class="breadcrumb-item">
       <a href="javascript:void(0);">{{ lang('Organizational Structure') }}</a>
     </li>
-    <li class="breadcrumb-item active">{{ lang('Manage Employee Positions') }}</li>
+    <li class="breadcrumb-item">
+      <a href="{{ route('organizational-structure.struktur-organisasi') }}">{{ lang('Manage Employee Positions') }}</a>
+    </li>
+    <li class="breadcrumb-item active">{{ lang('Detail Positions') }}</li>
   </ol>
 </nav>
 <div class="card">
@@ -132,12 +133,15 @@
           <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#nav-structurals">{{ lang('Structural') }}</button>
         </li>
         <li class="nav-item">
+          <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#nav-functionals">{{ lang('Functional') }}</button>
+        </li>
+        <li class="nav-item">
           <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#nav-delegations">{{ lang('Delegation') }}</button>
         </li>
       </ul>
       <div class="tab-content">
         <div class="tab-pane fade show active" id="nav-positions" role="tabpanel">
-          <table class="table table-hover table-striped" id="table-position-history">
+          <table class="table table-hover table-striped ">
             <thead class="table-dark">
               <tr>
                 <th>{{ lang('No') }}</th>
@@ -176,7 +180,7 @@
           </table>
         </div>
         <div class="tab-pane fade" id="nav-structurals" role="tabpanel">
-          <table class="table table-hover table-striped" id="table-position-history">
+          <table class="table table-hover table-striped">
             <thead class="table-dark">
               <tr>
                 <th>{{ lang('No') }}</th>
@@ -214,8 +218,55 @@
             </tbody>
           </table>
         </div>
+        <div class="tab-pane fade" id="nav-functionals" role="tabpanel">
+          <table class="table table-hover table-striped ">
+            <thead class="table-dark">
+              <tr>
+                <th>{{ lang('No') }}</th>
+                <th>{{ lang('Functional Position') }}</th>
+                <th>{{ lang('Functional') }}</th>
+                <th>{{ lang('Functional Type') }}</th>
+                <th>{{ lang('Functional Category') }}</th>
+                <th>{{ lang('SK Document') }}</th>
+                <th>{{ lang('Work Start Date') }}</th>
+                <th>{{ lang('Active Status') }}</th>
+                <th>{{ lang('Action') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @forelse ($functional_history as $data)
+              <tr>
+                <td>{{ no($functional_history, $loop) }}</td>
+                <td>{{ $data->academic_status == '1' ? lang('Functional Academic') : lang('Functional Employee') }}</td>
+                <td>{{ $data->functional->name ?? '-' }}</td>
+                <td>{{ $data->functional_type->name ?? '-' }}</td>
+                <td>{{ $data->functional_category->name ?? '-' }}</td>
+                <td>
+                  @if ($data->functional_document)
+                    <a class="btn mx-0" href="{{ $data->functional_document->humanresource_document->url }}" data-fancybox><i class="text-secondary fas fa-file"></i></a>
+                  @else
+                  -
+                  @endif
+                </td>
+                <td>{{ date('d M Y', strtotime($data->start_date)) }}</td>
+                <td>{!! $data->active_status == 1 ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}</td>
+                <td>
+                  <button class="btn detail-functional"
+                  data-id="{{ $data->id }}">
+                    <i class="text-info fas fa-info-circle"></i>
+                  </button>
+                </td>
+              </tr>
+              @empty
+              <tr>
+                <td colspan="8" class="text-center">{{ lang('No Data Available') }}</td>
+              </tr>
+              @endforelse
+            </tbody>
+          </table>
+        </div>
         <div class="tab-pane fade" id="nav-delegations" role="tabpanel">
-          <table class="table table-hover table-striped" id="table-position-history">
+          <table class="table table-hover table-striped ">
             <thead class="table-dark">
               <tr>
                 <th>{{ lang('No') }}</th>

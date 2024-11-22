@@ -77,6 +77,7 @@ Route::group(['middleware' => ['web', 'auth']], function () {
 
   Route::get('/struktur-organisasi/kelola-posisi', [EmploymentPositionController::class, 'index'])->name('organizational-structure.struktur-organisasi');
   Route::get('/struktur-organisasi/kelola-posisi/kelola-data-pegawai', [EmploymentPositionController::class, 'create'])->name('organizational-structure.create-employee-position');
+  Route::get('/struktur-organisasi/kelola-posisi/sotk-pegawai/{employee_identify}', [EmploymentPositionController::class, 'show'])->name('organizational-structure.employee-position-sotk');
 
   Route::resource('data-pegawai', ManagementEmployeeController::class)->name('index', 'employee-data.data-pegawai');
   Route::post('/employee-education', [ManagementEmployeeController::class, 'employee_education'])->name('employee-education.store');
@@ -109,7 +110,6 @@ Route::group(['middleware' => ['web', 'auth']], function () {
   Route::resource('struktur-organisasi', StructurOrganizationController::class)->name('index', 'organizational-structure.data-sotk.index');
   Route::get('/struktur-organisasi/data-sotk/detail-bagan', [StructurOrganizationController::class, 'detail_chart'])->name('organizational-structure.detail-chart');
   Route::get('/kelola-posisi/kelola-data-pegawai/{employee_identify}', [StructurOrganizationController::class, 'update_employee_position'])->name('organizational-structure.update-employee-position');
-  Route::get('/kelola-posisi/sotk-pegawai/{employee_identify}', [StructurOrganizationController::class, 'employee_position_sotk'])->name('organizational-structure.employee-position-sotk');
 
   Route::resource('/kelola-komponen-pegawai', ManagementPayrollController::class)->name('index', 'payroll.configuration.manage-component-employee');
   Route::get('/pengaturan-penggajian', [ManagementPayrollController::class, 'setup_payroll'])->name('payroll.setup-payroll');

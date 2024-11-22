@@ -21,9 +21,9 @@
   </div>
   <div class="mb-3 d-flex justify-content-between">
     <label class="form-label align-content-center">{{ lang('Evidance Upload') }}</label>
-    <button class="btn btn-sm btn-success evidance-struktural-btn" data-bs-toggle="modal" data-bs-target="#strukturalEvidanceModal" type="button">add file</button>
+    <button class="btn btn-sm btn-success" id="evidance-struktural-btn" data-bs-toggle="modal" data-bs-target="#strukturalEvidanceModal" type="button">add file</button>
   </div>
   <div class="text-center">
-    <button class="btn btn-sm btn-success btn-struktural" type="submit">{{ lang('Save') }}</button>
+    <button class="btn btn-sm btn-success disabled" id="btn-add-struktural" type="submit">{{ lang('Save') }}</button>
   </div>
 </form>
