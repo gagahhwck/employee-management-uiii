@@ -18,7 +18,7 @@
 @endsection
 
 @section('page-script')
-@include('content.employment-status.scripts')
+@include('content.employment-position.scripts')
 @endsection
 
 @section('content')
@@ -107,23 +107,23 @@
       <div class="tab-content">
         {{-- HOMEBASE --}}
         <div class="tab-pane fade show active" id="homebase" role="tabpanel">
-          @include('content.employment-status.navs.create-homebase')
+          @include('content.employment-position.navs.create-homebase')
         </div>
         {{-- STRUCTURE POSITION --}}
         <div class="tab-pane fade" id="structure" role="tabpanel">
-          @include('content.employment-status.navs.create-structure')
+          @include('content.employment-position.navs.create-structure')
         </div>
         {{-- FUNCTIONAL POSITION --}}
         <div class="tab-pane fade" id="functional-academic" role="tabpanel">
-          @include('content.employment-status.navs.create-functional-academic')
+          @include('content.employment-position.navs.create-functional-academic')
         </div>
         {{-- FUNCTIONAL POSITION --}}
         <div class="tab-pane fade" id="functional" role="tabpanel">
-          @include('content.employment-status.navs.create-functional')
+          @include('content.employment-position.navs.create-functional')
         </div>
         {{-- DELEGATION --}}
         <div class="tab-pane fade" id="delegation" role="tabpanel">
-          @include('content.employment-status.navs.create-delegation')
+          @include('content.employment-position.navs.create-delegation')
         </div>
       </div>
     </div>
@@ -131,18 +131,18 @@
 </div>
 
 {{-- MODAL HOMEBASE EVIDANCE --}}
-@include('content.employment-status.modals.homebase-evidance')
+@include('content.employment-position.modals.homebase-evidance')
 
 {{-- FUNCTIONAL ACADEMIC EVIDANCE MODAL --}}
-@include('content.employment-status.modals.functional-ac-evidance')
+@include('content.employment-position.modals.functional-ac-evidance')
 
 {{-- FUNCTIONAL EVIDANCE MODAL --}}
-@include('content.employment-status.modals.functional-evidance')
+@include('content.employment-position.modals.functional-evidance')
 
 {{-- STRUKTURAL EVIDANCE MODAL --}}
-@include('content.employment-status.modals.struktural-evidance')
+@include('content.employment-position.modals.struktural-evidance')
 
 {{-- DELEGATION EVIDANCE MODAL --}}
-@include('content.employment-status.modals.delegation-evidance')
+@include('content.employment-position.modals.delegation-evidance')
 
 @endsection
