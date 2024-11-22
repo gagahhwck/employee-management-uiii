@@ -3,26 +3,7 @@
   <input type="hidden" name="docid" id="functionalDocumentId">
   <input type="hidden" id="prevFunctionalHistoryId" name="functionalhistoryid">
   <input type="hidden" name="employeeidentitynumber" class="employeeIdentityNumber">
-  <div class="row">
-    <div class="col-md-4">
-      <div class="mb-3">
-        <label class="form-label">{{ lang('Position Category') }} <span class="text-danger">*</span></label>
-        <select class="form-select" id="functional-category"></select>
-      </div>
-    </div>
-    <div class="col-md-4">
-      <div class="mb-3">
-        <label class="form-label">{{ lang('Position') }} <span class="text-danger">*</span></label>
-        <select class="form-select" id="functionalPositionId" name="positionid"></select>
-      </div>
-    </div>
-    <div class="col-md-4">
-      <div class="mb-3">
-        <label class="form-label">{{ lang('Work Location') }}</label>
-        <input class="form-control" type="text" id="functional-work-location" disabled>
-      </div>
-    </div>
-  </div>
+  <input type="hidden" name="positionid" id="functionalPositionId">
   <div class="mb-3">
     <label class="form-label">{{ lang('Functional Type') }} <span class="text-danger">*</span></label>
     <select class="form-select" id="functionalType" name="functionaltypeid"></select>

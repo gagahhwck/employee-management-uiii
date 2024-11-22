@@ -45,6 +45,7 @@
                   url : apiUrl + '/77a5b48a29591d1639eb4d02ed7fc07b/' + selectedUsrId,
                   type: 'GET',
                   success: function(response) {
+                    data = response.Data[0];
                     $('.position-delegation').removeClass('d-none');
                     $('.expanded-card-trigger').removeClass('d-none');
                     if (response.Data[0].employment_type_id == 1) {
@@ -66,6 +67,8 @@
                     $('.employee-nrp').val(response.Data[0].identify_number);
                     $('.employeeIdentityNumber').val(response.Data[0].employee_identity_number);
                     $('#structural-position').val(response.Data[0].stucturalpositionname);
+                    $('#functionalPositionId').val(response.Data[0].positionid);
+                    $('#functionalAcPositionId').val(response.Data[0].positionid);
                     // POSITION HISTORY
                     $.ajax({
                       url: apiUrl + '/54a1ed72613fe023c6d66921ee66844f/0/'+ selectedUsrId +'/0/1',
@@ -208,66 +211,6 @@
           });
           // END DELEGATION
 
-          // START FUNCTIONAL EMPLOYEE
-          $('#functional-category').select2(data_select2({
-            placeholder: 'Select',
-            url: apiUrl + '/d707940521a9c64579d7c70d7bf5089b/0/1',
-            callback: (response) => response.data.map(function(item) {
-                return {
-                    id: item.id,
-                    text: item.name,
-                }
-            })
-          }));
-
-          //  FUNCTIONAL POSITION
-          $('#functional-category').change(function(){
-            $('#functionalPositionId').select2(data_select2({
-              placeholder: 'Select',
-              url: apiUrl + '/3dc0984f96abc8947f046c225c87e47e/{{ $orgverid->orgverid }}/0/' + $(this).val() + '/0/1',
-              callback: (response) => response.data.map(function(item) {
-                return {
-                    id: item.positionid,
-                    text: item.name,
-                    workLocationName: item.worklocationname
-                }
-              })
-            }));
-          });
-
-          // WORK LOCATION EMPLOYEE FUNCTIONAL
-          $('#functionalPositionId').change(function(){
-            $('#functional-work-location').val($(this).select2("data")[0].workLocationName);
-          });
-
-          // START FUNCTIONAL ACADEMIC
-          $('#functional-ac-category').select2(data_select2({
-            placeholder: 'Select',
-            url: apiUrl + '/d707940521a9c64579d7c70d7bf5089b/0/1',
-            callback: (response) => response.data.map(function(item) {
-                return {
-                    id: item.id,
-                    text: item.name,
-                }
-            })
-          }));
-
-          //  FUNCTIONAL POSITION
-          $('#functional-ac-category').change(function(){
-            $('#functionalAcPositionId').select2(data_select2({
-              placeholder: 'Select',
-              url: apiUrl + '/3dc0984f96abc8947f046c225c87e47e/{{ $orgverid->orgverid }}/0/' + $(this).val() + '/0/1',
-              callback: (response) => response.data.map(function(item) {
-                return {
-                    id: item.positionid,
-                    text: item.name,
-                    workLocationName: item.worklocationname
-                }
-              })
-            }));
-          });
-          // END FUNCTIONAL
-
       // EVIDANCE HOMEBASE TYPE
       $('#homebaseEvidanceType').select2(data_select2({
         placeholder: 'Select',
@@ -294,7 +237,7 @@
         })
       }));
 
-      //  FUNCTIONAL POSITION
+      //  FUNCTIONAL TYPE POSITION
       $('#functionalType').select2(data_select2({
         placeholder: 'Select',
         url: apiUrl + '/functional-type',
@@ -306,7 +249,7 @@
         })
       }));
 
-      // FUNCTIONAL TYPE
+      // FUNCTIONAL CATEGORY EMPLOYEE
       $('#functionalType').change(function(){
         $('#functionalCategoryEmployee').select2(data_select2({
           placeholder: 'Select',
@@ -361,7 +304,6 @@
               }
           })
         }));
-
       // END FUNCTIONAL POSITION
 
       // HOMEBASE / JABATAN FORM

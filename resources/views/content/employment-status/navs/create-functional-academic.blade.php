@@ -3,20 +3,7 @@
   <input type="hidden" name="docid" id="funcAcademicDocumentId">
   <input type="hidden" id="prevFunctionalAcHistoryId" name="functionalhistoryid">
   <input type="hidden" name="employeeidentitynumber" class="employeeIdentityNumber">
-  <div class="row">
-    <div class="col-md-6">
-      <div class="mb-3">
-        <label class="form-label">{{ lang('Position Category') }} <span class="text-danger">*</span></label>
-        <select class="form-select" id="functional-ac-category"></select>
-      </div>
-    </div>
-    <div class="col-md-6">
-      <div class="mb-3">
-        <label class="form-label">{{ lang('Position') }} <span class="text-danger">*</span></label>
-        <select class="form-select" id="functionalAcPositionId" name="positionid"></select>
-      </div>
-    </div>
-  </div>
+  <input type="hidden" name="positionid" id="functionalAcPositionId">
   <div class="mb-3">
     <label class="form-label">{{ lang('Functional Category') }} <span class="text-danger">*</span></label>
     <select class="form-select" id="functionalCategoryAcademic" name="functionalcategoryid"></select>
