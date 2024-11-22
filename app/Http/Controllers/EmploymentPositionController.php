@@ -29,7 +29,7 @@ class EmploymentPositionController extends Controller
       $status_histories = json_decode(http_request('get', '/54a1ed72613fe023c6d66921ee66844f/1/'.$employee_identify, request()->all()))->data;
       $status_structurals = json_decode(http_request('get', '/54a1ed72613fe023c6d66921ee66844f/2/'.$employee_identify, request()->all()))->data;
       $status_delegations = json_decode(http_request('get', '/2200e114e171737b3588a912a77db23d/0/'.$employee_identify.'/1', request()->all()))->data;
-      $functional_history = json_decode(http_request('get', '/employee-functional-history', array_merge(['include' => 'functional,functionalCategory,functionalType,employee','employeeidentitynumber' => $employee_identify])))->data;
+      $functional_history = json_decode(http_request('get', '/employee-functional-history', array_merge(['include' => 'functional,functionalCategory,functionalType,employee,functional_document.humanresource_document','employeeidentitynumber' => $employee_identify])))->data;
       return view('content.employment-status.employee-position-detail', compact('personal','status_histories','status_structurals','status_delegations', 'functional_history'));
     }
 }

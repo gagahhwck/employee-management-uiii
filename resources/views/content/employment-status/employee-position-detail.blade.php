@@ -224,6 +224,7 @@
                 <th>{{ lang('Functional') }}</th>
                 <th>{{ lang('Functional Type') }}</th>
                 <th>{{ lang('Functional Category') }}</th>
+                <th>{{ lang('SK Document') }}</th>
                 <th>{{ lang('Work Start Date') }}</th>
                 <th>{{ lang('Active Status') }}</th>
                 <th>{{ lang('Action') }}</th>
@@ -237,11 +238,17 @@
                 <td>{{ $data->functional->name ?? '-' }}</td>
                 <td>{{ $data->functional_type->name ?? '-' }}</td>
                 <td>{{ $data->functional_category->name ?? '-' }}</td>
+                <td>
+                  @if ($data->functional_document)
+                    <a class="btn mx-0" href="{{ $data->functional_document->humanresource_document->url }}" data-fancybox><i class="text-secondary fas fa-file"></i></a>
+                  @else
+                  -
+                  @endif
+                </td>
                 <td>{{ date('d M Y', strtotime($data->start_date)) }}</td>
                 <td>{!! $data->active_status == 1 ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}</td>
                 <td>
-                  <button class="btn detail-position"
-                  data-employee_indentity="{{ $data->employee_identity_number }}"
+                  <button class="btn detail-functional"
                   data-id="{{ $data->id }}">
                     <i class="text-info fas fa-info-circle"></i>
                   </button>
