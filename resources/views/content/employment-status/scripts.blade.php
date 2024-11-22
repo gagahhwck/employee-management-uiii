@@ -59,7 +59,7 @@
                       $('.functional-academic').addClass('disabled');
                       $('.functional-employment').removeClass('disabled');
                     }
-                    $('#employeePositionHistory').attr('href', baseUrl + '/kelola-posisi/sotk-pegawai/'+ response.Data[0].identify_number);
+                    $('#employeePositionHistory').attr('href', baseUrl + '/struktur-organisasi/kelola-posisi/sotk-pegawai/'+ response.Data[0].identify_number);
                     $('#employeePositionHistory').removeClass('disabled');
                     $('.employee-classification').val(response.Data[0].employee_status);
                     $('.employee-position').val(response.Data[0].positionname);
