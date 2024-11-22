@@ -94,7 +94,10 @@
     <li class="breadcrumb-item">
       <a href="javascript:void(0);">{{ lang('Organizational Structure') }}</a>
     </li>
-    <li class="breadcrumb-item active">{{ lang('Manage Employee Positions') }}</li>
+    <li class="breadcrumb-item">
+      <a href="{{ route('organizational-structure.struktur-organisasi') }}">{{ lang('Manage Employee Positions') }}</a>
+    </li>
+    <li class="breadcrumb-item active">{{ lang('Detail Positions') }}</li>
   </ol>
 </nav>
 <div class="card">
