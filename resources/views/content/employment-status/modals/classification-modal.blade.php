@@ -93,29 +93,29 @@
               <div class="row" id="evidanceForm">
                 <div class="col-md-6">
                   <div class="mb-2">
-                    <label class="form-label">{{ lang('Evidance').' '.lang('Title') }} <span class="text-danger">*</span></label>
-                    <input class="form-control" type="text" name="name" id="classificationEvidanceTitle" placeholder="{{ lang('EVIDANCE TITLE') }}" oninput="this.value = this.value.toUpperCase()">
+                    <label class="form-label">{{ lang('Evidence').' '.lang('Title') }} <span class="text-danger">*</span></label>
+                    <input class="form-control" type="text" name="name" id="classificationEvidanceTitle" placeholder="{{ lang('Evidence TITLE') }}" oninput="this.value = this.value.toUpperCase()">
                   </div>
                   <div class="mb-2">
-                    <label class="form-label">{{ lang('Evidance').' '.lang('Number') }} <span class="text-danger">*</span></label>
-                    <input class="form-control" type="text" name="number" id="classificationEvidanceNumber" placeholder="{{ lang('EVIDANCE NUMBER') }}" oninput="this.value = this.value.toUpperCase()">
+                    <label class="form-label">{{ lang('Evidence').' '.lang('Number') }} <span class="text-danger">*</span></label>
+                    <input class="form-control" type="text" name="number" id="classificationEvidanceNumber" placeholder="{{ lang('Evidence NUMBER') }}" oninput="this.value = this.value.toUpperCase()">
                   </div>
                   <div class="mb-2">
-                    <label class="form-label">{{ lang('Evidance').' '.lang('Type') }} <span class="text-danger">*</span></label>
+                    <label class="form-label">{{ lang('Evidence').' '.lang('Type') }} <span class="text-danger">*</span></label>
                     <select class="form-select" name="docsubtypemappingid" id="classificationEvidanceType"></select>
                   </div>
                 </div>
                 <div class="col-md-6">
                   <div class="mb-2">
-                    <label class="form-label">{{ lang('Evidance').' '.lang('Date') }}</label>
+                    <label class="form-label">{{ lang('Evidence').' '.lang('Date') }}</label>
                     <input class="form-control" type="date" name="start_date" id="classificationEvidanceDate">
                   </div>
                   <div class="mb-2">
-                    <label class="form-label">{{ lang('Evidance') }} <span class="text-danger">*</span></label>
+                    <label class="form-label">{{ lang('Evidence') }} <span class="text-danger">*</span></label>
                     <input class="form-control" type="file" name="url" id="classificationEvidanceFile">
                   </div>
                   <div class="mb-2">
-                    <label class="form-label">{{ lang('Evidance').' '.lang('Description') }}</label>
+                    <label class="form-label">{{ lang('Evidence').' '.lang('Description') }}</label>
                     <textarea class="form-control" name="desc" id="classificationEvidanceDesc"></textarea>
                   </div>
                 </div>

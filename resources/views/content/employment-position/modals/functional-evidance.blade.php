@@ -12,26 +12,26 @@
             <div class="row">
               <div class="col-md-6">
                 <div class="mb-3">
-                  <label class="form-label">{{ lang('Evidance Title') }} <span class="text-danger">*</span></label>
-                  <input class="form-control" type="text" name="name" id="functionalEvidanceTitle" placeholder="{{ lang('EVIDANCE TITLE') }}" oninput="this.value = this.value.toUpperCase()">
+                  <label class="form-label">{{ lang('Evidence Title') }} <span class="text-danger">*</span></label>
+                  <input class="form-control" type="text" name="name" id="functionalEvidanceTitle" placeholder="{{ lang('Evidence TITLE') }}" oninput="this.value = this.value.toUpperCase()">
                 </div>
                 <div class="mb-3">
-                  <label class="form-label">{{ lang('Evidance Number') }} <span class="text-danger">*</span></label>
-                  <input class="form-control" type="text" name="letternumber" id="functionalEvidanceNumber" placeholder="{{ lang('EVIDANCE NUMBER') }}" oninput="this.value = this.value.toUpperCase()">
+                  <label class="form-label">{{ lang('Evidence Number') }} <span class="text-danger">*</span></label>
+                  <input class="form-control" type="text" name="letternumber" id="functionalEvidanceNumber" placeholder="{{ lang('Evidence NUMBER') }}" oninput="this.value = this.value.toUpperCase()">
                 </div>
               </div>
               <div class="col-md-6">
                 <div class="mb-3">
-                  <label class="form-label">{{ lang('Evidance Date') }} <span class="text-danger">*</span></label>
+                  <label class="form-label">{{ lang('Evidence Date') }} <span class="text-danger">*</span></label>
                   <input class="form-control" type="date" name="start_date" id="functionalEvidanceDate" value="{{ date('Y-m-d') }}">
                 </div>
                 <div class="mb-3">
-                  <label class="form-label">{{ lang('Evidance') }} <span class="text-danger">*</span></label>
+                  <label class="form-label">{{ lang('Evidence') }} <span class="text-danger">*</span></label>
                   <input class="form-control" type="file" name="url" id="functionalEvidanceFile">
                 </div>
               </div>
               <div class="mb-3">
-                <label class="form-label">{{ lang('Evidance Description') }}</label>
+                <label class="form-label">{{ lang('Evidence Description') }}</label>
                 <textarea class="form-control" name="desc" id="functionalEvidanceDesc"></textarea>
               </div>
             </div>

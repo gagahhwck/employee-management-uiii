@@ -26,7 +26,7 @@
   </div>
   <div class="mb-3">
     <div class="d-flex justify-content-between">
-      <label class="form-label">{{ lang('Evidance Upload') }}</label>
+      <label class="form-label">{{ lang('Evidence Upload') }}</label>
       <button class="btn btn-sm btn-success evidance-struktural-btn" type="button" data-employee_idenfify="{{ $structure_history->employeeidentitycardnumber }}">{{ lang('Add file') }}</button>
     </div>
   </div>

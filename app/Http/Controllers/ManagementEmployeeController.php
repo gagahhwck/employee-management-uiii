@@ -2,7 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Exports\EmployeeRecapExport;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Maatwebsite\Excel\Facades\Excel;
 
 class ManagementEmployeeController extends Controller
 {
@@ -122,5 +125,27 @@ class ManagementEmployeeController extends Controller
     $data['personal_document_id'] = $document->id;
     $bank = http_request('post', '/4b5d69e584f72e529157af82ab9a94d8', $data);
     return response()->json($bank->json(), $bank->status());
+  }
+
+  public function export()
+  {
+    $response = json_decode(http_request('get', '/employees', array_merge(['include' => 'position_history.position,position_structural_history.position,position_delegation_history.position,employment_status_history.employment_status','active_status' => '1', 'get_all' => 'true'], request()->all())));
+    if ($response && isset($response->data)) {
+      $employees = collect($response->data)->map(function($employee){
+        $work_start_date = Carbon::parse($employee->work_start_date)->diff(Carbon::now());
+        return [
+          'fullname'                    => ucwords(strtolower($employee->fullname)),
+          'nrp'                         => $employee->employment_status_history?->employee_identify_number,
+          'place_and_birth_date'        => ucwords(strtolower($employee->birth_place)).', '.date('d M Y', strtotime($employee->birth_date)),
+          'employee_classification'     => ucwords(strtolower($employee->employment_status_history?->employment_status->detail_name)),
+          'position'                    => ucwords(strtolower($employee->position_history?->position->detail_name)),
+          'structural_position'         => ucwords(strtolower($employee->position_structural_history?->position->detail_name)),
+          'delegation_position'         => ucwords(strtolower($employee->position_delegation_history?->position->detail_name)),
+          'periode_employment'          => $work_start_date?->y .' '.lang('Year').' '.$work_start_date?->m.' '.lang('Month').' '.$work_start_date?->d.' '.lang('Day')
+        ];
+      });
+      return Excel::download(new EmployeeRecapExport($employees), 'Recap Employees '.date('d M Y').'.xlsx');
+    }
+    return response()->json(['message' => 'Data not found'], 404);
   }
 }
