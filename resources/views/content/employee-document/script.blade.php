@@ -431,7 +431,6 @@
     let docsupportid = getQueryParameter('docsupportid');
     $('#approvalData').click(function(){
       let user = $(this).data('user');
-      console.log(user);
       loading();
       $.ajax({
         url: apiUrl + '/20764598aa9148dd2e81dff88ab7e247/0/' + (doccategoryid ? doccategoryid : 0) + '/' + (doctypeid ? doctypeid : 0) + '/' + (docsupportid ? docsupportid : 0) + '/' + (worklocationid ? worklocationid : 0),
@@ -440,7 +439,6 @@
           Swal.close();
           console.log(res);
           $.each(res.data, function(index, item){
-            // Process each item here
             console.log(item);
           });
         }
