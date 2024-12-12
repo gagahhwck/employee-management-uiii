@@ -46,16 +46,13 @@
     <li class="breadcrumb-item">
       <a href="{{ route('home') }}">{{ lang('Home') }}</a>
     </li>
-    <li class="breadcrumb-item">
-      <a href="javascript:void(0);">{{ lang('Employee Documents') }}</a>
-    </li>
-    <li class="breadcrumb-item active">{{ lang('Manage Personal Documents') }}</li>
+    <li class="breadcrumb-item ">{{ lang('Manage Employee Documents') }}</li>
   </ol>
 </nav>
 <div class="card">
   <div class="card-header d-flex justify-content-between align-items-baseline">
     <div>
-      <h5>{{ lang('Manage Personal Documents') }}</h5>
+      <h5>{{ lang('Manage Employee Documents') }}</h5>
     </div>
     <div>
       <form>
