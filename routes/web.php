@@ -11,9 +11,7 @@ use App\Http\Controllers\ResetDeviceController;
 use App\Http\Controllers\LocalizationController;
 use App\Http\Controllers\RequestEmailController;
 use App\Http\Controllers\EmploymentTaxController;
-use App\Http\Controllers\NotifyEmployeeController;
 use App\Http\Controllers\AttendanceConfigController;
-use App\Http\Controllers\EmployeeDocumentController;
 use App\Http\Controllers\EmploymentStatusController;
 use App\Http\Controllers\PersonalEmployeeController;
 use App\Http\Controllers\ManagementPayrollController;
@@ -76,7 +74,9 @@ Route::group(['middleware' => ['web', 'auth']], function () {
   Route::get('/absensi/bermasalah', [AttendanceController::class, 'problem'])->name('attendance.problem');
   Route::get('/absensi/persetujuan-ketidak-hadiran', [AttendanceController::class, 'approval_attendance'])->name('attendance.approval-attendance');
 
-  Route::resource('/ketidakhadiran', AbsencesController::class)->name('index', 'attendance.Absences')->except('store', 'update', 'destroy', 'show');
+  Route::get('/ketidakhadiran', [AbsencesController::class, 'my_leave'])->name('attendance.my-leave');
+  Route::get('/ketidakhadiran/create', [AbsencesController::class, 'create'])->name('attendance.create');
+  Route::get('/ketidakhadiran-pegawai', [AbsencesController::class, 'index'])->name('attendance.employee-leave');
   Route::get('/laporan-aplikasi-bermasalah', [AbsencesController::class, 'problem'])->name('attendance.problem');
   Route::get('/laporan-aplikasi-bermasalah/create', [AbsencesController::class, 'problem_create'])->name('attendance.problem.create');
   Route::get('/laporan-aplikasi-bermasalah/{id}/edit', [AbsencesController::class, 'problem_edit'])->name('attendance.problem.edit');

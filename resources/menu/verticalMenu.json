@@ -219,8 +219,13 @@
                 },
                 {
                     "name": "My Leave",
-                    "slug": "attendance.Absences",
+                    "slug": "attendance.my-leave",
                     "url": "/ketidakhadiran"
+                },
+                {
+                  "name": "Employee Leave",
+                  "slug": "attendance.employee-leave",
+                  "url": "/ketidakhadiran-pegawai"
                 },
                 {
                     "name": "Application Error",
