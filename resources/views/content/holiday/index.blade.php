@@ -56,10 +56,10 @@
                 <a href="{{ route('home') }}">{{ lang('Home') }}</a>
             </li>
             <li class="breadcrumb-item">
-                <a href="javascript:void(0)">{{ lang('Employee Absents') }}</a>
+                <a href="javascript:void(0)">{{ lang('Employee Attendance') }}</a>
             </li>
             <li class="breadcrumb-item active">
-                <a href="{{ route('absents.holiday') }}">{{ lang('Holiday') }}</a>
+                <a href="{{ route('attendance.holiday') }}">{{ lang('Holiday') }}</a>
             </li>
         </ol>
     </nav>

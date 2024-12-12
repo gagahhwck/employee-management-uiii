@@ -36,7 +36,7 @@
             <a class="btn d-none" id="inpassingDocument" href="" data-fancybox><i class="text-danger fa-2x fa-solid fa-file-pdf"></i></a>
           </div>
           <div class="mb-2 d-flex justify-content-between">
-            <label class="form-label">{{ lang('Evidance Upload') }}</label>
+            <label class="form-label">{{ lang('Evidence Upload') }}</label>
             <a class="btn" href="" id="inpassingDocument" data-fancybox></a>
             <button class="btn btn-success btn-sm" id="btnCollapseInpassing" type="button" data-bs-toggle="collapse" data-bs-target="#collapseInpassing" aria-expanded="false" aria-controls="collapseInpassing">add file</button>
           </div>
@@ -46,29 +46,29 @@
               <div class="row" id="evidanceForm">
                 <div class="col-md-6">
                   <div class="mb-2">
-                    <label class="form-label">{{ lang('Evidance').' '.lang('Title') }} <span class="text-danger">*</span></label>
-                    <input class="form-control" type="text" name="name" id="inpassingEvidanceTitle" placeholder="{{ lang('EVIDANCE TITLE') }}" oninput="this.value = this.value.toUpperCase()">
+                    <label class="form-label">{{ lang('Evidence').' '.lang('Title') }} <span class="text-danger">*</span></label>
+                    <input class="form-control" type="text" name="name" id="inpassingEvidanceTitle" placeholder="{{ lang('Evidence TITLE') }}" oninput="this.value = this.value.toUpperCase()">
                   </div>
                   <div class="mb-2">
-                    <label class="form-label">{{ lang('Evidance').' '.lang('Number') }} <span class="text-danger">*</span></label>
-                    <input class="form-control" type="text" name="number" id="inpassingEvidanceNumber" placeholder="{{ lang('EVIDANCE NUMBER') }}" oninput="this.value = this.value.toUpperCase()">
+                    <label class="form-label">{{ lang('Evidence').' '.lang('Number') }} <span class="text-danger">*</span></label>
+                    <input class="form-control" type="text" name="number" id="inpassingEvidanceNumber" placeholder="{{ lang('Evidence NUMBER') }}" oninput="this.value = this.value.toUpperCase()">
                   </div>
                   <div class="mb-2">
-                    <label class="form-label">{{ lang('Evidance').' '.lang('Type') }} <span class="text-danger">*</span></label>
+                    <label class="form-label">{{ lang('Evidence').' '.lang('Type') }} <span class="text-danger">*</span></label>
                     <select class="form-select" name="docsubtypemappingid" id="inpassingEvidanceType"></select>
                   </div>
                 </div>
                 <div class="col-md-6">
                   <div class="mb-2">
-                    <label class="form-label">{{ lang('Evidance').' '.lang('Date') }}</label>
+                    <label class="form-label">{{ lang('Evidence').' '.lang('Date') }}</label>
                     <input class="form-control" type="date" name="start_date" id="inpassingEvidanceDate">
                   </div>
                   <div class="mb-2">
-                    <label class="form-label">{{ lang('Evidance') }} <span class="text-danger">*</span></label>
+                    <label class="form-label">{{ lang('Evidence') }} <span class="text-danger">*</span></label>
                     <input class="form-control" type="file" name="url" id="inpassingEvidanceFile">
                   </div>
                   <div class="mb-2">
-                    <label class="form-label">{{ lang('Evidance').' '.lang('Description') }}</label>
+                    <label class="form-label">{{ lang('Evidence').' '.lang('Description') }}</label>
                     <textarea class="form-control" name="desc" id="inpassingEvidanceDesc"></textarea>
                   </div>
                 </div>

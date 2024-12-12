@@ -82,10 +82,10 @@
                 <a href="{{ route('home') }}">{{ lang('Home') }}</a>
             </li>
             <li class="breadcrumb-item">
-                <a href="javascript:void(0);">{{ lang('Employee Absents') }}</a>
+                <a href="javascript:void(0);">{{ lang('Employee Attendance') }}</a>
             </li>
             <li class="breadcrumb-item active">
-                <a href="{{ route('absents.problem') }}">{{ lang('Application Error') }}</a>
+                <a href="{{ route('attendance.problem') }}">{{ lang('Application Error') }}</a>
             </li>
         </ol>
     </nav>
@@ -104,8 +104,8 @@
                         <button class="btn btn-outline-secondary" type="submit">
                             <i class="fas fa-search"></i>
                         </button>
-                        <a href="{{ route('absents.problem.create') }}" class="btn btn-primary" data-bs-toggle="tooltip"
-                            title="Add New Absent" style="z-index: 0;"><i class="fas fa-plus"></i></a>
+                        {{-- <a href="{{ route('absents.problem.create') }}" class="btn btn-primary" data-bs-toggle="tooltip"
+                            title="Add New Absent" style="z-index: 0;"><i class="fas fa-plus"></i></a> --}}
                     </div>
                 </form>
             </div>
@@ -211,7 +211,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" class="text-center">{{ lang('Data Not Found') }}</td>
+                                <td colspan="10" class="text-center">{{ lang('Data Not Found') }}</td>
                             </tr>
                         @endforelse
                     </tbody>

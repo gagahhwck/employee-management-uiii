@@ -169,7 +169,7 @@
           "slug": "absents",
           "submenu": [{
                   "name": "Report Reset Device",
-                  "slug": "absents.reset-device",
+                  "slug": "attendance.reset-device",
                   "permission": "admin-p3i",
                   "url": "/reset-device"
               },
@@ -181,12 +181,12 @@
               },
               {
                   "name": "Holiday",
-                  "slug": "absents.holiday",
+                  "slug": "attendance.holiday",
                   "url": "/hari-libur"
               },
               {
                   "name": "Leave",
-                  "slug": "absents.Absences",
+                  "slug": "attendance.Absences",
                   "url": "/ketidakhadiran"
               },
               {

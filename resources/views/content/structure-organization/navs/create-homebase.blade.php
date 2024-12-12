@@ -20,7 +20,7 @@
     <input class="form-control" type="date" name="startdate" id="homebaseStartdate" value="{{ date('Y-m-d') }}">
   </div>
   <div class="mb-3 d-flex justify-content-between">
-    <label class="form-label align-content-center">{{ lang('Evidance Upload') }}</label>
+    <label class="form-label align-content-center">{{ lang('Evidence Upload') }}</label>
     <button class="btn btn-sm btn-success evidance-btn" data-bs-toggle="modal" data-bs-target="#homebaseEvidanceModal" type="button">add file</button>
   </div>
   <div class="text-center">

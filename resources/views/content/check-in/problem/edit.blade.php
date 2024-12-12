@@ -58,7 +58,7 @@
       <a href="{{ route('home') }}">{{ lang('Home') }}</a>
     </li>
     <li class="breadcrumb-item">
-      <a href="javascript:void(0);">{{ lang('Employee Absents') }}</a>
+      <a href="javascript:void(0);">{{ lang('Employee Attendance') }}</a>
     </li>
     <li class="breadcrumb-item">
       <a href="{{ route('absents.problem') }}">{{ lang('Apps Problem Report') }}</a>
@@ -73,7 +73,7 @@
       <h5 class="m-0 pt-1">{{ lang('Apps Problem Report') . ' - ' . lang('Edit') }}</h5>
   </div>
   <div class="card-body">
-    <form id="form-absents" action="{{ api_url('/absents') }}" method="post">
+    <form id="form-absents" action="{{ api_url('/Attendance') }}" method="post">
         @csrf
         <input type="hidden" name="problem" value="1">
         <input type="hidden" name="id" value="{{ $absent->id }}">

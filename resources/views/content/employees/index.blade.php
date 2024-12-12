@@ -142,9 +142,7 @@
             {{ lang('Manage Employees') }}
         </h5>
         <div class="input-group mb-sm-3">
-          <button type="button" class="btn btn-sm btn-primary">
-            <i class="fas fa-file-export"></i> {{ lang('Employee Data Recap ') }}
-          </button>
+          <a class="btn btn-sm btn-primary" href="{{ route('employees.export') }}"><i class="fas fa-file-export"></i> {{ lang('Employee Data Recap ') }}</a>
           <button type="button" class="btn btn-sm btn-secondary" data-bs-toggle="modal" data-bs-target="#importModal">
             <i class="fas fa-file-import"></i> {{ lang('Import Data') }}
           </button>

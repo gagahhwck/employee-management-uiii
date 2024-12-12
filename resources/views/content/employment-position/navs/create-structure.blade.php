@@ -20,7 +20,7 @@
     <input class="form-control" type="date" name="startdate" id="strukturalStartdate">
   </div>
   <div class="mb-3 d-flex justify-content-between">
-    <label class="form-label align-content-center">{{ lang('Evidance Upload') }}</label>
+    <label class="form-label align-content-center">{{ lang('Evidence Upload') }}</label>
     <button class="btn btn-sm btn-success" id="evidance-struktural-btn" data-bs-toggle="modal" data-bs-target="#strukturalEvidanceModal" type="button">add file</button>
   </div>
   <div class="text-center">

@@ -138,10 +138,10 @@
       <a href="{{ route('home') }}">{{ lang('Home') }}</a>
     </li>
     <li class="breadcrumb-item">
-      <a href="javascript:void(0)">{{ lang('Employee Absents') }}</a>
+      <a href="javascript:void(0)">{{ lang('Employee Attendance') }}</a>
     </li>
     <li class="breadcrumb-item active">
-      <a href="{{ route('absents.reset-device') }}">{{ lang('Attendance Config') }}</a>
+      <a href="{{ route('attendance.reset-device') }}">{{ lang('Attendance Config') }}</a>
     </li>
   </ol>
 </nav>
@@ -197,7 +197,7 @@
           <div class="mt-2" id="map" name="map" style="width: 100%; height: 400px;"></div>
       </div> --}}
       <div class="card-footer text-end">
-        <a href="{{ route('absents.Absences') }}" class="btn btn-secondary">{{ lang('Back') }}</a>
+        <a href="{{ route('attendance.Absences') }}" class="btn btn-secondary">{{ lang('Back') }}</a>
         <button type="submit" class="btn btn-primary btn-block">{{ lang('Submit') }}</button>
       </div>
     </form>

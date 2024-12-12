@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Exports\ReportExport;
 use App\Exports\PresentExport;
-use App\Exports\UsersPresentExport;
+use App\Exports\UserPresentExport;
 use Maatwebsite\Excel\Facades\Excel;
 
 class AttendanceController extends Controller
@@ -18,7 +18,7 @@ class AttendanceController extends Controller
 
     public function reports(Request $request)
     {
-      $response = json_decode(http_request('get', '/presents/reports', array_merge(['include' => 'presents,mapping_employee_user.employee.position_history.position'], $request->all())));
+      $response = json_decode(http_request('get', '/presents/reports' , $request->all()));
       return view('content.attendance.reports', compact('response'));
     }
 
@@ -47,6 +47,18 @@ class AttendanceController extends Controller
 
     public function excelUsers(Request $request)
     {
-        return Excel::download(new UsersPresentExport($request->date), 'kehadiran-' . $request->date . '.xlsx');
+        return Excel::download(new UserPresentExport($request->date), 'kehadiran-' . $request->date . '.xlsx');
+    }
+
+    public function problem(Request $request)
+    {
+      $response = json_decode(http_request('get', '/absents/problem', array_merge(['include' => 'present_status,user.mapping_employee_user.employee.employment_status_history', 'attributes' => 'status_display'],$request->all())));
+        return view('content.check-in.problem.index', compact('response'));
+    }
+
+    public function approval_attendance(Request $request)
+    {
+      $response = json_decode(http_request('get', '/absents-approval', array_merge(['include' => 'absent.user.mapping_employee_user.employee.employment_status_history,absent.present_status,absent.detail_present_status', 'user_id' => session("user")->username, 'flag' => 1, 'attributes' => 'status_display'],$request->all())));
+      return view('content.attendance.application', compact('response'));
     }
 }
