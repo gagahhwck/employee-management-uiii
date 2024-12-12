@@ -186,7 +186,7 @@
               },
               {
                   "name": "Leave",
-                  "slug": "attendance.Absences",
+                  "slug": "attendance.my-leave",
                   "url": "/ketidakhadiran"
               },
               {

@@ -59,7 +59,7 @@
                     // formData.append('attachments[0][file]', ($("#evidence")[0].files[0]));
                     formData.append('evidence', ($("#evidence")[0].files[0]));
                 }
-                submit_passphrase(form, formData, baseUrl + '/Attendance');
+                submit_passphrase(form, formData, baseUrl + '/ketidakhadiran');
             });
         });
     </script>
@@ -75,10 +75,10 @@
                 <a href="javascript:void(0);">{{ lang('Employee Attendance') }}</a>
             </li>
             <li class="breadcrumb-item">
-                <a href="{{ route('attendance.Absences') }}">{{ lang('Absences') }}</a>
+                <a href="{{ route('attendance.my-leave') }}">{{ lang('Absences') }}</a>
             </li>
             <li class="breadcrumb-item active">
-                <a href="{{ route('ketidakhadiran.create') }}">{{ lang('Create') }}</a>
+                <a href="{{ route('attendance.create') }}">{{ lang('Create') }}</a>
             </li>
         </ol>
     </nav>
@@ -124,7 +124,7 @@
                     <input accept=".pdf" type="file" name="attachments[0][file]" id="evidence" class="form-control">
                 </div>
                 <div class="text-end">
-                    <a href="{{ route('attendance.Absences') }}" class="btn btn-secondary">Back</a>
+                    <a href="{{ route('attendance.my-leave') }}" class="btn btn-secondary">Back</a>
                     <button type="submit" class="btn btn-primary btn-block">
                         Submit
                     </button>

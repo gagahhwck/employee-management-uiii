@@ -1,6 +1,6 @@
 @extends('layouts/layoutMaster')
 
-@section('title', lang('Leave'))
+@section('title', lang('Employee Leave'))
 
 @section('vendor-style')
     <link rel="stylesheet" href="{{ asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.css') }}">
@@ -94,34 +94,15 @@
                 <a href="javascript:void(0);">{{ lang('Employee Attendance') }}</a>
             </li>
             <li class="breadcrumb-item active">
-                <a href="{{ route('attendance.Absences') }}">{{ lang('Leave') }}</a>
+                <a href="{{ route('attendance.employee-leave') }}">{{ lang('Employee Leave') }}</a>
             </li>
         </ol>
     </nav>
-    <div class="row justify-content-center">
-        @foreach ($response->cuti as $item)
-            <div class="col-xl-3 col-lg-4 col-6 mb-3">
-                <div class="card card-stats mb-4 mb-xl-0">
-                    <div class="card-body">
-                        <div class="row">
-                            <div class="col">
-                                <h6 class="card-title text-uppercase mb-2">{{ $item->name }}</h6>
-                                <span class="h4 mb-0">{{ $item->count }}</span>
-                            </div>
-                            <div class="col-auto">
-                                <div class="icon icon-shape  rounded-circle"><i class="fas fa-2x fa-user-clock"></i></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        @endforeach
-    </div>
     <div class="card">
         <div class="card-header d-flex justify-content-between align-items-baseline">
             <div class="">
                 <h5>
-                    {{ lang('Leave') }}
+                    {{ lang('Employee Leave') }}
                 </h5>
             </div>
             <div class="">
@@ -132,8 +113,6 @@
                         <button class="btn btn-outline-secondary" type="submit">
                             <i class="fas fa-search"></i>
                         </button>
-                        <a href="{{ route('ketidakhadiran.create') }}" class="btn btn-primary" data-bs-toggle="tooltip"
-                            title="Add New Absent" style="z-index: 0;"><i class="fas fa-plus"></i></a>
                     </div>
                 </form>
             </div>
@@ -205,18 +184,6 @@
                                     <a href="#modal-status" class="status" data-url="{{ api_url("/absents/$item->id") }}">{!! $item->status_display !!}</a>
                                 </td>
                                 <td class="align-middle text-center">
-                                    @if (($item->status == 0 || $item->status == 3) && $item->user_id == session('user')->username)
-                                        @permission('absent-edit')
-                                            <a href="{{ route('ketidakhadiran.edit', $item->id) }}" class="btn" title="Edit" data-bs-toggle="tooltip">
-                                                <i class="fas fa-edit text-success"></i>
-                                            </a>
-                                        @endpermission
-                                        @permission('absent-delete')
-                                            <a href="#" data-url="{{ api_url('/absents/' . $item->id) }}" class="btn remove" title="Delete/Cancel" data-bs-toggle="tooltip">
-                                                <i class="fas fa-ban text-danger"></i>
-                                            </a>
-                                        @endpermission
-                                    @endif
                                     @if ($item->file_pdf)
                                         <a href="#modal-view-pdf" data-url="{{ minio_url($item->file_pdf) }}"
                                             class="m-2 btn btn-icon btn-sm btn-view-pdf"
