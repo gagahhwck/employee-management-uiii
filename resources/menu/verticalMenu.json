@@ -203,13 +203,13 @@
             "submenu": [{
                     "name": "Report Reset Device",
                     "slug": "absents.reset-device",
-                    "permission": "admin-p3i",
+                    "permission": "old-admin-sdm",
                     "url": "/reset-device"
                 },
                 {
                     "name": "Present Report",
                     "slug": "absents.reports",
-                    "permission": "admin-p3i",
+                    "permission": "old-admin-sdm",
                     "url": "/absensi/reports"
                 },
                 {
