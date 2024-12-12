@@ -1,0 +1,210 @@
+@extends('layouts/layoutMaster')
+
+@section('title', lang('Employee Position Data'))
+
+@section('vendor-style')
+<link rel="stylesheet" href="{{ asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.css') }}">
+<link rel="stylesheet" href="{{ asset('assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
+<link rel="stylesheet" href="{{asset('assets/vendor/libs/select2/select2.css')}}" />
+@endsection
+
+@section('vendor-script')
+<script src="{{ asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.js') }}"></script>
+<script src="{{ asset('assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
+<script src="{{asset('assets/vendor/libs/select2/select2.js')}}"></script>
+@endsection
+
+@section('page-style')
+@endsection
+
+@section('page-script')
+<script>
+$('document').ready(function(){
+  // HOMEBASE / JABATAN
+  $('#homebasePositionCategory').select2(data_select2({
+    placeholder: 'Select',
+    url: apiUrl + '/d707940521a9c64579d7c70d7bf5089b',
+    callback: (response) => response.data.map(function(item) {
+        return {
+            id: item.id,
+            text: item.name,
+        }
+    })
+  }));
+
+  $("#homebasePositionCategory").change(function () {
+    $('#homebasePosition').select2(data_select2({
+      placeholder: 'Select',
+      url: apiUrl + '/3dc0984f96abc8947f046c225c87e47e/{{ $orgverid->orgverid }}/0/' + $(this).val() + '/0/1',
+      callback: (response) => response.data.map(function(item) {
+        return {
+          id: item.positionid,
+          text: item.name,
+          workLocation: item.worklocationname
+        }
+      })
+    }));
+    $('#homebasePosition').html('');
+    $('#homebaseWorkLocationName').val('');
+  });
+
+  $('#homebasePosition').change(function(){
+    $('#homebaseWorkLocationName').val($(this).select2("data")[0].workLocation);
+  });
+  // STRUCTURE POSITION
+
+  // FUNCTIONAL ACADEMIC POSITION
+
+  // FUNCTIONAL POSITION
+
+  // DELEGATION
+
+});
+</script>
+@endsection
+
+@section('content')
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb breadcrumb-style">
+    <li class="breadcrumb-item">
+      <a href="{{ route('home') }}">{{ lang('Home') }}</a>
+    </li>
+    <li class="breadcrumb-item">
+      <a href="javascript:void(0);">{{ lang('Organizational Structure') }}</a>
+    </li>
+    <li class="breadcrumb-item active">{{ lang('Employee Position Data') }}</li>
+  </ol>
+</nav>
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-baseline">
+    <div>
+        <a class="btn btn-sm btn-secondary" href="{{ route('organizational-structure.struktur-organisasi') }}">{{ lang('Back') }}</a>
+    </div>
+    <div>
+      <a class="btn btn-sm btn-primary" href="{{ route('organizational-structure.employee-position-sotk', $employee_position->userid) }}">{{ lang('View Employee Position History') }}</a>
+    </div>
+  </div>
+  <div class="card-body">
+    <div class="card">
+      <div class="card-header border-bottom mb-3 pb-3">
+        <h5 class="mb-0">{{ lang('Employee Data') }}</h5>
+      </div>
+      <div class="card-body">
+        <div class="row">
+          <div class="{{ $employee_position->stucturalpositionid ? 'col-md-6' : 'col-md-12' }}">
+            <div class="mb-3">
+              <label class="form-label">{{ lang('Employee Name') }} <span class="text-danger">*</span></label>
+              <input class="form-control" type="text" value="{{ $employee_position->fullname }}" readonly>
+            </div>
+          </div>
+          <div class="col-md-6 {{ $employee_position->stucturalpositionid ? '' : 'd-none' }}">
+            <div class="mb-3">
+              <label class="form-label">{{ lang('Structural Position') }} <span class="text-danger">*</span></label>
+              <input class="form-control" type="text" value="{{ $employee_position->stucturalpositionname }}" readonly>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-md-6">
+            <div class="mb-3">
+              <label class="form-label">{{ lang('NRP') }}</label>
+              <input type="text" class="form-control" value="{{ $employee_position->identifynumber }}" readonly>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">{{ lang('Position') }}</label>
+              <textarea class="form-control" readonly>{!! $employee_position->positionname !!}</textarea>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="mb-3">
+              <label class="form-label">{{ lang('Employee Classification Details') }}</label>
+              <input type="text" class="form-control" value="{{ $employee_position->worklocationname }}" readonly>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">{{ lang('Work Location') }}</label>
+              <textarea class="form-control" readonly>{!! $employee_position->worklocationname !!}</textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card expanded-card-trigger mt-4">
+      <ul class="nav nav-tabs tabs-line" role="tablist">
+        <li class="nav-item">
+          <button type="button" class="nav-link active" role="tab" data-bs-toggle="tab" data-bs-target="#homebase">{{ lang('Homebase') }}</button>
+        </li>
+        <li class="nav-item">
+          <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#structure">{{ lang('Structure Position') }}</button>
+        </li>
+        <li class="nav-item">
+          <button type="button" class="nav-link functional-academic" role="tab" data-bs-toggle="tab" data-bs-target="#functional-academic">{{ lang('Functional Academic Position') }}</button>
+        </li>
+        <li class="nav-item">
+          <button type="button" class="nav-link functional-employment" role="tab" data-bs-toggle="tab" data-bs-target="#functional">{{ lang('Functional Position') }}</button>
+        </li>
+        <li class="nav-item">
+          <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#delegation">{{ lang('Delegation') }}</button>
+        </li>
+      </ul>
+      <div class="tab-content">
+        {{-- HOMEBASE --}}
+        <div class="tab-pane fade show active" id="homebase" role="tabpanel">
+          @if ($employee_position->positionid)
+            @include('content.employment-position.nav-edit.edit-homebase')
+          @else
+            @include('content.employment-position.nav-edit.no-position')
+          @endif
+        </div>
+        {{-- STRUCTURE POSITION --}}
+        <div class="tab-pane fade" id="structure" role="tabpanel">
+          @if ($employee_position->stucturalpositionid)
+            @include('content.employment-position.nav-edit.edit-structure')
+          @else
+            @include('content.employment-position.nav-edit.no-position')
+          @endif
+        </div>
+        {{-- FUNCTIONAL POSITION --}}
+        <div class="tab-pane fade" id="functional-academic" role="tabpanel">
+          @if ($employee_position->functionpositionacademicid)
+            @include('content.employment-position.nav-edit.edit-functional-academic')
+          @else
+            @include('content.employment-position.nav-edit.no-position')
+          @endif
+        </div>
+        {{-- FUNCTIONAL POSITION --}}
+        <div class="tab-pane fade" id="functional" role="tabpanel">
+          @if ($employee_position->functionpositionid)
+            @include('content.employment-position.nav-edit.edit-functional')
+          @else
+            @include('content.employment-position.nav-edit.no-position')
+          @endif
+        </div>
+        {{-- DELEGATION --}}
+        <div class="tab-pane fade" id="delegation" role="tabpanel">
+          @if ($employee_position->delegatepositionid)
+            @include('content.employment-position.nav-edit.edit-delegation')
+          @else
+            @include('content.employment-position.nav-edit.no-position')
+          @endif
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{{-- MODAL HOMEBASE EVIDANCE --}}
+@include('content.employment-position.modals.homebase-evidance')
+
+{{-- FUNCTIONAL ACADEMIC EVIDANCE MODAL --}}
+@include('content.employment-position.modals.functional-ac-evidance')
+
+{{-- FUNCTIONAL EVIDANCE MODAL --}}
+@include('content.employment-position.modals.functional-evidance')
+
+{{-- STRUKTURAL EVIDANCE MODAL --}}
+@include('content.employment-position.modals.struktural-evidance')
+
+{{-- DELEGATION EVIDANCE MODAL --}}
+@include('content.employment-position.modals.delegation-evidance')
+
+@endsection
