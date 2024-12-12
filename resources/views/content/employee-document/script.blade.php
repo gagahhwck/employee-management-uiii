@@ -162,6 +162,13 @@
     });
 
     $('.detail-document').click(function(){
+      let permission = $(this).data('permission');
+      if (permission == 1) {
+        $('#approval-scope').removeClass('d-none');
+        $('#approval-info').removeClass('d-none');
+      } else {
+        $('#approval-scope').addClass('d-none');
+      }
       loading();
       $.ajax({
         url: apiUrl + '/20764598aa9148dd2e81dff88ab7e247/' + $(this).data('identity') + '/' + $(this).data('doc_category_id') + '/' + $(this).data('doc_type_id'),
@@ -415,31 +422,79 @@
       }
     });
 
-    $('#checkAll').click(function(){
-      if($(this).is(':checked')){
-        $('.checkEach').prop('checked', true);
-        $('#approvalData').prop('disabled', false);
-      }else{
-        $('.checkEach').prop('checked', false);
-        $('#approvalData').prop('disabled', true);
-      }
-    });
-
     let doccategoryid = getQueryParameter('doccategoryid');
     let doctypeid = getQueryParameter('doctypeid');
     let worklocationid = getQueryParameter('worklocation');
     let docsupportid = getQueryParameter('docsupportid');
+
+    // Fungsi untuk melakukan AJAX POST
+    async function approveDocument(item, user) {
+        return $.ajax({
+            url: apiUrl + '/301bb908670825c97abed4baa0051bfb',
+            type: 'POST',
+            data: {
+                id: item.document_id,
+                approvalby: user,
+                approvalstatus: 1,
+                approvalcomment: 'APPROVED',
+                approvaldate: new Date().toISOString(),
+                _method: 'PUT',
+            },
+            processData: false,
+            contentType: false
+        });
+    }
+
     $('#approvalData').click(function(){
       let user = $(this).data('user');
       loading();
       $.ajax({
-        url: apiUrl + '/20764598aa9148dd2e81dff88ab7e247/0/' + (doccategoryid ? doccategoryid : 0) + '/' + (doctypeid ? doctypeid : 0) + '/' + (docsupportid ? docsupportid : 0) + '/' + (worklocationid ? worklocationid : 0),
+        url: apiUrl + '/20764598aa9148dd2e81dff88ab7e247/0/' + (doccategoryid ? doccategoryid : 0) + '/' + (doctypeid ? doctypeid : 0) + '/' + (docsupportid ? docsupportid : 0) + '/null',
         type: 'GET',
         success:function(res){
           Swal.close();
-          console.log(res);
-          $.each(res.data, function(index, item){
+          $.each(res.Data, function(index, item){
             console.log(item);
+            $.ajax({
+              url: apiUrl + '/301bb908670825c97abed4baa0051bfb',
+              type: 'POST',
+              async: false,
+              data: {
+                id: item.document_id,
+                approvalby: user,
+                approvalstatus: 1,
+                approvalcomment: 'APPROVED',
+                approvaldate: new Date().toISOString(),
+                _method: 'PUT',
+              },
+              processData: false,
+              contentType: false,
+              success: function(res){
+                console.log(res);
+              },
+              error: function(err){
+                console.log(err);
+              }
+            });
+          });
+          Swal.close();
+          Swal.fire({
+            position: "center",
+            icon: "success",
+            title: 'All Document Approved',
+            showConfirmButton: false,
+            timer: 1500
+          });
+          location.reload();
+        },
+        error: function(err){
+          Swal.close();
+          Swal.fire({
+            position: "center",
+            icon: "error",
+            title: 'Failed to Approve All Document',
+            showConfirmButton: false,
+            timer: 1500
           });
         }
       });

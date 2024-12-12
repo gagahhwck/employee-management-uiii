@@ -60,7 +60,7 @@
     <div>
       <form>
         <div class="input-group">
-          <button class="btn btn-sm btn-success" id="approvalData" type="button" data-user="{{ session('user')->email }}" disabled>{{ lang('Data Approval') }}</button>
+          <button class="btn btn-sm btn-success" id="approvalData" type="button" data-user="{{ session('user')->email }}">{{ lang('Approve All') }}</button>
           <button class="btn btn-sm btn-secondary" id="filterBtn" type="button">{{ lang('Filter') }}</button>
         </div>
       </form>
@@ -130,12 +130,10 @@
     <table class="table table-bordered" id="table-documents">
       <thead class="table-dark">
         <tr>
-          <th><input id="checkAll" type="checkbox"></th>
           <th>{{ lang('Type') }}</th>
           <th>{{ lang('Nrp') }}</th>
           <th>{{ lang('Employee Name') }}</th>
           <th>{{ lang('Document Date') }}</th>
-          <th>{{ lang('Input Date') }}</th>
           <th>{{ lang('Approval Date') }}</th>
           <th>{{ lang('Approval Status') }}</th>
           <th>{{ lang('Action') }}</th>
@@ -144,12 +142,10 @@
       <tbody>
         @forelse ($response as $item)
         <tr>
-          <td></td>
           <td>{{ $item->type_name }}</td>
           <td>{{ $item->identify_number }}</td>
           <td>{{ $item->fullname }}</td>
           <td>{{ $item->document_date ? date('d F Y', strtotime($item->document_date)) : '' }}</td>
-          <td>{{ $item->created_at ? date('d F Y', strtotime($item->created_at)) : '' }}</td>
           <td>{{ $item->approval_final_date ? date('d F Y', strtotime($item->approval_final_date)) : '' }}</td>
           <td class="text-center">{!! $item->approval_final_status == null ? '<span class="badge bg-secondary"><i class="fa-solid fa-minus"></i></span>' : ($item->approval_final_status == 1 ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>') !!}</td>
           <td>
@@ -158,6 +154,7 @@
             data-identity="{{ $item->employee_identity_number }}"
             data-doc_category_id="{{ $item->document_category_id }}"
             data-doc_type_id="{{ $item->document_type_id }}"
+            data-permission="{{ hasPermission('old-admin-sdm') ? 1 : 0 }}"
             data-bs-toggle="tooltip"
             title="{{ lang('Detail') }}">
               <i class="text-info fas fa-info-circle"></i>
