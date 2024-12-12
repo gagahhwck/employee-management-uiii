@@ -244,26 +244,19 @@
         {
             "name": "Discharge",
             "icon": "menu-icon tf-icons fas fa-file-signature",
-            "slug": "discharge.index",
+            "slug": "discharge",
             "permission": "admin-p3i",
             "submenu": [{
                     "name": "Manage Discharge",
-                    "slug": "kelola-pemberhentian.index",
+                    "slug": "discharge.manage",
                     "url": "/kelola-pemberhentian"
                 },
                 {
                     "name": "Discharge History",
-                    "slug": "riwayat-pemberhentian.index",
+                    "slug": "discharge.history",
                     "url": "/riwayat-pemberhentian"
                 }
             ]
-        },
-        {
-          "name": "Notify Employee",
-          "icon": "menu-icon tf-icons fas fa-user-shield",
-          "slug": "request-sso",
-          "permission": "old-admin-sdm",
-          "url": "/notify-employee"
         }
     ]
 }

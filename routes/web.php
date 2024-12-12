@@ -20,6 +20,7 @@ use App\Http\Controllers\ManagementPayrollController;
 use App\Http\Controllers\PerformanceReportController;
 use App\Http\Controllers\EmploymentPositionController;
 use App\Http\Controllers\ManagementEmployeeController;
+use App\Http\Controllers\DischargeManagementController;
 use App\Http\Controllers\EmployeeDataApprovalController;
 use App\Http\Controllers\StructurOrganizationController;
 use App\Http\Controllers\ManageEmployeeDocumentController;
@@ -131,5 +132,5 @@ Route::group(['middleware' => ['web', 'auth']], function () {
 
   Route::get('/manage-dokumen-pribadi', [PersonalEmployeeDocumentController::class, 'index'])->name('index', 'employee-document.manage-dokumen-pribadi.index');
 
-  Route::get('/notify-employee', [NotifyEmployeeController::class, 'index'])->name('notify-employee');
+  Route::get('/kelola-pemberhentian', [DischargeManagementController::class, 'index'])->name('discharge.manage');
 });

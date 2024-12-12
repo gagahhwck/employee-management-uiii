@@ -1,6 +1,6 @@
 @extends('layouts/layoutMaster')
 
-@section('title', lang('Holiday'))
+@section('title', lang('Manage Discharge'))
 
 @section('vendor-style')
     <link rel="stylesheet" href="{{ asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.css') }}">
@@ -33,7 +33,7 @@
                 <a href="{{ route('home') }}">{{ lang('Home') }}</a>
             </li>
             <li class="breadcrumb-item active">
-                <a href="{{ route('notify-employee') }}">{{ lang('Notify Employee') }}</a>
+                <a href="{{ route('discharge.manage') }}">{{ lang('Manage Discharge') }}</a>
             </li>
         </ol>
     </nav>
@@ -41,7 +41,7 @@
         <div class="card-header d-flex justify-content-between align-items-baseline">
             <div class="">
                 <h5>
-                    {{ lang('Notify Employee') }}
+                    {{ lang('Manage Discharge') }}
                 </h5>
             </div>
             <div class="">
