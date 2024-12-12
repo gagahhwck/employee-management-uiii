@@ -141,7 +141,7 @@
       <a href="javascript:void(0)">{{ lang('Employee Attendance') }}</a>
     </li>
     <li class="breadcrumb-item active">
-      <a href="{{ route('absents.reset-device') }}">{{ lang('Attendance Config') }}</a>
+      <a href="{{ route('attendance.reset-device') }}">{{ lang('Attendance Config') }}</a>
     </li>
   </ol>
 </nav>

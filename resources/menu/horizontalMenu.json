@@ -169,7 +169,7 @@
           "slug": "absents",
           "submenu": [{
                   "name": "Report Reset Device",
-                  "slug": "absents.reset-device",
+                  "slug": "attendance.reset-device",
                   "permission": "admin-p3i",
                   "url": "/reset-device"
               },
