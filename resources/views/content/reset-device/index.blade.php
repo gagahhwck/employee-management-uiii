@@ -68,11 +68,11 @@
               @forelse ($response->data as $result)
               <tr>
                   <td>{{ $loop->iteration }}</td>
-                  <td>{{ $result->user->name }}</td>
-                  <td>{{ $result->user->username }}</td>
-                  <td>{{ $result->old_device }}</td>
-                  <td>{{ $result->new_device }}</td>
-                  <td>{{ date('d-m-y', strtotime($result->created_at)) }}</td>
+                  <td>{{ $result->user?->mapping_employee_user?->employee?->fullname ?? '-' }}</td>
+                  <td>{{ $result->user?->mapping_employee_user?->employee?->employment_status_history?->employee_identify_number ?? '-' }}</td>
+                  <td>{{ $result->old_device ?? '-' }}</td>
+                  <td>{{ $result->new_device ?? '-' }}</td>
+                  <td>{{ date('d M Y', strtotime($result->created_at)) }}</td>
               </tr>
               @empty
                   <tr>

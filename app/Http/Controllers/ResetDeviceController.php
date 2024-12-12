@@ -8,7 +8,7 @@ class ResetDeviceController extends Controller
 {
   public function index()
   {
-    $response = json_decode(http_request('get', '/reset-device', array_merge(['include' => 'user'],request()->all())));
+    $response = json_decode(http_request('get', '/reset-device', array_merge(['include' => 'user.mapping_employee_user.employee.employment_status_history'],request()->all())));
     return view('content.reset-device.index',compact('response'));
   }
 
