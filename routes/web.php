@@ -63,22 +63,24 @@ Route::group(['middleware' => ['web', 'auth']], function () {
 
   Route::resource('/data-pribadi-pegawai', PersonalEmployeeController::class)->name("index", "employee-data.personal");
 
-  Route::get('/absensi', [AttendanceController::class, 'index'])->name('absents.index');
-  Route::get('/absensi/show', [AttendanceController::class, 'show'])->name('absents.attendance');
+  Route::get('/absensi', [AttendanceController::class, 'index'])->name('attendance.index');
+  Route::get('/absensi/show', [AttendanceController::class, 'show'])->name('attendance.attendance');
   Route::get('/absensi/reports', [AttendanceController::class, 'reports'])->name('attendance.reports');
   Route::get('/absensi/reports-excel', [AttendanceController::class, 'reports_excel'])->name('attendance.reports-excel');
   Route::get('/absensi/{user}/cari', [AttendanceController::class, 'cari'])->name('attendance.cari');
   Route::get('/absensi/excel-users', [AttendanceController::class, 'excelUsers'])->name('attendance.excel-users');
   Route::get('/absensi/{user}/excel-user', [AttendanceController::class, 'excelUser'])->name('attendance.excel-user');
   Route::get('/absensi/user/{id}', [AttendanceController::class, 'user'])->name('presents.user');
+  Route::get('/absensi/bermasalah', [AttendanceController::class, 'problem'])->name('attendance.problem');
+  Route::get('/absensi/persetujuan-ketidak-hadiran', [AttendanceController::class, 'approval_attendance'])->name('attendance.approval-attendance');
 
-  Route::resource('/ketidakhadiran', AbsencesController::class)->name('index', 'absents.Absences')->except('store', 'update', 'destroy', 'show');
-  Route::get('/laporan-aplikasi-bermasalah', [AbsencesController::class, 'problem'])->name('absents.problem');
-  Route::get('/laporan-aplikasi-bermasalah/create', [AbsencesController::class, 'problem_create'])->name('absents.problem.create');
-  Route::get('/laporan-aplikasi-bermasalah/{id}/edit', [AbsencesController::class, 'problem_edit'])->name('absents.problem.edit');
-  Route::get('/persetujuan-ketidakhadiran', [AbsencesController::class, 'application'])->name('absents.approval');
+  Route::resource('/ketidakhadiran', AbsencesController::class)->name('index', 'attendance.Absences')->except('store', 'update', 'destroy', 'show');
+  Route::get('/laporan-aplikasi-bermasalah', [AbsencesController::class, 'problem'])->name('attendance.problem');
+  Route::get('/laporan-aplikasi-bermasalah/create', [AbsencesController::class, 'problem_create'])->name('attendance.problem.create');
+  Route::get('/laporan-aplikasi-bermasalah/{id}/edit', [AbsencesController::class, 'problem_edit'])->name('attendance.problem.edit');
+  // Route::get('/persetujuan-ketidakhadiran', [AbsencesController::class, 'application'])->name('attendance.approval');
 
-  Route::resource('/hari-libur', HolidayController::class)->name('index', 'absents.holiday');
+  Route::resource('/hari-libur', HolidayController::class)->name('index', 'attendance.holiday');
 
   Route::get('/status-pegawai/data-status', [EmploymentStatusController::class, 'data_status'])->name('employment-status.data-status');
   Route::get('/status-pegawai/data-status-pegawai', [EmploymentStatusController::class, 'employee_status'])->name('employment-status.employee-status');
@@ -92,10 +94,10 @@ Route::group(['middleware' => ['web', 'auth']], function () {
 
   Route::get('/approval', [EmployeeDataApprovalController::class, 'index'])->name('employee-data.approval');
 
-  Route::get('/reset-device', [ResetDeviceController::class, 'index'])->name('absents.reset-device');
-  Route::post('/reset-device', [ResetDeviceController::class, 'store'])->name('absents.reset-device.store');
+  Route::get('/reset-device', [ResetDeviceController::class, 'index'])->name('attendance.reset-device');
+  Route::post('/reset-device', [ResetDeviceController::class, 'store'])->name('attendance.reset-device.store');
 
-  Route::get('/pengaturan', [AttendanceConfigController::class, 'index'])->name('absents.configuration');
+  Route::get('/pengaturan', [AttendanceConfigController::class, 'index'])->name('attendance.configuration');
 
   Route::get('/struktur-organisasi/sotk-pegawai', [StructurOrganizationController::class, 'personal_position_sotk'])->name('organizational-structure.personal-position-sotk');
   Route::resource('struktur-organisasi', StructurOrganizationController::class)->name('index', 'organizational-structure.data-sotk.index');

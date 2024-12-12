@@ -197,41 +197,41 @@
             ]
         },
         {
-            "name": "Employee Absents",
+            "name": "Employee Attendance",
             "icon": "menu-icon tf-icons fas fa-clock",
-            "slug": "absents",
+            "slug": "attendance",
             "submenu": [{
                     "name": "Report Reset Device",
-                    "slug": "absents.reset-device",
+                    "slug": "attendance.reset-device",
                     "permission": "old-admin-sdm",
                     "url": "/reset-device"
                 },
                 {
                     "name": "Present Report",
-                    "slug": "absents.reports",
+                    "slug": "attendance.reports",
                     "permission": "old-admin-sdm",
                     "url": "/absensi/reports"
                 },
                 {
                     "name": "Holiday",
-                    "slug": "absents.holiday",
+                    "slug": "attendance.holiday",
                     "url": "/hari-libur"
                 },
                 {
                     "name": "Leave",
-                    "slug": "absents.Absences",
+                    "slug": "attendance.Absences",
                     "url": "/ketidakhadiran"
                 },
                 {
                     "name": "Application Error",
-                    "slug": "absents.problem",
-                    "url": "/aplikasi-error"
+                    "slug": "attendance.problem",
+                    "url": "/absensi/bermasalah"
                 },
                 {
                     "name": "Approval Leave",
                     "slug": "absent.approval",
                     "permission": "absent-approval",
-                    "url": "/persetujuan-ketidakhadiran"
+                    "url": "/absensi/persetujuan-ketidak-hadiran"
                 },
                 {
                     "name": "Attendance Configuration",

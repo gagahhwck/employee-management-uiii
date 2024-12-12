@@ -59,7 +59,7 @@
                     // formData.append('attachments[0][file]', ($("#evidence")[0].files[0]));
                     formData.append('evidence', ($("#evidence")[0].files[0]));
                 }
-                submit_passphrase(form, formData, baseUrl + '/absents');
+                submit_passphrase(form, formData, baseUrl + '/Attendance');
             });
         });
     </script>
@@ -72,7 +72,7 @@
                 <a href="{{ route('home') }}">{{ lang('Home') }}</a>
             </li>
             <li class="breadcrumb-item">
-                <a href="javascript:void(0);">{{ lang('Employee Absents') }}</a>
+                <a href="javascript:void(0);">{{ lang('Employee Attendance') }}</a>
             </li>
             <li class="breadcrumb-item">
                 <a href="{{ route('absents.Absences') }}">{{ lang('Absences') }}</a>
@@ -87,7 +87,7 @@
             <h5 class="m-0 pt-1">{{ lang('Absences') }} - {{ lang('Create') }}</h5>
         </div>
         <div class="card-body">
-            <form id="form-absents" action="{{ api_url('/absents') }}" method="post">
+            <form id="form-absents" action="{{ api_url('/Attendance') }}" method="post">
                 @csrf
                 <div class="mb-3">
                     <label for="date">Date <span class="text-danger">*</span></label>
