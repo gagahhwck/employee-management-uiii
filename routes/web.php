@@ -11,6 +11,7 @@ use App\Http\Controllers\ResetDeviceController;
 use App\Http\Controllers\LocalizationController;
 use App\Http\Controllers\RequestEmailController;
 use App\Http\Controllers\EmploymentTaxController;
+use App\Http\Controllers\NotifyEmployeeController;
 use App\Http\Controllers\AttendanceConfigController;
 use App\Http\Controllers\EmployeeDocumentController;
 use App\Http\Controllers\EmploymentStatusController;
@@ -129,4 +130,6 @@ Route::group(['middleware' => ['web', 'auth']], function () {
   Route::get('/kategori-dokumen-penunjang', [ManagementDocumentTypeController::class, 'document_support_types'])->name('employee-document.document-support-types');
 
   Route::get('/manage-dokumen-pribadi', [PersonalEmployeeDocumentController::class, 'index'])->name('index', 'employee-document.manage-dokumen-pribadi.index');
+
+  Route::get('/notify-employee', [NotifyEmployeeController::class, 'index'])->name('notify-employee');
 });
