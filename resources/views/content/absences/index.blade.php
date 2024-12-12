@@ -41,9 +41,10 @@
             ajax_remove('.remove', (response) => location.href = baseUrl + '/ketidakhadiran');
             $('.btn-view-pdf').click(function (event) {
                 event.preventDefault();
-                $("#iframe-pdf").attr('src', 'https://e-office.uiii.ac.id/pdf-js?url_pdf='+ $(this).data('url'));
+                $("#iframe-pdf").attr('src', 'https://ods.uiii.ac.id/pdf-js?url_pdf='+ $(this).data('url'));
                 $("#btn-download").attr('href', $(this).data('url'));
                 $("#modal-view-pdf").modal('show');
+
             });
             $(".status").click(function () {
                 Swal.fire({
@@ -93,7 +94,7 @@
                 <a href="javascript:void(0);">{{ lang('Employee Attendance') }}</a>
             </li>
             <li class="breadcrumb-item active">
-                <a href="{{ route('absents.Absences') }}">{{ lang('Leave') }}</a>
+                <a href="{{ route('attendance.Absences') }}">{{ lang('Leave') }}</a>
             </li>
         </ol>
     </nav>
@@ -172,12 +173,9 @@
                                 <td class="align-middle" style="text-wrap: nowrap">
                                     @if ($item->user)
                                         <div class="d-inline-flex">
-                                            <a href="{{ $item->user->avatar ? minio_url($item->user->avatar) : 'https://sso.uiii.ac.id/storage/noavatar.png' }}" data-fancybox class="avatar me-3">
-                                                <img alt="Image placeholder" src="{{ $item->user->avatar ? minio_url($item->user->avatar) : 'https://sso.uiii.ac.id/storage/noavatar.png' }}" class="rounded-circle" style="">
-                                            </a>
                                             <div>
-                                                <span class="name mb-0 text-sm">{{ $item->user->name }}</span><br>
-                                                <span class="name mb-0 text-muted" style="font-size: 10pt">{{ $item->user->username }}</span>
+                                                <span class="name mb-0 text-sm">{{ $item->user?->mapping_employee_user?->employee?->fullname }}</span><br>
+                                                <span class="name mb-0 text-muted" style="font-size: 10pt">{{ $item->user?->mapping_employee_user?->employee?->employment_status_history?->employee_identify_number ?? '-' }}</span>
                                             </div>
                                         </div>
                                     @endif

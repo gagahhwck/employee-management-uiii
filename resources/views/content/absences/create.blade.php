@@ -75,7 +75,7 @@
                 <a href="javascript:void(0);">{{ lang('Employee Attendance') }}</a>
             </li>
             <li class="breadcrumb-item">
-                <a href="{{ route('absents.Absences') }}">{{ lang('Absences') }}</a>
+                <a href="{{ route('attendance.Absences') }}">{{ lang('Absences') }}</a>
             </li>
             <li class="breadcrumb-item active">
                 <a href="{{ route('ketidakhadiran.create') }}">{{ lang('Create') }}</a>
@@ -124,7 +124,7 @@
                     <input accept=".pdf" type="file" name="attachments[0][file]" id="evidence" class="form-control">
                 </div>
                 <div class="text-end">
-                    <a href="{{ route('absents.Absences') }}" class="btn btn-secondary">Back</a>
+                    <a href="{{ route('attendance.Absences') }}" class="btn btn-secondary">Back</a>
                     <button type="submit" class="btn btn-primary btn-block">
                         Submit
                     </button>

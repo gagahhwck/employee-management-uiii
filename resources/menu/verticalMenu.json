@@ -218,7 +218,7 @@
                     "url": "/hari-libur"
                 },
                 {
-                    "name": "Leave",
+                    "name": "My Leave",
                     "slug": "attendance.Absences",
                     "url": "/ketidakhadiran"
                 },

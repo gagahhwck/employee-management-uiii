@@ -186,7 +186,7 @@
               },
               {
                   "name": "Leave",
-                  "slug": "absents.Absences",
+                  "slug": "attendance.Absences",
                   "url": "/ketidakhadiran"
               },
               {

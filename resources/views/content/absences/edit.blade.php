@@ -94,7 +94,7 @@
                 <a href="javascript:void(0);">{{ lang('Employee Attendance') }}</a>
             </li>
             <li class="breadcrumb-item">
-                <a href="{{ route('absents.Absences') }}">{{ lang('Absences') }}</a>
+                <a href="{{ route('attendance.Absences') }}">{{ lang('Absences') }}</a>
             </li>
             <li class="breadcrumb-item active">
                 <a href="{{ route('ketidakhadiran.edit', $absent->id) }}">{{ lang('Edit') }}</a>
@@ -151,7 +151,7 @@
                     </div>
                 </div>
                 <div class="text-end">
-                    <a href="{{ route('absents.Absences') }}" class="btn btn-secondary">Back</a>
+                    <a href="{{ route('attendance.Absences') }}" class="btn btn-secondary">Back</a>
                     <button type="submit" class="btn btn-warning">
                         Submit
                     </button>

@@ -207,13 +207,10 @@
                   <tr>
                       <td class="align-middle" style="text-wrap: wrap">
                           <div class="media align-items-center">
-                              <a href="{{ $item->absent->user->avatar ? minio_url($item->absent->user->avatar) : 'https://sso.uiii.ac.id/storage/noavatar.png' }}" data-fancybox class="avatar rounded-circle mr-3">
-                                  <img alt="Image placeholder" src="{{ $item->absent->user->avatar ? minio_url($item->absent->user->avatar) : 'https://sso.uiii.ac.id/storage/noavatar.png' }}">
-                              </a>
-                              <div class="media-body">
-                                  <span class="name mb-0 text-sm">{{ $item->absent->user->name }}</span><br>
-                                  <span class="name mb-0 text-muted" style="font-size: 10pt">{{ $item->absent->user->username }}</span>
-                              </div>
+                            <div class="media-body">
+                                <span class="name mb-0 text-sm">{{ $item->absent?->user?->mapping_employee_user?->employee?->fullname ?? '-' }}</span><br>
+                                <span class="name mb-0 text-muted" style="font-size: 10pt">{{ $item->absent?->user?->mapping_employee_user?->employee?->employment_status_history?->employee_identify_number ?? '-' }}</span>
+                            </div>
                           </div>
                       </td>
                       <td class="align-middle text-center">{{ $item->absent->letter_number }}</td>

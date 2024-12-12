@@ -197,7 +197,7 @@
           <div class="mt-2" id="map" name="map" style="width: 100%; height: 400px;"></div>
       </div> --}}
       <div class="card-footer text-end">
-        <a href="{{ route('absents.Absences') }}" class="btn btn-secondary">{{ lang('Back') }}</a>
+        <a href="{{ route('attendance.Absences') }}" class="btn btn-secondary">{{ lang('Back') }}</a>
         <button type="submit" class="btn btn-primary btn-block">{{ lang('Submit') }}</button>
       </div>
     </form>
