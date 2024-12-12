@@ -215,21 +215,25 @@
                 {
                     "name": "Holiday",
                     "slug": "attendance.holiday",
+                    "permission": "old-admin-sdm",
                     "url": "/hari-libur"
                 },
                 {
                     "name": "My Leave",
                     "slug": "attendance.my-leave",
+                    "permission": "old-pegawai",
                     "url": "/ketidakhadiran"
                 },
                 {
                   "name": "Employee Leave",
                   "slug": "attendance.employee-leave",
+                  "permission": "old-admin-sdm",
                   "url": "/ketidakhadiran-pegawai"
                 },
                 {
                     "name": "Application Error",
                     "slug": "attendance.problem",
+                    "permission": "old-pegawai",
                     "url": "/absensi/bermasalah"
                 },
                 {
@@ -241,7 +245,7 @@
                 {
                     "name": "Attendance Configuration",
                     "slug": "absents.configuration",
-                    "permission": "admin-p3i",
+                    "permission": "old-admin-sdm",
                     "url": "/pengaturan"
                 }
             ]
