@@ -21,6 +21,7 @@
 <script>
 $('document').ready(function(){
   // HOMEBASE / JABATAN
+  let positionCategoryId = `{{ $position_category->id ?? '0' }}`;
   $('#homebasePositionCategory').select2(data_select2({
     placeholder: 'Select',
     url: apiUrl + '/d707940521a9c64579d7c70d7bf5089b',
@@ -32,10 +33,10 @@ $('document').ready(function(){
     })
   }));
 
-  $("#homebasePositionCategory").change(function () {
+  if (positionCategoryId) {
     $('#homebasePosition').select2(data_select2({
       placeholder: 'Select',
-      url: apiUrl + '/3dc0984f96abc8947f046c225c87e47e/{{ $orgverid->orgverid }}/0/' + $(this).val() + '/0/1',
+      url: apiUrl + '/3dc0984f96abc8947f046c225c87e47e/{{ $orgverid->orgverid }}/0/' + positionCategoryId + '/0/1',
       callback: (response) => response.data.map(function(item) {
         return {
           id: item.positionid,
@@ -44,15 +45,52 @@ $('document').ready(function(){
         }
       })
     }));
-    $('#homebasePosition').html('');
-    $('#homebaseWorkLocationName').val('');
-  });
+  } else {
+    $("#homebasePositionCategory").change(function () {
+      $('#homebasePosition').select2(data_select2({
+        placeholder: 'Select',
+        url: apiUrl + '/3dc0984f96abc8947f046c225c87e47e/{{ $orgverid->orgverid }}/0/' + $(this).val() + '/0/1',
+        callback: (response) => response.data.map(function(item) {
+          return {
+            id: item.positionid,
+            text: item.name,
+            workLocation: item.worklocationname
+          }
+        })
+      }));
+      $('#homebasePosition').html('');
+      $('#homebaseWorkLocationName').val('');
+    });
+  }
 
   $('#homebasePosition').change(function(){
     $('#homebaseWorkLocationName').val($(this).select2("data")[0].workLocation);
   });
   // STRUCTURE POSITION
+  $('#struktural-category').select2(data_select2({
+    placeholder: 'Select',
+    url: apiUrl + '/d707940521a9c64579d7c70d7bf5089b/0/1',
+    callback: (response) => response.data.map(function(item) {
+        return {
+            id: item.id,
+            text: item.name,
+        }
+    })
+  }));
 
+  $('#struktural-category').change(function(){
+    $('#struktural-position').select2(data_select2({
+      placeholder: 'Select',
+      url: apiUrl + '/3dc0984f96abc8947f046c225c87e47e/{{ $orgverid->orgverid }}/0/' + $(this).val() + '/0/1',
+      callback: (response) => response.data.map(function(item) {
+        return {
+            id: item.positionid,
+            text: item.name,
+            strukturalWorklocation: item.worklocationname
+        }
+      })
+    }));
+  });
   // FUNCTIONAL ACADEMIC POSITION
 
   // FUNCTIONAL POSITION

@@ -1,8 +1,5 @@
 <form id="form-structural" method="post">
   @csrf
-  <input type="hidden" name="docid" id="strukturalDocumentId">
-  <input type="hidden" id="prevStructureHistoryId" name="positionhistoryid">
-  <input type="hidden" name="employeeidentitynumber" class="employeeIdentityNumber">
   <div class="mb-3">
     <label class="form-label">{{ lang('Position Category') }} <span class="text-danger">*</span></label>
     <select class="form-select" id="struktural-category"></select>
@@ -20,8 +17,12 @@
     <input class="form-control" type="date" name="startdate" id="strukturalStartdate">
   </div>
   <div class="mb-3 d-flex justify-content-between">
-    <label class="form-label align-content-center">{{ lang('Evidence Upload') }}</label>
-    <button class="btn btn-sm btn-success" id="evidance-struktural-btn" data-bs-toggle="modal" data-bs-target="#strukturalEvidanceModal" type="button">add file</button>
+    <div>
+      <label class="form-label align-content-center">{{ lang('Evidence Upload') }}</label>
+    </div>
+    <div>
+      <button class="btn btn-sm btn-success" type="button" disabled>add file</button>
+    </div>
   </div>
   <div class="text-center">
     <button class="btn btn-sm btn-success disabled" id="btn-add-struktural" type="submit">{{ lang('Save') }}</button>
