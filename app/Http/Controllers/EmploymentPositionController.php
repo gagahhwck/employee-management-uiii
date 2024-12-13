@@ -35,21 +35,23 @@ class EmploymentPositionController extends Controller
 
     public function edit($userid)
     {
-      $employee_position = json_decode(http_request('get', '/1765f47fdeda02f2e2a42b5476b4dd1c/0/0/'.$userid, request()->all()))->data;
-      $employee_position = isset($employee_position[0]) ? $employee_position[0] : null;
-      $orgverid = json_decode(http_request('get', '/4c76e10c981326a6fa92231afd15d068/0/1'))->data;
-      $orgverid = isset($orgverid[0]) ? $orgverid[0] : null;
-      $position = json_decode(http_request('get', '/3dc0984f96abc8947f046c225c87e47e/'.$orgverid->orgverid.'/'.($employee_position ? $employee_position->worklocationid : '0').'/0/'.($employee_position ? $employee_position->positionid : '0')))->data;
-      $position = count($position) > 1 ? null : $position[0];
-      $position_history_category = json_decode(http_request('get', '/dc7f49463e40fc35a72fc6b606afa206/1/'.$userid))->data;
-      $position_history_category = isset($position_history_category[0]) ? $position_history_category[0] : null;
-      $position_category = json_decode(http_request('get', '/d707940521a9c64579d7c70d7bf5089b/'.($position ? $position->category : '0')))->data;
-      $position_category = count($position_category) > 1 ? null : $position_category[0];
-      $position_document = json_decode(http_request('get', '/adeed74755a2e3adb6589e6c96e656d2/0/'.($position_history_category ? $position_history_category->positionhistoryid : '0')))->data;
-      $position_document = isset($position_document[0]) ? $position_document[0] : null;
-      $struktural_history_category = json_decode(http_request('get', '/dc7f49463e40fc35a72fc6b606afa206/2/'.$userid))->data;
-      $struktural_history_category = isset($struktural_history_category[0]) ? $struktural_history_category[0] : null;
-      $struktural_document  = json_decode(http_request('get', '/adeed74755a2e3adb6589e6c96e656d2/0/'.($struktural_history_category ? $struktural_history_category->positionhistoryid : '0')))->data;
-      return view('content.employment-position.edit-employee-position', compact('employee_position','orgverid','position','position_category','position_history_category','position_document', 'struktural_history_category', 'struktural_document'));
+      $data = json_decode(http_request('get', '/employees/'.$userid, array_merge(['include' => 'position_history.position.work_location,position_history.position.position_category,position_structural_history.position.work_location,position_structural_history.position.position_category,position_delegation_history.position.work_location,position_delegation_history.position_type'], request()->all())))->data;
+      // $employee_position = json_decode(http_request('get', '/1765f47fdeda02f2e2a42b5476b4dd1c/0/0/'.$userid, request()->all()))->data;
+      // $employee_position = isset($employee_position[0]) ? $employee_position[0] : null;
+      // $orgverid = json_decode(http_request('get', '/4c76e10c981326a6fa92231afd15d068/0/1'))->data;
+      // $orgverid = isset($orgverid[0]) ? $orgverid[0] : null;
+      // $position = json_decode(http_request('get', '/3dc0984f96abc8947f046c225c87e47e/'.$orgverid->orgverid.'/'.($employee_position ? $employee_position->worklocationid : '0').'/0/'.($employee_position ? $employee_position->positionid : '0')))->data;
+      // $position = count($position) > 1 ? null : $position[0];
+      // $position_history_category = json_decode(http_request('get', '/dc7f49463e40fc35a72fc6b606afa206/1/'.$userid))->data;
+      // $position_history_category = isset($position_history_category[0]) ? $position_history_category[0] : null;
+      // $position_category = json_decode(http_request('get', '/d707940521a9c64579d7c70d7bf5089b/'.($position ? $position->category : '0')))->data;
+      // $position_category = count($position_category) > 1 ? null : $position_category[0];
+      // $position_document = json_decode(http_request('get', '/adeed74755a2e3adb6589e6c96e656d2/0/'.($position_history_category ? $position_history_category->positionhistoryid : '0')))->data;
+      // $position_document = isset($position_document[0]) ? $position_document[0] : null;
+      // $struktural_history_category = json_decode(http_request('get', '/dc7f49463e40fc35a72fc6b606afa206/2/'.$userid))->data;
+      // $struktural_history_category = isset($struktural_history_category[0]) ? $struktural_history_category[0] : null;
+      // $struktural_document  = json_decode(http_request('get', '/adeed74755a2e3adb6589e6c96e656d2/0/'.($struktural_history_category ? $struktural_history_category->positionhistoryid : '0')))->data;
+      dd($data);
+      return view('content.employment-position.edit-employee-position', compact('data'));
     }
 }
