@@ -152,6 +152,7 @@
     "Data Master Inpassing and Promotion": "Data Master Inpassing dan Kenaikan Pangkat",
     "Add Academic Position": "Tambah Jabatan Akademik",
     "Add Inpassing": "Tambah Inpassing",
+    "Inpassing": "Golongan",
     "An error occurred while saving employee classification details": "Terjadi kesalahan saat menyimpan rincian klasifikasi karyawan",
     "Holiday": "Hari Libur",
     "Leave": "Cuti/Ketidakhadiran",
@@ -240,5 +241,10 @@
     "Homebase": "Jabatan",
     "Delegation": "Penugasan",
     "Increase Salary Employee": "Kenaikan Gaji Pegawai",
-    "Manage Increase Salary": "Kelola Kenaikan Gaji"
+    "Manage Increase Salary": "Kelola Kenaikan Gaji",
+    "Income": "Pendapatan",
+    "Deduction": "Potongan",
+    "Reports": "Laporan",
+    "Payroll": "Penggajian",
+    "Payment": "Pembayaran"
 }

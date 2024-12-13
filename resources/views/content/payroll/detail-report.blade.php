@@ -37,7 +37,15 @@
     <div>
       <h5>{{ lang('Detail').' - '.$response->data[0]->periode_penggajian->keterangan }}</h5>
     </div>
-    <div></div>
+    <div>
+      <form autocomplete="off">
+        <div class="input-group">
+          <input type="text" class="form-control" name="q" value="{{ request('q') }}" placeholder="{{ lang('Search').'...' }}">
+          <button class="btn btn-primary" type="submit"><i class="fa-solid fa-magnifying-glass"></i></button>
+          <a class="btn btn-outline-secondary" href="{{ route('payroll.report-detail', $response->data[0]->periode_penggajian_id) }}"><i class="fa-solid fa-rotate"></i></a>
+        </div>
+      </form>
+    </div>
   </div>
   <div class="card-body">
     <div class="table-responsive">
