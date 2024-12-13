@@ -88,7 +88,7 @@
                 {
                   "name": "Report Payroll",
                   "slug": "payroll.personal-salary",
-                  "permission": "old-admin-sdm",
+                  "permission": "report-payroll",
                   "url": "/penggajian/report-penggajian"
                 },
                 {
