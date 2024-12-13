@@ -91,7 +91,8 @@ Route::group(['middleware' => ['web', 'auth']], function () {
 
   Route::get('/struktur-organisasi/kelola-posisi', [EmploymentPositionController::class, 'index'])->name('organizational-structure.struktur-organisasi');
   Route::get('/struktur-organisasi/kelola-posisi/kelola-data-pegawai', [EmploymentPositionController::class, 'create'])->name('organizational-structure.create-employee-position');
-  Route::get('/struktur-organisasi/kelola-posisi/sotk-pegawai/{employee_identify}', [EmploymentPositionController::class, 'show'])->name('organizational-structure.employee-position-sotk');
+  Route::get('/struktur-organisasi/kelola-posisi/kelola-data-pegawai/{userid}', [EmploymentPositionController::class, 'edit'])->name('organizational-structure.edit-employee-position');
+  Route::get('/struktur-organisasi/kelola-posisi/sotk-pegawai/{userid}', [EmploymentPositionController::class, 'show'])->name('organizational-structure.employee-position-sotk');
 
   Route::get('/approval', [EmployeeDataApprovalController::class, 'index'])->name('employee-data.approval');
 

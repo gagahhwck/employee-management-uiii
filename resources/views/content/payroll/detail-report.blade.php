@@ -2,11 +2,11 @@
 @section('title', lang('Detail').' '.lang('report').' '. $response->data[0]->periode_penggajian->keterangan)
 
 @section('vendor-style')
-
+<link rel="stylesheet" href="{{ asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.css') }}">
 @endsection
 
 @section('vendor-script')
-
+<script src="{{asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.js') }}"></script>
 @endsection
 
 @section('page-style')
@@ -47,6 +47,7 @@
             <th>No</th>
             <th>{{ lang('Employee').' & '.lang('Inpassing') }}</th>
             <th>{{ lang('Position') }}</th>
+            <th>{{ lang('Slip') }}</th>
             <th>{{ lang('Income') }}</th>
             <th>{{ lang('Deduction') }}</th>
             <th>{{ lang('Total') }}</th>
@@ -54,13 +55,34 @@
         </thead>
         <tbody>
           @foreach ($response->data as $item)
+          @php
+            $income = 0;
+            $deduction = 0;
+            $total = 0;
+            foreach ($item->gaji as $key => $value) {
+              if ($value->tipe_gaji_id == 1) {
+                $income += $value->nominal;
+              }
+              if ($value->tipe_gaji_id == 2) {
+                $deduction += $value->nominal;
+              }
+              $total += $value->nominal;
+            }
+          @endphp
           <tr>
             <td>{{ no($response,$loop) }}</td>
             <td>{{ $item->nama.' - '.$item->golongan }}</td>
             <td>{{ $item->jabatan }}</td>
-            <td>{{ '-' }}</td>
-            <td>{{ '-' }}</td>
-            <td>{{ '-' }}</td>
+            <td>
+              @if ($item->url_pdf_signed)
+                <a href="{{ minio_url($item->url_pdf_signed) }}" data-fancybox><i class="fa-solid fa-file"></i></a>
+              @else
+                -
+              @endif
+            </td>
+            <td>{{'Rp. '. number_format($income, 0, ',', '.') }}</td>
+            <td>{{'Rp. '. number_format($deduction, 0, ',', '.') }}</td>
+            <td>{{'Rp. '. number_format($total, 0, ',', '.') }}</td>
           </tr>
           @endforeach
         </tbody>

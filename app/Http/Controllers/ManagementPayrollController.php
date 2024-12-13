@@ -64,7 +64,7 @@ class ManagementPayrollController extends Controller
 
   public function report_detail($id)
   {
-    $response = json_decode(http_request('get', '/penggajian', array_merge(['include' => 'periode_penggajian,gaji','filters' => ['periode_penggajian_id' => $id]],request()->all())));
+    $response = json_decode(http_request('get', '/penggajian', array_merge(['include' => 'periode_penggajian,gaji','filters' => ['periode_penggajian_id' => $id], 'get_all' => 'true'],request()->all())));
     return view('content.payroll.detail-report', compact('response'));
   }
 

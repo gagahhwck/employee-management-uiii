@@ -137,10 +137,10 @@
             <td>{{ $item->positiontypeabbreviation ? '('. $item->positiontypeabbreviation .') ' . $item->delegatepositionname : ''  }}</td>
             <td>{{ $item->positionstartdate ? date('d M Y', strtotime($item->positionstartdate)) : '' }}</td>
             <td>
-              <a class="btn" href="{{ route('organizational-structure.employee-position-sotk', $item->identifynumber) }}"><i class="text-info fas fa-info-circle"></i></a>
-              {{-- <a href="{{ route('organizational-structure.update-employee-position' , $item->userid) }}" data-bs-toggle="tooltip" title="Edit">
+              {{-- <a class="btn" href="{{ route('organizational-structure.employee-position-sotk', $item->userid) }}"><i class="text-info fas fa-info-circle"></i></a> --}}
+              <a href="{{ route('organizational-structure.edit-employee-position' , $item->userid) }}" data-bs-toggle="tooltip" title="Edit">
                 <i class="text-warning fas fa-pen"></i>
-              </a> --}}
+              </a>
             </td>
           </tr>
           @empty
