@@ -35,7 +35,7 @@
       <h5>{{ lang('Reports').' '.lang('Payroll') }}</h5>
     </div>
     <div>
-      <button class="btn btn-secondary">{{ lang('Import') }}</button>
+      <button class="btn btn-secondary" disabled>{{ lang('Import') }}</button>
     </div>
   </div>
   <div class="card-body">
@@ -50,7 +50,6 @@
             <th>{{ lang('Total').' '.lang('Employees') }}</th>
             <th>{{ lang('Total').' '.lang('Payment') }}</th>
             <th>{{ lang('Status') }}</th>
-            <th>{{ lang('Action') }}</th>
           </tr>
         </thead>
         <tbody>
@@ -75,9 +74,6 @@
               {{'Rp. '. number_format($total, 0, ',', '.') }}
             </td>
             <td>{!! $item->status_display !!}</td>
-            <td>
-              <a class="btn" href="{{ route('payroll.export-excel', $item->id) }}" target="_blank"><i class="text-success fa-solid fa-file-excel"></i></a>
-            </td>
           </tr>
           @empty
           <tr>
