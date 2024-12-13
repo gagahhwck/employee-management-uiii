@@ -74,7 +74,7 @@
               if ($value->tipe_gaji_id == 2) {
                 $deduction += $value->nominal;
               }
-              $total += $value->nominal;
+              $total = $income - $deduction;
             }
           @endphp
           <tr>
