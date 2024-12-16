@@ -101,7 +101,9 @@
       @permission('absent-sisa-cuti')
           <form id="sisa-cuti" class="d-inline" action="{{ api_url('/absents-user/'.$data->user->id. '/sisa-cuti') }}" method="POST">
       @endpermission
-          <table class="table table-sm">
+        <div class="card">
+          <div class="card-body">
+            <table class="table table-sm">
               <tbody>
                   <tr>
                       <td style="width: 100px">NRP</td>
@@ -158,7 +160,9 @@
                       </td>
                   </tr>
               </tbody>
-          </table>
+            </table>
+          </div>
+        </div>
       @permission('absent-sisa-cuti')
           </form>
       @endpermission
