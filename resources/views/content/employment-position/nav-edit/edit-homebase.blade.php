@@ -42,7 +42,7 @@
     </div>
   @endif
   <div class="text-center">
-    <button class="btn btn-sm btn-success" id="btn-edit-homebase" type="submit" disabled>{{ lang('Save') }}</button>
+    <button class="btn btn-sm btn-success" id="btn-edit-homebase" type="submit">{{ lang('Save') }}</button>
     <button class="btn btn-sm btn-danger" id="btn-disabled-homebase" type="button">{{ lang('Disabled Position') }}</button>
   </div>
 </form>

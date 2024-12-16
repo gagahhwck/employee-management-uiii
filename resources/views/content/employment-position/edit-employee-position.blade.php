@@ -105,7 +105,7 @@ $('document').ready(function(){
   }));
 
   $('#btn-disabled-homebase').click(function(){
-    $('#homebaseDisabledModal').modal('show');
+
   });
   // FUNCTIONAL ACADEMIC POSITION
 
@@ -247,7 +247,7 @@ $('document').ready(function(){
 </div>
 
 {{-- MODAL HOMEBASE EVIDANCE --}}
-@include('content.employment-position.modals.homebase-disabled')
+@include('content.employment-position.modals.homebase-evidance')
 
 {{-- FUNCTIONAL ACADEMIC EVIDANCE MODAL --}}
 @include('content.employment-position.modals.functional-ac-evidance')
