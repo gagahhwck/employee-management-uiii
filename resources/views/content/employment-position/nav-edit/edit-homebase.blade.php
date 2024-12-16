@@ -29,20 +29,33 @@
       <label class="form-label align-content-center">{{ lang('Evidence Upload') }}</label>
     </div>
     <div>
-      <button class="btn btn-sm btn-success" type="button" {{ $employment_status->employment_status_document ? 'disabled' : '' }}>{{ lang('Add').' '.lang('File') }}</button>
+      <button class="btn btn-sm btn-success" id="evidance-homebase-btn" data-bs-toggle="modal" data-bs-target="#homebaseEvidanceModal" type="button" {{ $employment_status->employment_status_documents ? 'disabled' : '' }}>{{ lang('Add').' '.lang('File') }}</button>
     </div>
   </div>
-  @if ($employment_status->employment_status_document)
   <div class="mb-3">
-    <a href="{{ $employment_status->employment_status_document->humanresource_document->url }}" data-fancybox>{{ $employment_status->employment_status_document->humanresource_document->name }}</a>
-  </div>
-  @else
-    <div class="text-center">
-      {{ lang('No Evidence') }}
+    @if ($employment_status->employment_status_documents)
+    <div>
+      <table class="table">
+        @forelse ($employment_status->employment_status_documents as $document)
+        <tr>
+          <td>{{ $document->humanresource_document->name }}</td>
+          <td><a href="{{ $document->humanresource_document->url }}" data-fancybox><i class="fa-solid fa-file"></i></a></td>
+        </tr>
+        @empty
+        <tr>
+          <td class="text-center">{{ lang('No Evidence') }}</td>
+        </tr>
+        @endforelse
+      </table>
     </div>
-  @endif
+    @else
+      <div class="text-center">
+        {{ lang('No Evidence') }}
+      </div>
+    @endif
+  </div>
   <div class="text-center">
-    <button class="btn btn-sm btn-success" id="btn-edit-homebase" type="submit">{{ lang('Save') }}</button>
-    <button class="btn btn-sm btn-danger" id="btn-disabled-homebase" type="button">{{ lang('Disabled Position') }}</button>
+    <button class="btn btn-sm btn-success" type="submit">{{ lang('Save') }}</button>
+    <button class="btn btn-sm btn-danger" id="btn-disabled-homebase" data-position_history_id="{{ $position->id }}" data-employee_identity="{{ $position->employee_identity_number }}" type="button">{{ lang('Disabled Position') }}</button>
   </div>
 </form>

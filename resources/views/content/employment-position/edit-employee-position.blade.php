@@ -104,8 +104,99 @@ $('document').ready(function(){
     })
   }));
 
-  $('#btn-disabled-homebase').click(function(){
+  $('#homebaseDisabledType').select2(data_select2({
+    placeholder: 'Select',
+    dropdownParent: '#homebaseDisabledModal',
+    url: apiUrl + '/9ceb82c25327fa265a4212fa4d07711e/2/0/4/18',
+    callback: (response) => response.data.map(function(item) {
+        return {
+            id: item.docsubtypemappingid,
+            text: item.docsubtypename,
+        }
+    })
+  }));
 
+  $('#btn-disabled-homebase').click(function(){
+    $('#homebasePositionHistoryId').val($(this).data('position_history_id'));
+    $('#homebaseEmployeeIdentityNumber').val($(this).data('employee_identity'));
+    $('#homebaseDisabledModal').modal('show');
+  });
+
+  $('#formDisabledHomebase').submit(function(e){
+    e.preventDefault();
+    const form = $(this);
+    const Disabled = new FormData();
+    const PositionHistoryDocument = new FormData();
+    PositionHistoryDocument.append('docsubtypemappingid', $('#homebaseDisabledType').val());
+    PositionHistoryDocument.append('name', $('#homebaseTitle').val());
+    PositionHistoryDocument.append('employeeidentitynumber', $('#homebaseEmployeeIdentityNumber').val());
+    PositionHistoryDocument.append('url', $('#homebaseEvidanceDisabled')[0].files[0]);
+    PositionHistoryDocument.append('number', $('#homebaseEvidanceNumber').val() ?? '');
+    PositionHistoryDocument.append('desc', $('#homebaseEvidanceDesc').val() ?? '');
+    Disabled.append('enddate', $('#homebaseEndDate').val());
+    Disabled.append('activestatus', 0);
+    Disabled.append('positionhistoryid', $('#homebasePositionHistoryId').val());
+    Disabled.append('_method', 'PUT');
+    $('#homebaseDisabledModal').modal('hide');
+    loading();
+    $.ajax({
+      url: apiUrl + '/2a6c9948e4750924c0f8b37063f5b81d',
+      type: 'POST',
+      data: Disabled,
+      contentType: false,
+      processData: false,
+      success: function(res){
+        console.log(res);
+      },
+      error: function(res){
+        Swal.fire({
+          icon: 'error',
+          title: 'Error',
+          text: 'Data failed to save',
+        });
+      }
+    });
+    $.ajax({
+      url: apiUrl + '/1706a7aaeeacd72074f364243a271dd9',
+      type: 'POST',
+      data: PositionHistoryDocument,
+      async: false,
+      contentType: false,
+      processData: false,
+      success: function(res){
+        $.ajax({
+          url: apiUrl + '/fe2c95096b1913e64661a5add605dd70',
+          type: 'POST',
+          async: false,
+          data: {
+            docid: res.docid,
+            positionhistoryid: $('#homebasePositionHistoryId').val(),
+          },
+          success: function(res){
+            Swal.fire({
+              icon: 'success',
+              title: 'Success',
+              text: 'Data has been saved',
+            });
+            location.href = baseUrl + '/struktur-organisasi/kelola-posisi'
+          },
+          error: function(res){
+            Swal.fire({
+              icon: 'error',
+              title: 'Error',
+              text: 'Data failed to save',
+            });
+          }
+        });
+      },
+      error: function(){
+        Swal.fire({
+          icon: 'error',
+          title: 'Error',
+          text: 'Data failed to save',
+        });
+      }
+    });
   });
   // FUNCTIONAL ACADEMIC POSITION
 
@@ -248,6 +339,9 @@ $('document').ready(function(){
 
 {{-- MODAL HOMEBASE EVIDANCE --}}
 @include('content.employment-position.modals.homebase-evidance')
+
+{{-- MODAL HOMEBASE DISABLED --}}
+@include('content.employment-position.modals.homebase-disabled')
 
 {{-- FUNCTIONAL ACADEMIC EVIDANCE MODAL --}}
 @include('content.employment-position.modals.functional-ac-evidance')
