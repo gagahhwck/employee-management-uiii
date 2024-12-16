@@ -88,7 +88,7 @@
               @forelse ($response->data as $present)
                   <tr>
                       <td><a href="{{ $present->user ? route('presents.user', $present->user->username) : '' }}">{{ $present->user->mapping_employee_user?->employment_status_history?->employee_identify_number ?? '-' }}</a></td>
-                      <td>{{ $present->user->name }}</td>
+                      <td>{{ $present->user?->name ?? '-' }}</td>
                       <td>{{ $present->present_status->name }}</td>
                       @if ($present->check_in)
                           <td>{{ date('H:i:s', strtotime($present->check_in)) }}</td>
