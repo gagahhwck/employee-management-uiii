@@ -41,9 +41,8 @@ class AttendanceController extends Controller
 
     public function user($id)
     {
-        $response = json_decode(http_request('get', '/presents/user/'. $id, request()->all()));
-        dd($response);
-        return view('content.attendance.detail', compact('response'));
+        $data = json_decode(http_request('get', '/presents/user/'. $id, request()->all()));
+        return view('content.attendance.detail', compact('data'));
     }
 
     public function excelUser(Request $request, $id)
