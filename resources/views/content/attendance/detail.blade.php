@@ -1,6 +1,6 @@
 @extends('layouts/layoutMaster')
 
-@section('title', 'Daily Performance - Edit')
+@section('title', lang('Employee Attendance'))
 
 @section('vendor-style')
 <link rel="stylesheet" href="{{ asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.css') }}">
@@ -148,6 +148,59 @@
             </form>
         @endpermission
     </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <div class="table-responsive">
+      <table class="table">
+          <thead>
+              <tr>
+                  <th>Date</th>
+                  <th>Status</th>
+                  <th>Check In</th>
+                  <th>Check Out</th>
+                  <th>Total Hours</th>
+                  <th>Action</th>
+              </tr>
+          </thead>
+          <tbody>
+              @foreach ($data->presents as $present)
+                  <tr>
+                      <td>{{ hari(date('N', strtotime($present->date))) }},
+                          {{ tgl($present->date) }}</td>
+                      <td>{{ $present->present_status->name }}</td>
+                      @if ($present->check_in)
+                          <td>{{ date('H:i:s', strtotime($present->check_in)) }}</td>
+                      @else
+                          <td>-</td>
+                      @endif
+                      @if ($present->check_out)
+                          <td>{{ date('H:i:s', strtotime($present->check_out)) }}</td>
+                          <td>
+                              {{ $present->working_hours_frmtd }}
+                          </td>
+                      @else
+                          <td>-</td>
+                          <td>-</td>
+                      @endif
+                      <td>
+                          <button type="button" class="btn-edit btn btn-sm btn-success" title="edit"
+                              data-id="{{ $present->id }}"
+                              data-date="{{ $present->date }}"
+                              data-present_status_id="{{ $present->present_status_id }}"
+                              data-check_in="{{ $present->check_in ? date('H:i:s',strtotime($present->check_in)) : '' }}"
+                              data-check_out="{{ $present->check_out ? date('H:i:s',strtotime($present->check_out)) : '' }}"
+                          >
+                              <i class="far fa-edit"></i>
+                          </button>
+                          <button type="button" data-url="{{ api_url('/presents/'. $present->id) }}" class="btn btn-sm btn-danger btnRemove" title="Hapus"><i class="fas fa-trash"></i></button>
+                      </td>
+                  </tr>
+              @endforeach
+          </tbody>
+      </table>
   </div>
 </div>
 
