@@ -219,12 +219,6 @@
                     "url": "/hari-libur"
                 },
                 {
-                    "name": "My Leave",
-                    "slug": "attendance.my-leave",
-                    "permission": "old-pegawai",
-                    "url": "/ketidakhadiran"
-                },
-                {
                   "name": "Employee Leave",
                   "slug": "attendance.employee-leave",
                   "permission": "old-admin-sdm",
