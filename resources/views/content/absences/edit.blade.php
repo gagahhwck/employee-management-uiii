@@ -97,7 +97,7 @@
                 <a href="{{ route('attendance.my-leave') }}">{{ lang('Absences') }}</a>
             </li>
             <li class="breadcrumb-item active">
-                <a href="{{ route('ketidakhadiran.edit', $absent->id) }}">{{ lang('Edit') }}</a>
+                <a href="{{ route('attendance.problem.edit', $absent->id) }}">{{ lang('Edit') }}</a>
             </li>
         </ol>
     </nav>
