@@ -51,6 +51,8 @@
     "Click for delete": "Klik untuk menghapus",
     "Click for add": "Klik untuk menambah",
     "No Data Available": "Data tidak tersedia",
+    "No Data Found": "Data tidak ditemukan",
+    "No Evidence": "Tidak ada bukti",
     "Activity" : "Aktifitas",
     "Description" : "Keterangan",
     "Data Not Found": "Data tidak ditemukan",
@@ -246,5 +248,14 @@
     "Deduction": "Potongan",
     "Reports": "Laporan",
     "Payroll": "Penggajian",
-    "Payment": "Pembayaran"
+    "Payment": "Pembayaran",
+    "View Employee Position History": "Lihat Histori Posisi Pegawai",
+    "Evidence Upload": "Unggah Bukti",
+    "Disabled Position": "Matikan Jabatan",
+    "Evidence Date": "Tanggal Bukti",
+    "Evidence Number": "Nomor Bukti",
+    "Evidence Type": "Tipe Bukti",
+    "Evidence Description": "Keterangan Bukti",
+    "Disabled": "Non Aktif",
+    "End Date": "Tanggal Akhir"
 }

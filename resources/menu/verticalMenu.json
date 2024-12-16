@@ -239,12 +239,12 @@
                 {
                     "name": "Approval Leave",
                     "slug": "absent.approval",
-                    "permission": "absent-approval",
+                    "permission": "attendance.approval-attendance",
                     "url": "/absensi/persetujuan-ketidak-hadiran"
                 },
                 {
                     "name": "Attendance Configuration",
-                    "slug": "absents.configuration",
+                    "slug": "attendance.configuration",
                     "permission": "old-admin-sdm",
                     "url": "/pengaturan"
                 }

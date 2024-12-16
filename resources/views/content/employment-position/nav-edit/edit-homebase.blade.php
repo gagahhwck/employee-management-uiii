@@ -4,7 +4,7 @@
     <label class="form-label">{{ lang('Position Category') }} <span class="text-danger">*</span></label>
     <select class="form-select" id="homebasePositionCategory">
       @if ($position_category)
-        <option value="{{ $position_category->id }}" selected>{{ $position_category->name }}</option>
+        <option value="{{ $position_category->id }}" selected>{{ $position_category->detail_name }}</option>
       @endif
     </select>
   </div>
@@ -12,36 +12,35 @@
     <label class="form-label">{{ lang('Position') }} <span class="text-danger">*</span></label>
     <select class="form-select" id="homebasePosition" name="positionid">
       @if ($position)
-        <option value="{{ $position->positionid }}" selected>{{ $position->name }}</option>
+        <option value="{{ $position->position_id }}" selected>{{ $position->position->detail_name }}</option>
       @endif
     </select>
   </div>
   <div class="mb-3">
     <label class="form-label">{{ lang('Work Location') }}</label>
-    <input class="form-control" id="homebaseWorkLocationName" type="text" value="{{ $position->worklocationname }}" readonly>
+    <input class="form-control" id="homebaseWorkLocationName" type="text" value="{{ $position->position->work_location->detail_name }}" readonly>
   </div>
   <div class="mb-3">
     <label class="form-label">{{ lang('Start Date') }} <span class="text-danger">*</span></label>
-    <input class="form-control" type="date" name="startdate" id="homebaseStartdate" value="{{ date('Y-m-d', strtotime($employee_position->positionstartdate)) }}">
+    <input class="form-control" type="date" name="startdate" id="homebaseStartdate" value="{{ date('Y-m-d', strtotime($position->start_date)) }}">
   </div>
   <div class="mb-3 d-flex justify-content-between">
     <div>
       <label class="form-label align-content-center">{{ lang('Evidence Upload') }}</label>
-      @if ($position_document)
-      <div class="d-flex justify-content-between align-items-center">
-        <div>
-          <a href="{{ $position_document->docurl }}" data-fancybox>{{ $position_document->docsubtypename }}</a>
-        </div>
-        <div>
-          <button class="btn" id="evidence-edit-homebase" type="button"><i class="text-warning fa-solid fa-pen-to-square"></i></button>
-        </div>
-      </div>
-      @endif
     </div>
     <div>
-      <button class="btn btn-sm btn-success" type="button" disabled>add file</button>
+      <button class="btn btn-sm btn-success" type="button" {{ $employment_status->employment_status_document ? 'disabled' : '' }}>{{ lang('Add').' '.lang('File') }}</button>
     </div>
   </div>
+  @if ($employment_status->employment_status_document)
+  <div class="mb-3">
+    <a href="{{ $employment_status->employment_status_document->humanresource_document->url }}" data-fancybox>{{ $employment_status->employment_status_document->humanresource_document->name }}</a>
+  </div>
+  @else
+    <div class="text-center">
+      {{ lang('No Evidence') }}
+    </div>
+  @endif
   <div class="text-center">
     <button class="btn btn-sm btn-success" id="btn-edit-homebase" type="submit" disabled>{{ lang('Save') }}</button>
     <button class="btn btn-sm btn-danger" id="btn-disabled-homebase" type="button">{{ lang('Disabled Position') }}</button>
