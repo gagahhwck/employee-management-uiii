@@ -93,7 +93,7 @@
     </li>
   </ol>
 </nav>
-<div class="card">
+<div class="card mb-3">
   <div class="card-body">
     <div class="text-center">
         <img src="{{ $data->user->avatar ? minio_url($data->user->avatar) : '/storage/noavatar.png' }}" class="card-img rounded-circle mb-3" alt="Avatar {{ $data->user->name }}" style="max-width: 150px;">
@@ -148,82 +148,6 @@
             </form>
         @endpermission
     </div>
-  </div>
-</div>
-<div class="card shadow h-100 mb-3">
-  <div class="card-header">
-      <h5 class="m-0 pt-1 font-weight-bold float-left">Present</h5>
-      <button title="Add Present" type="button" class="btn-add btn btn-sm mx-2 btn-primary float-right">
-          <i class="fas fa-plus"></i>
-      </button>
-      <a target="_blank" href="{{ route('attendance.excel-users', $data->user->username) }}?month={{ request('month', date('Y-m')) }}" class="btn btn-sm btn-success float-right">
-          <i class="fas fa-download"></i>
-      </a>
-  </div>
-  <div class="card-body">
-      <form class="mb-3">
-          <div class="form-group row mb-3 ">
-              <label for="month" class="col-form-label form-control-label col-sm-2">Month</label>
-              <div class="input-group col-sm-10">
-                  <input type="month" class="form-control" name="month" id="month"
-                      value="{{ request('month', date('Y-m')) }}">
-                  <div class="input-group-append">
-                      <button class="btn btn-outline-primary" type="submit" style="z-index: 0;">
-                          <i class="fas fa-search"></i>
-                      </button>
-                  </div>
-              </div>
-          </div>
-      </form>
-      <div class="table-responsive">
-          <table class="table">
-              <thead>
-                  <tr>
-                      <th>Date</th>
-                      <th>Status</th>
-                      <th>Check In</th>
-                      <th>Check Out</th>
-                      <th>Total Hours</th>
-                      <th>Action</th>
-                  </tr>
-              </thead>
-              <tbody>
-                  @foreach ($data->presents as $present)
-                      <tr>
-                          <td>{{ hari(date('N', strtotime($present->date))) }},
-                              {{ tgl($present->date) }}</td>
-                          <td>{{ $present->present_status->name }}</td>
-                          @if ($present->check_in)
-                              <td>{{ date('H:i:s', strtotime($present->check_in)) }}</td>
-                          @else
-                              <td>-</td>
-                          @endif
-                          @if ($present->check_out)
-                              <td>{{ date('H:i:s', strtotime($present->check_out)) }}</td>
-                              <td>
-                                  {{ $present->working_hours_frmtd }}
-                              </td>
-                          @else
-                              <td>-</td>
-                              <td>-</td>
-                          @endif
-                          <td>
-                              <button type="button" class="btn-edit btn btn-sm btn-success" title="edit"
-                                  data-id="{{ $present->id }}"
-                                  data-date="{{ $present->date }}"
-                                  data-present_status_id="{{ $present->present_status_id }}"
-                                  data-check_in="{{ $present->check_in ? date('H:i:s',strtotime($present->check_in)) : '' }}"
-                                  data-check_out="{{ $present->check_out ? date('H:i:s',strtotime($present->check_out)) : '' }}"
-                              >
-                                  <i class="far fa-edit"></i>
-                              </button>
-                              <button type="button" data-url="{{ api_url('/presents/'. $present->id) }}" class="btn btn-sm btn-danger btnRemove" title="Hapus"><i class="fas fa-trash"></i></button>
-                          </td>
-                      </tr>
-                  @endforeach
-              </tbody>
-          </table>
-      </div>
   </div>
 </div>
 
