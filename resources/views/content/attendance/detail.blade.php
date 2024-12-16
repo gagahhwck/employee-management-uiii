@@ -93,79 +93,61 @@
     </li>
   </ol>
 </nav>
-<div class="card-body">
-  <div class="text-center">
-      <img src="{{ $data->user->avatar ? minio_url($data->user->avatar) : '/storage/noavatar.png' }}" class="card-img rounded-circle mb-3" alt="Avatar {{ $data->user->name }}" style="max-width: 150px;">
-  </div>
-  <div class="table-responsive mt-3">
-      @permission('absent-sisa-cuti')
-          <form id="sisa-cuti" class="d-inline" action="{{ api_url('/absents-user/'.$data->user->id. '/sisa-cuti') }}" method="POST">
-      @endpermission
-        <div class="card">
-          <div class="card-body">
-            <table class="table table-sm">
-              <tbody>
-                  <tr>
-                      <td style="width: 100px">NRP</td>
-                      <td>: {{ $data->user->mapping_employee_user ? ($data->user->mapping_employee_user->employee ? ($data->user->mapping_employee_user->employee->employment_status_history ? $data->user->mapping_employee_user->employee->employment_status_history->employee_identify_number : '-') : '-') : '-' }}</td>
-                  </tr>
-                  <tr>
-                      <td>Name</td>
-                      <td>: {{ $data->user->name }}</td>
-                  </tr>
-                  <tr>
-                      <td>Position</td>
-                      <td>: {{ $data->user->mapping_employee_user ? ($data->user->mapping_employee_user->employee && isset($data->user->mapping_employee_user->employee->position_history) ? $data->user->mapping_employee_user->employee->position_history->position->detail_name : '-') : '-' }}</td>
-                  </tr>
-                  <tr>
-                      <td>Bank</td>
-                      <td>: {{ $data->user->mapping_employee_user ? ($data->user->mapping_employee_user->employee ? ($data->user->mapping_employee_user->employee->bank_account ? ($data->user->mapping_employee_user->employee->bank_account->bank ? $data->user->mapping_employee_user->employee->bank_account->bank->detail_name : '-')  : '-') : '-') : '-' }}</td>
-                  </tr>
-                  <tr>
-                      <td>Bank Account Name</td>
-                      <td>: {{ $data->user->mapping_employee_user ? ($data->user->mapping_employee_user->employee ? ($data->user->mapping_employee_user->employee->bank_account ? $data->user->mapping_employee_user->employee->bank_account->account_name : '-') : '-') : '-' }}</td>
-                  </tr>
-                  <tr>
-                      <td>Bank Account Number</td>
-                      <td>: {{ $data->user->mapping_employee_user ? ($data->user->mapping_employee_user->employee ? ($data->user->mapping_employee_user->employee->bank_account ? $data->user->mapping_employee_user->employee->bank_account->account_number : '-') : '-') : '-' }}</td>
-                  </tr>
-                  <tr>
-                      <td class="align-middle">Remaining Leave</td>
-                      <td>
-                          @permission('absent-sisa-cuti')
-                              <div class="input-group" style="width: 80px;">
-                                  <input type="number" style="" class=" form-control form-control-sm" name="sisa_cuti" id="sisa_cuti" value="{{ $data->user->sisa_cuti }}">
-                                  <div class="input-group-append">
-                                      <button type="submit" class="btn btn-sm btn-primary"><i class="fas fa-save"></i></button>
-                                  </div>
+<div class="card">
+  <div class="card-body">
+    <div class="text-center">
+        <img src="{{ $data->user->avatar ? minio_url($data->user->avatar) : '/storage/noavatar.png' }}" class="card-img rounded-circle mb-3" alt="Avatar {{ $data->user->name }}" style="max-width: 150px;">
+    </div>
+    <div class="table-responsive mt-3">
+        @permission('absent-sisa-cuti')
+            <form id="sisa-cuti" class="d-inline" action="{{ api_url('/absents-user/'.$data->user->id. '/sisa-cuti') }}" method="POST">
+        @endpermission
+        <table class="table">
+          <tbody>
+              <tr>
+                  <td style="width: 100px">NRP</td>
+                  <td>: {{ $data->user->mapping_employee_user ? ($data->user->mapping_employee_user->employee ? ($data->user->mapping_employee_user->employee->employment_status_history ? $data->user->mapping_employee_user->employee->employment_status_history->employee_identify_number : '-') : '-') : '-' }}</td>
+              </tr>
+              <tr>
+                  <td>Name</td>
+                  <td>: {{ $data->user->name }}</td>
+              </tr>
+              <tr>
+                  <td class="align-middle">Remaining Leave</td>
+                  <td>
+                      @permission('absent-sisa-cuti')
+                          <div class="input-group" style="width: 80px;">
+                              <input type="number" style="" class=" form-control form-control-sm" name="sisa_cuti" id="sisa_cuti" value="{{ $data->user->sisa_cuti }}">
+                              <div class="input-group-append">
+                                  <button type="submit" class="btn btn-sm btn-primary"><i class="fas fa-save"></i></button>
                               </div>
-                          @else
-                          : {{ $data->user->sisa_cuti }}
-                          @endpermission
-                      </td>
-                  </tr>
-                  <tr>
-                      <td class="align-middle">Remaining Leave Last Year</td>
-                      <td>
-                          @permission('absent-sisa-cuti')
-                              <div class="input-group" style="width: 80px;">
-                                  <input type="number" style="" class=" form-control form-control-sm" name="sisa_cuti_tahun_lalu" id="sisa_cuti_tahun_lalu" value="{{ $data->user->sisa_cuti_tahun_lalu }}">
-                                  <div class="input-group-append">
-                                      <button type="submit" class="btn btn-sm btn-primary"><i class="fas fa-save"></i></button>
-                                  </div>
+                          </div>
+                      @else
+                      : {{ $data->user->sisa_cuti }}
+                      @endpermission
+                  </td>
+              </tr>
+              <tr>
+                  <td class="align-middle">Remaining Leave Last Year</td>
+                  <td>
+                      @permission('absent-sisa-cuti')
+                          <div class="input-group" style="width: 80px;">
+                              <input type="number" style="" class=" form-control form-control-sm" name="sisa_cuti_tahun_lalu" id="sisa_cuti_tahun_lalu" value="{{ $data->user->sisa_cuti_tahun_lalu }}">
+                              <div class="input-group-append">
+                                  <button type="submit" class="btn btn-sm btn-primary"><i class="fas fa-save"></i></button>
                               </div>
-                          @else
-                          : {{ $data->user->sisa_cuti_tahun_lalu }}
-                          @endpermission
-                      </td>
-                  </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      @permission('absent-sisa-cuti')
-          </form>
-      @endpermission
+                          </div>
+                      @else
+                      : {{ $data->user->sisa_cuti_tahun_lalu }}
+                      @endpermission
+                  </td>
+              </tr>
+          </tbody>
+        </table>
+        @permission('absent-sisa-cuti')
+            </form>
+        @endpermission
+    </div>
   </div>
 </div>
 <div class="card shadow h-100 mb-3">
