@@ -33,10 +33,17 @@ class AttendanceController extends Controller
         return view('content.attendance.show', compact('response'));
     }
 
+    public function employee_present(Request $request)
+    {
+      $response = json_decode(http_request('get', '/presents', array_merge(['include' => 'user.mapping_employee_user.employment_status_history'],$request->all())));
+      return view('content.attendance.employee-present', compact('response'));
+    }
+
     public function user($id)
     {
         $response = json_decode(http_request('get', '/presents/user/'. $id, request()->all()));
-        return view('content.attendance.user', compact('response'));
+        dd($response);
+        return view('content.attendance.detail', compact('response'));
     }
 
     public function excelUser(Request $request, $id)
