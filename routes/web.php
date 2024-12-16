@@ -64,6 +64,7 @@ Route::group(['middleware' => ['web', 'auth']], function () {
   Route::resource('/data-pribadi-pegawai', PersonalEmployeeController::class)->name("index", "employee-data.personal");
 
   Route::get('/absensi', [AttendanceController::class, 'index'])->name('attendance.index');
+  Route::get('/absensi/kehadiran-pegawai', [AttendanceController::class, 'employee_present'])->name('attendance.employee-present');
   Route::get('/absensi/show', [AttendanceController::class, 'show'])->name('attendance.attendance');
   Route::get('/absensi/reports', [AttendanceController::class, 'reports'])->name('attendance.reports');
   Route::get('/absensi/reports-excel', [AttendanceController::class, 'reports_excel'])->name('attendance.reports-excel');

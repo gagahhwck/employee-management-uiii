@@ -54,9 +54,6 @@
                 formData.append('date_end', $("#date_end").val() ?? "");
                 formData.append('reason', $("#reason").val() ?? "");
                 if ($("#evidence")[0].files.length > 0) {
-                    // formData.append('attachments[0][name]', 'evidence');
-                    // formData.append('attachments[0][path]', 'sipres/absent/evidence');
-                    // formData.append('attachments[0][file]', ($("#evidence")[0].files[0]));
                     formData.append('evidence', ($("#evidence")[0].files[0]));
                 }
                 submit_passphrase(form, formData, baseUrl + '/ketidakhadiran');
@@ -123,7 +120,7 @@
                     <input type="hidden" name="attachments[0][path]" value="sipres/absent/evidence">
                     <input accept=".pdf" type="file" name="attachments[0][file]" id="evidence" class="form-control">
                 </div>
-                <div class="text-end">
+                <div class="text-end mb-3">
                     <a href="{{ route('attendance.my-leave') }}" class="btn btn-secondary">Back</a>
                     <button type="submit" class="btn btn-primary btn-block">
                         Submit

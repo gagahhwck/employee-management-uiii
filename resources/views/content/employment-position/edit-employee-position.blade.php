@@ -91,6 +91,22 @@ $('document').ready(function(){
       })
     }));
   });
+
+  $('#homebaseEvidanceType').select2(data_select2({
+    placeholder: 'Select',
+    dropdownParent: '#homebaseEvidanceModal',
+    url: apiUrl + '/9ceb82c25327fa265a4212fa4d07711e/2/0/4',
+    callback: (response) => response.data.map(function(item) {
+        return {
+            id: item.docsubtypemappingid,
+            text: item.docsubtypename,
+        }
+    })
+  }));
+
+  $('#btn-disabled-homebase').click(function(){
+
+  });
   // FUNCTIONAL ACADEMIC POSITION
 
   // FUNCTIONAL POSITION
@@ -119,7 +135,7 @@ $('document').ready(function(){
         <a class="btn btn-sm btn-secondary" href="{{ route('organizational-structure.struktur-organisasi') }}">{{ lang('Back') }}</a>
     </div>
     <div>
-      <a class="btn btn-sm btn-primary" href="{{ route('organizational-structure.employee-position-sotk', $employee_position->userid) }}">{{ lang('View Employee Position History') }}</a>
+      <a class="btn btn-sm btn-primary" href="{{ route('organizational-structure.employee-position-sotk', $data->identity_card_number) }}">{{ lang('View Employee Position History') }}</a>
     </div>
   </div>
   <div class="card-body">
@@ -129,16 +145,16 @@ $('document').ready(function(){
       </div>
       <div class="card-body">
         <div class="row">
-          <div class="{{ $employee_position->stucturalpositionid ? 'col-md-6' : 'col-md-12' }}">
+          <div class="{{ $data->position_structural_history ? 'col-md-6' : 'col-md-12' }}">
             <div class="mb-3">
               <label class="form-label">{{ lang('Employee Name') }} <span class="text-danger">*</span></label>
-              <input class="form-control" type="text" value="{{ $employee_position->fullname }}" readonly>
+              <input class="form-control" type="text" value="{{ $data->fullname }}" readonly>
             </div>
           </div>
-          <div class="col-md-6 {{ $employee_position->stucturalpositionid ? '' : 'd-none' }}">
+          <div class="col-md-6 {{ $data->position_structural_history ? '' : 'd-none' }}">
             <div class="mb-3">
               <label class="form-label">{{ lang('Structural Position') }} <span class="text-danger">*</span></label>
-              <input class="form-control" type="text" value="{{ $employee_position->stucturalpositionname }}" readonly>
+              <input class="form-control" type="text" value="{{ $data->position_structural_history?->detail_name ?? '' }}" readonly>
             </div>
           </div>
         </div>
@@ -146,21 +162,21 @@ $('document').ready(function(){
           <div class="col-md-6">
             <div class="mb-3">
               <label class="form-label">{{ lang('NRP') }}</label>
-              <input type="text" class="form-control" value="{{ $employee_position->identifynumber }}" readonly>
+              <input type="text" class="form-control" value="{{ $data->identity_card_number }}" readonly>
             </div>
             <div class="mb-3">
               <label class="form-label">{{ lang('Position') }}</label>
-              <textarea class="form-control" readonly>{!! $employee_position->positionname !!}</textarea>
+              <textarea class="form-control" readonly>{!! $data->position_history?->position?->detail_name ?? '' !!}</textarea>
             </div>
           </div>
           <div class="col-md-6">
             <div class="mb-3">
               <label class="form-label">{{ lang('Employee Classification Details') }}</label>
-              <input type="text" class="form-control" value="{{ $employee_position->worklocationname }}" readonly>
+              <input type="text" class="form-control" value="{{ $data->employment_status_history?->employment_status?->detail_name ?? '' }}" readonly>
             </div>
             <div class="mb-3">
               <label class="form-label">{{ lang('Work Location') }}</label>
-              <textarea class="form-control" readonly>{!! $employee_position->worklocationname !!}</textarea>
+              <textarea class="form-control" readonly>{!! $data->position_history?->position?->work_location?->detail_name ?? '' !!}</textarea>
             </div>
           </div>
         </div>
@@ -187,7 +203,7 @@ $('document').ready(function(){
       <div class="tab-content">
         {{-- HOMEBASE --}}
         <div class="tab-pane fade show active" id="homebase" role="tabpanel">
-          @if ($employee_position->positionid)
+          @if ($data->position_history)
             @include('content.employment-position.nav-edit.edit-homebase')
           @else
             @include('content.employment-position.nav-edit.no-position')
@@ -195,7 +211,7 @@ $('document').ready(function(){
         </div>
         {{-- STRUCTURE POSITION --}}
         <div class="tab-pane fade" id="structure" role="tabpanel">
-          @if ($employee_position->stucturalpositionid)
+          @if ($data->position_structural_history)
             @include('content.employment-position.nav-edit.edit-structure')
           @else
             @include('content.employment-position.nav-edit.no-position')
@@ -203,7 +219,7 @@ $('document').ready(function(){
         </div>
         {{-- FUNCTIONAL POSITION --}}
         <div class="tab-pane fade" id="functional-academic" role="tabpanel">
-          @if ($employee_position->functionpositionacademicid)
+          @if ($data->position_academic_history)
             @include('content.employment-position.nav-edit.edit-functional-academic')
           @else
             @include('content.employment-position.nav-edit.no-position')
@@ -211,7 +227,7 @@ $('document').ready(function(){
         </div>
         {{-- FUNCTIONAL POSITION --}}
         <div class="tab-pane fade" id="functional" role="tabpanel">
-          @if ($employee_position->functionpositionid)
+          @if ($data->position_functional_history)
             @include('content.employment-position.nav-edit.edit-functional')
           @else
             @include('content.employment-position.nav-edit.no-position')
@@ -219,7 +235,7 @@ $('document').ready(function(){
         </div>
         {{-- DELEGATION --}}
         <div class="tab-pane fade" id="delegation" role="tabpanel">
-          @if ($employee_position->delegatepositionid)
+          @if ($data->position_delegation_history)
             @include('content.employment-position.nav-edit.edit-delegation')
           @else
             @include('content.employment-position.nav-edit.no-position')

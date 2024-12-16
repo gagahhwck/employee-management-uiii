@@ -201,6 +201,12 @@
             "icon": "menu-icon tf-icons fas fa-clock",
             "slug": "attendance",
             "submenu": [{
+                    "name": "Employee Attendance",
+                    "slug": "attendance.employee-present",
+                    "permission": "old-admin-sdm",
+                    "url": "/absensi/kehadiran-pegawai"
+                },
+                {
                     "name": "Report Reset Device",
                     "slug": "attendance.reset-device",
                     "permission": "old-admin-sdm",
@@ -239,12 +245,12 @@
                 {
                     "name": "Approval Leave",
                     "slug": "absent.approval",
-                    "permission": "absent-approval",
+                    "permission": "attendance.approval-attendance",
                     "url": "/absensi/persetujuan-ketidak-hadiran"
                 },
                 {
                     "name": "Attendance Configuration",
-                    "slug": "absents.configuration",
+                    "slug": "attendance.configuration",
                     "permission": "old-admin-sdm",
                     "url": "/pengaturan"
                 }
