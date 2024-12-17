@@ -5,19 +5,31 @@
   <input type="hidden" name="employeeidentitynumber" class="employeeIdentityNumber">
   <div class="mb-3">
     <label class="form-label">{{ lang('Delegation Type') }} <span class="text-danger">*</span></label>
-    <select class="form-select" id="delegation-type" name="positiontypeid"></select>
+    <select class="form-select" id="delegation-type" name="positiontypeid">
+      @if ($delegation)
+        <option value="{{ $delegation->position_type->id }}" selected>{{ $delegation->position_type->detail_name }}</option>
+      @endif
+    </select>
   </div>
   <div class="mb-3">
     <label class="form-label">{{ lang('Position Category') }} <span class="text-danger">*</span></label>
-    <select class="form-select" id="delegation-category"></select>
+    <select class="form-select" id="delegation-category">
+      {{-- @if ($delegation)
+        <option value="{{ $delegation->position->position_category->id }}" selected>{{ $delegation->position->position_category->detail_name }}</option>
+      @endif --}}
+    </select>
   </div>
   <div class="mb-3">
     <label class="form-label">{{ lang('Position') }} <span class="text-danger">*</span></label>
-    <select class="form-select" id="delegation-position" name="positionid"></select>
+    <select class="form-select" id="delegation-position" name="positionid">
+      {{-- @if ($delegation)
+        <option value="{{ $delegation->position->position->id }}" selected>{{ $delegation->position->position->detail_name }}</option>
+      @endif --}}
+    </select>
   </div>
   <div class="mb-3">
     <label class="form-label">{{ lang('Work Location') }}</label>
-    <input class="form-control" type="text" id="delegation-work-location" disabled>
+    <input class="form-control" type="text" id="delegation-work-location" value="{{ $delegation->position->work_location->detail_name }}" disabled>
   </div>
   <div class="d-inline-flex">
     <div class="mb-3 me-4">
