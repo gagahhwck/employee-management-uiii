@@ -226,7 +226,7 @@ $('document').ready(function(){
         <a class="btn btn-sm btn-secondary" href="{{ route('organizational-structure.struktur-organisasi') }}">{{ lang('Back') }}</a>
     </div>
     <div>
-      <a class="btn btn-sm btn-primary" href="{{ route('organizational-structure.employee-position-sotk', $data->identity_card_number) }}">{{ lang('View Employee Position History') }}</a>
+      <a class="btn btn-sm btn-primary" href="{{ route('organizational-structure.employee-position-sotk', $data->employment_status_history->employee_identify_number) }}">{{ lang('View Employee Position History') }}</a>
     </div>
   </div>
   <div class="card-body">
@@ -253,7 +253,7 @@ $('document').ready(function(){
           <div class="col-md-6">
             <div class="mb-3">
               <label class="form-label">{{ lang('NRP') }}</label>
-              <input type="text" class="form-control" value="{{ $data->identity_card_number }}" readonly>
+              <input type="text" class="form-control" value="{{ $data->employment_status_history->employee_identify_number }}" readonly>
             </div>
             <div class="mb-3">
               <label class="form-label">{{ lang('Position') }}</label>
