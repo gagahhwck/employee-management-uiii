@@ -45,7 +45,6 @@ class EmploymentPositionController extends Controller
       $functional = $data->position_functional_history;
       $functional_academic = $data->position_academic_history;
       $employment_status = $data->employment_status_history;
-      dd($data);
       return view('content.employment-position.edit-employee-position', compact('orgverid','data', 'position','position_category', 'structural', 'delegation', 'functional', 'functional_academic', 'employment_status'));
     }
 }
