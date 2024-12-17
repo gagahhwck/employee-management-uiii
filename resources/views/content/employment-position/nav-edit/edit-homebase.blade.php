@@ -29,30 +29,8 @@
       <label class="form-label align-content-center">{{ lang('Evidence Upload') }}</label>
     </div>
     <div>
-      <button class="btn btn-sm btn-success" id="evidance-homebase-btn" data-bs-toggle="modal" data-bs-target="#homebaseEvidanceModal" type="button" {{ $employment_status->employment_status_documents ? 'disabled' : '' }}>{{ lang('Add').' '.lang('File') }}</button>
+      <button class="btn btn-sm btn-success" id="evidance-homebase-btn" data-bs-toggle="modal" data-bs-target="#homebaseEvidanceModal" type="button" disabled>{{ lang('Add').' '.lang('File') }}</button>
     </div>
-  </div>
-  <div class="mb-3">
-    @if ($employment_status->employment_status_documents)
-    <div>
-      <table class="table">
-        @forelse ($employment_status->employment_status_documents as $document)
-        <tr>
-          <td>{{ $document->humanresource_document->name }}</td>
-          <td><a href="{{ $document->humanresource_document->url }}" data-fancybox><i class="fa-solid fa-file"></i></a></td>
-        </tr>
-        @empty
-        <tr>
-          <td class="text-center">{{ lang('No Evidence') }}</td>
-        </tr>
-        @endforelse
-      </table>
-    </div>
-    @else
-      <div class="text-center">
-        {{ lang('No Evidence') }}
-      </div>
-    @endif
   </div>
   <div class="text-center">
     <button class="btn btn-sm btn-success" type="submit">{{ lang('Save') }}</button>
