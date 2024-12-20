@@ -36,7 +36,7 @@
     @if ($structural_document)
       <div class="d-flex">
         @foreach ($structural_document as $item)
-          <div class="card edit-evidance-structure" data-id="{{ $item->docid }}">
+          <div class="card">
             <div class="card-body">
               <p>{{ $item->docnumber }}</p>
               <a href="{{ $item->docurl }}" data-fancybox>{{ $item->docsubtypename }}</a>
