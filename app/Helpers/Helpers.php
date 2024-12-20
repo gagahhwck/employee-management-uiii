@@ -299,7 +299,6 @@ if (!function_exists('http_request')) {
       }
     }
     $response = $response->$method(config('setting.api_url') . $url, $data);
-    // dd($response);
     if ($response->failed()) {
         foreach ($file_names as $key => $item) {
           Http::withOptions(['verify' => false])->withToken(session('token'))->withHeaders(['key' => config('setting.api_key')])

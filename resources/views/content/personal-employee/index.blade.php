@@ -52,7 +52,7 @@
       </div>
       <div class="col-md-6">
         <p class="fs-3 fw-bold mb-0">{{ ucwords($personal->fullname) }}</p>
-        <p class="mb-0">{{ $personal->identity_card_number }}</p>
+        <p class="mb-0">{{ $personal->employment_status_history?->employee_identify_number ?? '-' }}</p>
         <p class="mb-0">{{ $personal->position_history?->position?->detail_name ?? '-' }}</p>
         <div class="row mb-2">
           <div class="col">

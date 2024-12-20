@@ -29,8 +29,26 @@
       <label class="form-label align-content-center">{{ lang('Evidence Upload') }}</label>
     </div>
     <div>
-      <button class="btn btn-sm btn-success" id="evidance-homebase-btn" data-bs-toggle="modal" data-bs-target="#homebaseEvidanceModal" type="button" disabled>{{ lang('Add').' '.lang('File') }}</button>
+      <button class="btn btn-sm btn-success" id="create-evidance-homebase" type="button">{{ lang('Add').' '.lang('File') }}</button>
     </div>
+  </div>
+  <div class="mb-3">
+    @if ($position_document)
+      <div class="d-flex">
+        @foreach ($position_document as $item)
+          <div class="card edit-evidance-homebase" data-id="{{ $item->docid }}">
+            <div class="card-body">
+              <p>{{ $item->docnumber }}</p>
+              <a href="{{ $item->docurl }}" data-fancybox>{{ $item->docsubtypename }}</a>
+            </div>
+          </div>
+        @endforeach
+      </div>
+    @else
+      <div class="text-center">
+        <p>{{ lang('No data available') }}</p>
+      </div>
+    @endif
   </div>
   <div class="text-center">
     <button class="btn btn-sm btn-success" type="submit">{{ lang('Save') }}</button>

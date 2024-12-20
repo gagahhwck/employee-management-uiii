@@ -29,8 +29,26 @@
       <label class="form-label align-content-center">{{ lang('Evidence Upload') }}</label>
     </div>
     <div>
-      <button class="btn btn-sm btn-success" type="button" disabled>add file</button>
+      <button class="btn btn-sm btn-success" id="create-evidance-structure" type="button">add file</button>
     </div>
+  </div>
+  <div class="mb-3">
+    @if ($structural_document)
+      <div class="d-flex">
+        @foreach ($structural_document as $item)
+          <div class="card edit-evidance-structure" data-id="{{ $item->docid }}">
+            <div class="card-body">
+              <p>{{ $item->docnumber }}</p>
+              <a href="{{ $item->docurl }}" data-fancybox>{{ $item->docsubtypename }}</a>
+            </div>
+          </div>
+        @endforeach
+      </div>
+    @else
+      <div class="text-center">
+        <p>{{ lang('No data available') }}</p>
+      </div>
+    @endif
   </div>
   <div class="text-center">
     <button class="btn btn-sm btn-success disabled" id="btn-add-struktural" type="submit">{{ lang('Save') }}</button>

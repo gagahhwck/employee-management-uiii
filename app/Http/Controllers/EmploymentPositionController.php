@@ -45,7 +45,12 @@ class EmploymentPositionController extends Controller
       $functional = $data->position_functional_history;
       $functional_academic = $data->position_academic_history;
       $employment_status = $data->employment_status_history;
-      // dd($delegation);
-      return view('content.employment-position.edit-employee-position', compact('orgverid','data', 'position','position_category', 'structural', 'delegation', 'functional', 'functional_academic', 'employment_status'));
+      $position_document = json_decode(http_request('get', '/adeed74755a2e3adb6589e6c96e656d2/0/'. $position->id . '/0/'. $userid))->data;
+      $position_document = isset($position_document) ? $position_document : null;
+      $structural_document = json_decode(http_request('get', '/adeed74755a2e3adb6589e6c96e656d2/0/'. $structural->id . '/0/'. $userid))->data;
+      $structural_document = isset($structural_document) ? $structural_document : null;
+      $delegation_document = json_decode(http_request('get', '/adeed74755a2e3adb6589e6c96e656d2/0/'. $delegation->id . '/0/'. $userid))->data;
+      $delegation_document = isset($delegation_document) ? $delegation_document : null;
+      return view('content.employment-position.edit-employee-position', compact('orgverid','data', 'position','position_category', 'structural', 'delegation', 'functional', 'functional_academic', 'employment_status', 'position_document', 'structural_document', 'delegation_document'));
     }
 }

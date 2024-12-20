@@ -66,31 +66,6 @@ $('document').ready(function(){
   $('#homebasePosition').change(function(){
     $('#homebaseWorkLocationName').val($(this).select2("data")[0].workLocation);
   });
-  // STRUCTURE POSITION
-  $('#struktural-category').select2(data_select2({
-    placeholder: 'Select',
-    url: apiUrl + '/d707940521a9c64579d7c70d7bf5089b/0/1',
-    callback: (response) => response.data.map(function(item) {
-        return {
-            id: item.id,
-            text: item.name,
-        }
-    })
-  }));
-
-  $('#struktural-category').change(function(){
-    $('#struktural-position').select2(data_select2({
-      placeholder: 'Select',
-      url: apiUrl + '/3dc0984f96abc8947f046c225c87e47e/{{ $orgverid->orgverid }}/0/' + $(this).val() + '/0/1',
-      callback: (response) => response.data.map(function(item) {
-        return {
-            id: item.positionid,
-            text: item.name,
-            strukturalWorklocation: item.worklocationname
-        }
-      })
-    }));
-  });
 
   $('#homebaseEvidanceType').select2(data_select2({
     placeholder: 'Select',
@@ -120,6 +95,14 @@ $('document').ready(function(){
     $('#homebasePositionHistoryId').val($(this).data('position_history_id'));
     $('#homebaseEmployeeIdentityNumber').val($(this).data('employee_identity'));
     $('#homebaseDisabledModal').modal('show');
+  });
+
+  $('#create-evidance-homebase').click(function(){
+    $('#homebaseEvidanceModal').modal('show');
+  });
+
+  $('.edit-evidance-homebase').click(function(){
+    $('#homebaseEvidanceModal').modal('show');
   });
 
   $('#formDisabledHomebase').submit(function(e){
@@ -198,11 +181,91 @@ $('document').ready(function(){
       }
     });
   });
+  // STRUCTURE POSITION
+  $('#struktural-category').select2(data_select2({
+    placeholder: 'Select',
+    url: apiUrl + '/d707940521a9c64579d7c70d7bf5089b/0/1',
+    callback: (response) => response.data.map(function(item) {
+        return {
+            id: item.id,
+            text: item.name,
+        }
+    })
+  }));
+
+  $('#struktural-category').change(function(){
+    $('#struktural-position').select2(data_select2({
+      placeholder: 'Select',
+      url: apiUrl + '/3dc0984f96abc8947f046c225c87e47e/{{ $orgverid->orgverid }}/0/' + $(this).val() + '/0/1',
+      callback: (response) => response.data.map(function(item) {
+        return {
+            id: item.positionid,
+            text: item.name,
+            strukturalWorklocation: item.worklocationname
+        }
+      })
+    }));
+  });
   // FUNCTIONAL ACADEMIC POSITION
 
   // FUNCTIONAL POSITION
 
   // DELEGATION
+  let delegationPositionId = `{{ $delegation->position->position_category->id ?? '0' }}`;
+
+  $('#delegation-type').select2(data_select2({
+    placeholder: 'Select',
+    url: apiUrl + '/bef29120a07c9c92cd0199599ae8f593',
+    callback: (response) => response.data.map(function(item) {
+        return {
+            id: item.id,
+            text: item.name + ' - ' + item.abbreviation,
+        }
+    })
+  }));
+
+  $('#delegation-category').select2(data_select2({
+  placeholder: 'Select',
+  url: apiUrl + '/d707940521a9c64579d7c70d7bf5089b/0/1',
+  callback: (response) => response.data.map(function(item) {
+      return {
+          id: item.id,
+          text: item.name,
+      }
+  })
+}));
+
+if (delegationPositionId) {
+  $('#delegation-position').select2(data_select2({
+    placeholder: 'Select',
+    url: apiUrl + '/3dc0984f96abc8947f046c225c87e47e/{{ $orgverid->orgverid }}/0/' + delegationPositionId + '/0/1',
+    callback: (response) => response.data.map(function(item) {
+      return {
+        id: item.positionid,
+        text: item.name,
+        delegationWorklocation: item.worklocationname
+      }
+    })
+  }));
+} else {
+  $('#delegation-category').change(function(){
+    $('#delegation-position').select2(data_select2({
+      placeholder: 'Select',
+      url: apiUrl + '/3dc0984f96abc8947f046c225c87e47e/{{ $orgverid->orgverid }}/0/' + $(this).val() + '/0/1',
+      callback: (response) => response.data.map(function(item) {
+        return {
+            id: item.positionid,
+            text: item.name,
+            delegationWorklocation: item.worklocationname
+        }
+      })
+    }));
+  });
+}
+
+$('#delegation-position').change(function(){
+  $('#delegation-work-location').val($(this).select2("data")[0].delegationWorklocation);
+});
 
 });
 </script>
@@ -245,7 +308,7 @@ $('document').ready(function(){
           <div class="col-md-6 {{ $data->position_structural_history ? '' : 'd-none' }}">
             <div class="mb-3">
               <label class="form-label">{{ lang('Structural Position') }} <span class="text-danger">*</span></label>
-              <input class="form-control" type="text" value="{{ $data->position_structural_history?->detail_name ?? '' }}" readonly>
+              <input class="form-control" type="text" value="{{ $data->position_structural_history?->position?->detail_name ?? '' }}" readonly>
             </div>
           </div>
         </div>
