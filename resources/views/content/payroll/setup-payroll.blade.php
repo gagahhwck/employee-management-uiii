@@ -393,7 +393,7 @@ $('document').ready(function(){
             $('.position-employees').removeClass('d-none');
             $('.employees-position-list').append(`<div class="list-group-item">
               <div>
-                <a href="`+baseUrl+`/kelola-posisi/kelola-data-pegawai" target="_blank">${value.fullname}</a>
+                <a href="`+baseUrl+`/struktur-organisasi/kelola-posisi/kelola-data-pegawai" target="_blank">${value.fullname}</a>
               </div>
             </div>`);
             positionNull++;
