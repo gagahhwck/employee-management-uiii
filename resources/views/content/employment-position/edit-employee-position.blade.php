@@ -66,6 +66,121 @@ $('document').ready(function(){
   $('#homebasePosition').change(function(){
     $('#homebaseWorkLocationName').val($(this).select2("data")[0].workLocation);
   });
+
+  $('#homebaseEvidanceType').select2(data_select2({
+    placeholder: 'Select',
+    dropdownParent: '#homebaseEvidanceModal',
+    url: apiUrl + '/9ceb82c25327fa265a4212fa4d07711e/2/0/4',
+    callback: (response) => response.data.map(function(item) {
+        return {
+            id: item.docsubtypemappingid,
+            text: item.docsubtypename,
+        }
+    })
+  }));
+
+  $('#homebaseDisabledType').select2(data_select2({
+    placeholder: 'Select',
+    dropdownParent: '#homebaseDisabledModal',
+    url: apiUrl + '/9ceb82c25327fa265a4212fa4d07711e/2/0/4/18',
+    callback: (response) => response.data.map(function(item) {
+        return {
+            id: item.docsubtypemappingid,
+            text: item.docsubtypename,
+        }
+    })
+  }));
+
+  $('#btn-disabled-homebase').click(function(){
+    $('#homebasePositionHistoryId').val($(this).data('position_history_id'));
+    $('#homebaseEmployeeIdentityNumber').val($(this).data('employee_identity'));
+    $('#homebaseDisabledModal').modal('show');
+  });
+
+  $('#create-evidance-homebase').click(function(){
+    $('#homebaseEvidanceModal').modal('show');
+  });
+
+  $('.edit-evidance-homebase').click(function(){
+    $('#homebaseEvidanceModal').modal('show');
+  });
+
+  $('#formDisabledHomebase').submit(function(e){
+    e.preventDefault();
+    const form = $(this);
+    const Disabled = new FormData();
+    const PositionHistoryDocument = new FormData();
+    PositionHistoryDocument.append('docsubtypemappingid', $('#homebaseDisabledType').val());
+    PositionHistoryDocument.append('name', $('#homebaseTitle').val());
+    PositionHistoryDocument.append('employeeidentitynumber', $('#homebaseEmployeeIdentityNumber').val());
+    PositionHistoryDocument.append('url', $('#homebaseEvidanceDisabled')[0].files[0]);
+    PositionHistoryDocument.append('number', $('#homebaseEvidanceNumber').val() ?? '');
+    PositionHistoryDocument.append('desc', $('#homebaseEvidanceDesc').val() ?? '');
+    Disabled.append('enddate', $('#homebaseEndDate').val());
+    Disabled.append('activestatus', 0);
+    Disabled.append('positionhistoryid', $('#homebasePositionHistoryId').val());
+    Disabled.append('_method', 'PUT');
+    $('#homebaseDisabledModal').modal('hide');
+    loading();
+    $.ajax({
+      url: apiUrl + '/2a6c9948e4750924c0f8b37063f5b81d',
+      type: 'POST',
+      data: Disabled,
+      contentType: false,
+      processData: false,
+      success: function(res){
+        console.log(res);
+      },
+      error: function(res){
+        Swal.fire({
+          icon: 'error',
+          title: 'Error',
+          text: 'Data failed to save',
+        });
+      }
+    });
+    $.ajax({
+      url: apiUrl + '/1706a7aaeeacd72074f364243a271dd9',
+      type: 'POST',
+      data: PositionHistoryDocument,
+      async: false,
+      contentType: false,
+      processData: false,
+      success: function(res){
+        $.ajax({
+          url: apiUrl + '/fe2c95096b1913e64661a5add605dd70',
+          type: 'POST',
+          async: false,
+          data: {
+            docid: res.docid,
+            positionhistoryid: $('#homebasePositionHistoryId').val(),
+          },
+          success: function(res){
+            Swal.fire({
+              icon: 'success',
+              title: 'Success',
+              text: 'Data has been saved',
+            });
+            location.href = baseUrl + '/struktur-organisasi/kelola-posisi'
+          },
+          error: function(res){
+            Swal.fire({
+              icon: 'error',
+              title: 'Error',
+              text: 'Data failed to save',
+            });
+          }
+        });
+      },
+      error: function(){
+        Swal.fire({
+          icon: 'error',
+          title: 'Error',
+          text: 'Data failed to save',
+        });
+      }
+    });
+  });
   // STRUCTURE POSITION
   $('#struktural-category').select2(data_select2({
     placeholder: 'Select',
@@ -91,27 +206,66 @@ $('document').ready(function(){
       })
     }));
   });
-
-  $('#homebaseEvidanceType').select2(data_select2({
-    placeholder: 'Select',
-    dropdownParent: '#homebaseEvidanceModal',
-    url: apiUrl + '/9ceb82c25327fa265a4212fa4d07711e/2/0/4',
-    callback: (response) => response.data.map(function(item) {
-        return {
-            id: item.docsubtypemappingid,
-            text: item.docsubtypename,
-        }
-    })
-  }));
-
-  $('#btn-disabled-homebase').click(function(){
-
-  });
   // FUNCTIONAL ACADEMIC POSITION
 
   // FUNCTIONAL POSITION
 
   // DELEGATION
+  let delegationPositionId = `{{ $delegation->position->position_category->id ?? '0' }}`;
+
+  $('#delegation-type').select2(data_select2({
+    placeholder: 'Select',
+    url: apiUrl + '/bef29120a07c9c92cd0199599ae8f593',
+    callback: (response) => response.data.map(function(item) {
+        return {
+            id: item.id,
+            text: item.name + ' - ' + item.abbreviation,
+        }
+    })
+  }));
+
+  $('#delegation-category').select2(data_select2({
+  placeholder: 'Select',
+  url: apiUrl + '/d707940521a9c64579d7c70d7bf5089b/0/1',
+  callback: (response) => response.data.map(function(item) {
+      return {
+          id: item.id,
+          text: item.name,
+      }
+  })
+}));
+
+if (delegationPositionId) {
+  $('#delegation-position').select2(data_select2({
+    placeholder: 'Select',
+    url: apiUrl + '/3dc0984f96abc8947f046c225c87e47e/{{ $orgverid->orgverid }}/0/' + delegationPositionId + '/0/1',
+    callback: (response) => response.data.map(function(item) {
+      return {
+        id: item.positionid,
+        text: item.name,
+        delegationWorklocation: item.worklocationname
+      }
+    })
+  }));
+} else {
+  $('#delegation-category').change(function(){
+    $('#delegation-position').select2(data_select2({
+      placeholder: 'Select',
+      url: apiUrl + '/3dc0984f96abc8947f046c225c87e47e/{{ $orgverid->orgverid }}/0/' + $(this).val() + '/0/1',
+      callback: (response) => response.data.map(function(item) {
+        return {
+            id: item.positionid,
+            text: item.name,
+            delegationWorklocation: item.worklocationname
+        }
+      })
+    }));
+  });
+}
+
+$('#delegation-position').change(function(){
+  $('#delegation-work-location').val($(this).select2("data")[0].delegationWorklocation);
+});
 
 });
 </script>
@@ -135,7 +289,7 @@ $('document').ready(function(){
         <a class="btn btn-sm btn-secondary" href="{{ route('organizational-structure.struktur-organisasi') }}">{{ lang('Back') }}</a>
     </div>
     <div>
-      <a class="btn btn-sm btn-primary" href="{{ route('organizational-structure.employee-position-sotk', $data->identity_card_number) }}">{{ lang('View Employee Position History') }}</a>
+      <a class="btn btn-sm btn-primary" href="{{ route('organizational-structure.employee-position-sotk', $data->employment_status_history->employee_identify_number) }}">{{ lang('View Employee Position History') }}</a>
     </div>
   </div>
   <div class="card-body">
@@ -154,7 +308,7 @@ $('document').ready(function(){
           <div class="col-md-6 {{ $data->position_structural_history ? '' : 'd-none' }}">
             <div class="mb-3">
               <label class="form-label">{{ lang('Structural Position') }} <span class="text-danger">*</span></label>
-              <input class="form-control" type="text" value="{{ $data->position_structural_history?->detail_name ?? '' }}" readonly>
+              <input class="form-control" type="text" value="{{ $data->position_structural_history?->position?->detail_name ?? '' }}" readonly>
             </div>
           </div>
         </div>
@@ -162,7 +316,7 @@ $('document').ready(function(){
           <div class="col-md-6">
             <div class="mb-3">
               <label class="form-label">{{ lang('NRP') }}</label>
-              <input type="text" class="form-control" value="{{ $data->identity_card_number }}" readonly>
+              <input type="text" class="form-control" value="{{ $data->employment_status_history->employee_identify_number }}" readonly>
             </div>
             <div class="mb-3">
               <label class="form-label">{{ lang('Position') }}</label>
@@ -248,6 +402,9 @@ $('document').ready(function(){
 
 {{-- MODAL HOMEBASE EVIDANCE --}}
 @include('content.employment-position.modals.homebase-evidance')
+
+{{-- MODAL HOMEBASE DISABLED --}}
+@include('content.employment-position.modals.homebase-disabled')
 
 {{-- FUNCTIONAL ACADEMIC EVIDANCE MODAL --}}
 @include('content.employment-position.modals.functional-ac-evidance')
