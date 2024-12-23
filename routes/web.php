@@ -135,4 +135,5 @@ Route::group(['middleware' => ['web', 'auth']], function () {
   Route::get('/manage-dokumen-pribadi', [PersonalEmployeeDocumentController::class, 'index'])->name('index', 'employee-document.manage-dokumen-pribadi.index');
 
   Route::get('/kelola-pemberhentian', [DischargeManagementController::class, 'index'])->name('discharge.manage');
+  Route::get('/riwayat-pemberhentian', [DischargeManagementController::class, 'history'])->name('discharge.history');
 });
