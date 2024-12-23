@@ -109,11 +109,11 @@
                   <td>: {{ $data->user->mapping_employee_user ? ($data->user->mapping_employee_user->employee ? ($data->user->mapping_employee_user->employee->employment_status_history ? $data->user->mapping_employee_user->employee->employment_status_history->employee_identify_number : '-') : '-') : '-' }}</td>
               </tr>
               <tr>
-                  <td>Name</td>
+                  <td>{{ lang('Name') }}</td>
                   <td>: {{ $data->user->name }}</td>
               </tr>
               <tr>
-                  <td class="align-middle">Remaining Leave</td>
+                  <td class="align-middle">{{ lang('Remaining').' '.lang('Leave') }}</td>
                   <td>
                       @permission('absent-sisa-cuti')
                           <div class="input-group" style="width: 80px;">
@@ -166,7 +166,7 @@
               </tr>
           </thead>
           <tbody>
-              @foreach ($data->presents as $present)
+              @forelse ($data->presents as $present)
                   <tr>
                       <td>{{ hari(date('N', strtotime($present->date))) }},
                           {{ tgl($present->date) }}</td>
@@ -198,7 +198,11 @@
                           <button type="button" data-url="{{ api_url('/presents/'. $present->id) }}" class="btn btn-sm btn-danger btnRemove" title="Hapus"><i class="fas fa-trash"></i></button>
                       </td>
                   </tr>
-              @endforeach
+              @empty
+                <tr>
+                    <td colspan="6" class="text-center">No Data</td>
+                </tr>
+              @endforelse
           </tbody>
       </table>
   </div>

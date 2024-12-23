@@ -84,7 +84,7 @@
             <h5 class="m-0 pt-1">{{ lang('Absences') }} - {{ lang('Create') }}</h5>
         </div>
         <div class="card-body">
-            <form id="form-absents" action="{{ api_url('/Attendance') }}" method="post">
+            <form id="form-absents" action="{{ api_url('/absents') }}" method="post">
                 @csrf
                 <div class="mb-3">
                     <label for="date">Date <span class="text-danger">*</span></label>

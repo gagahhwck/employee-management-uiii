@@ -73,9 +73,6 @@
                 formData.append('date_end', $("#date_end").val() ?? '');
                 formData.append('reason', $("#reason").val() ?? '');
                 if ($("#evidence")[0].files.length > 0) {
-                    // formData.append('attachments[0][name]', 'evidence');
-                    // formData.append('attachments[0][path]', 'sipres/absent/evidence');
-                    // formData.append('attachments[0][file]', ($("#evidence")[0].files[0]));
                     formData.append('evidence', ($("#evidence")[0].files[0]));
                 }
                 submit_passphrase(form, formData, baseUrl + '/Attendance');
@@ -106,7 +103,7 @@
             <h5 class="m-0 pt-1">{{ lang('Absences') . ' - ' . lang('Edit') }}</h5>
         </div>
         <div class="card-body">
-            <form id="form-absents" action="{{ api_url('/Attendance') }}" method="post">
+            <form id="form-absents" action="{{ api_url('/absents') }}" method="post">
                 @csrf
                 <input type="hidden" name="id" value="{{ $absent->id }}">
                 <div class="mb-3">
