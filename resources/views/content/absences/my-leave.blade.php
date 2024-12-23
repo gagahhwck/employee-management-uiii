@@ -211,12 +211,12 @@
                                                 <i class="fas fa-edit text-success"></i>
                                             </a>
                                         @endpermission
+                                    @endif
                                         @permission('absent-delete')
                                             <a href="#" data-url="{{ api_url('/absents/' . $item->id) }}" class="btn remove" title="Delete/Cancel" data-bs-toggle="tooltip">
                                                 <i class="fas fa-ban text-danger"></i>
                                             </a>
                                         @endpermission
-                                    @endif
                                     @if ($item->file_pdf)
                                         <a href="#modal-view-pdf" data-url="{{ minio_url($item->file_pdf) }}"
                                             class="m-2 btn btn-icon btn-sm btn-view-pdf"
