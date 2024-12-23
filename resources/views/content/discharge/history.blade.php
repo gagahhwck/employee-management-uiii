@@ -86,7 +86,7 @@
                               <td>{{ $item->workduration ?? '-' }}</td>
                               <td>{{ $item->employeedischargetypename ?? '-' }}</td>
                               <td>
-                                <button class="btn info-employee" type="button" data-id="{{ $item->employeeidentitynumber }}"><i class="text-primary fa-solid fa-info-circle"></i></button>
+                                <button class="btn info-employee" type="button" data-id="{{ $item->employeeidentitynumber }}" data-discharge="{{ $item->employeedischargetypename ?? '' }}"><i class="text-primary fa-solid fa-info-circle"></i></button>
                               </td>
                             </tr>
                         @empty
@@ -154,10 +154,6 @@
                   </div>
                 </div>
               </div>
-              <div class="mb-2">
-                <label class="form-label">{{ lang('Work End Date') }}</label>
-                <input type="text" class="form-control" id="end-date" readonly>
-              </div>
               <div class="row">
                 <div class="col-md-6">
                   <div class="mb-2">
@@ -180,11 +176,11 @@
                   </div>
                   <div class="mb-2">
                     <label class="form-label">{{ lang('Description') }}</label>
-                    <input type="text" class="form-control" id="description" readonly>
+                    <textarea type="text" class="form-control" id="description" readonly></textarea>
                   </div>
                   <div class="mb-2">
                     <label class="form-label">{{ lang('Evidence') }}</label>
-                    <a class="btn" href="" data-fancybox></a>
+                    <a class="btn" href="" id="evidence" data-fancybox></a>
                   </div>
                 </div>
               </div>
