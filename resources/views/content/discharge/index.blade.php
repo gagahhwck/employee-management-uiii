@@ -62,37 +62,39 @@
                 <table class="table table-striped table-hover">
                     <thead class="table-dark">
                         <tr>
-                            <th>{{ lang('Date') }}</th>
-                            <th>{{ lang('Description') }}</th>
+                            <th>{{ lang('No') }}</th>
+                            <th>{{ lang('NRP') }}</th>
+                            <th>{{ lang('Fullname') }}</th>
+                            <th>{{ lang('Last Position') }}</th>
+                            <th>{{ lang('Work Location') }}</th>
+                            <th>{{ lang('Profession') }}</th>
+                            <th>{{ lang('Functional Position') }}</th>
+                            <th>{{ lang('Retiring') }}</th>
+                            <th>{{ lang('Discharge Category') }}</th>
                             <th>{{ lang('Action') }}</th>
                         </tr>
                     </thead>
                     <tbody>
-                        {{-- @forelse ($response->data as $item)
+                        @forelse ($response->data as $item)
                             <tr>
-                                <td>{{ date('d F Y', strtotime($item->date)) }}</td>
-                                <td>{{ $item->description }}</td>
-                                <td class="align-middle">
-                                    @permission('holiday-edit')
-                                        <a href="#holidayModal" class="mx-2 edit-holiday" title="Edit" data-bs-toggle="modal"
-                                            data-toggle="tooltip" data-id="{{ $item->id }}"
-                                            data-date="{{ $item->date }}" data-description="{{ $item->description }}">
-                                            <i class="fas fa-edit text-warning"></i>
-                                        </a>
-                                    @endpermission
-                                    @permission('holiday-delete')
-                                        <a href="#" class="remove" title="Delete" data-bs-toggle="tooltip"
-                                            data-url="{{ api_url('holidays/' . $item->id) }}">
-                                            <i class="text-danger fas fa-trash"></i>
-                                        </a>
-                                    @endpermission
-                                </td>
+                              <td>{{ no($response,$loop) }}</td>
+                              <td>{{ $item->employeeidentifynumber }}</td>
+                              <td>{{ $item->fullname }}</td>
+                              <td>{{ $item->positionname }}</td>
+                              <td>{{ $item->worklocation }}</td>
+                              <td>{{ $item->employeetypename }}</td>
+                              <td>{{ $item->employmentfunctionname }}</td>
+                              <td>{{ $item->workduration }}</td>
+                              <td>{{ $item->employeedischargetypename }}</td>
+                              <td>
+                                <button class="btn btn-danger" type="button"><i class="fa-solid fa-ban"></i></button>
+                              </td>
                             </tr>
                         @empty
                             <tr>
                                 <td colspan="6" class="text-center">{{ lang('No Data Available') }}</td>
                             </tr>
-                        @endforelse --}}
+                        @endforelse
                     </tbody>
                 </table>
             </div>

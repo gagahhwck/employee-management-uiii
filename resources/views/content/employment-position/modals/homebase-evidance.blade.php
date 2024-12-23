@@ -2,13 +2,15 @@
   <div class="modal-dialog modal-xl">
       <div class="modal-content">
         <div class="modal-header">
-          <h5>{{ lang('Add Evidance') }}</h5>
+          <h5 id="title-homebase"></h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <form id="formEvidanceHomebase">
           @csrf
           <div class="modal-body">
-            <input type="hidden" class="employee-nrp" name="employeeidentitynumber" id="homebaseEvidanceEmployeeIdentify">
+            <input type="text" class="employee-nrp" name="employeeidentitynumber" id="homebaseEvidanceEmployeeIdentify">
+            <input type="text" id="homebaseEvidanceId" name="id">
+            <input type="text" id="homebaseEvidancePositionHistoryId" name="positionhistoryid">
             <div class="row">
               <div class="col-md-6">
                 <div class="mb-3">
@@ -27,11 +29,14 @@
               <div class="col-md-6">
                 <div class="mb-3">
                   <label class="form-label">{{ lang('Evidence Date') }} <span class="text-danger">*</span></label>
-                  <input class="form-control" type="date" name="start_date" id="homebaseEvidanceDate" value="{{ date('Y-m-d') }}">
+                  <input class="form-control" type="date" name="start_date" id="homebaseEvidanceDate">
                 </div>
                 <div class="mb-3">
                   <label class="form-label">{{ lang('Evidence') }} <span class="text-danger">*</span></label>
-                  <input class="form-control" type="file" name="url" id="homebaseEvidanceFile">
+                  <div class="input-group">
+                    <input class="form-control" type="file" name="url" id="homebaseEvidanceFile">
+                    <a class="btn btn-primary d-none" href="" id="homebaseEvidence" data-fancybox><i class="fa-solid fa-file"></i></a>
+                  </div>
                 </div>
                 <div class="mb-3">
                   <label class="form-label">{{ lang('Evidence Description') }}</label>
@@ -41,8 +46,8 @@
             </div>
           </div>
           <div class="modal-footer">
-            <button class="btn btn-primary" type="submit">{{ lang('Submit') }}</button>
-            <button type="button" class="btn btn-outline-dark" data-bs-dismiss="modal" aria-label="Close">{{ lang('Close') }}</button>
+            <button class="btn btn-sm" id="submit-homebase" type="submit"></button>
+            <button type="button" class="btn btn-outline-dark btn-sm" data-bs-dismiss="modal" aria-label="Close">{{ lang('Close') }}</button>
           </div>
         </form>
       </div>

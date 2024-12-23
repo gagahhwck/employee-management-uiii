@@ -28,4 +28,9 @@
       <p style="text-align:justify ">Application to manage main data for Education Staff and Lecturer employees at the Indonesian International Islamic University. This application includes personal data, employee work location, employment status, personal documents, filling in daily performance reports, and submitting leave and official travel documents. To use this application, we will immediately enter the method.</p>
     </div>
 </div>
+{{-- <div class="card">
+  <div class="card-body">
+
+  </div>
+</div> --}}
 @endsection

@@ -97,11 +97,36 @@ $('document').ready(function(){
     $('#homebaseDisabledModal').modal('show');
   });
 
-  $('#create-evidance-homebase').click(function(){
+  $('#create-evidence-homebase').click(function(){
+    $('#title-homebase').html(` {{ lang('Add Evidance') }}`);
+    $('#submit-homebase').html(` {{ lang('Save') }}`);
+    $("#submit-homebase").removeClass('btn-warning').addClass('btn-primary');
+    $('#homebaseEvidanceId').val('');
+    $('#homebaseEvidancePositionHistoryId').val('');
+    $('#homebaseEvidanceEmployeeIdentify').val('');
+    $('#homebaseEvidanceTitle').val('');
+    $('#homebaseEvidanceNumber').val('');
+    $('#homebaseEvidanceType').html('');
+    $('#homebaseEvidanceDate').val('');
+    $('#homebaseEvidanceDesc').html('');
+    $('#homebaseEvidence').addClass('d-none');
     $('#homebaseEvidanceModal').modal('show');
   });
 
-  $('.edit-evidance-homebase').click(function(){
+  $('.edit-evidence-homebase').click(function(){
+    $('#title-homebase').html(` {{ lang('Edit Evidance') }}`);
+    $('#submit-homebase').html(` {{ lang('Update') }}`);
+    $("#submit-homebase").addClass('btn-warning').removeClass('btn-primary');
+    $('#homebaseEvidanceId').val($(this).data('id'));
+    $('#homebaseEvidancePositionHistoryId').val($(this).data('position_history_id'));
+    $('#homebaseEvidanceEmployeeIdentify').val($(this).data('employee_identity'));
+    $('#homebaseEvidanceTitle').val($(this).data('name'));
+    $('#homebaseEvidanceNumber').val($(this).data('number'));
+    $('#homebaseEvidanceType').html(`<option value="${$(this).data('subtype_mapping_id')}" selected>${$(this).data('subtype_mapping_name')}</option>`);
+    $('#homebaseEvidanceDate').val(new Date($(this).data('date')).toISOString().split('T')[0]);
+    $('#homebaseEvidanceDesc').html($(this).data('desc'));
+    $('#homebaseEvidence').attr('href', $(this).data('file'));
+    $('#homebaseEvidence').removeClass('d-none');
     $('#homebaseEvidanceModal').modal('show');
   });
 

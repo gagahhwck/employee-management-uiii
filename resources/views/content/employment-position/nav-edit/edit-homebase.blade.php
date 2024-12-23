@@ -29,7 +29,7 @@
       <label class="form-label align-content-center">{{ lang('Evidence Upload') }}</label>
     </div>
     <div>
-      <button class="btn btn-sm btn-success" id="create-evidance-homebase" type="button">{{ lang('Add').' '.lang('File') }}</button>
+      <button class="btn btn-sm btn-success" id="create-evidence-homebase" type="button">{{ lang('Add').' '.lang('File') }}</button>
     </div>
   </div>
   <div class="mb-3">
@@ -38,7 +38,22 @@
         @foreach ($position_document as $item)
           <div class="card">
             <div class="card-body">
-              <p>{{ $item->docnumber }}</p>
+              <div class="d-flex align-items-baseline mb-2">
+                <span>{{ $item->docnumber }}</span>
+                <button class="btn edit-evidence-homebase" type="button"
+                data-id="{{ $item->id }}"
+                data-position_history_id="{{ $item->positionhistoryid }}"
+                data-employee_identity="{{ $item->employeeidentitynumber }}"
+                data-number="{{ $item->docnumber }}"
+                data-name="{{ $item->docname }}"
+                data-subtype_mapping_id="{{ $item->docsubtypemappingid }}"
+                data-subtype_mapping_name="{{ $item->docsubtypename }}"
+                data-date="{{ $item->docstartdate }}"
+                data-file="{{ $item->docurl }}"
+                data-desc="{{ $item->docdesc }}">
+                <i class="text-warning fas fa-pen"></i>
+                </button>
+              </div>
               <a href="{{ $item->docurl }}" data-fancybox>{{ $item->docsubtypename }}</a>
             </div>
           </div>
