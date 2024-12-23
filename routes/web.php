@@ -77,6 +77,7 @@ Route::group(['middleware' => ['web', 'auth']], function () {
 
   Route::get('/ketidakhadiran', [AbsencesController::class, 'my_leave'])->name('attendance.my-leave');
   Route::get('/ketidakhadiran/create', [AbsencesController::class, 'create'])->name('attendance.create');
+  Route::get('/ketidakhadiran/{id}/edit', [AbsencesController::class, 'edit'])->name('attendance.edit');
   Route::get('/ketidakhadiran-pegawai', [AbsencesController::class, 'index'])->name('attendance.employee-leave');
   Route::get('/laporan-aplikasi-bermasalah', [AbsencesController::class, 'problem'])->name('attendance.problem');
   Route::get('/laporan-aplikasi-bermasalah/create', [AbsencesController::class, 'problem_create'])->name('attendance.problem.create');
