@@ -20,7 +20,7 @@
       let id = $(this).data('id');
       loading();
       $.ajax({
-        url: apiUrl + '/gaji?filters[penggajian_id]=' + id + '&include=tipe_gaji',
+        url: apiUrl + '/gaji?filters[penggajian_id]=' + id + '&include=tipe_gaji&get_all=true',
         type: 'GET',
         success: function(res){
           Swal.close();
