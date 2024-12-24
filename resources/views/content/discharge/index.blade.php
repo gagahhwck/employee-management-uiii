@@ -41,6 +41,7 @@
     }));
 
     $('.edit-discharge').on('click', function(){
+      loading();
       $('#fullname').val($(this).data('fullname'));
       $('#position').val($(this).data('position'));
       $('#nrp').val($(this).data('id'));
@@ -54,10 +55,120 @@
           console.log(data);
           $('#date-of-birth').val(new Date(data.birthdate).toISOString().split('T')[0]);
           $('#workEndDate').val(data.work_end_date ? new Date(data.work_end_date).toISOString().split('T')[0] : '');
-          $('#employeeDischargeForm').modal('show');
+          $.ajax({
+            url: apiUrl + '/cc19f6e0694086f8288e60000159b80e/0/0/' + data.employee_status_id + '/0/1',
+            type: 'GET',
+            success: function(res){
+              Swal.close();
+              $('#docSubTypeMappingId').val(res.data[0].docsubtypemappingid);
+              $('#employeeDischargeForm').modal('show');
+            },
+            error: function(){
+              Swal.close();
+            }
+          });
         }
       });
     });
+
+    $('#employeeDischargeForm').submit(function(e){
+      e.preventDefault();
+      const form = $(this);
+      const dischargeEmployee = new FormData();
+      const dischargeEvidence = new FormData();
+      const nonActive = new FormData();
+      dischargeEmployee.append('employeeidentitynumber', $('#nrp').val());
+      dischargeEmployee.append('workenddate', $('#WorkEndDate').val());
+      dischargeEmployee.append('employeedischargetypeid', $('#dischargeType').val());
+      dischargeEmployee.append('_method', 'PUT');
+      if ($("#evidence")[0].files.length > 0) {
+        dischargeEvidence.append('url', ($("#evidence")[0].files[0]));
+      }
+      nonActive.append('employeeidentitynumber', $('#nrp').val());
+      nonActive.append('activestatus', 0);
+      nonActive.append('_method', 'PUT');
+      dischargeEvidence.append('docsubtypemappingid', $('#docSubTypeMappingId').val());
+      dischargeEvidence.append('name', $('#evidenceTitle').val());
+      dischargeEvidence.append('number', $('#evidenceNumber').val() ?? '');
+      dischargeEvidence.append('start_date', $('#evidenceDate').val() ?? '');
+      dischargeEvidence.append('description', $('#description').val() ?? '');
+      dischargeEvidence.append('_method', 'POST');
+      loading();
+      $('#employeeDischargeForm').modal('hide');
+      if ($("#evidence")[0].files[0]) {
+        $.ajax({
+          url: apiUrl + '/c06eff225ba6a8cd24a20cdbda0dfcf7',
+          type: 'POST',
+          data: dischargeEvidence,
+          contentType: false,
+          processData: false,
+          success: function(response){
+            console.log(response);
+            $.ajax({
+              url: apiUrl + '/c6d586c75217dcbd913f6f20482e2b74',
+              type: 'POST',
+              data: {
+                employeeidentitynumber: $('#nrp').val(),
+                docid: response.docid,
+              },
+              async: false,
+              contentType: false,
+              processData: false,
+              success: function(res){
+                console.log(res);
+              },
+              error: function(res){
+                console.log(res);
+              }
+            });
+          },
+          error: function(response){
+            console.log(response);
+          }
+        });
+      }
+      $.ajax({
+        url: apiUrl + '/9077a5bda76b1292f4322b3b1b7416ad',
+        type: 'POST',
+        data: dischargeEmployee,
+        async: false,
+        contentType: false,
+        processData: false,
+        success: function(response){
+          console.log(response);
+        },
+        error: function(response){
+          console.log(response);
+        }
+      });
+      $.ajax({
+        url: apiUrl + '/3cfa1fdcc3d7ca67612e4b7e82fdf4cc',
+        type: 'POST',
+        data: nonActive,
+        async: false,
+        success: function(response){
+          console.log(response);
+          Swal.fire({
+            title: 'Success',
+            text: 'Data has been saved',
+            icon: 'success',
+            confirmButtonText: 'OK'
+          });
+          location.reload();
+        },
+        error: function(response){
+          $('#employeeDischargeForm').modal('show');
+          Swal.close();
+          console.log(response);
+          Swal.fire({
+            title: 'Error',
+            text: 'Data failed to save',
+            icon: 'error',
+            confirmButtonText: 'OK'
+          });
+        }
+      });
+    })
   })
 </script>
 @endsection
@@ -150,7 +261,8 @@
               <h5>{{ lang('Employee Discharge Form') }}</h5>
               <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-            <form action="" method="post">
+            <form action="employeeDischargeForm" method="post">
+              <input type="hidden" name="docsubtypemappingid" id="docSubTypeMappingId">
               <div class="modal-body">
                 <div class="row">
                   <div class="col-md-6">
@@ -175,7 +287,7 @@
                   </div>
                 </div>
                 <div class="mb-2">
-                  <label class="form-label">{{ lang('Discharge Category') }}</label>
+                  <label class="form-label">{{ lang('Discharge Category') }}<span class="text-danger">*</span></label>
                   <select class="form-select" name="employeedischargetypeid" id="dischargeType"></select>
                 </div>
                 <hr>
@@ -202,7 +314,7 @@
                 <div class="row">
                   <div class="col-md-6">
                     <div class="mb-2">
-                      <label class="form-label">{{ lang('Work End Date') }}</label>
+                      <label class="form-label">{{ lang('Work End Date') }}<span class="text-danger">*</span></label>
                       <input type="date" class="form-control" id="WorkEndDate" name="workenddate">
                     </div>
                     <div class="mb-2">
@@ -217,7 +329,7 @@
                   <div class="col-md-6">
                     <div class="mb-2">
                       <label class="form-label">{{ lang('Evidence Date') }}</label>
-                      <input type="text" class="form-control" name="start_date" id="evidenceDate">
+                      <input type="date" class="form-control" name="start_date" id="evidenceDate">
                     </div>
                     <div class="mb-2">
                       <label class="form-label">{{ lang('Evidence') }}</label>

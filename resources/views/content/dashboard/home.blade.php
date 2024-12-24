@@ -52,12 +52,12 @@
                                 id: holiday.id,
                                 title: holiday.description,
                                 start: holiday.date,
-                                backgroundColor: '#003B5C', // Merah
-                                borderColor: '#003B5C', // Merah
+                                backgroundColor: '#003B5C', // Biru UIII
+                                borderColor: '#003B5C', // Biru UIII
                                 textColor: '#fff' // Putih
                             };
                         });
-                        callback(events); // Panggil callback dengan data event
+                        callback(events);
                     } else {
                         console.error('Data format is incorrect', response.data);
                         Swal.fire({
