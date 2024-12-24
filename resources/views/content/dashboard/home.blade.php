@@ -8,9 +8,86 @@
 @section('vendor-script')
 @endsection
 
+@section('page-style')
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/fullcalendar/3.10.2/fullcalendar.min.css" />
+@endsection
+
 @section('page-script')
+<script src="https://cdnjs.cloudflare.com/ajax/libs/fullcalendar/3.10.2/fullcalendar.min.js"></script>
 <script>
-  sortable();
+  $(document).ready(function(){
+    $('.app-calendar').fullCalendar({
+        height: 800,
+        header: {
+            left: 'prev, next',
+            center: 'title',
+            right: 'month, agendaWeek, agendaDay'
+        },
+        defaultDate: "{{ date('Y-m-d') }}",
+        editable: false,
+        eventLimit: false, // allow "more" link when too many events
+        loading: function(isLoading, view) {
+            if (isLoading) { // isLoading gives boolean value
+                Swal.fire({
+                    title: 'Please Wait !',
+                    html: 'Processing Data',
+                    allowOutsideClick: false,
+                    didOpen: () => {
+                        Swal.showLoading()
+                    }
+                });
+            } else {
+                Swal.close();
+            }
+        },
+        events: function(start, end, timezone, callback) {
+            $.ajax({
+                url: apiUrl + '/holidays?get_all=true', // Pastikan URL benar
+                method: 'GET',
+                success: function(response) {
+                    // Pastikan response.data adalah array
+                    if (Array.isArray(response.data)) {
+                        var events = response.data.map(function(holiday) {
+                            return {
+                                id: holiday.id,
+                                title: holiday.description,
+                                start: holiday.date,
+                                backgroundColor: '#003B5C', // Merah
+                                borderColor: '#003B5C', // Merah
+                                textColor: '#fff' // Putih
+                            };
+                        });
+                        callback(events); // Panggil callback dengan data event
+                    } else {
+                        console.error('Data format is incorrect', response.data);
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Oops...',
+                            text: 'Data format is incorrect!',
+                        });
+                    }
+                },
+                error: function() {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Oops...',
+                        text: 'Something went wrong!',
+                    });
+                }
+            });
+        },
+        eventClick: function(calEvent, jsEvent, view) {
+            $('#eventModalLabel').text(calEvent.title);
+            var eventDate = new Date(calEvent.start).toISOString().split('T')[0];
+            var content = '<div class="form-group row"><div class="col-md-3"><label class="form-control-label">Title:</label></div><div class="col-md-9"><label class="form-control-label">' +
+                calEvent.title + '</label></div></div>' +
+                '<div class="form-group row"><div class="col-md-3"><label class="form-control-label">Date:</label></div><div class="col-md-9"><label class="form-control-label">' +
+                eventDate + '</label></div></div>';
+            $('#modal-event-content').html(content);
+            $('#eventModal').modal('show');
+        }
+    });
+  });
 </script>
 @endsection
 
@@ -28,9 +105,26 @@
       <p style="text-align:justify ">Application to manage main data for Education Staff and Lecturer employees at the Indonesian International Islamic University. This application includes personal data, employee work location, employment status, personal documents, filling in daily performance reports, and submitting leave and official travel documents. To use this application, we will immediately enter the method.</p>
     </div>
 </div>
-{{-- <div class="card">
+<div class="card">
   <div class="card-body">
-
+    <div class="app-calendar"></div>
   </div>
-</div> --}}
+</div>
+
+<div class="modal fade" id="eventModal" tabindex="-1" aria-labelledby="eventModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="eventModalLabel">Event Details</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div id="modal-event-content"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
 @endsection
