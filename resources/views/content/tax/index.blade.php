@@ -384,7 +384,6 @@
               formData.append('user_id', $(this).data('user_id'));
               formData.append('passphrase', $("#passphrase").val());
               formData.append('notes', $("#notes").val() ?? "Dokumen telah disetujui dan ditandatanngani oleh KTU.WR.PKPU");
-              formData.append('status', 7);
               return fetch($(form).data('url'), {
                       method: 'POST',
                       headers: {

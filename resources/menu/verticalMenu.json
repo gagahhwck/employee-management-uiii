@@ -88,6 +88,7 @@
                 {
                   "name": "Report Payroll",
                   "slug": "payroll.personal-salary",
+                  "permission": "old-admin-sdm",
                   "url": "/penggajian/report-penggajian"
                 },
                 {
@@ -259,7 +260,7 @@
             "name": "Discharge",
             "icon": "menu-icon tf-icons fas fa-file-signature",
             "slug": "discharge",
-            "permission": "admin-p3i",
+            "permission": "old-admin-sdm",
             "submenu": [{
                     "name": "Manage Discharge",
                     "slug": "discharge.manage",

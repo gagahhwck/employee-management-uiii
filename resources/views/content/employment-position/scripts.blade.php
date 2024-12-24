@@ -1,16 +1,16 @@
 <script>
   $('document').ready(function(){
     $('#employees').select2(data_select2({
-            placeholder: 'Select',
-            url: apiUrl + '/1353810d1a39470bf97548c0999801d0',
-            callback: (response) => response.data.map(function(item) {
-              return {
-                id: item.userid,
-                text: item.fullname,
-                usrid: item.userid,
-              }
-            })
-          }));
+      placeholder: 'Select',
+      url: apiUrl + '/1353810d1a39470bf97548c0999801d0',
+      callback: (response) => response.data.map(function(item) {
+        return {
+          id: item.userid,
+          text: item.fullname,
+          usrid: item.userid,
+        }
+      })
+    }));
 
           $('#employees').change(function(){
             Swal.fire({
