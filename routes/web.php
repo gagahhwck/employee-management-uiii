@@ -72,7 +72,6 @@ Route::group(['middleware' => ['web', 'auth']], function () {
   Route::get('/absensi/excel-users', [AttendanceController::class, 'excelUsers'])->name('attendance.excel-users');
   Route::get('/absensi/{user}/excel-user', [AttendanceController::class, 'excelUser'])->name('attendance.excel-user');
   Route::get('/absensi/user/{id}', [AttendanceController::class, 'user'])->name('presents.user');
-  Route::get('/absensi/bermasalah', [AttendanceController::class, 'problem'])->name('attendance.problem');
   Route::get('/absensi/persetujuan-ketidak-hadiran', [AttendanceController::class, 'approval_attendance'])->name('attendance.approval-attendance');
 
   Route::get('/ketidakhadiran', [AbsencesController::class, 'my_leave'])->name('attendance.my-leave');

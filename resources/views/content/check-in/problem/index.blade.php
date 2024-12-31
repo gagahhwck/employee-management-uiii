@@ -104,8 +104,8 @@
                         <button class="btn btn-outline-secondary" type="submit">
                             <i class="fas fa-search"></i>
                         </button>
-                        {{-- <a href="{{ route('absents.problem.create') }}" class="btn btn-primary" data-bs-toggle="tooltip"
-                            title="Add New Absent" style="z-index: 0;"><i class="fas fa-plus"></i></a> --}}
+                        <a href="{{ route('attendance.problem.create') }}" class="btn btn-primary" data-bs-toggle="tooltip"
+                            title="Add New Absent" style="z-index: 0;"><i class="fas fa-plus"></i></a>
                     </div>
                 </form>
             </div>
@@ -115,7 +115,7 @@
                 <table class="table table-striped table-hover">
                     <thead class="table-dark">
                         <tr>
-                            <th class="align-middle"><a href="#" class="th-link" data-sort="user_id">Employee</a></th>
+                            <th class="align-middle"><a href="#" class="th-link" data-sort="user_id">{{ lang('Employee') }}</a></th>
                             <th class="align-middle text-center">{{ lang('Present Status') }}</th>
                             <th class="align-middle text-center">{{ lang('Date') }}</th>
                             <th class="align-middle text-center">{{ lang('Check In') }}</th>
@@ -124,9 +124,9 @@
                             <th class="align-middle text-center">{{ lang('Approval') }}</th>
                             <th class="align-middle text-center">{{ lang('Action') }}</th>
                             <th class="align-middle text-center"><a href="#" class="th-link"
-                                    data-sort="created_at">Created At</a></th>
+                                    data-sort="created_at">{{ lang('Created At') }}</a></th>
                             <th class="align-middle text-center"><a href="#" class="th-link"
-                                    data-sort="updated_at">Updated At</a></th>
+                                    data-sort="updated_at">{{ lang('Updated At') }}</a></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -162,15 +162,15 @@
                                 <td class="align-middle text-center">
                                     @if (($item->status == 0 || $item->status == 3) && $item->user_id == session('user')->username)
                                         @permission('absent-edit')
-                                            <a href="{{ route('check-in.problem.edit', $item->id) }}" class="btn"
+                                            <a href="{{ route('attendance.problem.edit', $item->id) }}" class="btn"
                                                 title="Edit" data-bs-toggle="tooltip">
                                                 <i class="fas fa-edit text-success"></i>
                                             </a>
                                         @endpermission
                                         @permission('absent-delete')
                                             <a href="#" data-url="{{ api_url('/absents/' . $item->id) }}"
-                                                class="btn remove" title="Delete" data-bs-toggle="tooltip">
-                                                <i class="fas fa-trash text-danger"></i>
+                                                class="btn remove" title="Cancel" data-bs-toggle="tooltip">
+                                                <i class="fas fa-ban text-danger"></i>
                                             </a>
                                         @endpermission
                                     @endif
@@ -228,7 +228,7 @@
         <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">Status</h5>
+                    <h5 class="modal-title">{{ lang('Status') }}</h5>
                     <button type="button" class="btn close" data-bs-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                     </button>
@@ -243,7 +243,7 @@
         <div class="modal-dialog modal-lg" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">Detail</h5>
+                    <h5 class="modal-title">{{ lang('Detail') }}</h5>
                     <button type="button" class="btn close" data-bs-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                     </button>
@@ -252,7 +252,7 @@
                     <iframe id="iframe-pdf" class="w-100" height="900px;" src="" frameborder="0"></iframe>
                     <div class="text-center mt-3">
                         <a target="_blank" id="btn-download" href="" class="btn btn-success">
-                            Download <i class="fas fa-download"></i>
+                            {{ lang('Download') }} <i class="fas fa-download"></i>
                         </a>
                     </div>
                 </div>

@@ -258,5 +258,8 @@
     "Evidence Type": "Tipe Bukti",
     "Evidence Description": "Keterangan Bukti",
     "Disabled": "Non Aktif",
-    "End Date": "Tanggal Akhir"
+    "End Date": "Tanggal Akhir",
+    "Attention": "Perhatian",
+    "Make sure you report this application error when you want to check out, and attach proof of the error in the morning.": "Pastikan Anda melaporkan kesalahan aplikasi ini saat ingin check out, dan lampirkan bukti kesalahan tersebut di pagi hari.",
+    "This application error report requires approval by the unit": "Laporan kesalahan aplikasi ini memerlukan persetujuan oleh unit"
 }

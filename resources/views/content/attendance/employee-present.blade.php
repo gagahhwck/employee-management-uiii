@@ -68,7 +68,7 @@
           <button class="btn btn-outline-primary btn-loading" type="submit" style="z-index: 0;">
               <i class="fas fa-search"></i>
           </button>
-          <a target="_blank" href="" class="btn btn-success" data-toggle="tooltip" title="Export Excel"><i class="fas fa-download"></i></a>
+          <a target="_blank" href="{{ route('attendance.excel-users') }}?date={{ request('date', date('Y-m-d')) }}&present_status_id={{ request('present_status_id') }}" class="btn btn-success {{ $response->data == 0 ? 'disabled' : '' }}" data-toggle="tooltip" title="Export Excel"><i class="fas fa-download"></i></a>
           <a href="" class="btn btn-outline-info btn-loading" data-toggle="tooltip" title="Reset"><i class="fas fa-undo"></i></a>
       </div>
     </form>

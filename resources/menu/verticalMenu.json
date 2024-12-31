@@ -240,7 +240,7 @@
                     "name": "Application Error",
                     "slug": "attendance.problem",
                     "permission": "old-pegawai",
-                    "url": "/absensi/bermasalah"
+                    "url": "/laporan-aplikasi-bermasalah"
                 },
                 {
                     "name": "Approval Leave",

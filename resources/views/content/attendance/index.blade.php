@@ -62,7 +62,7 @@
   <div class="card-body">
       <form class="mb-3" method="get">
           <div class="form-group row mb-3 ">
-              <label for="month" class="form-control-label col-form-label col-sm-2">Month</label>
+              <label for="month" class="form-control-label col-form-label col-sm-2">{{ lang('Month') }}</label>
               <div class="input-group col-sm-10">
                   <input type="month" class="form-control" name="month" id="month" value="{{ request('month',date('Y-m')) }}">
                   <div class="input-group-append">
