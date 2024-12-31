@@ -169,8 +169,8 @@
                                         @endpermission
                                         @permission('absent-delete')
                                             <a href="#" data-url="{{ api_url('/absents/' . $item->id) }}"
-                                                class="btn remove" title="Delete" data-bs-toggle="tooltip">
-                                                <i class="fas fa-trash text-danger"></i>
+                                                class="btn remove" title="Cancel" data-bs-toggle="tooltip">
+                                                <i class="fas fa-ban text-danger"></i>
                                             </a>
                                         @endpermission
                                     @endif

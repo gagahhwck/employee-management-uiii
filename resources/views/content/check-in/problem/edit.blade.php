@@ -64,7 +64,7 @@
           <a href="{{ route('attendance.problem') }}">{{ lang('Application Error') }}</a>
       </li>
       <li class="breadcrumb-item active">
-        <a href="{{ route('absents.problem.edit', $absent->id) }}">{{ lang('Edit') }}</a>
+        <a href="{{ route('attendance.problem.edit', $absent->id) }}">{{ lang('Edit') }}</a>
       </li>
   </ol>
 </nav>
