@@ -237,7 +237,7 @@
                   "url": "/ketidakhadiran-pegawai"
                 },
                 {
-                    "name": "Application Error",
+                    "name": "Attendance Problem",
                     "slug": "attendance.problem",
                     "permission": "old-pegawai",
                     "url": "/laporan-aplikasi-bermasalah"

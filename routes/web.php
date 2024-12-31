@@ -81,6 +81,7 @@ Route::group(['middleware' => ['web', 'auth']], function () {
   Route::get('/laporan-aplikasi-bermasalah', [AbsencesController::class, 'problem'])->name('attendance.problem');
   Route::get('/laporan-aplikasi-bermasalah/create', [AbsencesController::class, 'problem_create'])->name('attendance.problem.create');
   Route::get('/laporan-aplikasi-bermasalah/{id}/edit', [AbsencesController::class, 'problem_edit'])->name('attendance.problem.edit');
+  Route::get('/persetujuan-aplikasi-bermasalah', [AbsencesController::class, 'application'])->name('attendance.application');
 
   Route::resource('/hari-libur', HolidayController::class)->name('index', 'attendance.holiday');
 
