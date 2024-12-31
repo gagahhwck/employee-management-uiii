@@ -31,7 +31,11 @@
 @endsection
 
 @section('page-script')
-
+<script>
+  document.getElementById('print-cv').addEventListener('click', function() {
+    alert('Print Under Development');
+  });
+</script>
 @endsection
 
 @section('content')
@@ -58,12 +62,12 @@
       <div class="input-group">
         <a href="{{ route('employee-data.personal') }}" class="btn btn-info" data-bs-toggle="tooltip" title="{{ lang('Detail') }}"><i class="fa-solid fa-circle-info"></i></a>
         <a href="{{ route('data-pribadi-pegawai.edit', $personal->identity_card_number) }}" class="btn btn-warning" data-bs-toggle="tooltip" title="{{ lang('Edit') }}"><i class="fa-solid fa-gear"></i></a>
-        {{-- <a href="{{ route('employee-data.print-cv', $personal->identity_card_number) }}" class="btn btn-secondary" data-bs-toggle="tooltip" title="{{ lang('Print') }}"><i class="fa-solid fa-print"></i></a> --}}
+        <button class="btn btn-secondary" id="print-cv" data-bs-toggle="tooltip" title="{{ lang('Print') }}"><i class="fa-solid fa-print"></i></button>
       </div>
     </div>
   </div>
   <div class="card-body">
-    <div class="row">
+    <div class="row" id="curriculum-vitae">
       <div class="col-md-4">
         <div class="rounded p-3" style="background-color:#003B5C !important;">
           <div class="mb-3">
