@@ -39,7 +39,7 @@
       <a href="{{ route('home') }}">{{ lang('Home') }}</a>
     </li>
     <li class="breadcrumb-item">
-      <a href="javascript:void(0);">{{ lang('Employee Data') }}</a>
+      <a href="{{ route('employee-data.data-pegawai') }}">{{ lang('Employee Data') }}</a>
     </li>
     <li class="breadcrumb-item active">{{ lang('Detail Employee') }}</li>
   </ol>
@@ -71,9 +71,9 @@
         </p>
       </div>
       <div class="col-md-4 text-end">
-        {{-- <a href="{{ route('data-pribadi-pegawai.show', $personal->employee_identity_number) }}" data-bs-toggle="tooltip" title="Open CV">
+        <a href="{{ route('employee-data.cv-employee', $personal->identity_card_number) }}" data-bs-toggle="tooltip" title="Open CV">
           <i class="text-primary fas fa-file fa-xl me-3"></i>
-        </a> --}}
+        </a>
         <a href="{{ route('data-pegawai.edit', $personal->identity_card_number) }}" data-bs-toggle="tooltip" title="{{ lang('Edit') }}">
           <i class="text-warning fas fa-user-edit fa-xl me-3"></i>
         </a>

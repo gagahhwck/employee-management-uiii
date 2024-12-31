@@ -216,11 +216,14 @@
               <td>{{ $work_start_date?->y .' '.lang('Year').' '.$work_start_date?->m.' '.lang('Month').' '.$work_start_date?->d.' '.lang('Day') }}</td>
               <td>{{ Carbon\Carbon::parse($item->birth_date)->diff(Carbon\Carbon::now())->y }}</td>
               <td class="text-center">{!! $item->active_status == 1 ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}</td>
-              <td>
-                <a class="btn me-2 p-0" href="{{ route('data-pegawai.show', $item->identity_card_number) }}" data-bs-toggle="tooltip" title="detail">
+              <td class="px-0 text-center">
+                <a class="btn me-2 p-0 {{ $item->active_status == 1 ? '' : 'disabled' }}" href="{{ route('employee-data.cv-employee', $item->identity_card_number) }}" data-bs-toggle="tooltip" title="Open CV">
+                  <i class="fas text-primary fa-file"></i>
+                </a>
+                <a class="btn me-2 p-0 {{ $item->active_status == 1 ? '' : 'disabled' }}" href="{{ route('data-pegawai.show', $item->identity_card_number) }}" data-bs-toggle="tooltip" title="detail">
                   <i class="fas text-info fa-circle-info"></i>
                 </a>
-                <a class="btn p-0" href="{{ route('data-pegawai.edit', $item->identity_card_number) }}" data-bs-toggle="tooltip" title="Edit">
+                <a class="btn me-2 p-0 {{ $item->active_status == 1 ? '' : 'disabled' }}" href="{{ route('data-pegawai.edit', $item->identity_card_number) }}" data-bs-toggle="tooltip" title="Edit">
                   <i class="fas text-warning fa-pen"></i>
                 </a>
               </td>

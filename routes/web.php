@@ -60,6 +60,7 @@ Route::group(['middleware' => ['web', 'auth']], function () {
   Route::post('/employee-bank', [ManagementEmployeeController::class, 'store_bank_doc'])->name('store-bank');
   Route::get('/mapping-employee-user/{email}', [ManagementEmployeeController::class, 'mapping_employee_user'])->name('mapping-employee-user');
   Route::get('/employee-recap', [ManagementEmployeeController::class, 'export'])->name('employees.export');
+  Route::get('/data-pegawai/cv-pegawai/{id}', [ManagementEmployeeController::class, 'cv_employee'])->name('employee-data.cv-employee');
 
   Route::resource('/data-pribadi-pegawai', PersonalEmployeeController::class)->name("index", "employee-data.personal");
 
