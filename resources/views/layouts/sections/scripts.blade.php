@@ -1001,6 +1001,12 @@
                 }
             })
         });
+
+        $('#customer-support').on('click', function() {
+          window.open('https://wa.me/6287771257208?text=mohon%20dibantu', '_blank');
+            // $('#live-chat').removeClass('d-none');
+            // $('#customer-support').addClass('d-none');
+        });
     </script>
 @endif
 <!-- END: Theme JS-->
