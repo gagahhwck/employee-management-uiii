@@ -1,6 +1,6 @@
 @extends('layouts/layoutMaster')
 
-@section('title', lang('Absences'))
+@section('title', lang('Application Error'))
 
 @section('vendor-style')
 <link rel="stylesheet" href="{{ asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.css') }}">
@@ -45,7 +45,7 @@
               // formData.append('attachments[0][file]', ($("#evidence")[0].files[0]));
               formData.append('evidence', ($("#evidence")[0].files[0]));
           }
-          submit_passphrase(form, formData, baseUrl + '/check-in/problem');
+          submit_passphrase(form, formData, baseUrl + '/laporan-aplikasi-bermasalah');
       });
   });
 </script>
@@ -54,37 +54,37 @@
 @section('content')
 <nav aria-label="breadcrumb">
   <ol class="breadcrumb breadcrumb-style1">
-    <li class="breadcrumb-item">
-      <a href="{{ route('home') }}">{{ lang('Home') }}</a>
-    </li>
-    <li class="breadcrumb-item">
-      <a href="javascript:void(0);">{{ lang('Employee Attendance') }}</a>
-    </li>
-    <li class="breadcrumb-item">
-      <a href="{{ route('absents.problem') }}">{{ lang('Apps Problem Report') }}</a>
-    </li>
-    <li class="breadcrumb-item active">
-      <a href="{{ route('absents.problem.edit', $absent->id) }}">{{ lang('Edit') }}</a>
-    </li>
+      <li class="breadcrumb-item">
+          <a href="{{ route('home') }}">{{ lang('Home') }}</a>
+      </li>
+      <li class="breadcrumb-item">
+          <a href="javascript:void(0);">{{ lang('Employee Attendance') }}</a>
+      </li>
+      <li class="breadcrumb-item">
+          <a href="{{ route('attendance.problem') }}">{{ lang('Application Error') }}</a>
+      </li>
+      <li class="breadcrumb-item active">
+        <a href="{{ route('absents.problem.edit', $absent->id) }}">{{ lang('Edit') }}</a>
+      </li>
   </ol>
 </nav>
 <div class="card">
   <div class="card-header">
-      <h5 class="m-0 pt-1">{{ lang('Apps Problem Report') . ' - ' . lang('Edit') }}</h5>
+      <h5 class="m-0 pt-1">{{ lang('Application Error') . ' - ' . lang('Edit') }}</h5>
   </div>
   <div class="card-body">
-    <form id="form-absents" action="{{ api_url('/Attendance') }}" method="post">
+    <form id="form-absents" action="{{ api_url('/absents') }}" method="post">
         @csrf
         <input type="hidden" name="problem" value="1">
         <input type="hidden" name="id" value="{{ $absent->id }}">
         <div class="mb-3">
-            <label for="date_start">Date <span class="text-danger">*</span></label>
+            <label for="date_start">{{ lang('Date') }} <span class="text-danger">*</span></label>
             <div class="input-group">
                 <input type="date" name="date_start" id="date_start" class="form-control pr-3" value="{{ $absent->date_start }}">
             </div>
         </div>
         <div class="mb-3">
-            <label for="check_in_check_out">Check In - Check Out <span class="text-danger">*</span></label>
+            <label for="check_in_check_out">{{ lang('Check In') }} - {{ lang('Check Out') }} <span class="text-danger">*</span></label>
             <div class="input-group">
                 <input type="time" name="check_in" id="check_in" class="form-control pr-3" value="{{ date('H:i',strtotime($absent->check_in)) }}">
                 <span class="input-group-text rounded-0">-</span>
@@ -92,11 +92,11 @@
             </div>
         </div>
         <div class="mb-3">
-            <label for="reason">Reason</label>
+            <label for="reason">{{ lang('Reason') }}</label>
             <textarea name="reason" id="reason" class="form-control">{!! nl2br($absent->reason) !!}</textarea>
         </div>
         <div class="mb-3">
-            <label for="evidence">Evidence</label>
+            <label for="evidence">{{ lang('Evidence') }}</label>
             <div class="input-group">
                 <input type="hidden" name="attachments[0][name]" value="evidence">
                 <input type="hidden" name="attachments[0][path]" value="sipres/absent/evidence">
@@ -111,9 +111,9 @@
             </div>
         </div>
         <div class="text-end">
-          <a href="{{ route('absents.problem') }}" class="btn btn-secondary">Back</a>
-          <button type="submit" class="btn btn-warning">
-              Submit
+          <a href="{{ route('attendance.problem') }}" class="btn btn-sm btn-secondary">{{ lang('Back') }}</a>
+          <button type="submit" class="btn btn-sm btn-warning">
+              {{ lang('Update') }}
           </button>
         </div>
     </form>
