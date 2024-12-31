@@ -47,15 +47,9 @@ class PersonalEmployeeController extends Controller
      */
     public function show($id)
     {
-      $data = session('user');
-      $identify_number = $data->mapping_employee_user->employee->identity_card_number;
-      $personal = json_decode(http_request('get', '/77a5b48a29591d1639eb4d02ed7fc07b/'.$identify_number, request()->all()))->Data[0];
-      $email = json_decode(http_request('get', '/8386c04d4c9a631ead065bf69e16227f/'. $identify_number.'/1/1', request()->all()))->Data;
-      $email = isset($email[0]) ? $email[0] : null;
-      $contact = json_decode(http_request('get', '/8386c04d4c9a631ead065bf69e16227f/'. $identify_number.'/3/11/0', request()->all()))->Data;
-      $contact = isset($contact[0]) ? $contact[0] : null;
-      $educations = json_decode(http_request('get', '/2e029f22248e8141d6cdb669198d51be/'. $identify_number, request()->all()))->Data;
-      return view('content.personal-employee.curriculum', compact('personal','email','contact','educations'));
+      $personal = json_decode(http_request('get', '/employees/'. $id, array_merge(['include' => 'address.address_type,address.city_region,education_histories,contact.contact_type,mapping_nationality.nationality,mapping_hobby.hobby,position_history.position,position_delegation_history.position,position_delegation_history.position_type,position_structural_history.position,position_functional_history.functional,position_functional_history.functionalCategory,position_functional_history.functionalType'],request()->all())))->data;
+      // dd($personal);
+      return view('content.personal-employee.curriculum', compact('personal'));
     }
 
     /**
@@ -93,10 +87,5 @@ class PersonalEmployeeController extends Controller
     public function destroy($id)
     {
         //
-    }
-
-    public function curriculum_vitae($id)
-    {
-      //
     }
 }
