@@ -685,7 +685,7 @@
               <i class="bx bx-chevron-left bx-sm ms-sm-n2"></i>
               <span class="d-sm-inline-block d-none">{{ lang('Previous') }}</span>
             </button>
-            <button class="btn btn-sm btn-success" id="btn-finish">{{ lang('Finish') }}</button>
+            <button class="btn btn-sm btn-success" id="btn-finish" data-periode_penggajian_id="{{ request('periode_penggajian_id') }}">{{ lang('Finish') }}</button>
           </div>
           @else
           <div class="alert alert-warning text-center">
