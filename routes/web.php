@@ -60,8 +60,10 @@ Route::group(['middleware' => ['web', 'auth']], function () {
   Route::post('/employee-bank', [ManagementEmployeeController::class, 'store_bank_doc'])->name('store-bank');
   Route::get('/mapping-employee-user/{email}', [ManagementEmployeeController::class, 'mapping_employee_user'])->name('mapping-employee-user');
   Route::get('/employee-recap', [ManagementEmployeeController::class, 'export'])->name('employees.export');
+  Route::get('/data-pegawai/cv-pegawai/{id}', [ManagementEmployeeController::class, 'cv_employee'])->name('employee-data.cv-employee');
 
   Route::resource('/data-pribadi-pegawai', PersonalEmployeeController::class)->name("index", "employee-data.personal");
+  Route::get('/print-cv/{id}', [PersonalEmployeeController::class, 'print_cv'])->name('employee-data.print-cv');
 
   Route::get('/absensi', [AttendanceController::class, 'index'])->name('attendance.index');
   Route::get('/absensi/kehadiran-pegawai', [AttendanceController::class, 'employee_present'])->name('attendance.employee-present');
@@ -81,6 +83,7 @@ Route::group(['middleware' => ['web', 'auth']], function () {
   Route::get('/laporan-aplikasi-bermasalah', [AbsencesController::class, 'problem'])->name('attendance.problem');
   Route::get('/laporan-aplikasi-bermasalah/create', [AbsencesController::class, 'problem_create'])->name('attendance.problem.create');
   Route::get('/laporan-aplikasi-bermasalah/{id}/edit', [AbsencesController::class, 'problem_edit'])->name('attendance.problem.edit');
+  Route::get('/persetujuan-aplikasi-bermasalah', [AbsencesController::class, 'application'])->name('attendance.application');
 
   Route::resource('/hari-libur', HolidayController::class)->name('index', 'attendance.holiday');
 

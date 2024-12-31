@@ -1,6 +1,6 @@
 @extends('layouts/layoutMaster')
 
-@section('title', lang('Approval Leave'))
+@section('title', lang('Approval'))
 
 @section('vendor-style')
 <link rel="stylesheet" href="{{ asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.css') }}">
@@ -144,20 +144,20 @@
 @section('content')
 <nav aria-label="breadcrumb">
   <ol class="breadcrumb breadcrumb-style1">
-    <li class="breadcrumb-item">
-      <a href="{{ route('home') }}">{{ lang('Home') }}</a>
-    </li>
-    <li class="breadcrumb-item">
-      <a href="javascript:void(0);">{{ lang('Employee Attendance') }}</a>
-    </li>
-    <li class="breadcrumb-item active">
-      <a href="{{ route('absents.problem') }}">{{ lang('Approval Leave') }}</a>
-    </li>
+      <li class="breadcrumb-item">
+          <a href="{{ route('home') }}">{{ lang('Home') }}</a>
+      </li>
+      <li class="breadcrumb-item">
+          <a href="javascript:void(0);">{{ lang('Employee Attendance') }}</a>
+      </li>
+      <li class="breadcrumb-item active">
+          <a href="{{ route('attendance.application') }}">{{ lang('Approval') }}</a>
+      </li>
   </ol>
 </nav>
 <div class="card">
   <div class="card-header">
-      <h5 class="m-0 pt-1">{{ lang('Approval Leave') }}</h5>
+      <h5 class="m-0 pt-1">{{ lang('Approval') }}</h5>
   </div>
   <div class="card-body">
       <form autocomplete="off">
@@ -174,14 +174,14 @@
           <table class="table">
               <thead class="table-dark">
                 <tr>
-                  <th>Employee</th>
-                  <th>Letter Number</th>
-                  <th class="text-center">Absence Status</th>
-                  <th class="text-center">Date</th>
-                  <th class="text-center">Total Day</th>
-                  <th>Reason</th>
-                  <th class="text-center">Status</th>
-                  <th class="text-center">Action</th>
+                  <th>{{ lang('Employee') }}</th>
+                  <th>{{ lang('Letter Number') }}</th>
+                  <th class="text-center">{{ lang('Absence Status') }}</th>
+                  <th class="text-center">{{ lang('Date') }}</th>
+                  <th class="text-center">{{ lang('Total Day') }}</th>
+                  <th>{{ lang('Reason') }}</th>
+                  <th class="text-center">{{ lang('Status') }}</th>
+                  <th class="text-center">{{ lang('Action') }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -201,7 +201,7 @@
                         @if (in_array($item->absent->present_status_id, [9,11]))
                             {{ date('F j, Y',strtotime($item->absent->date_start)) }} <br> ({{ date('H:i', strtotime($item->absent->check_in)) }}{{ $item->absent->check_out ? ' - '. date('H:i', strtotime($item->absent->check_out)) : '' }})
                         @else
-                            {{ date('F j, Y',strtotime($item->absent->date_start)) }} @if($item->absent->date_start != $item->absent->date_end)<br>to<br>{{ date('F j, Y',strtotime($item->absent->date_end)) }}@endif
+                            {{ date('F j, Y',strtotime($item->absent->date_start)) }} @if($item->absent->date_start != $item->absent->date_end)<br>{{ lang('to') }}<br>{{ date('F j, Y',strtotime($item->absent->date_end)) }}@endif
                         @endif
                     </td>
                     <td class="align-middle text-center">{{ day_work($item->absent->date_start,$item->absent->date_end) }}</td>
@@ -230,7 +230,7 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="10" class="text-center">No data available</td>
+                    <td colspan="10" class="text-center">{{ lang('No data available') }}</td>
                 </tr>
             @endforelse
               </tbody>

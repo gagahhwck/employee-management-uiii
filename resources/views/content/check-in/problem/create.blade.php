@@ -1,6 +1,6 @@
 @extends('layouts/layoutMaster')
 
-@section('title', lang('Application Error'))
+@section('title', lang('Attendance Problem'))
 @section('vendor-style')
     <link rel="stylesheet" href="{{ asset('assets/vendor/libs/select2/select2.css') }}" />
 @endsection
@@ -46,7 +46,7 @@
               <a href="javascript:void(0);">{{ lang('Employee Attendance') }}</a>
           </li>
           <li class="breadcrumb-item">
-              <a href="{{ route('attendance.problem') }}">{{ lang('Application Error') }}</a>
+              <a href="{{ route('attendance.problem') }}">{{ lang('Attendance Problem') }}</a>
           </li>
           <li class="breadcrumb-item active" aria-current="page">{{ lang('Create') }}</li>
       </ol>
@@ -54,13 +54,13 @@
     <div class="mb-3 bg-warning rounded-3 p-3 text-white">
       <h5 class="m-0">*{{ lang('Attention') }}!</h5>
       <ul>
-        <li>{{ lang('Make sure you report this application error when you want to check out, and attach proof of the error in the morning.') }}</li>
-        <li>{{ lang('This application error report requires approval by the unit') }} Organisasi Kepegawaian, Dan Hukum.</li>
+        <li>{{ lang('Make sure you report this Attendance Problem when you want to check out, and attach proof of the error in the morning.') }}</li>
+        <li>{{ lang('This Attendance Problem report requires approval by the unit') }} Organisasi Kepegawaian, Dan Hukum.</li>
       </ul>
     </div>
     <div class="card">
         <div class="card-header">
-            <h5 class="m-0 pt-1">{{ lang('Application Error') . ' - ' . lang('Create') }}</h5>
+            <h5 class="m-0 pt-1">{{ lang('Attendance Problem') . ' - ' . lang('Create') }}</h5>
         </div>
         <div class="card-body">
             <form id="form-absents" action="{{ api_url('/absents') }}" method="post">

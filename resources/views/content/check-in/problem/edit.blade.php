@@ -1,6 +1,6 @@
 @extends('layouts/layoutMaster')
 
-@section('title', lang('Application Error'))
+@section('title', lang('Attendance Problem'))
 
 @section('vendor-style')
 <link rel="stylesheet" href="{{ asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.css') }}">
@@ -61,7 +61,7 @@
           <a href="javascript:void(0);">{{ lang('Employee Attendance') }}</a>
       </li>
       <li class="breadcrumb-item">
-          <a href="{{ route('attendance.problem') }}">{{ lang('Application Error') }}</a>
+          <a href="{{ route('attendance.problem') }}">{{ lang('Attendance Problem') }}</a>
       </li>
       <li class="breadcrumb-item active">
         <a href="{{ route('attendance.problem.edit', $absent->id) }}">{{ lang('Edit') }}</a>
@@ -70,7 +70,7 @@
 </nav>
 <div class="card">
   <div class="card-header">
-      <h5 class="m-0 pt-1">{{ lang('Application Error') . ' - ' . lang('Edit') }}</h5>
+      <h5 class="m-0 pt-1">{{ lang('Attendance Problem') . ' - ' . lang('Edit') }}</h5>
   </div>
   <div class="card-body">
     <form id="form-absents" action="{{ api_url('/absents') }}" method="post">

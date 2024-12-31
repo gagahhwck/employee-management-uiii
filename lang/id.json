@@ -14,7 +14,7 @@
     "Guide" : "Panduan",
     "Employee Attendance" : "Kehadiran Pegawai",
     "Absences" : "Ketidakhadiran",
-    "Application Error" : "Aplikasi Bermasalah",
+    "Attendance Problem" : "Aplikasi Bermasalah",
     "Approval of Absence" : "Persetujuan Ketidakhadiran",
     "Attendance" : "Kehadiran",
     "Letter": "Surat",
@@ -260,6 +260,8 @@
     "Disabled": "Non Aktif",
     "End Date": "Tanggal Akhir",
     "Attention": "Perhatian",
-    "Make sure you report this application error when you want to check out, and attach proof of the error in the morning.": "Pastikan Anda melaporkan kesalahan aplikasi ini saat ingin check out, dan lampirkan bukti kesalahan tersebut di pagi hari.",
-    "This application error report requires approval by the unit": "Laporan kesalahan aplikasi ini memerlukan persetujuan oleh unit"
+    "Make sure you report this Attendance Problem when you want to check out, and attach proof of the error in the morning.": "Pastikan Anda melaporkan kesalahan aplikasi ini saat ingin check out, dan lampirkan bukti kesalahan tersebut di pagi hari.",
+    "This Attendance Problem report requires approval by the unit": "Laporan kesalahan aplikasi ini memerlukan persetujuan oleh unit",
+    "With this CV, I work well and responsibly at the Indonesian International Islamic University": "Dengan CV ini, saya bekerja dengan baik dan bertanggung jawab di Universitas Islam Internasional Indonesia",
+    "As": "Sebagai"
 }

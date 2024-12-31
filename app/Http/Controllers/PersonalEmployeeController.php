@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class PersonalEmployeeController extends Controller
 {
@@ -47,15 +48,9 @@ class PersonalEmployeeController extends Controller
      */
     public function show($id)
     {
-      $data = session('user');
-      $identify_number = $data->mapping_employee_user->employee->identity_card_number;
-      $personal = json_decode(http_request('get', '/77a5b48a29591d1639eb4d02ed7fc07b/'.$identify_number, request()->all()))->Data[0];
-      $email = json_decode(http_request('get', '/8386c04d4c9a631ead065bf69e16227f/'. $identify_number.'/1/1', request()->all()))->Data;
-      $email = isset($email[0]) ? $email[0] : null;
-      $contact = json_decode(http_request('get', '/8386c04d4c9a631ead065bf69e16227f/'. $identify_number.'/3/11/0', request()->all()))->Data;
-      $contact = isset($contact[0]) ? $contact[0] : null;
-      $educations = json_decode(http_request('get', '/2e029f22248e8141d6cdb669198d51be/'. $identify_number, request()->all()))->Data;
-      return view('content.personal-employee.curriculum', compact('personal','email','contact','educations'));
+      $personal = json_decode(http_request('get', '/employees/'. $id, array_merge(['include' => 'gender,address.address_type,address.city_region,education_histories.school.city_region,education_histories.education_program,education_histories.education_categories,contacts.contact_type,mapping_nationality.nationality,mapping_hobby.hobby,employment_status_history.employment_status.employment_type,employment_status_history.employment_category,position_history.position,position_delegation_history.position,position_delegation_history.position_type,position_structural_history.position,position_functional_history.functional,position_functional_history.functionalCategory,position_functional_history.functionalType,positions'],request()->all())))->data;
+      $ethnics = json_decode(http_request('get', '/10915aaf7ce6bf62e60107364dd058e3/'.$id ))->Data;
+      return view('content.personal-employee.curriculum', compact('personal','ethnics'));
     }
 
     /**
@@ -95,8 +90,10 @@ class PersonalEmployeeController extends Controller
         //
     }
 
-    public function curriculum_vitae($id)
+    public function print_cv($id)
     {
-      //
+      // $personal = json_decode(http_request('get', '/employees/'. $id, array_merge(['include' => 'gender,address.address_type,address.city_region,education_histories.school.city_region,education_histories.education_program,education_histories.education_categories,contacts.contact_type,mapping_nationality.nationality,mapping_hobby.hobby,employment_status_history.employment_status.employment_type,employment_status_history.employment_category,position_history.position,position_delegation_history.position,position_delegation_history.position_type,position_structural_history.position,position_functional_history.functional,position_functional_history.functionalCategory,position_functional_history.functionalType,positions'],request()->all())))->data;
+      // $ethnics = json_decode(http_request('get', '/10915aaf7ce6bf62e60107364dd058e3/'.$id ))->Data;
+      // Pdf::view('content.personal-employee.print-cv', compact('personal','ethnics'));
     }
 }
