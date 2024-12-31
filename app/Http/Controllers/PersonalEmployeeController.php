@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class PersonalEmployeeController extends Controller
 {
@@ -87,5 +88,12 @@ class PersonalEmployeeController extends Controller
     public function destroy($id)
     {
         //
+    }
+
+    public function print_cv($id)
+    {
+      // $personal = json_decode(http_request('get', '/employees/'. $id, array_merge(['include' => 'gender,address.address_type,address.city_region,education_histories.school.city_region,education_histories.education_program,education_histories.education_categories,contacts.contact_type,mapping_nationality.nationality,mapping_hobby.hobby,employment_status_history.employment_status.employment_type,employment_status_history.employment_category,position_history.position,position_delegation_history.position,position_delegation_history.position_type,position_structural_history.position,position_functional_history.functional,position_functional_history.functionalCategory,position_functional_history.functionalType,positions'],request()->all())))->data;
+      // $ethnics = json_decode(http_request('get', '/10915aaf7ce6bf62e60107364dd058e3/'.$id ))->Data;
+      // Pdf::view('content.personal-employee.print-cv', compact('personal','ethnics'));
     }
 }

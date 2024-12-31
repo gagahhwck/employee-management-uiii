@@ -58,7 +58,7 @@
       <div class="input-group">
         <a href="{{ route('employee-data.personal') }}" class="btn btn-info" data-bs-toggle="tooltip" title="{{ lang('Detail') }}"><i class="fa-solid fa-circle-info"></i></a>
         <a href="{{ route('data-pribadi-pegawai.edit', $personal->identity_card_number) }}" class="btn btn-warning" data-bs-toggle="tooltip" title="{{ lang('Edit') }}"><i class="fa-solid fa-gear"></i></a>
-        <a href="" class="btn btn-secondary" data-bs-toggle="tooltip" title="{{ lang('Print') }}"><i class="fa-solid fa-print"></i></a>
+        {{-- <a href="{{ route('employee-data.print-cv', $personal->identity_card_number) }}" class="btn btn-secondary" data-bs-toggle="tooltip" title="{{ lang('Print') }}"><i class="fa-solid fa-print"></i></a> --}}
       </div>
     </div>
   </div>
