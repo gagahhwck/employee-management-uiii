@@ -162,7 +162,7 @@
                                 <td class="align-middle text-center">
                                     @if (($item->status == 0 || $item->status == 3) && $item->user_id == session('user')->username)
                                         @permission('absent-edit')
-                                            <a href="{{ route('check-in.problem.edit', $item->id) }}" class="btn"
+                                            <a href="{{ route('attendance.problem.edit', $item->id) }}" class="btn"
                                                 title="Edit" data-bs-toggle="tooltip">
                                                 <i class="fas fa-edit text-success"></i>
                                             </a>
