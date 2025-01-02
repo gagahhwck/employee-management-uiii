@@ -2,7 +2,7 @@
   <div class="modal-dialog modal-xl">
       <div class="modal-content">
         <div class="modal-header">
-          <h5 id="title-homebase"></h5>
+          <h5 id="title-homebase">{{ lang('Add Homebase') }}</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <form id="formEvidanceHomebase">
@@ -46,7 +46,7 @@
             </div>
           </div>
           <div class="modal-footer">
-            <button class="btn btn-sm" id="submit-homebase" type="submit"></button>
+            <button class="btn btn-sm btn-primary" id="submit-homebase" type="submit">{{ lang('Submit') }}</button>
             <button type="button" class="btn btn-outline-dark btn-sm" data-bs-dismiss="modal" aria-label="Close">{{ lang('Close') }}</button>
           </div>
         </form>
