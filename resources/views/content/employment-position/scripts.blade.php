@@ -420,9 +420,6 @@
             $('#homebaseDocumentId').val(response.docid);
             $('#homebaseEvidanceModal').modal('hide');
             $('#evidance-homebase-btn').addClass('disabled');
-            $('#submit-homebase').html('Add Evidence');
-            $('#title-homebase').html('Add Evidence');
-
             $('#btn-add-homebase').removeClass('disabled');
           },
           error: function(res){
