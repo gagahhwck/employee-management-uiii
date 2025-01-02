@@ -8,9 +8,9 @@
         <form id="formEvidanceHomebase">
           @csrf
           <div class="modal-body">
-            <input type="text" class="employee-nrp" name="employeeidentitynumber" id="homebaseEvidanceEmployeeIdentify">
-            <input type="text" id="homebaseEvidanceId" name="id">
-            <input type="text" id="homebaseEvidancePositionHistoryId" name="positionhistoryid">
+            <input type="hidden" class="employee-nrp" name="employeeidentitynumber" id="homebaseEvidanceEmployeeIdentify">
+            <input type="hidden" id="homebaseEvidanceId" name="id">
+            <input type="hidden" id="homebaseEvidancePositionHistoryId" name="positionhistoryid">
             <div class="row">
               <div class="col-md-6">
                 <div class="mb-3">
