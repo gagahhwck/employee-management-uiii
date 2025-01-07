@@ -98,15 +98,6 @@
   </ol>
 </nav>
 <div class="card mb-3">
-  <div class="card-header">
-    <h5 class="m-0 pt-1 font-weight-bold float-left">Present</h5>
-    <button title="Add Present" type="button" class="btn-add btn btn-sm mx-2 btn-primary float-right">
-        <i class="fas fa-plus"></i>
-    </button>
-    <a target="_blank" href="{{ route('attendance.excel-users', $data->user->username) }}?month={{ request('month', date('Y-m')) }}" class="btn btn-sm btn-success float-right">
-        <i class="fas fa-download"></i>
-    </a>
-  </div>
   <div class="card-body">
     <div class="text-center">
         <img src="{{ $data->user->avatar ? minio_url($data->user->avatar) : '/storage/noavatar.png' }}" class="card-img rounded-circle mb-3" alt="Avatar {{ $data->user->name }}" style="max-width: 150px;">
@@ -165,17 +156,30 @@
 </div>
 
 <div class="card">
+  <div class="card-header d-flex justify-content-between align-items-baseline">
+    <div>
+      <h5>{{ lang('Present') }}</h5>
+    </div>
+    <div>
+      <button title="Add Present" type="button" class="btn-add btn btn-sm btn-primary">
+        <i class="fas fa-plus"></i>
+      </button>
+      <a target="_blank" href="{{ route('attendance.excel-users', $data->user->username) }}?month={{ request('month', date('Y-m')) }}" class="btn btn-sm btn-success">
+          <i class="fas fa-download"></i>
+      </a>
+    </div>
+  </div>
   <div class="card-body">
     <div class="table-responsive">
       <table class="table">
           <thead>
               <tr>
-                  <th>Date</th>
-                  <th>Status</th>
-                  <th>Check In</th>
-                  <th>Check Out</th>
-                  <th>Total Hours</th>
-                  <th>Action</th>
+                  <th>{{ lang('Date') }}</th>
+                  <th>{{ lang('Type Present') }}</th>
+                  <th>{{ lang('Check In') }}</th>
+                  <th>{{ lang('Check Out') }}</th>
+                  <th>{{ lang('Working Hours') }}</th>
+                  <th>{{ lang('Action') }}</th>
               </tr>
           </thead>
           <tbody>
