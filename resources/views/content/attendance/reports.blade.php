@@ -95,9 +95,9 @@
         </div>
       </div>
       <div class="text-end">
-        <button type="submit" class="btn btn-outline-secondary" data-bs-toggle="tooltip" title="{{ lang('search') }}"><i class="fas fa-search"></i></button>
-        <a class="btn btn-success" href="{{ route('attendance.reports-excel') }}?date_start={{ request('date_start', date('Y-m-d',strtotime('-1 months'))) }}&date_end={{ request('date_end', date('Y-m-d')) }}" data-bs-toggle="tooltip" title="{{ lang('download') }}"><i class="fas fa-download"></i></a>
-        <a class="btn btn-info" href="{{ route('attendance.reports') }}" data-bs-toggle="tooltip" title="{{ lang('reload') }}"><i class="fas fa-sync-alt"></i></a>
+        <button type="submit" class="btn btn-sm btn-outline-secondary" data-bs-toggle="tooltip" title="{{ lang('search') }}"><i class="fas fa-search"></i></button>
+        <a class="btn btn-sm btn-success" href="{{ route('attendance.reports-excel') }}?date_start={{ request('date_start', date('Y-m-d',strtotime('-1 months'))) }}&date_end={{ request('date_end', date('Y-m-d')) }}" data-bs-toggle="tooltip" title="{{ lang('download') }}"><i class="fas fa-download"></i></a>
+        <a class="btn btn-sm btn-info" href="{{ route('attendance.reports') }}" data-bs-toggle="tooltip" title="{{ lang('reload') }}"><i class="fas fa-sync-alt"></i></a>
       </div>
     </form>
   </div>
@@ -109,14 +109,14 @@
           <thead>
               <tr>
                   <th class="p-2 sticky" width="5px">No</th>
-                  <th class="p-2 sticky-1">Employee</th>
+                  <th class="p-2 sticky-1">Pegawai</th>
                   @foreach ($response->dates as $date)
                       <th class="p-2">{{ date('d-m-y', strtotime($date->date)) }}</th>
                   @endforeach
-                  <th class="p-2">Total Working Hours</th>
-                  <th class="p-2">Total Present</th>
-                  <th class="p-2">Meal Allowances per Day</th>
-                  <th class="p-2">Received Meal Allowances per Day</th>
+                  <th class="p-2">Total Jam Kerja</th>
+                  <th class="p-2">Total Kehadiran</th>
+                  <th class="p-2">Uang Makan Per Hari</th>
+                  <th class="p-2">Total Terima Uang Makan</th>
               </tr>
           </thead>
           <tbody>
