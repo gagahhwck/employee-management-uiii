@@ -89,7 +89,7 @@
                     <label for="evidence">{{ lang('Evidence') }} <span class="text-danger">*</span></label>
                     <input type="hidden" name="attachments[0][name]" value="evidence">
                     <input type="hidden" name="attachments[0][path]" value="sipres/absent/evidence">
-                    <input accept=".pdf" type="file" name="attachments[0][file]" id="evidence" class="form-control">
+                    <input accept="image/png, image/gif, image/jpeg, image/jpg" type="file" name="attachments[0][file]" id="evidence" class="form-control">
                 </div>
                 <div class="text-end">
                     <a href="{{ route('attendance.problem') }}" class="btn btn-sm btn-secondary">{{ lang('Back') }}</a>
