@@ -203,16 +203,16 @@
                           <td>-</td>
                       @endif
                       <td>
-                          <button type="button" class="btn-edit btn btn-sm btn-success" title="edit"
+                          <button type="button" class="btn-edit btn" title="edit"
                               data-id="{{ $present->id }}"
                               data-date="{{ $present->date }}"
                               data-present_status_id="{{ $present->present_status_id }}"
                               data-check_in="{{ $present->check_in ? date('H:i:s',strtotime($present->check_in)) : '' }}"
                               data-check_out="{{ $present->check_out ? date('H:i:s',strtotime($present->check_out)) : '' }}"
                           >
-                              <i class="far fa-edit"></i>
+                              <i class="text-warning far fa-edit"></i>
                           </button>
-                          <button type="button" data-url="{{ api_url('/presents/'. $present->id) }}" class="btn btn-sm btn-danger btnRemove" title="Hapus"><i class="fas fa-trash"></i></button>
+                          <button type="button" data-url="{{ api_url('/presents/'. $present->id) }}" class="btn btnRemove" title="Hapus"><i class="text-danger fas fa-trash"></i></button>
                       </td>
                   </tr>
               @empty
@@ -226,7 +226,7 @@
 </div>
 
 <div class="modal fade" id="present-modal" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog modal-sm" role="document">
+  <div class="modal-dialog" role="document">
     <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title" id="presentLabel">{{ lang('Add').' '.lang('Present') }}</h5>
