@@ -74,7 +74,6 @@ Route::group(['middleware' => ['web', 'auth']], function () {
   Route::get('/absensi/excel-users', [AttendanceController::class, 'excelUsers'])->name('attendance.excel-users');
   Route::get('/absensi/{user}/excel-user', [AttendanceController::class, 'excelUser'])->name('attendance.excel-user');
   Route::get('/absensi/user/{id}', [AttendanceController::class, 'user'])->name('presents.user');
-  Route::get('/absensi/persetujuan-ketidak-hadiran', [AttendanceController::class, 'approval_attendance'])->name('attendance.approval-attendance');
 
   Route::get('/ketidakhadiran', [AbsencesController::class, 'my_leave'])->name('attendance.my-leave');
   Route::get('/ketidakhadiran/create', [AbsencesController::class, 'create'])->name('attendance.create');
@@ -83,7 +82,7 @@ Route::group(['middleware' => ['web', 'auth']], function () {
   Route::get('/laporan-aplikasi-bermasalah', [AbsencesController::class, 'problem'])->name('attendance.problem');
   Route::get('/laporan-aplikasi-bermasalah/create', [AbsencesController::class, 'problem_create'])->name('attendance.problem.create');
   Route::get('/laporan-aplikasi-bermasalah/{id}/edit', [AbsencesController::class, 'problem_edit'])->name('attendance.problem.edit');
-  Route::get('/persetujuan-aplikasi-bermasalah', [AbsencesController::class, 'application'])->name('attendance.application');
+  Route::get('/persetujuan-ketidakhadiran', [AbsencesController::class, 'approval'])->name('attendance.approval');
 
   Route::resource('/hari-libur', HolidayController::class)->name('index', 'attendance.holiday');
 

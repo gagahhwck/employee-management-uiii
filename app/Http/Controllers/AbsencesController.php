@@ -50,10 +50,10 @@ class AbsencesController extends Controller
         return view('content.check-in.problem.edit', compact('absent','present_statuses'));
     }
 
-    public function application(Request $request)
+    public function approval(Request $request)
     {
         $response = json_decode(http_request('get', '/absents-approval', array_merge(['include' => 'absent.user,absent.present_status,absent.detail_present_status', 'user_id' => session("user")->username, 'flag' => 1, 'attributes' => 'status_display'],$request->all())));
-        return view('content.absences.application', compact('response'));
+        return view('content.absences.approval', compact('response'));
     }
 
 

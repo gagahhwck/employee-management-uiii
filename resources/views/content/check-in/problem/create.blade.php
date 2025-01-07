@@ -55,7 +55,7 @@
       <h5 class="m-0">*{{ lang('Attention') }}!</h5>
       <ul>
         <li>{{ lang('Make sure you report this Attendance Problem when you want to check out, and attach proof of the error in the morning.') }}</li>
-        <li>{{ lang('This Attendance Problem report requires approval by the unit') }} Organisasi Kepegawaian, Dan Hukum.</li>
+        <li>{{ lang('This Attendance Problem report requires approval by leader') }}</li>
       </ul>
     </div>
     <div class="card">

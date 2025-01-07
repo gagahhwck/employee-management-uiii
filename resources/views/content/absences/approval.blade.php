@@ -151,7 +151,7 @@
           <a href="javascript:void(0);">{{ lang('Employee Attendance') }}</a>
       </li>
       <li class="breadcrumb-item active">
-          <a href="{{ route('attendance.application') }}">{{ lang('Approval') }}</a>
+          <a href="{{ route('attendance.approval') }}">{{ lang('Approval') }}</a>
       </li>
   </ol>
 </nav>
