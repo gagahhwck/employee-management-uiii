@@ -103,7 +103,7 @@
     <button title="Add Present" type="button" class="btn-add btn btn-sm mx-2 btn-primary float-right">
         <i class="fas fa-plus"></i>
     </button>
-    <a target="_blank" href="{{ route('presents.excel-user', $data->user->username) }}?month={{ request('month', date('Y-m')) }}" class="btn btn-sm btn-success float-right">
+    <a target="_blank" href="{{ route('attendance.excel-users', $data->user->username) }}?month={{ request('month', date('Y-m')) }}" class="btn btn-sm btn-success float-right">
         <i class="fas fa-download"></i>
     </a>
   </div>
