@@ -49,6 +49,8 @@
           $("#date").attr('disabled',false);
           $('#form-present').attr('action', apiUrl + "/presents");
           $("#presentLabel").html('Add Present');
+          $('#btn-submit').html(`{{ lang('Save') }}`);
+          $('#btn-submit').addClass('btn-primary');
       });
       $('.btn-edit').on('click', function(event) {
           event.preventDefault();
@@ -60,6 +62,8 @@
           $("#date").attr('disabled',true);
           $('#date').val($(this).data("date"));
           $('#present_status_id').val($(this).data("present_status_id"));
+          $('#btn-submit').html(`{{ lang('Update') }}`);
+          $('#btn-submit').addClass('btn-warning');
           if ($(this).data("present_status_id") == '9' || $(this).data("present_status_id") == '11' || $(this).data("present_status_id") == '7') {
               $('#checkIn').show();
               $('#checkOut').show();
@@ -94,6 +98,15 @@
   </ol>
 </nav>
 <div class="card mb-3">
+  <div class="card-header">
+    <h5 class="m-0 pt-1 font-weight-bold float-left">Present</h5>
+    <button title="Add Present" type="button" class="btn-add btn btn-sm mx-2 btn-primary float-right">
+        <i class="fas fa-plus"></i>
+    </button>
+    <a target="_blank" href="{{ route('presents.excel-user', $response->user->username) }}?month={{ request('month', date('Y-m')) }}" class="btn btn-sm btn-success float-right">
+        <i class="fas fa-download"></i>
+    </a>
+  </div>
   <div class="card-body">
     <div class="text-center">
         <img src="{{ $data->user->avatar ? minio_url($data->user->avatar) : '/storage/noavatar.png' }}" class="card-img rounded-circle mb-3" alt="Avatar {{ $data->user->name }}" style="max-width: 150px;">
@@ -128,7 +141,7 @@
                   </td>
               </tr>
               <tr>
-                  <td class="align-middle">Remaining Leave Last Year</td>
+                  <td class="align-middle">{{ lang('Remaining').' '.lang('leave').' '.lang('Last').' '.lang('Year') }}</td>
                   <td>
                       @permission('absent-sisa-cuti')
                           <div class="input-group" style="width: 80px;">
@@ -208,58 +221,57 @@
   </div>
 </div>
 
-<div class="modal fade" id="present-modal" tabindex="-1" role="dialog" aria-labelledby="presentLabel" aria-hidden="true">
-    <div class="modal-dialog" role="document">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="presentLabel">Add Present</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close" id="modal-present-close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-            <form id="form-present" action="{{ api_url('/presents') }}" method="post">
-                @csrf
-                <input type="hidden" id="_method" name="_method" value="POST">
-                <div class="modal-body">
-                    <input type="hidden" name="user_id" value="{{ $data->user->username }}">
-                    <div class="form-group row">
-                        <label for="date" class="col-form-label form-control-label col-sm-3">Date</label>
-                        <div class="col-sm-9">
-                            <input type="date" name="date" id="date" class="form-control" value="{{ date('Y-m-d') }}" max="{{ date('Y-m-d') }}">
-                            <span class="invalid-feedback" role="alert"></span>
-                        </div>
-                    </div>
-                    <div class="form-group row">
-                        <label for="present_status_id" class="col-form-label form-control-label col-sm-3">Status</label>
-                        <div class="col-sm-9">
-                            <select class="form-control" name="present_status_id" id="present_status_id">
-                                @foreach ($data->present_by_status as $status)
-                                    <option value="{{ $status->id }}">{{ $status->name }}</option>
-                                @endforeach
-                            </select>
-                            <span class="invalid-feedback" role="alert"></span>
-                        </div>
-                    </div>
-                    <div class="form-group row" id="checkIn">
-                        <label for="check_in" class="col-form-label form-control-label col-sm-3">Check In</label>
-                        <div class="col-sm-9">
-                            <input type="time" step="1" name="check_in" id="check_in" class="form-control">
-                            <span class="invalid-feedback" role="alert"></span>
-                        </div>
-                    </div>
-                    <div class="form-group row" id="checkOut">
-                        <label for="check_out" class="col-form-label form-control-label col-sm-3">Check Out</label>
-                        <div class="col-sm-9">
-                            <input type="time" step="1" name="check_out" id="check_out" class="form-control">
-                            <span class="invalid-feedback" role="alert"></span>
-                        </div>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button id="btn-submit" type="submit" class="btn btn-success">Save</button>
-                </div>
-            </form>
-        </div>
+<div class="modal fade" id="present-modal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-sm" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="presentLabel">{{ lang('Add').' '.lang('Present') }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form id="form-present" action="{{ api_url('/presents') }}" method="post">
+          @csrf
+          <input type="hidden" id="_method" name="_method" value="POST">
+          <div class="modal-body">
+              <input type="hidden" name="user_id" value="{{ $data->user->username }}">
+              <div class="form-group row">
+                  <label for="date" class="col-form-label form-control-label col-sm-3">{{ lang('Date') }}</label>
+                  <div class="col-sm-9">
+                      <input type="date" name="date" id="date" class="form-control" value="{{ date('Y-m-d') }}" max="{{ date('Y-m-d') }}">
+                      <span class="invalid-feedback" role="alert"></span>
+                  </div>
+              </div>
+              <div class="form-group row">
+                  <label for="present_status_id" class="col-form-label form-control-label col-sm-3">{{ lang('Type Present') }}</label>
+                  <div class="col-sm-9">
+                      <select class="form-control" name="present_status_id" id="present_status_id">
+                          @foreach ($data->present_by_status as $status)
+                              <option value="{{ $status->id }}">{{ $status->name }}</option>
+                          @endforeach
+                      </select>
+                      <span class="invalid-feedback" role="alert"></span>
+                  </div>
+              </div>
+              <div class="form-group row" id="checkIn">
+                  <label for="check_in" class="col-form-label form-control-label col-sm-3">{{ lang('Check In') }}</label>
+                  <div class="col-sm-9">
+                      <input type="time" step="1" name="check_in" id="check_in" class="form-control">
+                      <span class="invalid-feedback" role="alert"></span>
+                  </div>
+              </div>
+              <div class="form-group row" id="checkOut">
+                  <label for="check_out" class="col-form-label form-control-label col-sm-3">{{ lang('Check Out') }}</label>
+                  <div class="col-sm-9">
+                      <input type="time" step="1" name="check_out" id="check_out" class="form-control">
+                      <span class="invalid-feedback" role="alert"></span>
+                  </div>
+              </div>
+          </div>
+          <div class="modal-footer">
+              <button id="btn-submit" type="submit" class="btn"></button>
+          </div>
+      </form>
     </div>
+  </div>
 </div>
 @endsection

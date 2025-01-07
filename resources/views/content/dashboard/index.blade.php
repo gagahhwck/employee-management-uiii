@@ -177,15 +177,13 @@
               <div class="row mb-3">
                 <label class="col-sm-2 col-form-label">{{ lang('Search') }}</label>
                 <div class="col-sm-10">
-                  <input type="search" class="form-control" name="q" id="q" placeholder="Search ..." value="{{ request('q') }}">
-                </div>
-              </div>
-              <div class="text-end">
-                  <button class="btn btn-outline-primary btn-loading" type="submit" style="z-index: 0;">
+                  <div class="input-group">
+                    <input type="search" class="form-control" name="q" id="q" placeholder="Search ..." value="{{ request('q') }}">
+                    <button class="btn btn-outline-primary btn-loading" type="submit" style="z-index: 0;">
                       <i class="fas fa-search"></i>
-                  </button>
-                  <a target="_blank" href="" class="btn btn-success" data-toggle="tooltip" title="Export Excel"><i class="fas fa-download"></i></a>
-                  <a href="" class="btn btn-outline-info btn-loading" data-toggle="tooltip" title="Reset"><i class="fas fa-undo"></i></a>
+                    </button>
+                  </div>
+                </div>
               </div>
             </form>
             <div class="table-responsive">
