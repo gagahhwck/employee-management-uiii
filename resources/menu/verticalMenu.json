@@ -201,7 +201,7 @@
             "icon": "menu-icon tf-icons fas fa-clock",
             "slug": "attendance",
             "submenu": [{
-                    "name": "Report Attendance",
+                    "name": "Attendance",
                     "slug": "attendance.employee-present",
                     "permission": "old-admin-sdm",
                     "url": "/absensi/kehadiran-pegawai"
