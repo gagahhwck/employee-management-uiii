@@ -243,10 +243,10 @@
                     "url": "/laporan-aplikasi-bermasalah"
                 },
                 {
-                    "name": "Approval Leave",
-                    "slug": "attendance.approval-attendance",
-                    "permission": "attendance.approval-attendance",
-                    "url": "/absensi/persetujuan-ketidak-hadiran"
+                    "name": "Attendance Approval",
+                    "slug": "attendance.approval",
+                    "permission": "absent-approval",
+                    "url": "/persetujuan-ketidakhadiran"
                 },
                 {
                     "name": "Attendance Configuration",
