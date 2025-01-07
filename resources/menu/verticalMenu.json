@@ -243,7 +243,7 @@
                     "url": "/laporan-aplikasi-bermasalah"
                 },
                 {
-                    "name": "Attendance Approval",
+                    "name": "Attendance Approval/Problem",
                     "slug": "attendance.approval",
                     "permission": "absent-approval",
                     "url": "/persetujuan-ketidakhadiran"
