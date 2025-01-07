@@ -99,9 +99,6 @@
 </nav>
 <div class="card mb-3">
   <div class="card-body">
-    <div class="text-center">
-        <img src="{{ $data->user->avatar ? minio_url($data->user->avatar) : '/storage/noavatar.png' }}" class="card-img rounded-circle mb-3" alt="Avatar {{ $data->user->name }}" style="max-width: 150px;">
-    </div>
     <div class="table-responsive mt-3">
         @permission('absent-sisa-cuti')
             <form id="sisa-cuti" class="d-inline" action="{{ api_url('/absents-user/'.$data->user->id. '/sisa-cuti') }}" method="POST">
@@ -164,14 +161,14 @@
       <button title="Add Present" type="button" class="btn-add btn btn-sm btn-primary">
         <i class="fas fa-plus"></i>
       </button>
-      <a target="_blank" href="{{ route('attendance.excel-users', $data->user->username) }}?month={{ request('month', date('Y-m')) }}" class="btn btn-sm btn-success">
+      {{-- <a target="_blank" href="{{ route('attendance.excel-users', $data->user->username) }}?month={{ request('month', date('Y-m')) }}" class="btn btn-sm btn-success">
           <i class="fas fa-download"></i>
-      </a>
+      </a> --}}
     </div>
   </div>
   <div class="card-body">
     <div class="table-responsive">
-      <table class="table">
+      <table class="table table-bordered table-striped">
           <thead>
               <tr>
                   <th>{{ lang('Date') }}</th>
@@ -212,7 +209,7 @@
                           >
                               <i class="text-warning far fa-edit"></i>
                           </button>
-                          <button type="button" data-url="{{ api_url('/presents/'. $present->id) }}" class="btn btnRemove" title="Hapus"><i class="text-danger fas fa-trash"></i></button>
+                          <button type="button" data-url="{{ api_url('/presents/'. $present->id) }}" class="btn px-0 btnRemove" title="Hapus"><i class="text-danger fas fa-trash"></i></button>
                       </td>
                   </tr>
               @empty
