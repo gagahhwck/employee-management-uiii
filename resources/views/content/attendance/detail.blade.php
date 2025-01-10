@@ -158,15 +158,29 @@
       <h5>{{ lang('Present') }}</h5>
     </div>
     <div>
-      <button title="Add Present" type="button" class="btn-add btn btn-sm btn-primary">
-        <i class="fas fa-plus"></i>
-      </button>
-      {{-- <a target="_blank" href="{{ route('attendance.excel-users', $data->user->username) }}?month={{ request('month', date('Y-m')) }}" class="btn btn-sm btn-success">
-          <i class="fas fa-download"></i>
-      </a> --}}
+        <button title="Add Present" type="button" class="btn-add btn btn-sm btn-primary">
+          <i class="fas fa-plus"></i>
+        </button>
+        <a target="_blank" href="{{ route('attendance.excel-user', $data->user->username) }}?month={{ request('month', date('Y-m')) }}" class="btn btn-sm btn-success">
+            <i class="fas fa-download"></i>
+        </a>
     </div>
   </div>
   <div class="card-body">
+    <form class="mb-3">
+        <div class="form-group row mb-3 ">
+            <label for="month" class="col-form-label form-control-label col-sm-2">Month</label>
+            <div class="input-group col-sm-10">
+                <input type="month" class="form-control" name="month" id="month"
+                    value="{{ request('month', date('Y-m')) }}">
+                <div class="input-group-append">
+                    <button class="btn btn-outline-primary" type="submit" style="z-index: 0;">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </form>
     <div class="table-responsive">
       <table class="table table-bordered table-striped">
           <thead>

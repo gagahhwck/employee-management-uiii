@@ -45,9 +45,9 @@ class AttendanceController extends Controller
         return view('content.attendance.detail', compact('data'));
     }
 
-    public function excelUser(Request $request, $id)
+    public function excelUser(Request $request, $username)
     {
-        $response = json_decode(http_request('get', '/presents/'. $id .'/excel-user/', $request->all()));
+        $response = json_decode(http_request('get', '/presents/excel-user/'. $username, $request->all()));
         return Excel::download(new PresentExport($response->data, request('month', date('Y-m'))), 'kehadiran-' . $response->data->user->username . '-' . request('month', date('Y-m')) . '.xlsx');
     }
 

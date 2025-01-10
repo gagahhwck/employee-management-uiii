@@ -267,5 +267,16 @@
     "Last": "Terakhir",
     "Present": "Hadiri",
     "Type Present": "Jenis Kehadiran",
-    "Working Hours": "Jam Kerja"
+    "Working Hours": "Jam Kerja",
+    "Total Work Hours" : "Total Jam Kerja",
+    "Total Absent" : "Total Absent",
+    "Total Business Trip" : "Total Perjalanan Dinas",
+    "Total Leave" : "Total Cuti",
+    "Total Permission" : "Total Izin",
+    "Total Sick Leave" : "Total Sakit",
+    "Total Overtime" : "Total Lembur",
+    "Total Present" : "Total Hadir",
+    "Total Overall" : "Total Keseluruhan",
+    "Meal Allowances per Day" : "Uang Makan per Hari",
+    "Received Meal Allowances per Day" : "Uang Makan yang Diterima per Hari"
 }

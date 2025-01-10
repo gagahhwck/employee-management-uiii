@@ -29,6 +29,6 @@ class PresentExport implements FromView, WithCustomValueBinder, ShouldAutoSize
     public function view(): View
     {
         $data = $this->data;
-        return view('presents.excel-user', compact('data'));
+        return view('content.attendance.excel-user', compact('data'));
     }
 }
