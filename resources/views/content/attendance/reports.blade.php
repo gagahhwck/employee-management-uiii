@@ -198,7 +198,9 @@
                                       if ($present->present_status_id == 10) {
                                           $total_sakit += 1;
                                       }
-                                      $total += 1;
+                                      if ($present->present_status_id != 7) {
+                                        $total += 1;
+                                      }
                                   }
 
                                   if (isset($present->present_status_id)) {
