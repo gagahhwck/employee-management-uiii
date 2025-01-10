@@ -108,15 +108,24 @@
       <table class="table table-bordered table-sm table-hover sticky-cols-table">
           <thead>
               <tr>
-                  <th class="p-2 sticky" width="5px">No</th>
-                  <th class="p-2 sticky-1">Pegawai</th>
+                  <th class="align-middle text-center sticky" width="5px">No</th>
+                  <th class="align-middle text-center sticky-1">{{ lang('Employee') }}</th>
                   @foreach ($response->dates as $date)
-                      <th class="p-2">{{ date('d-m-y', strtotime($date->date)) }}</th>
+                      <th class="align-middle text-center">{{ date('d-m-y', strtotime($date->date)) }}</th>
                   @endforeach
-                  <th class="p-2">Total Jam Kerja</th>
-                  <th class="p-2">Total Kehadiran</th>
-                  <th class="p-2">Uang Makan Per Hari</th>
-                  <th class="p-2">Total Terima Uang Makan</th>
+                  <th class="align-middle text-center text-wrap">{{ lang('Total Work Hours') }}</th>
+                  <th class="align-middle text-center text-wrap">{{ lang('Total Absent') }}</th>
+                  <th class="align-middle text-center text-wrap">{{ lang('Total Business Trip') }}</th>
+                  <th class="align-middle text-center text-wrap">{{ lang('Total Leave') }}</th>
+                  <th class="align-middle text-center text-wrap">{{ lang('Total Full Board') }}</th>
+                  <th class="align-middle text-center text-wrap">{{ lang('Total Full Day') }}</th>
+                  <th class="align-middle text-center text-wrap">{{ lang('Total Permission') }}</th>
+                  <th class="align-middle text-center text-wrap">{{ lang('Total Sick Leave') }}</th>
+                  <th class="align-middle text-center text-wrap">{{ lang('Total Overtime') }}</th>
+                  <th class="align-middle text-center text-wrap">{{ lang('Total Present') }}</th>
+                  <th class="align-middle text-center text-wrap">{{ lang('Total Overall') }}</th>
+                  <th class="align-middle text-center text-wrap">{{ lang('Meal Allowances per Day') }}</th>
+                  <th class="align-middle text-center text-wrap">{{ lang('Received Meal Allowances per Day') }}</th>
               </tr>
           </thead>
           <tbody>
@@ -126,7 +135,17 @@
               @foreach ($response->data as $user)
                   @php
                       $total_working_hours = 0;
+                      $total_absents = 0;
+                      $total_perjadin = 0;
+                      $total_cuti = 0;
+                      $total_fullboard = 0;
+                      $total_fullday = 0;
+                      $total_izin = 0;
+                      $total_sakit = 0;
+                      $total_lembur = 0;
+                      $total_kehadiran = 0;
                       $total_presents = 0;
+                      $total = 0;
                       $received_food_money = 0;
                   @endphp
                   <tr>
@@ -155,6 +174,31 @@
                                           $total_presents += 1;
                                           $received_food_money += $food_money;
                                       }
+                                      if ($present->present_status_id == 1) {
+                                          $total_absents += 1;
+                                      }
+                                      if ($present->present_status_id == 2) {
+                                          $total_cuti += 1;
+                                      }
+                                      if ($present->present_status_id == 3) {
+                                          $total_perjadin += 1;
+                                      }
+                                      if ($present->present_status_id == 4) {
+                                          $total_fullboard += 1;
+                                      }
+                                      if ($present->present_status_id == 5) {
+                                          $total_fullday += 1;
+                                      }
+                                      if ($present->present_status_id == 6) {
+                                          $total_izin += 1;
+                                      }
+                                      if ($present->present_status_id == 7) {
+                                          $total_lembur += 1;
+                                      }
+                                      if ($present->present_status_id == 10) {
+                                          $total_sakit += 1;
+                                      }
+                                      $total += 1;
                                   }
 
                                   if (isset($present->present_status_id)) {
@@ -170,10 +214,19 @@
                               {{ $present_status ? $present_status->status : '-' }}
                           </td>
                       @endforeach
-                      <td class="p-2 align-middle text-right">{{ floor($total_working_hours / 3600) }}</td>
-                      <td class="p-2 align-middle text-right">{{ $total_presents }}</td>
-                      <td class="p-2 align-middle text-right">{{ number_format($food_money, 0, ',', '.') }}</td>
-                      <td class="p-2 align-middle text-right">{{ number_format($received_food_money, 0, ',', '.') }}</td>
+                      <td class="p-2 align-middle text-end">{{ floor($total_working_hours / 3600) }}</td>
+                      <td class="p-2 align-middle text-end">{{ $total_absents }}</td>
+                      <td class="p-2 align-middle text-end">{{ $total_perjadin }}</td>
+                      <td class="p-2 align-middle text-end">{{ $total_cuti }}</td>
+                      <td class="p-2 align-middle text-end">{{ $total_fullboard }}</td>
+                      <td class="p-2 align-middle text-end">{{ $total_fullday }}</td>
+                      <td class="p-2 align-middle text-end">{{ $total_izin }}</td>
+                      <td class="p-2 align-middle text-end">{{ $total_sakit }}</td>
+                      <td class="p-2 align-middle text-end">{{ $total_lembur }}</td>
+                      <td class="p-2 align-middle text-end">{{ $total_presents }}</td>
+                      <td class="p-2 align-middle text-end">{{ $total }}</td>
+                      <td class="p-2 align-middle text-end">{{ number_format($food_money, 0, ',', '.') }}</td>
+                      <td class="p-2 align-middle text-end">{{ number_format($received_food_money, 0, ',', '.') }}</td>
                   </tr>
               @endforeach
           </tbody>
