@@ -248,11 +248,11 @@ $('document').ready(function(){
       <div class="mb-2">
         <label class="form-label"></label>{{ lang('Employees') }} <span class="text-danger">*</span></label>
         <select class="form-control" name="identity_card_number[]" id="employeeLists" multiple>
-          @if ($data->penggajian)
+          {{-- @if ($data->penggajian)
             @foreach ($data->penggajian as $item)
               <option value="" selected>{{ $item->user->mapping_employee_user->employee->fullname }}</option>
             @endforeach
-          @endif
+          @endif --}}
         </select>
       </div>
       <button class="btn btn-sm btn-primary" id="allEmployees" type="button">{{ lang('All Employees') }}</button>
