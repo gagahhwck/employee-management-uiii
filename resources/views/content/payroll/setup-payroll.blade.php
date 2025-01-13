@@ -529,12 +529,13 @@ $('document').ready(function(){
               <td>{{ date('d F Y', strtotime($item->updated_at)) }}</td>
               <td class="p-0 text-center">
                 <a class="btn px-1" href="{{ route('payroll.detail-payroll', $item->id) }}" data-bs-toggle="tooltip" title="{{ lang('detail periode') }}"><i class="text-info fa-solid fa-circle-info"></i></a>
-                <button class="btn px-1 edit-periode {{ $item->status == 0 ? '' : 'd-none' }}"
+                <a class="btn px-1 {{ $item->status == 0 ? '' : 'd-none' }}" href="{{ route('payroll.edit-payroll', $item->id) }}"><i class="text-warning fa-solid fa-pen-to-square"></i></a>
+                {{-- <button class="btn px-1 edit-periode {{ $item->status == 0 ? '' : 'd-none' }}"
                 data-bs-target="#periodeModal"
                 data-bs-toggle="modal"
                 data-bs-toggle="tooltip"
                 data-periode_id="{{ $item->id }}"
-                title="{{ lang('Edit Periode') }}"><i class="text-warning fa-solid fa-pen-to-square"></i></button>
+                title="{{ lang('Edit Periode') }}"><i class="text-warning fa-solid fa-pen-to-square"></i></button> --}}
                 <button class="btn px-1 remove" data-bs-toggle="tooltip" title="{{ lang('Delete Periode') }}" data-url="{{ api_url('/periode-penggajian/' . $item->id) }}"><i class="text-danger fa-solid fa-trash"></i></button>
               </td>
             </tr>
