@@ -250,7 +250,7 @@ $('document').ready(function(){
         <select class="form-control" name="identity_card_number[]" id="employeeLists" multiple>
           @if ($data->penggajian)
             @foreach ($data->penggajian as $item)
-              <option value="{{ $item->user->mapping_employee_user->employee->identity_card_number }}" selected>{{ $item->user->mapping_employee_user->employee->fullname }}</option>
+              <option value="" selected>{{ $item->user->mapping_employee_user->employee->fullname }}</option>
             @endforeach
           @endif
         </select>
