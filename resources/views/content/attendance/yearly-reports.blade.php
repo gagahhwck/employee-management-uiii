@@ -136,7 +136,7 @@
                       $total += $present->count;
                     }
                     if ($present->status == 1) {
-                      $received_food_money += $food_money;
+                      $received_food_money += $present->count * $food_money;
                     }
                   @endphp
                 </td>
