@@ -18,6 +18,7 @@
           <th style="font-weight: bold; text-align: center; background-color: lightgray; border: 1px solid black;">{{ lang('Total Permission') }}</th>
           <th style="font-weight: bold; text-align: center; background-color: lightgray; border: 1px solid black;">{{ lang('Total Sick Leave') }}</th>
           <th style="font-weight: bold; text-align: center; background-color: lightgray; border: 1px solid black;">{{ lang('Total Overtime') }}</th>
+          <th style="font-weight: bold; text-align: center; background-color: lightgray; border: 1px solid black;">{{ lang('Total Holiday') }}</th>
           <th style="font-weight: bold; text-align: center; background-color: lightgray; border: 1px solid black;">{{ lang('Total Present') }}</th>
           <th style="font-weight: bold; text-align: center; background-color: lightgray; border: 1px solid black;">{{ lang('Total Overall') }}</th>
           <th style="font-weight: bold; text-align: center; background-color: lightgray; border: 1px solid black;">{{ lang('Meal Allowances per Day') }}</th>
@@ -41,6 +42,7 @@
               $total_lembur = 0;
               $total_kehadiran = 0;
               $total_presents = 0;
+              $total_libur = 0;
               $total = 0;
               $received_food_money = 0;
           @endphp
@@ -85,6 +87,9 @@
                               if ($present->present_status_id == 7) {
                                   $total_lembur += 1;
                               }
+                              if ($present->present_status_id == 8) {
+                                  $total_libur += 1;
+                              }
                               if ($present->present_status_id == 10) {
                                   $total_sakit += 1;
                               }
@@ -114,6 +119,7 @@
               <td style="border: 1px solid black;">{{ $total_izin }}</td>
               <td style="border: 1px solid black;">{{ $total_sakit }}</td>
               <td style="border: 1px solid black;">{{ $total_lembur }}</td>
+              <td style="border: 1px solid black;">{{ $total_libur }}</td>
               <td style="border: 1px solid black;">{{ $total_presents }}</td>
               <td style="border: 1px solid black;">{{ $total }}</td>
               <td style="border: 1px solid black;">{{ number_format($food_money, 0, ',', '.') }}</td>

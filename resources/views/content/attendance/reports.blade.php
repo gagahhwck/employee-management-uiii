@@ -122,6 +122,7 @@
                   <th class="align-middle text-center text-wrap">{{ lang('Total Permission') }}</th>
                   <th class="align-middle text-center text-wrap">{{ lang('Total Sick Leave') }}</th>
                   <th class="align-middle text-center text-wrap">{{ lang('Total Overtime') }}</th>
+                  <th class="align-middle text-center text-wrap">{{ lang('Total Holiday') }}</th>
                   <th class="align-middle text-center text-wrap">{{ lang('Total Present') }}</th>
                   <th class="align-middle text-center text-wrap">{{ lang('Total Overall') }}</th>
                   <th class="align-middle text-center text-wrap">{{ lang('Meal Allowances per Day') }}</th>
@@ -145,6 +146,7 @@
                       $total_lembur = 0;
                       $total_kehadiran = 0;
                       $total_presents = 0;
+                      $total_libur = 0;
                       $total = 0;
                       $received_food_money = 0;
                   @endphp
@@ -195,6 +197,9 @@
                                       if ($present->present_status_id == 7) {
                                           $total_lembur += 1;
                                       }
+                                      if ($present->present_status_id == 8) {
+                                          $total_libur += 1;
+                                      }
                                       if ($present->present_status_id == 10) {
                                           $total_sakit += 1;
                                       }
@@ -225,6 +230,7 @@
                       <td class="p-2 align-middle text-end">{{ $total_izin }}</td>
                       <td class="p-2 align-middle text-end">{{ $total_sakit }}</td>
                       <td class="p-2 align-middle text-end">{{ $total_lembur }}</td>
+                      <td class="p-2 align-middle text-end">{{ $total_libur }}</td>
                       <td class="p-2 align-middle text-end">{{ $total_presents }}</td>
                       <td class="p-2 align-middle text-end">{{ $total }}</td>
                       <td class="p-2 align-middle text-end">{{ number_format($food_money, 0, ',', '.') }}</td>
