@@ -275,7 +275,7 @@ if (!function_exists('http_request')) {
       'user-agent'=> request()->userAgent(),
       'ip'        => request()->ip(),
       'log-name'  => config('app.name')
-    ]);
+    ])->timeout(120);
     $file_names = [];
     foreach ($file as $key => $item) {
       if (is_array($item)) {
