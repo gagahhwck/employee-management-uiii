@@ -489,8 +489,8 @@ $('document').ready(function(){
       <h4 class="card-title">{{ lang('Setup Payroll') }}</h4>
     </div>
     <div>
-      {{-- <button class="btn btn-sm btn-primary add-periode" data-bs-toggle="modal" data-bs-target="#periodeModal"><i class="fa-solid fa-plus"></i> {{ lang('Add Data') }}</button> --}}
-      <a class="btn btn-sm btn-primary" href="{{ route('payroll.create-payroll') }}"><i class="fa-solid fa-plus"></i> {{ lang('Add Data') }}</a>
+      <button class="btn btn-sm btn-primary add-periode" data-bs-toggle="modal" data-bs-target="#periodeModal"><i class="fa-solid fa-plus"></i> {{ lang('Add Data') }}</button>
+      {{-- <a class="btn btn-sm btn-primary" href="{{ route('payroll.create-payroll') }}"><i class="fa-solid fa-plus"></i> {{ lang('Add Data') }}</a> --}}
       <button class="btn btn-sm btn-danger deleteAll d-none">{{ lang('Delete All') }}</button>
     </div>
   </div>
