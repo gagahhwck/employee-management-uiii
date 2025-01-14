@@ -70,6 +70,7 @@ Route::group(['middleware' => ['web', 'auth']], function () {
   Route::get('/absensi/show', [AttendanceController::class, 'show'])->name('attendance.attendance');
   Route::get('/laporan-kehadiran-harian', [AttendanceController::class, 'reports_daily'])->name('attendance.reports-daily');
   Route::get('/laporan-kehadiran-tahunan', [AttendanceController::class, 'reports_yearly'])->name('attendance.reports-yearly');
+  Route::get('/laporan-kehadiran-tahunan-excel', [AttendanceController::class, 'reports_excel_yearly'])->name('attendance.reports-excel-yearly');
   Route::get('/absensi/reports-excel', [AttendanceController::class, 'reports_excel'])->name('attendance.reports-excel');
   Route::get('/absensi/{user}/cari', [AttendanceController::class, 'cari'])->name('attendance.cari');
   Route::get('/absensi/excel-users', [AttendanceController::class, 'excelUsers'])->name('attendance.excel-users');

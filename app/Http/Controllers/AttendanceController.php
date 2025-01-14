@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Exports\ReportExport;
 use App\Exports\PresentExport;
+use App\Exports\ReportYearlyExport;
 use App\Exports\UserPresentExport;
 use Maatwebsite\Excel\Facades\Excel;
 
@@ -22,15 +23,20 @@ class AttendanceController extends Controller
       return view('content.attendance.reports', compact('response'));
     }
 
+    public function reports_excel(Request $request)
+    {
+      return Excel::download(new ReportExport, 'kehadiran-' . $request->date_start . ' - ' . $request->date_end . '.xlsx');
+    }
+
     public function reports_yearly(Request $request)
     {
       $response = json_decode(http_request('get', '/yearly-reports-presents' , $request->all()));
       return view('content.attendance.yearly-reports', compact('response'));
     }
 
-    public function reports_excel(Request $request)
+    public function reports_excel_yearly(Request $request)
     {
-      return Excel::download(new ReportExport, 'kehadiran-' . $request->date_start . ' - ' . $request->date_end . '.xlsx');
+      return Excel::download(new ReportYearlyExport, 'kehadiran-' . request('year',date('Y')) .'.xlsx');
     }
 
     public function show(Request $request)
