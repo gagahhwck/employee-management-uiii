@@ -198,7 +198,7 @@
                                       if ($present->present_status_id == 10) {
                                           $total_sakit += 1;
                                       }
-                                      if ($present->present_status_id != 7) {
+                                      if (!in_array($present->present_status_id, [7,8])) {
                                         $total += 1;
                                       }
                                   }
