@@ -16,10 +16,16 @@ class AttendanceController extends Controller
       return view('content.attendance.index', compact('response'));
     }
 
-    public function reports(Request $request)
+    public function reports_daily(Request $request)
     {
       $response = json_decode(http_request('get', '/presents/reports' , $request->all()));
       return view('content.attendance.reports', compact('response'));
+    }
+
+    public function reports_yearly(Request $request)
+    {
+      $response = json_decode(http_request('get', '/yearly-reports-presents' , $request->all()));
+      return view('content.attendance.yearly-reports', compact('response'));
     }
 
     public function reports_excel(Request $request)

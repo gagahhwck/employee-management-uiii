@@ -213,10 +213,23 @@
                     "url": "/reset-device"
                 },
                 {
-                    "name": "Present Report",
+                    "name": "Attendance Report",
                     "slug": "attendance.reports",
                     "permission": "old-admin-sdm",
-                    "url": "/absensi/reports"
+                    "submenu": [
+                      {
+                        "name": "Daily Report",
+                        "slug": "attendance.reports.daily",
+                        "permission": "old-admin-sdm",
+                        "url": "/laporan-kehadiran-harian"
+                      },
+                      {
+                        "name": "Yearly Report",
+                        "slug": "attendance.reports.monthly",
+                        "permission": "old-admin-sdm",
+                        "url": "/laporan-kehadiran-tahunan"
+                      }
+                    ]
                 },
                 {
                     "name": "Holiday",

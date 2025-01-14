@@ -68,7 +68,8 @@ Route::group(['middleware' => ['web', 'auth']], function () {
   Route::get('/absensi', [AttendanceController::class, 'index'])->name('attendance.index');
   Route::get('/absensi/kehadiran-pegawai', [AttendanceController::class, 'employee_present'])->name('attendance.employee-present');
   Route::get('/absensi/show', [AttendanceController::class, 'show'])->name('attendance.attendance');
-  Route::get('/absensi/reports', [AttendanceController::class, 'reports'])->name('attendance.reports');
+  Route::get('/laporan-kehadiran-harian', [AttendanceController::class, 'reports_daily'])->name('attendance.reports-daily');
+  Route::get('/laporan-kehadiran-tahunan', [AttendanceController::class, 'reports_yearly'])->name('attendance.reports-yearly');
   Route::get('/absensi/reports-excel', [AttendanceController::class, 'reports_excel'])->name('attendance.reports-excel');
   Route::get('/absensi/{user}/cari', [AttendanceController::class, 'cari'])->name('attendance.cari');
   Route::get('/absensi/excel-users', [AttendanceController::class, 'excelUsers'])->name('attendance.excel-users');
@@ -111,8 +112,6 @@ Route::group(['middleware' => ['web', 'auth']], function () {
 
   Route::resource('/kelola-komponen-pegawai', ManagementPayrollController::class)->name('index', 'payroll.configuration.manage-component-employee');
   Route::get('/pengaturan-penggajian', [ManagementPayrollController::class, 'setup_payroll'])->name('payroll.setup-payroll');
-  Route::get('/pengaturan-penggajian/create', [ManagementPayrollController::class, 'create_payroll'])->name('payroll.create-payroll');
-  Route::get('/pengaturan-penggajian/{id}/edit', [ManagementPayrollController::class, 'edit_payroll'])->name('payroll.edit-payroll');
   Route::get('/kelola-penggajian-pegawai', [ManagementPayrollController::class, 'manage_employee_payroll'])->name('payroll.manage-employee-salary');
   Route::get('/reports-penggajian', [ManagementPayrollController::class, 'reports_payroll'])->name('payroll.reports-payroll');
   Route::get('/data-pribadi-penggajian', [ManagementPayrollController::class, 'personal_payroll'])->name('payroll.personal-payroll');
