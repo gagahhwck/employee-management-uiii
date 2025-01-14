@@ -18,13 +18,15 @@ class AttendanceController extends Controller
 
     public function reports(Request $request)
     {
+      set_time_limit(0);
       $response = json_decode(http_request('get', '/presents/reports' , $request->all()));
       return view('content.attendance.reports', compact('response'));
     }
 
     public function reports_excel(Request $request)
     {
-        return Excel::download(new ReportExport, 'kehadiran-' . $request->date_start . ' - ' . $request->date_end . '.xlsx');
+      set_time_limit(0);
+      return Excel::download(new ReportExport, 'kehadiran-' . $request->date_start . ' - ' . $request->date_end . '.xlsx');
     }
 
     public function show(Request $request)

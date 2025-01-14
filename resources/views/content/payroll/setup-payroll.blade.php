@@ -378,16 +378,6 @@ $('document').ready(function(){
             </div>`);
             rankNull++;
           }
-          // if (value.education_history == null) {
-          //   $('#importantModal').modal('show');
-          //   $('.education-employees').removeClass('d-none');
-          //   $('.employees-education-list').append(`<div class="list-group-item">
-          //     <div>
-          //       <a href="`+baseUrl+`/data-pegawai/${value.identity_card_number}/edit?form-id=3" target="_blank">${value.fullname}</a>
-          //     </div>
-          //   </div>`);
-          //   educationNull++;
-          // }
           if (value.position_history == null) {
             $('#importantModal').modal('show');
             $('.position-employees').removeClass('d-none');
@@ -439,20 +429,6 @@ $('document').ready(function(){
       $('.total-position').html(positionNull);
       $('.total-bank-account').html(bankNull);
       $('.total-bank-number').html(bankNumberNull);
-      // $('.total-education').html(educationNull);
-      // if (emailNull == 0 && nrpNull == 0 && rankNull == 0 && workStartDateNull == 0 && positionNull == 0 && bankNull == 0 && bankNumberNull == 0 && educationNull) {
-      //   Swal.close();
-      //   Swal.fire({
-      //     position: "center",
-      //     icon: "success",
-      //     title: "All employee data is complete",
-      //     showConfirmButton: false,
-      //     timer: 1500
-      //   });
-      // } else {
-      //   Swal.close();
-      //   $('#importantModal').modal('show');
-      // }
     },
   });
 
@@ -513,7 +489,8 @@ $('document').ready(function(){
       <h4 class="card-title">{{ lang('Setup Payroll') }}</h4>
     </div>
     <div>
-      <button class="btn btn-sm btn-primary add-periode" data-bs-toggle="modal" data-bs-target="#periodeModal"><i class="fa-solid fa-plus"></i> {{ lang('Add Data') }}</button>
+      {{-- <button class="btn btn-sm btn-primary add-periode" data-bs-toggle="modal" data-bs-target="#periodeModal"><i class="fa-solid fa-plus"></i> {{ lang('Add Data') }}</button> --}}
+      <a class="btn btn-sm btn-primary" href="{{ route('payroll.create-payroll') }}"><i class="fa-solid fa-plus"></i> {{ lang('Add Data') }}</a>
       <button class="btn btn-sm btn-danger deleteAll d-none">{{ lang('Delete All') }}</button>
     </div>
   </div>
@@ -552,12 +529,13 @@ $('document').ready(function(){
               <td>{{ date('d F Y', strtotime($item->updated_at)) }}</td>
               <td class="p-0 text-center">
                 <a class="btn px-1" href="{{ route('payroll.detail-payroll', $item->id) }}" data-bs-toggle="tooltip" title="{{ lang('detail periode') }}"><i class="text-info fa-solid fa-circle-info"></i></a>
-                <button class="btn px-1 edit-periode {{ $item->status == 0 ? '' : 'd-none' }}"
+                <a class="btn px-1 {{ $item->status == 0 ? '' : 'd-none' }}" href="{{ route('payroll.edit-payroll', $item->id) }}"><i class="text-warning fa-solid fa-pen-to-square"></i></a>
+                {{-- <button class="btn px-1 edit-periode {{ $item->status == 0 ? '' : 'd-none' }}"
                 data-bs-target="#periodeModal"
                 data-bs-toggle="modal"
                 data-bs-toggle="tooltip"
                 data-periode_id="{{ $item->id }}"
-                title="{{ lang('Edit Periode') }}"><i class="text-warning fa-solid fa-pen-to-square"></i></button>
+                title="{{ lang('Edit Periode') }}"><i class="text-warning fa-solid fa-pen-to-square"></i></button> --}}
                 <button class="btn px-1 remove" data-bs-toggle="tooltip" title="{{ lang('Delete Periode') }}" data-url="{{ api_url('/periode-penggajian/' . $item->id) }}"><i class="text-danger fa-solid fa-trash"></i></button>
               </td>
             </tr>
