@@ -138,6 +138,8 @@
                         <th><a href="#" class="th-link" data-sort="date">{{ lang('Date') }}</a></th>
                         <th class="text-white text-center">{{ lang('Activity') }}</th>
                         <th class="text-white text-center">{{ lang('Status') }}</th>
+                        <th class="text-white text-center">{{ lang('Created At') }}</th>
+                        <th class="text-white text-center">{{ lang('Updated At') }}</th>
                         <th class="text-white text-center">Action</th>
                     </tr>
                 </thead>
