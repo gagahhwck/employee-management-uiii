@@ -633,7 +633,7 @@
             <table class="table table-bordered">
               <thead>
                 <tr>
-                  <th style="width:5%"><input type="checkbox" id="checkAllValidation"></th>
+                  {{-- <th style="width:5%"><input type="checkbox" id="checkAllValidation"></th> --}}
                   <th style="width:30%">{{ lang('Employee') }}</th>
                   <th>{{ lang('Slip').' PDF' }}</th>
                   <th>{{ lang('Tax Number') }}</th>
@@ -645,7 +645,7 @@
               <tbody>
                 @forelse ($reports->data as $report)
                 <tr>
-                  <td><input class="{{$report->status == 4 ? 'checkEachValidation' : 'disabled' }}" type="checkbox" name="id" data-finance_code="{{ session('user')->mapping_employee_user?->employee?->position_history?->position?->code ?? '' }}" data-user_id="{{ $report->user_id }}" value="{{ $report->id }}"></td>
+                  {{-- <td><input class="{{$report->status == 4 ? 'checkEachValidation' : 'disabled' }}" type="checkbox" name="id" data-finance_code="{{ session('user')->mapping_employee_user?->employee?->position_history?->position?->code ?? '' }}" data-user_id="{{ $report->user_id }}" value="{{ $report->id }}"></td> --}}
                   <td>
                     <div class="d-inline-flex align-items-center">
                       <div>
