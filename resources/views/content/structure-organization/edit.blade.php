@@ -780,7 +780,7 @@
     $('#positionBossId').select2(data_select2({
       placeholder: 'Select',
       dropdownParent: '#positionModal',
-      url: apiUrl + '/3dc0984f96abc8947f046c225c87e47e/0/0/0/0/1',
+      url: apiUrl + '/3dc0984f96abc8947f046c225c87e47e/1/0/0/0/1',
       callback: (response) => response.data.map(function(item) {
         return {
             id: item.positionid,
