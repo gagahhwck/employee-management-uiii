@@ -66,7 +66,7 @@ Route::group(['middleware' => ['web', 'auth']], function () {
   Route::get('/print-cv/{id}', [PersonalEmployeeController::class, 'print_cv'])->name('employee-data.print-cv');
 
   Route::get('/absensi', [AttendanceController::class, 'index'])->name('attendance.index');
-  Route::get('/absensi/kehadiran-pegawai', [AttendanceController::class, 'employee_present'])->name('attendance.employee-present');
+  Route::get('/absensi/kehadiran-pegawai', [AttendanceController::class, 'employee_present'])->name('attendance.employee-present')->middleware('user_permission:old-admin-sdm');
   Route::get('/absensi/show', [AttendanceController::class, 'show'])->name('attendance.attendance');
   Route::get('/laporan-kehadiran-harian', [AttendanceController::class, 'reports_daily'])->name('attendance.reports-daily');
   Route::get('/laporan-kehadiran-tahunan', [AttendanceController::class, 'reports_yearly'])->name('attendance.reports-yearly');

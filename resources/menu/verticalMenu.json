@@ -203,7 +203,7 @@
             "submenu": [
                 {
                     "name": "My Attendance",
-                    "slug": "attendance.employee-present",
+                    "slug": "attendance.attendance",
                     "permission": "old-pegawai",
                     "url": "/absensi/show"
                 },
