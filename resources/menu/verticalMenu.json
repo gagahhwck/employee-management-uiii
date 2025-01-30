@@ -200,7 +200,14 @@
             "name": "Employee Attendance",
             "icon": "menu-icon tf-icons fas fa-clock",
             "slug": "attendance",
-            "submenu": [{
+            "submenu": [
+                {
+                    "name": "My Attendance",
+                    "slug": "attendance.employee-present",
+                    "permission": "old-pegawai",
+                    "url": "/absensi/show"
+                },
+                {
                     "name": "Attendance",
                     "slug": "attendance.employee-present",
                     "permission": "old-admin-sdm",
@@ -217,18 +224,18 @@
                     "slug": "attendance.reports",
                     "permission": "old-admin-sdm",
                     "submenu": [
-                      {
-                        "name": "Daily Report",
-                        "slug": "attendance.reports.daily",
-                        "permission": "old-admin-sdm",
-                        "url": "/laporan-kehadiran-harian"
-                      },
-                      {
-                        "name": "Yearly Report",
-                        "slug": "attendance.reports.monthly",
-                        "permission": "old-admin-sdm",
-                        "url": "/laporan-kehadiran-tahunan"
-                      }
+                        {
+                            "name": "Daily Report",
+                            "slug": "attendance.reports.daily",
+                            "permission": "old-admin-sdm",
+                            "url": "/laporan-kehadiran-harian"
+                        },
+                        {
+                            "name": "Yearly Report",
+                            "slug": "attendance.reports.monthly",
+                            "permission": "old-admin-sdm",
+                            "url": "/laporan-kehadiran-tahunan"
+                        }
                     ]
                 },
                 {
