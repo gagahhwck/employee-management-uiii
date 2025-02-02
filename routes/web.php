@@ -24,6 +24,7 @@ use App\Http\Controllers\StructurOrganizationController;
 use App\Http\Controllers\ManageEmployeeDocumentController;
 use App\Http\Controllers\ManagementDocumentTypeController;
 use App\Http\Controllers\PersonalEmployeeDocumentController;
+use App\Http\Controllers\SAMLController;
 
 /*
 |--------------------------------------------------------------------------
@@ -35,6 +36,9 @@ use App\Http\Controllers\PersonalEmployeeDocumentController;
 | contains the "web" middleware group. Now create something great!
 |
 */
+Route::post('/saml/acs', [SAMLController::class, 'acs'])->withoutMiddleware([\App\Http\Middleware\VerifyCsrfToken::class]);
+Route::get('/saml/metadata', [SAMLController::class, 'metadata']);
+Route::get('/saml/logout', [SAMLController::class, 'logout']);
 
 Route::group(['middleware' => ['web', 'guest']], function () {
   Route::get('/login', [AuthController::class, 'index'])->name('login');
@@ -42,7 +46,6 @@ Route::group(['middleware' => ['web', 'guest']], function () {
 
 Route::group(['middleware' => ['web', 'auth']], function () {
   Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
-  Route::get('/reset-session', [AuthCOntroller::class, 'reset_session'])->name('reset-session');
   Route::get('lang/{locale}', [LocalizationController::class, 'index']);
 
   Route::get('/', [DashboardController::class, 'index'])->name('home');

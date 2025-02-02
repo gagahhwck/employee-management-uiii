@@ -3,38 +3,26 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
+use OneLogin\Saml2\Auth;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Password;
 
 class AuthController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $token = request('ict');
-        $response = json_decode(Http::withOptions(['verify' => false])->withHeaders(['key' => config('setting.api_key')])->withToken($token)->get(config('setting.api_url') . '/profile', ['log_name' => config('app.name')])->getBody());
-        if (isset($response->data)) {
-            session(['token' => $token]);
-            session(['user' => $response->data]);
-            return redirect('/')->with('success', 'Welcome Back, ' . session('user')->name);
-        }
-        return redirect(config('app_link.sso') . '/login?redirect=' . url('/login'));
-        // return view('content.auth.login');
-    }
-
-    public function reset_session(Request $request)
-    {
-      $response = json_decode(Http::withOptions(['verify' => false])->withHeaders(['key' => config('setting.api_key')])->withToken(session('token'))->get(config('setting.api_url') . '/profile', ['log_name' => config('app.name')])->getBody());
-      if (isset($response->data)) {
-          session(['user' => $response->data]);
-        }
-        return redirect('/')->with('success', 'Welcome Back, ' . session('user')->name);
+      $auth = new Auth(config('php-saml'));
+      $redirectUrl = $auth->login(null, [], false, false, true);
+      $request->session()->put('requestId', $auth->getLastRequestID());
+      return redirect($redirectUrl);
     }
 
     public function logout(Request $request)
     {
-        $redirect = sso(config('app_link.sso') . '/logout-sso') . '&redirect=' . url('/login');
-        session()->flush();
-        return redirect($redirect);
+      http_request('post', '/logout');
+      session()->flush();
+
+      $auth = new Auth(config('php-saml'));
+      $auth->logout();
     }
 }
