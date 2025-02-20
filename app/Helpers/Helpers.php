@@ -310,10 +310,10 @@ if (!function_exists('http_request')) {
       return redirect('login');
     }
     if ($response->status() == 403) {
-      throw new HttpException(403, $response->json()['message']);
+      throw new HttpException(403, isset($response->json()['message']) ? $response->json()['message'] : '');
     }
     if ($response->status() == 404) {
-      throw new HttpException(404, $response->json()['message']);
+      throw new HttpException(404, isset($response->json()['message']) ? $response->json()['message'] : '');
     }
     return $response;
   }
