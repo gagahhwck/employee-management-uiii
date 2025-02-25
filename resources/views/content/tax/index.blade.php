@@ -265,7 +265,7 @@
         }
     });
 
-    $('#send-slip').click(function(){
+    $('#sign-slip').click(function(){
       let periode_penggajian_id = $(this).data('periode_penggajian_id');
       let finance_code = $(this).data('finance_code');
       if (finance_code == 'KTU.WR.PKPU') {
@@ -355,7 +355,83 @@
       }
     });
 
-    $('.sendEach').click(function(){
+    $('#send-slip').click(function(){
+      let periode_penggajian_id = $(this).data('periode_penggajian_id');
+      let finance_code = $(this).data('finance_code');
+      if (finance_code == 'KTU.WR.PKPU') {
+        Swal.fire({
+          title: "Are you sure?",
+          text: "You won't be able to revert this!",
+          icon: "warning",
+          showCancelButton: true,
+          confirmButtonColor: "#3085d6",
+          cancelButtonColor: "#d33",
+          confirmButtonText: "Yes"
+        }).then((result) => {
+          if (result.isConfirmed) {
+            $.when(
+            $.getJSON(apiUrl + '/periode-penggajian/' + periode_penggajian_id)
+            ).done(function(response){
+              periode = response.data.periode;
+            });
+              const form = $(this);
+              Swal.fire({
+                icon: 'warning',
+                title: 'Send All Payment Slip',
+                text: 'Are you sure?',
+                showCancelButton: true,
+                confirmButtonText: 'Submit',
+                showLoaderOnConfirm: true,
+                preConfirm: () => {
+                    const formData = new FormData();
+                    formData.append('id', periode_penggajian_id);
+                    formData.append('periode', periode);
+                    formData.append('status', 8);
+                    return fetch($(form).data('url'), {
+                            method: 'POST',
+                            headers: {
+                                Authorization: 'Bearer ' + authorization
+                            },
+                            body: formData
+                        })
+                        .then(response => response.json())
+                        .then(response => {
+                            if (!response.success) {
+                                throw new Error(response.message);
+                            }
+                            return response;
+                        })
+                        .catch(error => {
+                            Swal.showValidationMessage(
+                                `${error.message}`
+                            );
+                        });
+                },
+                allowOutsideClick: () => !Swal.isLoading()
+              }).then((result) => {
+                if (result.isConfirmed) {
+                    Swal.fire({
+                        icon: result.value.success ? 'success' : 'error',
+                        title: result.value.success ? 'Success' : 'Failed',
+                        text: result.value.message
+                    });
+                    location.href = baseUrl + '/pengaturan-pajak';
+                }
+              });
+          }
+        });
+      } else {
+        Swal.fire({
+          position: "center",
+          icon: "danger",
+          title: "You are not authorized to send payment slip",
+          showConfirmButton: false,
+          timer: 1500
+        });
+      }
+    });
+
+    $('.signEach').click(function(){
       let form = $(this);
       if ($(this).data('position_code') == 'KTU.WR.PKPU') {
         Swal.fire({
@@ -413,6 +489,58 @@
                   text: result.value.message
               });
               location.href = baseUrl + '/pengaturan-pajak?form-id=3&periode_penggajian_id=' + $(this).data('periode_id');
+          }
+        });
+      } else {
+        Swal.fire({
+          position: "center",
+          icon: "danger",
+          title: "You are not authorized to sign payment slip",
+          showConfirmButton: false,
+          timer: 1500
+        });
+      }
+    });
+
+    $('.sendEach').click(function(){
+      let form = $(this);
+      if ($(this).data('position_code') == 'KTU.WR.PKPU') {
+        Swal.fire({
+          icon: 'warning',
+          title: 'Send payment slip',
+          text: 'Are you sure?',
+          showCancelButton: true,
+          confirmButtonText: 'Submit',
+          showLoaderOnConfirm: true,
+          preConfirm: () => {
+              return fetch($(form).data('url'), {
+                      method: 'POST',
+                      headers: {
+                          Authorization: 'Bearer ' + authorization
+                      },
+                  })
+                  .then(response => response.json())
+                  .then(response => {
+                      if (!response.success) {
+                          throw new Error(response.message);
+                      }
+                      return response;
+                  })
+                  .catch(error => {
+                      Swal.showValidationMessage(
+                          `${error.message}`
+                      );
+                  });
+          },
+          allowOutsideClick: () => !Swal.isLoading()
+        }).then((result) => {
+          if (result.isConfirmed) {
+              Swal.fire({
+                  icon: result.value.success ? 'success' : 'error',
+                  title: result.value.success ? 'Success' : 'Failed',
+                  text: result.value.message
+              });
+              location.reload();
           }
         });
       } else {
@@ -621,76 +749,80 @@
         <!-- Review -->
         <div id="review-submit" class="content">
           @if (request('periode_penggajian_id'))
-          <div class="content-header d-flex justify-content-between align-items-baseline mb-3">
-            <div>
-              <h6 class="mb-0">{{ lang('Review').' & '.lang('payment slip') }}</h6>
+            <div class="content-header d-flex justify-content-between align-items-baseline mb-3">
+              <div>
+                <h6 class="mb-0">{{ lang('Review').' & '.lang('payment slip') }}</h6>
+              </div>
+              <div>
+                <button class="btn btn-sm btn-label-success" id="sign-slip" type="button" data-url="{{ api_url('/periode-penggajian') }}" data-finance_code="{{ session('user')->mapping_employee_user?->employee?->position_history?->position?->code }}" data-periode_penggajian_id="{{ $reports->data[0]->periode_penggajian_id ?? '' }}">{{ lang('Sign').' '.lang('payment slip') }}</button>
+                <button class="btn btn-sm btn-success" id="send-slip" type="button" data-url="{{ api_url('/periode-penggajian') }}" data-finance_code="{{ session('user')->mapping_employee_user?->employee?->position_history?->position?->code }}" data-periode_penggajian_id="{{ $reports->data[0]->periode_penggajian_id ?? '' }}">{{ lang('Blast').' '.lang('payment slip') }}</button>
+              </div>
             </div>
-            <div>
-              <button class="btn btn-sm btn-success" id="send-slip" type="button" data-url="{{ api_url('/periode-penggajian') }}" data-finance_code="{{ session('user')->mapping_employee_user?->employee?->position_history?->position?->code }}" data-periode_penggajian_id="{{ $reports->data[0]->periode_penggajian_id ?? '' }}">{{ lang('Blast').' '.lang('payment slip') }}</button>
-            </div>
-          </div>
-          <div class="table-responsive">
-            <table class="table table-bordered">
-              <thead>
-                <tr>
-                  {{-- <th style="width:5%"><input type="checkbox" id="checkAllValidation"></th> --}}
-                  <th style="width:30%">{{ lang('Employee') }}</th>
-                  <th>{{ lang('Slip').' PDF' }}</th>
-                  <th>{{ lang('Tax Number') }}</th>
-                  <th>{{ lang('Status') }}</th>
-                  <th>{{ lang('Taxed').' '.lang('By') }}</th>
-                  <th>{{ lang('Action') }}</th>
-                </tr>
-              </thead>
-              <tbody>
-                @forelse ($reports->data as $report)
-                <tr>
-                  {{-- <td><input class="{{$report->status == 4 ? 'checkEachValidation' : 'disabled' }}" type="checkbox" name="id" data-finance_code="{{ session('user')->mapping_employee_user?->employee?->position_history?->position?->code ?? '' }}" data-user_id="{{ $report->user_id }}" value="{{ $report->id }}"></td> --}}
-                  <td>
-                    <div class="d-inline-flex align-items-center">
-                      <div>
-                          <span class="mb-0">
-                            {{ $report->nama }}
-                          </span>
-                          <div class="name mb-0 text-muted" style="font-size: 12px">{{ $report->jabatan }}</div>
+            <div class="table-responsive">
+              <table class="table table-bordered">
+                <thead>
+                  <tr>
+                    {{-- <th style="width:5%"><input type="checkbox" id="checkAllValidation"></th> --}}
+                    <th style="width:30%">{{ lang('Employee') }}</th>
+                    <th>{{ lang('Slip').' PDF' }}</th>
+                    <th>{{ lang('Tax Number') }}</th>
+                    <th>{{ lang('Status') }}</th>
+                    <th>{{ lang('Taxed').' '.lang('By') }}</th>
+                    <th>{{ lang('Action') }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @forelse ($reports->data as $report)
+                  <tr>
+                    {{-- <td><input class="{{$report->status == 4 ? 'checkEachValidation' : 'disabled' }}" type="checkbox" name="id" data-finance_code="{{ session('user')->mapping_employee_user?->employee?->position_history?->position?->code ?? '' }}" data-user_id="{{ $report->user_id }}" value="{{ $report->id }}"></td> --}}
+                    <td>
+                      <div class="d-inline-flex align-items-center">
+                        <div>
+                            <span class="mb-0">
+                              {{ $report->nama }}
+                            </span>
+                            <div class="name mb-0 text-muted" style="font-size: 12px">{{ $report->jabatan }}</div>
+                        </div>
                       </div>
-                    </div>
-                  </td>
-                  <td>
-                    @if ($report->url_pdf_signed != null)
-                      <a href="{{ minio_url($report->url_pdf_signed) }}" data-fancybox class="btn btn-sm btn-primary">{{ lang('View') }}</a>
-                    @else
-                      <span class="badge bg-label-secondary">{{ lang('Not Available') }}</span>
-                    @endif
-                  </td>
-                  <td>{{ empty($report->user->mapping_employee_user) ? lang('Employee Not Sync to SSO') : (empty($report->user->mapping_employee_user->employee->tax_id_number) ? lang('Employee not updated NPWP') : $report->user->mapping_employee_user->employee->tax_id_number) }}</td>
-                  <td>{!! $report->status_display !!}</td>
-                  <td>{{ $report?->from_verify_by?->name ?? '-' }}</td>
-                  <td>
-                    <button class="btn sendEach" type="button" data-id="{{ $report->id }}" data-periode_id="{{ $report->periode_penggajian_id }}" data-user_id="{{ $report->user_id }}" data-url="{{ api_url('/payslip/'.$report->id) }}" data-position_code="{{ session('user')->mapping_employee_user?->employee?->position_history?->position?->code ?? '' }}" data-bs-toggle="tooltip" title="{{ lang('Send').' '.lang('payment slip') }}">
-                      <i class="text-secondary fa-solid fa-paper-plane"></i>
-                    </button>
-                  </td>
-                </tr>
-                @empty
-                <tr>
-                  <td colspan="7" class="text-center">{{ lang('No Data') }}</td>
-                </tr>
-                @endforelse
-              </tbody>
-            </table>
-          </div>
-          <div class="col-12 d-flex justify-content-between">
-            <button class="btn btn-sm btn-label-secondary" disabled>
-              <i class="bx bx-chevron-left bx-sm ms-sm-n2"></i>
-              <span class="d-sm-inline-block d-none">{{ lang('Previous') }}</span>
-            </button>
-            <button class="btn btn-sm btn-success" id="btn-finish" data-periode_penggajian_id="{{ request('periode_penggajian_id') }}">{{ lang('Finish') }}</button>
-          </div>
+                    </td>
+                    <td>
+                      @if ($report->url_pdf_signed != null)
+                        <a href="{{ minio_url($report->url_pdf_signed) }}" data-fancybox class="btn btn-sm btn-primary">{{ lang('View') }}</a>
+                      @else
+                        <span class="badge bg-label-secondary">{{ lang('Not Available') }}</span>
+                      @endif
+                    </td>
+                    <td>{{ empty($report->user->mapping_employee_user) ? lang('Employee Not Sync to SSO') : (empty($report->user->mapping_employee_user->employee->tax_id_number) ? lang('Employee not updated NPWP') : $report->user->mapping_employee_user->employee->tax_id_number) }}</td>
+                    <td>{!! $report->status_display !!}</td>
+                    <td>{{ $report?->from_verify_by?->name ?? '-' }}</td>
+                    <td>
+                      <button class="btn signEach" type="button" data-id="{{ $report->id }}" data-periode_id="{{ $report->periode_penggajian_id }}" data-user_id="{{ $report->user_id }}" data-url="{{ api_url('/sign-payslip/'.$report->id) }}" data-position_code="{{ session('user')->mapping_employee_user?->employee?->position_history?->position?->code ?? '' }}" data-bs-toggle="tooltip" title="{{ lang('Sign').' '.lang('payment slip') }}">
+                        <i class="text-secondary fa-solid fa-sign-in"></i>
+                      </button>
+                      <button class="btn sendEach" type="button" data-url="{{ api_url('/send-payslip/'.$report->id) }}" data-bs-toggle="tooltip" title="{{ lang('Send').' '.lang('payment slip') }}">
+                        <i class="text-secondary fa-solid fa-paper-plane"></i>
+                      </button>
+                    </td>
+                  </tr>
+                  @empty
+                  <tr>
+                    <td colspan="7" class="text-center">{{ lang('No Data') }}</td>
+                  </tr>
+                  @endforelse
+                </tbody>
+              </table>
+            </div>
+            <div class="col-12 d-flex justify-content-between">
+              <button class="btn btn-sm btn-label-secondary" disabled>
+                <i class="bx bx-chevron-left bx-sm ms-sm-n2"></i>
+                <span class="d-sm-inline-block d-none">{{ lang('Previous') }}</span>
+              </button>
+              <button class="btn btn-sm btn-success" id="btn-finish" data-periode_penggajian_id="{{ request('periode_penggajian_id') }}">{{ lang('Finish') }}</button>
+            </div>
           @else
-          <div class="alert alert-warning text-center">
-            {{ lang('Please select').' '.lang('Periode').' '.lang('Payroll') }}
-          </div>
+            <div class="alert alert-warning text-center">
+              {{ lang('Please select').' '.lang('Periode').' '.lang('Payroll') }}
+            </div>
           @endif
         </div>
       </form>
