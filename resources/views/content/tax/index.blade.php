@@ -798,7 +798,7 @@
                       <td>{{ $report?->from_verify_by?->name ?? '-' }}</td>
                       <td>
                         <button class="btn signEach" type="button" data-id="{{ $report->id }}" data-periode_id="{{ $report->periode_penggajian_id }}" data-user_id="{{ $report->user_id }}" data-url="{{ api_url('/sign-payslip/'.$report->id) }}" data-position_code="{{ session('user')->mapping_employee_user?->employee?->position_history?->position?->code ?? '' }}" data-bs-toggle="tooltip" title="{{ lang('Sign').' '.lang('payment slip') }}">
-                          <i class="text-secondary fa-solid fa-sign-in"></i>
+                          <i class="text-secondary fa-solid fa-signature"></i>
                         </button>
                         <button class="btn sendEach" type="button" data-url="{{ api_url('/send-payslip/'.$report->id) }}" data-bs-toggle="tooltip" title="{{ lang('Send').' '.lang('payment slip') }}">
                           <i class="text-secondary fa-solid fa-paper-plane"></i>
