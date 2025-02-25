@@ -773,41 +773,42 @@
                 </thead>
                 <tbody>
                   @forelse ($reports->data as $report)
-                  <tr>
-                    {{-- <td><input class="{{$report->status == 4 ? 'checkEachValidation' : 'disabled' }}" type="checkbox" name="id" data-finance_code="{{ session('user')->mapping_employee_user?->employee?->position_history?->position?->code ?? '' }}" data-user_id="{{ $report->user_id }}" value="{{ $report->id }}"></td> --}}
-                    <td>
-                      <div class="d-inline-flex align-items-center">
-                        <div>
-                            <span class="mb-0">
-                              {{ $report->nama }}
-                            </span>
-                            <div class="name mb-0 text-muted" style="font-size: 12px">{{ $report->jabatan }}</div>
+                    <tr>
+                      {{-- <td><input class="{{$report->status == 4 ? 'checkEachValidation' : 'disabled' }}" type="checkbox" name="id" data-finance_code="{{ session('user')->mapping_employee_user?->employee?->position_history?->position?->code ?? '' }}" data-user_id="{{ $report->user_id }}" value="{{ $report->id }}"></td> --}}
+                      <td>
+                        <div class="d-inline-flex align-items-center">
+                          <div>
+                              <span class="mb-0">
+                                {{ $report->nama }}
+                              </span>
+                              <div class="name mb-0 text-muted" style="font-size: 12px">{{ $report->jabatan }}</div>
+                          </div>
                         </div>
-                      </div>
-                    </td>
-                    <td>
-                      @if ($report->url_pdf_signed != null)
-                        <a href="{{ minio_url($report->url_pdf_signed) }}" data-fancybox class="btn btn-sm btn-primary">{{ lang('View') }}</a>
-                      @else
-                        <span class="badge bg-label-secondary">{{ lang('Not Available') }}</span>
-                      @endif
-                    </td>
-                    <td>{{ empty($report->user->mapping_employee_user) ? lang('Employee Not Sync to SSO') : (empty($report->user->mapping_employee_user->employee->tax_id_number) ? lang('Employee not updated NPWP') : $report->user->mapping_employee_user->employee->tax_id_number) }}</td>
-                    <td>{!! $report->status_display !!}</td>
-                    <td>{{ $report?->from_verify_by?->name ?? '-' }}</td>
-                    <td>
-                      <button class="btn signEach" type="button" data-id="{{ $report->id }}" data-periode_id="{{ $report->periode_penggajian_id }}" data-user_id="{{ $report->user_id }}" data-url="{{ api_url('/sign-payslip/'.$report->id) }}" data-position_code="{{ session('user')->mapping_employee_user?->employee?->position_history?->position?->code ?? '' }}" data-bs-toggle="tooltip" title="{{ lang('Sign').' '.lang('payment slip') }}">
-                        <i class="text-secondary fa-solid fa-sign-in"></i>
-                      </button>
-                      <button class="btn sendEach" type="button" data-url="{{ api_url('/send-payslip/'.$report->id) }}" data-bs-toggle="tooltip" title="{{ lang('Send').' '.lang('payment slip') }}">
-                        <i class="text-secondary fa-solid fa-paper-plane"></i>
-                      </button>
-                    </td>
-                  </tr>
+                      </td>
+                      <td>
+                        <a href="{{ minio_url($report->url_pdf) }}" data-fancybox class="btn btn-sm btn-warning">{{ lang('View Payslip Not Signed') }}</a>
+                        @if ($report->url_pdf_signed != null)
+                          <a href="{{ minio_url($report->url_pdf_signed) }}" data-fancybox class="btn btn-sm btn-primary">{{ lang('View Payslip Signed') }}</a>
+                        @else
+                          <span class="badge bg-label-secondary">{{ lang('Not Available') }}</span>
+                        @endif
+                      </td>
+                      <td>{{ empty($report->user->mapping_employee_user) ? lang('Employee Not Sync to SSO') : (empty($report->user->mapping_employee_user->employee->tax_id_number) ? lang('Employee not updated NPWP') : $report->user->mapping_employee_user->employee->tax_id_number) }}</td>
+                      <td>{!! $report->status_display !!}</td>
+                      <td>{{ $report?->from_verify_by?->name ?? '-' }}</td>
+                      <td>
+                        <button class="btn signEach" type="button" data-id="{{ $report->id }}" data-periode_id="{{ $report->periode_penggajian_id }}" data-user_id="{{ $report->user_id }}" data-url="{{ api_url('/sign-payslip/'.$report->id) }}" data-position_code="{{ session('user')->mapping_employee_user?->employee?->position_history?->position?->code ?? '' }}" data-bs-toggle="tooltip" title="{{ lang('Sign').' '.lang('payment slip') }}">
+                          <i class="text-secondary fa-solid fa-sign-in"></i>
+                        </button>
+                        <button class="btn sendEach" type="button" data-url="{{ api_url('/send-payslip/'.$report->id) }}" data-bs-toggle="tooltip" title="{{ lang('Send').' '.lang('payment slip') }}">
+                          <i class="text-secondary fa-solid fa-paper-plane"></i>
+                        </button>
+                      </td>
+                    </tr>
                   @empty
-                  <tr>
-                    <td colspan="7" class="text-center">{{ lang('No Data') }}</td>
-                  </tr>
+                    <tr>
+                      <td colspan="7" class="text-center">{{ lang('No Data') }}</td>
+                    </tr>
                   @endforelse
                 </tbody>
               </table>
