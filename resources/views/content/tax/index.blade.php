@@ -785,10 +785,10 @@
                           </div>
                         </div>
                       </td>
-                      <td>
-                        <a href="{{ minio_url($report->url_pdf) }}" data-fancybox class="btn btn-sm btn-warning">{{ lang('View Payslip Not Signed') }}</a>
+                      <td class="text-center">
+                        <a href="{{ minio_url($report->url_pdf) }}" data-fancybox="not-signed" class="btn btn-sm btn-warning mb-3">{{ lang('View Payslip Not Signed') }}</a>
                         @if ($report->url_pdf_signed != null)
-                          <a href="{{ minio_url($report->url_pdf_signed) }}" data-fancybox class="btn btn-sm btn-primary">{{ lang('View Payslip Signed') }}</a>
+                          <a href="{{ minio_url($report->url_pdf_signed) }}" data-fancybox="signed" class="btn btn-sm btn-primary">{{ lang('View Payslip Signed') }}</a>
                         @else
                           <span class="badge bg-label-secondary">{{ lang('Not Available') }}</span>
                         @endif
