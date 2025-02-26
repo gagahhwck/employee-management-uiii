@@ -52,9 +52,8 @@ class AbsencesController extends Controller
 
     public function approval(Request $request)
     {
-        $response = json_decode(http_request('get', '/absents-approval', array_merge(['user_id' => session("user")->username, 'flag' => 1],  $request->all())));
+        $response = json_decode(http_request('get', '/absents-approval', array_merge(['user_id' => session("user")->username],  $request->all())));
         return view('content.absences.approval', compact('response'));
     }
-
 
 }
