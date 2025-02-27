@@ -339,7 +339,7 @@
                         title: result.value.success ? 'Success' : 'Failed',
                         text: result.value.message
                     });
-                    location.href = baseUrl + '/pengaturan-pajak';
+                    location.reload();
                 }
               });
           }
@@ -415,7 +415,7 @@
                         title: result.value.success ? 'Success' : 'Failed',
                         text: result.value.message
                     });
-                    location.href = baseUrl + '/pengaturan-pajak';
+                    location.reload();
                 }
               });
           }

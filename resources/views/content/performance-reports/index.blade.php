@@ -169,18 +169,20 @@
                                         <i class="text-info fas fa-file-pdf"></i>
                                     </a>
                                 @endif
-
+                                @permission('performance-reports.edit')
                                 @if ($item->status != 2)
                                     <a class="mb-1 btn btn-icon" title="Edit" data-bs-toggle="tooltip" href="{{ route('performance-reports.edit', $item->id) }}">
                                         <i class="text-warning fas fa-pen"></i>
                                     </a>
                                 @endif
-
+                                @endpermission
+                                @permission('performance-reports.destroy')
                                 @if ($item->status != 2)
                                     <a href="#" class="mb-1 btn btn-icon remove" title="Delete" data-bs-toggle="tooltip" data-url="{{ api_url('performance-reports/' . $item->id) }}">
                                         <i class="text-danger fas fa-trash"></i>
                                     </a>
                                 @endif
+                                @endpermission
                             </td>
                         </tr>
                     @empty
