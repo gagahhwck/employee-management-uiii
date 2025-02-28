@@ -116,6 +116,8 @@ Route::group(['middleware' => ['web', 'auth']], function () {
 
   Route::resource('/kelola-komponen-pegawai', ManagementPayrollController::class)->name('index', 'payroll.configuration.manage-component-employee');
   Route::get('/pengaturan-penggajian', [ManagementPayrollController::class, 'setup_payroll'])->name('payroll.setup-payroll');
+  Route::get('/tambah-periode', [ManagementPayrollController::class, 'create_payroll'])->name('payroll.create-payroll');
+  // Route::get('/edit-periode/{id}', [ManagementPayrollController::class, 'edit_payroll'])->name('payroll.edit-payroll');
   Route::get('/kelola-penggajian-pegawai', [ManagementPayrollController::class, 'manage_employee_payroll'])->name('payroll.manage-employee-salary');
   Route::get('/reports-penggajian', [ManagementPayrollController::class, 'reports_payroll'])->name('payroll.reports-payroll');
   Route::get('/data-pribadi-penggajian', [ManagementPayrollController::class, 'personal_payroll'])->name('payroll.personal-payroll');
