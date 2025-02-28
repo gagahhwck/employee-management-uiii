@@ -42,21 +42,30 @@
         },
         events: function(start, end, timezone, callback) {
             $.ajax({
-                url: apiUrl + '/holidays?get_all=true', // Pastikan URL benar
+                url: apiUrl + '/holidays?get_all=true',
                 method: 'GET',
                 success: function(response) {
-                    // Pastikan response.data adalah array
                     if (Array.isArray(response.data)) {
-                        var events = response.data.map(function(holiday) {
-                            return {
+                        var events = [];
+
+                        response.data.forEach(function(holiday) {
+                            events.push({
+                                id: holiday.id + '-bg',
+                                start: holiday.date,
+                                backgroundColor: '#fc0000',
+                                borderColor: '#fc0000',
+                                rendering: 'background'
+                            });
+                            events.push({
                                 id: holiday.id,
                                 title: holiday.description,
                                 start: holiday.date,
-                                backgroundColor: '#003B5C', // Biru UIII
-                                borderColor: '#003B5C', // Biru UIII
-                                textColor: '#fff' // Putih
-                            };
+                                textColor: '#fff',
+                                backgroundColor: 'transparent',
+                                borderColor: 'transparent'
+                            });
                         });
+
                         callback(events);
                     } else {
                         console.error('Data format is incorrect', response.data);
@@ -76,6 +85,7 @@
                 }
             });
         },
+
         eventClick: function(calEvent, jsEvent, view) {
             $('#eventModalLabel').text(calEvent.title);
             var eventDate = new Date(calEvent.start).toISOString().split('T')[0];
@@ -87,6 +97,7 @@
             $('#eventModal').modal('show');
         }
     });
+
   });
 </script>
 @endsection

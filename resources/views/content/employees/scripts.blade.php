@@ -2160,21 +2160,6 @@
           title: "Attention",
           text: "To add Family Members, please upload your family card first",
           icon: "warning",
-          showCancelButton: true,
-          confirmButtonColor: "#3085d6",
-          cancelButtonColor: "#aaa",
-          confirmButtonText: "OK"
-        }).then((result) => {
-          if (result.isConfirmed) {
-            $.ajax({
-              url: apiUrl + '/profile',
-              type: 'get',
-              success: function(response){
-                roleName = response.data.role_names.filter((item)=> item == 'Admin OKH');
-                location.href = baseUrl + '/manage-dokumen-pribadi';
-              }
-            })
-          }
         });
       }else{
         $('#familyModal').modal('show');
