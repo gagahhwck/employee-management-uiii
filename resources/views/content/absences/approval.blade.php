@@ -190,39 +190,39 @@
                     <td class="align-middle" style="text-wrap: wrap">
                         <div class="media align-items-center">
                             <div class="media-body">
-                                <span class="name mb-0 text-sm">{{ $item->absent->user->name }}</span><br>
-                                <span class="name mb-0 text-muted" style="font-size: 10pt">{{ $item->absent->user->username }}</span>
+                                <span class="name mb-0 text-sm">{{ $item->name }}</span><br>
+                                <span class="name mb-0 text-muted" style="font-size: 10pt">{{ $item->username }}</span>
                             </div>
                         </div>
                     </td>
-                    <td class="align-middle text-center">{{ $item->absent->letter_number }}</td>
-                    <td class="align-middle text-center">{{ $item->absent->detail_present_status_id != null ? $item->absent->detail_present_status->name : ($item->absent->present_status->name ?? '-')  }}</td>
+                    <td class="align-middle text-center">{{ $item->letter_number }}</td>
+                    <td class="align-middle text-center">{{ $item->detail_present_status_id != null ? $item->detail_present_status_name : ($item->present_status_name ?? '-')  }}</td>
                     <td class="align-middle text-center">
-                        @if (in_array($item->absent->present_status_id, [9,11]))
-                            {{ date('F j, Y',strtotime($item->absent->date_start)) }} <br> ({{ date('H:i', strtotime($item->absent->check_in)) }}{{ $item->absent->check_out ? ' - '. date('H:i', strtotime($item->absent->check_out)) : '' }})
+                        @if (in_array($item->present_status_id, [9,11]))
+                            {{ date('F j, Y',strtotime($item->date_start)) }} <br> ({{ date('H:i', strtotime($item->check_in)) }}{{ $item->check_out ? ' - '. date('H:i', strtotime($item->check_out)) : '' }})
                         @else
-                            {{ date('F j, Y',strtotime($item->absent->date_start)) }} @if($item->absent->date_start != $item->absent->date_end)<br>{{ lang('to') }}<br>{{ date('F j, Y',strtotime($item->absent->date_end)) }}@endif
+                            {{ date('F j, Y',strtotime($item->date_start)) }} @if($item->date_start != $item->date_end)<br>{{ lang('to') }}<br>{{ date('F j, Y',strtotime($item->date_end)) }}@endif
                         @endif
                     </td>
-                    <td class="align-middle text-center">{{ day_work($item->absent->date_start,$item->absent->date_end) }}</td>
-                    <td class="align-middle" style="text-wrap: wrap">{{ $item->absent->reason }}</td>
+                    <td class="align-middle text-center">{{ $item->total_day }}</td>
+                    <td class="align-middle" style="text-wrap: wrap">{{ $item->reason }}</td>
                     <td class="align-middle text-center" style="text-wrap: wrap">{!! $item->status_display !!} <div>{{ $item->notes }}</div></td>
                     <td class="align-middle text-center">
                         @if ($item->status == 0)
-                            <a href="#modal-approve" data-url="{{ api_url('/absents/'. $item->id . '/approve') }}" data-pdf="{{ minio_url($item->absent->file_pdf) }}" class="mx-1 btn btn-icon btn-sm approve" title="Approve" data-toggle="tooltip">
+                            <a href="#modal-approve" data-url="{{ api_url('/absents/'. $item->id . '/approve') }}" data-pdf="{{ minio_url($item->file_pdf) }}" class="mx-1 btn btn-icon btn-sm approve" title="Approve" data-toggle="tooltip">
                                 <i class="fas fa-check text-success"></i>
                             </a>
                             <a href="#" data-url="{{ api_url('/absents/'. $item->id . '/reject') }}" class="mx-1 btn btn-icon btn-sm reject" title="Reject" data-toggle="tooltip">
                                 <i class="fas fa-times-circle text-danger"></i>
                             </a>
                         @endif
-                        @if ($item->absent->file_pdf)
-                            <a href="{{ minio_url($item->absent->file_pdf) }}" class="mx-1 btn btn-icon btn-sm" data-fancybox title="Surat {{ $item->absent->present_status->name }}" data-toggle="tooltip">
+                        @if ($item->file_pdf)
+                            <a href="{{ minio_url($item->file_pdf) }}" class="mx-1 btn btn-icon btn-sm" data-fancybox title="Surat {{ $item->present_status_name }}" data-toggle="tooltip">
                                 <i class="fas fa-file-alt text-info"></i>
                             </a>
                         @endif
-                        @if ($item->absent->evidence)
-                            <a href="{{ minio_url($item->absent->evidence) }}" class="mx-1 btn btn-icon btn-sm" data-fancybox title="Evidence" data-toggle="tooltip">
+                        @if ($item->evidence)
+                            <a href="{{ minio_url($item->evidence) }}" class="mx-1 btn btn-icon btn-sm" data-fancybox title="Evidence" data-toggle="tooltip">
                                 <i class="fas fa-file-alt"></i>
                             </a>
                         @endif

@@ -74,7 +74,6 @@
                 data-birth_certificate_number="{{ $item->birth_certificate_number }}"
                 data-family_card_number="{{ $item->family_card_number }}"
                 data-death_date="{{ date('Y-m-d', strtotime($item->death_date ?? "")) }}"
-                {{-- data-allowance="{{ $item->allowance }}" --}}
                 data-bs-toggle="modal" data-bs-target="#familyModal">
                 <i class="text-warning fas fa-pen"></i>
               </button>
@@ -82,7 +81,7 @@
           </tr>
           @empty
           <tr>
-            <td class="text-center" colspan="7">{{ lang('No Data Available') }}</td>
+            <td class="text-center" colspan="8">{{ lang('No Data Available') }}</td>
           </tr>
           @endforelse
         </tbody>
@@ -99,7 +98,7 @@
     <div class="">
       <form>
         <div class="input-group">
-          <button type="button" class="btn btn-sm btn-primary disabled"
+          <button type="button" class="btn btn-sm btn-primary"
           id="add-martial"
           data-id="{{ $data->employee_identity_number }}"
           data-bs-toggle="modal"

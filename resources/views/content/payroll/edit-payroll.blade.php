@@ -34,46 +34,6 @@ $('document').ready(function(){
     })
   }));
 
-  $('#group_id').select2(data_select2({
-    dropdownParent: $('#offcanvasGroupAddressedTo'),
-    placeholder: '{{ lang('Select Group') }}',
-    url: apiUrl + '/d707940521a9c64579d7c70d7bf5089b/0/1',
-    callback: (response) => response.data.map(item => ({
-        id: item.id,
-        text: item.name,
-    }))
-  }));
-
-  $("#group_id").change(function(event){
-      event.preventDefault();
-      if ($("#group_id").val() == null) {
-          toastr.error('Please select group');
-          return false;
-      } else {
-          loading();
-          $.get(apiUrl + '/positions?include=employees.mapping_employee_user&filters[position_category_id]='+ $("#group_id").val(), function (response) {
-              Swal.close();
-              $.each(response.data, function (key_position, position) {
-                  $.each(position.employees, function (key_employee, employee) {
-                    let keep = true;
-                      $.each($("#employeeLists").val(), function (key, value) {
-                          if (value == employee.identity_card_number) {
-                              keep = false;
-                          }
-                      });
-                      if (keep) {
-                        $("#employeeLists").append(
-                          '<option value="' + employee.identity_card_number + '" selected>' +
-                          employee.fullname + '</option>');
-                      }
-                  });
-              });
-          });
-          $('#groups').addClass('d-none');
-          $('#group_id').html('');
-      }
-  });
-
   $('#allEmployees').click(function() {
     Swal.fire({
         title: 'Please Wait !',
@@ -106,10 +66,6 @@ $('document').ready(function(){
         console.log(error);
       }
     });
-  });
-
-  $('#btnUnit').click(function() {
-    $('#groups').toggleClass('d-none');
   });
 
   $('#formPeriode').submit(function(e){
@@ -196,9 +152,7 @@ $('document').ready(function(){
             showConfirmButton: false,
             timer: 1500
           });
-          setTimeout(() => {
-            window.location.href = baseUrl +  "/pengaturan-penggajian";
-          }, 1500);
+
         }
       }
     });
@@ -248,11 +202,11 @@ $('document').ready(function(){
       <div class="mb-2">
         <label class="form-label"></label>{{ lang('Employees') }} <span class="text-danger">*</span></label>
         <select class="form-control" name="identity_card_number[]" id="employeeLists" multiple>
-          {{-- @if ($data->penggajian)
+          @if ($data->penggajian)
             @foreach ($data->penggajian as $item)
-              <option value="" selected>{{ $item->user->mapping_employee_user->employee->fullname }}</option>
+              <option value="{{ $item->user->mapping_employee_user->employee->identity_card_number }}" selected>{{ $item->user->mapping_employee_user->employee->fullname }}</option>
             @endforeach
-          @endif --}}
+          @endif
         </select>
       </div>
       <button class="btn btn-sm btn-primary" id="allEmployees" type="button">{{ lang('All Employees') }}</button>
