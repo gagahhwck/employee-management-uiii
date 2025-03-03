@@ -107,7 +107,7 @@
             <div class="">
                 <form>
                     <div class="input-group">
-                      <input type="month" class="form-control" name="month" id="month">
+                      <input type="month" class="form-control" id="month">
                       <input type="hidden" name="filters[month]" id="filters-month">
                       <input type="hidden" name="filters[year]" id="filters-year">
                       <input type="text" class="form-control" name="q" placeholder="Search" value="{{ request()->q }}">
