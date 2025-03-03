@@ -71,6 +71,14 @@
                     $("#modal-status-body").html(html);
                 });
             });
+
+            $('#month').change(function(){
+              let month_val = $(this).val();
+              $('#filters-month').val(month_val.split('-')[1]);
+              $('#filters-year').val(month_val.split('-')[0]);
+              $('#month').val(month_val);
+              $('form').submit();
+            });
         });
     </script>
 @endsection
@@ -99,13 +107,16 @@
             <div class="">
                 <form>
                     <div class="input-group">
-                        <input type="text" class="form-control" name="q" placeholder="Search"
-                            value="{{ request()->q }}">
-                        <button class="btn btn-outline-secondary" type="submit">
-                            <i class="fas fa-search"></i>
-                        </button>
-                        <a href="{{ route('attendance.problem.create') }}" class="btn btn-primary" data-bs-toggle="tooltip"
-                            title="Add New Absent" style="z-index: 0;"><i class="fas fa-plus"></i></a>
+                      <input type="month" class="form-control" id="month">
+                      <input type="hidden" name="filters[month]" id="filters-month">
+                      <input type="hidden" name="filters[year]" id="filters-year">
+                      <input type="text" class="form-control" name="q" placeholder="Search" value="{{ request()->q }}">
+                      <button class="btn btn-outline-secondary" type="submit">
+                        <i class="fas fa-search"></i>
+                      </button>
+                      <a href="{{ route('attendance.problem.create') }}" class="btn btn-primary" data-bs-toggle="tooltip"
+                        title="Add New Absent" style="z-index: 0;"><i class="fas fa-plus"></i>
+                      </a>
                     </div>
                 </form>
             </div>
