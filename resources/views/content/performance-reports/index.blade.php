@@ -121,9 +121,11 @@
                         <button class="btn btn-outline-secondary" type="submit">
                             <i class="fas fa-search"></i>
                         </button>
+                        @permission('performance-report-create')
                         <a class="btn btn-primary" href="{{ route('performance-reports.create') }}">
-                            <i class="fas fa-plus"></i>
+                          <i class="fas fa-plus"></i>
                         </a>
+                        @endpermission
                     </div>
                 </div>
             </form>
@@ -169,14 +171,14 @@
                                         <i class="text-info fas fa-file-pdf"></i>
                                     </a>
                                 @endif
-                                @permission('performance-report.edit')
+                                @permission('performance-report-edit')
                                 @if ($item->status != 2)
                                     <a class="mb-1 btn btn-icon" title="Edit" data-bs-toggle="tooltip" href="{{ route('performance-reports.edit', $item->id) }}">
                                         <i class="text-warning fas fa-pen"></i>
                                     </a>
                                 @endif
                                 @endpermission
-                                @permission('performance-report.destroy')
+                                @permission('performance-report-delete')
                                 @if ($item->status != 2)
                                     <a href="#" class="mb-1 btn btn-icon remove" title="Delete" data-bs-toggle="tooltip" data-url="{{ api_url('performance-reports/' . $item->id) }}">
                                         <i class="text-danger fas fa-trash"></i>
