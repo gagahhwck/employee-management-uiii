@@ -191,9 +191,7 @@
                   <thead>
                       <tr>
                           <th>{{ lang('NRP') }}</th>
-                          <th>
-                              {{ lang('Name') }}
-                          </th>
+                          <th>{{ lang('Name') }}</th>
                           <th><a class="th-link text-body" href="#" data-sort="present_status_id">{{ lang('Status') }}</a></th>
                           <th><a class="th-link text-body" href="#" data-sort="check_in">{{ lang('Check In') }}</a></th>
                           <th><a class="th-link text-body" href="#" data-sort="check_out">{{ lang('Check Out') }}</a></th>
