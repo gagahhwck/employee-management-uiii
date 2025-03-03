@@ -121,7 +121,7 @@
                         <button class="btn btn-outline-secondary" type="submit">
                             <i class="fas fa-search"></i>
                         </button>
-                        <a class="btn btn-primary" href="{{ route('performance-report.create') }}">
+                        <a class="btn btn-primary" href="{{ route('performance-reports.create') }}">
                             <i class="fas fa-plus"></i>
                         </a>
                     </div>
