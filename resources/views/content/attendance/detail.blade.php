@@ -90,10 +90,10 @@
       <a href="javascript:void(0);">{{ lang('Employee Attendance') }}</a>
     </li>
     <li class="breadcrumb-item">
-      <a href="javascript:void(0);">{{ lang('Attendance') }}</a>
+      <a href="{{ route('attendance.employee-present') }}">{{ lang('Attendance') }}</a>
     </li>
     <li class="breadcrumb-item active">
-      <a href="javascript:void(0);">{{ lang('Detail').' '.$data->user?->mapping_employee_user?->employee?->fullname ?? '' }}</a>
+      <a href="{{ route('presents.user', $data->user->username) }}">{{ lang('Detail').' '.$data->user?->mapping_employee_user?->employee?->fullname ?? '' }}</a>
     </li>
   </ol>
 </nav>
