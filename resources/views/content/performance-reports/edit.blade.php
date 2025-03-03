@@ -369,20 +369,24 @@
                                 <td class="text-end">
                                     {{ $activity->file_size ? ceil($activity->file_size / 1024) . ' KB' : '' }}</td>
                                 <td class="text-center">
-                                    @if ($performance_report->create_by->email == session('user')->email && $performance_report->status != 2)
+                                  @if ($performance_report->create_by->email == session('user')->email && $performance_report->status != 2)
+                                      @permission('activity-edit')
                                         <a href="#activityModal" class="btn btn-icon edit-activity mb-2"
-                                            title="Edit Activity" data-bs-toggle="tooltip" data-id="{{ $activity->id }}"
-                                            data-activity="{{ $activity->activity }}"
-                                            data-volume="{{ $activity->volume }}"
-                                            data-attachment="{{ $activity->attachment != null ? minio_url($activity->attachment) : '' }}"
-                                            data-description="{{ $activity->description }}"><i
-                                                class="text-warning fas fa-pen"></i>
+                                          title="Edit Activity" data-bs-toggle="tooltip" data-id="{{ $activity->id }}"
+                                          data-activity="{{ $activity->activity }}"
+                                          data-volume="{{ $activity->volume }}"
+                                          data-attachment="{{ $activity->attachment != null ? minio_url($activity->attachment) : '' }}"
+                                          data-description="{{ $activity->description }}"><i
+                                            class="text-warning fas fa-pen"></i>
                                         </a>
+                                      @endpermission
+                                      @permission('activity-delete')
                                         <a href="#" class="mb-2 btn btn-icon remove-activity" title="Delete"
-                                            data-bs-toggle="tooltip"
-                                            data-url="{{ api_url('activities/' . $activity->id) }}">
-                                            <i class="text-danger fas fa-trash"></i>
+                                          data-bs-toggle="tooltip"
+                                          data-url="{{ api_url('activities/' . $activity->id) }}">
+                                          <i class="text-danger fas fa-trash"></i>
                                         </a>
+                                      @endpermission
                                     @endif
                                     @if ($performance_report->approve_by->email == session('user')->email)
                                         <form class="approve d-inline"
