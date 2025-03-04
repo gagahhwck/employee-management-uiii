@@ -49,6 +49,7 @@
 <script>
     const apiUrl = "{{ config('setting.api_url_js') }}";
     const apiKey = "{{ config('setting.api_key') }}";
+    const minioUrl = "{{ config('filesystems.disks.s3.endpoint') . '/' . config('filesystems.disks.s3.bucket') }}"
     const authorization = "{{ session('token') }}";
     const csrfToken = "{{ csrf_token() }}";
     $.ajaxSetup({
@@ -83,6 +84,12 @@
         "decimal": ",",
         "thousands": "."
     };
+
+    function storage_url (url) {
+      if (url.startsWith('/')) url = url.substring(1);
+      url = encodeURIComponent(url);
+      return `${minioUrl}/${url}`;
+    }
 
     function data_select2(object) {
         object = object || {

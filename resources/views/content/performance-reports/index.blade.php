@@ -100,8 +100,11 @@
         <li class="breadcrumb-item">
             <a href="{{ route('home') }}">{{ lang('Home') }}</a>
         </li>
+        <li class="breadcrumb-item">
+          <a href="javascript:void(0);">{{ lang('Daily Performance') }}</a>
+        </li>
         <li class="breadcrumb-item active">
-            <a href="javascript:void(0);">{{ lang('Daily Performance') }}</a>
+            <a href="{{ route('performance-reports.index') }}">{{ lang('Personal Daily Performance') }}</a>
         </li>
     </ol>
 </nav>
@@ -109,7 +112,7 @@
     <div class="card-header d-flex justify-content-between align-items-baseline">
         <div class="">
             <h5>
-                {{ lang('Daily Performance') }}
+                {{ lang('Personal Daily Performance') }}
             </h5>
         </div>
         <div class="">
@@ -139,7 +142,7 @@
                         <th class="text-white">{{ lang('Employee') }}</th>
                         <th><a href="#" class="th-link" data-sort="date">{{ lang('Date') }}</a></th>
                         <th class="text-white text-center">{{ lang('Activity') }}</th>
-                        <th class="text-white text-center">{{ lang('Status') }}</th>
+                        <th class="text-white text-center"><a href="#" class="th-link" data-sort="status">{{ lang('Status') }}</a></th>
                         <th class="text-white text-center">{{ lang('Created At') }}</th>
                         <th class="text-white text-center">{{ lang('Updated At') }}</th>
                         <th class="text-white text-center">Action</th>
@@ -153,9 +156,9 @@
                                     <a class="me-2" href="{{ $item->create_by->avatar ? minio_url($item->create_by->avatar) : '/storage/noavatar.png' }}" data-fancybox>
                                         <img src="{{ $item->create_by->avatar ? minio_url($item->create_by->avatar) : '/storage/noavatar.png' }}" alt="Profile Picture" class="profile-img" style="width: 50px; height: 50px;">
                                     </a>
-                                    <div style="">
+                                    <div>
                                         {{ isset($item->create_by) ? $item->create_by->name : '' }}<br>
-                                        <span class="text-muted" style="">{{ $item->create_by->mapping_employee_user->employee->employment_status_history->employee_identify_number ?? '' }}</span><br>
+                                        <span class="text-muted">{{ $item->create_by->mapping_employee_user->employee->employment_status_history->employee_identify_number ?? '' }}</span><br>
                                         <span class="text-muted" style="font-size: 12px">{{ $item->create_by->mapping_employee_user->employee->position_history->position->detail_name ? ucwords(strtolower($item->create_by->mapping_employee_user->employee->position_history->position->detail_name)) : '' }}</span>
                                     </div>
                                 </div>

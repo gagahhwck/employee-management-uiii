@@ -6,19 +6,31 @@
             "url": "/"
         },
         {
-            "name": "Daily Performance",
-            "icon": "menu-icon tf-icons fas fa-dashboard",
-            "slug": "performance-reports.index",
-            "permission": "performance-report-list",
-            "url": "/performance-reports"
-        },
-        {
-            "name": "Approval Daily Performance",
-            "icon": "menu-icon tf-icons fas fa-dashboard",
-            "slug": "performance-reports.approval",
-            "permission": "performance-report-approval",
-            "url": "/performance-reports/approval"
-        },
+          "name": "Daily Performance",
+          "icon": "menu-icon tf-icons fas fa-dashboard",
+          "slug": "performance-reports",
+          "permission": "performance-report-list",
+          "submenu": [
+            {
+              "name": "Personal Daily Performance",
+              "slug": "performance-reports.index",
+              "permission": "personal-performance-report",
+              "url": "/performance-reports"
+            },
+            {
+                "name": "Approval Daily Performance",
+                "slug": "performance-reports.approval",
+                "permission": "performance-report-approval",
+                "url": "/performance-reports/approval"
+            },
+            {
+              "name": "Montly Report",
+              "slug": "performance-reports.report",
+              "permission": "performance-report",
+              "url": "/monthly-report"
+            }
+          ]
+      },
         {
             "name": "Employee Data",
             "icon": "menu-icon tf-icons fas fa-users",
@@ -227,13 +239,13 @@
                         {
                             "name": "Daily Report",
                             "slug": "attendance.reports.daily",
-                            "permission": "old-admin-sdm",
+                            "permission": "daily-report-attendence",
                             "url": "/laporan-kehadiran-harian"
                         },
                         {
                             "name": "Yearly Report",
                             "slug": "attendance.reports.monthly",
-                            "permission": "old-admin-sdm",
+                            "permission": "yealrly-report-attendence",
                             "url": "/laporan-kehadiran-tahunan"
                         }
                     ]

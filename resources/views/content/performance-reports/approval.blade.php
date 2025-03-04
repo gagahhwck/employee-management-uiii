@@ -100,6 +100,9 @@
         <li class="breadcrumb-item">
             <a href="{{ route('home') }}">{{ lang('Home') }}</a>
         </li>
+        <li class="breadcrumb-item">
+          <a href="javascript:void(0);">{{ lang('Daily Performance') }}</a>
+        </li>
         <li class="breadcrumb-item active">
             <a href="javascript:void(0);">{{ lang('Approval Daily Performance') }}</a>
         </li>
