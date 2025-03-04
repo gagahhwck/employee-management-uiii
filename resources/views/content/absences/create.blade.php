@@ -12,35 +12,6 @@
 @section('page-script')
     <script>
         $('document').ready(function() {
-            $("#present_status_id").change(function(event) {
-                if ($(this).val() == '2') {
-                    $(".detail_present_status").removeClass("d-none");
-                    $('#detail_present_status_id').select2(data_select2({
-                        placeholder: 'Select Detail Present Status',
-                        url: apiUrl + '/presents/detail-status-absent?present_status_id=' + $(
-                            "#present_status_id").val(),
-                        callback: (response) => response.data.map(function(item) {
-                            return {
-                                id: item.id,
-                                text: item.name,
-                            }
-                        })
-                    }));
-                    $('.evidence').addClass("d-none");
-                } else {
-                    $(".detail_present_status").addClass("d-none");
-                    $('.evidence').removeClass("d-none");
-                }
-            });
-
-            $("#detail_present_status_id").change(function(event) {
-                if ($(this).val() == '3') {
-                    $('.evidence').removeClass("d-none");
-                } else {
-                    $('.evidence').addClass("d-none");
-                }
-            });
-
             passphrase_hide_unhide('#btn-passphrase-eye');
             $("#form-absents").on('submit', function(event) {
                 event.preventDefault();
@@ -113,9 +84,8 @@
                     <label for="reason">Reason</label>
                     <textarea name="reason" id="reason" class="form-control"></textarea>
                 </div>
-                <div class="mb-3 evidence">
-                    <label for="evidence">Evidence <span class="text-danger">(* Please attach a photo of proof of activity
-                            if on a business trip etc)</span></label>
+                <div class="mb-3">
+                    <label for="evidence">Evidence <small class="text-danger">*beberapa jenis cuti akan membutuhkan evidence</small></label>
                     <input type="hidden" name="attachments[0][name]" value="evidence">
                     <input type="hidden" name="attachments[0][path]" value="sipres/absent/evidence">
                     <input accept=".pdf" type="file" name="attachments[0][file]" id="evidence" class="form-control">
