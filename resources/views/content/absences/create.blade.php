@@ -12,8 +12,6 @@
 @section('page-script')
     <script>
         $('document').ready(function() {
-<<<<<<< HEAD
-=======
           $("#present_status_id").change(function(event) {
               if ($(this).val() == '2') {
                   $(".detail_present_status").removeClass("d-none");
@@ -42,7 +40,6 @@
                   $('.evidence').addClass("d-none");
               }
           });
->>>>>>> development
             passphrase_hide_unhide('#btn-passphrase-eye');
             $("#form-absents").on('submit', function(event) {
                 event.preventDefault();
