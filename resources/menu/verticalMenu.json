@@ -234,7 +234,7 @@
                 {
                     "name": "Attendance Report",
                     "slug": "attendance.reports",
-                    "permission": "old-admin-sdm",
+                    "permission": "attendence-report",
                     "submenu": [
                         {
                             "name": "Daily Report",
@@ -245,7 +245,7 @@
                         {
                             "name": "Yearly Report",
                             "slug": "attendance.reports.monthly",
-                            "permission": "yealrly-report-attendence",
+                            "permission": "yearly-report-attendence",
                             "url": "/laporan-kehadiran-tahunan"
                         }
                     ]
