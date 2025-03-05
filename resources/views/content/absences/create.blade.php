@@ -86,35 +86,34 @@
             <form id="form-absents" action="{{ api_url('/absents') }}" method="post">
                 @csrf
                 <div class="mb-3">
-                    <label for="date">Date <span class="text-danger">*</span></label>
+                    <label for="date">{{ lang('Date') }} <span class="text-danger">*</span></label>
                     <div class="input-group">
                         <input type="date" name="date_start" id="date_start" class="form-control pr-3"
                             value="{{ date('Y-m-d') }}">
-                        <span class="input-group-text rounded-0">to</span>
+                        <span class="input-group-text rounded-0">{{ lang('to') }}</span>
                         <input type="date" name="date_end" id="date_end" class="form-control pl-3"
                             value="{{ date('Y-m-d') }}">
                     </div>
                 </div>
                 <div class="mb-3">
-                    <label for="present_status_id">Status Present <span class="text-danger">*</span></label>
+                    <label for="present_status_id">{{ lang('Status Present') }} <span class="text-danger">*</span></label>
                     <select class="form-control" name="present_status_id" id="present_status_id">
-                        <option value="">Select Status Present</option>
+                        <option value="">{{ lang('Select Status Present') }}</option>
                         @foreach ($present_statuses as $item)
                             <option value="{{ $item->id }}">{{ $item->name }}</option>
                         @endforeach
                     </select>
                 </div>
                 <div class="mb-3 d-none detail_present_status">
-                    <label for="detail_present_status_id">Leave Detail <span class="text-danger">*</span></label>
+                    <label for="detail_present_status_id">{{ lang('Leave Detail') }} <span class="text-danger">*</span></label>
                     <select class="form-control" name="detail_present_status_id" id="detail_present_status_id"></select>
                 </div>
                 <div class="mb-3">
-                    <label for="reason">Reason</label>
+                    <label for="reason">{{ lang('Reason') }}</label>
                     <textarea name="reason" id="reason" class="form-control"></textarea>
                 </div>
                 <div class="mb-3">
-                    <label for="evidence">Evidence <span class="text-danger">(* Please attach a photo of proof of activity
-                            if on a business trip etc)</span></label>
+                    <label for="evidence">{{ lang('Evidence') }} <small class="text-danger">(*some types of leave require proof)</small></label>
                     <input type="hidden" name="attachments[0][name]" value="evidence">
                     <input type="hidden" name="attachments[0][path]" value="sipres/absent/evidence">
                     <input accept=".pdf" type="file" name="attachments[0][file]" id="evidence" class="form-control">
