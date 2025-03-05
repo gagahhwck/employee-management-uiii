@@ -254,14 +254,17 @@
                 <a href="{{ route('home') }}">{{ lang('Home') }}</a>
             </li>
             <li class="breadcrumb-item">
-                <a href="{{ route('performance-reports.index') }}">{{ lang('Daily Performance') }}</a>
+              <a href="javascript:void(0);">{{ lang('Daily Performance') }}</a>
+            </li>
+            <li class="breadcrumb-item">
+              <a href="{{ route('performance-reports.index') }}">{{ lang('Personal Daily Performance') }}</a>
             </li>
             <li class="breadcrumb-item active">
-                <a href="{{ route('performance-reports.edit', $performance_report->id) }}">{{ lang('Activity') }} </a>
+                <a href="{{ route('performance-reports.edit', $performance_report->id) }}">{{ lang('Create Activity') }} </a>
             </li>
         </ol>
     </nav>
-    <div class="alert alert-info">Attention please! for all files the maximum total file size is 15000 KB (15 MB)</div>
+    <div class="alert alert-info">{{ lang('Attention please! for all files the maximum total file size is') }} 15000 KB (15 MB)</div>
     <form id="form-performance-report" class="mb-2"
         action="{{ api_url('performance-reports/' . $performance_report->id) }}" method="post"
         enctype="multipart/form-data">
@@ -270,7 +273,7 @@
             <div class="card-header d-flex justify-content-between align-items-baseline">
                 <div class="">
                     <h5>
-                        {{ lang('Daily Performance') }} - {{ lang('Edit') }}
+                        {{ lang('Personal Daily Performance') }} - {{ lang('Edit') }}
                     </h5>
                 </div>
             </div>
@@ -293,7 +296,7 @@
         <div class="card-header d-flex justify-content-between align-items-baseline">
             <div class="">
                 <h5>
-                    {{ lang('Activity') }} {{ lang('Daily Performance') }}
+                    {{ lang('Personal Activity') }}
                 </h5>
             </div>
             <div class="">
@@ -408,13 +411,13 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" class="text-center">{{ lang('Data Not Found') }}</td>
+                                <td colspan="8" class="text-center">{{ lang('Data Not Found') }}</td>
                             </tr>
                         @endforelse
                     </tbody>
                     <tfoot>
                         <tr>
-                            <td colspan="6" class="text-end"><b>Total File Size :<b></td>
+                            <td colspan="6" class="text-end"><b>{{ lang('Total File Size') }} :<b></td>
                             <td class="text-end"><b>{{ ceil($total_file_size / 1024) . ' KB' }}</b></td>
                             <td></td>
                         </tr>
@@ -427,7 +430,7 @@
                 @if ($performance_report->create_by->email == session('user')->email)
                     <button class="btn btn-success submitAll" {{ $performance_report->status != 2 ? '' : 'disabled' }}
                         data-url="{{ api_url('performance-reports/' . $performance_report->id . '/submit') }}"
-                        type="button">Submit</button>
+                        type="button">{{ lang('Submit') }}</button>
                 @endif
                 @if ($performance_report->approve_by->email == session('user')->email)
                     @php
@@ -441,11 +444,11 @@
                     @endphp
                     <button class="btn btn-success submitAll" {{ $allApproved ? '' : 'disabled' }}
                         data-url="{{ api_url('performance-reports/' . $performance_report->id . '/approve') }}"
-                        type="button">Approve</button>
+                        type="button">{{ lang('Approve') }}</button>
                     @if (!$allApproved)
                         <button class="btn btn-primary approveAll"
                             data-url="{{ api_url('performance-reports/' . $performance_report->id . '/approve-all-activity') }}"
-                            type="button">Check All Activity</button>
+                            type="button">{{ lang('Check All Activity') }}</button>
                     @endif
                 @endif
             </div>
@@ -472,7 +475,7 @@
                             <span class="invalid-feedback"></span>
                         </div>
                         <div class="mb-3">
-                            <label for="volume">Volume</label>
+                            <label for="volume">{{ lang('Volume') }}</label>
                             <input type="text" name="volume" id="volume" class="form-control"
                                 placeholder="Entry Volume" autocomplete="off">
                             <span class="invalid-feedback"></span>
@@ -480,9 +483,6 @@
                         <div class="mb-3">
                             <label for="attachment">{{ lang('Attachment') }}</label>
                             <div class="input-group">
-                                {{-- <input type="hidden" name="attachments[0][name]" value="attachment">
-                                <input type="hidden" name="attachments[0][path]" value="lkh/attachments">
-                                <input accept=".pdf,.jpg,.jpeg,.png" type="file" name="attachments[0][file]" id="attachment" class="form-control"> --}}
                                 <input accept=".pdf,.jpg,.jpeg,.png" type="file" name="attachment" id="attachment"
                                     class="form-control">
                                 <a href="#" id="attachment-preview" class="d-none btn btn-label-primary"

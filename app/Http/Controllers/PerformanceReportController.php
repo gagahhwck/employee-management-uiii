@@ -97,4 +97,10 @@ class PerformanceReportController extends Controller
     Storage::put('public/performance-reports/Laporan Kinerja - ' . $performance_report->create_by->username . ' - ' . $performance_report->create_by->name . ' - ' . $performance_report->date . '.pdf', $fpdi->Output('Laporan kinerja ' . $performance_report->create_by->name . ' - ' . $performance_report->date . '.pdf', 'S'));
     return response()->json($result, $response->status());
   }
+
+  public function reports()
+  {
+    $response = json_decode(http_request('get', '/report-performance', array_merge(['include' => 'create_by.mapping_employee_user.employee.employment_status_history,create_by.mapping_employee_user.employee.position_history.position,activities' ,'attributes' => 'status_display'], request()->all())));
+    return view('content.performance-reports.reports', compact('response'));
+  }
 }
