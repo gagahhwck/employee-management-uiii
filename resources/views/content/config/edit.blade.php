@@ -195,7 +195,7 @@
         </div>
         <div class="mb-2 col-sm-6">
           <label for="food-money">{{ lang('Daily Allowance') }} <span class="text-danger">*</span></label>
-          <input type="text" name="food_money" id="food-money" class="form-control" value="{{ $setting->food_money }}">
+            <input type="text" name="food_money" id="food-money" class="form-control" value="{{ number_format($setting->food_money, 0, '.', '') }}">
         </div>
         <div class="mb-2 col-sm-6">
             <label for="check-in">{{ lang('Check In') }} <span class="text-danger">*</span></label>
