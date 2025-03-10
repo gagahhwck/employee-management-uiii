@@ -100,44 +100,14 @@
           <tr>
             <th class="align-middle text-center sticky" width="5px">No</th>
             <th class="align-middle text-center sticky-1">{{ lang('Employee') }}</th>
-            <th>{{ lang('Total Not present') }}</th>
-            <th>{{ lang('Total Present') }}</th>
-            <th>{{ lang('Total Late') }}</th>
-            <th>{{ lang('Total Combine') }}</th>
-            {{-- @foreach ($response->present_statuses as $present_status)
+            @foreach ($response->present_statuses as $present_status)
               <th class="align-middle text-center text-wrap">{{ lang('Total') }} {{ lang($present_status->name) }}</th>
-            @endforeach --}}
+            @endforeach
             <th class="align-middle text-center text-wrap">{{ lang('Total Overall') }}</th>
           </tr>
         </thead>
         <tbody>
-          @php
-            $total_not_present = 0;
-            $total_present = 0;
-            $total_late = 0;
-            $total_combine = 0;
-            $total = 0;
-          @endphp
           @foreach ($response->data as $user)
-            @foreach ($user->presents as $present)
-              @php
-                if ($present->name == 'Tanpa Keterangan') {
-                  $total_not_present += $present->count;
-                }
-                if ($present->name == 'Masuk') {
-                  $total_present += $present->count;
-                }
-                if ($present->name == 'Telat') {
-                  $total_late += $present->count;
-                }
-                if (!in_array($present->name, ['Cuti', 'Dinas Luar (Perjadin)', 'Full Board', 'Izin', 'Full Day','Lembur'])) {
-                  $total_combine += $present->count;
-                }
-                if (!in_array($present->status, ['L', 'LM'])) {
-                    $total += $present->count;
-                  }
-              @endphp
-            @endforeach
             <tr>
               <td class="p-2 sticky align-middle" width="5px">{{ no($response, $loop) }}</td>
               <td class="p-2 sticky-1 align-middle" style="text-wrap: wrap">
@@ -149,11 +119,20 @@
                   </div>
                 </div>
               </td>
-              <td>{{ $total_not_present }}</td>
-              <td>{{ $total_present }}</td>
-              <td>{{ $total_late }}</td>
-              <td>{{ $total_combine }}</td>
-              <td>{{ $total }}</td>
+              @php
+                $total = 0;
+              @endphp
+              @foreach ($user->presents as $present)
+                <td class="p-2 align-middle text-center">
+                  {{ $present->count }}
+                  @php
+                    if (!in_array($present->status, ['L', 'LM'])) {
+                      $total += $present->count;
+                    }
+                  @endphp
+                </td>
+              @endforeach
+              <td class="p-2 align-middle text-end">{{ $total }}</td>
             </tr>
           @endforeach
         </tbody>
@@ -162,20 +141,6 @@
   </div>
   <div class="card-footer">
     @include('_partials.pagination', ['paginator' => $response])
-  </div>
-</div>
-<div class="card my-3">
-  <div class="card-body">
-    <h3>Present Status</h4>
-    <table>
-      @foreach ($response->present_statuses as $present_status)
-        <tr>
-          <td>{{ $present_status->status }}</td>
-          <td width="5px">:</td>
-          <td>{{ $present_status->name }}</td>
-        </tr>
-      @endforeach
-    </table>
   </div>
 </div>
 @endsection
