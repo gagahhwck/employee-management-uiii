@@ -27,7 +27,7 @@
       <a href="javascript:void(0)">{{ lang('Employee Attendance') }}</a>
     </li>
     <li class="breadcrumb-item active">
-      <a href="{{ route('attendance.reset-device') }}">{{ lang('Attendance Config') }}</a>
+      <a href="{{ route('attendance.configuration') }}">{{ lang('Attendance Config') }}</a>
     </li>
   </ol>
 </nav>
@@ -41,7 +41,9 @@
     </div>
     <div>
       <div class="input-group">
-        <input type="text" name="q" id="q" class="form-control" placeholder="{{ lang('Search') }}">
+        <form onchange="this.submit()">
+          <input type="text" name="q" id="q" class="form-control" placeholder="{{ lang('Search') }}">
+        </form>
         <a class="btn btn-primary" href="{{ route('attendance.configuration.create') }}"><i class="fa-solid fa-plus"></i></a>
       </div>
     </div>
@@ -61,21 +63,25 @@
         </tr>
       </thead>
       <tbody>
-        @foreach ($settings as $setting)
+        @forelse ($settings as $setting)
         <tr>
           <td>{{ $setting->user->mapping_employee_user->employee->fullname ?? '-' }}</td>
           <td>{{ date('H:i',strtotime($setting->check_in)) }}</td>
           <td>{{ date('H:i',strtotime($setting->check_out)) }}</td>
-          <td>{{ $setting->day ?? '' }}</td>
+          <td>{{ $setting->day ? hari($setting->day) : '' }}</td>
           <td>{{ date('H:i',strtotime($setting->break_time_start)) }}</td>
           <td>{{ date('H:i',strtotime($setting->break_time_end)) }}</td>
           <td>{{ number_format($setting->food_money) }}</td>
           <td>
             <a class="btn px-1" href="{{ route('attendance.configuration.edit', $setting->id) }}"><i class="text-warning fa-solid fa-pen-to-square"></i></a>
-            <button class="btn delete-config" data-url="{{ api_url('/setting-present/'.$setting->id) }}"><i class="text-danger fa-solid fa-trash"></i></button>
+            <button class="btn px-1 delete-config" data-url="{{ api_url('/setting-present/'.$setting->id) }}"><i class="text-danger fa-solid fa-trash"></i></button>
           </td>
         </tr>
-        @endforeach
+        @empty
+        <tr>
+          <td colspan="8" class="text-center">{{ lang('Data not found') }}</td>
+        </tr>
+        @endforelse
       </tbody>
     </table>
   </div>
