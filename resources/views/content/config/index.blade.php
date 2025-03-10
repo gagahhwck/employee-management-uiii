@@ -63,7 +63,7 @@
         </tr>
       </thead>
       <tbody>
-        @forelse ($settings as $setting)
+        @forelse ($response->data as $setting)
         <tr>
           <td>{{ $setting->user->mapping_employee_user->employee->fullname ?? '-' }}</td>
           <td>{{ date('H:i',strtotime($setting->check_in)) }}</td>
@@ -85,7 +85,7 @@
       </tbody>
     </table>
     <div class="card-footer">
-      @include('_partials.pagination', ['paginator' => $settings])
+      @include('_partials.pagination', ['paginator' => $response])
     </div>
   </div>
 </div>
