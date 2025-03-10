@@ -138,7 +138,7 @@
             $("#coordinates").val('');
         });
 
-        ajax_submit('#form-config', (response) => location.href = baseUrl + '/pengaturan');
+        ajax_submit('#form-config', (response) => window.location.href = baseUrl + '/pengaturan');
     });
 </script>
 @endsection
