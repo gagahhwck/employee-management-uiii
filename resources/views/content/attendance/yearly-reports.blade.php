@@ -104,14 +104,9 @@
               <th class="align-middle text-center text-wrap">{{ lang('Total') }} {{ lang($present_status->name) }}</th>
             @endforeach
             <th class="align-middle text-center text-wrap">{{ lang('Total Overall') }}</th>
-            <th class="align-middle text-center text-wrap">{{ lang('Meal Allowances per Day') }}</th>
-            <th class="align-middle text-center text-wrap">{{ lang('Received Meal Allowances per Day') }}</th>
           </tr>
         </thead>
         <tbody>
-          @php
-            $food_money = setting()->food_money;
-          @endphp
           @foreach ($response->data as $user)
             <tr>
               <td class="p-2 sticky align-middle" width="5px">{{ no($response, $loop) }}</td>
@@ -126,7 +121,6 @@
               </td>
               @php
                 $total = 0;
-                $received_food_money = 0;
               @endphp
               @foreach ($user->presents as $present)
                 <td class="p-2 align-middle text-center">
@@ -135,15 +129,10 @@
                     if (!in_array($present->status, ['L', 'LM'])) {
                       $total += $present->count;
                     }
-                    if ($present->status == 1) {
-                      $received_food_money += $present->count * $food_money;
-                    }
                   @endphp
                 </td>
               @endforeach
               <td class="p-2 align-middle text-end">{{ $total }}</td>
-              <td class="p-2 align-middle text-end">{{ number_format($food_money, 0, ',', '.') }}</td>
-              <td class="p-2 align-middle text-end">{{ number_format($received_food_money, 0, ',', '.') }}</td>
             </tr>
           @endforeach
         </tbody>
@@ -152,20 +141,6 @@
   </div>
   <div class="card-footer">
     @include('_partials.pagination', ['paginator' => $response])
-  </div>
-</div>
-<div class="card my-3">
-  <div class="card-body">
-    <h3>Present Status</h4>
-    <table>
-      @foreach ($response->present_statuses as $present_status)
-        <tr>
-          <td>{{ $present_status->status }}</td>
-          <td width="5px">:</td>
-          <td>{{ $present_status->name }}</td>
-        </tr>
-      @endforeach
-    </table>
   </div>
 </div>
 @endsection
