@@ -234,18 +234,18 @@
                 {
                     "name": "Attendance Report",
                     "slug": "attendance.reports",
-                    "permission": "attendence-report",
+                    "permission": "attendance-report",
                     "submenu": [
                         {
                             "name": "Daily Report",
                             "slug": "attendance.reports.daily",
-                            "permission": "daily-report-attendence",
+                            "permission": "daily-report-attendance",
                             "url": "/laporan-kehadiran-harian"
                         },
                         {
                             "name": "Yearly Report",
                             "slug": "attendance.reports.monthly",
-                            "permission": "yearly-report-attendence",
+                            "permission": "yearly-report-attendance",
                             "url": "/laporan-kehadiran-tahunan"
                         }
                     ]
