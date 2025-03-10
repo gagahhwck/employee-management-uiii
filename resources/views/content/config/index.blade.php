@@ -155,8 +155,34 @@
     </div>
     <div></div>
   </div>
-  <div class="card-body">
-    <form action=" {{ api_url('/setting-present') }} " method="post" enctype="multipart/form-data">
+  <div class="card-body table-responsive">
+    <table class="table table-bordered table-striped">
+      <thead>
+        <tr>
+          <th>{{ lang('Employee') }}</th>
+          <th>{{ lang('Check In') }}</th>
+          <th>{{ lang('Check Out') }}</th>
+          <th>{{ lang('Start Break Time') }}</th>
+          <th>{{ lang('End Break Time') }}</th>
+          <th>{{ lang('Daily meal compensation') }}</th>
+          <th>{{ lang('Action') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @foreach ($settings as $setting)
+        <tr>
+          <td>{{ $setting->user->mapping_employee_user->employee->fullname ?? '-' }}</td>
+          <td>{{ date('H:i',strtotime($setting->check_in)) }}</td>
+          <td>{{ date('H:i',strtotime($setting->check_out)) }}</td>
+          <td>{{ date('H:i',strtotime($setting->break_time_start)) }}</td>
+          <td>{{ date('H:i',strtotime($setting->break_time_end)) }}</td>
+          <td>{{ number_format($setting->food_money) }}</td>
+          <td></td>
+        </tr>
+        @endforeach
+      </tbody>
+    </table>
+    {{-- <form action=" {{ api_url('/setting-present') }} " method="post" enctype="multipart/form-data">
       @csrf
       <div class="row mb-3">
         <label class="col-sm-2 col-form-label" for="basic-default-name">{{ lang('Check In') }}</label>
@@ -177,30 +203,11 @@
           <div class="mt-2" id="map" name="map" style="width: 100%; height: 400px;"></div>
         </div>
       </div>
-      {{-- <div class="form-group row">
-          <div class="col-sm-3"><label for="check_in" class="form-control-label col-form-label">Check In</label></div>
-          <div class="col-sm-9">
-              <input type="time" class="form-control  @error('check_in') is-invalid @enderror" id="check_in" name="check_in" value="{{ date('H:i',strtotime($setting->check_in)) }}">
-              @error('check_in') <span class="invalid-feedback" role="alert">{{ $message }}</span> @enderror
-          </div>
-      </div>
-      <div class="form-group row">
-          <div class="col-sm-3"><label for="check_out" class="form-control-label col-form-label">Check Out</label></div>
-          <div class="col-sm-9">
-              <input type="time" class="form-control @error('check_out') is-invalid @enderror" id="check_out" name="check_out" value="{{ date('H:i',strtotime($setting->check_out)) }}">
-              @error('check_out') <span class="invalid-feedback" role="alert">{{ $message }}</span> @enderror
-          </div>
-      </div>
-      <div class="form-group">
-          <label for="coordinates" class="form-control-label">Location</label>
-          <input type="hidden" name="coordinates" id="coordinates" value="{{ $setting->coordinates }}">
-          <div class="mt-2" id="map" name="map" style="width: 100%; height: 400px;"></div>
-      </div> --}}
       <div class="card-footer text-end">
         <a href="{{ route('attendance.my-leave') }}" class="btn btn-secondary">{{ lang('Back') }}</a>
         <button type="submit" class="btn btn-primary btn-block">{{ lang('Submit') }}</button>
       </div>
-    </form>
+    </form> --}}
   </div>
 </div>
 @endsection

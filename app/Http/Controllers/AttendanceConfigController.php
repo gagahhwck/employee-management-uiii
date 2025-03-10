@@ -8,7 +8,7 @@ class AttendanceConfigController extends Controller
 {
   public function index()
     {
-      $setting = setting();
-      return view('content.config.index', compact('setting'));
+      $settings = json_decode(http_request('get', '/setting-present', array_merge(['include' => 'user.mapping_employee_user.employee'], request()->all())))->data;
+      return view('content.config.index', compact('settings'));
     }
 }
