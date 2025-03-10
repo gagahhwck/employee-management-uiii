@@ -174,20 +174,6 @@ if (!function_exists('updatePageConfig')) {
   }
 }
 
-if (!function_exists('setting')) {
-  function setting()
-  {
-      return json_decode(http_request('get', '/setting-present'))->data;
-  }
-}
-
-if (!function_exists('setting')) {
-  function setting()
-  {
-      return json_decode(http_request('get', '/setting-present'))->data;
-  }
-}
-
 if (!function_exists('tgl')) {
   function tgl($tanggal)
   {
@@ -275,7 +261,7 @@ if (!function_exists('http_request')) {
       'user-agent'=> request()->userAgent(),
       'ip'        => request()->ip(),
       'log-name'  => config('app.name')
-    ])->timeout(3000);
+    ])->timeout(30000);
     $file_names = [];
     foreach ($file as $key => $item) {
       if (is_array($item)) {
