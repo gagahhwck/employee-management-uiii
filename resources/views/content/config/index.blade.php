@@ -84,6 +84,9 @@
         @endforelse
       </tbody>
     </table>
+    <div class="card-footer">
+      @include('_partials.pagination', ['paginator' => $settings])
+    </div>
   </div>
 </div>
 @endsection
