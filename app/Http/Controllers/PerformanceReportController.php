@@ -42,8 +42,7 @@ class PerformanceReportController extends Controller
 
   public function show($id)
   {
-    // $performance_report = json_decode(http_request('get', '/performance-reports/' . $id))->data;
-    // return view('content.performance-reports.show', compact('performance_report'));
+    //
   }
 
   public function archive(Request $request)
