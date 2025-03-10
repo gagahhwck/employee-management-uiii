@@ -55,77 +55,10 @@
 
 @section('page-script')
 <script>
-  $('document').ready(function(){
-        ajax_submit("form", (response) => {});
-
-        let location = JSON.parse($("#coordinates").val() == '' ? null : $("#coordinates").val());
-        let map = new L.Map('map', { center: [-6.388551, 106.861918], zoom: 16, maxZoom: 20, zoomControl: true }),
-        baselayer = {
-            'osm': L.tileLayer('http://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                maxNativeZoom: 18, maxZoom: 20, attribution: '&copy; <a href="http://openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-            }),
-            "google-satelit": L.tileLayer('http://www.google.cn/maps/vt?lyrs=s@189&gl=cn&x={x}&y={y}&z={z}', {
-                maxNativeZoom: 18, maxZoom: 20, attribution: 'google-satelit'
-            }),
-            "google-hybrid": L.tileLayer('http://mt0.google.com/vt/lyrs=y&hl=en&x={x}&y={y}&z={z}', {
-                maxNativeZoom: 18, maxZoom: 20, attribution: 'google-hybrid'
-            }).addTo(map)
-        },
-        overlayer = {}, layerGroup = [], coordinates = [], drawnItems = L.featureGroup().addTo(map);
-
-        L.control.layers(baselayer, overlayer, { position: 'bottomleft' }).addTo(map);
-        L.control.locate({
-            position: "bottomright"
-        }).addTo(map);
-
-        self.drawControlEdit = new L.Control.Draw({
-            edit: {
-                featureGroup: drawnItems,
-                edit: true
-            },
-            draw: false
-        });
-
-        var polygon = L.polygon(location, {color: 'yellow'});
-        map.fitBounds(polygon.getBounds());
-        drawnItems.addLayer(polygon);
-        map.addControl(drawControlEdit);
-
-        map.on('draw:created', function(e) {
-            var type = e.layerType,
-                layer = e.layer;
-            self.drawControlFull.remove();
-            self.drawControlEdit.addTo(map);
-            drawnItems.addLayer(layer);
-            coordinates = layer.getLatLngs()[0];
-            $("#coordinates").val(JSON.stringify(coordinates).replaceAll('{"lat":','[').replaceAll('"lng":','').replaceAll('}',']'));
-        });
-
-        map.on('draw:edited', function(e) {
-            var layers = e.layers;
-            layers.eachLayer(function(layer) {
-                coordinates = layer.getLatLngs()[0];
-                $("#coordinates").val(JSON.stringify(coordinates).replaceAll('{"lat":','[').replaceAll('"lng":','').replaceAll('}',']'));
-            });
-        });
-
-        map.on('draw:deleted', function (e) {
-            map.removeControl(drawControlFull);
-            map.removeControl(drawControlEdit);
-            drawnItems.clearLayers()
-            let drawControl = {
-                draw: {
-                    polyline: false,
-                    polygon: true,
-                    rectangle: false,
-                    circle: false,
-                    marker: false,
-                    circlemarker: false,
-                },
-            }
-            self.drawControlFull = new L.Control.Draw(drawControl);
-            map.addControl(drawControlFull);
-            $("#coordinates").val('');
+  $(document).ready(function(){
+        $('#add-config').click(function(){
+            $('#configModal').modal('show');
+            $('#configLabel').text('Add Config');
         });
     });
 </script>
@@ -153,7 +86,12 @@
           {{ lang('Attendance Config') }}
       </h5>
     </div>
-    <div></div>
+    <div>
+      <div class="input-group">
+        <input type="text" name="q" id="q" class="form-control" placeholder="{{ lang('Search') }}">
+        <button class="btn btn-primary" id="add-config"><i class="fa-solid fa-plus"></i></button>
+      </div>
+    </div>
   </div>
   <div class="card-body table-responsive">
     <table class="table table-bordered table-striped">
@@ -162,6 +100,7 @@
           <th>{{ lang('Employee') }}</th>
           <th>{{ lang('Check In') }}</th>
           <th>{{ lang('Check Out') }}</th>
+          <th>{{ lang('Day') }}</th>
           <th>{{ lang('Start Break Time') }}</th>
           <th>{{ lang('End Break Time') }}</th>
           <th>{{ lang('Daily meal compensation') }}</th>
@@ -174,10 +113,14 @@
           <td>{{ $setting->user->mapping_employee_user->employee->fullname ?? '-' }}</td>
           <td>{{ date('H:i',strtotime($setting->check_in)) }}</td>
           <td>{{ date('H:i',strtotime($setting->check_out)) }}</td>
+          <td>{{ $setting->day ?? '' }}</td>
           <td>{{ date('H:i',strtotime($setting->break_time_start)) }}</td>
           <td>{{ date('H:i',strtotime($setting->break_time_end)) }}</td>
           <td>{{ number_format($setting->food_money) }}</td>
-          <td></td>
+          <td>
+            <button class="btn px-1 edit-config"><i class="text-warning fa-solid fa-pen-to-square"></i></button>
+            <button class="btn delete-config"><i class="text-danger fa-solid fa-trash"></i></button>
+          </td>
         </tr>
         @endforeach
       </tbody>
@@ -208,6 +151,53 @@
         <button type="submit" class="btn btn-primary btn-block">{{ lang('Submit') }}</button>
       </div>
     </form> --}}
+  </div>
+</div>
+
+<div class="modal fade" id="configModal" tabindex="-1" aria-labelledby="configModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+      <div class="modal-content">
+          <form id="form-config" action="{{ api_url('setting-present') }}" method="post">
+              @csrf
+              <div class="modal-header">
+                  <h5 class="modal-title" id="configLabel"></h5>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+              </div>
+              <div class="modal-body">
+                  <div class="mb-2">
+                      <label for="activity">{{ lang('Activity') }} <span class="text-danger">*</span></label>
+                      <input type="text" name="activity" id="activity" class="form-control" placeholder="Entry Activity" autocomplete="off">
+                  </div>
+                  <div class="mb-3">
+                      <label for="volume">{{ lang('Volume') }}</label>
+                      <input type="text" name="volume" id="volume" class="form-control"
+                          placeholder="Entry Volume" autocomplete="off">
+                      <span class="invalid-feedback"></span>
+                  </div>
+                  <div class="mb-3">
+                      <label for="attachment">{{ lang('Attachment') }}</label>
+                      <div class="input-group">
+                          <input accept=".pdf,.jpg,.jpeg,.png" type="file" name="attachment" id="attachment"
+                              class="form-control">
+                          <a href="#" id="attachment-preview" class="d-none btn btn-label-primary"
+                              data-fancybox><i class="fas fa-circle-info"></i></a>
+                      </div>
+                      <span class="text-danger" id="invalid-attachment"></span>
+                  </div>
+                  <div class="mb-3">
+                      <label for="description">{{ lang('Description') }}</label>
+                      <textarea name="description" id="description" class="form-control" placeholder="Entry Description"
+                          autocomplete="off"></textarea>
+                      <span class="invalid-feedback"></span>
+                  </div>
+              </div>
+              <div class="modal-footer">
+                  <button type="submit" class="btn btn-primary" id="btn-save-activity">{{ lang('Save') }}</button>
+                  <button type="reset" class="btn btn-secondary"
+                      data-bs-dismiss="modal">{{ lang('Close') }}</button>
+              </div>
+          </form>
+      </div>
   </div>
 </div>
 @endsection
