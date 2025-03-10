@@ -295,7 +295,7 @@
                 async: false,
                 data: {
                   employeeidentitynumber: $('#employeeIdentityNumber').val(),
-                  document_id: document_id,
+                  documentid: document_id,
                   supportingtypeid: $('#supportingCategory').val(),
                   programname: $('#supportingProgramName').val(),
                   programdescription: $('#supportingProgramDesc').val(),
