@@ -109,6 +109,8 @@ Route::group(['middleware' => ['web', 'auth']], function () {
   Route::post('/reset-device', [ResetDeviceController::class, 'store'])->name('attendance.reset-device.store');
 
   Route::get('/pengaturan', [AttendanceConfigController::class, 'index'])->name('attendance.configuration');
+  Route::get('/pengaturan/create', [AttendanceConfigController::class, 'create'])->name('attendance.configuration.create');
+  Route::get('/pengaturan/{id}/edit', [AttendanceConfigController::class, 'edit'])->name('attendance.configuration.edit');
 
   Route::get('/struktur-organisasi/sotk-pegawai', [StructurOrganizationController::class, 'personal_position_sotk'])->name('organizational-structure.personal-position-sotk');
   Route::resource('struktur-organisasi', StructurOrganizationController::class)->name('index', 'organizational-structure.data-sotk.index');
