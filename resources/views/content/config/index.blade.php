@@ -68,7 +68,7 @@
           <td>{{ $setting->user->mapping_employee_user->employee->fullname ?? '-' }}</td>
           <td>{{ date('H:i',strtotime($setting->check_in)) }}</td>
           <td>{{ date('H:i',strtotime($setting->check_out)) }}</td>
-          <td>{{ $setting->day ? hari($setting->day) : '' }}</td>
+          <td>{{ $setting->day ? hari($setting->day) : lang('Day Not Configure') }}</td>
           <td>{{ date('H:i',strtotime($setting->break_time_start)) }}</td>
           <td>{{ date('H:i',strtotime($setting->break_time_end)) }}</td>
           <td>{{ number_format($setting->food_money) }}</td>
