@@ -200,12 +200,22 @@
           <input type="text" name="food_money" id="food-money" class="form-control" placeholder="{{ lang('Example').' : 50000' }}">
         </div>
         <div class="mb-2 col-sm-6">
-            <label for="check-in">{{ lang('Check In') }} <span class="text-danger">*</span></label>
-            <input type="time" name="check_in" id="check-in" class="form-control">
+            <label for="check-in">{{ lang('Check In Range') }} <span class="text-danger">*</span></label>
+            <div class="input-group">
+                <input type="time" class="form-control" name="start_check_in">
+                <span class="input-group-text">To</span>
+                <input type="time" class="form-control" name="end_check_in">
+            </div>
+            <span class="invalid-feedback"></span>
         </div>
         <div class="mb-2 col-sm-6">
-          <label for="check-out">{{ lang('Check Out') }} <span class="text-danger">*</span></label>
-          <input type="time" name="check_out" id="check-out" class="form-control">
+            <label for="check-out">{{ lang('Check Out Range') }} <span class="text-danger">*</span></label>
+            <div class="input-group">
+                <input type="time" class="form-control" name="start_check_out">
+                <span class="input-group-text">To</span>
+                <input type="time" class="form-control" name="end_check_out">
+            </div>
+            <span class="invalid-feedback"></span>
         </div>
         <div class="mb-2 col-sm-6">
           <label for="break-time-start">{{ lang('Start Break') }} <span class="text-danger">*</span></label>
@@ -216,6 +226,14 @@
           <input type="time" name="break_time_end" id="break-time-end" class="form-control">
         </div>
         <div class="mb-2 col-sm-12">
+          <label for="is_wfa">{{ lang('Type System Work') }} <span class="text-danger">*</span></label>
+          <select class="form-select" name="is_wfa">
+            <option value="">{{ lang('Select') }}</option>
+            <option value="0">{{ lang('Work Form Office') }}</option>
+            <option value="1">{{ lang('Work From Anywere') }}</option>
+          </select>
+        </div>
+        <div class="mb-2 col-sm-12">
           <label for="check-in">{{ lang('Location') }} <span class="text-danger">*</span></label>
           <input type="hidden" name="coordinates" id="coordinates" value="[[-6.388553156230055,106.86472177505493],[-6.387582894036241,106.86533331871034],[-6.386319417982755,106.865274310112],[-6.386234119908951,106.86714917421342],[-6.385962232203885,106.86713576316833],[-6.385951569937987,106.86527967453004],[-6.386004881265201,106.8633484840393],[-6.385311833578427,106.86330556869507],[-6.384586798071258,106.86309115961195],[-6.386271437817992,106.8613530881703],[-6.387998720915968,106.86085956171156],[-6.3893101727080674,106.86082724947482],[-6.3918371069261735,106.86083793640138],[-6.391783796206598,106.86203956604005],[-6.389821957861472,106.86199665069581],[-6.389800633490307,106.86232924461366],[-6.389139577543174,106.86232924461366],[-6.389150239742637,106.86311261728407],[-6.3903230803281295,106.86312317848207],[-6.390195134213102,106.86405658721925],[-6.38932083490398,106.86404602602126]]">
           <div class="mt-2" id="map" name="map" style="width: 100%; height: 400px;"></div>
@@ -224,7 +242,7 @@
     </div>
     <div class="card-footer text-end">
       <button type="submit" class="btn btn-primary">{{ lang('Save') }}</button>
-      <a class="btn btn-secondary" href="{{ route('attendance.configuration') }}">{{ lang('Cancel') }}</a>
+      <a class="btn btn-secondary" href="{{ route('attendance.configuration') }}">{{ lang('Back') }}</a>
     </div>
   </form>
 </div>
