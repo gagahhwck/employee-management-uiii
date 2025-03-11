@@ -42,7 +42,7 @@
     <div>
       <div class="input-group">
         <form onchange="this.submit()">
-          <input type="text" name="q" id="q" class="form-control" placeholder="{{ lang('Search') }}">
+          <input type="text" name="q" id="q" class="form-control" placeholder="{{ lang('Search') }}" value="{{ request('q') }}">
         </form>
         <a class="btn btn-primary" href="{{ route('attendance.configuration.create') }}"><i class="fa-solid fa-plus"></i></a>
       </div>
