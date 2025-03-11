@@ -224,6 +224,14 @@
           <input type="time" name="break_time_end" id="break-time-end" class="form-control" value="{{ date('H:i',strtotime($setting->break_time_end)) }}">
         </div>
         <div class="mb-2 col-sm-12">
+          <label for="is_wfa">{{ lang('Type System Work') }} <span class="text-danger">*</span></label>
+          <select class="form-select" name="is_wfa">
+            <option value="">{{ lang('Select') }}</option>
+            <option value="0" {{ $setting->is_wfa == '0' ? 'selected' : '' }}>{{ lang('Work Form Office') }}</option>
+            <option value="1" {{ $setting->is_wfa == '1' ? 'selected' : '' }}>{{ lang('Work From Anywere') }}</option>
+          </select>
+        </div>
+        <div class="mb-2 col-sm-12">
           <label for="check-in">{{ lang('Location') }} <span class="text-danger">*</span></label>
           <input type="hidden" name="coordinates" id="coordinates" value="{{ $setting->coordinates }}">
           <div class="mt-2" id="map" name="map" style="width: 100%; height: 400px;"></div>
@@ -232,7 +240,7 @@
     </div>
     <div class="card-footer text-end">
       <button type="submit" class="btn btn-warning">{{ lang('Update') }}</button>
-      <a class="btn btn-secondary" href="{{ route('attendance.configuration') }}">{{ lang('Cancel') }}</a>
+      <a class="btn btn-secondary" href="{{ route('attendance.configuration') }}">{{ lang('Back') }}</a>
     </div>
   </form>
 </div>

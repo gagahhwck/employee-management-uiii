@@ -53,11 +53,12 @@
       <thead>
         <tr>
           <th>{{ lang('Employee') }}</th>
-          <th>{{ lang('Check In') }}</th>
-          <th>{{ lang('Check Out') }}</th>
+          <th>{{ lang('Check In Range') }}</th>
+          <th>{{ lang('Check Out Range') }}</th>
           <th>{{ lang('Day') }}</th>
           <th>{{ lang('Start Break Time') }}</th>
           <th>{{ lang('End Break Time') }}</th>
+          <th>{{ lang('Work System Type') }}</th>
           <th>{{ lang('Daily meal compensation') }}</th>
           <th>{{ lang('Action') }}</th>
         </tr>
@@ -71,6 +72,7 @@
           <td>{{ $setting->day ? hari($setting->day) : lang('Day Not Configure') }}</td>
           <td>{{ date('H:i',strtotime($setting->break_time_start)) }}</td>
           <td>{{ date('H:i',strtotime($setting->break_time_end)) }}</td>
+          <td>{{ $setting->is_wfa == '0' ? 'WFO' : 'WFA' }}</td>
           <td>{{ number_format($setting->food_money) }}</td>
           <td>
             <a class="btn px-1" href="{{ route('attendance.configuration.edit', $setting->id) }}"><i class="text-warning fa-solid fa-pen-to-square"></i></a>
