@@ -199,11 +199,21 @@
         </div>
         <div class="mb-2 col-sm-6">
             <label for="check-in">{{ lang('Check In') }} <span class="text-danger">*</span></label>
-            <input type="time" name="check_in" id="check-in" class="form-control" value="{{ date('H:i',strtotime($setting->check_in)) }}">
+            <div class="input-group">
+                <input type="time" class="form-control" name="start_check_in" value="{{ date('H:i',strtotime($setting->start_check_in)) }}">
+                <span class="input-group-text">To</span>
+                <input type="time" class="form-control" name="end_check_in" value="{{ date('H:i',strtotime($setting->end_check_in)) }}">
+            </div>
+            <span class="invalid-feedback"></span>
         </div>
         <div class="mb-2 col-sm-6">
-          <label for="check-out">{{ lang('Check Out') }} <span class="text-danger">*</span></label>
-          <input type="time" name="check_out" id="check-out" class="form-control" value="{{ date('H:i',strtotime($setting->check_out)) }}">
+            <label for="check-out">{{ lang('Check Out') }} <span class="text-danger">*</span></label>
+            <div class="input-group">
+                <input type="time" class="form-control" name="start_check_out" value="{{ date('H:i',strtotime($setting->start_check_out)) }}">
+                <span class="input-group-text">To</span>
+                <input type="time" class="form-control" name="end_check_out" value="{{ date('H:i',strtotime($setting->start_check_out)) }}">
+            </div>
+            <span class="invalid-feedback"></span>
         </div>
         <div class="mb-2 col-sm-6">
           <label for="break-time-start">{{ lang('Start Break') }} <span class="text-danger">*</span></label>

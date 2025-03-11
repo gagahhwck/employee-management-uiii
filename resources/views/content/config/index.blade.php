@@ -66,8 +66,8 @@
         @forelse ($response->data as $setting)
         <tr>
           <td>{{ $setting->user->mapping_employee_user->employee->fullname ?? '-' }}</td>
-          <td>{{ date('H:i',strtotime($setting->check_in)) }}</td>
-          <td>{{ date('H:i',strtotime($setting->check_out)) }}</td>
+          <td>{{ date('H:i',strtotime($setting->start_check_in)) }} - {{ date('H:i',strtotime($setting->end_check_in)) }}</td>
+          <td>{{ date('H:i',strtotime($setting->start_check_out)) }} - {{ date('H:i',strtotime($setting->end_check_out)) }}</td>
           <td>{{ $setting->day ? hari($setting->day) : lang('Day Not Configure') }}</td>
           <td>{{ date('H:i',strtotime($setting->break_time_start)) }}</td>
           <td>{{ date('H:i',strtotime($setting->break_time_end)) }}</td>
