@@ -217,7 +217,7 @@
                               <td>
                                 <a href="https://maps.googleapis.com/maps/api/staticmap?center={{ str_replace('[', '', str_replace(']','', $present->point_check_out)) }}&zoom=13&size=600x300&markers=color:red%7Clabel:%7C{{ str_replace('[', '', str_replace(']','', $present->point_check_out)) }}&key={{ config('setting.google_maps_api_key') }}">
                                   {{ date('H:i:s', strtotime($present->check_out)) }}
-                                  </a>
+                                </a>
                               </td>
                               <td>{{ $present->working_hours_frmtd }}</td>
                           @else
