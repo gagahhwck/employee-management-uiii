@@ -205,12 +205,20 @@
                           <td>{{ $present->user->name }}</td>
                           <td>{{ $present->present_status->name ?? "" }}</td>
                           @if ($present->check_in)
-                              <td>{{ date('H:i:s', strtotime($present->check_in)) }}</td>
+                              <td>
+                                <a href="https://maps.googleapis.com/maps/api/staticmap?center={{ str_replace('[', '', str_replace(']','', $present->point_check_in)) }}&zoom=13&size=600x300&markers=color:red%7Clabel:%7C{{ str_replace('[', '', str_replace(']','', $present->point_check_in)) }}&key={{ config('setting.google_maps_api_key') }}">
+                                  {{ date('H:i:s', strtotime($present->check_in)) }}
+                                </a>
+                              </td>
                           @else
                               <td>-</td>
                           @endif
                           @if($present->check_out)
-                              <td>{{ date('H:i:s', strtotime($present->check_out)) }}</td>
+                              <td>
+                                <a href="https://maps.googleapis.com/maps/api/staticmap?center={{ str_replace('[', '', str_replace(']','', $present->point_check_out)) }}&zoom=13&size=600x300&markers=color:red%7Clabel:%7C{{ str_replace('[', '', str_replace(']','', $present->point_check_out)) }}&key={{ config('setting.google_maps_api_key') }}">
+                                  {{ date('H:i:s', strtotime($present->check_out)) }}
+                                  </a>
+                              </td>
                               <td>{{ $present->working_hours_frmtd }}</td>
                           @else
                               <td>-</td>
