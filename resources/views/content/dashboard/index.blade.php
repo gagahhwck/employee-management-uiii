@@ -206,7 +206,7 @@
                           <td>{{ $present->present_status->name ?? "" }}</td>
                           @if ($present->check_in)
                               <td>
-                                <a href="https://maps.googleapis.com/maps/api/staticmap?center={{ str_replace('[', '', str_replace(']','', $present->point_check_in)) }}&zoom=13&size=600x300&markers=color:red%7Clabel:%7C{{ str_replace('[', '', str_replace(']','', $present->point_check_in)) }}&key={{ config('setting.google_maps_api_key') }}">
+                                <a data-fancybox="point-check-in" data-caption="Point Check In - {{ $present->user->name ?? '' }}" href="https://maps.googleapis.com/maps/api/staticmap?center={{ str_replace('[', '', str_replace(']','', $present->point_check_in)) }}&zoom=13&size=600x300&markers=color:red%7Clabel:%7C{{ str_replace('[', '', str_replace(']','', $present->point_check_in)) }}&key={{ config('setting.google_maps_api_key') }}">
                                   {{ date('H:i:s', strtotime($present->check_in)) }}
                                 </a>
                               </td>
@@ -215,7 +215,7 @@
                           @endif
                           @if($present->check_out)
                               <td>
-                                <a href="https://maps.googleapis.com/maps/api/staticmap?center={{ str_replace('[', '', str_replace(']','', $present->point_check_out)) }}&zoom=13&size=600x300&markers=color:red%7Clabel:%7C{{ str_replace('[', '', str_replace(']','', $present->point_check_out)) }}&key={{ config('setting.google_maps_api_key') }}">
+                                <a data-fancybox="point-check-out" data-caption="Point Check Out - {{ $present->user->name ?? '' }}" href="https://maps.googleapis.com/maps/api/staticmap?center={{ str_replace('[', '', str_replace(']','', $present->point_check_out)) }}&zoom=13&size=600x300&markers=color:red%7Clabel:%7C{{ str_replace('[', '', str_replace(']','', $present->point_check_out)) }}&key={{ config('setting.google_maps_api_key') }}">
                                   {{ date('H:i:s', strtotime($present->check_out)) }}
                                 </a>
                               </td>
