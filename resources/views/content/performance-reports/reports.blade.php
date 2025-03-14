@@ -71,7 +71,7 @@
                 <a href="{{ route('performance-reports.index') }}">{{ lang('Daily Performance') }}</a>
             </li>
             <li class="breadcrumb-item active">
-                <a href="{{ route('performance-reports.reports') }}">{{ lang('Montly Reports') }} </a>
+                <a href="{{ route('performance-reports.report') }}">{{ lang('Montly Reports') }} </a>
             </li>
         </ol>
     </nav>
