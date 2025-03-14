@@ -83,7 +83,7 @@
           <select class="form-select" name="unit" id="unit"></select>
           <div class="input-group">
             <input class="form-control" type="month" name="date" value="{{ request()->date }}">
-            <a class="btn btn-outline-secondary" href="{{ route('performance-reports.reports') }}"><i class="fa-solid fa-rotate"></i></a>
+            <a class="btn btn-outline-secondary" href="{{ route('performance-reports.report') }}"><i class="fa-solid fa-rotate"></i></a>
           </div>
         </form>
       </div>
