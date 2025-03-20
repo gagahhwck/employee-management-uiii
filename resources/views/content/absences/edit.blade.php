@@ -75,7 +75,7 @@
                 if ($("#evidence")[0].files.length > 0) {
                     formData.append('evidence', ($("#evidence")[0].files[0]));
                 }
-                submit_passphrase(form, formData, baseUrl + '/Attendance');
+                submit_passphrase(form, formData, baseUrl + '/ketidakhadiran');
             });
         });
     </script>
