@@ -129,6 +129,14 @@
                         @endforeach
                     </select>
                 </div>
+                <div class="mb-3 d-none detail_present_status">
+                  <label for="detail_present_status_id">{{ lang('Leave Detail') }} <span class="text-danger">*</span></label>
+                  <select class="form-control" name="detail_present_status_id" id="detail_present_status_id">
+                    @if ($absent->detail_present_status_id)
+                      <option value="{{ $absent->detail_present_status_id }}" selected>{{ $absent->detail_present_status->name ?? '-' }}</option>
+                    @endif
+                  </select>
+              </div>
                 <div class="mb-3">
                     <label for="reason">Reason</label>
                     <textarea name="reason" id="reason" class="form-control">{!! nl2br($absent->reason) !!}</textarea>
