@@ -738,7 +738,8 @@
                 return fetch($(form).attr('action'), {
                     method: 'POST',
                     headers: {
-                        Authorization: 'Bearer ' + authorization
+                        Authorization: 'Bearer ' + authorization,
+                        key: apiKey
                     },
                     body: formData
                 }).then(response => response.json()).then(response => {
