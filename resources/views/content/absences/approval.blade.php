@@ -67,7 +67,8 @@
                   return fetch($(form).data('url'), {
                       method: 'POST',
                       headers: {
-                          Authorization: 'Bearer ' + authorization
+                          Authorization: 'Bearer ' + authorization,
+                          'key': apiKey,
                       },
                       body: formData
                   })
