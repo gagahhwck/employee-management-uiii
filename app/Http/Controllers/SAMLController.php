@@ -22,7 +22,7 @@ class SAMLController extends Controller
       'key'       => config('setting.api_key'),
       'user-agent' => request()->userAgent(),
       'ip'        => request()->ip(),
-      'log-name'  => 'Admin-UIII',
+      'log-name'  => 'EMA',
     ])->post(config('setting.api_url') . '/saml/login', $request->all());
     if (isset($response->json()['token'])) {
       session(['token' => $response->json()['token']], $response->json()['expires_in']);
