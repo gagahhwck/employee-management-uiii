@@ -222,7 +222,7 @@
                                       }
                                   }
                               @endphp
-                              {{ $present_status ? $present_status->status : 'TK' }}
+                              {{ $present_status ? $present_status->status : ($date->is_holiday ? 'L' : 'TK') }}
                           </td>
                       @endforeach
                       <td class="p-2 align-middle text-end">{{ floor($total_working_hours / 3600) }}</td>
