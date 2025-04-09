@@ -216,8 +216,10 @@
                                       $present_status = $present_status[0];
                                   } else {
                                       $present_status = null;
-                                      $total += 1;
-                                      $total_absents += 1;
+                                      if (!$date->is_holiday) {
+                                          $total += 1;
+                                          $total_absents += 1;
+                                      }
                                   }
                               @endphp
                               {{ $present_status ? $present_status->status : 'TK' }}
