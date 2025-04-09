@@ -105,9 +105,11 @@
                               $present_status = $present_status[0];
                           } else {
                               $present_status = null;
+                              $total += 1;
+                              $total_absents += 1;
                           }
                       @endphp
-                      {{ $present_status ? $present_status->status : '-' }}
+                      {{ $present_status ? $present_status->status : 'TK' }}
                   </td>
               @endforeach
               <td style="border: 1px solid black;">{{ floor($total_working_hours / 3600) }}</td>
