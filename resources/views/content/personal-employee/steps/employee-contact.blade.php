@@ -47,8 +47,8 @@
                 data-address_type_id="{{ $item->address_type->id }}"
                 data-address_type="{{ $item->address_type->detail_name }}"
                 data-address="{{ $item->address }}"
-                data-city_id="{{ $item->city_region->id }}"
-                data-city="{{ $item->city_region->detail_name }}"
+                data-city_id="{{ $item->city_region->id ?? '' }}"
+                data-city="{{ $item->city_region->detail_name ?? '' }}"
                 data-postal_code="{{ $item->postal_code }}"
                 data-bs-toggle="modal" data-bs-target="#addressModal">
                 <i class="text-warning fas fa-pen"></i>
