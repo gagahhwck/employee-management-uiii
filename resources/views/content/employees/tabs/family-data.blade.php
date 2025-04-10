@@ -34,7 +34,7 @@
           <tbody class="table-border-bottom-0">
             @forelse ($personal->maritals as $marital)
             @php
-                $fullUrl = $marital?->personal_document?->document ?? '';
+                $fullUrl = $marital?->personal_document?->document?->url ?? '';
                 if ($fullUrl) {
                   $baseUrl = parse_url($fullUrl, PHP_URL_SCHEME) . '://' . parse_url($fullUrl, PHP_URL_HOST);
                 } else {
@@ -47,9 +47,9 @@
               <td>
                 @if ($marital?->personal_document?->document)
                   @if ($baseUrl == 'https://ema-fileserver.uiii.ac.id')
-                  <a href="{{ $marital->personal_document->document }}"><i class="fa-solid fa-file"></i></a>
+                  <a href="{{ $marital->personal_document->document->url ?? '' }}"><i class="fa-solid fa-file"></i></a>
                   @else
-                  <a href="{{ minio_url($marital->personal_document->document) }}"><i class="fa-solid fa-file"></i></a>
+                  <a href="{{ minio_url($marital->personal_document->document->url ?? '') }}"><i class="fa-solid fa-file"></i></a>
                   @endif
                 @else
                 -
