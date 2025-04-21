@@ -65,16 +65,24 @@
           'nodeContent': 'title',
           'pan': true,
           'zoom': true,
-          'cssClass': root.cssClass,
           'direction': 't2b',
-          'depth': 2,
-          'verticalDepth': 3,
+          'depth': 999,
+          'nodeID': 'employeeidentitynumber',
           'createNode': function ($node, data) {
               if (data.image) {
                   $node.find('.title').before(`<img src="${data.image}" style="width:40px;height:40px;border-radius:50%;margin: 5px auto;">`);
               }
               if (data.title) {
                   $node.find('.title').html(data.title);
+              }
+              if (data.leveloffset) {
+                  $node.css({
+                    'margin-top': (data.leveloffset * 195) + 'px',
+                    '--top': (-11 - data.leveloffset * 195) + 'px',
+                    '--height': (9 + data.leveloffset * 195) + 'px',
+                    '--top-cross-point': (-13 - data.leveloffset * 195) + 'px',
+                    '--height-cross-point': (11 + data.leveloffset * 195) + 'px'
+                  });
               }
           }
         });
