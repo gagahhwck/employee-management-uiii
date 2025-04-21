@@ -3,12 +3,12 @@
 
 
 @section('vendor-style')
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/orgchart/5.0.0/css/jquery.orgchart.css" integrity="sha512-5n6uZMAXFfsFB/7EnP7/6HwUOLpWGtSuYZMg9lM7K+RRhDmQoKQOUABjRn+Pl8MdhaXBdwmxB/j0aivqOLryOw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
-
+<link rel="stylesheet" href="{{ asset('assets/vendor/libs/orgChart/orgchart.scss') }}" crossorigin="anonymous" referrerpolicy="no-referrer" />
 @endsection
 
 @section('vendor-script')
-<script src="https://cdnjs.cloudflare.com/ajax/libs/orgchart/5.0.0/js/jquery.orgchart.js" integrity="sha512-6TR3veVI1LKFKaoyIiNDU+chMoYN5g2Sw7pqsM3IYJb8Ye0KKpfdPYne2J0SJlzW3C0mbADVqte35rl85rNn/w==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="{{ asset('assets/vendor/libs/orgChart/orgchart.js') }}" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="{{ asset('assets/vendor/libs/orgChart/jquery.orgchart.js') }}" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 @endsection
 
 @section('page-style')
@@ -49,25 +49,85 @@
 
 @section('page-script')
 <script>
+  const agent = window.navigator.userAgent.toLowerCase();
+  let isFireFox = agent.indexOf('firefox') > -1;
+  let zoom = 1;
+  let activeTab = '';
+
+  function toggleZoom(event){
+    const oc = this.orgchart;
+    var $chart = oc.$chart;
+    const maxWidh = $chart.outerWidth(true);
+    const maxHeight = $chart.outerHeight(true);
+    const digit = maxWidh.toString().length + 1
+    switch (event) {
+      case 'in': this.zoom = this.zoom + 0.2; break
+      case 'out': this.zoom = this.zoom <= 0.01 ? 0.01 : this.zoom - 0.2; break
+      default: this.zoom = 1; break
+    }
+    if (this.isFirefox) {
+      if (event === 'out') {
+        var e = new WheelEvent("wheel", { deltaY: 100 });
+        document.getElementById('chart-container').dispatchEvent(e);
+      }
+      else if (event === 'in') {
+        var e = new WheelEvent("wheel", { deltaY: -100 });
+        document.getElementById('chart-container').dispatchEvent(e);
+      }
+      else if (event === 'fitToScreen') {
+        var e = new WheelEvent("wheel", { deltaY: 100 });
+        const iteration = digit + 1
+        for (let index = 0; index < iteration; index++) {
+          document.getElementById('chart-container').dispatchEvent(e);
+        }
+        var $container = $('#chart-container');
+        $container.scrollLeft(($container[0].scrollWidth - $container.width()) / 2);
+      } else {
+        const tempTab = this.activeTab
+        this.activeTab = ''
+        setTimeout(() => {
+          this.activeTab = tempTab
+          this.selectTab(tempTab)
+        }, 1);
+      }
+    } else {
+      const divider = this.getDivider(digit)
+      let fitToScreen = maxWidh / divider
+      if (fitToScreen < 0.1) fitToScreen = fitToScreen + 0.05
+      if (event === 'fitToScreen') {
+        this.zoom = fitToScreen
+        $('#chart-container').css('zoom', fitToScreen);
+      } else {
+        $('#chart-container').css('zoom', this.zoom);
+      }
+      if (this.zoom === 1) $('#chart-container').css('height', `100vh`);
+      else $('#chart-container').css('height', `${maxHeight * (this.zoom + 2)}px`);
+    }
+  }
+
   $(document).ready(function(){
-    loading();
     $.ajax({
       url: apiUrl + '/15b553b456879fdb3c38ebafe4d33d76',
       type: 'GET',
       dataType: 'json',
       success: function(response){
-        Swal.close();
-        let root = response.data[0];
-        console.log(root);
+        let datasource  = response.data[0];
+
+        var nodeTemplate = function (data) {
+          if (data.name) return `<div class="title"><label class="text">${data.name || ''}</label></div><div class="content">${data.title}</div>`;
+          else return `<div class="content-notitle">${data.title}</div>`
+        };
 
         $('#chart-container').orgchart({
-          'data': root,
-          'nodeContent': 'title',
           'pan': true,
           'zoom': true,
-          'direction': 't2b',
+          'zoominLimit': isFireFox ? 7 : undefined,
+          'zoomoutLimit': isFireFox ? 0.5 : undefined,
+          'data': datasource,
           'depth': 999,
+          'nodeContent': 'title',
           'nodeID': 'employeeidentitynumber',
+          'nodeTemplate': nodeTemplate,
           'createNode': function ($node, data) {
               if (data.image) {
                   $node.find('.title').before(`<img src="${data.image}" style="width:40px;height:40px;border-radius:50%;margin: 5px auto;">`);
