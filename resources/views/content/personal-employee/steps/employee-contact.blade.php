@@ -36,7 +36,7 @@
           <tr>
             <td>{{ $item->address_type?->detail_name ?? '-' }}</td>
             <td>{{ $item->address }}</td>
-            <td>{{ $item->city_region->detail_name }}</td>
+            <td>{{ $item->city_region->detail_name ?? '-' }}</td>
             <td>{{ $item->postal_code }}</td>
             <td class="text-center">{!! $item->active_status == 1 ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}</td>
             <td>
@@ -47,8 +47,8 @@
                 data-address_type_id="{{ $item->address_type->id }}"
                 data-address_type="{{ $item->address_type->detail_name }}"
                 data-address="{{ $item->address }}"
-                data-city_id="{{ $item->city_region->id }}"
-                data-city="{{ $item->city_region->detail_name }}"
+                data-city_id="{{ $item->city_region->id ?? '' }}"
+                data-city="{{ $item->city_region->detail_name ?? '' }}"
                 data-postal_code="{{ $item->postal_code }}"
                 data-bs-toggle="modal" data-bs-target="#addressModal">
                 <i class="text-warning fas fa-pen"></i>
