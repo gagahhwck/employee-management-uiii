@@ -3,51 +3,87 @@
 
 
 @section('vendor-style')
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/orgchart/5.0.0/css/jquery.orgchart.css" integrity="sha512-5n6uZMAXFfsFB/7EnP7/6HwUOLpWGtSuYZMg9lM7K+RRhDmQoKQOUABjRn+Pl8MdhaXBdwmxB/j0aivqOLryOw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
 @endsection
 
 @section('vendor-script')
+<script src="https://cdnjs.cloudflare.com/ajax/libs/orgchart/5.0.0/js/jquery.orgchart.js" integrity="sha512-6TR3veVI1LKFKaoyIiNDU+chMoYN5g2Sw7pqsM3IYJb8Ye0KKpfdPYne2J0SJlzW3C0mbADVqte35rl85rNn/w==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 @endsection
 
 @section('page-style')
-<style id = "myStyles">
+<style>
+  #chart-container {
+      width: 100%;
+      margin: 0 auto;
+      width: 100%;
+      height: 600px;
+      overflow: auto;
+      border: 1px solid #ccc;
+      position: relative;
+      background-color: white;
+  }
 
+  #chart-container .orgchart {
+      min-width: 1200px;
+      margin: 0 auto;
+  }
+
+  .orgchart .node .title {
+      background-color: #00778B;
+  }
+
+  .orgchart .node .content {
+        border-color: #003B5C;
+    }
+
+  .orgchart .ngx-org-ceo .title {
+      background-color: #00778B;
+  }
+
+  .orgchart .ngx-org-ceo .content {
+      border-color: #003B5C;
+  }
 </style>
 @endsection
 
 @section('page-script')
-<script src="{{ asset('assets/js/orgchart.js') }}"></script>
 <script>
-//JavaScript
-let options = getOptions();
-let chart = new OrgChart(document.getElementById("tree"), {
-    enableSearch: false,
-    enableDragDrop: false,
-    mouseScrool: OrgChart.none,
-    scaleInitial: options.scaleInitial,
-    tags: {
-        "assistant": {
-            template: "ula"
-        }
-    },
-    nodeBinding: {
-        field_0: "name",
-        field_1: "title",
-        img_0: "img"
-    }
-});
+  $(document).ready(function(){
+    loading();
+    $.ajax({
+      url: apiUrl + '/15b553b456879fdb3c38ebafe4d33d76',
+      type: 'GET',
+      dataType: 'json',
+      success: function(response){
+        Swal.close();
+        let root = response.data[0];
+        console.log(root);
 
-let sotk = @json($sotk);
-chart.load(sotk);
-
-function getOptions(){
-    const searchParams = new URLSearchParams(window.location.search);
-    let fit = searchParams.get('fit');
-    let scaleInitial = 1;
-    if (fit == 'yes'){
-        scaleInitial = OrgChart.match.boundary;
-    }
-    return {scaleInitial};
-}
+        $('#chart-container').orgchart({
+          'data': root,
+          'nodeContent': 'title',
+          'pan': true,
+          'zoom': true,
+          'cssClass': root.cssClass,
+          'direction': 't2b',
+          'depth': 2,
+          'verticalDepth': 3,
+          'createNode': function ($node, data) {
+              if (data.image) {
+                  $node.find('.title').before(`<img src="${data.image}" style="width:40px;height:40px;border-radius:50%;margin: 5px auto;">`);
+              }
+              if (data.title) {
+                  $node.find('.title').html(data.title);
+              }
+          }
+        });
+      },
+      error: function(response){
+        console.error('Failed to fetch org chart data', err);
+      }
+    })
+  });
 </script>
 @endsection
 
@@ -67,5 +103,5 @@ function getOptions(){
   </ol>
 </nav>
 
-<div id="tree"></div>
+<div id="chart-container"></div>
 @endsection
