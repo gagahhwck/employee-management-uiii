@@ -3,12 +3,12 @@
 
 
 @section('vendor-style')
-<link rel="stylesheet" href="{{ asset('assets/vendor/libs/orgChart/orgchart.scss') }}" crossorigin="anonymous" referrerpolicy="no-referrer" />
+<link rel="stylesheet" href="{{ asset('assets/vendor/libs/orgChart/orgchart.scss') }}" />
 @endsection
 
 @section('vendor-script')
-<script src="{{ asset('assets/vendor/libs/orgChart/orgchart.js') }}" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-<script src="{{ asset('assets/vendor/libs/orgChart/jquery.orgchart.js') }}" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="{{ asset('assets/vendor/libs/orgChart/orgchart.js') }}"></script>
+<script src="{{ asset('assets/vendor/libs/orgChart/jquery-orgchart.js') }}"></script>
 @endsection
 
 @section('page-style')
@@ -27,22 +27,6 @@
   #chart-container .orgchart {
       min-width: 1200px;
       margin: 0 auto;
-  }
-
-  .orgchart .node .title {
-      background-color: #00778B;
-  }
-
-  .orgchart .node .content {
-        border-color: #003B5C;
-    }
-
-  .orgchart .ngx-org-ceo .title {
-      background-color: #00778B;
-  }
-
-  .orgchart .ngx-org-ceo .content {
-      border-color: #003B5C;
   }
 </style>
 @endsection
@@ -112,12 +96,6 @@
       dataType: 'json',
       success: function(response){
         let datasource  = response.data[0];
-
-        var nodeTemplate = function (data) {
-          if (data.name) return `<div class="title"><label class="text">${data.name || ''}</label></div><div class="content">${data.title}</div>`;
-          else return `<div class="content-notitle">${data.title}</div>`
-        };
-
         $('#chart-container').orgchart({
           'pan': true,
           'zoom': true,
@@ -125,12 +103,13 @@
           'zoomoutLimit': isFireFox ? 0.5 : undefined,
           'data': datasource,
           'depth': 999,
-          'nodeContent': 'title',
+          'nodeContent': 'name',
           'nodeID': 'employeeidentitynumber',
-          'nodeTemplate': nodeTemplate,
           'createNode': function ($node, data) {
               if (data.image) {
-                  $node.find('.title').before(`<img src="${data.image}" style="width:40px;height:40px;border-radius:50%;margin: 5px auto;">`);
+                  $node.find('.title').before(`<img src="${data.image}" style="width:60px;height:60px;border-radius:50%;margin: 5px auto; object-fit: cover; object-position: top;" />`);
+              } else {
+                  $node.find('.title').before(`<img src="https://sso.uiii.ac.id/storage/noavatar.png" style="width:60px;height:60px;border-radius:50%;margin: 5px auto; object-fit: cover; object-position: top;" />`);
               }
               if (data.title) {
                   $node.find('.title').html(data.title);
