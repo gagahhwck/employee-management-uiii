@@ -3,12 +3,12 @@
 
 
 @section('vendor-style')
-<link rel="stylesheet" href="{{ asset('assets/vendor/libs/orgChart/orgchart.scss') }}" crossorigin="anonymous" referrerpolicy="no-referrer" />
+<link rel="stylesheet" href="{{ asset('assets/vendor/libs/orgChart/orgchart.scss') }}" />
 @endsection
 
 @section('vendor-script')
-<script src="{{ asset('assets/vendor/libs/orgChart/orgchart.js') }}" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-<script src="{{ asset('assets/vendor/libs/orgChart/jquery.orgchart.js') }}" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="{{ asset('assets/vendor/libs/orgChart/orgchart.js') }}"></script>
+<script src="{{ asset('assets/vendor/libs/orgChart/jquery.orgchart.js') }}"></script>
 @endsection
 
 @section('page-style')
