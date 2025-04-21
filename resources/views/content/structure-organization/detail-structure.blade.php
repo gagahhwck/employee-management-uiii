@@ -114,7 +114,7 @@
           'nodeTemplate': nodeTemplate,
           'createNode': function ($node, data) {
               if (data.image) {
-                  $node.find('.title').before(`<img src="${data.image}" style="width:40px;height:40px;border-radius:50%;margin: 5px auto;">`);
+                  $node.find('.title').before(`<img src="${data.image}" style="width:60px;height:60px;border-radius:50%;margin: 5px auto; object-fit: cover; object-position: top;" />`);
               }
               if (data.title) {
                   $node.find('.title').html(data.title);
