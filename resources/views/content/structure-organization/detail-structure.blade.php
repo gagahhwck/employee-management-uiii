@@ -28,22 +28,6 @@
       min-width: 1200px;
       margin: 0 auto;
   }
-
-  .orgchart .node .title {
-      background-color: #00778B;
-  }
-
-  .orgchart .node .content {
-        border-color: #003B5C;
-    }
-
-  .orgchart .ngx-org-ceo .title {
-      background-color: #00778B;
-  }
-
-  .orgchart .ngx-org-ceo .content {
-      border-color: #003B5C;
-  }
 </style>
 @endsection
 
