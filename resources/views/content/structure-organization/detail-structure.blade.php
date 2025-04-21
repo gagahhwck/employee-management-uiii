@@ -8,7 +8,7 @@
 
 @section('vendor-script')
 <script src="{{ asset('assets/vendor/libs/orgChart/orgchart.js') }}"></script>
-<script src="{{ asset('assets/vendor/libs/orgChart/jquery.orgchart.js') }}"></script>
+<script src="{{ asset('assets/vendor/libs/orgChart/jquery-orgchart.js') }}"></script>
 @endsection
 
 @section('page-style')
