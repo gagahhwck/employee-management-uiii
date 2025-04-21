@@ -116,11 +116,11 @@
               }
               if (data.leveloffset) {
                   $node.css({
-                    'margin-top': (data.leveloffset * 195) + 'px',
-                    '--top': (-11 - data.leveloffset * 195) + 'px',
-                    '--height': (9 + data.leveloffset * 195) + 'px',
-                    '--top-cross-point': (-13 - data.leveloffset * 195) + 'px',
-                    '--height-cross-point': (11 + data.leveloffset * 195) + 'px'
+                    'margin-top': (data.leveloffset * 290) + 'px',
+                    '--top': (-11 - data.leveloffset * 290) + 'px',
+                    '--height': (9 + data.leveloffset * 290) + 'px',
+                    '--top-cross-point': (-13 - data.leveloffset * 290) + 'px',
+                    '--height-cross-point': (11 + data.leveloffset * 290) + 'px'
                   });
               }
           }
