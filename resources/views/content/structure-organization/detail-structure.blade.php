@@ -96,11 +96,6 @@
       dataType: 'json',
       success: function(response){
         let datasource  = response.data[0];
-
-        var nodeTemplate = function (data) {
-          return `<div class="title"><label class="text">${data.name || ''}</label></div><div class="content">${data.title}</div>`;
-        };
-
         $('#chart-container').orgchart({
           'pan': true,
           'zoom': true,
@@ -108,9 +103,8 @@
           'zoomoutLimit': isFireFox ? 0.5 : undefined,
           'data': datasource,
           'depth': 999,
-          'nodeContent': 'title',
+          'nodeContent': 'name',
           'nodeID': 'employeeidentitynumber',
-          'nodeTemplate': nodeTemplate,
           'createNode': function ($node, data) {
               if (data.image) {
                   $node.find('.title').before(`<img src="${data.image}" style="width:60px;height:60px;border-radius:50%;margin: 5px auto; object-fit: cover; object-position: top;" />`);
