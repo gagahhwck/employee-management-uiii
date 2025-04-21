@@ -3,7 +3,7 @@
 
 
 @section('vendor-style')
-<link rel="stylesheet" href="{{ asset('assets/vendor/libs/orgChart/orgchart.scss') }}" />
+<link rel="stylesheet" href="{{ asset('assets/vendor/libs/orgChart/orgchart.css') }}" />
 @endsection
 
 @section('vendor-script')
