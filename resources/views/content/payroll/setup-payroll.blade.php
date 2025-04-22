@@ -489,7 +489,7 @@ $('document').ready(function(){
       <h4 class="card-title">{{ lang('Setup Payroll') }}</h4>
     </div>
     <div>
-      @permission('periode-penggajian-create')
+      @permission('periode-penggajian-store')
       <a class="btn btn-sm btn-primary" href="{{ route('payroll.create-payroll') }}"><i class="fa-solid fa-plus"></i> {{ lang('Add Data') }}</a>
       @endpermission
       <button class="btn btn-sm btn-danger deleteAll d-none">{{ lang('Delete All') }}</button>
