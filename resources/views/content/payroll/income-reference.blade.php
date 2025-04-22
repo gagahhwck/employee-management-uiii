@@ -375,7 +375,6 @@
 
     $('#employment-education').change(function() {
         $("#employmentEducation").val($("#employment-education :selected").text());
-        // $("#filter").submit();
     });
   });
 </script>
