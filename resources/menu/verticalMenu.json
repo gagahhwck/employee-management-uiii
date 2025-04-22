@@ -68,19 +68,19 @@
                     {
                       "name": "Salary Increase Employees",
                       "slug": "payroll.configuration.salary-increase",
-                      "permission": "old-admin-sdm",
+                      "permission": "setting-gaji-list",
                       "url": "/penggajian/kenaikan-gaji-pegawai"
                     },
                     {
                       "name": "Payroll Component",
                       "slug": "payroll.configuration.manage-component",
-                      "permission": "old-admin-sdm",
+                      "permission": "komponen-gaji-list",
                       "url": "/kelola-komponen-penggajian"
                     },
                     {
                         "name": "Income Reference",
                         "slug": "payroll.configuration.income-reference",
-                        "permission": "old-admin-sdm",
+                        "permission": "pendapatan-list",
                         "url": "/kelola-referensi-pendapatan"
                     }
                   ]

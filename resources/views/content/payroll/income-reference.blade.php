@@ -295,7 +295,6 @@
 
     $('#employee-rank').change(function() {
         $("#employee_rank").val($("#employee-rank :selected").text());
-        // $("#filter").submit();
     });
 
     $('#employee-education').select2(data_select2({
@@ -328,7 +327,6 @@
 
     $("#income-type").change(function() {
         $("#incomeType").val($("#income-type :selected").text());
-        // $("#filter").submit();
     });
 
     $('#position-type').select2(data_select2({
@@ -345,7 +343,6 @@
 
     $('#position-type').change(function() {
         $("#positionType").val($("#position-type :selected").text());
-        // $("#filter").submit();
     });
 
     $('#employment-status').select2(data_select2({
@@ -362,7 +359,6 @@
 
     $('#employment-status').change(function() {
         $("#employment_status").val($("#employment-status :selected").text());
-        // $("#filter").submit();
     });
 
     $('#employment-education').select2(data_select2({

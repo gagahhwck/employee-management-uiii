@@ -211,9 +211,11 @@
           <td>{{ no($pendapatan,$loop) }}</td>
           <td>{{ $item->keterangan }}</td>
           <td  class="text-end">{{ number_format($item->persentase_gaji, 0, '', '') }}%</td>
-          <td class="text-end">{{ $item->nominal == '.00' ? '-' : 'Rp.'.number_format($item->nominal, 0, ',', '.') }}</td>
           <td>
-            <a class="btn px-1 edit-component"
+            <input type="text" value="{{ $item->nominal == '.00' ? '-' : 'Rp.'.number_format($item->nominal, 0, ',', '.') }}" class="form-control text-end">
+          </td>
+          <td>
+            {{-- <a class="btn px-1 edit-component"
             data-id="{{ $item->id }}"
             data-penggajian_id="{{ $item->penggajian_id }}"
             data-penggajian_nama="{{ $item->penggajian->nama }}"
@@ -226,8 +228,10 @@
             data-bs-toggle="tooltip"
             title="{{ lang('Detail Salary Component') }}">
               <i class="text-warning fa-solid fa-pen"></i>
-            </a>
+            </a> --}}
+            @permission('delete-gaji')
             <button class="btn px-2 remove-pendapatan" data-url="{{ api_url('/gaji/' . $item->id) }}" data-bs-toggle="tooltip" title="{{ lang('Delete employee component') }}"><i class="text-danger fa-solid fa-trash"></i></button>
+            @endpermission
           </td>
         </tr>
         @endforeach
