@@ -489,8 +489,9 @@ $('document').ready(function(){
       <h4 class="card-title">{{ lang('Setup Payroll') }}</h4>
     </div>
     <div>
-      {{-- <button class="btn btn-sm btn-primary add-periode" data-bs-toggle="modal" data-bs-target="#periodeModal"><i class="fa-solid fa-plus"></i> {{ lang('Add Data') }}</button> --}}
+      @permission('periode-penggajian-create')
       <a class="btn btn-sm btn-primary" href="{{ route('payroll.create-payroll') }}"><i class="fa-solid fa-plus"></i> {{ lang('Add Data') }}</a>
+      @endpermission
       <button class="btn btn-sm btn-danger deleteAll d-none">{{ lang('Delete All') }}</button>
     </div>
   </div>
@@ -528,9 +529,10 @@ $('document').ready(function(){
               <td>{{ date('d F Y', strtotime($item->created_at)) }}</td>
               <td>{{ date('d F Y', strtotime($item->updated_at)) }}</td>
               <td class="p-0 text-center">
-                {{-- <a class="btn px-1" href="{{ route('payroll.edit-payroll', $item->id) }}"><i class="text-warning fa-solid fa-pen"></i></a> --}}
                 <a class="btn px-1" href="{{ route('payroll.detail-payroll', $item->id) }}" data-bs-toggle="tooltip" title="{{ lang('detail periode') }}"><i class="text-info fa-solid fa-circle-info"></i></a>
+                @permission('periode-penggajian-delete')
                 <button class="btn px-1 remove" data-bs-toggle="tooltip" title="{{ lang('Delete Periode') }}" data-url="{{ api_url('/periode-penggajian/' . $item->id) }}"><i class="text-danger fa-solid fa-trash"></i></button>
+                @endpermission
               </td>
             </tr>
           @empty
