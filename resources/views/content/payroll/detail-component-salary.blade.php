@@ -160,7 +160,14 @@
           <td>{{ $item->keterangan }}</td>
           <td  class="text-end">{{ number_format($item->persentase_gaji, 0, '', '') }}%</td>
           <td>
-            <input type="text" value="{{ $item->nominal == '.00' ? '' : number_format($item->nominal, 0, ',', '.') }}" class="edit form-control text-end">
+            <input type="text"
+            data-id="{{ $item->id }}"
+            data-name="{{ $item->nama }}"
+            data-penggajian_id="{{ $item->penggajian_id }}"
+            data-tipe_gaji_id="{{ $item->tipe_gaji_id }}"
+            data-persentase="{{ number_format($item->persentase_gaji, 0, '', '') }}"
+            data-desc="{!! $item->keterangan !!}"
+            value="{{ $item->nominal == '.00' ? '' : number_format($item->nominal, 0, ',', '.') }}" class="edit form-control text-end" {{ $penggajian->status != 0 ? 'readonly' : '' }}>
           </td>
         </tr>
         @endforeach
