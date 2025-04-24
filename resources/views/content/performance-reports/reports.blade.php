@@ -96,6 +96,7 @@
               <th>{{ lang('Date') }}</th>
               <th>{{ lang('Volume') }}</th>
               <th>{{ lang('Note') }}</th>
+              <th>{{ lang('Status') }}</th>
             </tr>
           </thead>
           <tbody>
@@ -116,7 +117,8 @@
               </td>
               <td>{{ hari(date('N', strtotime($item->date))) }}, {{ tgl($item->date) }}</td>
               <td><button class="btn daily-activities {{ count($item->activities) == 0 ? 'disabled' : '' }}" data-id="{{ $item->id }}">{{ count($item->activities).' '.lang('activity') }}</button></td>
-              <td></td>
+              <td>{{ $item->notes ?? '-' }}</td>
+              <td>{!! $item->status_display !!}</td>
             </tr>
             @empty
             <tr>
