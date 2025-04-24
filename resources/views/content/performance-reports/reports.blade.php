@@ -49,7 +49,7 @@
             <tr>
               <td>${item.activity ?? '-'}</td>
               <td>${item.volume ?? '-'}</td>
-              <td>${item.description ?? '-'}</td>
+              <td class="text-break w-100" style="word-break: break-word;">${item.description ?? '-'}</td>
               <td>${item.attachment ? '<a href="'+storage_url(item.attachment)+'" data-fancybox>File</a>' : '-'}</td>
             </tr>
           `);
@@ -132,13 +132,13 @@
     </div>
 
     <div class="modal fade" id="activityModal" tabindex="-1" aria-labelledby="activityModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-lg">
+        <div class="modal-dialog modal-xl">
             <div class="modal-content">
               <div class="modal-header">
                   <h5 class="modal-title" id="activityModalLabel">{{ lang('Activities') }}</h5>
                   <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
               </div>
-              <div class="modal-body">
+              <div class="modal-body table-responsive">
                 <table class="table table-bordered table-striped">
                   <thead>
                     <tr>
