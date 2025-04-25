@@ -818,7 +818,7 @@
               </table>
             </div>
             <div class="col-12 d-flex justify-content-between">
-              <button class="btn btn-sm btn-label-secondary" disabled>
+              <button class="btn btn-sm btn-label-secondary">
                 <i class="bx bx-chevron-left bx-sm ms-sm-n2"></i>
                 <span class="d-sm-inline-block d-none">{{ lang('Previous') }}</span>
               </button>
