@@ -141,9 +141,9 @@
                 -
               @endif
             </td>
-            <td>{{'Rp. '. number_format($income, 0, ',', '.') }}</td>
-            <td>{{'Rp. '. number_format($deduction, 0, ',', '.') }}</td>
-            <td>{{'Rp. '. number_format($total, 0, ',', '.') }}</td>
+            <td class="text-end">{{'Rp. '. number_format($income, 0, ',', '.') }}</td>
+            <td class="text-end">{{'Rp. '. number_format($deduction, 0, ',', '.') }}</td>
+            <td class="text-end">{{'Rp. '. number_format($total, 0, ',', '.') }}</td>
             <td>
               <button class="btn info-payroll" data-id="{{ $item->id }}"><i class="text-info fa-solid fa-circle-info"></i></button>
             </td>

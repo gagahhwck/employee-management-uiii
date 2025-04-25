@@ -15,13 +15,6 @@
 @endsection
 
 @section('page-style')
-<style>
-.pdf-body {
-      background-image: url('/assets/img/loading.gif');
-      background-repeat: no-repeat;
-      background-position: center;
-  }
-</style>
 @endsection
 
 @section('page-script')
@@ -205,7 +198,7 @@
             </tr>
           </thead>
           <tbody>
-            @foreach ($response->data as $item)
+            @forelse ($response->data as $item)
             @php
                 $work_start_date = Carbon\Carbon::parse($item->work_start_date)->diff(Carbon\Carbon::now());
             @endphp
@@ -228,7 +221,11 @@
                 </a>
               </td>
             </tr>
-            @endforeach
+            @empty
+            <tr>
+              <td colspan="7" class="text-center">{{ lang('No Data') }}</td>
+            </tr>
+            @endforelse
           </tbody>
         </table>
         <div class="card-footer clearfix py-0">
