@@ -33,7 +33,7 @@
               <tr>
                 <td>${item.keterangan}</td>
                 <td>${item.tipe_gaji.nama}</td>
-                <td>${'Rp. ' + numberFormat(item.nominal, 0, ',', '.')}</td>
+                <td class="text-end">${numberFormat(item.nominal, 0, ',', '.')}</td>
               </tr>
             `);
           });
