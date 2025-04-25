@@ -65,7 +65,7 @@
               <input type="hidden" id="id-classification">
                 <div class="mb-3">
                     <label for="name" class="form-label">{{ lang('Name') }} <span class="text-danger">*</span></label>
-                    <input type="text" class="form-control" id="name-classification" name="name" oninput="this.value = this.value.toUpperCase()">
+                    <input type="text" class="form-control" id="name-classification" name="name" oninput="this.value = this.value.toUpperCase()" autocomplete="off">
                 </div>
                 <div class="mb-3">
                     <label for="desc" class="form-label">{{ lang('Description') }}</label>

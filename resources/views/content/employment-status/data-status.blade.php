@@ -34,10 +34,6 @@
 @section('page-script')
     <script>
         $(document).ready(function() {
-          // table_datatable('#table-line-card-active');
-          // table_datatable('#table-functional-position-academic');
-          // table_datatable('#table-functional-promotion');
-
           // classification scripts
           $('.add-classification-detail').click(function() {
             $('#employeeClassificationModal').modal('show');
@@ -148,22 +144,6 @@
             $('#abbreviation-academic').val($(this).data('abbreviation'));
             $('#employeeType-academic').val($(this).data('employeetypeid'));
             $('#activeStatus-academic').val($(this).data('activestatus'));
-          });
-
-          // Ketika tombol tambah diklik
-          $('#btn-tier-plus').click(function() {
-            let $input = $('#level-academic');
-            let currentValue = parseInt($input.val(), 10);
-            $input.val(currentValue + 1);
-          });
-
-          // Ketika tombol kurangi diklik
-          $('#btn-tier-minus').click(function() {
-            let $input = $('#level-academic');
-            let currentValue = parseInt($input.val(), 10);
-            if (currentValue > 0) {
-              $input.val(currentValue - 1);
-            }
           });
 
           $('#academicPositionForm').submit(function(e){
@@ -364,11 +344,11 @@
           <div class="tab-pane fade show active" id="navs-tabs-line-card-active" role="tabpanel">
             @include('content.employment-status.navs.clasification')
           </div>
-          <div class="tab-pane fade" id="navs-tabs-functional-position-struktural" role="tabpanel">
-            @include('content.employment-status.navs.academic')
-          </div>
           <div class="tab-pane fade" id="navs-tabs-functional-position-academic" role="tabpanel">
             @include('content.employment-status.navs.academic')
+          </div>
+          <div class="tab-pane fade" id="navs-tabs-functional-position-struktural" role="tabpanel">
+            <p class="text-center">{{ lang('Under Development') }}</p>
           </div>
           <div class="tab-pane fade" id="navs-tabs-functional-position-inpassing" role="tabpanel">
             @include('content.employment-status.navs.inpassing-promotion')

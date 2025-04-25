@@ -65,7 +65,7 @@
               <input type="hidden" id="method-academic">
               <div class="mb-3">
                 <label for="name" class="form-label">{{ lang('Name') }} <span class="text-danger">*</span></label>
-                <input type="text" class="form-control" id="name-academic" name="name" placeholder="Example : Expert Assistant" oninput="this.value = this.value.toUpperCase()">
+                <input type="text" class="form-control" id="name-academic" name="name" placeholder="Example : Expert Assistant" oninput="this.value = this.value.toUpperCase()" autocomplete="off">
               </div>
               <div class="mb-3">
                 <label for="employeeType" class="form-label">{{ lang('Employee Classification') }} <span class="text-danger">*</span></label>
@@ -77,7 +77,7 @@
               </div>
               <div class="mb-3">
                 <label for="abbreviation" class="form-label">{{ lang('Abbreviation') }}</label>
-                <input class="form-control" id="abbreviation-academic" name="abbreviation" placeholder="Example : AA" oninput="this.value = this.value.toUpperCase()">
+                <input class="form-control" id="abbreviation-academic" name="abbreviation" placeholder="Example : AA" oninput="this.value = this.value.toUpperCase()" autocomplete="off">
               </div>
               <div class="mb-3">
                 <label for="description" class="form-label">{{ lang('Description') }}</label>
@@ -86,9 +86,7 @@
               <div class="mb-3 number-input">
                 <label for="level" class="form-label">{{ lang('Level') }}</label>
                 <div class="input-group" style="max-width: 160px;">
-                  <button class="btn btn-outline-light shadow-none" id="btn-tier-minus" type="button"><i class="fa-solid fa-minus"></i></button>
-                  <input type="number" class="form-control tier-academic" id="level-academic" name="tier" readonly value="0">
-                  <button class="btn btn-outline-light" id="btn-tier-plus" type="button"><i class="fa-solid fa-plus"></i></button>
+                  <input type="number" class="form-control" id="level-academic" name="tier" value="0">
                 </div>
               </div>
               <div class="mb-3">
