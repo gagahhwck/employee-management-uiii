@@ -132,7 +132,7 @@
           @endphp
           <tr>
             <td>{{ no($response,$loop) }}</td>
-            <td>{{ $item->nama.' - '.$item->golongan }}</td>
+            <td>{{ $item->nama }}</td>
             <td>{{ $item->jabatan }}</td>
             <td>
               @if ($item->url_pdf_signed)
@@ -141,9 +141,9 @@
                 -
               @endif
             </td>
-            <td class="text-end">{{'Rp. '. number_format($income, 0, ',', '.') }}</td>
-            <td class="text-end">{{'Rp. '. number_format($deduction, 0, ',', '.') }}</td>
-            <td class="text-end">{{'Rp. '. number_format($total, 0, ',', '.') }}</td>
+            <td class="text-end">{{number_format($income, 0, ',', '.') }}</td>
+            <td class="text-end">{{number_format($deduction, 0, ',', '.') }}</td>
+            <td class="text-end">{{number_format($total, 0, ',', '.') }}</td>
             <td>
               <button class="btn info-payroll" data-id="{{ $item->id }}"><i class="text-info fa-solid fa-circle-info"></i></button>
             </td>
@@ -159,7 +159,7 @@
   <div class="modal-dialog modal-xl">
       <div class="modal-content">
         <div class="modal-header">
-          <h5>{{ lang('Add Evidance') }}</h5>
+          <h5>{{ lang('Detail') }}</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <div class="modal-body">
