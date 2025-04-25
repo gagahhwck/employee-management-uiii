@@ -26,14 +26,24 @@
           Swal.close();
           $('#payrollComponent').modal('show');
           let data = res.data;
-          console.log(data);
+          let pendapatan = 0;
+          let potongan = 0;
+          let total = 0;
           $('#result').html('');
           data.forEach(function(item){
+            if (item.tipe_gaji_id == 1) {
+              pendapatan += item.nominal;
+            }
+            if (item.tipe_gaji_id == 2) {
+              potongan += item.nominal;
+            }
+            total = pendapatan - potongan;
             $('#result').append(`
               <tr>
                 <td>${item.keterangan}</td>
                 <td>${item.tipe_gaji.nama}</td>
                 <td class="text-end">${numberFormat(item.nominal, 0, ',', '.')}</td>
+                <td colspan="2" class="text-end">${numberFormat(total, 0, ',', '.')}</td>
               </tr>
             `);
           });
