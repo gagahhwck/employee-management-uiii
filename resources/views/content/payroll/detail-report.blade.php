@@ -43,7 +43,10 @@
                 <td>${item.keterangan}</td>
                 <td>${item.tipe_gaji.nama}</td>
                 <td class="text-end">${numberFormat(item.nominal, 0, ',', '.')}</td>
-                <td colspan="2" class="text-end">${numberFormat(total, 0, ',', '.')}</td>
+              </tr>
+              <tr>
+                <td colspan="2" class="text-end"><strong>{{ lang('Total') }}</strong></td>
+                <td class="text-end"><strong>${numberFormat(total, 0, ',', '.')}</strong></td>
               </tr>
             `);
           });
