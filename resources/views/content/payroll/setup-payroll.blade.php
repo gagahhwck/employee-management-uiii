@@ -531,7 +531,7 @@ $('document').ready(function(){
               <td class="p-0 text-center">
                 <a class="btn px-1" href="{{ route('payroll.detail-payroll', $item->id) }}" data-bs-toggle="tooltip" title="{{ lang('detail periode') }}"><i class="text-info fa-solid fa-circle-info"></i></a>
                 @permission('periode-penggajian-delete')
-                <button class="btn px-1 remove" data-bs-toggle="tooltip" title="{{ lang('Delete Periode') }}" data-url="{{ api_url('/periode-penggajian/' . $item->id) }}"><i class="text-danger fa-solid fa-trash"></i></button>
+                <button class="btn px-1 remove" data-bs-toggle="tooltip" title="{{ lang('Delete Periode') }}" data-url="{{ api_url('/periode-penggajian/' . $item->id) }}" {{ in_array($item->status, [0, 1, 8]) ? '' : 'disabled' }}><i class="text-danger fa-solid fa-trash"></i></button>
                 @endpermission
               </td>
             </tr>
