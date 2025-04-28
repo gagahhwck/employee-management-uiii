@@ -359,8 +359,7 @@
     $('#send-slip').click(function(){
       let periode_penggajian_id = $(this).data('periode_penggajian_id');
       let finance_code = $(this).data('finance_code');
-      if (finance_code == 'KTU.WR.PKPU') {
-        Swal.fire({
+      Swal.fire({
           title: "Are you sure?",
           text: "You won't be able to revert this!",
           icon: "warning",
@@ -387,7 +386,7 @@
                     const formData = new FormData();
                     formData.append('id', periode_penggajian_id);
                     formData.append('periode', periode);
-                    formData.append('status', 8);
+                    formData.append('status', 6);
                     return fetch($(form).data('url'), {
                             method: 'POST',
                             headers: {
@@ -422,15 +421,6 @@
               });
           }
         });
-      } else {
-        Swal.fire({
-          position: "center",
-          icon: "danger",
-          title: "You are not authorized to send payment slip",
-          showConfirmButton: false,
-          timer: 1500
-        });
-      }
     });
 
     $('.signEach').click(function(){
@@ -759,7 +749,7 @@
               </div>
               <div>
                 <button class="btn btn-sm btn-label-success" id="sign-slip" type="button" data-url="{{ api_url('/periode-penggajian') }}" data-finance_code="{{ session('user')->mapping_employee_user?->employee?->position_history?->position?->code }}" data-periode_penggajian_id="{{ $reports->data[0]->periode_penggajian_id ?? '' }}">{{ lang('Sign').' '.lang('payment slip') }}</button>
-                <button class="btn btn-sm btn-success" id="send-slip" type="button" data-url="{{ api_url('/periode-penggajian') }}" data-finance_code="{{ session('user')->mapping_employee_user?->employee?->position_history?->position?->code }}" data-periode_penggajian_id="{{ $reports->data[0]->periode_penggajian_id ?? '' }}">{{ lang('Blast').' '.lang('payment slip') }}</button>
+                <button class="btn btn-sm btn-success" id="send-slip" type="button" data-url="{{ api_url('/periode-penggajian') }}" data-periode_penggajian_id="{{ $reports->data[0]->periode_penggajian_id ?? '' }}">{{ lang('Blast').' '.lang('payment slip') }}</button>
               </div>
             </div>
             <div class="table-responsive">
