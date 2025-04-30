@@ -47,7 +47,7 @@ class AttendanceController extends Controller
 
     public function employee_present(Request $request)
     {
-      $response = json_decode(http_request('get', '/presents', array_merge(['include' => 'user.mapping_employee_user.employment_status_history'],$request->all())));
+      $response = json_decode(http_request('get', '/presents', array_merge(['include' => 'user.mapping_employee_user.employment_status_history,present_status'],$request->all())));
       return view('content.attendance.employee-present', compact('response'));
     }
 
