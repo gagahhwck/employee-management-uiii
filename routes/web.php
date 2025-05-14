@@ -23,6 +23,7 @@ use App\Http\Controllers\EmployeeDataApprovalController;
 use App\Http\Controllers\StructurOrganizationController;
 use App\Http\Controllers\ManageEmployeeDocumentController;
 use App\Http\Controllers\ManagementDocumentTypeController;
+use App\Http\Controllers\ManagementLecturerController;
 use App\Http\Controllers\PersonalEmployeeDocumentController;
 use App\Http\Controllers\SAMLController;
 
@@ -65,6 +66,8 @@ Route::group(['middleware' => ['web', 'auth']], function () {
   Route::get('/mapping-employee-user/{email}', [ManagementEmployeeController::class, 'mapping_employee_user'])->name('mapping-employee-user');
   Route::get('/employee-recap', [ManagementEmployeeController::class, 'export'])->name('employees.export');
   Route::get('/data-pegawai/cv-pegawai/{id}', [ManagementEmployeeController::class, 'cv_employee'])->name('employee-data.cv-employee');
+
+  Route::resource('data-dosen', ManagementLecturerController::class)->name('index', 'lecturer-data');
 
   Route::resource('/data-pribadi-pegawai', PersonalEmployeeController::class)->name("index", "employee-data.personal");
   Route::get('/print-cv/{id}', [PersonalEmployeeController::class, 'print_cv'])->name('employee-data.print-cv');
