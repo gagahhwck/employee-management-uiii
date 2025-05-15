@@ -167,7 +167,7 @@
             data-tipe_gaji_id="{{ $item->tipe_gaji_id }}"
             data-persentase="{{ number_format($item->persentase_gaji, 0, '', '') }}"
             data-desc="{!! $item->keterangan !!}"
-            value="{{ $item->nominal == '.00' ? '' : number_format($item->nominal, 0, ',', '.') }}" class="edit form-control text-end" {{ in_array($penggajian->status, [0, 1]) ? '' : 'readonly' }}>
+            value="{{ $item->nominal == '.00' ? '' : number_format($item->nominal, 0, ',', '.') }}" class="edit form-control text-end">
           </td>
         </tr>
         @endforeach
