@@ -190,8 +190,7 @@
               <table class="table table-bordered table-striped table-hover" >
                   <thead>
                       <tr>
-                          <th>{{ lang('NRP') }}</th>
-                          <th>{{ lang('Name') }}</th>
+                          <th>{{ lang('Employee') }}</th>
                           <th><a class="th-link text-body" href="#" data-sort="present_status_id">{{ lang('Status') }}</a></th>
                           <th><a class="th-link text-body" href="#" data-sort="check_in">{{ lang('Check In') }}</a></th>
                           <th><a class="th-link text-body" href="#" data-sort="check_out">{{ lang('Check Out') }}</a></th>
@@ -201,8 +200,19 @@
                   <tbody>
                       @forelse ($response->data as $present)
                         <tr>
-                          <td><a href="{{ $present->user ? route('presents.user', $present->user->username) : '' }}">{{ $present->user->mapping_employee_user?->employment_status_history?->employee_identify_number ?? '-' }}</a></td>
-                          <td>{{ $present->user->name }}</td>
+                          <td>
+                              <div class="d-inline-flex">
+                                  <a href="{{ $present->photo_url ?? 'https://sso.uiii.ac.id/storage/noavatar.png' }}" data-fancybox class="avatar me-3">
+                                      <img alt="Image placeholder" src="{{ $present->photo_url ?? 'https://sso.uiii.ac.id/storage/noavatar.png' }}" class="rounded-circle" style="object-fit:cover; object-position: top">
+                                  </a>
+                                  <div>
+                                      <a class="mb-0" href="{{ $present->user ? route('presents.user', $present->user->username) : '' }}" title="Click to Detail" data-bs-toggle="tooltip">
+                                          {{ $present->user->name }}
+                                      </a>
+                                      <div class="name mb-0 text-muted" style="font-size: 10pt">{{ $present->user->mapping_employee_user?->employment_status_history?->employee_identify_number ?? '-' }}</div>
+                                  </div>
+                              </div>
+                          </td>
                           <td>{{ $present->present_status->name ?? "" }}</td>
                           @if ($present->check_in)
                               <td>
