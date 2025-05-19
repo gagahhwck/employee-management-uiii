@@ -195,19 +195,33 @@
           <tbody>
               @forelse ($data->presents as $present)
                   <tr>
-                      <td>{{ hari(date('N', strtotime($present->date))) }},
-                          {{ tgl($present->date) }}</td>
+                      <td>
+                          <div class="d-inline-flex">
+                              <a href="{{ $present->photo_url ? minio_url($present->photo_url) : 'https://sso.uiii.ac.id/storage/noavatar.png' }}" data-fancybox class="avatar me-3">
+                                  <img alt="Image placeholder" src="{{ $present->photo_url ? minio_url($present->photo_url) : 'https://sso.uiii.ac.id/storage/noavatar.png' }}" class="rounded-circle" style="object-fit:cover; object-position: top">
+                              </a>
+                              <div class="align-self-center">
+                                  {{ hari(date('N', strtotime($present->date))) }}, {{ tgl($present->date) }}
+                              </div>
+                          </div>
+                      </td>
                       <td>{{ $present->present_status->name }}</td>
                       @if ($present->check_in)
-                          <td>{{ date('H:i:s', strtotime($present->check_in)) }}</td>
+                          <td>
+                              <a target="_blank" href="https://www.google.com/maps/search/?api=1&query={{ str_replace('[', '', str_replace(']','', $present->point_check_in)) }}">
+                                {{ date('H:i:s', strtotime($present->check_in)) }}
+                              </a>
+                          </td>
                       @else
                           <td>-</td>
                       @endif
-                      @if ($present->check_out)
-                          <td>{{ date('H:i:s', strtotime($present->check_out)) }}</td>
+                      @if($present->check_out)
                           <td>
-                              {{ $present->working_hours_frmtd }}
+                              <a target="_blank" href="https://www.google.com/maps/search/?api=1&query={{ str_replace('[', '', str_replace(']','', $present->point_check_out)) }}">
+                                {{ date('H:i:s', strtotime($present->check_out)) }}
+                              </a>
                           </td>
+                          <td>{{ $present->working_hours_frmtd }}</td>
                       @else
                           <td>-</td>
                           <td>-</td>

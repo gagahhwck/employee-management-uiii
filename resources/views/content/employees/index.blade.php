@@ -188,8 +188,7 @@
         <table class="table table-hover table-striped">
           <thead class="table-dark">
             <tr>
-              <th>{{ lang('NRP') }}</th>
-              <th>{{ lang('Fullname') }}</th>
+              <th>{{ lang('Employee') }}</th>
               <th>{{ lang('Employee Classification Detail') }}</th>
               <th>{{ lang('Periode of Employment') }}</th>
               <th>{{ lang('Age') }}</th>
@@ -203,8 +202,19 @@
                 $work_start_date = Carbon\Carbon::parse($item->work_start_date)->diff(Carbon\Carbon::now());
             @endphp
             <tr>
-              <td>{{ $item->employment_status_history->employee_identify_number ?? '-' }}</td>
-              <td>{{ $item->fullname }}</td>
+              <td>
+                  <div class="d-inline-flex">
+                      <a href="{{ $item->photo_url ?? 'https://sso.uiii.ac.id/storage/noavatar.png' }}" data-fancybox class="avatar me-3">
+                          <img alt="Image placeholder" src="{{ $item->photo_url ?? 'https://sso.uiii.ac.id/storage/noavatar.png' }}" class="rounded-circle" style="object-fit:cover; object-position: top">
+                      </a>
+                      <div>
+                          <a class="mb-0" href="{{ route('data-pegawai.show', $item->identity_card_number) }}" title="Click to Detail" data-bs-toggle="tooltip">
+                              {{ $item->fullname }}
+                          </a>
+                          <div class="name mb-0 text-muted" style="font-size: 10pt">{{ $item->employment_status_history->employee_identify_number ?? '-' }}</div>
+                      </div>
+                  </div>
+              </td>
               <td>{{ $item->employment_status_history->employment_status->detail_name ?? '-' }}</td>
               <td>{{ $work_start_date?->y .' '.lang('Year').' '.$work_start_date?->m.' '.lang('Month').' '.$work_start_date?->d.' '.lang('Day') }}</td>
               <td>{{ Carbon\Carbon::parse($item->birth_date)->diff(Carbon\Carbon::now())->y }}</td>
