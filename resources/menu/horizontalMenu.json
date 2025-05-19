@@ -20,6 +20,13 @@
           "url": "/performance-reports/approval"
       },
       {
+        "name": "Lecturer Data",
+        "icon": "menu-icon tf-icons fas fa-user-graduate",
+        "slug": "employee-data",
+        "permission": "lecturer-list",
+        "url" : "/data-dosen"
+      },
+      {
           "name": "Employee Data",
           "icon": "menu-icon tf-icons fas fa-users",
           "slug": "employee-data",

@@ -31,29 +31,36 @@
             }
           ]
       },
-        {
-            "name": "Employee Data",
-            "icon": "menu-icon tf-icons fas fa-users",
-            "slug": "employee-data",
-            "submenu": [{
-                    "name": "Manage Employees",
-                    "slug": "employee-data.data-pegawai",
-                    "permission": "old-admin-sdm",
-                    "url": "/data-pegawai"
-                },
-                {
-                    "name": "Employee Data Approval",
-                    "slug": "employee-data.approval",
-                    "permission": "old-admin-sdm",
-                    "url": "/approval"
-                },
-                {
-                    "name": "Employee Personal Data",
-                    "slug": "employee-data.personal",
-                    "permission": "old-pegawai",
-                    "url": "/data-pribadi-pegawai"
-                }
-            ]
+      {
+        "name": "Lecturer Data",
+        "icon": "menu-icon tf-icons fas fa-user-graduate",
+        "slug": "employee-data",
+        "permission": "old-admin-sdm",
+        "url" : "/data-dosen"
+      },
+      {
+          "name": "Employee Data",
+          "icon": "menu-icon tf-icons fas fa-users",
+          "slug": "employee-data",
+          "submenu": [{
+                  "name": "Manage Employees",
+                  "slug": "employee-data.data-pegawai",
+                  "permission": "old-admin-sdm",
+                  "url": "/data-pegawai"
+              },
+              {
+                  "name": "Employee Data Approval",
+                  "slug": "employee-data.approval",
+                  "permission": "old-admin-sdm",
+                  "url": "/approval"
+              },
+              {
+                  "name": "Employee Personal Data",
+                  "slug": "employee-data.personal",
+                  "permission": "old-pegawai",
+                  "url": "/data-pribadi-pegawai"
+              }
+          ]
         },
         {
             "name": "Financial Employees",
