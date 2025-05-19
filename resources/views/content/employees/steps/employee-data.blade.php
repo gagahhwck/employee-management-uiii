@@ -1,4 +1,4 @@
-<form id="form-personal-data" method="post">
+<form id="form-personal-data" method="post" enctype="multipart/form-data" >
   @csrf
   <div class="text-center">
     <img id="previewImage" src="{{ $data->photo_url ? $data->photo_url : asset(Storage::url('noavatar.png')) }}" alt="{{ $data->photo_url ? $data->photo_url : asset(Storage::url('noavatar.png')) }}" class="img-fluid profile-pic" data-fancybox>
