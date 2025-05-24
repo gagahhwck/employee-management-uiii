@@ -116,12 +116,41 @@
       <p style="text-align:justify ">Application to manage main data for Education Staff and Lecturer employees at the Indonesian International Islamic University. This application includes personal data, employee work location, employment status, personal documents, filling in daily performance reports, and submitting leave and official travel documents. To use this application, we will immediately enter the method.</p>
     </div>
 </div>
-<div class="card">
-  <div class="card-header">
-    <h5 class="card-title">UIII {{ lang('Calendar') }}</h5>
-  </div>
-  <div class="card-body">
-    <div class="app-calendar"></div>
+
+<div class="nav-align-top">
+  <ul class="nav nav-pills mb-3" role="tablist">
+    <li class="nav-item m-1">
+      <button type="button" class="btn btn-dark-primary active" role="tab" data-bs-toggle="tab" data-bs-target="#uiii-calendar" aria-controls="uiii-calendar" aria-selected="false">UIII {{ lang('Calendar') }}</button>
+    </li>
+    @role('Admin OKH')
+      <li class="nav-item m-1">
+        <button type="button" class="btn btn-dark-primary" role="tab" data-bs-toggle="tab" data-bs-target="#attendance" aria-controls="attendance" aria-selected="false">{{ lang('Attendace') }}</button>
+      </li>
+    @endrole
+  </ul>
+  <div class="tab-content p-0 rounded shadow-none" style="border-radius: 10px !important;">
+    <div class="tab-pane fade show active" id="uiii-calendar" role="tabpanel">
+      <div class="card">
+        <div class="card-header">
+          <h5 class="card-title">UIII {{ lang('Calendar') }}</h5>
+        </div>
+        <div class="card-body">
+          <div class="app-calendar"></div>
+        </div>
+      </div>
+    </div>
+    @role('Admin OKH')
+      <div class="tab-pane fade" id="attendance" role="tabpanel">
+        <div class="card">
+          <div class="card-header">
+            <h5 class="card-title">{{ lang('Attendance') }}</h5>
+          </div>
+          <div class="card-body">
+            @include('content.attendance.card')
+          </div>
+        </div>
+      </div>
+    @endrole
   </div>
 </div>
 
