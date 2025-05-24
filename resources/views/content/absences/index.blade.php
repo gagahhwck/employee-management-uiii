@@ -184,7 +184,7 @@
                                 @php
                                     use Illuminate\Support\Str;
                                 @endphp
-                                <td class="align-middle" style="text-wrap: wrap">{!! str::limit($item->reason,300,'...') !!}</td>
+                                <td class="align-middle" style="text-wrap: wrap">{!! Str::limit($item->reason, 300, '...') !!}</td>
                                 <td class="align-middle text-center" style="text-wrap: wrap">
                                     <a href="#modal-status" class="status" data-url="{{ api_url("/absents/$item->id") }}">{!! $item->status_display !!}</a>
                                 </td>
