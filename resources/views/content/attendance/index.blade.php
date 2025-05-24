@@ -35,6 +35,8 @@
                 $("#embed-pdf").attr('src', '');
             });
             ajax_remove('.remove', response => location.reload());
+
+            sort_table();
         });
     </script>
 @endsection
@@ -78,8 +80,8 @@
               <thead class="table-dark">
                   <tr>
                       <th>{{ lang('NRP') }}</th>
-                      <th>{{ lang('Name') }}</th>
-                      <th>{{ lang('status') }}</th>
+                      <th><a class="th-link" href="#" data-sort="name"></a>{{ lang('Name') }}</th>
+                      <th><a class="th-link" href="#" data-sort="status">{{ lang('status') }}</a></th>
                       <th>{{ lang('Check In') }}</th>
                       <th>{{ lang('Check Out') }}</th>
                       <th>{{ lang('working Count') }}</th>
