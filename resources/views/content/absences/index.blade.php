@@ -80,6 +80,8 @@
                     $("#modal-status-body").html(html);
                 });
             });
+
+            data_sort();
         });
     </script>
 @endsection
@@ -136,7 +138,7 @@
                             </th>
                             <th class="align-middle text-center">{{ lang('Total Day') }}</th>
                             <th class="align-middle">{{ lang('Reason') }}</th>
-                            <th class="align-middle text-center">{{ lang('Status') }}</th>
+                            <th class="align-middle text-center"><a class="th-link" href="#" data-sort="status">{{ lang('Status') }}</a></th>
                             <th class="align-middle text-center">{{ lang('Action') }}</th>
                             <th class="align-middle text-center">
                                 <a href="#" class="th-link" data-sort="created_at">{{ lang('Created At') }}</a>
@@ -179,7 +181,7 @@
                                 <td class="align-middle text-center">
                                     {{ day_work($item->date_start, $item->date_end) }}
                                 </td>
-                                <td class="align-middle" style="text-wrap: wrap">{{ $item->reason }}</td>
+                                <td class="align-middle" style="text-wrap: wrap">{!! str::limit($item->reason,300,'...') !!}</td>
                                 <td class="align-middle text-center" style="text-wrap: wrap">
                                     <a href="#modal-status" class="status" data-url="{{ api_url("/absents/$item->id") }}">{!! $item->status_display !!}</a>
                                 </td>
