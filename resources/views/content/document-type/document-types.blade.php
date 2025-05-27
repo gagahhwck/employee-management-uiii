@@ -136,7 +136,9 @@
     <div>
       <div class="input-group">
         <input class="form-control searching" type="text" placeholder="{{ lang('Search') }}">
+        @permission('ema.admin-document-type-create')
         <button class="btn btn-primary add-type" data-bs-toggle="modal" data-bs-target="#documentTypeModal"><i class="fa-solid fa-plus"></i> {{ lang('Add Data') }}</button>
+        @endpermission
       </div>
     </div>
   </div>
@@ -157,6 +159,7 @@
               <td>{{ $item->category_name }}</td>
               <td>{{ $item->type_name }}</td>
               <td>{{ date('d F Y H:i:s', strtotime($item->created_at)) }}</td>
+              @permission('ema.admin-document-type-edit')
               <td class="p-0 text-center">
                 <button class="btn px-1 edit-type"
                 data-bs-target="#documentTypeModal"
@@ -169,6 +172,7 @@
                 data-desc="{{ $item->description }}"
                 title="{{ lang('Edit Periode') }}"><i class="text-warning fa-solid fa-pen-to-square"></i></button>
               </td>
+              @endpermission
             </tr>
           @endforeach
         </tbody>

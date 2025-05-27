@@ -4,9 +4,11 @@
   </div>
   <form>
       <div class="input-group">
+        @permission('ema.admin-academic-position-create')
           <button type="button" class="btn btn-sm btn-primary ms-2 add-position-academic" data-url="/fa3f29de97ad421f9bee898dbe692850">
               <i class="fas fa-plus"></i> {{ lang('Add Academic Position') }}
           </button>
+        @endpermission
       </div>
   </form>
 </div>
@@ -27,6 +29,7 @@
               <td>{{ $item->name }}</td>
               <td>{{ $item->employeetypename }}</td>
               <td class="text-center">{!! $item->activestatus == '1' ? '<span class="badge bg-success">Active</span>' : '<span class="badge bg-danger">Non-Active</span>' !!}</td>
+              @permission('ema.admin-academic-position-edit')
               <td>
                   <button class="btn edit-position-academic"
                   data-url="/3f9f135303ff775ff147f49049e6ff36"
@@ -41,6 +44,7 @@
                     <i class="text-warning fas fa-pen"></i>
                   </button>
               </td>
+              @endpermission
           </tr>
       @empty
           <tr>

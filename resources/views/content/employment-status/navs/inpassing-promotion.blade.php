@@ -4,12 +4,14 @@
   </div>
   <form>
       <div class="input-group">
+        @permission('ema.admin-inpassing-promotion-create')
           <button type="button" class="btn btn-sm btn-primary add-promotion" data-url="/d0a3bab26658a2b6b6b383bd509d5f44">
               <i class="fas fa-plus"></i> {{ lang('Add Inpassing') }}
           </button>
           <a class="btn btn-sm btn-outline-secondary" href="{{ route('payroll.configuration.income-reference') }}">
               {{ lang('View').' '.lang('Inpassing').' '.lang('References') }}
           </a>
+        @endpermission
       </div>
   </form>
 </div>
@@ -33,7 +35,8 @@
               <td>{{ $item->employmentfunctionname }}</td>
               <td class="text-center">{!! $item->rankactivestatus == '1' ? '<span class="badge bg-success">Active</span>' : '<span class="badge bg-danger">Non-Active</span>' !!}</td>
               <td>
-                <button class="btn edit-promotion"
+                @permission('ema.admin-inpassing-promotion-edit')
+                  <button class="btn edit-promotion"
                 data-url="/2b3f3b26fd2f7cd2ffcac5aa21a0226d"
                 data-id="{{ $item->rankid }}"
                 data-rankname="{{ $item->rankname }}"
@@ -48,6 +51,7 @@
                     <i class="text-warning fas fa-pen"></i>
                 </button>
               </td>
+              @endpermission
           </tr>
       @empty
           <tr>

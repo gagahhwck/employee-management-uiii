@@ -44,7 +44,9 @@
         <form onchange="this.submit()">
           <input type="text" name="q" id="q" class="form-control" placeholder="{{ lang('Search') }}" value="{{ request('q') }}">
         </form>
+        @permission('ema.admin-attendance-configuration-create')
         <a class="btn btn-primary" href="{{ route('attendance.configuration.create') }}"><i class="fa-solid fa-plus"></i></a>
+        @endpermission
       </div>
     </div>
   </div>
@@ -75,8 +77,12 @@
           <td>{{ $setting->is_wfa == '0' ? 'WFO' : 'WFA' }}</td>
           <td>{{ number_format($setting->food_money) }}</td>
           <td>
+            @permission('ema.admin-attendance-configuration-edit')
             <a class="btn px-1" href="{{ route('attendance.configuration.edit', $setting->id) }}"><i class="text-warning fa-solid fa-pen-to-square"></i></a>
+            @endpermission
+            @permission('ema.admin-attendance-configuration-delete')
             <button class="btn px-1 delete-config" data-url="{{ api_url('/setting-present/'.$setting->id) }}"><i class="text-danger fa-solid fa-trash"></i></button>
+            @endpermission
           </td>
         </tr>
         @empty

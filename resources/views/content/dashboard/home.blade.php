@@ -126,16 +126,21 @@
 <div class="nav-align-top">
   <ul class="nav nav-pills mb-3" role="tablist">
     <li class="nav-item m-1">
-      <button type="button" class="btn btn-dark-primary active" role="tab" data-bs-toggle="tab" data-bs-target="#uiii-calendar" aria-controls="uiii-calendar" aria-selected="false">UIII {{ lang('Calendar') }}</button>
+      <button type="button" class="btn btn-dark-primary {{ request('tab') == 'calendar' ? 'active' : '' }}" role="tab" data-bs-toggle="tab" data-bs-target="#uiii-calendar" aria-controls="uiii-calendar" aria-selected="false">UIII {{ lang('Calendar') }}</button>
     </li>
-    @role('Admin OKH')
+    @permission('ema.admin-employee-attendence')
       <li class="nav-item m-1">
-        <button type="button" class="btn btn-dark-primary" role="tab" data-bs-toggle="tab" data-bs-target="#attendance" aria-controls="attendance" aria-selected="false">{{ lang('Attendace') }}</button>
+        <button type="button" class="btn btn-dark-primary {{ request('tab') == 'attendance' ? 'active' : '' }}" role="tab" data-bs-toggle="tab" data-bs-target="#attendance" aria-controls="attendance" aria-selected="false">{{ lang('Attendance') }}</button>
       </li>
-    @endrole
+    @endpermission
+    @permission('ema.admin-reminder-status')
+      <li class="nav-item m-1">
+        <button type="button" class="btn btn-dark-primary {{ request('tab') == 'reminder' ? 'active' : '' }}" role="tab" data-bs-toggle="tab" data-bs-target="#remider-status" aria-controls="remider-status" aria-selected="false">{{ lang('Reminder Status') }}</button>
+      </li>
+    @endpermission
   </ul>
   <div class="tab-content p-0 rounded shadow-none" style="border-radius: 10px !important;">
-    <div class="tab-pane fade show active" id="uiii-calendar" role="tabpanel">
+    <div class="tab-pane fade {{ request('tab') == 'calendar' ? 'show active' : '' }}" id="uiii-calendar" role="tabpanel">
       <div class="card">
         <div class="card-header">
           <h5 class="card-title">UIII {{ lang('Calendar') }}</h5>
@@ -145,18 +150,30 @@
         </div>
       </div>
     </div>
-    @role('Admin OKH')
-      <div class="tab-pane fade" id="attendance" role="tabpanel">
+    @permission('ema.admin-employee-attendence')
+      <div class="tab-pane fade {{ request('tab') == 'attendence' ? 'show active' : '' }}" id="attendance" role="tabpanel">
         <div class="card">
           <div class="card-header">
-            <h5 class="card-title">{{ lang('Attendance') }}</h5>
+            <h5 class="card-title">{{ lang('Attendence') }}</h5>
           </div>
           <div class="card-body">
             @include('content.attendance.card')
           </div>
         </div>
       </div>
-    @endrole
+    @endpermission
+    @permission('ema.admin-reminder-status')
+      <div class="tab-pane fade {{ request('tab') == 'reminder-status' ? 'show active' : '' }}" id="remider-status" role="tabpanel">
+        <div class="card">
+          <div class="card-header">
+            <h5 class="card-title">{{ lang('Attendence') }}</h5>
+          </div>
+          <div class="card-body">
+            @include('content.attendance.card')
+          </div>
+        </div>
+      </div>
+    @endpermission
   </div>
 </div>
 

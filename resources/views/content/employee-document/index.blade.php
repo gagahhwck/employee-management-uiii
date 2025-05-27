@@ -57,7 +57,9 @@
     <div>
       <form>
         <div class="input-group">
+          @permission('ema.admin-employee-document-approval')
           <button class="btn btn-sm btn-success" id="approvalData" type="button" data-user="{{ session('user')->email }}">{{ lang('Approve All') }}</button>
+          @endpermission
           <button class="btn btn-sm btn-secondary" id="filterBtn" type="button">{{ lang('Filter') }}</button>
         </div>
       </form>
@@ -147,15 +149,17 @@
           <td class="text-center">{!! $item->approval_final_status == null ? '<span class="badge bg-secondary"><i class="fa-solid fa-minus"></i></span>' : ($item->approval_final_status == 1 ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>') !!}</td>
           <td>
             <a class="btn view-document px-2" href="{{ $item->url }}" data-fancybox><i class="text-secondary fa-solid fa-file"></i></a>
+            @permission('ema.admin-employee-document-edit')
             <button class="btn detail-document px-0"
-            data-identity="{{ $item->employee_identity_number }}"
-            data-doc_category_id="{{ $item->document_category_id }}"
-            data-doc_type_id="{{ $item->document_type_id }}"
-            data-permission="{{ hasPermission('old-admin-sdm') ? 1 : 0 }}"
-            data-bs-toggle="tooltip"
-            title="{{ lang('Detail') }}">
-              <i class="text-info fas fa-info-circle"></i>
+              data-identity="{{ $item->employee_identity_number }}"
+              data-doc_category_id="{{ $item->document_category_id }}"
+              data-doc_type_id="{{ $item->document_type_id }}"
+              data-permission="{{ hasPermission('old-admin-sdm') ? 1 : 0 }}"
+              data-bs-toggle="tooltip"
+              title="{{ lang('Detail') }}">
+            <i class="text-info fas fa-info-circle"></i>
             </button>
+            @endpermission
           </td>
         </tr>
         @empty
