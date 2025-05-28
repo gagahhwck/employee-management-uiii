@@ -103,7 +103,6 @@
 
       $(document).ready(function() {
         let workLocationId = @json($personal->worklocationid);
-        console.log(workLocationId);
         table_datatable('#table-position-history');
 
         $('.detail-position').click(function(){
