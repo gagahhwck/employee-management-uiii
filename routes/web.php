@@ -149,6 +149,6 @@ Route::group(['middleware' => ['web', 'auth']], function () {
 
   Route::get('/manage-dokumen-pribadi', [PersonalEmployeeDocumentController::class, 'index'])->name('index', 'employee-document.manage-dokumen-pribadi.index')->middleware('permission:ema.personal-document');
 
-  Route::get('/kelola-pemberhentian', [DischargeManagementController::class, 'index'])->name('discharge.manage')->middleware('permission:ema.admin-discharge');
-  Route::get('/riwayat-pemberhentian', [DischargeManagementController::class, 'history'])->name('discharge.history');
+  Route::get('/kelola-pemberhentian', [DischargeManagementController::class, 'index'])->name('discharge.manage')->middleware('permission:ema.employee-discharge');
+  Route::get('/riwayat-pemberhentian', [DischargeManagementController::class, 'history'])->name('discharge.history')->middleware('permission:ema.admin-discharge-data');
 });
