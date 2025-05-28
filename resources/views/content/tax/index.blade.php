@@ -386,7 +386,7 @@
                     const formData = new FormData();
                     formData.append('id', periode_penggajian_id);
                     formData.append('periode', periode);
-                    formData.append('status', 6);
+                    formData.append('status', 8);
                     return fetch($(form).data('url'), {
                             method: 'POST',
                             headers: {
