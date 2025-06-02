@@ -271,13 +271,13 @@
                 {
                     "name": "Attendence Problem",
                     "slug": "attendence.problem",
-                    "permission": "ema.admin-attendence-problem",
+                    "permission": "ema.employee-attendence-problem",
                     "url": "/laporan-aplikasi-bermasalah"
                 },
                 {
                     "name": "Attendence Approval/Problem",
                     "slug": "attendence.approval",
-                    "permission": "ema.admin-absent-approval",
+                    "permission": "ema.employee-absent-approval",
                     "url": "/persetujuan-ketidakhadiran"
                 },
                 {
