@@ -62,7 +62,9 @@
               </div>
             </div>
           </div>
-          <div id="approval-scope" class="d-none">
+          {{-- admin --}}
+          @permission('ema.admin-employee-document-approval')
+          <div>
             <div class="mb-1">
               <label class="form-label">{{ lang('Approval').' '.lang('Status') }}</label>
               <select class="form-select" name="approvalstatus" id="approvalDocumentStatus">
@@ -76,7 +78,9 @@
               <textarea class="form-control" name="approvalcomment" id="approvalDocumentComment"></textarea>
             </div>
           </div>
-          <div id="approval-info" class="d-none">
+          @endpermission
+          {{-- end admin --}}
+          <div>
             <div class="row">
               <div class="col-md-6">
                 <div class="mb-1">
@@ -102,9 +106,11 @@
             </div>
           </div>
         </div>
+        @permission('ema.admin-employee-document-approval')
         <div class="modal-footer">
           <button class="btn btn-sm btn-primary" id="btnSubmit">{{ lang('Submit') }}</button>
         </div>
+        @endpermission
       </form>
     </div>
   </div>
