@@ -271,7 +271,6 @@
                 {
                     "name": "Attendence Problem",
                     "slug": "attendence.problem",
-                    "permission": "ema.employee-attendence-problem",
                     "url": "/laporan-aplikasi-bermasalah"
                 },
                 {
