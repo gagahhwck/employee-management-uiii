@@ -93,10 +93,14 @@
             $('#classificationModal').modal('show');
           } else {
             Swal.close();
+            $('#classificationDocument').removeClass('d-none');
+            $('#classificationDocument').attr('href', '');
             $('#classificationModal').modal('show');
           }
         }).fail(function() {
           Swal.close();
+          $('#classificationDocument').removeClass('d-none');
+          $('#classificationDocument').attr('href', '');
           $('#classificationModal').modal('show');
         });
         $('#employmentStatusHistoryId').val(data.employmentstatushistoryid);
@@ -929,11 +933,13 @@
                 <td>{!! $item->approvalstatus === null ? '<span class="badge bg-secondary">-</span>' : ($item->approvalstatus == '1' ? '<span class="badge bg-success">Approved</span>' : ($item->approvalstatus == '0' ? '<span class="badge bg-danger">Decline</span>' : '')) !!}</td>
                 <td>{!! $item->activestatus === null ? '<span class="badge bg-secondary">-</span>' : ($item->activestatus == '1' ? '<span class="badge bg-success">Active</span>' : '<span class="badge bg-danger">Not Active</span>') !!}</td>
                 <td>
+                  @permission('ema.admin-status-classification-edit')
                   <button class="btn edit-classification"
                   data-employee_identity="{{ $item->employeeidentitynumber }}"
                   data-status_history_id="{{ $item->employmentstatushistoryid }}">
                     <i class="text-info fa-solid fa-info-circle"></i>
                   </button>
+                  @endpermission
                 </td>
               </tr>
               @endforeach
@@ -942,12 +948,14 @@
         </div>
         <div class="tab-pane fade" id="functional-position" role="tabpanel">
           <div class="text-end">
+            @permission('ema.admin-functional-position-create')
             <button class="btn btn-sm btn-success" id="add-functional"
             data-employee_identity="{{ $personal->employee_identity_number }}"
             data-employee_identify="{{ $personal->identify_number }}"
             data-employee_name="{{ $personal->name }}">
               <i class="fa-solid fa-plus"></i> {{ lang('Add Data') }}
             </button>
+            @endpermission
           </div>
           <table class="table table-bordered" id="academic-table">
             <thead class="table-dark">
@@ -973,11 +981,13 @@
                 <td>{!! $item->approvalstatus === null ? '<span class="badge bg-secondary">-</span>' : ($item->approvalstatus == '1' ? '<span class="badge bg-success">Approved</span>' : '<span class="badge bg-danger">Decline</span>') !!}</td>
                 <td>{!! $item->activestatus === null ? '<span class="badge bg-secondary">-</span>' : ($item->activestatus == '1' ? '<span class="badge bg-success">Active</span>' : '<span class="badge bg-danger">Not Active</span>') !!}</td>
                 <td>
+                  @permission('ema.admin-functional-position-edit')
                   <button class="btn edit-functional"
                   data-employee_identity="{{ $item->employeeidentitynumber }}"
                   data-functional_history_id="{{ $item->employmentfunctionhistoryid }}">
                     <i class="text-info fa-solid fa-info-circle"></i>
                   </button>
+                  @endpermission
                 </td>
               </tr>
               @endforeach
@@ -986,12 +996,14 @@
         </div>
         <div class="tab-pane fade" id="inpassing-promotion" role="tabpanel">
           <div class="text-end">
+            @permission('ema.admin-inpassing-promotion-create')
             <button class="btn btn-sm btn-success" id="add-inpassing"
               data-employee_identity="{{ $personal->employee_identity_number }}"
               data-employee_identify="{{ $personal->identify_number }}"
               data-employee_name="{{ $personal->name }}" >
                 <i class="fa-solid fa-plus"></i> {{ lang('Add Data') }}
             </button>
+            @endpermission
           </div>
           <table class="table table-bordered" id="inpassing-table">
             <thead class="table-dark">
@@ -1015,11 +1027,13 @@
                 <td>{!! $item->approvalstatus === null ? '<span class="badge bg-secondary">-</span>' : ($item->approvalstatus == '1' ? '<span class="badge bg-success">Approved</span>' : '<span class="badge bg-danger">Decline</span>') !!}</td>
                 <td>{!! $item->activestatus === null ? '<span class="badge bg-secondary">-</span>' : ($item->activestatus == '1' ? '<span class="badge bg-success">Active</span>' : '<span class="badge bg-danger">Not Active</span>') !!}</td>
                 <td>
+                  @permission('ema.admin-inpassing-promotion-edit')
                   <button class="btn edit-inpassing"
                   data-employee_identity="{{ $item->employeeidentitynumber }}"
                   data-inpassing_history_id="{{ $item->employmentrankfunctionhistoryid }}">
                     <i class="text-info fa-solid fa-info-circle"></i>
                   </button>
+                  @endpermission
                 </td>
               </tr>
               @endforeach
