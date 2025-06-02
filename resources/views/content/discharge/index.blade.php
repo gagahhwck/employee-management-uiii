@@ -231,6 +231,7 @@
                               <td>{{ $item->employeetypename }}</td>
                               <td>{{ $item->workduration }}</td>
                               <td>{{ $item->employeedischargetypename }}</td>
+                              @permission('ema.admin-discharge-disabled')
                               <td>
                                 <button class="btn edit-discharge"
                                 type="button"
@@ -242,6 +243,7 @@
                                   <i class="text-danger fa-solid fa-ban"></i>
                                 </button>
                               </td>
+                              @endpermission
                             </tr>
                         @empty
                             <tr>

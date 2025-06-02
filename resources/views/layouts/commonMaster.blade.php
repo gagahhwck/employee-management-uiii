@@ -38,9 +38,9 @@
 
 <body>
   <!-- Layout Content -->
-  <button class="floating-button" id="customer-support">
+  {{-- <button class="floating-button" id="customer-support">
     <i class="fa-2x fa-solid fa-headset"></i>
-  </button>
+  </button> --}}
   @yield('layoutContent')
   <!--/ Layout Content -->
 

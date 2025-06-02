@@ -38,7 +38,9 @@
         </h5>
     </div>
     <div>
+      @permission('ema.admin-lecturer-store')
       <a class="btn btn-sm btn-primary" href="{{ route('data-pegawai.create') }}" data-bs-toggle="tooltip" title="Add Lecturer">{{ lang('Add Data') }}</a>
+      @endpermission
     </div>
   </div>
     <div class="card-body">

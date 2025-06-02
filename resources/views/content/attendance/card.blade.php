@@ -51,11 +51,13 @@
                 <tr>
                   <td>
                       <div class="d-inline-flex">
-                          <a href="{{ $present->photo_url ? minio_url($present->photo_url) : 'https://sso.uiii.ac.id/storage/noavatar.png' }}" data-fancybox class="avatar me-3">
+                          @if (hasPermission('ema.admin-photo-attendence'))
+                            <a href="{{ $present->photo_url ? minio_url($present->photo_url) : 'https://sso.uiii.ac.id/storage/noavatar.png' }}" data-fancybox class="avatar me-3">
                               <img alt="Image placeholder" src="{{ $present->photo_url ? minio_url($present->photo_url) : 'https://sso.uiii.ac.id/storage/noavatar.png' }}" class="rounded-circle" style="object-fit:cover; object-position: top">
-                          </a>
+                            </a>
+                          @endif
                           <div>
-                              <a class="mb-0" href="{{ $present->user ? route('presents.user', $present->user->username) : '' }}" title="Click to Detail" data-bs-toggle="tooltip">
+                              <a class="mb-0" href="{{ hasPermission('ema.employee-attendence-edit') ? route('presents.user', $present->user->username) : '#' }}" title="Click to Detail" data-bs-toggle="tooltip">
                                   {{ $present->user->name }}
                               </a>
                               <div class="name mb-0 text-muted" style="font-size: 10pt">{{ $present->user->mapping_employee_user?->employment_status_history?->employee_identify_number ?? '-' }}</div>

@@ -70,12 +70,16 @@
         </p>
       </div>
       <div class="col-md-4 text-end">
+        @permission('ema.personal-data-cv')
         <a href="{{ route('data-pribadi-pegawai.show', $personal->identity_card_number) }}" data-bs-toggle="tooltip" title="Open CV">
           <i class="text-primary fas fa-file fa-xl me-3"></i>
         </a>
+        @endpermission
+        @permission('ema.personal-data-edit')
         <a href="{{ route('data-pribadi-pegawai.edit', $personal->identity_card_number) }}" data-bs-toggle="tooltip" title="Edit Personal Data">
           <i class="text-warning fas fa-user-edit fa-xl me-3"></i>
         </a>
+        @endpermission
       </div>
     </div>
     <hr>

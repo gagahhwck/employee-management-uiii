@@ -5,7 +5,9 @@
   <div class="d-flex align-items-center">
     <div class="input-group">
       <button type="button" class="btn btn-sm btn-primary ms-2 add-classification-detail" data-url="/61be66f3231bd386bb4ffc0442f932ca">
+          @permission('ema.admin-status-classification-create')
           <i class="fas fa-plus"></i> {{ lang('Add Employee Classification Details') }}
+          @endpermission
       </button>
     </div>
   </div>
@@ -29,6 +31,7 @@
               <td>{{ $item->desc }}</td>
               <td>{{ $item->employeetypename }}</td>
               <td class="text-center">{!! $item->activestatus == '1' ? '<span class="badge bg-success">Active</span>' : '<span class="badge bg-danger">Non-Active</span>' !!}</td>
+              @permission('ema.admin-status-classification-edit')
               <td>
                   <button class="btn edit-classification-detail"
                   data-url="/1d783900426b168353a89133c83e3464"
@@ -41,6 +44,7 @@
                       <i class="text-warning fas fa-pen"></i>
                   </button>
               </td>
+              @endpermission
           </tr>
       @empty
           <tr>

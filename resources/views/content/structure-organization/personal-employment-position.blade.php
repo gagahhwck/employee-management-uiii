@@ -3,26 +3,12 @@
 
 
 @section('vendor-style')
-<link rel="stylesheet" href="{{ asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.css') }}">
-<link rel="stylesheet" href="{{ asset('assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
-<link rel="stylesheet" href="{{ asset('assets/vendor/libs/datatables-bs5/datatables.bootstrap5.css')}}">
-<link rel="stylesheet" href="{{ asset('assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.css')}}">
-<link rel="stylesheet" href="{{ asset('assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.css')}}">
+<link rel="stylesheet" href="{{ asset('assets/vendor/libs/orgChart/orgchart.css') }}" />
 @endsection
 
 @section('vendor-script')
-<script src="{{ asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.js') }}"></script>
-<script src="{{ asset('assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
-<script src="{{ asset('assets/vendor/libs/datatables/jquery.dataTables.js')}}"></script>
-<script src="{{ asset('assets/vendor/libs/datatables-bs5/datatables-bootstrap5.js')}}"></script>
-<script src="{{ asset('assets/vendor/libs/datatables-responsive/datatables.responsive.js')}}"></script>
-<script src="{{ asset('assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.js')}}"></script>
-<script src="{{ asset('assets/vendor/libs/datatables-buttons/datatables-buttons.js')}}"></script>
-<script src="{{ asset('assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.js')}}"></script>
-<script src="{{ asset('assets/vendor/libs/jszip/jszip.js')}}"></script>
-<script src="{{ asset('assets/vendor/libs/pdfmake/pdfmake.js')}}"></script>
-<script src="{{ asset('assets/vendor/libs/datatables-buttons/buttons.html5.js')}}"></script>
-<script src="{{ asset('assets/vendor/libs/datatables-buttons/buttons.print.js')}}"></script>
+<script src="{{ asset('assets/vendor/libs/orgChart/orgchart.js') }}"></script>
+<script src="{{ asset('assets/vendor/libs/orgChart/jquery-orgchart.js') }}"></script>
 @endsection
 
 @section('page-style')
@@ -38,12 +24,85 @@
   .radius-10 {
     border-radius: 10px;
   }
+
+  #chart-container {
+      width: 100%;
+      margin: 0 auto;
+      width: 100%;
+      height: 600px;
+      overflow: auto;
+      border: 1px solid #ccc;
+      position: relative;
+      background-color: white;
+  }
+
+  #chart-container .orgchart {
+      min-width: 1200px;
+      margin: 0 auto;
+  }
 </style>
 @endsection
 
 @section('page-script')
     <script>
+      const agent = window.navigator.userAgent.toLowerCase();
+      let isFireFox = agent.indexOf('firefox') > -1;
+      let zoom = 1;
+      let activeTab = '';
+
+      function toggleZoom(event){
+        const oc = this.orgchart;
+        var $chart = oc.$chart;
+        const maxWidh = $chart.outerWidth(true);
+        const maxHeight = $chart.outerHeight(true);
+        const digit = maxWidh.toString().length + 1
+        switch (event) {
+          case 'in': this.zoom = this.zoom + 0.2; break
+          case 'out': this.zoom = this.zoom <= 0.01 ? 0.01 : this.zoom - 0.2; break
+          default: this.zoom = 1; break
+        }
+        if (this.isFirefox) {
+          if (event === 'out') {
+            var e = new WheelEvent("wheel", { deltaY: 100 });
+            document.getElementById('chart-container').dispatchEvent(e);
+          }
+          else if (event === 'in') {
+            var e = new WheelEvent("wheel", { deltaY: -100 });
+            document.getElementById('chart-container').dispatchEvent(e);
+          }
+          else if (event === 'fitToScreen') {
+            var e = new WheelEvent("wheel", { deltaY: 100 });
+            const iteration = digit + 1
+            for (let index = 0; index < iteration; index++) {
+              document.getElementById('chart-container').dispatchEvent(e);
+            }
+            var $container = $('#chart-container');
+            $container.scrollLeft(($container[0].scrollWidth - $container.width()) / 2);
+          } else {
+            const tempTab = this.activeTab
+            this.activeTab = ''
+            setTimeout(() => {
+              this.activeTab = tempTab
+              this.selectTab(tempTab)
+            }, 1);
+          }
+        } else {
+          const divider = this.getDivider(digit)
+          let fitToScreen = maxWidh / divider
+          if (fitToScreen < 0.1) fitToScreen = fitToScreen + 0.05
+          if (event === 'fitToScreen') {
+            this.zoom = fitToScreen
+            $('#chart-container').css('zoom', fitToScreen);
+          } else {
+            $('#chart-container').css('zoom', this.zoom);
+          }
+          if (this.zoom === 1) $('#chart-container').css('height', `100vh`);
+          else $('#chart-container').css('height', `${maxHeight * (this.zoom + 2)}px`);
+        }
+      }
+
       $(document).ready(function() {
+        let workLocationId = @json($personal->worklocationid);
         table_datatable('#table-position-history');
 
         $('.detail-position').click(function(){
@@ -84,7 +143,50 @@
             }
           })
         });
+
+        // chart
+        $.ajax({
+          url: apiUrl + '/247a9c57113f039acd903eb378360f39/' + workLocationId,
+          type: 'GET',
+          dataType: 'json',
+          success: function(response){
+            let datasource  = response.data[0];
+            $('#chart-container').orgchart({
+              'pan': true,
+              'zoom': true,
+              'zoominLimit': isFireFox ? 7 : undefined,
+              'zoomoutLimit': isFireFox ? 0.5 : undefined,
+              'data': datasource,
+              'depth': 999,
+              'nodeContent': 'name',
+              'nodeID': 'employeeidentitynumber',
+              'createNode': function ($node, data) {
+                  if (data.image) {
+                      $node.find('.title').before(`<img src="${data.image}" style="width:60px;height:60px;border-radius:50%;margin: 5px auto; object-fit: cover; object-position: top;" />`);
+                  } else {
+                      $node.find('.title').before(`<img src="https://sso.uiii.ac.id/storage/noavatar.png" style="width:60px;height:60px;border-radius:50%;margin: 5px auto; object-fit: cover; object-position: top;" />`);
+                  }
+                  if (data.title) {
+                      $node.find('.title').html(data.title);
+                  }
+                  if (data.leveloffset) {
+                      $node.css({
+                        'margin-top': (data.leveloffset * 265) + 'px',
+                        '--top': (-11 - data.leveloffset * 265) + 'px',
+                        '--height': (9 + data.leveloffset * 265) + 'px',
+                        '--top-cross-point': (-13 - data.leveloffset * 265) + 'px',
+                        '--height-cross-point': (11 + data.leveloffset * 260) + 'px'
+                      });
+                  }
+              }
+            });
+          },
+          error: function(response){
+            console.error('Failed to fetch org chart data', err);
+          }
+        })
       });
+
     </script>
 @endsection
 
@@ -121,18 +223,12 @@
         </p>
       </div>
     </div>
-    <div class="card">
-      <div class="card-header border-bottom">
-        <h5 class="mb-0">{{ lang('Chart of Organizational Structure') }}</h5>
-      </div>
-      <div class="card-body pt-3">
-        <a class="btn btn-sm btn-primary" href="{{ route('organizational-structure.detail-chart') }}">{{ lang('View Chart') }}</a>
-      </div>
-    </div>
-    <div>
       <ul class="nav nav-tabs tabs-line" role="tablist">
         <li class="nav-item">
           <button type="button" class="nav-link active" role="tab" data-bs-toggle="tab" data-bs-target="#nav-positions">{{ lang('Position') }}</button>
+        </li>
+        <li class="nav-item">
+          <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#nav-chart">{{ lang('Chart') }}</button>
         </li>
       </ul>
       <div class="tab-content px-0">
@@ -170,6 +266,9 @@
               @endforeach
             </tbody>
           </table>
+        </div>
+        <div class="tab-pane fade" id="nav-chart" role="tabpanel">
+          <div id="chart-container"></div>
         </div>
       </div>
     </div>

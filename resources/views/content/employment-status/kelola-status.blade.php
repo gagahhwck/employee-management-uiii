@@ -85,9 +85,11 @@
           <td>{{ $item->functionalpromotion }}</td>
           {{-- <td>{{ $item->rankpromotion }}</td> --}}
           <td>
+            @permission('ema.ema.admin-employee-status-edit')
             <a class="btn" href="{{ route('employment-status.detail-status', $item->employeeidentitynumber) }}">
               <i class="text-info fa-solid fa-circle-info"></i>
             </a>
+            @endpermission
           </td>
         </tr>
         @endforeach

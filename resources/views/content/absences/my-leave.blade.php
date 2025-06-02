@@ -132,8 +132,10 @@
                         <button class="btn btn-outline-secondary" type="submit">
                             <i class="fas fa-search"></i>
                         </button>
+                        @permission('ema.personal-leave-create')
                         <a href="{{ route('attendance.create') }}" class="btn btn-primary" data-bs-toggle="tooltip"
                             title="Add New Absent" style="z-index: 0;"><i class="fas fa-plus"></i></a>
+                        @endpermission
                     </div>
                 </form>
             </div>
@@ -206,13 +208,13 @@
                                 </td>
                                 <td class="align-middle text-center">
                                     @if (($item->status == 0 || $item->status == 3) && $item->user_id == session('user')->username)
-                                        @permission('absent-edit')
+                                        @permission('ema.personal-leave-edit')
                                             <a href="{{ route('attendance.edit', $item->id) }}" class="btn" title="Edit" data-bs-toggle="tooltip">
                                                 <i class="fas fa-edit text-success"></i>
                                             </a>
                                         @endpermission
                                     @endif
-                                        @permission('absent-delete')
+                                        @permission('ema.personal-leave-destroy')
                                             <a href="#" data-url="{{ api_url('/absents/' . $item->id) }}" class="btn remove" title="Delete/Cancel" data-bs-toggle="tooltip">
                                                 <i class="fas fa-ban text-danger"></i>
                                             </a>
