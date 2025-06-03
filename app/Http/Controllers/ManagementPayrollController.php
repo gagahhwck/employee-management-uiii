@@ -104,7 +104,7 @@ class ManagementPayrollController extends Controller
 
   public function manage_component()
   {
-    $response = json_decode(http_request('get', '/komponen-gaji/', array_merge(['include' => 'tipe_gaji','sort' => 'order', 'order' => 'asc'],request()->all())));
+    $response = json_decode(http_request('get', '/komponen-gaji/', array_merge(['include' => 'tipe_gaji,sub_komponen_gaji','sort' => 'order', 'order' => 'asc'],request()->all())));
     $total_component = count($response->data);
     return view('content.payroll.component-payroll', compact('response', 'total_component'));
   }
