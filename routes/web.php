@@ -55,7 +55,7 @@ Route::group(['middleware' => ['web', 'auth']], function () {
   Route::get('/performance-reports/archive', [PerformanceReportController::class, 'archive'])->name('performance-reports.archive');
   Route::get('/performance-reports/{id}/pdf', [PerformanceReportController::class, 'pdf'])->name('performance-reports.pdf');
   Route::get('/monthly-report', [PerformanceReportController::class, 'reports'])->name('performance-reports.report')->middleware('permission:ema.admin-performance-report');
-  Route::resource('performance-reports', PerformanceReportController::class)->middleware('permission:ema.personal-performance-report');
+  Route::resource('performance-reports', PerformanceReportController::class);
 
   Route::delete('/activites/{id}/attachment', [ActivityController::class, 'destroy_attachment'])->name('activities.destroy_attachment');
   Route::resource('activities', ActivityController::class);
@@ -69,12 +69,12 @@ Route::group(['middleware' => ['web', 'auth']], function () {
 
   Route::resource('data-dosen', ManagementLecturerController::class)->name('index', 'lecturer-data')->middleware('permission:ema.admin-lecturer');
 
-  Route::resource('/data-pribadi-pegawai', PersonalEmployeeController::class)->name("index", "employee-data.personal")->middleware('permission:ema.personal-data');
+  Route::resource('/data-pribadi-pegawai', PersonalEmployeeController::class)->name("index", "employee-data.personal");
   Route::get('/print-cv/{id}', [PersonalEmployeeController::class, 'print_cv'])->name('employee-data.print-cv');
 
   Route::get('/absensi', [AttendanceController::class, 'index'])->name('attendance.index');
   Route::get('/absensi/kehadiran-pegawai', [AttendanceController::class, 'employee_present'])->name('attendance.employee-present')->middleware('permission:ema.admin-employee-attendence');
-  Route::get('/absensi/show', [AttendanceController::class, 'show'])->name('attendance.attendance')->middleware('permission:ema.personal-attendence');
+  Route::get('/absensi/show', [AttendanceController::class, 'show'])->name('attendance.attendance');
   Route::get('/laporan-kehadiran-harian', [AttendanceController::class, 'reports_daily'])->name('attendance.reports-daily')->middleware('permission:ema.admin-daily-report-attendence');
   Route::get('/laporan-kehadiran-tahunan', [AttendanceController::class, 'reports_yearly'])->name('attendance.reports-yearly')->middleware('permission:ema.yearly-report-attendence');
   Route::get('/laporan-kehadiran-tahunan-excel', [AttendanceController::class, 'reports_excel_yearly'])->name('attendance.reports-excel-yearly');
@@ -84,7 +84,7 @@ Route::group(['middleware' => ['web', 'auth']], function () {
   Route::get('/absensi/{user}/excel-user', [AttendanceController::class, 'excelUser'])->name('attendance.excel-user');
   Route::get('/absensi/user/{id}', [AttendanceController::class, 'user'])->name('presents.user')->middleware('permission:old-admin-sdm');
 
-  Route::get('/ketidakhadiran', [AbsencesController::class, 'my_leave'])->name('attendence.my-leave')->middleware('permission:ema.personal-leave');
+  Route::get('/ketidakhadiran', [AbsencesController::class, 'my_leave'])->name('attendence.my-leave');
   Route::get('/ketidakhadiran/create', [AbsencesController::class, 'create'])->name('attendance.create')->middleware('permission:ema.employee-leave-create');
   Route::get('/ketidakhadiran/{id}/edit', [AbsencesController::class, 'edit'])->name('attendance.edit')->middleware('permission:ema.employee-leave-edit');
   Route::get('/ketidakhadiran-pegawai', [AbsencesController::class, 'index'])->name('attendance.employee-leave')->middleware('permission:ema.employee-leave');
@@ -96,7 +96,7 @@ Route::group(['middleware' => ['web', 'auth']], function () {
   Route::resource('/hari-libur', HolidayController::class)->name('index', 'attendance.holiday')->middleware('permission:ema.admin-holiday');
 
   Route::get('/status-pegawai/data-status', [EmploymentStatusController::class, 'data_status'])->name('employment-status.data-status')->middleware('permission:ema.admin-status-data');
-  Route::get('/status-pegawai/data-status-pegawai', [EmploymentStatusController::class, 'employee_status'])->name('employment-status.employee-status')->middleware('permission:ema.personal-status-data');
+  Route::get('/status-pegawai/data-status-pegawai', [EmploymentStatusController::class, 'employee_status'])->name('employment-status.employee-status');
   Route::get('/status-pegawai/kelola-status', [EmploymentStatusController::class, 'manage_status'])->name('employment-status.manage-status')->middleware('permission:ema.admin-employee-status');
   Route::get('/status-pegawai/kelola-status/detail-status-pegawai/{employee_indentity}', [EmploymentStatusController::class, 'detail_status'])->name('employment-status.detail-status');
   Route::get('/status-pegawai/persetujuan-data-history', [EmploymentStatusController::class, 'approval_history'])->name('employment-status.approval-history')->middleware('permission:ema.admin-status-approval-data');
@@ -115,7 +115,7 @@ Route::group(['middleware' => ['web', 'auth']], function () {
   Route::get('/pengaturan/create', [AttendanceConfigController::class, 'create'])->name('attendance.configuration.create')->middleware('permission:ema.admin-attendence-configuration-create');
   Route::get('/pengaturan/{id}/edit', [AttendanceConfigController::class, 'edit'])->name('attendance.configuration.edit')->middleware('permission:ema.admin-attendence-configuration-edit');
 
-  Route::get('/struktur-organisasi/sotk-pegawai', [StructurOrganizationController::class, 'personal_position_sotk'])->name('organizational-structure.personal-position-sotk')->middleware('permission:ema.personal-position-data');
+  Route::get('/struktur-organisasi/sotk-pegawai', [StructurOrganizationController::class, 'personal_position_sotk'])->name('organizational-structure.personal-position-sotk');
   Route::resource('struktur-organisasi', StructurOrganizationController::class)->name('index', 'organizational-structure.data-sotk.index')->middleware('permission:ema.admin-sotk-data');
   Route::get('/struktur-organisasi/data-sotk/detail-bagan', [StructurOrganizationController::class, 'detail_chart'])->name('organizational-structure.detail-chart');
   Route::get('/kelola-posisi/kelola-data-pegawai/{employee_identify}', [StructurOrganizationController::class, 'update_employee_position'])->name('organizational-structure.update-employee-position');
@@ -126,7 +126,7 @@ Route::group(['middleware' => ['web', 'auth']], function () {
   // Route::get('/edit-periode/{id}', [ManagementPayrollController::class, 'edit_payroll'])->name('payroll.edit-payroll');
   Route::get('/kelola-penggajian-pegawai', [ManagementPayrollController::class, 'manage_employee_payroll'])->name('payroll.manage-employee-salary');
   Route::get('/reports-penggajian', [ManagementPayrollController::class, 'reports_payroll'])->name('payroll.reports-payroll');
-  Route::get('/data-pribadi-penggajian', [ManagementPayrollController::class, 'personal_payroll'])->name('payroll.personal-payroll')->middleware('permission:ema.personal-employee-salary');
+  Route::get('/data-pribadi-penggajian', [ManagementPayrollController::class, 'personal_payroll'])->name('payroll.personal-payroll');
   Route::get('/penggajian/detail-payroll/detail-komponen-pegawai/{id}', [ManagementPayrollController::class, 'detail_component'])->name('payroll.detail-component-employee');
   Route::get('/penggajian/detail-payroll/{period_payroll}', [ManagementPayrollController::class, 'detail_payroll'])->name('payroll.detail-payroll');
   Route::get('/penggajian/kenaikan-gaji-pegawai', [ManagementPayrollController::class, 'salary_increase'])->name('payroll.configuration.salary-increase')->middleware('permission:ema.setting-gaji-list');
@@ -147,9 +147,9 @@ Route::group(['middleware' => ['web', 'auth']], function () {
   Route::get('/kategori-dokumen', [ManagementDocumentTypeController::class, 'document_types'])->name('employee-document.document-types')->middleware('permission:ema.admin-document-type');
   Route::get('/kategori-dokumen-penunjang', [ManagementDocumentTypeController::class, 'document_support_types'])->name('employee-document.document-support-types')->middleware('permission:ema.admin-document-supporting-type');
 
-  Route::get('/manage-dokumen-pribadi', [PersonalEmployeeDocumentController::class, 'index'])->name('index', 'employee-document.manage-dokumen-pribadi.index')->middleware('permission:ema.personal-document');
+  Route::get('/manage-dokumen-pribadi', [PersonalEmployeeDocumentController::class, 'index'])->name('index', 'employee-document.manage-dokumen-pribadi.index');
 
-  Route::get('/pemberhentian-pribadi', [DischargeManagementController::class, 'personal_discharge'])->name('personal-discharge-history')->middleware('permission:ema.personal-discharge');
+  Route::get('/pemberhentian-pribadi', [DischargeManagementController::class, 'personal_discharge'])->name('personal-discharge-history');
   Route::get('/kelola-pemberhentian', [DischargeManagementController::class, 'index'])->name('discharge.manage')->middleware('permission:ema.employee-discharge');
   Route::get('/riwayat-pemberhentian', [DischargeManagementController::class, 'history'])->name('discharge.history')->middleware('permission:ema.admin-discharge-data');
 });
