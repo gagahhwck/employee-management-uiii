@@ -126,7 +126,7 @@
 <div class="nav-align-top">
   <ul class="nav nav-pills mb-3" role="tablist">
     <li class="nav-item m-1">
-      <button type="button" class="btn btn-dark-primary {{ request('tab') == 'calendar' ? 'active' : '' }}" role="tab" data-bs-toggle="tab" data-bs-target="#uiii-calendar" aria-controls="uiii-calendar" aria-selected="false">UIII {{ lang('Calendar') }}</button>
+      <button type="button" class="btn btn-dark-primary {{ request('tab') == 'calendar' || request('tab') == '' ? 'active' : '' }}" role="tab" data-bs-toggle="tab" data-bs-target="#uiii-calendar" aria-controls="uiii-calendar" aria-selected="false">UIII {{ lang('Calendar') }}</button>
     </li>
     @permission('ema.admin-employee-attendance')
       <li class="nav-item m-1">
@@ -140,7 +140,7 @@
     @endpermission
   </ul>
   <div class="tab-content p-0 rounded shadow-none" style="border-radius: 10px !important;">
-    <div class="tab-pane fade {{ request('tab') == 'calendar' ? 'show active' : '' }}" id="uiii-calendar" role="tabpanel">
+    <div class="tab-pane fade {{ request('tab') == 'calendar' || request('tab') == '' ? 'show active' : '' }}" id="uiii-calendar" role="tabpanel">
       <div class="card">
         <div class="card-header">
           <h5 class="card-title">UIII {{ lang('Calendar') }}</h5>
