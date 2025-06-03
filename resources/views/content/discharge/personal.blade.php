@@ -25,8 +25,41 @@
 @section('page-script')
 <script>
   $('#addDischarge').on('click', function(){
-    console.log('Add Discharge button clicked')
-    $('#employeeDischarge').modal('show');
+    loading();
+    console.log($(this).data('id'));
+    $.ajax({
+      url: apiUrl + '/77a5b48a29591d1639eb4d02ed7fc07b/' + $(this).data('id'),
+      type: 'GET',
+      success: function(response) {
+        if (response.Data.length > 0) {
+          let employeeData = response.Data[0];
+          Swal.close();
+          console.log(employeeData);
+          $('#fullname').val(employeeData.name);
+          $('#nrp').val(employeeData.identify_number);
+          $('#position').val(employeeData.positionname);
+          $('#work-location').val(employeeData.worklocationname);
+          $('#date-of-birth').val(employeeData.birthdate ? moment(employeeData.birthdate).format('DD MMMM YYYY') : '');
+          $('#start-date').val(employeeData.work_start_date ? moment(employeeData.work_start_date).format('DD/MM/YYYY') : '');
+          $('#work-duration').val(employeeData.lamakerja);
+          $('#WorkEndDate').val(moment().format('YYYY-MM-DD'));
+          $('#employeeDischargeForm').modal('show');
+        } else {
+          Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: response.message,
+          });
+        }
+      },
+      error: function(xhr, status, error) {
+        Swal.fire({
+          icon: 'error',
+          title: 'Error',
+          text: 'An error occurred while fetching data.',
+        });
+      }
+    })
   });
 </script>
 @endsection
@@ -50,7 +83,7 @@
                 </h5>
             </div>
             <div>
-                <button class="btn btn-primary" id="addDischarge" type="button">
+                <button class="btn btn-primary" id="addDischarge" type="button" data-id="{{ $employeeidentitynumber }}">
                   <i class="fa-solid fa-plus"></i>
                 </button>
             </div>
@@ -98,92 +131,94 @@
             </div>
         </div>
     </div>
-    <div class="modal fade" id="employeeDischarge" data-bs-backdrop="static" tabindex="-1" aria-hidden="true">
+    <div class="modal fade" id="employeeDischargeForm" data-bs-backdrop="static" tabindex="-1" aria-hidden="true">
       <div class="modal-dialog modal-xl">
           <div class="modal-content">
             <div class="modal-header">
-              <h5>{{ lang('Employee Discharge Form') }}</h5>
+              <h5>{{ lang('Personal Discharge Form') }}</h5>
               <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-            <div class="modal-body">
-              <div class="row">
-                <div class="col-md-6">
-                  <div class="mb-2">
-                    <label class="form-label">{{ lang('Fullname') }}</label>
-                    <input type="text" class="form-control" id="fullname" readonly>
+            <form action="employeeDischargeForm" method="post">
+              <input type="hidden" name="docsubtypemappingid" id="docSubTypeMappingId">
+              <div class="modal-body">
+                <div class="row">
+                  <div class="col-md-6">
+                    <div class="mb-2">
+                      <label class="form-label">{{ lang('Fullname') }}</label>
+                      <input type="text" class="form-control" id="fullname" readonly>
+                    </div>
+                    <div class="mb-2">
+                      <label class="form-label">{{ lang('Position') }}</label>
+                      <input type="text" class="form-control" id="position" readonly>
+                    </div>
                   </div>
-                  <div class="mb-2">
-                    <label class="form-label">{{ lang('Position') }}</label>
-                    <input type="text" class="form-control" id="position" readonly>
+                  <div class="col-md-6">
+                    <div class="mb-2">
+                      <label class="form-label">{{ lang('NRP') }}</label>
+                      <input type="text" class="form-control" id="nrp" name="employeeidentitynumber" readonly>
+                    </div>
+                    <div class="mb-2">
+                      <label class="form-label">{{ lang('Work Location') }}</label>
+                      <input type="text" class="form-control" id="work-location" readonly>
+                    </div>
                   </div>
                 </div>
-                <div class="col-md-6">
-                  <div class="mb-2">
-                    <label class="form-label">{{ lang('NRP') }}</label>
-                    <input type="text" class="form-control" id="nrp" readonly>
+                <hr>
+                <div class="row">
+                  <div class="col-md-4">
+                    <div class="mb-2">
+                      <label class="form-label">{{ lang('Date of Birth') }}</label>
+                      <input type="text" class="form-control" id="date-of-birth" readonly>
+                    </div>
                   </div>
-                  <div class="mb-2">
-                    <label class="form-label">{{ lang('Functional Position') }}</label>
-                    <input type="text" class="form-control" id="functional-position" readonly>
+                  <div class="col-md-4">
+                    <div class="mb-2">
+                      <label class="form-label">{{ lang('Start Date') }}</label>
+                      <input type="text" class="form-control" id="start-date" readonly>
+                    </div>
+                  </div>
+                  <div class="col-md-4">
+                    <div class="mb-2">
+                      <label class="form-label">{{ lang('Work Duration') }}</label>
+                      <input type="text" class="form-control" id="work-duration" readonly>
+                    </div>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col-md-6">
+                    <div class="mb-2">
+                      <label class="form-label">{{ lang('Work End Date') }}<span class="text-danger">*</span></label>
+                      <input type="date" class="form-control" id="WorkEndDate" name="workenddate">
+                    </div>
+                    <div class="mb-2">
+                      <label class="form-label">{{ lang('Evidence Number') }}</label>
+                      <input type="text" class="form-control" name="number" id="evidenceNumber">
+                    </div>
+                    <div class="mb-2">
+                      <label class="form-label">{{ lang('Evidence Title') }}</label>
+                      <input type="text" class="form-control" name="name" id="evidenceTitle">
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="mb-2">
+                      <label class="form-label">{{ lang('Evidence Date') }}</label>
+                      <input type="date" class="form-control" name="start_date" id="evidenceDate">
+                    </div>
+                    <div class="mb-2">
+                      <label class="form-label">{{ lang('Evidence') }}</label>
+                      <input type="file" class="form-control" name="url" id="evidence">
+                    </div>
+                    <div class="mb-2">
+                      <label class="form-label">{{ lang('Description') }}</label>
+                      <textarea type="text" class="form-control" name="description" id="description"></textarea>
+                    </div>
                   </div>
                 </div>
               </div>
-              <div class="mb-2">
-                <label class="form-label">{{ lang('Discharge Category') }}</label>
-                <p id="discharge-category"></p>
+              <div class="modal-footer">
+                <button type="submit" class="btn btn-sm btn-success">{{ lang('Save') }}</button>
               </div>
-              <hr>
-              <div class="row">
-                <div class="col-md-4">
-                  <div class="mb-2">
-                    <label class="form-label">{{ lang('Date of Birth') }}</label>
-                    <input type="text" class="form-control" id="date-of-birth" readonly>
-                  </div>
-                </div>
-                <div class="col-md-4">
-                  <div class="mb-2">
-                    <label class="form-label">{{ lang('Start Date') }}</label>
-                    <input type="text" class="form-control" id="start-date" readonly>
-                  </div>
-                </div>
-                <div class="col-md-4">
-                  <div class="mb-2">
-                    <label class="form-label">{{ lang('Work Duration') }}</label>
-                    <input type="text" class="form-control" id="work-duration" readonly>
-                  </div>
-                </div>
-              </div>
-              <div class="row">
-                <div class="col-md-6">
-                  <div class="mb-2">
-                    <label class="form-label">{{ lang('Work End Date') }}</label>
-                    <input type="text" class="form-control" id="WorkEndDate" readonly>
-                  </div>
-                  <div class="mb-2">
-                    <label class="form-label">{{ lang('Evidence Number') }}</label>
-                    <input type="text" class="form-control" id="evidenceNumber" readonly>
-                  </div>
-                  <div class="mb-2">
-                    <label class="form-label">{{ lang('Evidence Title') }}</label>
-                    <input type="text" class="form-control" id="evidenceTitle" readonly>
-                  </div>
-                </div>
-                <div class="col-md-6">
-                  <div class="mb-2">
-                    <label class="form-label">{{ lang('Evidence Date') }}</label>
-                    <input type="text" class="form-control" id="evidenceDate" readonly>
-                  </div>
-                  <div class="mb-2">
-                    <label class="form-label">{{ lang('Description') }}</label>
-                    <textarea type="text" class="form-control" id="description" readonly></textarea>
-                  </div>
-                  <div class="mb-2">
-                    <label class="form-label">{{ lang('Evidence') }}</label>
-                    <a class="btn" href="" id="evidence" data-fancybox></a>
-                  </div>
-                </div>
-              </div>
-            </div>
+            </form>
           </div>
       </div>
     </div>
