@@ -255,10 +255,10 @@
                     "url": "/ketidakhadiran"
                 },
                 {
-                  "name": "Employee Leave",
-                  "slug": "attendance.employee-leave",
-                  "permission": "ema.employee-leave",
-                  "url": "/ketidakhadiran-pegawai"
+                    "name": "Employee Leave",
+                    "slug": "attendance.employee-leave",
+                    "permission": "ema.employee-leave",
+                    "url": "/ketidakhadiran-pegawai"
                 },
                 {
                     "name": "Attendance Problem",
@@ -287,7 +287,7 @@
             "submenu": [{
                     "name": "Manage Discharge",
                     "slug": "discharge.manage",
-                    "permission": "ema.admin-discharge",
+                    "permission": "ema.employee-discharge",
                     "url": "/kelola-pemberhentian"
                 },
                 {

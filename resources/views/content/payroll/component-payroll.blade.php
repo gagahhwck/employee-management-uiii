@@ -28,6 +28,7 @@
       $('#componentId').val('');
       $('#nameComponent').val('');
       $('#typeComponent').html('');
+      $('#sub_component').val('').trigger('change');
       $('#persentaseComponent').val('');
       $('#descComponent').val('');
       $('#orderComponent').val('');
@@ -45,6 +46,8 @@
       $('#persentaseComponent').val($(this).data('persentase'));
       $('#descComponent').val($(this).data('keterangan'));
       $('#orderComponent').val($(this).data('order'));
+      $('#sub_component').val($(this).data('sub_komponen').split(',')).trigger('change');
+
       $('.btn-component').html(`{{ lang('Update') }}`);
       $('.btn-component').removeClass('btn-success');
       $('.btn-component').addClass('btn-warning');
@@ -62,6 +65,22 @@
       })
     }));
 
+    $("#sub_component").select2({
+      placeholder: 'Select Sub Component',
+      dropdownParent: '#componentModal',
+      allowClear: true,
+      tags: true,
+      tokenSeparators: [',', ' '],
+      closeOnSelect: false,
+      createTag: function (params) {
+        return {
+          id: params.term,
+          text: params.term,
+          newOption: true
+        }
+      },
+    });
+
     $('#form-component').submit(function(event){
       event.preventDefault();
       const form = $(this);
@@ -69,6 +88,7 @@
       formComponent.append('id', $('#componentId').val() ?? "");
       formComponent.append('nama', $('#nameComponent').val());
       formComponent.append('tipe_gaji_id', $('#typeComponent').val());
+      formComponent.append('sub_komponen', $('#sub_component').val() ?? []);
       formComponent.append('persentase', $('#persentaseComponent').val());
       formComponent.append('keterangan', $('#descComponent').val() ?? "");
       formComponent.append('order', $('#orderComponent').val() ?? "");
@@ -261,10 +281,8 @@
       <h5>{{ lang('Manage Component') }}</h5>
     </div>
     <div>
-      @permission('komponen-gaji-store')
       <button class="btn btn-sm btn-success add-component"><i class="fas fa-plus"></i> {{ lang('Add Data') }}</button>
       <button class="btn btn-sm btn-outline-success import-component"><i class="fa-solid fa-file-import"></i> {{ lang('export') }}</button>
-      @endpermission
     </div>
   </div>
   <div class="card-datatable">
@@ -305,7 +323,14 @@
             <td>{{ $item->persentase }}</td>
             <td>{{ $item->keterangan }}</td>
             <td class="text-center">
-              @permission('komponen-gaji-edit')
+              @permission('komponen-gaji-store')
+              @php
+                  $sub_komponen = $item->sub_komponen_gaji ? $item->sub_komponen_gaji : [];
+                  $sub_komponen_names = array_map(function($sub) {
+                      return $sub->nama;
+                  }, $sub_komponen);
+                  $sub_komponen_names = implode(',', $sub_komponen_names);
+              @endphp
               <button class="btn px-1 edit-component"
                 data-bs-toggle="tooltip"
                 data-id="{{ $item->id }}"
@@ -315,13 +340,11 @@
                 data-persentase="{{ $item->persentase }}"
                 data-keterangan="{!! $item->keterangan !!}"
                 data-order="{{ $item->order }}"
+                data-sub_komponen="{{ $sub_komponen_names }}"
                 title="{{ lang('Edit Component') }}">
                   <i class="text-warning fa-solid fa-pen-to-square"></i>
               </button>
-              @endpermission
-              @permission('komponen-gaji-delete')
               <button class="btn remove" data-url="{{ api_url('/komponen-gaji/' . $item->id) }}" data-bs-toggle="tooltip" title="{{ lang('Delete Component') }}"><i class="text-danger fa-solid fa-trash"></i></button>
-              @endpermission
             </td>
           </tr>
           @endforeach
@@ -353,6 +376,19 @@
           <div class="mb-2">
             <label class="form-label"></label>{{ lang('Type Component') }}</label>
             <select class="form-select" name="tipe_gaji_id" id="typeComponent"></select>
+            <span class="invalid-feedback"></span>
+          </div>
+          <div class="mb-2">
+            <label class="form-label"></label>{{ lang('Sub Component') }}</label>
+            <select class="form-select" multiple name="sub_komponen[]" id="sub_component">
+              <option value="">{{ lang('Select Sub Component') }}</option>
+              <option value="employment_rank_id">Employment Rank</option>
+              <option value="lama_kerja">Work Duration</option>
+              <option value="posisi_id">Position</option>
+              <option value="status_kepegawaian_id">Employment Status</option>
+              <option value="jenjang_pendidikan_id">Education Level</option>
+              <option value="jabatan_fungsional_id">Functional Position</option>
+            </select>
             <span class="invalid-feedback"></span>
           </div>
           <div class="mb-2">
