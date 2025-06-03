@@ -13,7 +13,6 @@
             {
               "name": "Personal Daily Performance",
               "slug": "performance-reports.index",
-              "permission": "ema.personal-performance-report",
               "url": "/performance-reports"
             },
             {
@@ -56,7 +55,6 @@
               {
                   "name": "Employee Personal Data",
                   "slug": "employee-data.personal",
-                  "permission": "ema.personal-data",
                   "url": "/data-pribadi-pegawai"
               }
           ]
@@ -105,14 +103,13 @@
                 },
                 {
                   "name": "Report Payroll",
-                  "slug": "payroll.personal-salary",
+                  "slug": "payroll.reports",
                   "permission": "ema.admin-report-payroll",
                   "url": "/penggajian/report-penggajian"
                 },
                 {
                     "name": "Employee Personal Salary",
                     "slug": "payroll.personal-salary",
-                    "permission": "ema.personal-employee-salary",
                     "url": "/data-pribadi-penggajian"
                 }
             ]
@@ -143,7 +140,6 @@
                 {
                     "name": "Employee Position Data",
                     "slug": "organizational-structure.personal-position-sotk",
-                    "permission": "ema.personal-position-data",
                     "url": "/struktur-organisasi/sotk-pegawai"
                 }
             ]
@@ -173,7 +169,6 @@
                 {
                     "name": "Employee Status Data",
                     "slug": "employment-status.employee-status",
-                    "permission": "ema.personal-status-data",
                     "url": "/status-pegawai/data-status-pegawai"
                 }
             ]
@@ -203,7 +198,6 @@
                 {
                     "name": "Manage Personal Documents",
                     "slug": "employee-document.manage-dokumen-pribadi.index",
-                    "permission": "ema.personal-document",
                     "url": "/manage-dokumen-pribadi"
                 }
             ]
@@ -216,7 +210,6 @@
                 {
                     "name": "My Attendence",
                     "slug": "attendence.personal-attendence",
-                    "permission": "ema.personal-attendence",
                     "url": "/absensi/show"
                 },
                 {
@@ -259,7 +252,6 @@
                 {
                     "name": "My Leave",
                     "slug": "attendence.my-leave",
-                    "permission": "ema.personal-leave",
                     "url": "/ketidakhadiran"
                 },
                 {
@@ -307,7 +299,6 @@
                 {
                     "name": "Personal Discharge",
                     "slug": "discharge.personal",
-                    "permission": "ema.personal-discharge",
                     "url": "/pemberhentian-pribadi"
                 }
             ]
