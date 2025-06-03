@@ -261,10 +261,8 @@
       <h5>{{ lang('Manage Component') }}</h5>
     </div>
     <div>
-      @permission('komponen-gaji-store')
       <button class="btn btn-sm btn-success add-component"><i class="fas fa-plus"></i> {{ lang('Add Data') }}</button>
       <button class="btn btn-sm btn-outline-success import-component"><i class="fa-solid fa-file-import"></i> {{ lang('export') }}</button>
-      @endpermission
     </div>
   </div>
   <div class="card-datatable">
@@ -305,7 +303,6 @@
             <td>{{ $item->persentase }}</td>
             <td>{{ $item->keterangan }}</td>
             <td class="text-center">
-              @permission('komponen-gaji-edit')
               <button class="btn px-1 edit-component"
                 data-bs-toggle="tooltip"
                 data-id="{{ $item->id }}"
@@ -318,10 +315,7 @@
                 title="{{ lang('Edit Component') }}">
                   <i class="text-warning fa-solid fa-pen-to-square"></i>
               </button>
-              @endpermission
-              @permission('komponen-gaji-delete')
               <button class="btn remove" data-url="{{ api_url('/komponen-gaji/' . $item->id) }}" data-bs-toggle="tooltip" title="{{ lang('Delete Component') }}"><i class="text-danger fa-solid fa-trash"></i></button>
-              @endpermission
             </td>
           </tr>
           @endforeach
