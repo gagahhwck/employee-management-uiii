@@ -94,7 +94,7 @@
                 <a href="javascript:void(0);">{{ lang('Employee Attendance') }}</a>
             </li>
             <li class="breadcrumb-item active">
-                <a href="{{ route('attendence.my-leave') }}">{{ lang('My Leave') }}</a>
+                <a href="{{ route('attendance.my-leave') }}">{{ lang('My Leave') }}</a>
             </li>
         </ol>
     </nav>

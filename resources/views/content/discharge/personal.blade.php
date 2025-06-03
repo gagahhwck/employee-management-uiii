@@ -38,7 +38,7 @@
                 <a href="{{ route('home') }}">{{ lang('Home') }}</a>
             </li>
             <li class="breadcrumb-item active">
-                <a href="{{ route('personal-discharge-history') }}">{{ lang('Personal Discharge') }}</a>
+                <a href="{{ route('discharge.personal') }}">{{ lang('Personal Discharge') }}</a>
             </li>
         </ol>
     </nav>

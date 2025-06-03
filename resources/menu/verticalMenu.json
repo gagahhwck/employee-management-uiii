@@ -162,7 +162,7 @@
                 },
                 {
                     "name": "Historical Data Approval",
-                    "slug": "persetujuan-data-history.index",
+                    "slug": "employment-status.approval-history",
                     "permission": "ema.admin-status-approval-data",
                     "url": "/status-pegawai/persetujuan-data-history"
                 },
@@ -203,78 +203,78 @@
             ]
         },
         {
-            "name": "Employee Attendence",
+            "name": "Employee Attendance",
             "icon": "menu-icon tf-icons fas fa-clock",
-            "slug": "attendence",
+            "slug": "attendance",
             "submenu": [
                 {
-                    "name": "My Attendence",
-                    "slug": "attendence.personal-attendence",
+                    "name": "My Attendance",
+                    "slug": "attendance.personal-attendance",
                     "url": "/absensi/show"
                 },
                 {
-                    "name": "Attendence",
-                    "slug": "attendence.employee-present",
-                    "permission": "ema.admin-employee-attendence",
+                    "name": "Attendance",
+                    "slug": "attendance.employee-present",
+                    "permission": "ema.admin-employee-attendance",
                     "url": "/absensi/kehadiran-pegawai"
                 },
                 {
                     "name": "Report Reset Device",
-                    "slug": "attendence.reset-device",
+                    "slug": "attendance.reset-device",
                     "permission": "ema.admin-reset-device-report",
                     "url": "/reset-device"
                 },
                 {
-                    "name": "Attendence Report",
-                    "slug": "attendence.reports",
-                    "permission": "ema.admin-attendence-report",
+                    "name": "Attendance Report",
+                    "slug": "attendance.reports",
+                    "permission": "ema.admin-attendance-report",
                     "submenu": [
                         {
                             "name": "Daily Report",
-                            "slug": "attendence.reports.daily",
-                            "permission": "ema.admin-daily-report-attendence",
+                            "slug": "attendance.reports-daily",
+                            "permission": "ema.admin-daily-report-attendance",
                             "url": "/laporan-kehadiran-harian"
                         },
                         {
                             "name": "Yearly Report",
-                            "slug": "attendence.reports.monthly",
-                            "permission": "ema.yearly-report-attendence",
+                            "slug": "attendance.reports-yearly",
+                            "permission": "ema.yearly-report-attendance",
                             "url": "/laporan-kehadiran-tahunan"
                         }
                     ]
                 },
                 {
                     "name": "Holiday",
-                    "slug": "attendence.holiday",
+                    "slug": "attendance.holiday",
                     "permission": "ema.admin-holiday",
                     "url": "/hari-libur"
                 },
                 {
                     "name": "My Leave",
-                    "slug": "attendence.my-leave",
+                    "slug": "attendance.my-leave",
                     "url": "/ketidakhadiran"
                 },
                 {
                   "name": "Employee Leave",
-                  "slug": "attendence.employee-leave",
+                  "slug": "attendance.employee-leave",
                   "permission": "ema.employee-leave",
                   "url": "/ketidakhadiran-pegawai"
                 },
                 {
-                    "name": "Attendence Problem",
-                    "slug": "attendence.problem",
+                    "name": "Attendance Problem",
+                    "slug": "attendance.problem",
                     "url": "/laporan-aplikasi-bermasalah"
                 },
                 {
-                    "name": "Attendence Approval/Problem",
-                    "slug": "attendence.approval",
+                    "name": "Attendance Approval/Problem",
+                    "slug": "attendance.approval",
                     "permission": "ema.employee-absent-approval",
                     "url": "/persetujuan-ketidakhadiran"
                 },
                 {
-                    "name": "attendence Configuration",
-                    "slug": "attendence.configuration",
-                    "permission": "ema.admin-attendence-configuration",
+                    "name": "Attendance Configuration",
+                    "slug": "attendance.configuration",
+                    "permission": "ema.admin-attendance-configuration",
                     "url": "/pengaturan"
                 }
             ]

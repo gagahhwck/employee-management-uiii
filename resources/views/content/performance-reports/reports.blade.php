@@ -105,13 +105,13 @@
               <td>{{ no($response,$loop) }}</td>
               <td>
                 <div class="d-flex align-items-center">
-                    <a class="me-2" href="{{ $item->create_by->avatar ? minio_url($item->create_by->avatar) : '/storage/noavatar.png' }}" data-fancybox>
-                        <img src="{{ $item->create_by->avatar ? minio_url($item->create_by->avatar) : '/storage/noavatar.png' }}" alt="Profile Picture" class="profile-img" style="width: 50px; height: 50px;">
+                    <a class="me-2" href="{{ $item->create_by?->avatar ? minio_url($item->create_by?->avatar) : '/storage/noavatar.png' }}" data-fancybox>
+                        <img src="{{ $item->create_by?->avatar ? minio_url($item->create_by?->avatar) : '/storage/noavatar.png' }}" alt="Profile Picture" class="profile-img" style="width: 50px; height: 50px;">
                     </a>
                     <div>
-                        {{ isset($item->create_by) ? $item->create_by->name : '' }}<br>
-                        <span class="text-muted">{{ $item->create_by->mapping_employee_user->employee->employment_status_history->employee_identify_number ?? '' }}</span><br>
-                        <span class="text-muted" style="font-size: 12px">{{ $item->create_by->mapping_employee_user->employee->position_history->position->detail_name ? ucwords(strtolower($item->create_by->mapping_employee_user->employee->position_history->position->detail_name)) : '' }}</span>
+                        {{ isset($item->create_by) ? $item->create_by?->name : '' }}<br>
+                        <span class="text-muted">{{ $item->create_by?->mapping_employee_user->employee->employment_status_history->employee_identify_number ?? '' }}</span><br>
+                        <span class="text-muted" style="font-size: 12px">{{ $item->create_by?->mapping_employee_user->employee->position_history->position->detail_name ? ucwords(strtolower($item->create_by?->mapping_employee_user->employee->position_history->position->detail_name)) : '' }}</span>
                     </div>
                 </div>
               </td>
