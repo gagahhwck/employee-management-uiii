@@ -28,6 +28,7 @@
         <div class="col-sm-10">
           <div class="input-group">
             <input type="search" class="form-control" name="q" id="q" placeholder="Search ..." value="{{ request('q') }}">
+            <input type="hidden" name="tab" value="attendance">
             <button class="btn btn-outline-primary btn-loading" type="submit" style="z-index: 0;">
               <i class="fas fa-search"></i>
             </button>

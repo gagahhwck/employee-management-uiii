@@ -22,6 +22,12 @@
 <script src="{{asset('assets/vendor/libs/select2/select2.js')}}"></script>
 <script>
   $(document).ready(function(){
+    $(".btn-tab").on("click", function() {
+        var tab = $(this).data('tab');
+        var url = new URL(window.location.href);
+        url.searchParams.set('tab', tab);
+        window.history.pushState({}, '', url);
+    });
     $('.app-calendar').fullCalendar({
         height: 800,
         header: {
@@ -126,16 +132,16 @@
 <div class="nav-align-top">
   <ul class="nav nav-pills mb-3" role="tablist">
     <li class="nav-item m-1">
-      <button type="button" class="btn btn-dark-primary {{ request('tab') == 'calendar' || request('tab') == '' ? 'active' : '' }}" role="tab" data-bs-toggle="tab" data-bs-target="#uiii-calendar" aria-controls="uiii-calendar" aria-selected="false">UIII {{ lang('Calendar') }}</button>
+      <button type="button" class="btn btn-tab btn-dark-primary {{ request('tab') == 'calendar' || request('tab') == '' ? 'active' : '' }}" data-tab="calendar" role="tab" data-bs-toggle="tab" data-bs-target="#uiii-calendar" aria-controls="uiii-calendar" aria-selected="false">UIII {{ lang('Calendar') }}</button>
     </li>
     @permission('ema.admin-employee-attendance')
       <li class="nav-item m-1">
-        <button type="button" class="btn btn-dark-primary {{ request('tab') == 'attendance' ? 'active' : '' }}" role="tab" data-bs-toggle="tab" data-bs-target="#attendance" aria-controls="attendance" aria-selected="false">{{ lang('Attendance') }}</button>
+        <button type="button" class="btn btn-tab btn-dark-primary {{ request('tab') == 'attendance' ? 'active' : '' }}" data-tab="attendance" role="tab" data-bs-toggle="tab" data-bs-target="#attendance" aria-controls="attendance" aria-selected="false">{{ lang('Attendance') }}</button>
       </li>
     @endpermission
     @permission('ema.admin-reminder-status')
       <li class="nav-item m-1">
-        <button type="button" class="btn btn-dark-primary {{ request('tab') == 'reminder' ? 'active' : '' }}" role="tab" data-bs-toggle="tab" data-bs-target="#remider-status" aria-controls="remider-status" aria-selected="false">{{ lang('Reminder Status') }}</button>
+        <button type="button" class="btn btn-tab btn-dark-primary {{ request('tab') == 'reminder' ? 'active' : '' }}" data-tab="reminder" role="tab" data-bs-toggle="tab" data-bs-target="#reminder-status" aria-controls="reminder-status" aria-selected="false">{{ lang('Reminder Status') }}</button>
       </li>
     @endpermission
   </ul>
