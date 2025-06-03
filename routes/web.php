@@ -85,8 +85,8 @@ Route::group(['middleware' => ['web', 'auth']], function () {
   Route::get('/absensi/user/{id}', [AttendanceController::class, 'user'])->name('presents.user')->middleware('permission:old-admin-sdm');
 
   Route::get('/ketidakhadiran', [AbsencesController::class, 'my_leave'])->name('attendance.my-leave');
-  Route::get('/ketidakhadiran/create', [AbsencesController::class, 'create'])->name('attendance.create')->middleware('permission:ema.employee-leave-create');
-  Route::get('/ketidakhadiran/{id}/edit', [AbsencesController::class, 'edit'])->name('attendance.edit')->middleware('permission:ema.employee-leave-edit');
+  Route::get('/ketidakhadiran/create', [AbsencesController::class, 'create'])->name('attendance.create')->middleware('permission:ema.personal-leave-create');
+  Route::get('/ketidakhadiran/{id}/edit', [AbsencesController::class, 'edit'])->name('attendance.edit')->middleware('permission:ema.personal-leave-edit');
   Route::get('/ketidakhadiran-pegawai', [AbsencesController::class, 'index'])->name('attendance.employee-leave')->middleware('permission:ema.employee-leave');
   Route::get('/laporan-aplikasi-bermasalah', [AbsencesController::class, 'problem'])->name('attendance.problem');
   Route::get('/laporan-aplikasi-bermasalah/create', [AbsencesController::class, 'problem_create'])->name('attendance.problem.create');
