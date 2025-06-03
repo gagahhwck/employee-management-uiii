@@ -128,7 +128,7 @@
     <li class="nav-item m-1">
       <button type="button" class="btn btn-dark-primary {{ request('tab') == 'calendar' ? 'active' : '' }}" role="tab" data-bs-toggle="tab" data-bs-target="#uiii-calendar" aria-controls="uiii-calendar" aria-selected="false">UIII {{ lang('Calendar') }}</button>
     </li>
-    @permission('ema.admin-employee-attendence')
+    @permission('ema.admin-employee-attendance')
       <li class="nav-item m-1">
         <button type="button" class="btn btn-dark-primary {{ request('tab') == 'attendance' ? 'active' : '' }}" role="tab" data-bs-toggle="tab" data-bs-target="#attendance" aria-controls="attendance" aria-selected="false">{{ lang('Attendance') }}</button>
       </li>
@@ -150,11 +150,11 @@
         </div>
       </div>
     </div>
-    @permission('ema.admin-employee-attendence')
-      <div class="tab-pane fade {{ request('tab') == 'attendence' ? 'show active' : '' }}" id="attendance" role="tabpanel">
+    @permission('ema.admin-employee-attendance')
+      <div class="tab-pane fade {{ request('tab') == 'attendance' ? 'show active' : '' }}" id="attendance" role="tabpanel">
         <div class="card">
           <div class="card-header">
-            <h5 class="card-title">{{ lang('Attendence') }}</h5>
+            <h5 class="card-title">{{ lang('attendance') }}</h5>
           </div>
           <div class="card-body">
             @include('content.attendance.card')
@@ -166,7 +166,7 @@
       <div class="tab-pane fade {{ request('tab') == 'reminder-status' ? 'show active' : '' }}" id="remider-status" role="tabpanel">
         <div class="card">
           <div class="card-header">
-            <h5 class="card-title">{{ lang('Attendence') }}</h5>
+            <h5 class="card-title">{{ lang('attendance') }}</h5>
           </div>
           <div class="card-body">
             @include('content.attendance.card')
