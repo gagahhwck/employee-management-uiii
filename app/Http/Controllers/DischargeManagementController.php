@@ -21,7 +21,7 @@ class DischargeManagementController extends Controller
     {
       $employeeidentitynumber = session('user')->mapping_employee_user->employee_identity_number;
       $response = json_decode(http_request('get', '/f4b3f1053a39eea1e4b15730df9f56c0/'.$employeeidentitynumber, request()->all()));
-      return view('content.discharge.personal', compact('response'));
+      return view('content.discharge.personal', compact('response', 'employeeidentitynumber'));
     }
 
     public function history()
