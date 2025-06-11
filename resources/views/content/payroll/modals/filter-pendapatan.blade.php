@@ -58,14 +58,14 @@
                   @endif
                 </select>
               </div>
-              <div class="mb-3">
+              {{-- <div class="mb-3">
                 <select class="form-select" name="filters[jenjang_pendidikan_id]" id="employment-education">
                 @if (isset(request()->filters['jenjang_pendidikan_id']) && request()->filters['jenjang_pendidikan_id'])
                   <option value="{{ request()->filters['jenjang_pendidikan_id'] }}" selected>{{ request('employment_education') }}</option>
                 @endif
                 </select>
                 <input type="hidden" name="employment_education" id="employmentEducation" value="{{ request('employment_education') }}">
-              </div>
+              </div> --}}
             </div>
           </div>
           <div class="text-center">
