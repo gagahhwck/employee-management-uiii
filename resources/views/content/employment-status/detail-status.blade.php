@@ -863,12 +863,14 @@
       <div class="tab-content px-0">
         <div class="tab-pane fade show active" id="employee-classification-detail" role="tabpanel">
           <div class="text-end">
+            @permission('ema.admin-employee-status-create')
             <button class="btn btn-sm btn-success" id="add-classification"
             data-employee_identity="{{ $personal->employee_identity_number }}"
             data-employee_identify="{{ $personal->identify_number }}"
             data-employee_name="{{ $personal->name }}">
               <i class="fa-solid fa-plus"></i> {{ lang('Add Data') }}
             </button>
+            @endpermission
           </div>
           <table class="table table-bordered" id="classification-table">
             <thead class="table-dark">
@@ -894,11 +896,13 @@
                 <td>{!! $item->approvalstatus === null ? '<span class="badge bg-secondary">-</span>' : ($item->approvalstatus == '1' ? '<span class="badge bg-success">Approved</span>' : '<span class="badge bg-danger">Decline</span>') !!}</td>
                 <td>{!! $item->activestatus === null ? '<span class="badge bg-secondary">-</span>' : ($item->activestatus == '1' ? '<span class="badge bg-success">Active</span>' : '<span class="badge bg-danger">Not Active</span>') !!}</td>
                 <td>
+                  @permission('ema.admin-employee-status-edit')
                   <button class="btn edit-classification"
                   data-employee_identity="{{ $item->employeeidentitynumber }}"
                   data-status_history_id="{{ $item->employmentstatushistoryid }}">
                     <i class="text-warning fa-solid fa-pen-to-square"></i>
                   </button>
+                  @endpermission
                 </td>
               </tr>
               @endforeach

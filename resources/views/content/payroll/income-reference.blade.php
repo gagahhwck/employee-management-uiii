@@ -471,7 +471,9 @@
               <td>{{ $item->status_kepegawaian }}</td>
               <td>{{ $item->tipe_pendapatan }}</td>
               <td>{{ $item->lama_kerja .' '. lang('Year')}}</td>
-              <td>{{ number_format($item->nominal, 0, ',','.') }}</td>
+              <td>
+                <input type="text" class="form-control thousand text-end" value="{{ number_format($item->nominal, 0, ',', '.') }}">
+              </td>
               <td>{{ $item->jenjang_pendidikan }}</td>
               <td>{{ $item->jabatan_fungsional }}</td>
               <td>
