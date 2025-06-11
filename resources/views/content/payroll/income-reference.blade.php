@@ -494,7 +494,13 @@
               <td>{{ $item->status_kepegawaian ?? '-' }}</td>
               <td>{{ $item->tipe_pendapatan ?? '-' }}</td>
               <td class="text-center">{{ $item->lama_kerja ?? '-' }}</td>
-              <td><input type="text" class="form-control thousand text-end nominal-income" data-id="{{ $item->id }}" data-tipe_pendapatan_id="{{ $item->tipe_pendapatan_id }}" data-period="{{ $item->lama_kerja }}" value="{{ number_format($item->nominal, 0, ',', '.') }}"></td>
+              <td>
+                @if (permission('pendapatan-store'))
+                    <input type="text" class="form-control thousand text-end nominal-income" data-id="{{ $item->id }}" data-tipe_pendapatan_id="{{ $item->tipe_pendapatan_id }}" data-period="{{ $item->lama_kerja }}" value="{{ number_format($item->nominal, 0, ',', '.') }}">
+                @else
+                    <input type="text" class="form-control thousand text-end nominal-income" data-id="{{ $item->id }}" data-tipe_pendapatan_id="{{ $item->tipe_pendapatan_id }}" data-period="{{ $item->lama_kerja }}" value="{{ number_format($item->nominal, 0, ',', '.') }}" readonly>
+                @endif
+              </td>
               {{-- <td>{{ $item->jenjang_pendidikan ?? '-' }}</td> --}}
               <td>{{ $item->jabatan_fungsional ?? '-' }}</td>
               <td>
