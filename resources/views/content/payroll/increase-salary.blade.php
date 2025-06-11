@@ -185,31 +185,31 @@
           <tr>
             <td class="text-center">{{ no($response,$loop) }}</td>
             <td class="align-middle">{{ $item->user->name }}</td>
-              <td>@rupiah($item->pendapatan->nominal)</td>
-              <td>{!! $item->sk_gaji ? '<a href="'.minio_url($item->sk_gaji).'" data-fancybox><i class="fa-solid fa-file-contract"></i></a>' : '-' !!}</td>
-              <td>{{ $item->tanggal_berlaku_sk_gaji ? tgl(date('Y-m-d', strtotime($item->tanggal_berlaku_sk_gaji))) : '-' }}</td>
-              <td>{{ $item->create_by->nick_name ?? '-' }}</td>
-              <td>{{ $item->update_by->nick_name ?? '-' }}</td>
-              <td>{{ $item->approve_by->nick_name ?? '-' }}</td>
-              <td>{{ $item->created_at ? tgl(date('Y-m-d', strtotime($item->created_at))) : '-' }}</td>
-              <td>{{ $item->updated_at ? tgl(date('Y-m-d', strtotime($item->updated_at))) : '-' }}</td>
-              <td>
-                @permission('setting-gaji-edit')
-                <button class="btn px-1 edit-data"
-                data-bs-toggle="tooltip"
-                data-id="{{ $item->id }}"
-                data-employee="{{ $item->user->name }}"
-                data-user_id="{{ $item->user_id }}"
-                data-document="{{ minio_url($item->sk_gaji) }}"
-                data-expired="{{ $item->tanggal_berlaku_sk_gaji }}"
-                title="{{ lang('Edit Data') }}">
-                  <i class="text-warning fa-solid fa-pen-to-square"></i>
-                </button>
-                @endpermission
-                @permission('setting-gaji-delete')
-                <button class="btn px-1 remove" data-url="{{ api_url('/setting-gaji/' . $item->id) }}" data-bs-toggle="tooltip" title="{{ lang('Delete Data') }}"><i class="text-danger fa-solid fa-trash"></i></button>
-                @endpermission
-              </td>
+            <td>@rupiah($item->pendapatan->nominal)</td>
+            <td>{!! $item->sk_gaji ? '<a href="'.minio_url($item->sk_gaji).'" data-fancybox><i class="fa-solid fa-file-contract"></i></a>' : '-' !!}</td>
+            <td>{{ $item->tanggal_berlaku_sk_gaji ? tgl(date('Y-m-d', strtotime($item->tanggal_berlaku_sk_gaji))) : '-' }}</td>
+            <td>{{ $item->create_by->nick_name ?? '-' }}</td>
+            <td>{{ $item->update_by->nick_name ?? '-' }}</td>
+            <td>{{ $item->approve_by->nick_name ?? '-' }}</td>
+            <td>{{ $item->created_at ? tgl(date('Y-m-d', strtotime($item->created_at))) : '-' }}</td>
+            <td>{{ $item->updated_at ? tgl(date('Y-m-d', strtotime($item->updated_at))) : '-' }}</td>
+            <td>
+              @permission('setting-gaji-edit')
+              <button class="btn px-1 edit-data"
+              data-bs-toggle="tooltip"
+              data-id="{{ $item->id }}"
+              data-employee="{{ $item->user->name }}"
+              data-user_id="{{ $item->user_id }}"
+              data-document="{{ minio_url($item->sk_gaji) }}"
+              data-expired="{{ $item->tanggal_berlaku_sk_gaji }}"
+              title="{{ lang('Edit Data') }}">
+                <i class="text-warning fa-solid fa-pen-to-square"></i>
+              </button>
+              @endpermission
+              @permission('setting-gaji-delete')
+              <button class="btn px-1 remove" data-url="{{ api_url('/setting-gaji/' . $item->id) }}" data-bs-toggle="tooltip" title="{{ lang('Delete Data') }}"><i class="text-danger fa-solid fa-trash"></i></button>
+              @endpermission
+            </td>
           </tr>
           @empty
           <tr>
