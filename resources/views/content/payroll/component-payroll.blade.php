@@ -323,7 +323,6 @@
             <td>{{ $item->persentase }}</td>
             <td>{{ $item->keterangan }}</td>
             <td class="text-center">
-              @permission('komponen-gaji-store')
               @php
                   $sub_komponen = $item->sub_komponen_gaji ? $item->sub_komponen_gaji : [];
                   $sub_komponen_names = array_map(function($sub) {
