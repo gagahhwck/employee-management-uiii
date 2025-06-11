@@ -398,9 +398,9 @@
       })
     }));
 
-    $('#employment-education').change(function() {
-        $("#employmentEducation").val($("#employment-education :selected").text());
-    });
+    // $('#employment-education').change(function() {
+    //     $("#employmentEducation").val($("#employment-education :selected").text());
+    // });
   });
 </script>
 @endsection
@@ -476,9 +476,9 @@
             <th class="align-middle py-2">
               <a class="th-link" href="#" data-sort="nominal">{{ lang('Nominal') }}</a>
             </th>
-            <th class="align-middle py-2">
+            {{-- <th class="align-middle py-2">
               <a class="th-link" href="#" data-sort="jenjang_pendidikan">{{ lang('Ed Level') }}</a>
-            </th>
+            </th> --}}
             <th class="align-middle py-2">
               <a class="th-link" href="#" data-sort="jabatan_fungsional">{{ lang('Func Rank') }}</a>
             </th>
@@ -495,7 +495,7 @@
               <td>{{ $item->tipe_pendapatan ?? '-' }}</td>
               <td class="text-center">{{ $item->lama_kerja ?? '-' }}</td>
               <td><input type="text" class="form-control thousand text-end nominal-income" data-id="{{ $item->id }}" data-tipe_pendapatan_id="{{ $item->tipe_pendapatan_id }}" data-period="{{ $item->lama_kerja }}" value="{{ number_format($item->nominal, 0, ',', '.') }}"></td>
-              <td>{{ $item->jenjang_pendidikan ?? '-' }}</td>
+              {{-- <td>{{ $item->jenjang_pendidikan ?? '-' }}</td> --}}
               <td>{{ $item->jabatan_fungsional ?? '-' }}</td>
               <td>
                 @permission('pendapatan-store')
