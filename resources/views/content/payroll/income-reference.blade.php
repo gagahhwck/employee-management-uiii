@@ -185,6 +185,31 @@
       });
     });
 
+    $('.nominal-income').change(function(e) {
+      e.preventDefault();
+      const value = $(this).val().replace(/\./g, '');
+      $(this).val(new Intl.NumberFormat('id-ID', { style: 'decimal', minimumFractionDigits: 0 }).format(value));
+      const formNominal = new FormData();
+      formNominal.append('nominal', value);
+      formNominal.append('tipe_pendapatan_id', $(this).data('tipe_pendapatan_id'));
+      formNominal.append('id', $(this).data('id'));
+      formNominal.append('lama_kerja', $(this).data('period'));
+      $.ajax({
+        url: apiUrl + '/pendapatan',
+        type: 'POST',
+        data: formNominal,
+        contentType: false,
+        processData: false,
+        success: function(response) {
+          toastr.success(response.message);
+        },
+        error: function(response) {
+          toastr.error(JSON.parse(response.responseText).message);
+        }
+      });
+
+    });
+
     $('#tipe_pendapatan_id').select2(data_select2({
       placeholder: 'Select Type Income',
       dropdownParent: '#modal-pendapatan',
@@ -430,33 +455,32 @@
       <table class="table table-sm table-hover table-striped" id="table-pendapatan">
         <thead class="table-dark">
           <tr>
-            <th>{{ lang('No') }}</th>
             <th class="align-middle py-2">
-              <a class="th-link" href="#" data-sort="nama">{{ lang('Name Income') }}</a>
+              <a class="th-link" href="#" data-sort="nama">{{ lang('Name') }}</a>
             </th>
             <th class="align-middle py-2">
               <a class="th-link" href="#" data-sort="posisi">{{ lang('Position') }}</a>
             </th>
             <th class="align-middle py-2">
-              <a class="th-link" href="#" data-sort="employment_rank">{{ lang('Employment Rank') }}</a>
+              <a class="th-link" href="#" data-sort="employment_rank">{{ lang('Emp Rank') }}</a>
             </th>
             <th class="align-middle py-2">
-              <a class="th-link" href="#" data-sort="status_kepegawaian">{{ lang('Employment Status') }}</a>
+              <a class="th-link" href="#" data-sort="status_kepegawaian">{{ lang('Emp Status') }}</a>
             </th>
             <th class="align-middle py-2">
               <a class="th-link" href="#" data-sort="tipe_pendapatan">{{ lang('Type Income') }}</a>
             </th>
             <th class="align-middle py-2">
-              <a class="th-link" href="#" data-sort="lama_kerja">{{ lang('Long Time Working') }}</a>
+              <a class="th-link" href="#" data-sort="lama_kerja">MKG ({{ lang('Year') }})</a>
             </th>
             <th class="align-middle py-2">
               <a class="th-link" href="#" data-sort="nominal">{{ lang('Nominal') }}</a>
             </th>
             <th class="align-middle py-2">
-              <a class="th-link" href="#" data-sort="jenjang_pendidikan">{{ lang('Educational Level') }}</a>
+              <a class="th-link" href="#" data-sort="jenjang_pendidikan">{{ lang('Ed Level') }}</a>
             </th>
             <th class="align-middle py-2">
-              <a class="th-link" href="#" data-sort="jabatan_fungsional">{{ lang('Functional Rank') }}</a>
+              <a class="th-link" href="#" data-sort="jabatan_fungsional">{{ lang('Func Rank') }}</a>
             </th>
             <th class="align-middle py-2">{{ lang('Action') }}</th>
           </tr>
@@ -464,21 +488,18 @@
         <tbody>
           @forelse ($response->data as $item)
             <tr>
-              <td class="text-center">{{ no($response,$loop) }}</td>
-              <td>{{ $item->nama }}</td>
-              <td>{{ $item->posisi }}</td>
+              <td>{{ $item->nama ?? '-' }}</td>
+              <td>{{ $item->posisi ?? '-' }}</td>
               <td>{{ $item->employment_rank ? str_replace('Gol. ','',$item->employment_rank) :  '-' }}</td>
-              <td>{{ $item->status_kepegawaian }}</td>
-              <td>{{ $item->tipe_pendapatan }}</td>
-              <td>{{ $item->lama_kerja .' '. lang('Year')}}</td>
-              <td>
-                <input type="text" class="form-control thousand text-end" value="{{ number_format($item->nominal, 0, ',', '.') }}">
-              </td>
-              <td>{{ $item->jenjang_pendidikan }}</td>
-              <td>{{ $item->jabatan_fungsional }}</td>
+              <td>{{ $item->status_kepegawaian ?? '-' }}</td>
+              <td>{{ $item->tipe_pendapatan ?? '-' }}</td>
+              <td class="text-center">{{ $item->lama_kerja ?? '-' }}</td>
+              <td><input type="text" class="form-control thousand text-end nominal-income" data-id="{{ $item->id }}" data-tipe_pendapatan_id="{{ $item->tipe_pendapatan_id }}" data-period="{{ $item->lama_kerja }}" value="{{ number_format($item->nominal, 0, ',', '.') }}"></td>
+              <td>{{ $item->jenjang_pendidikan ?? '-' }}</td>
+              <td>{{ $item->jabatan_fungsional ?? '-' }}</td>
               <td>
                 @permission('pendapatan-store')
-                  <button class="btn px-1 edit-pendapatan"
+                  <button class="btn px-0 edit-pendapatan"
                     data-bs-toggle="tooltip"
                     data-id="{{ $item->id }}"
                     data-nama="{{ $item->nama }}"
@@ -503,7 +524,7 @@
                   </button>
                 @endpermission
                 @permission('pendapatan-delete')
-                  <button class="btn remove p-2" data-url="{{ api_url('/pendapatan/' . $item->id) }}" data-bs-toggle="tooltip" title="{{ lang('Delete Component') }}"><i class="text-danger fa-solid fa-trash"></i></button>
+                  <button class="btn remove px-1" data-url="{{ api_url('/pendapatan/' . $item->id) }}" data-bs-toggle="tooltip" title="{{ lang('Delete Component') }}"><i class="text-danger fa-solid fa-trash"></i></button>
                 @endpermission
               </td>
             </tr>
