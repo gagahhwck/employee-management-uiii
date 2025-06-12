@@ -111,6 +111,7 @@
       $('#employeeDischargeForm').modal('hide');
       if ($("#evidence")[0].files[0]) {
         $.ajax({
+          // CreateHumanresourceDocumentEmployeeDischarge
           url: apiUrl + '/c06eff225ba6a8cd24a20cdbda0dfcf7',
           type: 'POST',
           data: dischargeEvidence,
@@ -119,6 +120,7 @@
           success: function(response){
             console.log(response);
             $.ajax({
+              // CreateEmployeeDischargeDocument
               url: apiUrl + '/c6d586c75217dcbd913f6f20482e2b74',
               type: 'POST',
               data: {
@@ -142,6 +144,7 @@
         });
       }
       $.ajax({
+        // UpdateEmployeeDischarge
         url: apiUrl + '/9077a5bda76b1292f4322b3b1b7416ad',
         type: 'POST',
         data: dischargeEmployee,
@@ -156,6 +159,7 @@
         }
       });
       $.ajax({
+        // UpdateEmployeeNonActive
         url: apiUrl + '/3cfa1fdcc3d7ca67612e4b7e82fdf4cc',
         type: 'POST',
         data: nonActive,
@@ -249,7 +253,7 @@
                               <td>
                                 <button class="btn edit-discharge"
                                 type="button"
-                                data-id="{{ $item->employeeidentifynumber }}"
+                                data-id="{{ $item->employeeidentitynumber }}"
                                 data-fullname="{{ $item->fullname }}"
                                 data-position="{{ $item->positionname }}"
                                 data-start_work="{{ date('Y-m-d', strtotime($item->workstartdate)) }}"
