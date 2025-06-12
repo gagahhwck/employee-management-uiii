@@ -132,8 +132,6 @@
                 docid: response.docid,
               },
               async: false,
-              contentType: false,
-              processData: false,
               success: function(res){
                 console.log(res);
               },
@@ -190,7 +188,7 @@
           });
         }
       });
-    })
+    });
   })
 </script>
 @endsection
