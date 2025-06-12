@@ -63,7 +63,7 @@
             type: 'GET',
             success: function(res){
               Swal.close();
-              $('#docSubTypeMappingId').val(res.data[0].docsubtypemappingid ?? '');
+              $('#docSubTypeMappingId').val(res.data ? res.data[0].docsubtypemappingid : '');
               $('#employeeDischargeForm').modal('show');
             },
             error: function(){
