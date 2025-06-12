@@ -62,9 +62,12 @@
             url: apiUrl + '/cc19f6e0694086f8288e60000159b80e/0/0/' + data.employee_status_id + '/0/1',
             type: 'GET',
             success: function(res){
-              console.log(res);
               Swal.close();
-              $('#docSubTypeMappingId').val(res.data ? res.data[0].docsubtypemappingid : '');
+              if (res.data.length > 0) {
+                $('#docSubTypeMappingId').val(res.data[0].docsubtypemappingid);
+              } else {
+                $('#docSubTypeMappingId').val('');
+              }
               $('#employeeDischargeForm').modal('show');
             },
             error: function(){
