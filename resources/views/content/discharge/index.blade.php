@@ -40,7 +40,8 @@
       })
     }));
 
-    $('.edit-discharge').on('click', function(){
+    $('.edit-discharge').click(function(){
+      console.log('clicked');
       loading();
       $('#fullname').val($(this).data('fullname'));
       $('#position').val($(this).data('position'));
@@ -48,6 +49,7 @@
       $('#start-date').val($(this).data('start_work'));
       $('#work-duration').val($(this).data('duration_work'));
       $.ajax({
+        // GetEmployee
         url: apiUrl + '/77a5b48a29591d1639eb4d02ed7fc07b/' + $(this).data('id'),
         type: 'GET',
         success: function(res){
@@ -56,6 +58,7 @@
           $('#date-of-birth').val(new Date(data.birthdate).toISOString().split('T')[0]);
           $('#workEndDate').val(data.work_end_date ? new Date(data.work_end_date).toISOString().split('T')[0] : '');
           $.ajax({
+            // GetDocumentSubtypeForEmploymentStatus
             url: apiUrl + '/cc19f6e0694086f8288e60000159b80e/0/0/' + data.employee_status_id + '/0/1',
             type: 'GET',
             success: function(res){
@@ -65,7 +68,18 @@
             },
             error: function(){
               Swal.close();
+              $('#employeeDischargeForm').modal('show');
             }
+          });
+        },
+        error: function(response){
+          Swal.close();
+          console.log(response);
+          Swal.fire({
+            title: 'Error',
+            text: 'Failed to load employee data',
+            icon: 'error',
+            confirmButtonText: 'OK'
           });
         }
       });
@@ -191,7 +205,7 @@
                     {{ lang('Manage Discharge') }}
                 </h5>
             </div>
-            <div class="">
+            {{-- <div class="">
                 <form>
                     <div class="input-group">
                         <input type="text" class="form-control" name="q" placeholder="Search"
@@ -201,11 +215,11 @@
                         </button>
                     </div>
                 </form>
-            </div>
+            </div> --}}
         </div>
         <div class="card-body">
             <div class="table-responsive">
-                <table class="table table-striped table-hover text-wrap" id="discharge">
+                <table class="table table-striped table-hover text-wrap">
                     <thead class="table-dark">
                         <tr>
                             <th>{{ lang('No') }}</th>
