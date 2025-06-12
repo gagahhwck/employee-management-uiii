@@ -166,6 +166,8 @@
         type: 'POST',
         data: nonActive,
         async: false,
+        contentType: false,
+        processData: false,
         success: function(response){
           console.log(response);
           Swal.fire({
