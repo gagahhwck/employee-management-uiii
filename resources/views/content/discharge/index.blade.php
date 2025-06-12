@@ -98,7 +98,7 @@
       dischargeEmployee.append('employeeidentitynumber', $('#nrp').val());
       dischargeEmployee.append('workenddate', $('#WorkEndDate').val());
       dischargeEmployee.append('employeedischargetypeid', $('#dischargeType').val());
-      dischargeEmployee.append('_method', 'PUT');
+      dischargeEmployee.append('_method', 'POST');
       if ($("#evidence")[0].files.length > 0) {
         dischargeEvidence.append('url', ($("#evidence")[0].files[0]));
       }
