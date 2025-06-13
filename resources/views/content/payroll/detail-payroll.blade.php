@@ -94,7 +94,7 @@
     $('#employeeLists').select2(data_select2({
       placeholder: 'Select',
       dropdownParent: "#periodeEmployeeModal",
-      url: apiUrl + '/employees?status_active=1',
+      url: apiUrl + '/employees?active_status=1',
       callback: (response) => response.data.map(function(item) {
           return {
             id: item.identity_card_number,
