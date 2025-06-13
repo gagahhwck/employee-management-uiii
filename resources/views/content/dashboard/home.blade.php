@@ -252,11 +252,11 @@
         <button type="button" class="btn btn-tab btn-dark-primary {{ request('tab') == 'attendance' ? 'active' : '' }}" data-tab="attendance" role="tab" data-bs-toggle="tab" data-bs-target="#attendance" aria-controls="attendance" aria-selected="false">{{ lang('Attendance') }}</button>
       </li>
     @endpermission
-    {{-- @permission('ema.admin-reminder-status')
+    @permission('ema.admin-reminder-status')
       <li class="nav-item m-1">
         <button type="button" class="btn btn-tab btn-dark-primary {{ request('tab') == 'reminder' ? 'active' : '' }}" data-tab="reminder" role="tab" data-bs-toggle="tab" data-bs-target="#reminder" aria-controls="reminder" aria-selected="false">{{ lang('Reminder') }}</button>
       </li>
-    @endpermission --}}
+    @endpermission
   </ul>
   <div class="tab-content p-0 rounded shadow-none" style="border-radius: 10px !important;">
     <div class="tab-pane fade {{ request('tab') == 'calendar' || request('tab') == '' ? 'show active' : '' }}" id="uiii-calendar" role="tabpanel">
@@ -281,7 +281,7 @@
       </div>
     </div>
     @endpermission
-    {{-- @permission('ema.admin-reminder-status')
+    @permission('ema.admin-reminder-status')
     <div class="tab-pane fade {{ request('tab') == 'reminder' ? 'show active' : '' }}" id="reminder" role="tabpanel">
       <div class="card">
         <div class="card-header">
@@ -339,7 +339,7 @@
         </div>
       </div>
     </div>
-    @endpermission --}}
+    @endpermission
   </div>
 </div>
 

@@ -9,7 +9,10 @@ class DashboardController extends Controller
     public function index(Request $request)
     {
         $response = json_decode(http_request('get', '/presents', array_merge(['include' => 'user.mapping_employee_user.employment_status_history,present_status'],$request->all())));
-        $kgbs = json_decode(http_request('get', '/setting-gaji-will-expired', array_merge(['include' => 'user.mapping_employee_user.employee,pendapatan','get_all' => 'true'], $request->all())));
+        $kgbs = [];
+        if (hasPermission('ema.setting-gaji-list')) {
+          $kgbs = json_decode(http_request('get', '/setting-gaji-will-expired', array_merge(['include' => 'user.mapping_employee_user.employee,pendapatan','get_all' => 'true'], $request->all())));
+        }
         return view('content.dashboard.home', compact('response', 'kgbs'));
     }
 }
