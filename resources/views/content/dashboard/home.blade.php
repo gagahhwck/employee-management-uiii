@@ -269,6 +269,7 @@
         </div>
       </div>
     </div>
+    @permission('ema.admin-employee-attendance')
     <div class="tab-pane fade {{ request('tab') == 'attendance' ? 'show active' : '' }}" id="attendance" role="tabpanel">
       <div class="card">
         <div class="card-header">
@@ -279,6 +280,8 @@
         </div>
       </div>
     </div>
+    @endpermission
+    @permission('ema.admin-reminder-status')
     <div class="tab-pane fade {{ request('tab') == 'reminder' ? 'show active' : '' }}" id="reminder" role="tabpanel">
       <div class="card">
         <div class="card-header">
@@ -336,6 +339,7 @@
         </div>
       </div>
     </div>
+    @endpermission
   </div>
 </div>
 
