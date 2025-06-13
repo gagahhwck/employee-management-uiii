@@ -4,7 +4,7 @@
             <label class="mb-0">{{ lang('Identity Card') }}</label>
             <div class="py-2">
                 <label style="color: gray;">
-                    {{$personal->identify_number ?? '-'}}
+                    {{$personal->identity_card_number ?? '-'}}
                 </label>
             </div>
         </div>
