@@ -72,6 +72,10 @@
                     <input type="text" class="form-control" id="name-classification" name="name" oninput="this.value = this.value.toUpperCase()" autocomplete="off">
                 </div>
                 <div class="mb-3">
+                    <label for="name" class="form-label">{{ lang('Percentage').' '.lang('Payroll').' (%)' }}</label>
+                    <input type="number" class="form-control" id="" name="percentage" autocomplete="off" placeholder="{{ lang('Example').': 100' }}">
+                </div>
+                <div class="mb-3">
                     <label for="desc" class="form-label">{{ lang('Description') }}</label>
                     <textarea class="form-control" id="desc-classification" name="desc" oninput="this.value = this.value.toUpperCase()"></textarea>
                 </div>
