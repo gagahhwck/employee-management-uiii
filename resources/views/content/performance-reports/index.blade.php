@@ -159,7 +159,7 @@
                                     <div>
                                         {{ isset($item->create_by) ? $item->create_by->name : '' }}<br>
                                         <span class="text-muted">{{ $item->create_by->mapping_employee_user->employee->employment_status_history->employee_identify_number ?? '' }}</span><br>
-                                        <span class="text-muted" style="font-size: 12px">{{ $item->create_by->mapping_employee_user->employee->position_history->position->detail_name ? ucwords(strtolower($item->create_by->mapping_employee_user->employee->position_history->position->detail_name)) : '' }}</span>
+                                        <span class="text-muted" style="font-size: 12px">{{ $item->create_by->mapping_employee_user ? ucwords(strtolower($item->create_by->mapping_employee_user->employee->position_history->position->detail_name)) : '' }}</span>
                                     </div>
                                 </div>
                             </td>
