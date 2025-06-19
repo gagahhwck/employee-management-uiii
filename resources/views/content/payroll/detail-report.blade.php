@@ -1,4 +1,4 @@
-@extends('layouts/layoutMaster')
+@extends('layouts.layoutMaster')
 @section('title', lang('Detail').' '.lang('report').' '. $response->data[0]->periode_penggajian->keterangan)
 
 @section('vendor-style')

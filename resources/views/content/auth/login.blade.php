@@ -4,7 +4,7 @@
 @endphp
 
 
-@extends('layouts/layoutMaster')
+@extends('layouts.layoutMaster')
 
 @section('title', 'Login')
 

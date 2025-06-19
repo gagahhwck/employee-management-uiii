@@ -2,7 +2,7 @@
 $configData = appClasses();
 @endphp
 
-@extends('layouts/layoutMaster')
+@extends('layouts.layoutMaster')
 
 @section('title', 'Not Authorized')
 

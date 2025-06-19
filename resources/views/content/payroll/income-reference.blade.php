@@ -1,4 +1,4 @@
-@extends('layouts/layoutMaster')
+@extends('layouts.layoutMaster')
 @section('title', lang('Income Reference Management'))
 
 @section('vendor-style')
@@ -397,10 +397,6 @@
         }
       })
     }));
-
-    // $('#employment-education').change(function() {
-    //     $("#employmentEducation").val($("#employment-education :selected").text());
-    // });
   });
 </script>
 @endsection
@@ -476,9 +472,6 @@
             <th class="align-middle py-2">
               <a class="th-link" href="#" data-sort="nominal">{{ lang('Nominal') }}</a>
             </th>
-            {{-- <th class="align-middle py-2">
-              <a class="th-link" href="#" data-sort="jenjang_pendidikan">{{ lang('Ed Level') }}</a>
-            </th> --}}
             <th class="align-middle py-2">
               <a class="th-link" href="#" data-sort="jabatan_fungsional">{{ lang('Func Rank') }}</a>
             </th>

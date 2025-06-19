@@ -1,4 +1,4 @@
-@extends('layouts/layoutMaster')
+@extends('layouts.layoutMaster')
 @section('title', lang('Manage Component'))
 
 @section('vendor-style')
@@ -38,6 +38,16 @@
     });
 
     $('.edit-component').click(function(){
+      let selectedPegawai = $(this).data('mapping_komponen_pegawai');
+      // Parse jika perlu
+      if (typeof selectedPegawai === 'string') {
+        try {
+          selectedPegawai = JSON.parse(selectedPegawai);
+        } catch (e) {
+          selectedPegawai = [];
+        }
+      }
+
       $('#componentModal').modal('show');
       $('#title-component').text(`{{ lang('Edit Component') }}`);
       $('#componentId').val($(this).data('id'));
@@ -47,7 +57,16 @@
       $('#descComponent').val($(this).data('keterangan'));
       $('#orderComponent').val($(this).data('order'));
       $('#sub_component').val($(this).data('sub_komponen').split(',')).trigger('change');
+      // Kosongkan Select2
+      $('#employeesComponent').empty();
 
+      // Inject opsi terpilih secara manual agar Select2 bisa menampilkan
+      selectedPegawai.forEach(item => {
+        const option = new Option(item.text, item.id, true, true); // selected = true
+        $('#employeesComponent').append(option);
+      });
+
+      $('#employeesComponent').trigger('change');
       $('.btn-component').html(`{{ lang('Update') }}`);
       $('.btn-component').removeClass('btn-success');
       $('.btn-component').addClass('btn-warning');
@@ -61,6 +80,19 @@
         return {
             id: item.id,
             text: item.nama,
+        }
+      })
+    }));
+
+    $('#employeesComponent').select2(data_select2({
+      placeholder: 'Select',
+      dropdownParent: '#componentModal',
+      url: apiUrl + '/employees?include=mapping_employee_user.user&active_status=true',
+      callback: (response) => response.data.map(function(item) {
+        console.log(item);
+        return {
+            id: item.mapping_employee_user.employee_identity_number,
+            text: item.fullname,
         }
       })
     }));
@@ -89,6 +121,7 @@
       formComponent.append('nama', $('#nameComponent').val());
       formComponent.append('tipe_gaji_id', $('#typeComponent').val());
       formComponent.append('sub_komponen', $('#sub_component').val() ?? []);
+      formComponent.append('employees', $('#employeesComponent').val() ?? []);
       formComponent.append('persentase', $('#persentaseComponent').val());
       formComponent.append('keterangan', $('#descComponent').val() ?? "");
       formComponent.append('order', $('#orderComponent').val() ?? "");
@@ -329,6 +362,14 @@
                       return $sub->nama;
                   }, $sub_komponen);
                   $sub_komponen_names = implode(',', $sub_komponen_names);
+
+                  $pegawaiList = collect($item->mapping_komponen_pegawai)->map(function ($pegawai) {
+                    return [
+                        'id' => $pegawai->employee_identity_number,
+                        'text' => $pegawai->employee->fullname ?? ''
+                    ];
+                  });
+
               @endphp
               <button class="btn px-1 edit-component"
                 data-bs-toggle="tooltip"
@@ -340,6 +381,7 @@
                 data-keterangan="{!! $item->keterangan !!}"
                 data-order="{{ $item->order }}"
                 data-sub_komponen="{{ $sub_komponen_names }}"
+                data-mapping_komponen_pegawai="{{ $pegawaiList }}"
                 title="{{ lang('Edit Component') }}">
                   <i class="text-warning fa-solid fa-pen-to-square"></i>
               </button>
@@ -388,6 +430,11 @@
               <option value="jenjang_pendidikan_id">Education Level</option>
               <option value="jabatan_fungsional_id">Functional Position</option>
             </select>
+            <span class="invalid-feedback"></span>
+          </div>
+          <div class="mb-2">
+            <label class="form-label"></label>{{ lang('Employees') }}</label>
+            <select class="form-select" multiple name="employees[]" id="employeesComponent"></select>
             <span class="invalid-feedback"></span>
           </div>
           <div class="mb-2">

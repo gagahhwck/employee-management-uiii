@@ -1,4 +1,4 @@
-@extends('layouts/layoutMaster')
+@extends('layouts.layoutMaster')
 
 @section('title', 'Management Payroll')
 
@@ -484,7 +484,7 @@
                     }
                   @endphp
               @endforeach
-              <td>{{ number_format($total, 0, ',','.') }}</td>
+              <td class="text-end">{{ number_format($total, 0, ',','.') }}</td>
               <td>
                 <button class="btn {{ $item->status == 2 || $item->status == 3 ? 'disabled' : 'decline-action' }}" data-bs-toggle="tooltip" title="{{ lang('Decline') }}" data-id="{{ $item->id }}" data-verified="{{ session('user')->username }}" data-periode="{{ request('periode_penggajian_id') }}" data-user="{{ $item->user_id }}"><i class="text-danger fa-solid fa-x"></i></button>
               </td>
