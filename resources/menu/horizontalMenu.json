@@ -127,12 +127,6 @@
                   "url": "/status-pegawai/kelola-status"
               },
               {
-                  "name": "Historical Data Approval",
-                  "slug": "persetujuan-data-history.index",
-                  "permission": "old-admin-sdm",
-                  "url": "/persetujuan-data-history"
-              },
-              {
                   "name": "Employee Status Data",
                   "slug": "employment-status.data-status-pegawai.index",
                   "permission": "old-pegawai",
