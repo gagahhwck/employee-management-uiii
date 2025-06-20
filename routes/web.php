@@ -99,7 +99,7 @@ Route::group(['middleware' => ['web', 'auth']], function () {
   Route::get('/status-pegawai/data-status-pegawai', [EmploymentStatusController::class, 'employee_status'])->name('employment-status.employee-status');
   Route::get('/status-pegawai/kelola-status', [EmploymentStatusController::class, 'manage_status'])->name('employment-status.manage-status')->middleware('permission:ema.admin-employee-status');
   Route::get('/status-pegawai/kelola-status/detail-status-pegawai/{employee_indentity}', [EmploymentStatusController::class, 'detail_status'])->name('employment-status.detail-status');
-  Route::get('/status-pegawai/persetujuan-data-history', [EmploymentStatusController::class, 'approval_history'])->name('employment-status.approval-history')->middleware('permission:ema.admin-status-approval-data');
+  // Route::get('/status-pegawai/persetujuan-data-history', [EmploymentStatusController::class, 'approval_history'])->name('employment-status.approval-history')->middleware('permission:ema.admin-status-approval-data');
 
   Route::get('/struktur-organisasi/kelola-posisi', [EmploymentPositionController::class, 'index'])->name('organizational-structure.struktur-organisasi')->middleware('permission:ema.admin-employee-position');
   Route::get('/struktur-organisasi/kelola-posisi/kelola-data-pegawai', [EmploymentPositionController::class, 'create'])->name('organizational-structure.create-employee-position');
