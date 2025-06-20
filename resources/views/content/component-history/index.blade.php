@@ -134,7 +134,6 @@
                 <input type="text" class="form-control form-control-sm text-end nominal-component thousand" data-id="{{ $item->id }}" data-mapping_komponen="{{ $item->mapping_komponen_pegawai_id }}" value="{{ number_format($item->nominal, 0, ',', '.') }}">
               </td>
               <td>{{ $item->create_by?->mapping_employee_user?->employee?->fullname ?? '' }}</td>
-              <td>{{ $item->update_by?->mapping_employee_user?->employee?->fullname ?? '' }}</td>
             </tr>
             @empty
             <tr>
