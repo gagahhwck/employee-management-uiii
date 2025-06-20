@@ -332,7 +332,13 @@
           </tr>
         </thead>
         <tbody>
+          @php
+              $total_mapping = 0;
+          @endphp
           @foreach ($response->data as $item)
+          @php
+              $total_mapping = count($item->mapping_komponen_pegawai);
+          @endphp
           <tr>
             <td>
               {{ $item->order}}
@@ -356,6 +362,10 @@
             <td>{{ $item->persentase }}</td>
             <td>{{ $item->keterangan }}</td>
             <td class="text-center">
+              <a class="btn {{ $item->mapping_komponen_pegawai ? '' : 'disabled' }}" href="{{ route('payroll.configuration.component-history'). '?komponen_gaji_id=' . $item->id . '&komponen_name=' . $item->nama }}">
+                <i class="text-info fa-solid fa-info-circle"></i>
+                <span class="badge bg-danger rounded-pill badge-notifications hide">{{ $total_mapping ?? 0 }}</span>
+              </a>
               @php
                   $sub_komponen = $item->sub_komponen_gaji ? $item->sub_komponen_gaji : [];
                   $sub_komponen_names = array_map(function($sub) {
@@ -371,7 +381,7 @@
                   });
 
               @endphp
-              <button class="btn px-1 edit-component"
+              <button class="btn px-0 edit-component"
                 data-bs-toggle="tooltip"
                 data-id="{{ $item->id }}"
                 data-nama_komponen="{{ $item->nama }}"
