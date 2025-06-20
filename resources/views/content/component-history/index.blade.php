@@ -119,7 +119,6 @@
               <th>{{ lang('Employee') }}</th>
               <th>{{ lang('Nominal') }}</th>
               <th>{{ lang('created by') }}</th>
-              <th>{{ lang('Updated By') }}</th>
             </tr>
           </thead>
           <tbody>
