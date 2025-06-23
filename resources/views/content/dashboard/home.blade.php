@@ -307,7 +307,7 @@
         <div class="card-body">
           <div class="table-responsive">
             <table class="table table-bordered table-striped">
-              <thead>
+              <thead class="table-dark">
                 <tr>
                   <th>{{ lang('Employee') }}</th>
                   <th>{{ lang('Income Nominal') }}</th>
