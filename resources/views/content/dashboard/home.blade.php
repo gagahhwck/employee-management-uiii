@@ -338,6 +338,45 @@
           </div>
         </div>
       </div>
+      <div class="card">
+        <div class="card-header">
+          <h5 class="card-title">{{ lang('Status Data') }}</h5>
+        </div>
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="table table-bordered" id="table-employee-status">
+              <thead class="table-dark">
+                <tr>
+                  <th>{{ lang('No') }}</th>
+                  <th>{{ lang('NRP') }}</th>
+                  <th>{{ lang('Name') }}</th>
+                  <th>{{ lang('Employee Classification') }}</th>
+                  <th>{{ lang('Start Date') }}</th>
+                  <th>{{ lang('End Date') }}</th>
+                  <th>{{ lang('Action') }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @foreach ($employment_status->data as $item)
+                <tr>
+                  <td>{{ no($employment_status, $loop) }}</td>
+                  <td>{{ $item->employee_identify_number }}</td>
+                  <td>{{ $item->employee->fullname ?? '' }}</td>
+                  <td>{{ $item->employment_status?->detail_name ?? '' }}</td>
+                  <td>{{ date('d M Y', strtotime($item->start_date)) }}</td>
+                  <td>{{ date('d M Y', strtotime($item->end_date)) }}</td>
+                  <td>
+                    <a class="btn" href="{{ route('employment-status.detail-status', $item->employee_identity_number) }}">
+                      <i class="text-info fa-solid fa-circle-info"></i>
+                    </a>
+                  </td>
+                </tr>
+                @endforeach
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
     </div>
     @endpermission
   </div>
