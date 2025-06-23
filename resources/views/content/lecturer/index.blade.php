@@ -1,4 +1,4 @@
-@extends('layouts/layoutMaster')
+@extends('layouts.layoutMaster')
 @section('title', lang('Manage Lecturer'))
 
 @section('vendor-style')

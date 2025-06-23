@@ -12,6 +12,7 @@ use App\Http\Controllers\LocalizationController;
 use App\Http\Controllers\RequestEmailController;
 use App\Http\Controllers\EmploymentTaxController;
 use App\Http\Controllers\AttendanceConfigController;
+use App\Http\Controllers\ComponentHistoryController;
 use App\Http\Controllers\EmploymentStatusController;
 use App\Http\Controllers\PersonalEmployeeController;
 use App\Http\Controllers\ManagementPayrollController;
@@ -82,7 +83,7 @@ Route::group(['middleware' => ['web', 'auth']], function () {
   Route::get('/absensi/{user}/cari', [AttendanceController::class, 'cari'])->name('attendance.cari');
   Route::get('/absensi/excel-users', [AttendanceController::class, 'excelUsers'])->name('attendance.excel-users');
   Route::get('/absensi/{user}/excel-user', [AttendanceController::class, 'excelUser'])->name('attendance.excel-user');
-  Route::get('/absensi/user/{id}', [AttendanceController::class, 'user'])->name('presents.user')->middleware('permission:old-admin-sdm');
+  Route::get('/absensi/user/{id}', [AttendanceController::class, 'user'])->name('presents.user')->middleware('permission:present-edit');
 
   Route::get('/ketidakhadiran', [AbsencesController::class, 'my_leave'])->name('attendance.my-leave');
   Route::get('/ketidakhadiran/create', [AbsencesController::class, 'create'])->name('attendance.create')->middleware('permission:ema.personal-leave-create');
@@ -132,6 +133,7 @@ Route::group(['middleware' => ['web', 'auth']], function () {
   Route::get('/penggajian/kenaikan-gaji-pegawai', [ManagementPayrollController::class, 'salary_increase'])->name('payroll.configuration.salary-increase')->middleware('permission:ema.setting-gaji-list');
   Route::get('/kelola-referensi-pendapatan', [ManagementPayrollController::class, 'income_reference'])->name('payroll.configuration.income-reference')->middleware('permission:ema.pendapatan-list');
   Route::get('/kelola-komponen-penggajian', [ManagementPayrollController::class, 'manage_component'])->name('payroll.configuration.manage-component')->middleware('permission:ema.komponen-gaji-list');
+  Route::resource('/riwayat-komponen-pegawai', ComponentHistoryController::class)->name('index', 'payroll.configuration.component-history');
   Route::get('/jalankan-penggajian', [ManagementPayrollController::class, 'run_payroll'])->name('payroll.run-payroll')->middleware('permission:ema.penggajian-list');
   Route::get('/penggajian/report-penggajian', [ManagementPayrollController::class, 'reports'])->name('payroll.reports')->middleware('permission:ema.admin-report-payroll');
   Route::get('/penggajian/detail-report-penggajian/{id}', [ManagementPayrollController::class, 'report_detail'])->name('payroll.report-detail')->middleware('permission:ema.admin-report-payroll');

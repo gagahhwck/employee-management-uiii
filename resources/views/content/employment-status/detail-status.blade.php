@@ -1,4 +1,4 @@
-@extends('layouts/layoutMaster')
+@extends('layouts.layoutMaster')
 @section('title', lang('Manage Employee Status'))
 
 
@@ -76,6 +76,7 @@
       loading();
       $.get(apiUrl + '/d07209edfe3cc7eff70dee0985469658/' + $(this).data('employee_identity') +'/'+ $(this).data('status_history_id') , function(response) {
         data = response.data[0];
+        console.log(data);
         $.get(apiUrl + '/f0ea47a99c8f6b9d420bbfa284ba5c2d/0/' + data.employmentstatushistoryid +'/0/'+ data.employeeidentitynumber , function(res) {
           if (res.data.length > 0) {
             doc = res.data[0];
@@ -103,6 +104,13 @@
         $('#employeeIdentity').val(data.employeeidentitynumber);
         $('#employeeClassificationDetails').html(`<option value="${data.employmentstatusid}" selected>${data.employmentstatusname}</option>`);
         $('#classificationStartDate').val(data.startdate ? data.startdate.split(' ')[0] : '');
+        if (data.enddate || (data.employmentstatusname.toLowerCase().includes('tidak'))) {
+          $('#classificationEndDate').removeClass('d-none');
+          $('#classificationEndDate').val(data.enddate ? data.enddate.split(' ')[0] : '');
+        } else {
+          $('#classificationEndDate').addClass('d-none');
+          $('#classificationEndDate').val('');
+        }
         $('#classificationServantNip').val(data.civilservantnumber);
         $('#classificationNidnK').val(data.instidentitynumber);
         $('#employeeClassificationStatus').html(`<option value="${data.employmentcategoryid}" selected>${data.employmentcategoryname}</option>`);
@@ -308,6 +316,16 @@
       })
     }));
 
+    $('#employeeClassificationDetails').change(function(){
+      const selectedText = $('#employeeClassificationDetails option:selected').text();
+      const filterSelected = selectedText.toLowerCase().includes('tidak');
+      if (filterSelected === true) {
+        $('#classificationEndDate').removeClass('d-none');
+      } else {
+        $('#classificationEndDate').addClass('d-none');
+      }
+    });
+
     $('#classificationEvidanceType').select2(data_select2({
       placeholder: 'Select',
       dropdownParent: '#classificationModal',
@@ -367,6 +385,7 @@
       dataClassification.append('employeeidentifynumber', $('#classificationNrp').val()); // required create, update
       dataClassification.append('employmentstatusid', $('#employeeClassificationDetails').val()); // required create, update
       dataClassification.append('startdate', $('#classificationStartDate').val()); // required create, update
+      dataClassification.append('enddate', $('#classificationEndDate').val() ?? ''); // nullable create, update
       dataClassification.append('employmentstatushistoryid', $('#employmentStatusHistoryId').val() ?? ''); // required update
       dataClassification.append('instidentitynumber', $('#classificationNidnK').val() ?? ''); // nullable create, update
       dataClassification.append('employmentcategoryid', $('#employeeClassificationStatus').val() ?? ''); // nullable create, update

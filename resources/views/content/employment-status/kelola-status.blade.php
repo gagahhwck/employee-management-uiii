@@ -1,4 +1,4 @@
-@extends('layouts/layoutMaster')
+@extends('layouts.layoutMaster')
 @section('title', lang('Manage Employee Status'))
 
 @section('vendor-style')
