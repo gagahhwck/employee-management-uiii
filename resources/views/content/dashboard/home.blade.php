@@ -28,6 +28,21 @@
         url.searchParams.set('tab', tab);
         window.history.pushState({}, '', url);
     });
+
+    if (@json($employment_status).data.length > 0) {
+        $('.employment-status-reminder').removeClass('d-none');
+        $('.employment-status-reminder').text(@json($employment_status).data.length);
+    } else {
+        $('.employment-status-reminder').addClass('d-none');
+    }
+
+    if (@json($kgbs).data.length > 0) {
+        $('.salary-reminder').removeClass('d-none');
+        $('.salary-reminder').text(@json($kgbs).data.length);
+    } else {
+        $('.salary-reminder').addClass('d-none');
+    }
+
     $('.app-calendar').fullCalendar({
         height: 800,
         header: {
@@ -250,11 +265,13 @@
     @permission('ema.admin-employee-attendance')
       <li class="nav-item m-1">
         <button type="button" class="btn btn-tab btn-dark-primary {{ request('tab') == 'attendance' ? 'active' : '' }}" data-tab="attendance" role="tab" data-bs-toggle="tab" data-bs-target="#attendance" aria-controls="attendance" aria-selected="false">{{ lang('Attendance') }}</button>
+        <span class="badge bg-danger rounded-pill badge-notifications salary-reminder d-none">0</span>
       </li>
     @endpermission
     @permission('ema.admin-reminder-status')
       <li class="nav-item m-1">
         <button type="button" class="btn btn-tab btn-dark-primary {{ request('tab') == 'reminder' ? 'active' : '' }}" data-tab="reminder" role="tab" data-bs-toggle="tab" data-bs-target="#reminder" aria-controls="reminder" aria-selected="false">{{ lang('Reminder') }}</button>
+        <span class="badge bg-danger rounded-pill badge-notifications employment-status-reminder d-none">0</span>
       </li>
     @endpermission
   </ul>
@@ -283,14 +300,14 @@
     @endpermission
     @permission('ema.admin-reminder-status')
     <div class="tab-pane fade {{ request('tab') == 'reminder' ? 'show active' : '' }}" id="reminder" role="tabpanel">
-      <div class="card">
+      <div class="card mb-4">
         <div class="card-header">
           <h5 class="card-title">{{ lang('Regular Salary Increases') }}</h5>
         </div>
         <div class="card-body">
           <div class="table-responsive">
             <table class="table table-bordered table-striped">
-              <thead>
+              <thead class="table-dark">
                 <tr>
                   <th>{{ lang('Employee') }}</th>
                   <th>{{ lang('Income Nominal') }}</th>
@@ -357,7 +374,7 @@
                 </tr>
               </thead>
               <tbody>
-                @foreach ($employment_status->data as $item)
+                @forelse ($employment_status->data as $item)
                 <tr>
                   <td>{{ no($employment_status, $loop) }}</td>
                   <td>{{ $item->employee_identify_number }}</td>
@@ -371,7 +388,11 @@
                     </a>
                   </td>
                 </tr>
-                @endforeach
+                @empty
+                <tr>
+                  <td colspan="7" class="text-center">{{ lang('No Data Available') }}</td>
+                </tr>
+                @endforelse
               </tbody>
             </table>
           </div>
