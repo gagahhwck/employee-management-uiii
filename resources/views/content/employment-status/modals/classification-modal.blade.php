@@ -27,12 +27,15 @@
             </div>
             <div class="col-md-6">
               <div class="mb-2">
-                <label class="form-label">{{ lang('Employee').' '.lang('Classification').' '.lang('Detail') }} <span class="text-danger">*</span></label>
+                <label class="form-label">{{ lang('Employee').' '.lang('Classification').' '.lang('Details') }} <span class="text-danger">*</span></label>
                 <select class="form-select" name="employmentstatusid" id="employeeClassificationDetails"></select>
               </div>
               <div class="mb-2">
-                <label class="form-label"></label>{{ lang('Work Start Date') }} <span class="text-danger">*</span></label>
-                <input class="form-control" type="date" id="classificationStartDate" name="start_date">
+                <label class="form-label"></label>{{ lang('Work Date') }} <span class="text-danger">*</span></label>
+                <div class="input-group">
+                  <input class="form-control" type="date" id="classificationStartDate" name="start_date" data-bs-toggle="tooltip" title="{{ lang('Start Date') }}">
+                  <input class="form-control d-none" type="date" id="classificationEndDate" name="end_date" data-bs-toggle="tooltip" title="{{ lang('End Date') }}">
+                </div>
               </div>
             </div>
           </div>
