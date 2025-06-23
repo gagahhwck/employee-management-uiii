@@ -285,7 +285,7 @@
     $('#position_id').select2(data_select2({
       placeholder: 'Select Position',
       dropdownParent: '#modal-pendapatan',
-      url: apiUrl + '/positions',
+      url: apiUrl + '/positions?filters[active_status]=1',
       callback: (response) => response.data.map(function(item) {
         return {
             id: item.id,
