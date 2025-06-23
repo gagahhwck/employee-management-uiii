@@ -100,7 +100,7 @@
 <div class="card mb-3">
   <div class="card-body">
     <div class="table-responsive mt-3">
-        @permission('absent-sisa-cuti')
+        @permission('present-edit')
             <form id="sisa-cuti" class="d-inline" action="{{ api_url('/absents-user/'.$data->user->id. '/sisa-cuti') }}" method="POST">
         @endpermission
         <table class="table">
@@ -116,7 +116,7 @@
               <tr>
                   <td class="align-middle">{{ lang('Remaining').' '.lang('Leave') }}</td>
                   <td>
-                      @permission('absent-sisa-cuti')
+                      @permission('present-edit')
                           <div class="input-group" style="width: 80px;">
                               <input type="number" style="" class=" form-control form-control-sm" name="sisa_cuti" id="sisa_cuti" value="{{ $data->user->sisa_cuti }}">
                               <div class="input-group-append">
@@ -131,7 +131,7 @@
               <tr>
                   <td class="align-middle">{{ lang('Remaining').' '.lang('leave').' '.lang('Last').' '.lang('Year') }}</td>
                   <td>
-                      @permission('absent-sisa-cuti')
+                      @permission('present-edit')
                           <div class="input-group" style="width: 80px;">
                               <input type="number" style="" class=" form-control form-control-sm" name="sisa_cuti_tahun_lalu" id="sisa_cuti_tahun_lalu" value="{{ $data->user->sisa_cuti_tahun_lalu }}">
                               <div class="input-group-append">
@@ -145,7 +145,7 @@
               </tr>
           </tbody>
         </table>
-        @permission('absent-sisa-cuti')
+        @permission('present-edit')
             </form>
         @endpermission
     </div>
