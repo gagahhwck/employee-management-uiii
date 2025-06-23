@@ -28,6 +28,21 @@
         url.searchParams.set('tab', tab);
         window.history.pushState({}, '', url);
     });
+
+    if (@json($employment_status).data.length > 0) {
+        $('.employment-status-reminder').removeClass('d-none');
+        $('.employment-status-reminder').text(@json($employment_status).data.length);
+    } else {
+        $('.employment-status-reminder').addClass('d-none');
+    }
+
+    if (@json($kgbs).data.length > 0) {
+        $('.salary-reminder').removeClass('d-none');
+        $('.salary-reminder').text(@json($kgbs).data.length);
+    } else {
+        $('.salary-reminder').addClass('d-none');
+    }
+
     $('.app-calendar').fullCalendar({
         height: 800,
         header: {
@@ -250,11 +265,13 @@
     @permission('ema.admin-employee-attendance')
       <li class="nav-item m-1">
         <button type="button" class="btn btn-tab btn-dark-primary {{ request('tab') == 'attendance' ? 'active' : '' }}" data-tab="attendance" role="tab" data-bs-toggle="tab" data-bs-target="#attendance" aria-controls="attendance" aria-selected="false">{{ lang('Attendance') }}</button>
+        <span class="badge bg-danger rounded-pill badge-notifications salary-reminder d-none">0</span>
       </li>
     @endpermission
     @permission('ema.admin-reminder-status')
       <li class="nav-item m-1">
         <button type="button" class="btn btn-tab btn-dark-primary {{ request('tab') == 'reminder' ? 'active' : '' }}" data-tab="reminder" role="tab" data-bs-toggle="tab" data-bs-target="#reminder" aria-controls="reminder" aria-selected="false">{{ lang('Reminder') }}</button>
+        <span class="badge bg-danger rounded-pill badge-notifications employment-status-reminder d-none">0</span>
       </li>
     @endpermission
   </ul>
@@ -283,7 +300,7 @@
     @endpermission
     @permission('ema.admin-reminder-status')
     <div class="tab-pane fade {{ request('tab') == 'reminder' ? 'show active' : '' }}" id="reminder" role="tabpanel">
-      <div class="card">
+      <div class="card mb-4">
         <div class="card-header">
           <h5 class="card-title">{{ lang('Regular Salary Increases') }}</h5>
         </div>
@@ -326,6 +343,49 @@
                     @permission('setting-gaji-delete')
                     <button class="btn px-1 remove" data-url="{{ api_url('/setting-gaji/' . $item->id) }}" data-bs-toggle="tooltip" title="{{ lang('Delete Data') }}"><i class="text-danger fa-solid fa-trash"></i></button>
                     @endpermission
+                  </td>
+                </tr>
+                @empty
+                <tr>
+                  <td colspan="7" class="text-center">{{ lang('No Data Available') }}</td>
+                </tr>
+                @endforelse
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <h5 class="card-title">{{ lang('Status Data') }}</h5>
+        </div>
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="table table-bordered" id="table-employee-status">
+              <thead class="table-dark">
+                <tr>
+                  <th>{{ lang('No') }}</th>
+                  <th>{{ lang('NRP') }}</th>
+                  <th>{{ lang('Name') }}</th>
+                  <th>{{ lang('Employee Classification') }}</th>
+                  <th>{{ lang('Start Date') }}</th>
+                  <th>{{ lang('End Date') }}</th>
+                  <th>{{ lang('Action') }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @forelse ($employment_status->data as $item)
+                <tr>
+                  <td>{{ no($employment_status, $loop) }}</td>
+                  <td>{{ $item->employee_identify_number }}</td>
+                  <td>{{ $item->employee->fullname ?? '' }}</td>
+                  <td>{{ $item->employment_status?->detail_name ?? '' }}</td>
+                  <td>{{ date('d M Y', strtotime($item->start_date)) }}</td>
+                  <td>{{ date('d M Y', strtotime($item->end_date)) }}</td>
+                  <td>
+                    <a class="btn" href="{{ route('employment-status.detail-status', $item->employee_identity_number) }}">
+                      <i class="text-info fa-solid fa-circle-info"></i>
+                    </a>
                   </td>
                 </tr>
                 @empty
