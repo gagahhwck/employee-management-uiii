@@ -78,9 +78,33 @@
             });
           }
         })
-
       });
 
+      $('.switch-status').click(function(){
+        $.ajax({
+          url: $(this).data('url'),
+          type: 'POST',
+          success: function(response) {
+            Swal.fire({
+              icon: 'success',
+              title: 'Success',
+              text: response.message,
+              showConfirmButton: false,
+              timer: 1500
+            });
+            location.reload();
+          },
+          error: function(xhr) {
+            Swal.fire({
+              icon: 'error',
+              title: 'Error',
+              text: xhr.responseJSON.message || 'An error occurred while updating the status.',
+              showConfirmButton: true,
+            });
+            location.reload();
+          }
+        });
+      });
     });
     </script>
 @endsection
@@ -100,15 +124,18 @@
     <li class="breadcrumb-item">
       <a href="{{ route('payroll.configuration.manage-component') }}">{{ lang('Payroll Component') }}</a>
     </li>
-    <li class="breadcrumb-item active">{{ lang('History Employees').' '.request('komponen_name') ?? '' }}</li>
+    <li class="breadcrumb-item active">{{ lang('History Employees').' '.request('komponen_name')}}</li>
   </ol>
 </nav>
 <div class="card">
   <div class="card-header d-flex justify-content-between align-items-baseline">
     <div>
         <h5>
-            {{ lang('History Employees').' '.request('komponen_name') ?? '' }}
+            {{ lang('History Employees').' '.request('komponen_name')}}
         </h5>
+    </div>
+    <div>
+      <button class="btn btn-primary" id="addHistoryButton">{{ lang('Add Employee') }}</button>
     </div>
   </div>
     <div class="card-body">
@@ -118,7 +145,7 @@
             <tr>
               <th>{{ lang('Employee') }}</th>
               <th>{{ lang('Nominal') }}</th>
-              <th>{{ lang('created by') }}</th>
+              <th>{{ lang('Active') }}</th>
             </tr>
           </thead>
           <tbody>
@@ -133,11 +160,18 @@
               <td class="text-end">
                 <input type="text" class="form-control form-control-sm text-end nominal-component thousand" data-id="{{ $item->id }}" data-mapping_komponen="{{ $item->mapping_komponen_pegawai_id }}" value="{{ number_format($item->nominal, 0, ',', '.') }}">
               </td>
-              <td>{{ $item->create_by?->mapping_employee_user?->employee?->fullname ?? '' }}</td>
+              <td>
+                <label class="switch">
+                  <input type="checkbox" class="switch-input switch-status" data-url="{{ api_url('/update-active-status/' . $item->id) }}" {{ $item->is_active == 1 ? 'checked' : '' }}>
+                  <span class="switch-toggle-slider">
+                  </span>
+                  <span class="switch-label">&nbsp;</span>
+                </label>
+              </td>
             </tr>
             @empty
             <tr>
-              <td colspan="3" class="text-center">{{ lang('No Data Available') }}</td>
+              <td colspan="5" class="text-center">{{ lang('No Data Available') }}</td>
             </tr>
             @endforelse
           </tbody>
@@ -145,6 +179,60 @@
         <div class="card-footer clearfix py-0">
           @include('_partials.pagination', ['paginator' => $response])
         </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="" data-bs-backdrop="static">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="mb-0 pe-2">{{ lang('Add Employee') }}</h5>
+        <span data-bs-toggle="tooltip" title="Ini untuk pegawai yang tidak terdaftar secara permanent diaplikasi kepegawaian(EMA)"><i class="fa-solid fa-circle-info"></i></span>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form id="form-employmentComponent">
+          @csrf
+          <div class="row">
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label for="employmentNominal">{{ lang('Nominal') }}</label>
+                <input type="text" class="form-control thousand" id="employmentNominal" name="nominal">
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label for="employmentRank">{{ lang('Rank') }} <span class="text-danger">*</span></label>
+                <select class="form-select" name="golongan" id="employmentRank"></select>
+                <div class="invalid-feedback"></div>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">{{ lang('Position Category') }} <span class="text-danger">*</span></label>
+                <select class="form-select" id="employmentPositionCategory"></select>
+              </div>
+              <div class="mb-3">
+                <label class="form-label" for="employmentPosition">{{ lang('Position') }} <span class="text-danger">*</span></label>
+                <select class="form-select" id="employmentPosition" name="jabatan"></select>
+                <div class="invalid-feedback"></div>
+              </div>
+              <div class="mb-3">
+                <label for="employmentBankName">{{ lang('Bank Name') }} <span class="text-danger">*</span></label>
+                <select class="form-select" name="bank" id="employmentBankName"></select>
+                <div class="invalid-feedback"></div>
+              </div>
+              <div class="mb-3">
+                <label for="employmentAccountNumber">{{ lang('Account Number') }} <span class="text-danger">*</span></label>
+                <input type="number" class="form-control" name="no_rekening">
+                <div class="invalid-feedback"></div>
+              </div>
+            </div>
+          </div>
+          <div class="text-center">
+            <button type="submit" class="btn btn-sm btn-primary">{{ lang('Add') }}</button>
+          </div>
+        </form>
       </div>
     </div>
   </div>

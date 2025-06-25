@@ -14,7 +14,7 @@ class ComponentHistoryController extends Controller
     public function index()
     {
         if (request('komponen_gaji_id') && request('komponen_name')) {
-            $response = json_decode(http_request('get', '/riwayat-mapping-komponen-pegawai',array_merge(['include' => 'mapping_komponen_pegawai.employee,create_by.mapping_employee_user.employee,create_by.mapping_employee_user.employee', 'filters' => ['komponen_gaji_id' => request('komponen_gaji_id')]], request()->all())));
+            $response = json_decode(http_request('get', '/riwayat-mapping-komponen-pegawai',array_merge(['include' => 'mapping_komponen_pegawai.employee', 'filters' => ['komponen_gaji_id' => request('komponen_gaji_id')]], request()->all())));
             return view('content.component-history.index', compact('response'));
         } else {
           abort(404);

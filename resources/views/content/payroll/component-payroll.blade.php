@@ -362,7 +362,7 @@
             <td>{{ $item->persentase }}</td>
             <td>{{ $item->keterangan }}</td>
             <td class="text-center">
-              <a class="btn {{ $item->mapping_komponen_pegawai ? '' : 'disabled' }}" href="{{ route('payroll.configuration.component-history'). '?komponen_gaji_id=' . $item->id . '&komponen_name=' . $item->nama }}">
+              <a class="btn" href="{{ route('payroll.configuration.component-history'). '?komponen_gaji_id=' . $item->id . '&komponen_name=' . $item->nama }}">
                 <i class="text-info fa-solid fa-info-circle"></i>
                 <span class="badge bg-danger rounded-pill badge-notifications hide">{{ $total_mapping ?? 0 }}</span>
               </a>
