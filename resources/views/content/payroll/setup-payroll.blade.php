@@ -156,71 +156,6 @@ $('document').ready(function(){
     $('#groups').toggleClass('d-none');
   });
 
-  $('#formPeriode').submit(function(e){
-    e.preventDefault();
-    if($('#employeeLists').val().length == 0 || $('#schedulePayroll').val() == '') {
-      Swal.fire({
-        icon: "error",
-        title: "Error",
-        text: "Please fill all required fields",
-        showConfirmButton: false,
-        timer: 1500
-      });
-    } else {
-      const form = $(this);
-      const formDataPeriode = new FormData();
-      let schedule = $('#schedulePayroll').val();
-      let scheduleVarchar = schedule.toString();
-      formDataPeriode.append('periode', $('#periodePayroll').val());
-      formDataPeriode.append('jadwal_pembayaran', scheduleVarchar);
-      formDataPeriode.append('keterangan', $('#descPayroll').val() ?? "");
-      let employeeList = $('#employeeLists').val();
-      employeeList.forEach(function(item){
-        formDataPeriode.append('identity_card_number[]', item);
-      });
-      formDataPeriode.append('is_regular', 1);
-      formDataPeriode.append('status', 0);
-      formDataPeriode.append('_method', 'POST');
-      loading();
-      $.ajax({
-        url: apiUrl + '/generate-payroll',
-        type: 'POST',
-        data: formDataPeriode,
-        contentType: false,
-        processData: false,
-        success: function(response){
-          Swal.close();
-          $('#periodeModal').modal('hide');
-          $('#loadingModal').modal('show');
-          progress(response.log_generate.id);
-        },
-        error: function(res){
-          Swal.close();
-          $.each((JSON.parse(res.responseText).data), function(i, e) {
-            toastr.error(e);
-            if (!$(form).find("[name='" + i + "']").hasClass('is-invalid')) {
-              $(form).find("[name='" + i + "']").addClass('is-invalid');
-              $(form).find("[name='" + i + "']").siblings('.invalid-feedback').html(e);
-              if ($(form).find("[name='" + i + "']").is(':radio')) {
-                  $(form).find("[name='" + i + "']").parent().parent()
-                      .siblings(
-                          '.invalid-feedback').html(e);
-              }
-              if ($(form).find("[name='" + i + "']").is(':checkbox')) {
-                  $(form).find("[name='" + i + "']").parent().parent()
-                      .siblings(
-                          '.invalid-feedback').html(e);
-              }
-              if (focus) {
-                  $(form).find("[name='" + i + "']").focus();
-                  focus = false;
-              }
-            }
-          });
-        }
-      })
-    }
-  });
 
   function progress(id) {
     $.ajax({
@@ -467,6 +402,64 @@ $('document').ready(function(){
     }, 2000);
   });
 
+  $('.duplicate-periode').click(function(){
+    let prevId = $(this).data('prev_id');
+    $('#prevId').val(prevId);
+    $('#duplicateModal').modal('show');
+  });
+
+  $('#formDuplicate').submit(function(e){
+    e.preventDefault();
+    const form = $(this);
+    const formDataDuplicate = new FormData();
+    let schedule = $('#schedulePayroll').val();
+    let scheduleVarchar = schedule.toString();
+    formDataDuplicate.append('periode', $('#periodePayroll').val());
+    formDataDuplicate.append('jadwal_pembayaran', scheduleVarchar);
+    formDataDuplicate.append('keterangan', $('#descPayroll').val() ?? "");
+    formDataDuplicate.append('is_regular', 1);
+    formDataDuplicate.append('status', 0);
+    formDataDuplicate.append('_method', 'POST');
+    loading();
+    $.ajax({
+      url: apiUrl + '/periode-penggajian/' + $('#prevId').val() + '/duplicate',
+      type: 'POST',
+      data: formDataDuplicate,
+      contentType: false,
+      processData: false,
+      success: function(response){
+        $('#duplicateModal').modal('hide');
+        Swal.close();
+        toastr.success(response.message);
+        location.href = baseUrl + '/penggajian/detail-payroll/' + response.data.id;
+      },
+      error: function(res){
+        Swal.close();
+        $.each((JSON.parse(res.responseText).data), function(i, e) {
+          toastr.error(e);
+          if (!$(form).find("[name='" + i + "']").hasClass('is-invalid')) {
+            $(form).find("[name='" + i + "']").addClass('is-invalid');
+            $(form).find("[name='" + i + "']").siblings('.invalid-feedback').html(e);
+            if ($(form).find("[name='" + i + "']").is(':radio')) {
+                $(form).find("[name='" + i + "']").parent().parent()
+                    .siblings(
+                        '.invalid-feedback').html(e);
+            }
+            if ($(form).find("[name='" + i + "']").is(':checkbox')) {
+                $(form).find("[name='" + i + "']").parent().parent()
+                    .siblings(
+                        '.invalid-feedback').html(e);
+            }
+            if (focus) {
+                $(form).find("[name='" + i + "']").focus();
+                focus = false;
+            }
+          }
+        });
+      }
+    })
+  });
+
 });
 </script>
 @endsection
@@ -510,7 +503,7 @@ $('document').ready(function(){
             <th>{{ lang('Status') }}</th>
             <th>{{ lang('Created At') }}</th>
             <th>{{ lang('Updated At') }}</th>
-            <th width=7%>{{ lang('Action') }}</th>
+            <th width="7%">{{ lang('Action') }}</th>
           </tr>
         </thead>
         <tbody>
@@ -529,6 +522,7 @@ $('document').ready(function(){
               <td>{{ date('d F Y', strtotime($item->created_at)) }}</td>
               <td>{{ date('d F Y', strtotime($item->updated_at)) }}</td>
               <td class="p-0 text-center">
+                <button class="btn px-1 duplicate-periode" data-bs-toggle="tooltip" title="{{ lang('Duplicate') }}" data-prev_id="{{ $item->id }}"><i class="text-black fa-solid fa-clone"></i></button>
                 <a class="btn px-1" href="{{ route('payroll.detail-payroll', $item->id) }}" data-bs-toggle="tooltip" title="{{ lang('detail periode') }}"><i class="text-info fa-solid fa-circle-info"></i></a>
                 @permission('periode-penggajian-delete')
                 <button class="btn px-1 remove" data-bs-toggle="tooltip" title="{{ lang('Delete Periode') }}" data-url="{{ api_url('/periode-penggajian/' . $item->id) }}" {{ in_array($item->status, [0, 1, 8]) ? '' : 'disabled' }}><i class="text-danger fa-solid fa-trash"></i></button>
@@ -549,14 +543,16 @@ $('document').ready(function(){
   </div>
 </div>
 
-<div class="modal fade" id="periodeModal" tabindex="-1" role="dialog">
-  <div class="modal-dialog modal-dialog-scrollable modal-xl">
+{{-- Modal Duplikasi --}}
+<div class="modal fade" id="duplicateModal" tabindex="-1" role="dialog">
+  <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header align-items-baseline pt-2" style="margin-bottom: -10px;">
-        <h5 id="title-periode"></h5>
+        <h5>{{lang('Duplicate Periode')}}</h5>
       </div>
-      <form id="formPeriode">
+      <form id="formDuplicate">
         @csrf
+        <input type="text" id="prevId" hidden>
         <div class="modal-body" style="padding-top: 0px;">
           <div class="row">
             <div class="col-md-6">
@@ -576,19 +572,8 @@ $('document').ready(function(){
             <label class="form-label"></label>{{ lang('Description') }}</label>
             <input class="form-control" type="text" placeholder="{{ lang('Example').': Penggajian Januari 2024' }}" name="keterangan" id="descPayroll">
           </div>
-          <div class="mb-2 d-none" id="groups">
-            <label for="group_id">{{ lang('Select').' By '.lang('Unit') }}</label>
-            <select name="group_id" id="group_id" class="form-select"></select>
-            <span class="invalid-feedback"></span>
-          </div>
-          <div class="mb-2">
-            <label class="form-label"></label>{{ lang('Employees') }} <span class="text-danger">*</span></label>
-            <select class="form-control" name="identity_card_number[]" id="employeeLists" multiple></select>
-          </div>
-          <button class="btn btn-sm btn-primary" id="allEmployees" type="button">{{ lang('All Employees') }}</button>
-          <button class="btn btn-sm btn-primary" id="btnUnit" type="button">{{ lang('Select').' '.lang('Units') }}</button>
           <div class="text-center">
-            <button class="btn btn-sm btn-periode" type="submit"></button>
+            <button class="btn btn-sm btn-success" type="submit">{{lang('Save')}}</button>
             <button type="button" class="btn btn-sm btn-light shadow-none" data-bs-dismiss="modal" aria-label="Close">{{ lang('Close') }}</button>
           </div>
         </div>
@@ -598,6 +583,7 @@ $('document').ready(function(){
 </div>
 
 @include('content.payroll.modals.important-message')
+
 
 {{-- modal loading with progress bar --}}
 <div class="modal fade" id="loadingModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
