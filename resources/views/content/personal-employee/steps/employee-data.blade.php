@@ -108,7 +108,7 @@
       <label class="form-label">{{ lang('Upload Evidance') }} <i class="fas fa-info-circle" data-bs-toggle="tooltip" title="{{ lang('document format is jpeg, png and maximum size per document is 2MB') }}"></i></label>
       <div class="input-group">
         <input class="form-control" type="file" name="url" id="idCardFile" accept="image/jpeg, image/png, image/jpg">
-        <a class="btn btn-info btn-id-card {{ $data->id_card_doc->document ? '' : 'd-none' }}" href="{{ $data->id_card_doc->document->url ?? '' }}" data-fancybox><i class="fa-solid fa-cloud-arrow-down"></i></a>
+        <a class="btn btn-info btn-id-card {{ $data->id_card_doc && $data->id_card_doc->document ? '' : 'd-none' }}" href="{{ $data->id_card_doc->document->url ?? '' }}" data-fancybox><i class="fa-solid fa-cloud-arrow-down"></i></a>
       </div>
     </div>
   </div>
