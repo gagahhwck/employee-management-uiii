@@ -102,7 +102,7 @@
     </div>
     <div class="mb-3">
       <label class="form-label">{{ lang('Document Date') }}</label>
-      <input class="form-control" type="date" name="documentdate" id="documentDateIdCard" value="{{ $data->id_card_doc->document ? date('Y-m-d', strtotime($data->id_card_doc->document->document_date)) : '' }}">
+      <input class="form-control" type="date" name="documentdate" id="documentDateIdCard" value="{{ $data->id_card_doc && $data->id_card_doc->document ? date('Y-m-d', strtotime($data->id_card_doc->document->document_date)) : '' }}">
     </div>
     <div class="mb-3">
       <label class="form-label">{{ lang('Upload Evidance') }} <i class="fas fa-info-circle" data-bs-toggle="tooltip" title="{{ lang('document format is jpeg, png and maximum size per document is 2MB') }}"></i></label>
@@ -123,7 +123,7 @@
     </div>
     <div class="mb-3">
       <label class="form-label">{{ lang('Document Date') }}</label>
-      <input class="form-control" type="date" name="documentdate" id="documentDateTaxCard" value="{{ $data->tax_card_doc->document ? date('Y-m-d', strtotime($data->tax_card_doc->document->document_date)) : '' }}">
+      <input class="form-control" type="date" name="documentdate" id="documentDateTaxCard" value="{{ $data->tax_card_doc && $data->tax_card_doc->document ? date('Y-m-d', strtotime($data->tax_card_doc->document->document_date)) : '' }}">
     </div>
     <div class="mb-3">
       <label class="form-label">{{ lang('Upload Evidance') }} <i class="fas fa-info-circle" data-bs-toggle="tooltip" title="{{ lang('document format is jpeg, png and maximum size per document is 2MB') }}"></i></label>
@@ -144,7 +144,7 @@
     </div>
     <div class="mb-3">
       <label class="form-label">{{ lang('Document Date') }}</label>
-      <input class="form-control" type="date" name="documentdate" id="docHealthInsurance" value="{{ $data->insurance_card_doc->document ? date('Y-m-d', strtotime($data->insurance_card_doc->document->document_date)) : '' }}">
+      <input class="form-control" type="date" name="documentdate" id="docHealthInsurance" value="{{ $data->insurance_card_doc && $data->insurance_card_doc->document ? date('Y-m-d', strtotime($data->insurance_card_doc->document->document_date)) : '' }}">
     </div>
     <div class="mb-3">
       <label class="form-label">{{ lang('Upload Evidance') }} <i class="fas fa-info-circle" data-bs-toggle="tooltip" title="{{ lang('document format is jpeg, png and maximum size per document is 2MB') }}"></i></label>
@@ -165,7 +165,7 @@
     </div>
     <div class="mb-3">
       <label class="form-label">{{ lang('Document Date') }}</label>
-      <input class="form-control" type="date" name="documentdate" id="documentDateBpjsK" value="{{ $data->employment_ins_card_doc->document ? date('Y-m-d', strtotime($data->employment_ins_card_doc->document->document_date)) : '' }}">
+      <input class="form-control" type="date" name="documentdate" id="documentDateBpjsK" value="{{ $data->employment_ins_card_doc && $data->employment_ins_card_doc->document ? date('Y-m-d', strtotime($data->employment_ins_card_doc->document->document_date)) : '' }}">
     </div>
     <div class="mb-3">
       <label class="form-label">{{ lang('Upload Evidance') }} <i class="fas fa-info-circle" data-bs-toggle="tooltip" title="{{ lang('document format is jpeg, png and maximum size per document is 2MB') }}"></i></label>
