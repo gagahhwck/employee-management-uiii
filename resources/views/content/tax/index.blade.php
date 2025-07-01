@@ -598,9 +598,9 @@
       <a href="{{ route('home') }}">{{ lang('Home') }}</a>
     </li>
     <li class="breadcrumb-item">
-      <a href="javascript:void(0);">{{ lang('Employment Tax') }}</a>
+      <a href="javascript:void(0);">{{ lang('Tax').' & '.lang('Slip') }}</a>
     </li>
-    <li class="breadcrumb-item active">{{ lang('Configure Tax') }}</li>
+    <li class="breadcrumb-item active">{{ lang('Tax Configuration') }}</li>
   </ol>
 </nav>
 <div class="col-12">

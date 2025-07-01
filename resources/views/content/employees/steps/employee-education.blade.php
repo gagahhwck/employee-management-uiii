@@ -21,7 +21,7 @@
     </div>
   </div>
   <div class="table-responsive">
-    <table class="table">
+    <table class="table table-striped table-hover">
         <thead class="table-dark">
             <tr>
                 <th>{{ lang('Institution') }}</th>

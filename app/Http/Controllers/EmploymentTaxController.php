@@ -15,4 +15,9 @@ class EmploymentTaxController extends Controller
       }
       return view('content.tax.index');
     }
+
+    public function check_tax()
+    {
+      return view('content.tax.check-tax');
+    }
 }

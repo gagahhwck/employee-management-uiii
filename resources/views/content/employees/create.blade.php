@@ -379,7 +379,7 @@
             confirmButtonText: 'OK'
           }).then((result) => {
             if (result.isConfirmed) {
-              location.href = baseUrl + '/data-pegawai/'+identityCardNumber+'/edit'
+              location.href = baseUrl + '/data-pegawai/'+identityCardNumber+'/edit?form-id=2'
             } else {
               location.href = baseUrl + '/data-pegawai'
             }
@@ -463,10 +463,10 @@
         <input type="text" class="form-control required" name="fullname" id="fullName" placeholder="{{ lang('fullname') }}" autocomplete="off" oninput="this.value = this.value.toUpperCase()">
       </div>
       <div class="mb-3">
-        <label class="form-label">{{ lang('Place & Date of Birth') }}</label>
+        <label class="form-label">{{ lang('Place & Date of Birth') }} <span class="text-danger">*</span></label>
         <div class="input-group">
-          <input class="form-control" type="text" name="birthplace" id="birthPlace" placeholder="{{ lang('birthplace') }}" oninput="this.value = this.value.toUpperCase()"/>
-          <input class="form-control" type="date" name="birthdate" id="birthDate"/>
+          <input class="form-control required" type="text" name="birthplace" id="birthPlace" placeholder="{{ lang('birthplace') }}" oninput="this.value = this.value.toUpperCase()"/>
+          <input class="form-control required" type="date" name="birthdate" id="birthDate"/>
         </div>
       </div>
       <div class="mb-3">
@@ -524,53 +524,53 @@
       </div>
 
       <div class="id-card d-none border border-dark rounded p-2 mb-3">
-        <span class="fw-bold">{{ lang('Tax Card Document') }} <span class="text-danger">*</span></span>
+        <span class="fw-bold">{{ lang('Tax Card Document') }}</span>
         <hr class="m-0">
         <div class="mb-3">
           <label class="form-label">{{ lang('Document Number') }}</label>
-          <input class="form-control required" type="text" name="taxcardnumber" id="taxCardNumber">
+          <input class="form-control" type="text" name="taxcardnumber" id="taxCardNumber">
         </div>
         <div class="mb-3">
           <label class="form-label">{{ lang('Document Date') }}</label>
-          <input class="form-control required" type="date" name="documentdate" id="documentDateTaxCard">
+          <input class="form-control" type="date" name="documentdate" id="documentDateTaxCard">
         </div>
         <div class="mb-3">
           <label class="form-label">{{ lang('Upload Evidance') }} <i class="fas fa-info-circle" data-bs-toggle="tooltip" title="{{ lang('document format is jpeg, png and maximum size per document is 2MB') }}"></i></label>
-          <input class="form-control required" type="file" name="url" id="taxCardFile" accept="image/jpeg, image/png, image/jpg">
+          <input class="form-control" type="file" name="url" id="taxCardFile" accept="image/jpeg, image/png, image/jpg">
         </div>
       </div>
 
       <div class="border border-dark rounded p-2 mb-3">
-        <span class="fw-bold">{{ lang('Health Insurance (BPJS) Document') }} <span class="text-danger">*</span></span>
+        <span class="fw-bold">{{ lang('Health Insurance (BPJS) Document') }}</span>
         <hr class="m-0">
         <div class="mb-3">
           <label class="form-label">{{ lang('Document Number') }}</label>
-          <input class="form-control required" type="text" name="healthinsurancenumber" id="healthInsuranceNumber">
+          <input class="form-control" type="text" name="healthinsurancenumber" id="healthInsuranceNumber">
         </div>
         <div class="mb-3">
           <label class="form-label">{{ lang('Document Date') }}</label>
-          <input class="form-control required" type="date" name="documentdate" id="documentDateBpjs">
+          <input class="form-control" type="date" name="documentdate" id="documentDateBpjs">
         </div>
         <div class="mb-3">
           <label class="form-label">{{ lang('Upload Evidance') }} <i class="fas fa-info-circle" data-bs-toggle="tooltip" title="{{ lang('document format is jpeg, png and maximum size per document is 2MB') }}"></i></label>
-          <input class="form-control required" type="file" name="url" id="BpjsKesehatanFile" accept="image/jpeg, image/png, image/jpg">
+          <input class="form-control" type="file" name="url" id="BpjsKesehatanFile" accept="image/jpeg, image/png, image/jpg">
         </div>
       </div>
 
       <div class="border border-dark rounded p-2 mb-3">
-        <span class="fw-bold">{{ lang('Employment Insurance (BPJS) Document') }} <span class="text-danger">*</span></span>
+        <span class="fw-bold">{{ lang('Employment Insurance (BPJS) Document') }}</span>
         <hr class="m-0">
         <div class="mb-3">
           <label class="form-label">{{ lang('Document Number') }}</label>
-          <input class="form-control required" type="text" name="employmentinsurancenumber" id="employmentInsuranceNumber">
+          <input class="form-control" type="text" name="employmentinsurancenumber" id="employmentInsuranceNumber">
         </div>
         <div class="mb-3">
           <label class="form-label">{{ lang('Document Date') }}</label>
-          <input class="form-control required" type="date" name="documentdate" id="documentDateBpjsK">
+          <input class="form-control" type="date" name="documentdate" id="documentDateBpjsK">
         </div>
         <div class="mb-3">
           <label class="form-label">{{ lang('Upload Evidance') }} <i class="fas fa-info-circle" data-bs-toggle="tooltip" title="{{ lang('document format is jpeg, png and maximum size per document is 2MB') }}"></i></label>
-          <input class="form-control required" type="file" name="url" id="BpjsKetenagakerjaanFile" accept="image/jpeg, image/png, image/jpg">
+          <input class="form-control" type="file" name="url" id="BpjsKetenagakerjaanFile" accept="image/jpeg, image/png, image/jpg">
         </div>
       </div>
 
