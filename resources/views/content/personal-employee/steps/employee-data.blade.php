@@ -129,7 +129,7 @@
       <label class="form-label">{{ lang('Upload Evidance') }} <i class="fas fa-info-circle" data-bs-toggle="tooltip" title="{{ lang('document format is jpeg, png and maximum size per document is 2MB') }}"></i></label>
       <div class="input-group">
         <input class="form-control" type="file" name="url" id="taxCardFile" accept="image/jpeg, image/png, image/jpg">
-        <a class="btn btn-info btn-tax-card {{ $data->tax_card_doc->document ? '' : 'd-none' }}" href="{{ $data->tax_card_doc->document->url ?? '' }}" data-fancybox><i class="fa-solid fa-cloud-arrow-down"></i></a>
+        <a class="btn btn-info btn-tax-card {{ $data->tax_card_doc && $data->tax_card_doc->document ? '' : 'd-none' }}" href="{{ $data->tax_card_doc->document->url ?? '' }}" data-fancybox><i class="fa-solid fa-cloud-arrow-down"></i></a>
       </div>
     </div>
   </div>
@@ -150,7 +150,7 @@
       <label class="form-label">{{ lang('Upload Evidance') }} <i class="fas fa-info-circle" data-bs-toggle="tooltip" title="{{ lang('document format is jpeg, png and maximum size per document is 2MB') }}"></i></label>
       <div class="input-group">
         <input class="form-control" type="file" name="url" id="BpjsKesehatanFile" accept="image/jpeg, image/png, image/jpg">
-        <a class="btn btn-info {{ $data->insurance_card_doc->document ? '' : 'd-none' }}" href="{{ $data->insurance_card_doc->document->url ?? '' }}" id="healthInsuranceFile" data-fancybox><i class="fa-solid fa-cloud-arrow-down"></i></a>
+        <a class="btn btn-info {{ $data->insurance_card_doc && $data->insurance_card_doc->document ? '' : 'd-none' }}" href="{{ $data->insurance_card_doc->document->url ?? '' }}" id="healthInsuranceFile" data-fancybox><i class="fa-solid fa-cloud-arrow-down"></i></a>
       </div>
     </div>
   </div>
@@ -171,7 +171,7 @@
       <label class="form-label">{{ lang('Upload Evidance') }} <i class="fas fa-info-circle" data-bs-toggle="tooltip" title="{{ lang('document format is jpeg, png and maximum size per document is 2MB') }}"></i></label>
       <div class="input-group">
         <input class="form-control" type="file" name="url" id="BpjsKetenagakerjaanFile" accept="image/jpeg, image/png, image/jpg">
-        <a class="btn btn-info {{ $data->employment_ins_card_doc->document ? '' : 'd-none' }}" href="{{ $data->employment_ins_card_doc->document->url ?? '' }}" id="bpjsKfile" data-fancybox><i class="fa-solid fa-cloud-arrow-down"></i></a>
+        <a class="btn btn-info {{ $data->employment_ins_card_doc && $data->employment_ins_card_doc->document ? '' : 'd-none' }}" href="{{ $data->employment_ins_card_doc->document->url ?? '' }}" id="bpjsKfile" data-fancybox><i class="fa-solid fa-cloud-arrow-down"></i></a>
       </div>
     </div>
   </div>
