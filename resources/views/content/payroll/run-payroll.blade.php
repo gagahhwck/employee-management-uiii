@@ -430,7 +430,6 @@
               <input type="hidden" name="periode_penggajian_id" value="{{ request('periode_penggajian_id') }}">
               <input type="text" class="form-control" name="nama" placeholder="{{ lang('Search').' '.lang('Employee').' '.lang('Name') }}">
               <select class="form-select" name="status">
-                <option value="" {{ request('status') == 0 ? 'selected' : '' }}>{{ lang('Select') }}</option>
                 <option value="1" {{ request('status') == 1 ? 'selected' : '' }}>{{ lang('Submitted') }}</option>
                 <option value="2" {{ request('status') == 2 ? 'selected' : '' }}>{{ lang('Validation Complete') }}</option>
                 <option value="3" {{ request('status') == 3 ? 'selected' : '' }}>{{ lang('Need Revision') }}</option>

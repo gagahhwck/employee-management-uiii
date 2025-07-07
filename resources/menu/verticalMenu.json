@@ -22,7 +22,7 @@
                 "url": "/performance-reports/approval"
             },
             {
-              "name": "Montly Report",
+              "name": "Monthly Report",
               "slug": "performance-reports.report",
               "permission": "ema.admin-performance-report",
               "url": "/monthly-report"
