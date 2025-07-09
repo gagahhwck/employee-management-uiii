@@ -122,7 +122,7 @@
         <tbody class="table-border-bottom-0">
           @forelse ($data->maritals as $item)
           <tr>
-            <td>{{ $item->marital_status }}</td>
+            <td>{{ $item->marriage_status->status ?? '' }}</td>
             <td>{{ date('d-F-Y', strtotime($item->marital_status_time)) }}</td>
             <td>
               @if ($item->personal_document == null)
