@@ -91,10 +91,28 @@ $('document').ready(function(){
     })
   }));
 
+  $('#delegationDisabledType').select2(data_select2({
+    placeholder: 'Select',
+    dropdownParent: '#delegationDisabledModal',
+    url: apiUrl + '/9ceb82c25327fa265a4212fa4d07711e/2/0/4/18',
+    callback: (response) => response.data.map(function(item) {
+        return {
+            id: item.docsubtypemappingid,
+            text: item.docsubtypename,
+        }
+    })
+  }));
+
   $('#btn-disabled-homebase').click(function(){
     $('#homebasePositionHistoryId').val($(this).data('position_history_id'));
     $('#homebaseEmployeeIdentityNumber').val($(this).data('employee_identity'));
     $('#homebaseDisabledModal').modal('show');
+  });
+
+  $('#btn-disabled-delegation').click(function(){
+    $('#delegationPositionHistoryId').val($(this).data('delegation_history_id'));
+    $('#delegationEmployeeIdentityNumber').val($(this).data('employee_identity'));
+    $('#delegationDisabledModal').modal('show');
   });
 
   $('#create-evidence-homebase').click(function(){
@@ -179,6 +197,83 @@ $('document').ready(function(){
           data: {
             docid: res.docid,
             positionhistoryid: $('#homebasePositionHistoryId').val(),
+          },
+          success: function(res){
+            Swal.fire({
+              icon: 'success',
+              title: 'Success',
+              text: 'Data has been saved',
+            });
+            location.href = baseUrl + '/struktur-organisasi/kelola-posisi'
+          },
+          error: function(res){
+            Swal.fire({
+              icon: 'error',
+              title: 'Error',
+              text: 'Data failed to save',
+            });
+          }
+        });
+      },
+      error: function(){
+        Swal.fire({
+          icon: 'error',
+          title: 'Error',
+          text: 'Data failed to save',
+        });
+      }
+    });
+  });
+
+  $('#formDisabledDelegation').submit(function(e){
+    e.preventDefault();
+    const form = $(this);
+    const Disabled = new FormData();
+    const PositionHistoryDocument = new FormData();
+    PositionHistoryDocument.append('docsubtypemappingid', $('#delegationDisabledType').val());
+    PositionHistoryDocument.append('name', $('#delegationTitle').val());
+    PositionHistoryDocument.append('employeeidentitynumber', $('#delegationEmployeeIdentityNumber').val());
+    PositionHistoryDocument.append('url', $('#delegationEvidanceDisabled')[0].files[0]);
+    PositionHistoryDocument.append('number', $('#delegationEvidanceNumber').val() ?? '');
+    PositionHistoryDocument.append('desc', $('#delegationEvidanceDesc').val() ?? '');
+    Disabled.append('enddate', $('#delegationEndDate').val());
+    Disabled.append('activestatus', 0);
+    Disabled.append('delegationhistoryid', $('#delegationPositionHistoryId').val());
+    Disabled.append('_method', 'PUT');
+    $('#delegationDisabledModal').modal('hide');
+    loading();
+    $.ajax({
+      url: apiUrl + '/6ec9505b9658033133974104a6275a7b',
+      type: 'POST',
+      data: Disabled,
+      contentType: false,
+      processData: false,
+      success: function(res){
+        console.log(res);
+      },
+      error: function(res){
+        Swal.fire({
+          icon: 'error',
+          title: 'Error',
+          text: 'Data failed to save',
+        });
+      }
+    });
+    $.ajax({
+      url: apiUrl + '/e59c590b94400a3e35d13a35fcce58af',
+      type: 'POST',
+      data: PositionHistoryDocument,
+      async: false,
+      contentType: false,
+      processData: false,
+      success: function(res){
+        $.ajax({
+          url: apiUrl + '/99f411b3f19e6f880849cccea0536150',
+          type: 'POST',
+          async: false,
+          data: {
+            docid: res.docid,
+            delegationhistoryid: $('#delegationPositionHistoryId').val(),
           },
           success: function(res){
             Swal.fire({
@@ -442,5 +537,8 @@ $('#delegation-position').change(function(){
 
 {{-- DELEGATION EVIDANCE MODAL --}}
 @include('content.employment-position.modals.delegation-evidance')
+
+{{-- MODAL DELEGATION DISABLED --}}
+@include('content.employment-position.modals.delegation-disabled')
 
 @endsection

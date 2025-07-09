@@ -8,7 +8,7 @@
         <form id="formDisabledHomebase">
           @csrf
           <input type="hidden" name="positionhistoryid" id="homebasePositionHistoryId">
-          <input type="text" name="employeeidentitynumber" id="homebaseEmployeeIdentityNumber">
+          <input type="hidden" name="employeeidentitynumber" id="homebaseEmployeeIdentityNumber">
           <div class="modal-body">
             <div class="row">
               <div class="col-md-6">

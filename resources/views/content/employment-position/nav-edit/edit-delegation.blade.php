@@ -63,6 +63,6 @@
     @endif
   <div class="text-center">
     <button class="btn btn-sm btn-success" id="btn-add-delegation" type="submit">{{ lang('Save') }}</button>
-    <button class="btn btn-sm btn-danger" id="btn-disabled-homebase" data-position_history_id="{{ $delegation->id }}" data-employee_identity="{{ $delegation->employee_identity_number }}" type="button">{{ lang('Disabled Position') }}</button>
+    <button class="btn btn-sm btn-danger" id="btn-disabled-delegation" data-delegation_history_id="{{ $delegation->id }}" data-employee_identity="{{ $delegation->employee_identity_number }}" type="button">{{ lang('Disabled Delegation') }}</button>
   </div>
 </form>
