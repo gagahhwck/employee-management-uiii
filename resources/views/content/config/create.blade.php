@@ -197,38 +197,37 @@
         </div>
         <div class="mb-2 col-sm-6">
           <label for="food-money">{{ lang('Daily Allowance') }} <span class="text-danger">*</span></label>
-          <input type="text" name="food_money" id="food-money" class="form-control" placeholder="{{ lang('Example').' : 50000' }}">
+          <input type="text" name="food_money" id="food-money" class="form-control" placeholder="{{ lang('Example').' : 50000' }}" value="50000">
         </div>
         <div class="mb-2 col-sm-6">
             <label for="check-in">{{ lang('Check In Range') }} <span class="text-danger">*</span></label>
             <div class="input-group">
-                <input type="time" class="form-control" name="start_check_in">
+                <input type="time" class="form-control" name="start_check_in" value="03:00">
                 <span class="input-group-text">To</span>
-                <input type="time" class="form-control" name="end_check_in">
+                <input type="time" class="form-control" name="end_check_in" value="08:15">
             </div>
             <span class="invalid-feedback"></span>
         </div>
         <div class="mb-2 col-sm-6">
             <label for="check-out">{{ lang('Check Out Range') }} <span class="text-danger">*</span></label>
             <div class="input-group">
-                <input type="time" class="form-control" name="start_check_out">
+                <input type="time" class="form-control" name="start_check_out" value="16:30">
                 <span class="input-group-text">To</span>
-                <input type="time" class="form-control" name="end_check_out">
+                <input type="time" class="form-control" name="end_check_out" value="23:59">
             </div>
             <span class="invalid-feedback"></span>
         </div>
         <div class="mb-2 col-sm-6">
           <label for="break-time-start">{{ lang('Start Break') }} <span class="text-danger">*</span></label>
-          <input type="time" name="break_time_start" id="break-time-start" class="form-control">
+          <input type="time" name="break_time_start" id="break-time-start" class="form-control" value="12:00">
         </div>
         <div class="mb-2 col-sm-6">
           <label for="break-time-end">{{ lang('end Break') }} <span class="text-danger">*</span></label>
-          <input type="time" name="break_time_end" id="break-time-end" class="form-control">
+          <input type="time" name="break_time_end" id="break-time-end" class="form-control" value="13:00">
         </div>
         <div class="mb-2 col-sm-12">
           <label for="is_wfa">{{ lang('Type System Work') }} <span class="text-danger">*</span></label>
           <select class="form-select" name="is_wfa">
-            <option value="">{{ lang('Select') }}</option>
             <option value="0">{{ lang('Work Form Office') }}</option>
             <option value="1">{{ lang('Work From Anywere') }}</option>
           </select>

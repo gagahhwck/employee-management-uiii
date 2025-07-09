@@ -40,15 +40,15 @@
       </h5>
     </div>
     <div>
-      <div class="input-group">
-        <form onchange="this.submit()">
+      <form>
+        <div class="input-group">
           <input type="text" name="q" id="q" class="form-control" placeholder="{{ lang('Search') }}" value="{{ request('q') }}">
-        </form>
-        @permission('ema.admin-attendance-configuration-create')
-        <a class="btn btn-primary" href="{{ route('attendance.configuration.create') }}"><i class="fa-solid fa-plus"></i></a>
-        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#"></button>
-        @endpermission
-      </div>
+          <button class="btn btn-secondary" type="submit"><i class="fa-solid fa-magnifying-glass"></i></button>
+          @permission('ema.admin-attendance-configuration-create')
+              <a class="btn btn-primary" href="{{ route('attendance.configuration.create') }}"><i class="fa-solid fa-plus"></i></a>
+          @endpermission
+        </div>
+      </form>
     </div>
   </div>
   <div class="card-body table-responsive">
