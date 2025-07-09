@@ -206,6 +206,32 @@
       });
     });
 
+    $('#employeeIdentityNumber').select2(data_select2({
+      placeholder: 'Select Employee',
+      dropdownParent: $('#DocumentModal'),
+      url: apiUrl + '/employees?filters[active_status]=1&sort=fullname&order=asc',
+      callback: (response) => response.data.map((item) => ({
+      id: item.identity_card_number,
+      text: item.fullname,
+      }))
+    }));
+    $('#add-document').click(function(){
+      $('#employeeIdentityNumber').html('');
+      $('#titleDocument').html(`{{lang('Add').' '.lang('Document')}}`);
+      $('#DocumentModal').modal('show');
+      $('#categoryDocument').html('');
+      $('#familyMember').html('');
+      $('#educationHistory').html('');
+      $('#typeDocument').html('');
+      $('#supportingCategory').html('');
+      $('#numberDocument').val('');
+      $('#nameDocument').val('');
+      $('#dateDocument').val('');
+      $('#descDocument').val('');
+      $('#urlDocument').val('');
+      $("#DocumentModal").modal('show');
+    });
+
     $('#form-document').submit(function(e){
       e.preventDefault();
       const form = $(this);
@@ -499,7 +525,5 @@
         }
       });
     });
-
-
   });
 </script>

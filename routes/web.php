@@ -145,6 +145,7 @@ Route::group(['middleware' => ['web', 'auth']], function () {
   Route::get('/request-sso', [RequestEmailController::class, 'index'])->name('request-email');
 
   Route::get('/dokumen-pegawai', [ManageEmployeeDocumentController::class, 'index'])->name('employee-document.index')->middleware('permission:ema.admin-employee-document');
+  Route::get('/approval-dokumen-pegawai', [ManageEmployeeDocumentController::class, 'approval'])->name('employee-document.approval')->middleware('permission:ema.admin-employee-document');
 
   Route::get('/kategori-dokumen', [ManagementDocumentTypeController::class, 'document_types'])->name('employee-document.document-types')->middleware('permission:ema.admin-document-type');
   Route::get('/kategori-dokumen-penunjang', [ManagementDocumentTypeController::class, 'document_support_types'])->name('employee-document.document-support-types')->middleware('permission:ema.admin-document-supporting-type');
