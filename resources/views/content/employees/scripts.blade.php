@@ -2475,7 +2475,7 @@
     $('#spounceNameMaritals').select2(data_select2({
       placeholder: 'Select',
       dropdownParent: '#martialModal',
-      url: apiUrl + '/9a01bca1e20f48f736f8238943518334/' + $('#identityCardNumber').val(),
+      url: apiUrl + '/9a01bca1e20f48f736f8238943518334/' + $('#employee-identity').val(),
       callback: (response) => response.Data
       .filter(item => item.family_relationship_id == 1 || item.family_relationship_id == 2)
       .map(function(item) {
