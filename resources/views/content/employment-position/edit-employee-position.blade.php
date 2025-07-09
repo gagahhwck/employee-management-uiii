@@ -172,54 +172,56 @@ $('document').ready(function(){
       contentType: false,
       processData: false,
       success: function(res){
-        console.log(res);
-      },
-      error: function(res){
-        Swal.fire({
-          icon: 'error',
-          title: 'Error',
-          text: 'Data failed to save',
-        });
-      }
-    });
-    $.ajax({
-      url: apiUrl + '/1706a7aaeeacd72074f364243a271dd9',
-      type: 'POST',
-      data: PositionHistoryDocument,
-      async: false,
-      contentType: false,
-      processData: false,
-      success: function(res){
         $.ajax({
-          url: apiUrl + '/fe2c95096b1913e64661a5add605dd70',
+          url: apiUrl + '/1706a7aaeeacd72074f364243a271dd9',
           type: 'POST',
+          data: PositionHistoryDocument,
           async: false,
-          data: {
-            docid: res.docid,
-            positionhistoryid: $('#homebasePositionHistoryId').val(),
-          },
+          contentType: false,
+          processData: false,
           success: function(res){
-            Swal.fire({
-              icon: 'success',
-              title: 'Success',
-              text: 'Data has been saved',
+            $.ajax({
+              url: apiUrl + '/fe2c95096b1913e64661a5add605dd70',
+              type: 'POST',
+              async: false,
+              data: {
+                docid: res.docid,
+                positionhistoryid: $('#homebasePositionHistoryId').val(),
+              },
+              success: function(res){
+                Swal.fire({
+                  icon: 'success',
+                  title: 'Success',
+                  text: 'Data has been saved',
+                });
+                location.href = baseUrl + '/struktur-organisasi/kelola-posisi'
+              },
+              error: function(res){
+                Swal.close();
+                Swal.fire({
+                  icon: 'error',
+                  title: 'Error',
+                  html: 'Data failed to save<br>' + (JSON.parse(res.responseText).message ?? ''),
+                });
+              }
             });
-            location.href = baseUrl + '/struktur-organisasi/kelola-posisi'
           },
-          error: function(res){
+          error: function(){
+            Swal.close();
             Swal.fire({
               icon: 'error',
               title: 'Error',
-              text: 'Data failed to save',
+              html: 'Data failed to save<br>' + (JSON.parse(res.responseText).message ?? ''),
             });
           }
         });
       },
-      error: function(){
+      error: function(res){
+        Swal.close();
         Swal.fire({
           icon: 'error',
           title: 'Error',
-          text: 'Data failed to save',
+          html: 'Data failed to save<br>' + (JSON.parse(res.responseText).message ?? ''),
         });
       }
     });
@@ -249,54 +251,56 @@ $('document').ready(function(){
       contentType: false,
       processData: false,
       success: function(res){
-        console.log(res);
-      },
-      error: function(res){
-        Swal.fire({
-          icon: 'error',
-          title: 'Error',
-          text: 'Data failed to save',
-        });
-      }
-    });
-    $.ajax({
-      url: apiUrl + '/e59c590b94400a3e35d13a35fcce58af',
-      type: 'POST',
-      data: PositionHistoryDocument,
-      async: false,
-      contentType: false,
-      processData: false,
-      success: function(res){
         $.ajax({
-          url: apiUrl + '/99f411b3f19e6f880849cccea0536150',
+          url: apiUrl + '/e59c590b94400a3e35d13a35fcce58af',
           type: 'POST',
+          data: PositionHistoryDocument,
           async: false,
-          data: {
-            docid: res.docid,
-            delegationhistoryid: $('#delegationPositionHistoryId').val(),
-          },
+          contentType: false,
+          processData: false,
           success: function(res){
-            Swal.fire({
-              icon: 'success',
-              title: 'Success',
-              text: 'Data has been saved',
+            $.ajax({
+              url: apiUrl + '/99f411b3f19e6f880849cccea0536150',
+              type: 'POST',
+              async: false,
+              data: {
+                docid: res.docid,
+                delegationhistoryid: $('#delegationPositionHistoryId').val(),
+              },
+              success: function(res){
+                Swal.fire({
+                  icon: 'success',
+                  title: 'Success',
+                  text: 'Data has been saved',
+                });
+                location.href = baseUrl + '/struktur-organisasi/kelola-posisi'
+              },
+              error: function(res){
+                Swal.close();
+                Swal.fire({
+                  icon: 'error',
+                  title: 'Error',
+                  html: 'Data failed to save<br>' + (JSON.parse(res.responseText).message ?? ''),
+                });
+              }
             });
-            location.href = baseUrl + '/struktur-organisasi/kelola-posisi'
           },
           error: function(res){
+            Swal.close();
             Swal.fire({
               icon: 'error',
               title: 'Error',
-              text: 'Data failed to save',
+              html: 'Data failed to save<br>' + (JSON.parse(res.responseText).message ?? ''),
             });
           }
         });
       },
-      error: function(){
+      error: function(res){
+        Swal.close();
         Swal.fire({
           icon: 'error',
           title: 'Error',
-          text: 'Data failed to save',
+          html: 'Data failed to save<br>' + (JSON.parse(res.responseText).message ?? ''),
         });
       }
     });
