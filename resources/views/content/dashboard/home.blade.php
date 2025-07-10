@@ -251,13 +251,12 @@
     @permission('sipres.present.list')
       <li class="nav-item m-1">
         <button type="button" class="btn btn-tab btn-dark-primary {{ request('tab') == 'attendance' ? 'active' : '' }}" data-tab="attendance" role="tab" data-bs-toggle="tab" data-bs-target="#attendance" aria-controls="attendance" aria-selected="false">{{ lang('Attendance') }}</button>
-        <span class="badge bg-danger rounded-pill badge-notifications {{ count($kgbs->data) == 0 ? 'd-none' : '' }}">{{ count($kgbs->data) }}</span>
       </li>
     @endpermission
-    @permission('ema.employment-work-period.over')
+    @permission('ema.setting-gaji-list')
       <li class="nav-item m-1">
         <button type="button" class="btn btn-tab btn-dark-primary {{ request('tab') == 'reminder' ? 'active' : '' }}" data-tab="reminder" role="tab" data-bs-toggle="tab" data-bs-target="#reminder" aria-controls="reminder" aria-selected="false">{{ lang('Reminder') }}</button>
-        <span class="badge bg-danger rounded-pill badge-notifications {{ count($employment_status->data) == 0 ? 'd-none' : '' }}">{{ count($employment_status->data) }}</span>
+        <span class="badge bg-danger rounded-pill badge-notifications {{ count($kgbs->data) == 0 ? 'd-none' : '' }}">{{ count($kgbs->data) }}</span>
       </li>
     @endpermission
   </ul>
@@ -284,107 +283,107 @@
       </div>
     </div>
     @endpermission
-    @permission('ema.employment-work-period.over')
-    <div class="tab-pane fade {{ request('tab') == 'reminder' ? 'show active' : '' }}" id="reminder" role="tabpanel">
-      <div class="card mb-4">
-        <div class="card-header">
-          <h5 class="card-title">{{ lang('Regular Salary Increases') }}</h5>
+    @permission('ema.setting-gaji-list')
+      <div class="tab-pane fade {{ request('tab') == 'reminder' ? 'show active' : '' }}" id="reminder" role="tabpanel">
+        <div class="card mb-4">
+          <div class="card-header">
+            <h5 class="card-title">{{ lang('Regular Salary Increases') }}</h5>
+          </div>
+          <div class="card-body">
+            <div class="table-responsive">
+              <table class="table table-bordered table-striped">
+                <thead class="table-dark">
+                  <tr>
+                    <th>{{ lang('Employee') }}</th>
+                    <th>{{ lang('Income Nominal') }}</th>
+                    <th>{{ lang('SK Data') }}</th>
+                    <th>{{ lang('SK Date') }}</th>
+                    <th>{{ lang('Created At') }}</th>
+                    <th>{{ lang('Updated At') }}</th>
+                    <th>{{ lang('Action') }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @forelse ($kgbs->data as $result)
+                  <tr>
+                    <td class="align-middle">{{ $item->user?->mapping_employee_user?->employee?->name ?? '' }}</td>
+                    <td>@rupiah($item->pendapatan->nominal)</td>
+                    <td>{!! $item->sk_gaji ? '<a href="'.minio_url($item->sk_gaji).'" data-fancybox><i class="fa-solid fa-file-contract"></i></a>' : '-' !!}</td>
+                    <td>{{ $item->tanggal_berlaku_sk_gaji ? tgl(date('Y-m-d', strtotime($item->tanggal_berlaku_sk_gaji))) : '-' }}</td>
+                    <td>{{ $item->create_by->nick_name ?? '-' }}</td>
+                    <td>{{ $item->update_by->nick_name ?? '-' }}</td>
+                    <td>
+                      @permission('setting-gaji-edit')
+                      <button class="btn px-1 edit-data"
+                      data-bs-toggle="tooltip"
+                      data-id="{{ $item->id }}"
+                      data-employee="{{ $item->user->name }}"
+                      data-user_id="{{ $item->user_id }}"
+                      data-document="{{ minio_url($item->sk_gaji) }}"
+                      data-expired="{{ $item->tanggal_berlaku_sk_gaji }}"
+                      title="{{ lang('Edit Data') }}">
+                        <i class="text-warning fa-solid fa-pen-to-square"></i>
+                      </button>
+                      @endpermission
+                      @permission('setting-gaji-delete')
+                      <button class="btn px-1 remove" data-url="{{ api_url('/setting-gaji/' . $item->id) }}" data-bs-toggle="tooltip" title="{{ lang('Delete Data') }}"><i class="text-danger fa-solid fa-trash"></i></button>
+                      @endpermission
+                    </td>
+                  </tr>
+                  @empty
+                  <tr>
+                    <td colspan="7" class="text-center">{{ lang('No Data Available') }}</td>
+                  </tr>
+                  @endforelse
+                </tbody>
+              </table>
+            </div>
+          </div>
         </div>
-        <div class="card-body">
-          <div class="table-responsive">
-            <table class="table table-bordered table-striped">
-              <thead class="table-dark">
-                <tr>
-                  <th>{{ lang('Employee') }}</th>
-                  <th>{{ lang('Income Nominal') }}</th>
-                  <th>{{ lang('SK Data') }}</th>
-                  <th>{{ lang('SK Date') }}</th>
-                  <th>{{ lang('Created At') }}</th>
-                  <th>{{ lang('Updated At') }}</th>
-                  <th>{{ lang('Action') }}</th>
-                </tr>
-              </thead>
-              <tbody>
-                @forelse ($kgbs->data as $result)
-                <tr>
-                  <td class="align-middle">{{ $item->user?->mapping_employee_user?->employee?->name ?? '' }}</td>
-                  <td>@rupiah($item->pendapatan->nominal)</td>
-                  <td>{!! $item->sk_gaji ? '<a href="'.minio_url($item->sk_gaji).'" data-fancybox><i class="fa-solid fa-file-contract"></i></a>' : '-' !!}</td>
-                  <td>{{ $item->tanggal_berlaku_sk_gaji ? tgl(date('Y-m-d', strtotime($item->tanggal_berlaku_sk_gaji))) : '-' }}</td>
-                  <td>{{ $item->create_by->nick_name ?? '-' }}</td>
-                  <td>{{ $item->update_by->nick_name ?? '-' }}</td>
-                  <td>
-                    @permission('setting-gaji-edit')
-                    <button class="btn px-1 edit-data"
-                    data-bs-toggle="tooltip"
-                    data-id="{{ $item->id }}"
-                    data-employee="{{ $item->user->name }}"
-                    data-user_id="{{ $item->user_id }}"
-                    data-document="{{ minio_url($item->sk_gaji) }}"
-                    data-expired="{{ $item->tanggal_berlaku_sk_gaji }}"
-                    title="{{ lang('Edit Data') }}">
-                      <i class="text-warning fa-solid fa-pen-to-square"></i>
-                    </button>
-                    @endpermission
-                    @permission('setting-gaji-delete')
-                    <button class="btn px-1 remove" data-url="{{ api_url('/setting-gaji/' . $item->id) }}" data-bs-toggle="tooltip" title="{{ lang('Delete Data') }}"><i class="text-danger fa-solid fa-trash"></i></button>
-                    @endpermission
-                  </td>
-                </tr>
-                @empty
-                <tr>
-                  <td colspan="7" class="text-center">{{ lang('No Data Available') }}</td>
-                </tr>
-                @endforelse
-              </tbody>
-            </table>
+        <div class="card">
+          <div class="card-header">
+            <h5 class="card-title">{{ lang('Status Data') }}</h5>
+          </div>
+          <div class="card-body">
+            <div class="table-responsive">
+              <table class="table table-bordered" id="table-employee-status">
+                <thead class="table-dark">
+                  <tr>
+                    <th>{{ lang('No') }}</th>
+                    <th>{{ lang('NRP') }}</th>
+                    <th>{{ lang('Name') }}</th>
+                    <th>{{ lang('Employee Classification') }}</th>
+                    <th>{{ lang('Start Date') }}</th>
+                    <th>{{ lang('End Date') }}</th>
+                    <th>{{ lang('Action') }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @forelse ($employment_status->data as $item)
+                  <tr>
+                    <td>{{ no($employment_status, $loop) }}</td>
+                    <td>{{ $item->employee_identify_number }}</td>
+                    <td>{{ $item->employee->fullname ?? '' }}</td>
+                    <td>{{ $item->employment_status?->detail_name ?? '' }}</td>
+                    <td>{{ date('d M Y', strtotime($item->start_date)) }}</td>
+                    <td>{{ date('d M Y', strtotime($item->end_date)) }}</td>
+                    <td>
+                      <a class="btn" href="{{ route('employment-status.detail-status', $item->employee_identity_number) }}">
+                        <i class="text-info fa-solid fa-circle-info"></i>
+                      </a>
+                    </td>
+                  </tr>
+                  @empty
+                  <tr>
+                    <td colspan="7" class="text-center">{{ lang('No Data Available') }}</td>
+                  </tr>
+                  @endforelse
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       </div>
-      <div class="card">
-        <div class="card-header">
-          <h5 class="card-title">{{ lang('Status Data') }}</h5>
-        </div>
-        <div class="card-body">
-          <div class="table-responsive">
-            <table class="table table-bordered" id="table-employee-status">
-              <thead class="table-dark">
-                <tr>
-                  <th>{{ lang('No') }}</th>
-                  <th>{{ lang('NRP') }}</th>
-                  <th>{{ lang('Name') }}</th>
-                  <th>{{ lang('Employee Classification') }}</th>
-                  <th>{{ lang('Start Date') }}</th>
-                  <th>{{ lang('End Date') }}</th>
-                  <th>{{ lang('Action') }}</th>
-                </tr>
-              </thead>
-              <tbody>
-                @forelse ($employment_status->data as $item)
-                <tr>
-                  <td>{{ no($employment_status, $loop) }}</td>
-                  <td>{{ $item->employee_identify_number }}</td>
-                  <td>{{ $item->employee->fullname ?? '' }}</td>
-                  <td>{{ $item->employment_status?->detail_name ?? '' }}</td>
-                  <td>{{ date('d M Y', strtotime($item->start_date)) }}</td>
-                  <td>{{ date('d M Y', strtotime($item->end_date)) }}</td>
-                  <td>
-                    <a class="btn" href="{{ route('employment-status.detail-status', $item->employee_identity_number) }}">
-                      <i class="text-info fa-solid fa-circle-info"></i>
-                    </a>
-                  </td>
-                </tr>
-                @empty
-                <tr>
-                  <td colspan="7" class="text-center">{{ lang('No Data Available') }}</td>
-                </tr>
-                @endforelse
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </div>
     @endpermission
   </div>
 </div>
