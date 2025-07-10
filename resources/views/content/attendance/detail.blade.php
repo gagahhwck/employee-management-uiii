@@ -100,7 +100,7 @@
 <div class="card mb-3">
   <div class="card-body">
     <div class="table-responsive mt-3">
-        @permission('present-edit')
+        @permission('sipres.absent.sisa-cuti')
             <form id="sisa-cuti" class="d-inline" action="{{ api_url('/absents-user/'.$data->user->id. '/sisa-cuti') }}" method="POST">
         @endpermission
         <table class="table">
@@ -116,7 +116,7 @@
               <tr>
                   <td class="align-middle">{{ lang('Remaining').' '.lang('Leave') }}</td>
                   <td>
-                      @permission('present-edit')
+                      @permission('sipres.absent.sisa-cuti')
                           <div class="input-group" style="width: 80px;">
                               <input type="number" style="" class=" form-control form-control-sm" name="sisa_cuti" id="sisa_cuti" value="{{ $data->user->sisa_cuti }}">
                               <div class="input-group-append">
@@ -131,7 +131,7 @@
               <tr>
                   <td class="align-middle">{{ lang('Remaining').' '.lang('leave').' '.lang('Last').' '.lang('Year') }}</td>
                   <td>
-                      @permission('present-edit')
+                      @permission('sipres.absent.sisa-cuti')
                           <div class="input-group" style="width: 80px;">
                               <input type="number" style="" class=" form-control form-control-sm" name="sisa_cuti_tahun_lalu" id="sisa_cuti_tahun_lalu" value="{{ $data->user->sisa_cuti_tahun_lalu }}">
                               <div class="input-group-append">
@@ -145,7 +145,7 @@
               </tr>
           </tbody>
         </table>
-        @permission('present-edit')
+        @permission('sipres.absent.sisa-cuti')
             </form>
         @endpermission
     </div>
@@ -158,12 +158,16 @@
       <h5>{{ lang('Present') }}</h5>
     </div>
     <div>
-        <button title="Add Present" type="button" class="btn-add btn btn-sm btn-primary">
-          <i class="fas fa-plus"></i>
-        </button>
-        <a target="_blank" href="{{ route('attendance.excel-user', $data->user->username) }}?month={{ request('month', date('Y-m')) }}" class="btn btn-sm btn-success">
-            <i class="fas fa-download"></i>
-        </a>
+        @permission('sipres.present.store')
+          <button title="Add Present" type="button" class="btn-add btn btn-sm btn-primary">
+            <i class="fas fa-plus"></i>
+          </button>
+        @endpermission
+        @permission('sipres.present.excel')
+          <a target="_blank" href="{{ route('attendance.excel-user', $data->user->username) }}?month={{ request('month', date('Y-m')) }}" class="btn btn-sm btn-success">
+              <i class="fas fa-download"></i>
+          </a>
+        @endpermission
     </div>
   </div>
   <div class="card-body">
@@ -227,16 +231,20 @@
                           <td>-</td>
                       @endif
                       <td>
-                          <button type="button" class="btn-edit btn" title="edit"
-                              data-id="{{ $present->id }}"
-                              data-date="{{ $present->date }}"
-                              data-present_status_id="{{ $present->present_status_id }}"
-                              data-check_in="{{ $present->check_in ? date('H:i:s',strtotime($present->check_in)) : '' }}"
-                              data-check_out="{{ $present->check_out ? date('H:i:s',strtotime($present->check_out)) : '' }}"
-                          >
-                              <i class="text-warning far fa-edit"></i>
-                          </button>
-                          <button type="button" data-url="{{ api_url('/presents/'. $present->id) }}" class="btn px-0 btnRemove" title="Hapus"><i class="text-danger fas fa-trash"></i></button>
+                          @permission('sipres.present.store')
+                            <button type="button" class="btn-edit btn" title="edit"
+                                data-id="{{ $present->id }}"
+                                data-date="{{ $present->date }}"
+                                data-present_status_id="{{ $present->present_status_id }}"
+                                data-check_in="{{ $present->check_in ? date('H:i:s',strtotime($present->check_in)) : '' }}"
+                                data-check_out="{{ $present->check_out ? date('H:i:s',strtotime($present->check_out)) : '' }}"
+                            >
+                                <i class="text-warning far fa-edit"></i>
+                            </button>
+                          @endpermission
+                          @permission('sipres.present.destroy')
+                            <button type="button" data-url="{{ api_url('/presents/'. $present->id) }}" class="btn px-0 btnRemove" title="Hapus"><i class="text-danger fas fa-trash"></i></button>
+                          @endpermission
                       </td>
                   </tr>
               @empty
@@ -249,57 +257,59 @@
   </div>
 </div>
 
-<div class="modal fade" id="present-modal" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog" role="document">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="presentLabel">{{ lang('Add').' '.lang('Present') }}</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+@permission('sipres.present.store')
+  <div class="modal fade" id="present-modal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="presentLabel">{{ lang('Add').' '.lang('Present') }}</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <form id="form-present" action="{{ api_url('/presents') }}" method="post">
+            @csrf
+            <input type="hidden" id="_method" name="_method" value="POST">
+            <div class="modal-body">
+                <input type="hidden" name="user_id" value="{{ $data->user->username }}">
+                <div class="form-group row">
+                    <label for="date" class="col-form-label form-control-label col-sm-3">{{ lang('Date') }}</label>
+                    <div class="col-sm-9">
+                        <input type="date" name="date" id="date" class="form-control" value="{{ date('Y-m-d') }}" max="{{ date('Y-m-d') }}">
+                        <span class="invalid-feedback" role="alert"></span>
+                    </div>
+                </div>
+                <div class="form-group row">
+                    <label for="present_status_id" class="col-form-label form-control-label col-sm-3">{{ lang('Type Present') }}</label>
+                    <div class="col-sm-9">
+                        <select class="form-control" name="present_status_id" id="present_status_id">
+                            @foreach ($data->present_by_status as $status)
+                                <option value="{{ $status->id }}">{{ $status->name }}</option>
+                            @endforeach
+                        </select>
+                        <span class="invalid-feedback" role="alert"></span>
+                    </div>
+                </div>
+                <div class="form-group row" id="checkIn">
+                    <label for="check_in" class="col-form-label form-control-label col-sm-3">{{ lang('Check In') }}</label>
+                    <div class="col-sm-9">
+                        <input type="time" step="1" name="check_in" id="check_in" class="form-control">
+                        <span class="invalid-feedback" role="alert"></span>
+                    </div>
+                </div>
+                <div class="form-group row" id="checkOut">
+                    <label for="check_out" class="col-form-label form-control-label col-sm-3">{{ lang('Check Out') }}</label>
+                    <div class="col-sm-9">
+                        <input type="time" step="1" name="check_out" id="check_out" class="form-control">
+                        <span class="invalid-feedback" role="alert"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="btn-submit" type="submit" class="btn"></button>
+            </div>
+        </form>
       </div>
-      <div class="modal-body">
-        <form id="form-present" action="{{ api_url('/presents') }}" method="post">
-          @csrf
-          <input type="hidden" id="_method" name="_method" value="POST">
-          <div class="modal-body">
-              <input type="hidden" name="user_id" value="{{ $data->user->username }}">
-              <div class="form-group row">
-                  <label for="date" class="col-form-label form-control-label col-sm-3">{{ lang('Date') }}</label>
-                  <div class="col-sm-9">
-                      <input type="date" name="date" id="date" class="form-control" value="{{ date('Y-m-d') }}" max="{{ date('Y-m-d') }}">
-                      <span class="invalid-feedback" role="alert"></span>
-                  </div>
-              </div>
-              <div class="form-group row">
-                  <label for="present_status_id" class="col-form-label form-control-label col-sm-3">{{ lang('Type Present') }}</label>
-                  <div class="col-sm-9">
-                      <select class="form-control" name="present_status_id" id="present_status_id">
-                          @foreach ($data->present_by_status as $status)
-                              <option value="{{ $status->id }}">{{ $status->name }}</option>
-                          @endforeach
-                      </select>
-                      <span class="invalid-feedback" role="alert"></span>
-                  </div>
-              </div>
-              <div class="form-group row" id="checkIn">
-                  <label for="check_in" class="col-form-label form-control-label col-sm-3">{{ lang('Check In') }}</label>
-                  <div class="col-sm-9">
-                      <input type="time" step="1" name="check_in" id="check_in" class="form-control">
-                      <span class="invalid-feedback" role="alert"></span>
-                  </div>
-              </div>
-              <div class="form-group row" id="checkOut">
-                  <label for="check_out" class="col-form-label form-control-label col-sm-3">{{ lang('Check Out') }}</label>
-                  <div class="col-sm-9">
-                      <input type="time" step="1" name="check_out" id="check_out" class="form-control">
-                      <span class="invalid-feedback" role="alert"></span>
-                  </div>
-              </div>
-          </div>
-          <div class="modal-footer">
-              <button id="btn-submit" type="submit" class="btn"></button>
-          </div>
-      </form>
     </div>
   </div>
-</div>
+@endpermission
 @endsection

@@ -157,8 +157,8 @@
       <h5>{{ lang('Increase Salary Employees') }}</h5>
     </div>
     <div>
-      @permission('setting-gaji-store')
-      <button class="btn btn-sm btn-success add-data"><i class="fas fa-plus"></i> {{ lang('Add Data') }}</button>
+      @permission('payroll.setting-gaji.store')
+        <button class="btn btn-sm btn-success add-data"><i class="fas fa-plus"></i> {{ lang('Add Data') }}</button>
       @endpermission
     </div>
   </div>
@@ -194,20 +194,20 @@
             <td>{{ $item->created_at ? tgl(date('Y-m-d', strtotime($item->created_at))) : '-' }}</td>
             <td>{{ $item->updated_at ? tgl(date('Y-m-d', strtotime($item->updated_at))) : '-' }}</td>
             <td>
-              @permission('setting-gaji-edit')
-              <button class="btn px-1 edit-data"
-              data-bs-toggle="tooltip"
-              data-id="{{ $item->id }}"
-              data-employee="{{ $item->user->name }}"
-              data-user_id="{{ $item->user_id }}"
-              data-document="{{ minio_url($item->sk_gaji) }}"
-              data-expired="{{ $item->tanggal_berlaku_sk_gaji }}"
-              title="{{ lang('Edit Data') }}">
-                <i class="text-warning fa-solid fa-pen-to-square"></i>
-              </button>
+              @permission('payroll.setting-gaji.store')
+                <button class="btn px-1 edit-data"
+                data-bs-toggle="tooltip"
+                data-id="{{ $item->id }}"
+                data-employee="{{ $item->user->name }}"
+                data-user_id="{{ $item->user_id }}"
+                data-document="{{ minio_url($item->sk_gaji) }}"
+                data-expired="{{ $item->tanggal_berlaku_sk_gaji }}"
+                title="{{ lang('Edit Data') }}">
+                  <i class="text-warning fa-solid fa-pen-to-square"></i>
+                </button>
               @endpermission
-              @permission('setting-gaji-delete')
-              <button class="btn px-1 remove" data-url="{{ api_url('/setting-gaji/' . $item->id) }}" data-bs-toggle="tooltip" title="{{ lang('Delete Data') }}"><i class="text-danger fa-solid fa-trash"></i></button>
+              @permission('payroll.setting-gaji.destroy')
+                <button class="btn px-1 remove" data-url="{{ api_url('/setting-gaji/' . $item->id) }}" data-bs-toggle="tooltip" title="{{ lang('Delete Data') }}"><i class="text-danger fa-solid fa-trash"></i></button>
               @endpermission
             </td>
           </tr>

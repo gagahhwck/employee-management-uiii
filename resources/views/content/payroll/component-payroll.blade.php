@@ -313,10 +313,12 @@
     <div>
       <h5>{{ lang('Manage Component') }}</h5>
     </div>
-    <div>
-      <button class="btn btn-sm btn-success add-component"><i class="fas fa-plus"></i> {{ lang('Add Data') }}</button>
-      <button class="btn btn-sm btn-outline-success import-component"><i class="fa-solid fa-file-import"></i> {{ lang('export') }}</button>
-    </div>
+    @permission('payroll.komponen-gaji.store')
+      <div>
+        <button class="btn btn-sm btn-success add-component"><i class="fas fa-plus"></i> {{ lang('Add Data') }}</button>
+        <button class="btn btn-sm btn-outline-success import-component"><i class="fa-solid fa-file-import"></i> {{ lang('export') }}</button>
+      </div>
+    @endpermission
   </div>
   <div class="card-datatable">
     <div class="table-responsive">
@@ -342,20 +344,22 @@
           <tr>
             <td>
               {{ $item->order}}
-              <button class="btn px-1 order-up {{ $item->order == 1 ? 'disabled' : '' }}"
-                data-id="{{ $item->id }}"
-                data-order="{{ $item->order }}"
-                data-nama="{{ $item->nama }}"
-                data-tipe_gaji_id="{{ $item->tipe_gaji_id }}">
-                  <i class="text-info fa-solid fa-caret-up"></i>
-              </button>
-              <button class="btn px-1 order-down {{ $item->order >= $response->total ? 'disabled' : '' }}"
-                data-id="{{ $item->id }}"
-                data-order="{{ $item->order }}"
-                data-nama="{{ $item->nama }}"
-                data-tipe_gaji_id="{{ $item->tipe_gaji_id }}">
-                <i class="text-info fa-solid fa-caret-down"></i>
-              </button>
+              @permission('payroll.komponen-gaji.store')
+                <button class="btn px-1 order-up {{ $item->order == 1 ? 'disabled' : '' }}"
+                  data-id="{{ $item->id }}"
+                  data-order="{{ $item->order }}"
+                  data-nama="{{ $item->nama }}"
+                  data-tipe_gaji_id="{{ $item->tipe_gaji_id }}">
+                    <i class="text-info fa-solid fa-caret-up"></i>
+                </button>
+                <button class="btn px-1 order-down {{ $item->order >= $response->total ? 'disabled' : '' }}"
+                  data-id="{{ $item->id }}"
+                  data-order="{{ $item->order }}"
+                  data-nama="{{ $item->nama }}"
+                  data-tipe_gaji_id="{{ $item->tipe_gaji_id }}">
+                  <i class="text-info fa-solid fa-caret-down"></i>
+                </button>
+              @endpermission
             </td>
             <td>{{ $item->nama ?? '-' }}</td>
             <td>{{ $item->tipe_gaji->nama ?? '-' }}</td>
@@ -381,21 +385,25 @@
                   });
 
               @endphp
-              <button class="btn px-0 edit-component"
-                data-bs-toggle="tooltip"
-                data-id="{{ $item->id }}"
-                data-nama_komponen="{{ $item->nama }}"
-                data-tipe_gaji_id="{{ $item->tipe_gaji_id }}"
-                data-tipe_gaji_nama="{{ $item->tipe_gaji->nama }}"
-                data-persentase="{{ $item->persentase }}"
-                data-keterangan="{!! $item->keterangan !!}"
-                data-order="{{ $item->order }}"
-                data-sub_komponen="{{ $sub_komponen_names }}"
-                data-mapping_komponen_pegawai="{{ $pegawaiList }}"
-                title="{{ lang('Edit Component') }}">
-                  <i class="text-warning fa-solid fa-pen-to-square"></i>
-              </button>
-              <button class="btn remove" data-url="{{ api_url('/komponen-gaji/' . $item->id) }}" data-bs-toggle="tooltip" title="{{ lang('Delete Component') }}"><i class="text-danger fa-solid fa-trash"></i></button>
+              @permission('payroll.komponen-gaji.store')
+                <button class="btn px-0 edit-component"
+                  data-bs-toggle="tooltip"
+                  data-id="{{ $item->id }}"
+                  data-nama_komponen="{{ $item->nama }}"
+                  data-tipe_gaji_id="{{ $item->tipe_gaji_id }}"
+                  data-tipe_gaji_nama="{{ $item->tipe_gaji->nama }}"
+                  data-persentase="{{ $item->persentase }}"
+                  data-keterangan="{!! $item->keterangan !!}"
+                  data-order="{{ $item->order }}"
+                  data-sub_komponen="{{ $sub_komponen_names }}"
+                  data-mapping_komponen_pegawai="{{ $pegawaiList }}"
+                  title="{{ lang('Edit Component') }}">
+                    <i class="text-warning fa-solid fa-pen-to-square"></i>
+                </button>
+              @endpermission
+              @permission('payroll.komponen-gaji.destroy')
+                <button class="btn remove" data-url="{{ api_url('/komponen-gaji/' . $item->id) }}" data-bs-toggle="tooltip" title="{{ lang('Delete Component') }}"><i class="text-danger fa-solid fa-trash"></i></button>
+              @endpermission
             </td>
           </tr>
           @endforeach

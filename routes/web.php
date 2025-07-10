@@ -83,7 +83,7 @@ Route::group(['middleware' => ['web', 'auth']], function () {
   Route::get('/absensi/{user}/cari', [AttendanceController::class, 'cari'])->name('attendance.cari');
   Route::get('/absensi/excel-users', [AttendanceController::class, 'excelUsers'])->name('attendance.excel-users');
   Route::get('/absensi/{user}/excel-user', [AttendanceController::class, 'excelUser'])->name('attendance.excel-user');
-  Route::get('/absensi/user/{id}', [AttendanceController::class, 'user'])->name('presents.user')->middleware('permission:present-edit');
+  Route::get('/absensi/user/{id}', [AttendanceController::class, 'user'])->name('presents.user')->middleware('permission:sipres.present.store');
 
   Route::get('/ketidakhadiran', [AbsencesController::class, 'my_leave'])->name('attendance.my-leave');
   Route::get('/ketidakhadiran/create', [AbsencesController::class, 'create'])->name('attendance.create')->middleware('permission:ema.personal-leave-create');
@@ -113,8 +113,8 @@ Route::group(['middleware' => ['web', 'auth']], function () {
   Route::post('/reset-device', [ResetDeviceController::class, 'store'])->name('attendance.reset-device.store');
 
   Route::get('/pengaturan', [AttendanceConfigController::class, 'index'])->name('attendance.configuration')->middleware('permission:ema.admin-attendance-configuration');
-  Route::get('/pengaturan/create', [AttendanceConfigController::class, 'create'])->name('attendance.configuration.create')->middleware('permission:ema.admin-attendance-configuration-create');
-  Route::get('/pengaturan/{id}/edit', [AttendanceConfigController::class, 'edit'])->name('attendance.configuration.edit')->middleware('permission:ema.admin-attendance-configuration-edit');
+  Route::get('/pengaturan/create', [AttendanceConfigController::class, 'create'])->name('attendance.configuration.create')->middleware('permission:sipres.setting-present.store');
+  Route::get('/pengaturan/{id}/edit', [AttendanceConfigController::class, 'edit'])->name('attendance.configuration.edit')->middleware('permission:sipres.setting-present.store');
 
   Route::get('/struktur-organisasi/sotk-pegawai', [StructurOrganizationController::class, 'personal_position_sotk'])->name('organizational-structure.personal-position-sotk');
   Route::resource('struktur-organisasi', StructurOrganizationController::class)->name('index', 'organizational-structure.data-sotk.index')->middleware('permission:ema.admin-sotk-data');

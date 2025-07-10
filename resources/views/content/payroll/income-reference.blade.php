@@ -430,7 +430,7 @@
                 <i class="fas fa-search"></i>
             </button>
 
-            @permission('pendapatan-store')
+            @permission('payroll.pendapatan.store')
               <button type="button" class="btn btn-sm btn-dark" data-bs-toggle="dropdown">
                   <i class="bx bx-menu"></i>
               </button>
@@ -488,7 +488,7 @@
               <td>{{ $item->tipe_pendapatan ?? '-' }}</td>
               <td class="text-center">{{ $item->lama_kerja ?? '-' }}</td>
               <td>
-                @permission('pendapatan-store')
+                @permission('payroll.pendapatan.store')
                     <input type="text" class="form-control thousand text-end nominal-income" data-id="{{ $item->id }}" data-tipe_pendapatan_id="{{ $item->tipe_pendapatan_id }}" data-period="{{ $item->lama_kerja }}" value="{{ number_format($item->nominal, 0, ',', '.') }}">
                 @else
                     <input type="text" class="form-control thousand text-end nominal-income" data-id="{{ $item->id }}" data-tipe_pendapatan_id="{{ $item->tipe_pendapatan_id }}" data-period="{{ $item->lama_kerja }}" value="{{ number_format($item->nominal, 0, ',', '.') }}" readonly>
@@ -497,7 +497,7 @@
               {{-- <td>{{ $item->jenjang_pendidikan ?? '-' }}</td> --}}
               <td>{{ $item->jabatan_fungsional ?? '-' }}</td>
               <td>
-                @permission('pendapatan-store')
+                @permission('payroll.pendapatan.store')
                   <button class="btn px-0 edit-pendapatan"
                     data-bs-toggle="tooltip"
                     data-id="{{ $item->id }}"
@@ -522,7 +522,7 @@
                     <i class="text-warning fa-solid fa-pen-to-square"></i>
                   </button>
                 @endpermission
-                @permission('pendapatan-delete')
+                @permission('payroll.pendapatan.destroy')
                   <button class="btn remove px-1" data-url="{{ api_url('/pendapatan/' . $item->id) }}" data-bs-toggle="tooltip" title="{{ lang('Delete Component') }}"><i class="text-danger fa-solid fa-trash"></i></button>
                 @endpermission
               </td>

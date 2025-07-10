@@ -78,9 +78,8 @@
                         <button class="btn btn-outline-secondary" type="submit">
                             <i class="fas fa-search"></i>
                         </button>
-                        @permission('ema.admin-holiday-create')
-                            <a href="#holidayModal" data-bs-toggle="modal" class="btn btn-primary add-holiday"><i
-                                    class="fas fa-plus"></i></a>
+                        @permission('sipres.holiday.store')
+                            <a href="#holidayModal" data-bs-toggle="modal" class="btn btn-primary add-holiday"><i class="fas fa-plus"></i></a>
                         @endpermission
                     </div>
                 </form>
@@ -102,14 +101,14 @@
                                 <td>{{ date('d F Y', strtotime($item->date)) }}</td>
                                 <td>{{ $item->description }}</td>
                                 <td class="align-middle">
-                                    @permission('ema.admin-holiday-edit')
+                                    @permission('sipres.holiday.store')
                                         <a href="#holidayModal" class="mx-2 edit-holiday" title="Edit" data-bs-toggle="modal"
                                             data-toggle="tooltip" data-id="{{ $item->id }}"
                                             data-date="{{ $item->date }}" data-description="{{ $item->description }}">
                                             <i class="fas fa-edit text-warning"></i>
                                         </a>
                                     @endpermission
-                                    @permission('ema.admin-holiday-destroy')
+                                    @permission('sipres.holiday.destroy')
                                         <a href="#" class="remove" title="Delete" data-bs-toggle="tooltip"
                                             data-url="{{ api_url('holidays/' . $item->id) }}">
                                             <i class="text-danger fas fa-trash"></i>

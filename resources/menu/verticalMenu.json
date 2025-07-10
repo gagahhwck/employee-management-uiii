@@ -259,18 +259,20 @@
         {
           "name": "Attendance Report",
           "slug": "attendance.reports",
-          "permission": "ema.admin-attendance-report",
+          "permission": [
+            "sipres.present.reports"
+          ],
           "submenu": [
             {
               "name": "Daily Report",
               "slug": "attendance.reports-daily",
-              "permission": "ema.admin-daily-report-attendance",
+              "permission": "sipres.present.reports",
               "url": "/laporan-kehadiran-harian"
             },
             {
               "name": "Yearly Report",
               "slug": "attendance.reports-yearly",
-              "permission": "ema.yearly-report-attendance",
+              "permission": "sipres.present.reports",
               "url": "/laporan-kehadiran-tahunan"
             }
           ]
