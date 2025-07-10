@@ -29,20 +29,6 @@
         window.history.pushState({}, '', url);
     });
 
-    if (@json($employment_status).data.length > 0) {
-        $('.employment-status-reminder').removeClass('d-none');
-        $('.employment-status-reminder').text(@json($employment_status).data.length);
-    } else {
-        $('.employment-status-reminder').addClass('d-none');
-    }
-
-    if (@json($kgbs).data.length > 0) {
-        $('.salary-reminder').removeClass('d-none');
-        $('.salary-reminder').text(@json($kgbs).data.length);
-    } else {
-        $('.salary-reminder').addClass('d-none');
-    }
-
     $('.app-calendar').fullCalendar({
         height: 800,
         header: {
@@ -262,16 +248,16 @@
     <li class="nav-item m-1">
       <button type="button" class="btn btn-tab btn-dark-primary {{ request('tab') == 'calendar' || request('tab') == '' ? 'active' : '' }}" data-tab="calendar" role="tab" data-bs-toggle="tab" data-bs-target="#uiii-calendar" aria-controls="uiii-calendar" aria-selected="false">UIII {{ lang('Calendar') }}</button>
     </li>
-    @permission('ema.admin-employee-attendance')
+    @permission('sipres.present.list')
       <li class="nav-item m-1">
         <button type="button" class="btn btn-tab btn-dark-primary {{ request('tab') == 'attendance' ? 'active' : '' }}" data-tab="attendance" role="tab" data-bs-toggle="tab" data-bs-target="#attendance" aria-controls="attendance" aria-selected="false">{{ lang('Attendance') }}</button>
-        <span class="badge bg-danger rounded-pill badge-notifications salary-reminder d-none">0</span>
+        <span class="badge bg-danger rounded-pill badge-notifications {{ count($kgbs->data) == 0 ? 'd-none' : '' }}">{{ count($kgbs->data) }}</span>
       </li>
     @endpermission
-    @permission('ema.admin-reminder-status')
+    @permission('ema.employment-work-period.over')
       <li class="nav-item m-1">
         <button type="button" class="btn btn-tab btn-dark-primary {{ request('tab') == 'reminder' ? 'active' : '' }}" data-tab="reminder" role="tab" data-bs-toggle="tab" data-bs-target="#reminder" aria-controls="reminder" aria-selected="false">{{ lang('Reminder') }}</button>
-        <span class="badge bg-danger rounded-pill badge-notifications employment-status-reminder d-none">0</span>
+        <span class="badge bg-danger rounded-pill badge-notifications {{ count($employment_status->data) == 0 ? 'd-none' : '' }}">{{ count($employment_status->data) }}</span>
       </li>
     @endpermission
   </ul>
@@ -286,7 +272,7 @@
         </div>
       </div>
     </div>
-    @permission('ema.admin-employee-attendance')
+    @permission('sipres.present.list')
     <div class="tab-pane fade {{ request('tab') == 'attendance' ? 'show active' : '' }}" id="attendance" role="tabpanel">
       <div class="card">
         <div class="card-header">
@@ -298,7 +284,7 @@
       </div>
     </div>
     @endpermission
-    @permission('ema.admin-reminder-status')
+    @permission('ema.employment-work-period.over')
     <div class="tab-pane fade {{ request('tab') == 'reminder' ? 'show active' : '' }}" id="reminder" role="tabpanel">
       <div class="card mb-4">
         <div class="card-header">
