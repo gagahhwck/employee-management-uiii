@@ -62,7 +62,11 @@
                 @endphp
 
                 {{-- main menu --}}
-                @if (isset($menu->permission) ? in_array($menu->permission, session('user')->permission_names) : true)
+                @if (isset($menu->permission)
+                    ? (is_array($menu->permission)
+                        ? count(array_intersect($menu->permission, session('user')->permission_names)) > 0
+                        : in_array($menu->permission, session('user')->permission_names))
+                    : true)
                     <li class="menu-item {{ $activeClass }}">
                         <a href="{{ isset($menu->url) ? url($menu->url) : 'javascript:void(0);' }}"
                             class="{{ isset($menu->submenu) ? 'menu-link menu-toggle' : 'menu-link' }}"

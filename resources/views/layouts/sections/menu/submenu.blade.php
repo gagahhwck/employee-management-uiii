@@ -23,10 +23,13 @@
           }
         }
       }
-      // dd(lang($submenu->name));
     @endphp
 
-      @if (isset($submenu->permission) ? in_array($submenu->permission, session('user')->permission_names) : true)
+      @if (isset($submenu->permission)
+        ? (is_array($submenu->permission)
+            ? count(array_intersect($submenu->permission, session('user')->permission_names)) > 0
+            : in_array($submenu->permission, session('user')->permission_names))
+        : true)
         <li class="menu-item {{$activeClass}}">
           <a href="{{ isset($submenu->url) ? url($submenu->url) : 'javascript:void(0)' }}" class="{{ isset($submenu->submenu) && count($submenu->submenu) > 0 ? 'menu-link menu-toggle' : 'menu-link' }}" @if (isset($submenu->target) and !empty($submenu->target)) target="_blank" @endif>
             @if (isset($submenu->icon))

@@ -253,7 +253,7 @@
         <button type="button" class="btn btn-tab btn-dark-primary {{ request('tab') == 'attendance' ? 'active' : '' }}" data-tab="attendance" role="tab" data-bs-toggle="tab" data-bs-target="#attendance" aria-controls="attendance" aria-selected="false">{{ lang('Attendance') }}</button>
       </li>
     @endpermission
-    @permission('ema.setting-gaji-list')
+    @permission('payroll.setting-gaji.will-expired')
       <li class="nav-item m-1">
         <button type="button" class="btn btn-tab btn-dark-primary {{ request('tab') == 'reminder' ? 'active' : '' }}" data-tab="reminder" role="tab" data-bs-toggle="tab" data-bs-target="#reminder" aria-controls="reminder" aria-selected="false">{{ lang('Reminder') }}</button>
         <span class="badge bg-danger rounded-pill badge-notifications {{ count($kgbs->data) == 0 ? 'd-none' : '' }}">{{ count($kgbs->data) }}</span>
@@ -283,7 +283,7 @@
       </div>
     </div>
     @endpermission
-    @permission('ema.setting-gaji-list')
+    @permission('payroll.setting-gaji.will-expired')
       <div class="tab-pane fade {{ request('tab') == 'reminder' ? 'show active' : '' }}" id="reminder" role="tabpanel">
         <div class="card mb-4">
           <div class="card-header">
