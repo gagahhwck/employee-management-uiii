@@ -456,8 +456,8 @@
               </th>
               <th class="sticky-1">{{ lang('Employee') }}</th>
               <th>{{ lang('Status') }}</th>
-              @if (isset($validations->column))
-                  @foreach ($validations->column as $gaji)
+              @if (isset($penggajian_report->column))
+                  @foreach ($penggajian_report->column as $gaji)
                       <th style="width: 5%;">{{ $gaji }}</th>
                   @endforeach
               @endif
@@ -474,16 +474,23 @@
               @php
                   $total = 0;
               @endphp
-              @foreach ($item->gaji as $gaji)
-                  <td>{{ number_format($gaji->nominal, 0, ',','.') }}</td>
-                  @php
-                    if ($gaji->tipe_gaji_id == 1) {
-                        $total += $gaji->nominal;
-                    } else {
-                        $total -= $gaji->nominal;
-                    }
-                  @endphp
-              @endforeach
+              @if (isset($penggajian_report->column))
+                  @foreach ($penggajian_report->column as $g)
+                      @php
+                          $gaji = collect($item->gaji)->firstWhere('keterangan', $g);
+                          if ($gaji) {
+                            if ($gaji->tipe_gaji_id == 1) {
+                                $total += $gaji->nominal;
+                            } else {
+                              $total -= $gaji->nominal;
+                            }
+                            echo '<td>'.number_format($gaji->nominal, 0, ',','.').'</td>';
+                          } else {
+                            echo '<td>0</td>';
+                          }
+                      @endphp
+                  @endforeach
+              @endif
               <td class="text-end">{{ number_format($total, 0, ',','.') }}</td>
               <td>
                 <button class="btn {{ $item->status == 2 || $item->status == 3 ? 'disabled' : 'decline-action' }}" data-bs-toggle="tooltip" title="{{ lang('Decline') }}" data-id="{{ $item->id }}" data-verified="{{ session('user')->username }}" data-periode="{{ request('periode_penggajian_id') }}" data-user="{{ $item->user_id }}"><i class="text-danger fa-solid fa-x"></i></button>
