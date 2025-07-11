@@ -49,14 +49,14 @@ class ManagementPayrollController extends Controller
   public function run_payroll()
   {
     if (request('periode_penggajian_id')) {
-      $validations = json_decode(http_request('get', '/penggajian-report', request()->all()));
+      $validations = json_decode(http_request('get', '/penggajian',array_merge(['include' => 'periode_penggajian,gaji,user.mapping_employee_user.employee.position_history.position,user.mapping_employee_user.employee.employment_rank_function_history.employment_rank', 'filters' => ['periode_penggajian_id' => request('periode_penggajian_id'), 'not_null_columns' => 'verified_by', 'status' => '1']], request()->all())));
       $approves = array_filter($validations->data, function($item) {
         return $item->status == 2;
       });
       $empValidate = count($validations->data);
       $approveCount = count($approves);
-      // $previews = json_decode(http_request('get', '/penggajian', array_merge(['include' => 'periode_penggajian,gaji,user.mapping_employee_user.employee.position_history.position,user.mapping_employee_user.employee.employment_rank_function_history.employment_rank', 'filters' => ['periode_penggajian_id' => request('periode_penggajian_id'), 'not_null_columns' => 'verified_by', 'status' => '2']],request()->all())));
-      return view('content.payroll.run-payroll', compact('validations', 'empValidate', 'approveCount'));
+      $previews = json_decode(http_request('get', '/penggajian', array_merge(['include' => 'periode_penggajian,gaji,user.mapping_employee_user.employee.position_history.position,user.mapping_employee_user.employee.employment_rank_function_history.employment_rank', 'filters' => ['periode_penggajian_id' => request('periode_penggajian_id'), 'not_null_columns' => 'verified_by', 'status' => '2']],request()->all())));
+      return view('content.payroll.run-payroll', compact('validations', 'empValidate','previews','approveCount'));
     }
     return view('content.payroll.run-payroll');
   }

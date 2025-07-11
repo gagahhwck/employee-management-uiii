@@ -392,6 +392,10 @@
       <i class="bx bx-chevron-right"></i>
     </div>
     @include('content.payroll.step', ['id' => 'payroll-validation', 'no' => '2', 'icon' => '<i class="fa-solid fa-2"></i>','title' => 'Validation'])
+    <div class="line">
+      <i class="bx bx-chevron-right"></i>
+    </div>
+    @include('content.payroll.step', ['id' => 'payroll-review', 'no' => '3', 'icon' => '<i class="fa-solid fa-3"></i>','title' => 'Payroll Review'])
   </div>
 
   <div id="wizard-checkout-form" class="bs-stepper-content border-top">
@@ -430,6 +434,7 @@
               <input type="hidden" name="periode_penggajian_id" value="{{ request('periode_penggajian_id') }}">
               <input type="text" class="form-control" name="nama" placeholder="{{ lang('Search').' '.lang('Employee').' '.lang('Name') }}">
               <select class="form-select" name="status">
+                <option value="" {{ request('status') == 0 ? 'selected' : '' }}>{{ lang('Select') }}</option>
                 <option value="1" {{ request('status') == 1 ? 'selected' : '' }}>{{ lang('Submitted') }}</option>
                 <option value="2" {{ request('status') == 2 ? 'selected' : '' }}>{{ lang('Validation Complete') }}</option>
                 <option value="3" {{ request('status') == 3 ? 'selected' : '' }}>{{ lang('Need Revision') }}</option>
@@ -444,60 +449,49 @@
       </div>
       <div class="table-responsive mb-2 sticky-cols-container">
         <table id="table-payroll-validate" class="table table-sm table-striped table-hover sticky-cols-table">
-            <thead class="table-dark">
-                <tr>
-                  <th class="sticky">
-                    <input type="checkbox" id="checkAllValidation">
-                  </th>
-                  <th class="sticky-1">{{ lang('Employee') }}</th>
-                  <th>{{ lang('Status') }}</th>
-                  @foreach ($validations->column as $component)
-                    <th style="width: 5%;">{{ $component }}</th>
+          <thead class="table-dark">
+            <tr>
+              <th class="sticky">
+                <input type="checkbox" id="checkAllValidation">
+              </th>
+              <th class="sticky-1">{{ lang('Employee') }}</th>
+              <th>{{ lang('Status') }}</th>
+              @if (isset($validations->column))
+                  @foreach ($validations->column as $gaji)
+                      <th style="width: 5%;">{{ $gaji }}</th>
                   @endforeach
-                  <th>{{ lang('Total') }}</th>
-                  <th>{{ lang('Action') }}</th>
-                </tr>
-            </thead>
-            <tbody>
-              @forelse ($validations->data as $item)
-                <tr>
-                  <td class="sticky" style="background: white;"><input class="{{ $item->status == 3 || $item->status == 2 ? '' : 'checkEachValidation'}}" type="checkbox" name="id" data-user_id="{{ $item->user_id }}" value="{{ $item->id }}" {{ $item->status == 3 || $item->status == 2 ? 'disabled' : '' }}></td>
-                  <td class="sticky-1 align-middle" style="background: white;">{{ Str::limit($item->nama, 20, '...') }} <span class="badge bg-info">{{ $item->golongan }}</span></td>
-                  <td>{!! $item->status_display !!}</td>
+              @endif
+              <th>{{ lang('Total') }}</th>
+              <th>{{ lang('Action') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @foreach ($validations->data as $item)
+            <tr>
+              <td class="sticky" style="background: white;"><input class="{{ $item->status == 3 || $item->status == 2 ? '' : 'checkEachValidation'}}" type="checkbox" name="id" data-user_id="{{ $item->user_id }}" value="{{ $item->id }}" {{ $item->status == 3 || $item->status == 2 ? 'disabled' : '' }}></td>
+              <td class="sticky-1 align-middle" style="background: white;">{{ Str::limit($item->nama, 20, '...') }} <span class="badge bg-info">{{ $item->golongan }}</span></td>
+              <td>{!! $item->status_display !!}</td>
+              @php
+                  $total = 0;
+              @endphp
+              @foreach ($item->gaji as $gaji)
+                  <td>{{ number_format($gaji->nominal, 0, ',','.') }}</td>
                   @php
-                      $total = 0;
+                    if ($gaji->tipe_gaji_id == 1) {
+                        $total += $gaji->nominal;
+                    } else {
+                        $total -= $gaji->nominal;
+                    }
                   @endphp
-                  @foreach ($validations->column as $column)
-                    @php
-                        $gajiItem = collect($item->gaji)->firstWhere('keterangan', $column);
-
-                        if ($gajiItem) {
-                            if ($gajiItem->tipe_gaji_id == 1) {
-                                $total += $gajiItem->nominal;
-                            } else {
-                                $total -= $gajiItem->nominal;
-                            }
-                        }
-
-                        if ($total < 0) {
-                            $total = 0; // Ensure total does not go negative
-                        }
-                    @endphp
-                    <td class="text-end">{{ isset($gajiItem) ? number_format($gajiItem->nominal, 0, ',', '.') : '-' }}</td>
-                  @endforeach
-                  <td class="text-end">{{number_format($total, 0, ',', '.')}}</td>
-                  <td>
-                    <button class="btn {{ $item->status == 2 || $item->status == 3 ? 'disabled' : 'decline-action' }}" data-bs-toggle="tooltip" title="{{ lang('Decline') }}" data-id="{{ $item->id }}" data-verified="{{ session('user')->username }}" data-periode="{{ request('periode_penggajian_id') }}" data-user="{{ $item->user_id }}"><i class="text-danger fa-solid fa-x"></i></button>
-                  </td>
-                </tr>
-              @empty
-                <tr>
-                  <td colspan="10" class="text-center">{{ lang('There is no data to validate') }}</td>
-                </tr>
-              @endforelse
-            </tbody>
+              @endforeach
+              <td class="text-end">{{ number_format($total, 0, ',','.') }}</td>
+              <td>
+                <button class="btn {{ $item->status == 2 || $item->status == 3 ? 'disabled' : 'decline-action' }}" data-bs-toggle="tooltip" title="{{ lang('Decline') }}" data-id="{{ $item->id }}" data-verified="{{ session('user')->username }}" data-periode="{{ request('periode_penggajian_id') }}" data-user="{{ $item->user_id }}"><i class="text-danger fa-solid fa-x"></i></button>
+              </td>
+            </tr>
+            @endforeach
+          </tbody>
         </table>
-
       </div>
       <div class="text-center">
         @include('_partials.pagination', ['paginator' => $validations])
@@ -508,7 +502,7 @@
     </div>
 
     <!-- review -->
-    {{-- <div id="payroll-review" class="content">
+    <div id="payroll-review" class="content">
       <div class="text-end mb-3">
         <a class="btn btn-sm btn-success" id="btn-download" type="button" href="{{ request('periode_penggajian_id') ? route('payroll.export-excel', request('periode_penggajian_id')) : '' }}?periode_penggajian_id={{ request('periode_penggajian_id') }}">{{ lang('Download Excel') }}</a>
       </div>
@@ -558,7 +552,7 @@
           <button class="btn btn-sm btn-success disabled" id="btn-finish" data-periode_id="{{ request('periode_penggajian_id') }}" type="button">{{ lang('Finish') }}</button>
         </div>
       @endif
-    </div> --}}
+    </div>
 </div>
 <!--/ Checkout Wizard -->
 
