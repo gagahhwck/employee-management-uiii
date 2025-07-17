@@ -67,6 +67,58 @@
         $('.status_display').html('');
       }
     });
+
+    $('#resetBtn').click(function(){
+      $('#periode_penggajian_id').val($(this).attr('data-periode_id'));
+      $('#DeclineModal').modal('show');
+    });
+
+    $('#formDecline').submit(function(e){
+      e.preventDefault();
+      const form = $(this);
+      const formData = new FormData();
+      formData.append('id', $('#periode_penggajian_id').val());
+      formData.append('reason', $('#reasonDecline').val());
+      loading();
+      $.ajax({
+        url:apiUrl + '/reset-periode/' + $('#periode_penggajian_id').val(),
+        type:'POST',
+        data: formData,
+        processData: false,
+        contentType: false,
+        success: function(response) {
+          Swal.close();
+          Swal.fire({
+            icon: 'success',
+            title: 'Success',
+            text: response.message,
+          }).then(() => {
+            $('#DeclineModal').modal('hide');
+            $('#selectPeriode').val(null).trigger('change');
+            $('#info_periode').addClass('d-none');
+            $('.status_display').html('');
+            $('#btn-next').addClass('disabled');
+            location.reload();
+          });
+        },
+        error: function(xhr) {
+          Swal.close();
+          if (xhr.responseJSON && xhr.responseJSON.message) {
+            Swal.fire({
+              icon: 'error',
+              title: 'Error',
+              text: xhr.responseJSON.message,
+            });
+          } else {
+            Swal.fire({
+              icon: 'error',
+              title: 'Error',
+              text: 'An error occurred while processing your request.',
+            });
+          }
+        }
+      })
+    });
   });
 </script>
 @endsection
