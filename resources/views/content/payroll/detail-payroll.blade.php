@@ -461,7 +461,7 @@
             <td>{{ $item->update_by->nick_name ?? '-' }}</td>
             <td class="text-center">{!! $item->status_display !!}</td>
             <td>
-              <button class="btn approve-payroll px-2" data-id="{{ $item->id }}" data-user="{{ $item->user_id }}" data-periode="{{ $item->periode_penggajian_id }}" {{ $item->status != 0 ? 'disabled' : '' }}><i class="text-success fa-solid fa-check"></i></button>
+              <button class="btn approve-payroll px-2" data-id="{{ $item->id }}" data-user="{{ $item->user_id }}" data-periode="{{ $item->periode_penggajian_id }}"><i class="text-success fa-solid fa-check"></i></button>
               <a class="btn px-1" data-bs-toggle="tooltip" title="{{ lang('Detail Salary Component') }}" href="{{ route('payroll.detail-component-employee', $item->id) }}" {{ $item->status == 2 || $item->status > 3 && $item->status < 8 ? 'disabled' : '' }}><i class="text-info fa-solid fa-circle-info"></i></a>
               <button class="btn px-2 remove" data-url="{{ api_url('/penggajian/' . $item->id) }}" data-bs-toggle="tooltip" title="{{ lang('Delete employee in periode') }}" {{ in_array($item->status, [0, 1]) ? '' : 'disabled' }}><i class="text-danger fa-solid fa-trash"></i></button>
             </td>
