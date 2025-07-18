@@ -139,6 +139,7 @@
         {
           "name": "Tax Checking",
           "slug": "tax.checking",
+          "permission": "ema.admin-tax-configuration",
           "url": "/pajak-pegawai"
         },
         {
