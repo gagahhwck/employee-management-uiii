@@ -26,10 +26,6 @@
         new Cleave(field, {numeral: true, numeralDecimalMark: ',', delimiter: '.'});
     });
 
-    $('#add').click(function(e){
-
-    });
-
     $('.edit').change(function(e){
       e.preventDefault();
       const form = $(this);
@@ -52,33 +48,6 @@
         },
         error: function(response){
           toastr.error(JSON.parse(response.responseText).message);
-        }
-      })
-    });
-
-    $('#resubmitEmployee').click(function(){
-      let penggajian_id = $(this).data('penggajian_id');
-      let periode_penggajian = $(this).data('periode');
-      let user_id = $(this).data('user');
-      loading();
-      $.ajax({
-        url: apiUrl + '/penggajian',
-        type: 'POST',
-        data: {
-          id: penggajian_id,
-          periode_penggajian_id: periode_penggajian,
-          user_id: user_id,
-          status: 1,
-          reason: ''
-        },
-        success: function(res){
-          Swal.close();
-          toastr.success('Employee re-submitted successfully');
-          location.reload();
-        },
-        error: function(res){
-          Swal.close();
-          toastr.error('Failed to re-submit Employee');
         }
       })
     });
@@ -110,7 +79,6 @@
       <h5>{{ lang('Detail Payroll Component') }}</h5>
     </div>
     <div>
-      <button class="btn btn-sm btn-primary" id="add-component" data-penggajian_id="{{ $penggajian->id }}"><i class="fas fa-plus"></i> {{ lang('Add Component') }}</button>
       <a class="btn btn-sm btn-outline-secondary" href="{{ route('payroll.detail-payroll', $penggajian->periode_penggajian_id) }}">{{ lang('Back') }}</a>
     </div>
   </div>
