@@ -482,12 +482,17 @@ $('document').ready(function(){
       <h4 class="card-title">{{ lang('Setup Payroll') }}</h4>
     </div>
     <div>
-      @permission('payroll.periode-penggajian.store')
-        <a class="btn btn-sm btn-primary" href="{{ route('payroll.create-payroll') }}"><i class="fa-solid fa-plus"></i> {{ lang('Add Data') }}</a>
-      @endpermission
-      @permission('payroll.periode-penggajian.destroy')
-        <button class="btn btn-sm btn-danger deleteAll d-none">{{ lang('Delete All') }}</button>
-      @endpermission
+      <form>
+        <div class="input-group">
+          <input type="text" class="form-control" name="q" placeholder="{{ lang('Search') }}" autocomplete="off" value="{{ request('q') }}">
+          @permission('payroll.periode-penggajian.store')
+            <a class="btn btn-primary"href="{{ route('payroll.create-payroll') }}"><i class="fa-solid fa-plus"></i></a>
+          @endpermission
+          @permission('payroll.periode-penggajian.destroy')
+            <button class="btn btn-danger deleteAll d-none" type="button">{{ lang('Delete All') }}</button>
+          @endpermission
+        </div>
+      </form>
     </div>
   </div>
   <div class="card-datatable">
