@@ -238,7 +238,7 @@
         .then(function(responses) {
             Swal.close();
             toastr.success('All Data Approved');
-            location.reload();
+            location.href = baseUrl + '/jalankan-penggajian?form-id=2&periode_penggajian_id=' + periodeId + '&get_all=true'
         })
         .catch(function(errors) {
             toastr.error('Some data failed to approve');
@@ -456,9 +456,9 @@
               </th>
               <th class="sticky-1">{{ lang('Employee') }}</th>
               <th>{{ lang('Status') }}</th>
-              @if (isset($penggajian_report->column))
-                  @foreach ($penggajian_report->column as $gaji)
-                      <th style="width: 5%;">{{ $gaji }}</th>
+              @if (isset($columns))
+                  @foreach ($columns as $column)
+                    <th>{{ $column->nama }}</th>
                   @endforeach
               @endif
               <th>{{ lang('Total') }}</th>
@@ -474,21 +474,21 @@
               @php
                   $total = 0;
               @endphp
-              @if (isset($penggajian_report->column))
-                  @foreach ($penggajian_report->column as $g)
-                      @php
-                          $gaji = collect($item->gaji)->firstWhere('keterangan', $g);
-                          if ($gaji) {
-                            if ($gaji->tipe_gaji_id == 1) {
-                                $total += $gaji->nominal;
-                            } else {
-                              $total -= $gaji->nominal;
-                            }
-                            echo '<td>'.number_format($gaji->nominal, 0, ',','.').'</td>';
-                          } else {
-                            echo '<td>0</td>';
-                          }
-                      @endphp
+              @if (isset($columns))
+                  @foreach ($columns as $g)
+                    @php
+                      $gaji = collect($item->gaji)->firstWhere('keterangan', $g->keterangan);
+                      if ($gaji) {
+                        if ($gaji->tipe_gaji_id == 1) {
+                          $total += $gaji->nominal;
+                        } else {
+                          $total -= $gaji->nominal;
+                        }
+                        echo '<td>'.number_format($gaji->nominal, 0, ',','.').'</td>';
+                      } else {
+                        echo '<td>0</td>';
+                      }
+                    @endphp
                   @endforeach
               @endif
               <td class="text-end">{{ number_format($total, 0, ',','.') }}</td>
@@ -519,9 +519,9 @@
             <thead class="table-dark">
               <tr>
                 <th class="sticky">{{ lang('Employee') }}</th>
-                @if (isset($previews->data[0]->gaji))
-                    @foreach ($previews->data[0]->gaji as $gaji)
-                        <th>{{ $gaji->keterangan }}</th>
+                @if (isset($columns))
+                    @foreach ($columns as $column)
+                        <th>{{ $column->keterangan }}</th>
                     @endforeach
                 @endif
                 <th>{{ lang('Total') }}</th>

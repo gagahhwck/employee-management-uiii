@@ -42,7 +42,7 @@
             text: "redirect to validation page",
             timer: 1500
           });
-          location.href = baseUrl + '/pengaturan-pajak?form-id=2&periode_penggajian_id=' + selectedOption.id;
+          location.href = baseUrl + '/pajak-pegawai?periode_penggajian_id=' + selectedOption.id;
         } else if (selectedOption.status == 7) {
           Swal.close();
           Swal.fire({
@@ -119,6 +119,63 @@
         }
       })
     });
+
+    $('#btn-next').click(function(){
+      $('#importModal').modal('show');
+      $('#periodePenggajianId').val($(this).data('periode_id'));
+    });
+
+    $('#importTaxForm').submit(function(e){
+      e.preventDefault();
+      const form = $(this);
+      const formData = new FormData();
+      formData.append('periode_penggajian_id', $('#periodePenggajianId').val());
+      if ($("#fileImport")[0].files.length > 0) {
+        formData.append('file_import', ($("#fileImport")[0].files[0]));
+      }
+      loading();
+      $.ajax({
+        url : apiUrl + '/import-gaji',
+        type: 'POST',
+        data: formData,
+        contentType: false,
+        processData: false,
+        success: function(response){
+          Swal.close();
+          toastr.success('Tax has been imported');
+          $('#importModal').modal('hide');
+          $('#loadingModal').modal('show');
+          progress(response.log_import_gaji.id);
+        },
+        error: function(error){
+          Swal.close();
+          toastr.error('Tax failed to import');
+        }
+      });
+    });
+
+    function progress(id) {
+      $.ajax({
+        url: apiUrl + '/log-import-gaji/'+ id,
+        type: 'GET',
+        success: function(response){
+          $('#progress').css('width', ((response.data.jumlah / response.data.total) * 100) + '%');
+          if (response.data.total != response.data.jumlah) {
+            progress(id);
+          } else {
+            $('#loadingModal').modal('hide');
+            Swal.fire({
+              position: "center",
+              icon: "success",
+              title: "Tax has been imported",
+              showConfirmButton: false,
+              timer: 1500
+            });
+            location.href = baseUrl + '/pengaturan-pajak?form-id=2&periode_penggajian_id=' + $('#periodePenggajianId').val();
+          }
+        }
+      });
+    }
   });
 </script>
 @endsection

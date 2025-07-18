@@ -141,6 +141,9 @@ Route::group(['middleware' => ['web', 'auth']], function () {
   Route::get('/export-excel-tax', [ManagementPayrollController::class, 'export_excel_tax'])->name('payroll.export-excel-tax');
 
   Route::get('/pengaturan-pajak', [EmploymentTaxController::class, 'index'])->name('tax.configure-tax')->middleware('permission:ema.admin-employee-tax');
+  Route::get('/pajak-pegawai', [EmploymentTaxController::class, 'check_tax'])->name('tax.checking')->middleware('permission:ema.admin-tax-checking');
+  Route::get('/persetujuan-pajak', [EmploymentTaxController::class, 'approval_tax'])->name('tax.approval')->middleware('permission:ema.admin-employee-tax-approval');
+  Route::get('/blast-slip', [EmploymentTaxController::class, 'blast_slip'])->name('blast-slip')->middleware('permission:ema.admin-blast-slip-tax');
 
   Route::get('/request-sso', [RequestEmailController::class, 'index'])->name('request-email');
 

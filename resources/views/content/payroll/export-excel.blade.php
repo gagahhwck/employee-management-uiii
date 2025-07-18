@@ -7,9 +7,9 @@
       <th style="font-weight: bold; text-align: center; background-color: lightgray; border: 1px solid black;">Nama</th>
       <th style="font-weight: bold; text-align: center; background-color: lightgray; border: 1px solid black;">Jabatan</th>
       <th style="font-weight: bold; text-align: center; background-color: lightgray; border: 1px solid black;">Golongan</th>
-      @if (isset($response->data[0]->gaji))
-        @foreach ($response->data[0]->gaji as $gaji)
-          <th style="font-weight: bold; text-align: center; background-color: lightgray; border: 1px solid black;">{{ $gaji->keterangan }}</th>
+      @if (isset($columns))
+        @foreach ($columns as $column)
+          <th style="font-weight: bold; text-align: center; background-color: lightgray; border: 1px solid black;">{{ $column->keterangan }}</th>
         @endforeach
       @endif
       <th style="font-weight: bold; text-align: center; background-color: lightgray; border: 1px solid black;">Total</th>
@@ -26,11 +26,20 @@
       @php
           $total = 0;
       @endphp
-      @foreach ($item->gaji as $item)
-          <td style="text-align: right; border: 1px solid black; {{ $item->tipe_gaji_id == 2 ? 'background-color: yellow;' : '' }}">{{ number_format($item->nominal, 0, '', '') }}</td>
-          @php
-              $total += $item->nominal;
-          @endphp
+      @foreach ($columns as $g)
+        @php
+          $gaji = collect($item->gaji)->firstWhere('keterangan', $g->keterangan);
+          if ($gaji) {
+            if ($gaji->tipe_gaji_id == 1) {
+              $total += $gaji->nominal;
+            } else {
+              $total -= $gaji->nominal;
+            }
+            echo '<td style="text-align: right; border: 1px solid black; '.($gaji->tipe_gaji_id == 2 ? 'background-color: yellow;' : '').'">'.number_format($gaji->nominal, 0, '', '').'</td>';
+          } else {
+            echo '<td style="border: 1px solid black;">0</td>';
+          }
+        @endphp
       @endforeach
       <td style="text-align: right; border: 1px solid black;">{{ number_format($total, 0, '','') }}</td>
     </tr>

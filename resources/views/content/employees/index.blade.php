@@ -291,6 +291,4 @@
       </div>
   </div>
 </div>
-
-
 @endsection

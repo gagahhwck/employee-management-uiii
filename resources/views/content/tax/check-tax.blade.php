@@ -1,17 +1,112 @@
 @extends('layouts.layoutMaster')
 
-@section('title', lang('Tax Check'))
+@section('title', lang('Checking Tax'))
 
 @section('vendor-style')
+<link rel="stylesheet" href="{{ asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.css') }}">
+<link rel="stylesheet" href="{{ asset('assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
 @endsection
 
 @section('vendor-script')
+<script src="{{asset('assets/vendor/libs/cleavejs/cleave.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.js') }}"></script>
+<script src="{{ asset('assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
 @endsection
 
 @section('page-style')
+<style>
+  .sticky-cols-container {
+      overflow-x: auto;
+  }
+
+  .sticky-cols-table th,
+  .sticky-cols-table td {
+      white-space: nowrap;
+  }
+
+  .sticky-cols-table th.sticky,
+  .sticky-cols-table td.sticky {
+      position: sticky;
+      left: 0;
+      z-index: 2; /* Ensure it's above other columns */
+  }
+  .sticky-cols-table th.sticky-1,
+  .sticky-cols-table td.sticky-1 {
+      position: sticky;
+      left: 30px;
+      z-index: 2; /* Ensure it's above other columns */
+  }
+
+  table thead th {
+      padding: 3px;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      width: 25vw;
+  }
+</style>
 @endsection
 
 @section('page-script')
+<script>
+  $('.thousand').toArray().forEach(function (field) {
+      new Cleave(field, {numeral: true, numeralDecimalMark: ',', delimiter: '.'});
+  });
+
+  $(document).ready(function(){
+    $('.edit').change(function(e){
+      e.preventDefault();
+      const form = $(this);
+      const formData = new FormData();
+      formData.append('id', $(this).data('id'));
+      formData.append('penggajian_id', $(this).data('penggajian_id'));
+      formData.append('nama', $(this).data('name'));
+      formData.append('tipe_gaji_id', $(this).data('tipe_gaji_id'));
+      formData.append('persentase_gaji', $(this).data('persentase'));
+      formData.append('nominal', $(this).val().replace(/\./g, ''));
+      $.ajax({
+        url: apiUrl + '/gaji',
+        type: 'POST',
+        data: formData,
+        contentType: false,
+        processData: false,
+        success: function(response){
+          toastr.success(response.message);
+        },
+        error: function(response){
+          toastr.error(JSON.parse(response.responseText).message);
+        }
+      })
+    });
+
+    $('#btn-next').click(function(){
+      const periodePenggajianId = $(this).data('id');
+      Swal.fire({
+        title: "Are you sure?",
+        text: "You won't be able to revert this!",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonColor: "#3085d6",
+        cancelButtonColor: "#d33",
+        confirmButtonText: "Yes, proceed!"
+      }).then((result) => {
+        if (result.isConfirmed) {
+          $.ajax({
+            url: apiUrl + '/send-reminder-sign_payslip/' + periodePenggajianId,
+            type: 'POST',
+            success: function(response){
+              toastr.success(response.message);
+              window.location.href = baseUrl;
+            },
+            error: function(response){
+              toastr.error(JSON.parse(response.responseText).message);
+            }
+          })
+        }
+      });
+    })
+  });
+</script>
 @endsection
 
 @section('content')
@@ -23,299 +118,74 @@
     <li class="breadcrumb-item">
       <a href="javascript:void(0);">{{ lang('Employment Tax') }}</a>
     </li>
-    <li class="breadcrumb-item active">{{ lang('Configure Tax') }}</li>
+    <li class="breadcrumb-item active">{{ lang('Checking Tax') }}</li>
   </ol>
 </nav>
-<div class="col-12">
-  <div class="bs-stepper wizard-icons wizard-icons-example mt-2">
-
-    <div class="bs-stepper-header">
-      <div class="step" data-target="#account-details">
-        <button type="button" class="step-trigger disabled" data-id="1">
-          <span class="bs-stepper-icon">
-            <svg viewBox="0 0 54 54">
-              <use xlink:href='{{asset('assets/svg/icons/form-wizard-account.svg#wizardAccount')}}'></use>
-            </svg>
-          </span>
-          <span class="bs-stepper-label">{{ lang('Periode').' '.lang('Payroll') }}</span>
-        </button>
-      </div>
-      <div class="line">
-        <i class="bx bx-chevron-right"></i>
-      </div>
-      <div class="step" data-target="#address">
-        <button type="button" class="step-trigger disabled" data-id="2">
-          <span class="bs-stepper-icon">
-            <svg viewBox="0 0 54 54">
-              <use xlink:href='{{asset('assets/svg/icons/form-wizard-address.svg#wizardAddress')}}'></use>
-            </svg>
-          </span>
-          <span class="bs-stepper-label">{{ lang('Employment').' '.lang('Tax') }}</span>
-        </button>
-      </div>
-      <div class="line">
-        <i class="bx bx-chevron-right"></i>
-      </div>
-      <div class="step" data-target="#review-submit">
-        <button type="button" class="step-trigger disabled" data-id="3">
-          <span class="bs-stepper-icon">
-            <svg viewBox="0 0 54 54">
-              <use xlink:href='{{asset('assets/svg/icons/form-wizard-submit.svg#wizardSubmit')}}'></use>
-            </svg>
-          </span>
-          <span class="bs-stepper-label">{{ lang('Review').' & '.lang('payment slip') }}</span>
-        </button>
-      </div>
-    </div>
-    <div class="bs-stepper-content">
-      <form onSubmit="return false">
-        <!-- Periode Select -->
-        <div id="account-details" class="content">
-          <div class="content-header mb-3">
-            <small>Data periode ini hanya akan tampil apabila status periode penggajian sudah berstatus "Processing Tax" - "Finish"</small>
-          </div>
-          <div class="row g-3">
-            <div class="col-sm-6">
-              <label class="form-label">{{ lang('Payroll').' '.lang('Periode') }}</label>
-              <select class="form-select" id="selectPeriode"></select>
-            </div>
-            <div class="col-sm-6 d-none" id="info_periode">
-              <label class="form-label" for="email">{{ lang('Status').' '.lang('Periode') }}</label>
-              <div class="status_display"></div>
-            </div>
-            <div class="col-12 d-flex justify-content-between">
-              <a class="btn btn-sm btn-label-secondary" href="{{ route('home') }}">
-                <span class="d-sm-inline-block d-none">{{ lang('Back') }}</span>
-              </a>
-              <div>
-                <button class="btn btn-sm btn-danger disabled" id="resetBtn" type="button">
-                  <span class="d-sm-inline-block d-none me-sm-1">{{ lang('Reset').' '.lang('Periode') }}</span>
-                  <i class="bx bx-reset bx-sm me-sm-n2"></i>
-                </button>
-                <button class="btn btn-sm btn-primary disabled" id="btn-next" type="button">
-                  <span class="d-sm-inline-block d-none me-sm-1">{{ lang('Next') }}</span>
-                  <i class="bx bx-chevron-right bx-sm me-sm-n2"></i>
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-        <!-- Employment Tax -->
-        <div id="address" class="content">
-          @if (request('periode_penggajian_id'))
-          <div class="content-header mb-3">
-            <h6 class="mb-0">{{ lang('Employment').' '.lang('Tax') }}</h6>
-            <small>table digunakan untuk perpajakan pegawai sebelum pengiriman slip gaji, dan yang tampil disini berdasarkan pegawai yang telah melalui tahap approval validasi</small>
-          </div>
-          <div class="table-responsive sticky-cols-container mb-3">
-            <table class="table table-bordered table-striped sticky-cols-table">
-              <thead class="table-dark">
-                <tr>
-                  <th class="sticky">{{ lang('Employee') }}</th>
-                  @if (isset($response->data[0]->gaji))
-                    @foreach ($response->data[0]->gaji as $gaji)
-                        <th>{{ $gaji->keterangan }}</th>
-                    @endforeach
-                  @endif
-                  <th>{{ lang('Total') }}</th>
-                </tr>
-              </thead>
-              <tbody>
-                @foreach ($response->data as $tax)
-                <tr>
-                  <td class="sticky" style="background: white;">
-                    {!! Str::limit($tax->nama, 20, '...') . ' - <span class="badge bg-info">' . $tax->golongan .'</span>' !!}
-                  </td>
-                  @php
-                      $total = 0;
-                  @endphp
-                  @foreach ($tax->gaji as $component)
-                      <td>
-                        <input class="edit text-end {{ $component->tipe_gaji_id == 1 ? 'pendapatan-'.$component->penggajian_id : 'potongan-'.$component->penggajian_id }}" type="text" data-id="{{ $component->id }}" data-penggajian_id="{{ $component->penggajian_id }}" data-nama="{{ $component->nama }}" data-tipe_gaji_id="{{ $component->tipe_gaji_id }}" data-persentase_gaji="{{ $component->persentase_gaji }}" value="{{ number_format($component->nominal, 0, ',', '') }}" style="{{ $component->tipe_gaji_id == 1 ? 'background:#cfcfcf;' : 'width:100px;' }}" {{ $component->tipe_gaji_id == 1 ? 'readonly' : ''}}>
-                      </td>
-                      @php
-                          if ($component->tipe_gaji_id == 1) {
-                            $total += $component->nominal;
-                          } else {
-                            $total -= $component->nominal;
-                          }
-                      @endphp
-                  @endforeach
-                  <td><span id="total-{{ $component->penggajian_id }}">{{ number_format($total, 0, ',','.') }}</span></td>
-                </tr>
-                @endforeach
-              </tbody>
-            </table>
-          </div>
-          <div class="col-12 d-flex justify-content-between">
-            <button class="btn btn-sm btn-label-secondary" disabled>
-              <i class="bx bx-chevron-left bx-sm ms-sm-n2"></i>
-              <span class="d-sm-inline-block d-none">{{ lang('Previous') }}</span>
-            </button>
-            <button class="btn btn-sm btn-primary" id="btn-next-2" data-periode_penggajian_id="{{ request('periode_penggajian_id') }}">
-              <span class="d-sm-inline-block d-none me-sm-1">{{ lang('Next') }}</span>
-              <i class="bx bx-chevron-right bx-sm me-sm-n2"></i>
-            </button>
-          </div>
-          @else
-          <div class="alert alert-warning text-center">
-            {{ lang('Please select').' '.lang('Periode').' '.lang('Payroll') }}
-          </div>
-          @endif
-        </div>
-        <!-- Review -->
-        <div id="review-submit" class="content">
-          @if (request('periode_penggajian_id'))
-            <div class="content-header d-flex justify-content-between align-items-baseline mb-3">
-              <div>
-                <h6 class="mb-0">{{ lang('Review').' & '.lang('payment slip') }}</h6>
-              </div>
-              <div>
-                <button class="btn btn-sm btn-label-success" id="sign-slip" type="button" data-url="{{ api_url('/periode-penggajian') }}" data-finance_code="{{ session('user')->mapping_employee_user?->employee?->position_history?->position?->code }}" data-periode_penggajian_id="{{ $reports->data[0]->periode_penggajian_id ?? '' }}">{{ lang('Sign').' '.lang('payment slip') }}</button>
-                <button class="btn btn-sm btn-success" id="send-slip" type="button" data-url="{{ api_url('/periode-penggajian') }}" data-periode_penggajian_id="{{ $reports->data[0]->periode_penggajian_id ?? '' }}">{{ lang('Blast').' '.lang('payment slip') }}</button>
-              </div>
-            </div>
-            <div class="table-responsive">
-              <table class="table table-bordered">
-                <thead>
-                  <tr>
-                    {{-- <th style="width:5%"><input type="checkbox" id="checkAllValidation"></th> --}}
-                    <th style="width:30%">{{ lang('Employee') }}</th>
-                    <th>{{ lang('Slip').' PDF' }}</th>
-                    <th>{{ lang('Tax Number') }}</th>
-                    <th>{{ lang('Status') }}</th>
-                    <th>{{ lang('Taxed').' '.lang('By') }}</th>
-                    <th>{{ lang('Action') }}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  @forelse ($reports->data as $report)
-                    <tr>
-                      {{-- <td><input class="{{$report->status == 4 ? 'checkEachValidation' : 'disabled' }}" type="checkbox" name="id" data-finance_code="{{ session('user')->mapping_employee_user?->employee?->position_history?->position?->code ?? '' }}" data-user_id="{{ $report->user_id }}" value="{{ $report->id }}"></td> --}}
-                      <td>
-                        <div class="d-inline-flex align-items-center">
-                          <div>
-                              <span class="mb-0">
-                                {{ $report->nama }}
-                              </span>
-                              <div class="name mb-0 text-muted" style="font-size: 12px">{{ $report->jabatan }}</div>
-                          </div>
-                        </div>
-                      </td>
-                      <td class="text-center">
-                        <a href="{{ minio_url($report->url_pdf) }}" data-fancybox="not-signed" class="btn btn-sm btn-warning mb-3">{{ lang('View Payslip Not Signed') }}</a>
-                        @if ($report->url_pdf_signed != null)
-                          <a href="{{ minio_url($report->url_pdf_signed) }}" data-fancybox="signed" class="btn btn-sm btn-primary">{{ lang('View Payslip Signed') }}</a>
-                        @else
-                          <span class="badge bg-label-secondary">{{ lang('Not Available') }}</span>
-                        @endif
-                      </td>
-                      <td>{{ empty($report->user->mapping_employee_user) ? lang('Employee Not Sync to SSO') : (empty($report->user->mapping_employee_user->employee->tax_id_number) ? lang('Employee not updated NPWP') : $report->user->mapping_employee_user->employee->tax_id_number) }}</td>
-                      <td>{!! $report->status_display !!}</td>
-                      <td>{{ $report?->from_verify_by?->name ?? '-' }}</td>
-                      <td>
-                        <button class="btn signEach" type="button" data-id="{{ $report->id }}" data-periode_id="{{ $report->periode_penggajian_id }}" data-user_id="{{ $report->user_id }}" data-url="{{ api_url('/sign-payslip/'.$report->id) }}" data-position_code="{{ session('user')->mapping_employee_user?->employee?->position_history?->position?->code ?? '' }}" data-bs-toggle="tooltip" title="{{ lang('Sign').' '.lang('payment slip') }}">
-                          <i class="text-secondary fa-solid fa-signature"></i>
-                        </button>
-                        <button class="btn sendEach" type="button" data-url="{{ api_url('/send-payslip/'.$report->id) }}" data-bs-toggle="tooltip" title="{{ lang('Send').' '.lang('payment slip') }}">
-                          <i class="text-secondary fa-solid fa-paper-plane"></i>
-                        </button>
-                      </td>
-                    </tr>
-                  @empty
-                    <tr>
-                      <td colspan="7" class="text-center">{{ lang('No Data') }}</td>
-                    </tr>
-                  @endforelse
-                </tbody>
-              </table>
-            </div>
-            <div class="col-12 d-flex justify-content-between">
-              <button class="btn btn-sm btn-label-secondary">
-                <i class="bx bx-chevron-left bx-sm ms-sm-n2"></i>
-                <span class="d-sm-inline-block d-none">{{ lang('Previous') }}</span>
-              </button>
-              <button class="btn btn-sm btn-success" id="btn-finish" data-periode_penggajian_id="{{ request('periode_penggajian_id') }}">{{ lang('Finish') }}</button>
-            </div>
-          @else
-            <div class="alert alert-warning text-center">
-              {{ lang('Please select').' '.lang('Periode').' '.lang('Payroll') }}
-            </div>
-          @endif
+<div class="card">
+  <div class="card-header d-flex align-items-center justify-content-between align-items-baseline">
+    <h5 class="card-title">{{ lang('Checking Tax') }}</h5>
+    <div>
+      <form>
+        <div class="input-group">
+          <input type="text" name="q" class="form-control" placeholder="{{ lang('Search') }}" value="{{ request('q') }}">
+          <input type="hidden" name="periode_penggajian_id" value="{{ request('periode_penggajian_id') }}">
+          <button class="btn btn-primary" type="submit"><i class="fa-solid fa-magnifying-glass"></i></button>
         </div>
       </form>
     </div>
   </div>
-</div>
-
-{{-- Import --}}
-<div class="modal fade" id="importModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
-  <div class="modal-dialog" role="document">
-    <div class="modal-content">
-      <form id="importTaxForm" method="post" enctype="multipart/form-data">
-        @csrf
-        <div class="modal-header">
-          <h5 class="modal-title">{{ lang('Import').' '.lang('Tax') }}</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div class="modal-body">
-          <input type="hidden" id="periodePenggajianId" name="periode_penggajian_id">
-          <div class="col mb-3">
-            <label class="form-label">{{ lang('File') }}</label>
-            <input type="file" name="file_import" id="fileImport" class="form-control">
-            <div class="invalid-feedback"></div>
-          </div>
-        </div>
-        <div class="modal-footer">
-          <button type="submit" class="btn btn-success">{{ lang('Import') }}</button>
-        </div>
-      </form>
+  <div class="card-body px-0">
+    <div class="table-responsive">
+      <table class="table table-striped table-bordered sticky-cols-table">
+        <thead class="table-dark">
+          <tr>
+            <th class="sticky">{{ lang('Employee') }}</th>
+            <th>{{ lang('Unsigned Payslip') }}</th>
+              @foreach ($columns as $column)
+                <th>{{ $column->nama }}</th>
+              @endforeach
+            <th>{{ lang('Total') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @forelse ($response->data as $item)
+            <tr>
+              <td class="sticky align-middle" style="background: white;">{{ Str::limit($item->nama, 20, '...') }} <span class="badge bg-info">{{ $item->golongan }}</span></td>
+              <td class="text-center"><a href="{{ minio_url($item->url_pdf) }}" data-fancybox="not-signed" data-bs-toggle="tooltip" class="btn btn-secondary" title="{{ lang('View Payslip Not Signed') }}"><i class="fa-solid fa-file-pdf"></i></a></td>
+              @php
+                  $total = 0;
+              @endphp
+              @foreach ($columns as $g)
+                @php
+                  $gaji = collect($item->gaji)->firstWhere('keterangan', $g->keterangan);
+                  if ($gaji) {
+                    if ($gaji->tipe_gaji_id == 1) {
+                      $total += $gaji->nominal;
+                    } else {
+                      $total -= $gaji->nominal;
+                    }
+                    echo '<td class="text-end"><input type="text" name="nominal thousand" data-id="'.$gaji->id.'" data-name="'.$gaji->nama.'" data-penggajian_id="'.$gaji->penggajian_id.'" data-tipe_gaji_id="'.$gaji->tipe_gaji_id.'" data-persentase="'.number_format($gaji->persentase_gaji, 0, '', '').'" data-desc="'.$gaji->keterangan.'" value="'.number_format($gaji->nominal, 0, ',', '.').'" class="form-control text-end thousand edit" '.($gaji->tipe_gaji_id == 1 ? 'disabled' : '').'></td>';
+                  } else {
+                    echo '<td>0</td>';
+                  }
+                @endphp
+              @endforeach
+              <td class="text-end">{{ number_format($total, 0, ',','.') }}</td>
+            </tr>
+          @empty
+            <tr>
+              <td colspan="{{ count($columns) + 2 }}" class="text-center">{{ lang('No data available') }}</td>
+            </tr>
+          @endforelse
+        </tbody>
+      </table>
+    </div>
+    <div class="text-end p-3">
+      <button id="btn-next" data-id="{{request('periode_penggajian_id')}}" class="btn btn-sm btn-primary">{{ lang('Next')}}</button>
     </div>
   </div>
-</div>
-
-
-<!-- Decline Modal -->
-<div class="modal fade" id="DeclineModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
-  <div class="modal-dialog modal-dialog-centered" role="document">
-    <div class="modal-content">
-      <form id="formDecline" method="post">
-        @csrf
-        <div class="modal-header">
-          <h5 class="modal-title">{{ lang('Reason').' '.lang('Decline') }}</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div class="modal-body">
-          <input type="hidden" id="periode_penggajian_id" name="id">
-          <div class="col mb-3">
-            <label class="form-label">{{ lang('Reason') }}</label>
-            <textarea class="form-control" name="reason" id="reasonDecline"></textarea>
-            <div class="invalid-feedback"></div>
-          </div>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">{{ lang('Close') }}</button>
-          <button type="submit" class="btn btn-primary">{{ lang('Submit') }}</button>
-        </div>
-      </form>
-    </div>
-  </div>
-</div>
-
-{{-- modal loading with progress bar --}}
-<div class="modal fade" id="loadingModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
-  <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content bg-body">
-          <div class="modal-body">
-              <div class="text-center mb-2">
-                  <i class="fas fa-info-circle fa-5x text-info mb-3"></i>
-                  <h3>{{ lang('Process').' '.lang('Importing').' '.lang('Tax') }}</h3>
-              </div>
-              <div class="progress">
-                  <div id="progress" class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 0%" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
-              </div>
-          </div>
-      </div>
+  <div class="card-footer clearfix py-0">
+    @include('_partials.pagination', ['paginator' => $response])
   </div>
 </div>
 @endsection

@@ -137,6 +137,11 @@
           "url": "/pengaturan-pajak"
         },
         {
+          "name": "Tax Checking",
+          "slug": "tax.checking",
+          "url": "/pajak-pegawai"
+        },
+        {
           "name": "Tax Approval",
           "slug": "tax.approval",
           "permission": "ema.admin-tax-approval",
