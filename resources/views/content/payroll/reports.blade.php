@@ -83,6 +83,9 @@
         </tbody>
       </table>
     </div>
+    <div class="card-footer">
+      @include('_partials.pagination', ['paginator' => $response])
+    </div>
   </div>
 </div>
 @endsection
