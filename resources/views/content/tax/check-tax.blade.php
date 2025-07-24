@@ -164,7 +164,7 @@
                     } else {
                       $total -= $gaji->nominal;
                     }
-                    echo '<td class="text-end"><input type="text" name="nominal thousand" data-id="'.$gaji->id.'" data-name="'.$gaji->nama.'" data-penggajian_id="'.$gaji->penggajian_id.'" data-tipe_gaji_id="'.$gaji->tipe_gaji_id.'" data-persentase="'.number_format($gaji->persentase_gaji, 0, '', '').'" data-desc="'.$gaji->keterangan.'" value="'.number_format($gaji->nominal, 0, ',', '.').'" class="form-control text-end thousand edit" '.($gaji->tipe_gaji_id == 1 ? 'disabled' : '').'></td>';
+                    echo '<td class="text-end"><input type="text" style="width:100px;" name="nominal thousand" data-id="'.$gaji->id.'" data-name="'.$gaji->nama.'" data-penggajian_id="'.$gaji->penggajian_id.'" data-tipe_gaji_id="'.$gaji->tipe_gaji_id.'" data-persentase="'.number_format($gaji->persentase_gaji, 0, '', '').'" data-desc="'.$gaji->keterangan.'" value="'.number_format($gaji->nominal, 0, ',', '.').'" class="form-control text-end thousand edit" '.($gaji->tipe_gaji_id == 1 ? 'disabled' : '').'></td>';
                   } else {
                     echo '<td>0</td>';
                   }

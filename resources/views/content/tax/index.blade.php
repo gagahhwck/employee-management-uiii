@@ -147,9 +147,9 @@
           $('#loadingModal').modal('show');
           progress(response.log_import_gaji.id);
         },
-        error: function(error){
+        error: function(response){
           Swal.close();
-          toastr.error('Tax failed to import');
+          toastr.error(response.responseJSON.message || 'An error occurred while importing tax');
         }
       });
     });
@@ -171,7 +171,7 @@
               showConfirmButton: false,
               timer: 1500
             });
-            location.href = baseUrl + '/pengaturan-pajak?form-id=2&periode_penggajian_id=' + $('#periodePenggajianId').val();
+            location.href = baseUrl + '/pajak-pegawai?periode_penggajian_id=' + $('#periodePenggajianId').val();
           }
         }
       });
