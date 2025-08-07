@@ -177,7 +177,7 @@
             <label for="employee">{{ lang('Employee') }} <span class="text-danger">*</span></label>
             <select class="form-select" name="user_id" id="employee">
               @if ($setting->user_id)
-                <option value="{{ $setting->user->username }}" selected>{{ $setting->user->mapping_employee_user->employee->fullname }}</option>
+                <option value="{{ $setting->user->username }}" selected>{{ $setting->user->name }}</option>
               @endif
             </select>
         </div>
