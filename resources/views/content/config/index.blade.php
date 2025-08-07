@@ -70,7 +70,9 @@
         @forelse ($response->data as $setting)
         <tr>
           <td>
-            {{ $setting->user->mapping_employee_user->employee->fullname ? $setting->user->mapping_employee_user->employee->fullname : ($setting->user->username ? $setting->user->username : '-') }}
+            {{ $setting->user && $setting->user->mapping_employee_user && $setting->user->mapping_employee_user->employee && $setting->user->mapping_employee_user->employee->fullname
+                ? $setting->user->mapping_employee_user->employee->fullname
+                : ($setting->user && $setting->user->username ? $setting->user->username : '-') }}
           </td>
           <td>{{ date('H:i',strtotime($setting->start_check_in)) }} - {{ date('H:i',strtotime($setting->end_check_in)) }}</td>
           <td>{{ date('H:i',strtotime($setting->start_check_out)) }} - {{ date('H:i',strtotime($setting->end_check_out)) }}</td>
