@@ -134,7 +134,7 @@
         </div>
       </form>
     </div>
-    <table class="table table-bordered" id="table-documents">
+    <table class="table table-bordered">
       <thead class="table-dark">
         <tr>
           <th>{{ lang('Type') }}</th>
@@ -163,7 +163,6 @@
                   data-identity="{{ $item->employee_identity_number }}"
                   data-doc_category_id="{{ $item->document_category_id }}"
                   data-doc_type_id="{{ $item->document_type_id }}"
-                  data-permission="{{ hasPermission('old-admin-sdm') ? 1 : 0 }}"
                   data-bs-toggle="tooltip"
                   title="{{ lang('Detail') }}">
                 <i class="text-info fas fa-info-circle"></i>

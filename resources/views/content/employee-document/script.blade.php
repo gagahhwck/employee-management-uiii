@@ -162,21 +162,14 @@
     });
 
     $('.detail-document').click(function(){
-      let permission = $(this).data('permission');
-      if (permission == 1) {
-        $('#approval-scope').removeClass('d-none');
-        $('#approval-info').removeClass('d-none');
-      } else {
-        $('#approval-scope').addClass('d-none');
-      }
       loading();
       $.ajax({
         url: apiUrl + '/20764598aa9148dd2e81dff88ab7e247/' + $(this).data('identity') + '/' + $(this).data('doc_category_id') + '/' + $(this).data('doc_type_id'),
         type: 'GET',
-          success: function(res){
+        success: function(res){
           Swal.close();
+          console.log(res);
           documentData = res.Data[0];
-          let EmployeeName = '';
           $('#documentId').val(documentData.document_id);
           $('#employeeIdentifyNumber').val(documentData.identify_number);
           $('#employeeClassificationDetails').val(documentData.employment_status_name);

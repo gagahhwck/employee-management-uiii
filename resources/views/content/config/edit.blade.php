@@ -58,15 +58,15 @@
 <script>
   $(document).ready(function(){
     $('#employee').select2(data_select2({
-        placeholder: 'Select',
-        url: apiUrl + '/employees?include=mapping_employee_user.user&active_status=1',
-        callback: (response) => response.data.map(function(item) {
-          return {
-            id: item.mapping_employee_user.user.username,
-            text: item.fullname,
-          }
-        })
-      }));
+      placeholder: 'Select',
+      url: apiUrl + '/users?status=1',
+      callback: (response) => response.data.map(function(item) {
+        return {
+          id: item.username,
+          text: item.name,
+        }
+      })
+    }));
 
     let location = JSON.parse($("#coordinates").val() == '' ? null : $("#coordinates").val());
         let map = new L.Map('map', { center: [-6.388551, 106.861918], zoom: 16, maxZoom: 20, zoomControl: true }),
