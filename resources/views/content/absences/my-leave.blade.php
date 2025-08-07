@@ -199,9 +199,7 @@
                                         @endif
                                     @endif
                                 </td>
-                                <td class="align-middle text-center">
-                                    {{ day_work($item->date_start, $item->date_end) }}
-                                </td>
+                                <td class="align-middle text-center">{{ $item->total_leave ?? '' }}</td>
                                 <td class="align-middle" style="text-wrap: wrap">{{ $item->reason }}</td>
                                 <td class="align-middle text-center" style="text-wrap: wrap">
                                     <a href="#modal-status" class="status" data-url="{{ api_url("/absents/$item->id") }}">{!! $item->status_display !!}</a>

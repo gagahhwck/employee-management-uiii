@@ -223,7 +223,7 @@
                               {{ date("l", strtotime($item->absent->date_start)) }} <br> {{ date('F j, Y',strtotime($item->absent->date_start)) }} @if($item->absent->date_start != $item->absent->date_end)<br>to<br> {{ date("l", strtotime($item->absent->date_end)) }} <br>{{ date('F j, Y',strtotime($item->absent->date_end)) }}@endif
                           @endif
                       </td>
-                      <td class="align-middle text-center">{{ day_work($item->absent->date_start,$item->absent->date_end) }}</td>
+                      <td class="align-middle text-center">{{ $item->total_leave ?? '' }}</td>
                       <td class="align-middle" style="text-wrap: wrap">{{ $item->absent->reason }}</td>
                       <td class="align-middle text-center" style="text-wrap: wrap">{!! $item->status_display !!} <div>{{ $item->notes }}</div></td>
                       <td class="align-middle text-center">
