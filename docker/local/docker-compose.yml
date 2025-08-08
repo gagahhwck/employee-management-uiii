@@ -1,0 +1,15 @@
+services:
+  app:
+    image: maulanakevinp/frankenphp82-sqlsrv:latest
+
+    container_name: ema
+    working_dir: /app
+    extra_hosts:
+      - "api-service-uiii.test:host-gateway"
+    volumes:
+        - ../../:/app
+    ports:
+        - "${APP_PORT:-8206}:80"
+    restart: always
+
+name: ema

@@ -1,18 +1,12 @@
 stages:
-  - development
+  - deploy
 
-deploy_development:
-  stage: development
-  image: kroniak/ssh-client
-  environment:
-    name: development
-    url: https://itdev.uiii.ac.id
+deploy-job:
+  stage: deploy
   script:
-    - mkdir -p ~/.ssh
-    - chmod 700 ~/.ssh
-    - echo -e "Host *\n\tStrictHostKeyChecking no\n\n" > ~/.ssh/config
-    - echo "$PRIVATE_KEY_LIVE" > ~/.ssh/id_rsa
-    - chmod 600 ~/.ssh/id_rsa
-    - ssh gagah@192.168.74.97 "sh ~/update-dev.sh"
-  only:
-    - development
+    - cd /home/gagah/public_html/ema
+    - git stash
+    - git pull
+    - docker exec ema bash -c 'composer update'
+  tags:
+    - runner-ema

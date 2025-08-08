@@ -1,0 +1,12 @@
+services:
+  app:
+    image: maulanakevinp/frankenphp82-sqlsrv:latest
+    container_name: ema-live
+    working_dir: /app
+    volumes:
+        - ../../:/app
+    ports:
+        - "${APP_PORT:-8205}:80"
+    restart: always
+
+name: ema-live
