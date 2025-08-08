@@ -4,9 +4,9 @@ stages:
 deploy-job:
   stage: deploy
   script:
-    - cd /home/gagah/public_html/ema
+    - cd /home/gagah/public_html/employee-management
     - git stash
     - git pull
-    - docker exec ema bash -c 'composer update'
+    - docker exec ema-development bash -c 'composer update'
   tags:
-    - runner-ema
+    - runner-vm-97
