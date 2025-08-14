@@ -80,6 +80,58 @@
         }
       });
     });
+
+    $('.duplicate-sotk').click(function() {
+      $('#prevId').val($(this).data('prev_id'));
+      $('#duplicateModal').modal('show');
+    });
+
+    $('#formDuplicate').submit(function(e) {
+      e.preventDefault();
+      const form = $(this);
+      const formDataDuplicate = new FormData();
+      formDataDuplicate.append('name', $('#structureName').val());
+      formDataDuplicate.append('description', $('#structureDesc').val() ?? '');
+      formDataDuplicate.append('active_status', 0);
+      loading();
+      $.ajax({
+        url: apiUrl + '/duplicate-sotk/'+ $('#prevId').val() +'/duplicate',
+        type: 'POST',
+        data: formDataDuplicate,
+        processData: false,
+        contentType: false,
+        success: function(response) {
+          Swal.close();
+          toastr.success(response.message);
+          $('#duplicateModal').modal('hide');
+          location.reload();
+        },
+        error: function(res){
+          Swal.close();
+          $.each((JSON.parse(res.responseText).errors), function(i, e) {
+            toastr.error(e);
+            if (!$(form).find("[name='" + i + "']").hasClass('is-invalid')) {
+              $(form).find("[name='" + i + "']").addClass('is-invalid');
+              $(form).find("[name='" + i + "']").siblings('.invalid-feedback').html(e);
+              if ($(form).find("[name='" + i + "']").is(':radio')) {
+                  $(form).find("[name='" + i + "']").parent().parent()
+                      .siblings(
+                          '.invalid-feedback').html(e);
+              }
+              if ($(form).find("[name='" + i + "']").is(':checkbox')) {
+                  $(form).find("[name='" + i + "']").parent().parent()
+                      .siblings(
+                          '.invalid-feedback').html(e);
+              }
+              if (focus) {
+                  $(form).find("[name='" + i + "']").focus();
+                  focus = false;
+              }
+            }
+          });
+        }
+      });
+    })
   });
 </script>
 @endsection
@@ -141,10 +193,13 @@
               <a href="{{ route('struktur-organisasi.edit', $item->orgverid) }}" data-bs-toggle="tooltip" title="Edit">
                 <i class="text-warning fas fa-pen"></i>
               </a>
+              <button class="btn duplicate-sotk" data-bs-toggle="tooltip" title="{{ lang('Duplicate') }}" data-prev_id="{{ $item->orgverid }}"><i class="text-black fa-solid fa-clone"></i></button>
             </td>
           </tr>
           @empty
-
+          <tr>
+            <td colspan="5" class="text-center">{{ lang('No data available') }}</td>
+          </tr>
           @endforelse
         </tbody>
       </table>
@@ -152,4 +207,32 @@
   </div>
 </div>
 
+{{-- Modal Duplikasi --}}
+<div class="modal fade" id="duplicateModal" tabindex="-1" role="dialog">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header align-items-baseline pt-2" style="margin-bottom: -10px;">
+        <h5>{{lang('Duplicate SOTK')}}</h5>
+      </div>
+      <form id="formDuplicate">
+        @csrf
+        <input type="hidden" id="prevId">
+        <div class="modal-body" style="padding-top: 0px;">
+          <div>
+            <label class="form-label">{{ lang('New Name') }} <span class="text-danger">*</span></label>
+            <input class="form-control" type="text" name="name" id="structureName" placeholder="{{ lang('New Name') }}" oninput="this.value = this.value.toUpperCase()">
+          </div>
+          <div class="mb-2">
+            <label class="form-label">{{ lang('Description') }}</label>
+            <textarea class="form-control" name="description" id="structureDesc"></textarea>
+          </div>
+          <div class="text-center">
+            <button class="btn btn-sm btn-success" type="submit">{{lang('Save')}}</button>
+            <button type="button" class="btn btn-sm btn-light shadow-none" data-bs-dismiss="modal" aria-label="Close">{{ lang('Close') }}</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
 @endsection
