@@ -485,6 +485,17 @@ $('document').ready(function(){
       <form>
         <div class="input-group">
           <input type="text" class="form-control" name="q" placeholder="{{ lang('Search') }}" autocomplete="off" value="{{ request('q') }}">
+          {{-- <select class="form-select" name="filters[status]">
+            <option value="0" {{ request('filters[status]') == 0 ? 'selected' : '' }}>{{ lang('Draft') }}</option>
+            <option value="1" {{ request('filters[status]') == 1 ? 'selected' : '' }}>{{ lang('Submitted') }}</option>
+            <option value="2" {{ request('filters[status]') == 2 ? 'selected' : '' }}>{{ lang('Processing') }}</option>
+            <option value="3" {{ request('filters[status]') == 3 ? 'selected' : '' }}>{{ lang('Validation') }}</option>
+            <option value="4" {{ request('filters[status]') == 4 ? 'selected' : '' }}>{{ lang('Preview') }}</option>
+            <option value="5" {{ request('filters[status]') == 5 ? 'selected' : '' }}>{{ lang('Processing Tax') }}</option>
+            <option value="6" {{ request('filters[status]') == 6 ? 'selected' : '' }}>{{ lang('Process Signed')}}</option>
+            <option value="7" {{ request('filters[status]') == 7 ? 'selected' : '' }}>{{ lang('Finish') }}</option>
+            <option value="8" {{ request('filters[status]') == 8 ? 'selected' : '' }}>{{ lang('Revision') }}</option>
+          </select> --}}
           @permission('payroll.periode-penggajian.store')
             <a class="btn btn-primary"href="{{ route('payroll.create-payroll') }}"><i class="fa-solid fa-plus"></i></a>
           @endpermission

@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Exports\TaxExport;
 use Illuminate\Http\Request;
 use App\Exports\PayrollExport;
 use Maatwebsite\Excel\Facades\Excel;
@@ -11,7 +10,7 @@ class ManagementPayrollController extends Controller
 {
   public function setup_payroll()
   {
-    $response = json_decode(http_request('get', '/periode-penggajian', array_merge(['include' => 'penggajian,log_generate.failed_log_generates.employee'], request()->all())));
+    $response = json_decode(http_request('get', '/periode-penggajian', array_merge(['include' => 'penggajian,log_generate.failed_log_generates.employee', 'sort' => 'id', 'order' => 'desc'], request()->all())));
     return view('content.payroll.setup-payroll', compact('response'));
   }
 
