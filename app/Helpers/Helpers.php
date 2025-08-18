@@ -203,7 +203,7 @@ if (!function_exists('tgl')) {
 if (!function_exists('setting')) {
   function setting()
   {
-    return json_decode(Http::withOptions(['verify' => false])->withHeaders(['key' => config('setting.api_key')])->post(config('setting.api_url') . '/setting')->getBody())->data;
+    return json_decode(http_request('post', '/setting'))->data;
   }
 }
 if (!function_exists('is_holiday')) {
