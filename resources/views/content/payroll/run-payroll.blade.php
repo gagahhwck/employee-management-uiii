@@ -521,7 +521,7 @@
                 <th class="sticky">{{ lang('Employee') }}</th>
                 @if (isset($columns))
                     @foreach ($columns as $column)
-                        <th>{{ $column->keterangan }}</th>
+                        <th>{{ $column }}</th>
                     @endforeach
                 @endif
                 <th>{{ lang('Total') }}</th>
