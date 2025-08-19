@@ -458,7 +458,7 @@
               <th>{{ lang('Status') }}</th>
               @if (isset($columns))
                   @foreach ($columns as $column)
-                    <th>{{ $column }}</th>
+                    <th>{{ $column->keterangan }}</th>
                   @endforeach
               @endif
               <th>{{ lang('Total') }}</th>
@@ -521,7 +521,7 @@
                 <th class="sticky">{{ lang('Employee') }}</th>
                 @if (isset($columns))
                     @foreach ($columns as $column)
-                        <th>{{ $column }}</th>
+                        <th>{{ $column->keterangan }}</th>
                     @endforeach
                 @endif
                 <th>{{ lang('Total') }}</th>
