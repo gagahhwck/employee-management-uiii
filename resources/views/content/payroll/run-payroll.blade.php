@@ -458,7 +458,7 @@
               <th>{{ lang('Status') }}</th>
               @if (isset($columns))
                   @foreach ($columns as $column)
-                    <th>{{ $column->nama }}</th>
+                    <th>{{ $column }}</th>
                   @endforeach
               @endif
               <th>{{ lang('Total') }}</th>
