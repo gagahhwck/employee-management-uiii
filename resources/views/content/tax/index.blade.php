@@ -94,6 +94,7 @@
           $('.status_display').html('');
           $('#btn-next').addClass('disabled');
           toastr.error(response.message);
+          location.reload();
         },
         error: function(xhr) {
           Swal.close();
