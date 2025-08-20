@@ -369,16 +369,41 @@
         <td width="15px">:</td>
         <td>{!! $periode_penggajian->status_display !!}</td>
       </tr>
-      @if ($periode_penggajian->reason)
-      <tr>
-        <td width="100px">{{ lang('Reason') }}</td>
-        <td width="15px">:</td>
-        <td>{!! $periode_penggajian->reason !!}</td>
-      </tr>
-      @endif
     </table>
-    <div class="d-flex justify-content-between">
-      <div></div>
+    @if (count($periode_penggajian->history_declines) > 0)
+    <div class="accordion my-2 accordion-header-primary border-1" id="accordionStyle1">
+      <div class="accordion-item card border-danger border-1">
+        <h2 class="accordion-header">
+          <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordionStyle1-2" aria-expanded="false">
+            {{ lang('Decline Histories') }}
+          </button>
+        </h2>
+        <div id="accordionStyle1-2" class="accordion-collapse collapse" data-bs-parent="#accordionStyle1">
+          <div class="accordion-body table-responsive pb-0 px-0">
+            <table class="table table-bordered">
+              <thead class="table-dark text-center">
+                <tr>
+                  <th>{{ lang('Reason') }}</th>
+                  <th>{{ lang('Created By') }}</th>
+                  <th>{{ lang('Created At') }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @foreach ($periode_penggajian->history_declines as $history)
+                <tr>
+                  <td>{{ $history->reason }}</td>
+                  <td>{{ $history->create_by->mapping_employee_user->employee->fullname }}</td>
+                  <td>{{ date('d M Y', strtotime($history->created_at)) }}</td>
+                </tr>
+                @endforeach
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+    @endif
+    <div class="d-flex justify-content-end">
       <div>
         <form autocomplete="off">
           <div class="input-group">

@@ -68,13 +68,11 @@
   $('document').ready(function() {
     $('#selectPeriode').select2(data_select2({
       placeholder: 'Select',
-      url: apiUrl + '/periode-penggajian?include=penggajian&payroll',
+      url: apiUrl + '/periode-penggajian?include=penggajian&payroll&order=desc&sort=id',
       callback: (response) => response.data.map(function(item) {
         return {
             id: item.id,
             text: item.periode + (item.keterangan ? ' - ' + item.keterangan : `{{ lang('No Description') }}`),
-            status: item.status,
-            penggajian: item.penggajian
         }
       })
     }));
@@ -417,12 +415,7 @@
       <ul>
         <li><b>S</b> : Submitted</li>
         <li><b>VC</b> : Validation Complete</li>
-        <li><b>NR</b> : Need Revision</li>
-        <li><b>PT</b> : Processing Tax</li>
-        <li><b>TC</b> : Tax Complete</li>
-        <li><b>Si</b> : Signed</li>
       </ul>
-      <small class="mb-3">*Note: table berikut harus berstatus "Validation Complete" secara keseluruhan pegawai agar dapat diproses lebih lanjut</small>
       <div class="d-flex justify-content-between align-items-baseline">
         <div>
           <h5>{{ lang('Validation') }}</h5>
@@ -466,10 +459,11 @@
             </tr>
           </thead>
           <tbody>
-            @foreach ($validations->data as $item)
+            @forelse ($validations->data as $item)
             <tr>
               <td class="sticky" style="background: white;"><input class="{{ $item->status == 3 || $item->status == 2 ? '' : 'checkEachValidation'}}" type="checkbox" name="id" data-user_id="{{ $item->user_id }}" value="{{ $item->id }}" {{ $item->status == 3 || $item->status == 2 ? 'disabled' : '' }}></td>
-              <td class="sticky-1 align-middle" style="background: white;">{{ Str::limit($item->nama, 20, '...') }} <span class="badge bg-info">{{ $item->golongan }}</span></td>
+              {{-- <td class="sticky-1 align-middle" style="background: white;">{{ Str::limit($item->nama, 20, '...') }} <span class="badge bg-info">{{ $item->golongan }}</span></td> --}}
+              <td class="sticky-1 align-middle" style="background: white;">{{ Str::limit($item->nama, 20, '...') }}</td>
               <td>{!! $item->status_display !!}</td>
               @php
                   $total = 0;
@@ -496,7 +490,11 @@
                 <button class="btn {{ $item->status == 2 || $item->status == 3 ? 'disabled' : 'decline-action' }}" data-bs-toggle="tooltip" title="{{ lang('Decline') }}" data-id="{{ $item->id }}" data-verified="{{ session('user')->username }}" data-periode="{{ request('periode_penggajian_id') }}" data-user="{{ $item->user_id }}"><i class="text-danger fa-solid fa-x"></i></button>
               </td>
             </tr>
-            @endforeach
+            @empty
+            <tr>
+              <td colspan="100" class="text-center">{{ lang('There is no data approved in validation') }}</td>
+            </tr>
+            @endforelse
           </tbody>
         </table>
       </div>
@@ -518,10 +516,10 @@
           <table id="table-payroll" class="table table-sm table-striped table-hover sticky-cols-container">
             <thead class="table-dark">
               <tr>
-                <th class="sticky">{{ lang('Employee') }}</th>
+                <th class="sticky-1">{{ lang('Employee') }}</th>
                 @if (isset($columns))
                     @foreach ($columns as $column)
-                        <th>{{ $column->keterangan }}</th>
+                      <th>{{ $column->keterangan }}</th>
                     @endforeach
                 @endif
                 <th>{{ lang('Total') }}</th>
@@ -529,28 +527,35 @@
             </thead>
             <tbody>
               @forelse ($previews->data as $item)
-              <tr>
-                <td class="sticky align-middle" style="background: white;">{{ $item->nama }}</td>
-                @php
-                    $total = 0;
-                @endphp
-                @foreach ($item->gaji as $item)
-                    <td>{{ number_format($item->nominal, 0, ',','.') }}</td>
+            <tr>
+              <td class="sticky-1 align-middle" style="background: white;">{{ Str::limit($item->nama, 20, '...') }}</td>
+              @php
+                  $total = 0;
+              @endphp
+              @if (isset($columns))
+                  @foreach ($columns as $g)
                     @php
-                    if ($item->tipe_gaji_id == 1) {
-                        $total += $item->nominal;
-                    } else {
-                        $total -= $item->nominal;
-                    }
-                  @endphp
-                @endforeach
-                <td>{{ number_format($total, 0, ',','.') }}</td>
-              </tr>
-              @empty
-              <tr>
-                <td colspan="10" class="text-center">{{ lang('There is no data approved in validation') }}</td>
-              </tr>
-              @endforelse
+                      $gaji = collect($item->gaji)->firstWhere('keterangan', $g->keterangan);
+                      if ($gaji) {
+                        if ($gaji->tipe_gaji_id == 1) {
+                          $total += $gaji->nominal;
+                        } else {
+                          $total -= $gaji->nominal;
+                        }
+                        echo '<td class="text-end">'.number_format($gaji->nominal, 0, ',','.').'</td>';
+                      } else {
+                        echo '<td class="text-end">0</td>';
+                      }
+                    @endphp
+                  @endforeach
+              @endif
+              <td class="text-end fw-bold">{{ number_format($total, 0, ',','.') }}</td>
+            </tr>
+            @empty
+            <tr>
+              <td colspan="100" class="text-center">{{ lang('There is no data approved in review') }}</td>
+            </tr>
+            @endforelse
             </tbody>
           </table>
         </div>

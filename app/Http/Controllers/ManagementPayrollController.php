@@ -28,7 +28,7 @@ class ManagementPayrollController extends Controller
   public function detail_payroll($id)
   {
     $response = json_decode(http_request('get', '/penggajian',array_merge(['include' => 'verify_by,create_by,update_by,periode_penggajian,gaji,user.mapping_employee_user.employee.employment_status_history,user.mapping_employee_user.employee.position_history.position', 'filters' => ['periode_penggajian_id' => $id]],request()->all())));
-    $periode_penggajian = json_decode(http_request('get', '/periode-penggajian/'.$id, array_merge(['include' => 'log_generate.failed_log_generates.employee.position_history.position,log_generate.failed_log_generates.employee.employment_status_history'],request()->all())))->data;
+    $periode_penggajian = json_decode(http_request('get', '/periode-penggajian/'.$id, array_merge(['include' => 'history_declines.create_by.mapping_employee_user.employee,log_generate.failed_log_generates.employee.position_history.position,log_generate.failed_log_generates.employee.employment_status_history'],request()->all())))->data;
     $empApprove = array_filter($response->data, function($item) {
       return $item->status == 1;
     });
@@ -48,7 +48,7 @@ class ManagementPayrollController extends Controller
   public function run_payroll()
   {
     if (request('periode_penggajian_id')) {
-      $columns = json_decode(http_request('get', '/tabel-penggajian-matrix', array_merge(['periode_penggajian_id' => request('periode_penggajian_id')])));
+      $columns = json_decode(http_request('get', '/tabel-penggajian-matrix', array_merge(['periode_penggajian_id' => request('periode_penggajian_id')])))->data;
       $validations = json_decode(http_request('get', '/penggajian',array_merge(['include' => 'periode_penggajian,gaji,user.mapping_employee_user.employee.position_history.position,user.mapping_employee_user.employee.employment_rank_function_history.employment_rank', 'filters' => ['periode_penggajian_id' => request('periode_penggajian_id'), 'not_null_columns' => 'verified_by', 'status' => '1']], request()->all())));
       $approves = array_filter($validations->data, function($item) {
         return $item->status == 2;

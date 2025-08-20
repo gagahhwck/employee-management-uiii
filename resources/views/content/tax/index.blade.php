@@ -18,7 +18,7 @@
   $(document).ready(function(){
     $('#selectPeriode').select2(data_select2({
       placeholder: 'Select',
-      url: apiUrl + '/periode-penggajian?tax',
+      url: apiUrl + '/periode-penggajian?tax&order=desc&sort=id',
       callback: (response) => response.data.map(function(item) {
         return {
             id: item.id,
@@ -88,18 +88,12 @@
         contentType: false,
         success: function(response) {
           Swal.close();
-          Swal.fire({
-            icon: 'success',
-            title: 'Success',
-            text: response.message,
-          }).then(() => {
-            $('#DeclineModal').modal('hide');
-            $('#selectPeriode').val(null).trigger('change');
-            $('#info_periode').addClass('d-none');
-            $('.status_display').html('');
-            $('#btn-next').addClass('disabled');
-            location.reload();
-          });
+          $('#DeclineModal').modal('hide');
+          $('#selectPeriode').val(null).trigger('change');
+          $('#info_periode').addClass('d-none');
+          $('.status_display').html('');
+          $('#btn-next').addClass('disabled');
+          toastr.error(response.message);
         },
         error: function(xhr) {
           Swal.close();
@@ -194,7 +188,7 @@
 </nav>
 <div class="card">
   <div class="card-header">
-    <p class="card-text">Data periode ini hanya akan tampil apabila status periode penggajian sudah berstatus "Processing Tax" - "Finish"</p>
+    <p class="card-text">Data periode ini hanya akan tampil apabila status periode penggajian sudah berstatus "Processing Tax" dan "Process Signed Slip"</p>
   </div>
   <div class="card-body">
     <div class="row g-3">
@@ -261,7 +255,7 @@
         <div class="modal-body">
           <input type="hidden" id="periode_penggajian_id" name="id">
           <div class="col mb-3">
-            <label class="form-label">{{ lang('Reason') }}</label>
+            <label class="form-label">{{ lang('Reason') }} <span class="text-danger">*</span></label>
             <textarea class="form-control" name="reason" id="reasonDecline"></textarea>
             <div class="invalid-feedback"></div>
           </div>
