@@ -614,16 +614,16 @@
       if ($('#city').val()) {
         $.ajax({
         url: apiUrl + '/f4968a236a3e8567e6997f48bbf47410/0/0/'+$(this).data('city_id')+'/'+$(this).data('city'),
-        type: 'get',
+        type: 'GET',
         success: function(response){
           $.ajax({
             url: apiUrl + '/6149250ac4ddaeec48682e5dd95e97ba/'+response.Data[0].countryid+'/'+response.Data[0].provinceid,
-            type: 'get',
+            type: 'GET',
             success: function(response){
               $("#province").html('<option value="'+response.Data[0].provinceid+'" selected>'+response.Data[0].provincename+'<option>');
                 $.ajax({
                   url: apiUrl + '/06438e76eea47b9bf69ba2fcb1e2cb58/'+response.Data[0].countryid,
-                  type: 'get',
+                  type: 'GET',
                   success: function(response){
                     Swal.close()
                     $("#country").html('<option value="'+response.Data[0].countryid+'" selected>'+response.Data[0].countryname+'<option>');
@@ -796,7 +796,7 @@
       if (regex.test(emailInstitution)) {
         $.ajax({
           url: apiUrl + '/4c6a1b1f71da885e04eead0c55bd8eff/' + $('#accountValue').val(),
-          type: 'get',
+          type: 'GET',
           success: function(response){
             $('#btn-check-email').html('Check Email');
             if (response.data == null) {
@@ -1192,7 +1192,7 @@
       // START get category education
       $.ajax({
         url: apiUrl + '/87db2096cef82b7759f23a7961a01962/'+$(this).data('education_category'),
-        type: 'get',
+        type: 'GET',
         processData: false,
         contentType: false,
         success: function(response){
@@ -1221,11 +1221,11 @@
             // GET CITY,PROVINCE,COUNTRY
             $.ajax({
               url: apiUrl + '/df26ad9a308fe26a0d6dfce02570b7b3/'+ $('#HighSchoolEdu').val(),
-              type: 'get',
+              type: 'GET',
               success: function(response){
                 $.ajax({
                   url: apiUrl + '/f4968a236a3e8567e6997f48bbf47410/0/0/'+ response.Data[0].city_region_id,
-                  type: 'get',
+                  type: 'GET',
                   success: function(response){
                     $('#cityEdu').html('<option value='+response.Data[0].cityregionid+' selected>'+response.Data[0].cityregionname+'</option>')
                     $('#provinceEdu').html('<option value='+response.Data[0].provinceid+' selected>'+response.Data[0].provincename+'</option>')
@@ -1247,7 +1247,7 @@
             // START GET PERSONAL EMPLOYEE
             $.ajax({
               url: apiUrl + '/77a5b48a29591d1639eb4d02ed7fc07b/'+ $('#employeeIdentityEdu').val(),
-              type: 'get',
+              type: 'GET',
               success: function(response){
                 $('#frontTitle').val(response.Data[0].fronttitle ?? '')
                 $('#EmployeeName').val(response.Data[0].name)
@@ -1262,7 +1262,7 @@
       // START get document education
       $.ajax({
         url: apiUrl + '/4d445686022c1896439b81fd6fb2a6c5/'+$(this).data('id'),
-        type: 'get',
+        type: 'GET',
         success: function(response){
           if (response.Data > 0) {
             let ijazah = response.Data.filter((item)=> item.education_id == $('#educationHistoryId').val() && item.document_type_id == 15);
@@ -1658,7 +1658,7 @@
         // START GET PERSONAL EMPLOYEE
         $.ajax({
           url: apiUrl + '/77a5b48a29591d1639eb4d02ed7fc07b/'+ $('#employeeIdentityBank').val(),
-          type: 'get',
+          type: 'GET',
           success: function(response){
             Swal.close();
             $('#employeeNameBank').val(response.Data[0].name)
@@ -1696,7 +1696,7 @@
         if ($('#bankDocumentId').val() !== '') {
           $.ajax({
             url: apiUrl + '/a29cb7a07bc9874c442f05ca1e620142/'+$('#employeeIdentityBank').val()+'/8',
-            type: 'get',
+            type: 'GET',
             success: function(response){
               Swal.close();
               let docFileBank = response.Data.filter((item)=> item.document_id == $('#bankDocumentId').val() && item.document_type_id == 8);
@@ -1716,7 +1716,7 @@
         // START GET PERSONAL EMPLOYEE
         $.ajax({
           url: apiUrl + '/77a5b48a29591d1639eb4d02ed7fc07b/'+ $('#employeeIdentityBank').val(),
-          type: 'get',
+          type: 'GET',
           success: function(response){
             Swal.close();
             $('#employeeNameBank').val(response.Data[0].name)
@@ -1997,7 +1997,7 @@
       // START GET PERSONAL EMPLOYEE
       $.ajax({
         url: apiUrl + '/77a5b48a29591d1639eb4d02ed7fc07b/'+ $('#employeeIdentityFamily').val(),
-        type: 'get',
+        type: 'GET',
         success: function(response){
           $('#employeeNameFamily').val(response.Data[0].name);
           $('#identity-card-number').val(response.Data[0].employee_identity_number);
@@ -2253,7 +2253,7 @@
     // DISABLED BUTTON MARITAL
     $.ajax({
       url: apiUrl + '/9a01bca1e20f48f736f8238943518334/' + $('#employee-identity').val(),
-      type: 'get',
+      type: 'GET',
       success: function(response){
         console.log(response.Data);
         if (response.Data.length > 0 && response.Data.filter((item)=> item.family_relationship_id === 1 || item.family_relationship_id == 2)) {

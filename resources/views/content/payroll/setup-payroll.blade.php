@@ -147,6 +147,7 @@ $('document').ready(function(){
         });
       },
       error: function(error) {
+        Swal.close();
         console.log(error);
       }
     });
@@ -260,6 +261,7 @@ $('document').ready(function(){
   $.ajax({
     url: apiUrl + '/employees?include=mapping_employee_user.user,position_history.position.position_category,bank_account.bank,employment_status_history,employment_rank_function_history.employment_rank&get_all=true&active_status=1',
     type: 'GET',
+    dataType: 'json',
     success: function(response){
       ResEmployees = response.data;
       let emailNull = 0;
@@ -365,6 +367,18 @@ $('document').ready(function(){
       $('.total-bank-account').html(bankNull);
       $('.total-bank-number').html(bankNumberNull);
     },
+    error: function(error){
+      console.log(error);
+      Swal.close();
+      $('#importantModal').modal('hide');
+      Swal.fire({
+        position: "center",
+        icon: "error",
+        title: "Failed to get employee data",
+        showConfirmButton: false,
+        timer: 1500
+      });
+    }
   });
 
   $('.btn-force-proceed').click(function(){

@@ -171,7 +171,7 @@
           loading();
           $.ajax({
             url: apiUrl + '/periode-penggajian/' + periode_id,
-            type: 'get',
+            type: 'GET',
             success: function(response){
               $.ajax({
                 url: apiUrl + '/periode-penggajian',
@@ -315,7 +315,7 @@
       loading();
       $.ajax({
         url: apiUrl + '/periode-penggajian/' + periode_id,
-        type: 'get',
+        type: 'GET',
         success: function(response){
           $.ajax({
             url: apiUrl + '/periode-penggajian',

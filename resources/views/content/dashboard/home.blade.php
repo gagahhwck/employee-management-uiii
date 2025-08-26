@@ -57,10 +57,11 @@
             $.ajax({
                 url: apiUrl + '/holidays?get_all=true',
                 method: 'GET',
+                dataType: 'json',
                 success: function(response) {
+                  console.log(response);
                     if (Array.isArray(response.data)) {
                         var events = [];
-
                         response.data.forEach(function(holiday) {
                             events.push({
                                 id: holiday.id + '-bg',
@@ -253,12 +254,12 @@
         <button type="button" class="btn btn-tab btn-dark-primary {{ request('tab') == 'attendance' ? 'active' : '' }}" data-tab="attendance" role="tab" data-bs-toggle="tab" data-bs-target="#attendance" aria-controls="attendance" aria-selected="false">{{ lang('Attendance') }}</button>
       </li>
     @endpermission
-    @permission('payroll.setting-gaji.will-expired')
+    {{-- @permission('payroll.setting-gaji.will-expired')
       <li class="nav-item m-1">
         <button type="button" class="btn btn-tab btn-dark-primary {{ request('tab') == 'reminder' ? 'active' : '' }}" data-tab="reminder" role="tab" data-bs-toggle="tab" data-bs-target="#reminder" aria-controls="reminder" aria-selected="false">{{ lang('Reminder') }}</button>
         <span class="badge bg-danger rounded-pill badge-notifications {{ count($kgbs->data) == 0 ? 'd-none' : '' }}">{{ count($kgbs->data) }}</span>
       </li>
-    @endpermission
+    @endper1mission --}}
   </ul>
   <div class="tab-content p-0 rounded shadow-none" style="border-radius: 10px !important;">
     <div class="tab-pane fade {{ request('tab') == 'calendar' || request('tab') == '' ? 'show active' : '' }}" id="uiii-calendar" role="tabpanel">

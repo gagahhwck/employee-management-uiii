@@ -279,13 +279,13 @@
       });
       $.ajax({
         url : apiUrl + `/3dc0984f96abc8947f046c225c87e47e/0/0/0/`+ $('.position-id').val(),
-        type: 'get',
+        type: 'GET',
         success: function(response) {
           $('#position-name').val(response.data[0].name);
           $('#position-id').val(response.data[0].positionid);
           $.ajax({
             url : apiUrl + '/05efc8706ecd2f452e4e09fdec0d5b6c/'+$('#position-id').val(),
-            type: 'get',
+            type: 'GET',
             success: function(response){
               Swal.close();
               $('#jobDescriptionModal').modal('show');
@@ -648,14 +648,14 @@
             location.reload();
             $.ajax({
               url : apiUrl + `/3dc0984f96abc8947f046c225c87e47e/0/0/0/`+ $('#positionIdJobDesc').val(),
-              type: 'get',
+              type: 'GET',
               success: function(response) {
                 $('#position-name').val(response.data[0].name);
                 $('#positionIdJobDesc').val(response.data[0].positionid);
                 Swal.close();
                 $.ajax({
                   url : apiUrl + '/05efc8706ecd2f452e4e09fdec0d5b6c/'+$('#positionIdJobDesc').val(),
-                  type: 'get',
+                  type: 'GET',
                   success: function(response){
                     let html = '';
                     response.data.map(function(item) {

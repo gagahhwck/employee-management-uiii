@@ -41,7 +41,7 @@ function approval_data(element,element_check, endpoint_get, endpoint_put, id){
     $(element_check+':checked').each(function(key,item){
       $.ajax({
         url: apiUrl + endpoint_get + item.value,
-        type: 'get',
+        type: 'GET',
         success: function(response){
           $.each(response.Data, function(k, value){
             if (value.approval_status == null) {
@@ -336,7 +336,7 @@ $(document).ready(function() {
         document_marital = response.Data[0].document_url;
         $.ajax({
           url: apiUrl + '/9a01bca1e20f48f736f8238943518334/'+response.Data[0].employee_identity_number,
-          type: 'get',
+          type: 'GET',
           success: function(response){
             Swal.close();
             let marital = response.Data.filter((item)=> item.employee_family_id == family_id);
@@ -425,7 +425,7 @@ $(document).ready(function() {
     });
     $.ajax({
       url: apiUrl + '/9a01bca1e20f48f736f8238943518334/'+$(this).data('employee_indentity_number')+'/0/null',
-      type: 'get',
+      type: 'GET',
       success: function(response){
         Swal.close();
         console.log(response);
