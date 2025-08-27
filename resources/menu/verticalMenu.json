@@ -216,12 +216,6 @@
           "url": "/dokumen-pegawai"
         },
         {
-          "name": "Approval Employee Documents",
-          "slug": "employee-document.approval",
-          "permission": "ema.admin-employee-document",
-          "url": "/approval-dokumen-pegawai"
-        },
-        {
           "name": "Manage Document Types",
           "slug": "employee-document.document-types",
           "permission": "ema.admin-document-type",
