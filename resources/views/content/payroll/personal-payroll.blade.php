@@ -208,6 +208,9 @@
             </table>
           </div>
         </div>
+        <div class="text-center">
+        @include('_partials.pagination', ['paginator' => $reports])
+      </div>
       </div>
     </div>
   </div>
