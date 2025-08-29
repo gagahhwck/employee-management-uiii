@@ -63,6 +63,9 @@
                 showCancelButton: true,
                 confirmButtonText: 'Submit',
                 showLoaderOnConfirm: true,
+                didOpen: () => {
+                  passphrase_hide_unhide("#btn-passphrase-eye");
+                },
                 preConfirm: () => {
                     const formData = new FormData();
                     formData.append('id', periode_penggajian_id);
@@ -137,6 +140,9 @@
           showCancelButton: true,
           confirmButtonText: 'Submit',
           showLoaderOnConfirm: true,
+          didOpen: () => {
+              passphrase_hide_unhide("#btn-passphrase-eye");
+          },
           preConfirm: () => {
               const formData = new FormData();
               formData.append('id', $(this).data('id'));
