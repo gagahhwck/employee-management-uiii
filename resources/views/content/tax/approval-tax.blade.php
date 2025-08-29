@@ -14,7 +14,6 @@
 @endsection
 
 @section('page-style')
-
 @endsection
 
 @section('page-script')
@@ -214,7 +213,7 @@
     <div>
       <form>
         <div class="input-group">
-          <input type="text" name="q" class="form-control" placeholder="{{ lang('Search') }}" value="{{ request('q') }}">
+          <input type="text" name="nama" class="form-control" placeholder="{{ lang('Search') }}" value="{{ request('nama') }}">
           <input type="hidden" name="periode_penggajian_id" value="{{ request('periode_penggajian_id') }}">
           <button class="btn btn-sm btn-primary" id="sign-slip" type="button" data-url="{{ api_url('/periode-penggajian') }}" data-finance_code="{{ session('user')->mapping_employee_user?->employee?->position_history?->position?->code }}" data-periode_penggajian_id="{{ request('periode_penggajian_id') }}">{{ lang('Sign All') }}</button>
         </div>
