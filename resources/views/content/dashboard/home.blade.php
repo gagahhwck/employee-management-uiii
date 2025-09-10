@@ -259,7 +259,10 @@
         <button type="button" class="btn btn-tab btn-dark-primary {{ request('tab') == 'reminder' ? 'active' : '' }}" data-tab="reminder" role="tab" data-bs-toggle="tab" data-bs-target="#reminder" aria-controls="reminder" aria-selected="false">{{ lang('Reminder') }}</button>
         <span class="badge bg-danger rounded-pill badge-notifications {{ count($kgbs->data) == 0 ? 'd-none' : '' }}">{{ count($kgbs->data) }}</span>
       </li>
-    @endper1mission --}}
+    @endpermission --}}
+    <li class="nav-item m-1">
+      <button type="button" class="btn btn-tab btn-dark-primary {{ request('tab') == 'employees' ? 'active' : '' }}" data-tab="employees" role="tab" data-bs-toggle="tab" data-bs-target="#employees" aria-controls="employees" aria-selected="false">{{ lang('Employees') }}</button>
+    </li>
   </ul>
   <div class="tab-content p-0 rounded shadow-none" style="border-radius: 10px !important;">
     <div class="tab-pane fade {{ request('tab') == 'calendar' || request('tab') == '' ? 'show active' : '' }}" id="uiii-calendar" role="tabpanel">
@@ -386,6 +389,66 @@
         </div>
       </div>
     @endpermission
+    <div class="tab-pane fade {{ request('tab') == 'employees' ? 'show active' : '' }}" id="employees" role="tabpanel">
+      <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h5 class="card-title">{{ lang('Active Employees') }}</h5>
+          <div>
+            <form>
+              <div class="input-group">
+                <input type="text" class="form-control" name="q" placeholder="{{ lang('Search by Name') }}" value="{{ request('q') }}">
+                <input type="hidden" name="tab" value="employees">
+                <button class="btn btn-primary" type="submit"><i class="fa-solid fa-magnifying-glass"></i></button>
+              </div>
+            </form>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="table table-hover table-striped">
+              <thead class="table-dark">
+                <tr>
+                  <th>{{ lang('Employee') }}</th>
+                  <th>{{ lang('Position') }}</th>
+                  <th>{{ lang('Employee Classification Detail') }}</th>
+                  <th>{{ lang('Periode of Employment') }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @forelse ($employees->data as $employee)
+                @php
+                    $work_start_date = Carbon\Carbon::parse($employee->work_start_date)->diff(Carbon\Carbon::now());
+                @endphp
+                <tr>
+                  <td>
+                      <div class="d-inline-flex">
+                          <a href="{{ $employee->photo_url ?? 'https://sso.uiii.ac.id/storage/noavatar.png' }}" data-fancybox class="avatar me-3">
+                              <img alt="Image placeholder" src="{{ $employee->photo_url ?? 'https://sso.uiii.ac.id/storage/noavatar.png' }}" class="rounded-circle" style="object-fit:cover; object-position: top">
+                          </a>
+                          <div>
+                            {{ $employee->fullname }}
+                              <div class="name mb-0 text-muted" style="font-size: 10pt">{{ $employee->employment_status_history->employee_identify_number ?? '-' }}</div>
+                          </div>
+                      </div>
+                  </td>
+                  <td>{{ $employee->position_history->position->detail_name ?? '-' }}</td>
+                  <td>{{ $employee->employment_status_history->employment_status->detail_name ?? '-' }}</td>
+                  <td>{{ $work_start_date?->y .' '.lang('Year').' '.$work_start_date?->m.' '.lang('Month').' '.$work_start_date?->d.' '.lang('Day') }}</td>
+                </tr>
+                @empty
+                <tr>
+                  <td colspan="7" class="text-center">{{ lang('No Data') }}</td>
+                </tr>
+                @endforelse
+              </tbody>
+            </table>
+            <div class="card-footer clearfix py-0">
+              @include('_partials.pagination', ['paginator' => $employees])
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </div>
 
