@@ -176,7 +176,7 @@
                 type: 'post',
                 data: {
                   id : response.data.id,
-                  status: 3
+                  status: 2
                 },
                 success: function(response){
                   Swal.fire({
@@ -459,19 +459,18 @@
             </tr>
           </thead>
           <tbody>
-            @forelse ($validations->data as $item)
+            @forelse ($validations->data as $validate)
             <tr>
-              <td class="sticky" style="background: white;"><input class="{{ $item->status == 3 || $item->status == 2 ? '' : 'checkEachValidation'}}" type="checkbox" name="id" data-user_id="{{ $item->user_id }}" value="{{ $item->id }}" {{ $item->status == 3 || $item->status == 2 ? 'disabled' : '' }}></td>
-              {{-- <td class="sticky-1 align-middle" style="background: white;">{{ Str::limit($item->nama, 20, '...') }} <span class="badge bg-info">{{ $item->golongan }}</span></td> --}}
-              <td class="sticky-1 align-middle" style="background: white;">{{ Str::limit($item->nama, 20, '...') }}</td>
-              <td>{!! $item->status_display !!}</td>
+              <td class="sticky" style="background: white;"><input class="{{ $validate->status == 3 || $validate->status == 2 ? '' : 'checkEachValidation'}}" type="checkbox" name="id" data-user_id="{{ $validate->user_id }}" value="{{ $validate->id }}" {{ $validate->status == 3 || $validate->status == 2 ? 'disabled' : '' }}></td>
+              <td class="sticky-1 align-middle" style="background: white;">{{ Str::limit($validate->nama, 20, '...') }}</td>
+              <td>{!! $validate->status_display !!}</td>
               @php
                   $total = 0;
               @endphp
               @if (isset($columns))
                   @foreach ($columns as $g)
                     @php
-                      $gaji = collect($item->gaji)->firstWhere('keterangan', $g->keterangan);
+                      $gaji = collect($validate->gaji)->firstWhere('keterangan', $g->keterangan);
                       if ($gaji) {
                         if ($gaji->tipe_gaji_id == 1) {
                           $total += $gaji->nominal;
@@ -487,7 +486,7 @@
               @endif
               <td class="text-end">{{ number_format($total, 0, ',','.') }}</td>
               <td>
-                <button class="btn {{ $item->status == 2 || $item->status == 3 ? 'disabled' : 'decline-action' }}" data-bs-toggle="tooltip" title="{{ lang('Decline') }}" data-id="{{ $item->id }}" data-verified="{{ session('user')->username }}" data-periode="{{ request('periode_penggajian_id') }}" data-user="{{ $item->user_id }}"><i class="text-danger fa-solid fa-x"></i></button>
+                <button class="btn {{ $validate->status == 2 || $validate->status == 3 ? 'disabled' : 'decline-action' }}" data-bs-toggle="tooltip" title="{{ lang('Decline') }}" data-id="{{ $validate->id }}" data-verified="{{ session('user')->username }}" data-periode="{{ request('periode_penggajian_id') }}" data-user="{{ $item->user_id }}"><i class="text-danger fa-solid fa-x"></i></button>
               </td>
             </tr>
             @empty
@@ -526,16 +525,16 @@
               </tr>
             </thead>
             <tbody>
-              @forelse ($previews->data as $item)
+              @forelse ($previews->data as $preview)
             <tr>
-              <td class="sticky-1 align-middle" style="background: white;">{{ Str::limit($item->nama, 20, '...') }}</td>
+              <td class="sticky-1 align-middle" style="background: white;">{{ Str::limit($preview->nama, 20, '...') }}</td>
               @php
                   $total = 0;
               @endphp
               @if (isset($columns))
                   @foreach ($columns as $g)
                     @php
-                      $gaji = collect($item->gaji)->firstWhere('keterangan', $g->keterangan);
+                      $gaji = collect($preview->gaji)->firstWhere('keterangan', $g->keterangan);
                       if ($gaji) {
                         if ($gaji->tipe_gaji_id == 1) {
                           $total += $gaji->nominal;
