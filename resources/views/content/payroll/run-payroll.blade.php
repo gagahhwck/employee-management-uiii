@@ -486,7 +486,7 @@
               @endif
               <td class="text-end">{{ number_format($total, 0, ',','.') }}</td>
               <td>
-                <button class="btn {{ $validate->status == 2 || $validate->status == 3 ? 'disabled' : 'decline-action' }}" data-bs-toggle="tooltip" title="{{ lang('Decline') }}" data-id="{{ $validate->id }}" data-verified="{{ session('user')->username }}" data-periode="{{ request('periode_penggajian_id') }}" data-user="{{ $item->user_id }}"><i class="text-danger fa-solid fa-x"></i></button>
+                <button class="btn {{ $validate->status == 2 || $validate->status == 3 ? 'disabled' : 'decline-action' }}" data-bs-toggle="tooltip" title="{{ lang('Decline') }}" data-id="{{ $validate->id }}" data-verified="{{ session('user')->username }}" data-periode="{{ request('periode_penggajian_id') }}" data-user="{{ $validate->user_id }}"><i class="text-danger fa-solid fa-x"></i></button>
               </td>
             </tr>
             @empty
