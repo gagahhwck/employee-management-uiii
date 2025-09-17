@@ -1,103 +1,58 @@
-@extends('layouts.layoutMaster')
+@extends('layouts/layoutMaster')
 
 @section('title', lang('Manage Employees'))
 
 @section('vendor-style')
-<link rel="stylesheet" href="{{ asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.css') }}">
-<link rel="stylesheet" href="{{ asset('assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
 <link rel="stylesheet" href="{{asset('assets/vendor/libs/select2/select2.css')}}" />
+<link rel="stylesheet" href="{{asset('assets/vendor/libs/datatables-bs5/datatables.bootstrap5.css')}}">
+<link rel="stylesheet" href="{{asset('assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.css')}}">
+<link rel="stylesheet" href="{{asset('assets/vendor/libs/datatables-checkboxes-jquery/datatables.checkboxes.css')}}">
+<link rel="stylesheet" href="{{asset('assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.css')}}">
+<!-- Row Group CSS -->
+<link rel="stylesheet" href="{{asset('assets/vendor/libs/datatables-rowgroup-bs5/rowgroup.bootstrap5.css')}}">
 @endsection
 
 @section('vendor-script')
-<script src="{{ asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.js') }}"></script>
-<script src="{{ asset('assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
 <script src="{{asset('assets/vendor/libs/select2/select2.js')}}"></script>
-@endsection
-
-@section('page-style')
+<script src="{{asset('assets/vendor/libs/datatables/jquery.dataTables.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/datatables-bs5/datatables-bootstrap5.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/datatables-responsive/datatables.responsive.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/datatables-checkboxes-jquery/datatables.checkboxes.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/datatables-buttons/datatables-buttons.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/jszip/jszip.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/pdfmake/pdfmake.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/datatables-buttons/buttons.html5.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/datatables-buttons/buttons.print.js')}}"></script>
+<!-- Row Group JS -->
+<script src="{{asset('assets/vendor/libs/datatables-rowgroup/datatables.rowgroup.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/datatables-rowgroup-bs5/rowgroup.bootstrap5.js')}}"></script>
 @endsection
 
 @section('page-script')
 <script>
-  $('document').ready(function(){
-    table_datatable('#table-employees', 0 ,'desc', 20);
-    $('#form-import-employees').submit(function(event) {
-        event.preventDefault();
-        console.log('importing data');
-        $("#importModal").modal('hide');
-        $('#loadingModal').modal('show');
+  $(document).ready(function() {
+    let organizationStructure = {};
+    let orgverid = 0;
 
-        let result = [];
-        let file = $("#file")[0].files[0];
-        if (!file) {
-            Swal.fire('Error', 'Please select a CSV file first.', 'error');
-            return;
+    $.ajax({
+      url : apiUrl + '/4c76e10c981326a6fa92231afd15d068/0/1',
+      type: 'GET',
+      success: function(response) {
+        if(response.data.length > 0){
+          organizationStructure = response.data[0];
+          orgverid = organizationStructure.orgverid;
         }
-        let reader = new FileReader();
-        reader.onload = function(e) {
-          let csvData = e.target.result;
-          let rows = csvData.split('\n');
-          let totalRows = rows.length;
+      },
+      error: function() {
+        toastr.error('Failed to fetch data');
+      }
+    })
 
-          function processRow(index) {
-              let column = rows[index].split(';');
-              if (index >= totalRows || (column.length < 7 && totalRows - 1 == index)) {
-                  $('#loadingModal').modal('hide');
-                  Swal.fire({
-                      title: 'Success',
-                      text: 'Data imported successfully',
-                      icon: 'success',
-                      confirmButtonText: 'OK'
-                  }).then((result) => {
-                      location.reload();
-                  })
-                  return;
-              }
-              console.log(column);
-              $.ajax({
-                  url: apiUrl + '/96b9ee5518d176d29048e326de47cc76',
-                  type: 'POST',
-                  data: {
-                      import: 'true',
-                      identitycardnumber: column[0].toString().trim(),
-                      fullname: column[1].toString().trim(),
-                      gender: column[2].toString().trim(),
-                      religion: column[3].toString().trim(),
-                      birthdate: column[4].toString().trim(),
-                      birthplace: column[5].toString().trim(),
-                      workstartdate: column[6].toString().trim(),
-                      activestatus: 1,
-                  },
-                  success: function(response) {
-                      $('#progress').css('width', ((index + 1) / totalRows) * 100 + '%');
-                      processRow(index + 1);
-                  },
-                  error: function(xhr, status, error) {
-                      $('#progress').css('width', ((index + 1) / totalRows) * 100 + '%');
-                      toastr.error('Error processing row ' + (index + 1) + ': ' + error);
-                      processRow(index + 1);
-                  }
-              });
-          }
-          processRow(1);
-        };
-        reader.readAsText(file);
-    });
-
-    // loading();
-    $('#workLocation').select2(data_select2({
+    $('#tipepegawai').select2(data_select2({
       placeholder: 'Select',
-      url: apiUrl + '/0f539ca0f07cc61ca4d8b8728be3abe0/{{ $orgverid->orgverid }}/0/0/0/0/0/0/1',
-      callback: (response) => response.data.map(function(item) {
-          return {
-              id: item.worklocationid,
-              text: item.name,
-          }
-      })
-    }));
-    $('#employeeClassification').select2(data_select2({
-      placeholder: 'Select',
-      url: apiUrl + '/b26a98ce2dcf27a19d94ffc201d1b328/0/0/1',
+      url: apiUrl + '/8d8a35533d087bfce2ff5c2a77f0a7f4',
       callback: (response) => response.data.map(function(item) {
           return {
               id: item.id,
@@ -106,13 +61,176 @@
       })
     }));
 
-    $('#workLocation').change(function(){
-      $('#work_location').val($(this).text());
-    });
+    $('#posisipegawai').select2(data_select2({
+      placeholder: 'Select',
+      url: apiUrl + '/64d4f7003b9cc79b015f2abad3be857d/' + orgverid + '0/1',
+      callback: (response) => response.data.map(function(item) {
+          return {
+              id: item.id,
+              text: item.name,
+          }
+      })
+    }));
+  });
 
-    $('#employeeClassification').change(function(){
-      $('#employee_status').val($(this).text());
-    });
+  $(function () {
+    var dt_basic_table = $('.datatables-basic'),
+      dt_basic;
+
+    if (dt_basic_table.length) {
+      dt_basic = dt_basic_table.DataTable({
+        autoWidth: true,
+        ajax: {
+          url: apiUrl + '/77a5b48a29591d1639eb4d02ed7fc07b/0',
+          type: 'GET',
+          dataSrc: function (json) {
+            return json.Data;
+          }
+        },
+        columns: [
+          {
+            data: 'identify_number',
+            render: function (data, type, full, meta) {
+              return data ? data : 'No NRP';
+            }
+          },
+          { data: 'name' },             // 1: Employee (fullname + positionname → render)
+          { data: 'lamakerja' },            // 2: Periode of Employment
+          { data: 'age' },                  // 3: Age
+          { data: 'active_status' },        // 4: Active Status (badge)
+          { data: 'employee_identity_number' } // 5: Action
+        ],
+        columnDefs: [
+          {
+            // Avatar image/badge, Name and post
+            targets: 1,
+            responsivePriority: 4,
+            render: function (data, type, full, meta) {
+              var $user_img = full['photo_url'],
+              $name = full['name'],
+              $post = full['positionname'];
+              if ($post == null) {
+                $post = 'No Position Assigned';
+              }
+              if ($user_img) {
+                // For Avatar image
+                var $output =
+                  '<img src="' + $user_img + '" alt="Avatar" class="rounded-circle">';
+              } else {
+                // For Avatar badge
+                var stateNum = Math.floor(Math.random() * 6);
+                var states = ['success', 'danger', 'warning', 'info', 'dark', 'primary', 'secondary'];
+                var $state = states[stateNum],
+                $name = full['fullname'],
+                $initials = $name.match(/\b\w/g) || [];
+                $initials = (($initials.shift() || '') + ($initials.pop() || '')).toUpperCase();
+                $output = '<span class="avatar-initial rounded-circle bg-label-' + $state + '">' + $initials + '</span>';
+              }
+              // Creates full output for row
+              var $row_output =
+                '<div class="d-flex justify-content-start align-items-center user-name">' +
+                '<div class="avatar-wrapper">' +
+                '<div class="avatar me-2">' +
+                $output +
+                '</div>' +
+                '</div>' +
+                '<div class="d-flex flex-column">' +
+                '<span class="emp_name text-truncate">' +
+                $name +
+                '</span>' +
+                '<small class="emp_post text-truncate text-muted">' +
+                $post +
+                '</small>' +
+                '</div>' +
+                '</div>';
+              return $row_output;
+            }
+          },
+          {
+            // active status
+            targets: 4,
+            render: function (data, type, full, meta) {
+              if (type === 'display') {
+                // untuk tampilan
+                var $status = {
+                  0: { title: '<i class="fa-solid fa-xmark"></i>', class: 'bg-danger' },
+                  1: { title: '<i class="fa-solid fa-check"></i>', class: 'bg-success' },
+                };
+                return '<span class="badge rounded-pill ' +
+                  $status[data].class +
+                  '">' +
+                  $status[data].title +
+                  '</span>';
+              }
+              // untuk sort & filter → pakai nilai asli (0 / 1)
+              return data;
+            }
+          },
+          {
+            // Actions
+            targets: 5,
+            orderable: false,
+            searchable: false,
+            render: function (data, type, full, meta) {
+              let url = baseUrl + '/data-pegawai/' + full['employee_identity_number'] + '/edit';
+              let cv = baseUrl + '/data-pegawai/cv-pegawai/' + full['employee_identity_number'];
+              let detail = baseUrl + '/data-pegawai/' + full['employee_identity_number'];
+              return (
+                '<div class="d-inline-block">' +
+                  '<a href="javascript:;" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown"><i class="bx bx-dots-vertical-rounded"></i></a>' +
+                  '<ul class="dropdown-menu dropdown-menu-end m-0">' +
+                    '<li><a href="' + detail + '" class="dropdown-item">Details</a></li>' +
+                    '<li><a href="' + cv + '" class="dropdown-item">CV</a></li>' +
+                    '<li><a href="' + url + '" class="dropdown-item">Edit</a></li>'+
+                  '</ul>' +
+                '</div>'
+              );
+            }
+          },
+        ],
+        order: [[1, 'asc']],
+        dom: '<<"head-label text-center"><"dt-action-buttons text-end pt-3 pt-md-0">><"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6 d-flex justify-content-center justify-content-md-end"f>>t<"row"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
+        displayLength: 10,
+        lengthMenu: [10, 25, 50, 75, 100],
+        responsive: {
+          details: {
+            display: $.fn.dataTable.Responsive.display.modal({
+              header: function (row) {
+                var data = row.data();
+                return 'Details of ' + data['fullname'];
+              }
+            }),
+            type: 'column',
+            renderer: function (api, rowIdx, columns) {
+              var data = $.map(columns, function (col, i) {
+                return col.title !== '' // ? Do not show row in modal popup if title is blank (for check box)
+                  ? '<tr data-dt-row="' +
+                      col.rowIndex +
+                      '" data-dt-column="' +
+                      col.columnIndex +
+                      '">' +
+                      '<td>' +
+                      col.title +
+                      ':' +
+                      '</td> ' +
+                      '<td>' +
+                      col.data +
+                      '</td>' +
+                      '</tr>'
+                  : '';
+              }).join('');
+
+              return data ? $('<table class="table"/><tbody />').append(data) : false;
+            }
+          }
+        }
+      });
+
+      // Filter buttons
+      $('#applyFilter').on('click', function () {
+        dt_basic.ajax.reload();
+      });
+    }
   });
 </script>
 @endsection
@@ -128,167 +246,52 @@
     </li>
   </ol>
 </nav>
+
 <div class="card">
-  <div class="card-header d-flex justify-content-between align-items-baseline">
-    <div>
-        <h5>
-            {{ lang('Manage Employees') }}
-        </h5>
-        <div class="input-group mb-sm-3">
-          <a class="btn btn-sm btn-primary" href="{{ route('employees.export') }}"><i class="fas fa-file-export"></i> {{ lang('Employee Data Recap ') }}</a>
-          <button type="button" class="btn btn-sm btn-secondary" data-bs-toggle="modal" data-bs-target="#importModal">
-            <i class="fas fa-file-import"></i> {{ lang('Import Data') }}
-          </button>
-        </div>
-    </div>
-    <div>
-      <a class="btn btn-sm btn-primary" href="{{ route('data-pegawai.create') }}" data-bs-toggle="tooltip" title="Add Employee">{{ lang('Add Data') }}</a>
-    </div>
+  <div class="card-header d-flex align-items-center justify-content-between pb-0">
+    <h5 class="card-title">{{ lang('Management Employees') }}</h5>
+    <button class="btn-maritime">Add Data</button>
   </div>
-    <div class="card-body">
-      <form class="mb-3">
-      <div class="d-flex justify-content-between mb-3">
-          <div class="mx-2">
-            <label class="form-label">{{ lang('Active Status') }}</label>
-            <select class="form-select" name="active_status">
-              <option value=""  {{ request('active_status') == null ? 'selected' : '' }}>{{ lang('Select') }}</option>
-              <option value="1" {{ request('active_status') == '1' ? 'selected' : '' }}>{{ lang('Active') }}</option>
-              <option value="0" {{ request('active_status') == '0' ? 'selected' : '' }}>{{ lang('Non').' '.lang('Active') }}</option>
-            </select>
+  <div class="card-body">
+    <form class="dt_adv_search" method="POST" id="filterForm">
+      <div class="row">
+        <div class="col-12">
+          <div class="row g-3">
+            <div class="col-12 col-sm-6 col-lg-4">
+              <label for="tipepegawai" class="form-label">{{ lang('Employee Type') }}</label>
+              <select id="tipepegawai" class="form-select"></select>
+            </div>
+            <div class="col-12 col-sm-6 col-lg-4">
+              <label for="posisipegawai" class="form-label">{{ lang('Work Location') }}</label>
+              <select id="posisipegawai" class="form-select"></select>
+            </div>
+            <div class="col-12 col-sm-6 col-lg-4">
+              <div class="col-12 col-sm-6 col-lg-4">
+              <label for="tipepegawai" class="form-label">{{ lang('Active Status') }}</label>
+              <select id="activestatus" class="form-select">
+                <option value="">Select</option>
+                <option value="1">{{ lang('Active') }}</option>
+                <option value="0">{{ lang('Non Active') }}</option>
+              </select>
+            </div>
           </div>
-          <div class="mx-2">
-            <label class="form-label">{{ lang('Employee Name') }}</label>
-            <input class="form-control" name="q" type="text" placeholder="Search" value="{{ request('q') }}">
-          </div>
-          <div class="mx-2" style="width:40%;">
-            <label class="form-label">{{ lang('Work Location') }}</label>
-            <select class="form-select" id="workLocation" name="work_location_id">
-              @if (request('work_location_id'))
-                <option value="{{ request('work_location_id') }}" selected>{{ request('work_location') }}</option>
-              @endif
-            </select>
-            <input type="hidden" name="work_location" id="work_location" value="{{ request('work_location_id') }}">
-          </div>
-          <div class="mx-2" style="width:40%;">
-            <label class="form-label">{{ lang('Employee').' '.lang('Classification') }}</label>
-            <select class="form-select" id="employeeClassification" name="employment_status_id">
-              @if (request('employment_status_id'))
-                <option value="{{ request('employment_status_id') }}" selected>{{ request('employee_status') }}</option>
-              @endif
-            </select>
-            <input type="hidden" name="employee_status" id="employee_status" value="{{ request('employment_status_id') }}">
-          </div>
-        </div>
-        <div class="text-end">
-          <button class="btn btn-sm btn-primary" type="submit">{{ lang('Apply') }}</button>
-          <a class="btn btn-sm btn-danger" href="{{ route('employee-data.data-pegawai') }}">{{ lang('Reset') }}</a>
-        </div>
-      </form>
-      <div class="table-responsive">
-        <table class="table table-hover table-striped">
-          <thead class="table-dark">
-            <tr>
-              <th>{{ lang('Employee') }}</th>
-              <th>{{ lang('Employee Classification Detail') }}</th>
-              <th>{{ lang('Periode of Employment') }}</th>
-              <th>{{ lang('Age') }}</th>
-              <th>{{ lang('Active Status') }}</th>
-              <th>{{ lang('Action') }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            @forelse ($response->data as $item)
-            @php
-                $work_start_date = Carbon\Carbon::parse($item->work_start_date)->diff(Carbon\Carbon::now());
-            @endphp
-            <tr>
-              <td>
-                  <div class="d-inline-flex">
-                      <a href="{{ $item->photo_url ?? 'https://sso.uiii.ac.id/storage/noavatar.png' }}" data-fancybox class="avatar me-3">
-                          <img alt="Image placeholder" src="{{ $item->photo_url ?? 'https://sso.uiii.ac.id/storage/noavatar.png' }}" class="rounded-circle" style="object-fit:cover; object-position: top">
-                      </a>
-                      <div>
-                          <a class="mb-0" href="{{ route('data-pegawai.show', $item->identity_card_number) }}" title="Click to Detail" data-bs-toggle="tooltip">
-                              {{ $item->fullname }}
-                          </a>
-                          <div class="name mb-0 text-muted" style="font-size: 10pt">{{ $item->employment_status_history->employee_identify_number ?? '-' }}</div>
-                      </div>
-                  </div>
-              </td>
-              <td>{{ $item->employment_status_history->employment_status->detail_name ?? '-' }}</td>
-              <td>{{ $work_start_date?->y .' '.lang('Year').' '.$work_start_date?->m.' '.lang('Month').' '.$work_start_date?->d.' '.lang('Day') }}</td>
-              <td>{{ Carbon\Carbon::parse($item->birth_date)->diff(Carbon\Carbon::now())->y }}</td>
-              <td class="text-center">{!! $item->active_status == 1 ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}</td>
-              <td class="px-0 text-center">
-                <a class="btn me-2 p-0" href="{{ route('employee-data.cv-employee', $item->identity_card_number) }}" data-bs-toggle="tooltip" title="Open CV">
-                  <i class="fas text-primary fa-file"></i>
-                </a>
-                <a class="btn me-2 p-0" href="{{ route('data-pegawai.show', $item->identity_card_number) }}" data-bs-toggle="tooltip" title="detail">
-                  <i class="fas text-info fa-circle-info"></i>
-                </a>
-                <a class="btn me-2 p-0" href="{{ route('data-pegawai.edit', $item->identity_card_number) }}" data-bs-toggle="tooltip" title="Edit">
-                  <i class="fas text-warning fa-pen"></i>
-                </a>
-              </td>
-            </tr>
-            @empty
-            <tr>
-              <td colspan="7" class="text-center">{{ lang('No Data') }}</td>
-            </tr>
-            @endforelse
-          </tbody>
-        </table>
-        <div class="card-footer clearfix py-0">
-          @include('_partials.pagination', ['paginator' => $response])
         </div>
       </div>
-    </div>
+    </form>
   </div>
-</div>
-
-{{-- modal import --}}
-<div class="modal fade" id="importModal" data-bs-backdrop="static">
-  <div class="modal-dialog">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5>{{ lang('Import Employees Data') }}</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div class="modal-body">
-          <form id="form-import-employees">
-              @csrf
-              <div class="mb-3">
-                  <label class="form-label">{{ lang('File') }} <span class="text-danger">*</span></label>
-                  <div class="input-group">
-                    <input type="file" accept=".csv" class="form-control" id="file" name="file" required>
-                    <a class="btn btn-secondary" href="{{ asset('files/template/template_bulk_employees.csv') }}" download title="template" data-bs-toggle="tooltip"><i class="fa-solid fa-file-excel"></i></a>
-                  </div>
-                  <span class="invalid-feedback"></span>
-              </div>
-              <div class="text-end">
-                  <button class="btn btn-sm btn-secondary" type="submit">{{ lang('import') }}</button>
-                  <button type="button" class="btn btn-sm btn-outline-dark" data-bs-dismiss="modal" aria-label="Close">{{ lang('Close') }}</button>
-              </div>
-          </form>
-        </div>
-      </div>
-  </div>
-</div>
-
-{{-- modal loading with progress bar --}}
-<div class="modal fade" id="loadingModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
-  <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content bg-body">
-          <div class="modal-body">
-              <div class="text-center mb-2">
-                  <i class="fas fa-info-circle fa-5x text-info mb-3"></i>
-                  <h3>Importing Employees Data</h3>
-              </div>
-              <div class="progress">
-                  <div id="progress" class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 0%" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
-              </div>
-          </div>
-      </div>
+  <div class="card-datatable table-responsive pt-0">
+    <table class="datatables-basic table table-bordered">
+      <thead class="table-maritime">
+        <tr>
+          <th>NRP</th>
+          <th>{{ lang('Employee') }}</th>
+          <th>{{ lang('Periode of Employment') }}</th>
+          <th>{{ lang('Age') }}</th>
+          <th>{{ lang('Active Status') }}</th>
+          <th>{{ lang('Actions') }}</th>
+        </tr>
+      </thead>
+    </table>
   </div>
 </div>
 @endsection
