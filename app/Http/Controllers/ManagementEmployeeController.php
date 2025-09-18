@@ -17,9 +17,8 @@ class ManagementEmployeeController extends Controller
 
   public function index()
   {
-    $response = json_decode(http_request('get', '/employees',array_merge(['include' => 'employment_status_history.employment_status'],request()->all())));
     $orgverid = json_decode(http_request('get', '/4c76e10c981326a6fa92231afd15d068/0/1'))->data[0];
-    return view('content.employees.index');
+    return view('content.employees.index', compact('orgverid'));
   }
 
   /**
