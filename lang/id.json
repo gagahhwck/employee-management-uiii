@@ -140,7 +140,7 @@
     "Functional Academic Position": "Jabatan Fungsional Akademik",
     "History of Employee Classification Details" : "Riwayat Detail Klasifikasi Pegawai",
     "previous upload": "Dokumen Sebelumnya",
-    "Identity Card or Passport": "NIK",
+    "Identity Card or Passport": "KTP atau Paspor",
     "ID Card Document": "Dokumen KTP",
     "Taxpayer ID Document": "Dokumen NPWP",
     "Document BPJS Health": "Dokumen BPJS Kesehatan",
@@ -292,5 +292,6 @@
     "Total Overall" : "Total Keseluruhan",
     "Meal Allowances per Day" : "Uang Makan per Hari",
     "Received Meal Allowances per Day" : "Uang Makan yang Diterima per Hari",
-    "Regular Salary Increases" : "Kenaikan Gaji Berkala"
+    "Regular Salary Increases" : "Kenaikan Gaji Berkala",
+    "Total Data That Can Be Processed" : "Total Data Yang Dapat Diproses"
 }

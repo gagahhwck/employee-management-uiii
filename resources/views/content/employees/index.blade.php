@@ -8,8 +8,6 @@
 <link rel="stylesheet" href="{{asset('assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.css')}}">
 <link rel="stylesheet" href="{{asset('assets/vendor/libs/datatables-checkboxes-jquery/datatables.checkboxes.css')}}">
 <link rel="stylesheet" href="{{asset('assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.css')}}">
-<!-- Row Group CSS -->
-<link rel="stylesheet" href="{{asset('assets/vendor/libs/datatables-rowgroup-bs5/rowgroup.bootstrap5.css')}}">
 @endsection
 
 @section('vendor-script')
@@ -25,9 +23,6 @@
 <script src="{{asset('assets/vendor/libs/pdfmake/pdfmake.js')}}"></script>
 <script src="{{asset('assets/vendor/libs/datatables-buttons/buttons.html5.js')}}"></script>
 <script src="{{asset('assets/vendor/libs/datatables-buttons/buttons.print.js')}}"></script>
-<!-- Row Group JS -->
-<script src="{{asset('assets/vendor/libs/datatables-rowgroup/datatables.rowgroup.js')}}"></script>
-<script src="{{asset('assets/vendor/libs/datatables-rowgroup-bs5/rowgroup.bootstrap5.js')}}"></script>
 @endsection
 
 @section('page-script')
@@ -297,7 +292,7 @@
 <div class="card">
   <div class="card-header d-flex align-items-center justify-content-between pb-0">
     <h5 class="card-title">{{ lang('Management Employees') }}</h5>
-    <button class="btn-maritime">Add Data</button>
+    <a href="{{ route('data-pegawai.create') }}" class="btn-maritime">{{ lang('Add Data') }}</a>
   </div>
   <div class="card-body">
     <div class="row">
@@ -318,7 +313,7 @@
           <div class="col-12 col-sm-6 col-lg-4">
             <label for="activestatus" class="form-label">{{ lang('Active Status') }}</label>
             <select id="activestatus" name="activestatus" class="form-select">
-              <option value="">Select</option>
+              <option value="">{{ lang('Select') }}</option>
               <option value="1">{{ lang('Active') }}</option>
               <option value="0">{{ lang('Non Active') }}</option>
             </select>
