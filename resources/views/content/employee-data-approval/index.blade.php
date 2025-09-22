@@ -105,197 +105,371 @@
 
     // Handler modal reusable
     $(document).on("click", ".btn-detail", function () {
-        let id = $(this).data("id");
-        let apiDetail = $(this).data("detail-api");
-        let param = $(this).data("param-api") || "";
-        let type = ($(this).attr("data-type") || "").toLowerCase();
-        console.log(`Fetching detail for ID: ${id}, Param: ${param}, Type: ${type}, API Detail: ${apiDetail}`);
+      let id       = $(this).data("id");
+      let apiDetail = $(this).data("detail-api");
+      let apiDoc    = $(this).data("doc-api") || "";
+      let param     = $(this).data("param-api") || "";
+      let type      = ($(this).attr("data-type") || "").toLowerCase();
 
+      console.log(`Fetching detail for ID: ${id}, Param: ${param}, Type: ${type}, API Detail: ${apiDetail}`);
 
       let $modal = $("#employeeModal");
       $modal.modal("show");
       $modal.find(".modal-body").html("<div class='text-center text-muted'>Loading...</div>");
 
-      // Hit API sesuai tombol yg diklik
-      $.get(param ? (apiDetail + "/" + id + param) : (apiDetail + "/" + id))
-      .done(function (res) {
-        console.log("Detail response:", res);
-        let html = "";
-        const items = [].concat(res.Data || []); // pastikan array
+      // Fetch data utama
+      $.get(param ? `${apiDetail}/${id}${param}` : `${apiDetail}/${id}`)
+        .done(function (res) {
+          const items = [].concat(res.Data || []); // pastikan array
+          if (!items.length) {
+            $modal.find(".modal-body").html("<div class='text-muted'>No data available</div>");
+            return;
+          }
 
-        if (!items.length) {
-          $modal.find(".modal-body").html("<div class='text-muted'>No data available</div>");
-          return;
-        }
+          switch (type) {
+            case "education":
+              $.get(`${apiDoc}/${id}`)
+                .done(function (docRes) {
+                  const eduDocRes = [].concat(docRes.Data || []);
+                  $modal.find(".modal-body").html(renderEducation(items, eduDocRes));
+                })
+                .fail(() => {
+                  $modal.find(".modal-body").html("<div class='text-danger'>Failed to load documents</div>");
+                });
+              break;
 
-        switch (type) {
-          case 'education':
-            html = `
-              <h6>Education History</h6>
-              <div class="row g-3">
-                ${items.map(e => `
-                  <div class="col-12">
-                    <div class="card shadow-sm border">
-                      <div class="card-body d-flex justify-content-between align-items-center">
-                        <!-- Info bank di kiri -->
-                        <div>
-                          <p class="mb-1"><b>Education Category:</b> ${e.education_categories}</p>
-                          <p class="mb-1"><b>Educational Institution:</b> ${e.school_name}</p>
-                          <p class="mb-1"><b>Study Program:</b> ${e.program_name}</p>
-                          <p class="mb-1"><b>Final Score:</b> ${e.final_score}</p>
-                          <p class="mb-1"><b>Start Date:</b> ${e.start_date ? new Date(e.start_date.replace(' ', 'T')).toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric' }) : ''}</p>
-                          <p class="mb-1"><b>End Date:</b> ${e.end_date ? new Date(e.end_date.replace(' ', 'T')).toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric' }) : ''}</p>
-                          <p class="mb-1"><b>Academic Decree:</b> ${e.academic_title ? e.academic_title : ''}</p>
-                        </div>
+            case "marital":
+              $modal.find(".modal-body").html(renderMarital(items));
+              break;
 
-                        <!-- Tombol aksi di kanan -->
-                        <div class="ms-3">
-                          <button
-                            class="btn btn-sm btn-success btn-approval"
-                            data-id="${e.education_history_id}"
-                            data-status="1"
-                            data-api="/40efa6b2092e0a769d8692b400e47591"
-                            data-type="education"
-                            data-table="table-appr-education">
-                            Approve
-                          </button>
-                          <button
-                            class="btn btn-sm btn-danger btn-approval"
-                            data-id="${e.education_history_id}"
-                            data-status="0"
-                            data-api="/40efa6b2092e0a769d8692b400e47591"
-                            data-type="education"
-                            data-table="table-appr-education">
-                            Decline
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                `).join("")}
-              </div>
-            `;
-            break;
+            case "bank":
+              $modal.find(".modal-body").html(renderBank(items));
+              break;
 
-          case "marital":
-            html = `
-              <h6>Marital Detail</h6>
-              <div class="row g-3">
-                ${items.map(m => `
-                  <div class="col-12">
-                    <div class="card shadow-sm border">
-                      <div class="card-body d-flex justify-content-between align-items-center">
-                        <!-- Info bank di kiri -->
-                        <div>
-                          <p class="mb-1"><b>Marital Status:</b> ${m.marital_status}</p>
-                          <p class="mb-1"><b>Spouse Name:</b> ${m.spouse_name}</p>
-                            <p class="mb-1"><b>Date:</b> ${m.marital_status_time ? new Date(m.marital_status_time.replace(' ', 'T')).toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric' }) : ''}</p>
-                            <p class="mb-0"><b>Document:</b>
-                              ${m.document_url
-                                ? `<a href="${m.document_url}" target="_blank"><i class="fas fa-file-alt"></i> Document</a>`
-                                : 'Document not available'}
-                            </p>
-                        </div>
+            case "family":
+              $.get(`${apiDoc}/${id}`)
+                .done(function (docRes) {
+                  const famDocRes = [].concat(docRes.Data || []);
+                  $modal.find(".modal-body").html(renderFamily(items, famDocRes));
+                })
+                .fail(() => {
+                  $modal.find(".modal-body").html("<div class='text-danger'>Failed to load documents</div>");
+                });
+              break;
 
-                        <!-- Tombol aksi di kanan -->
-                        <div class="ms-3">
-                          <button
-                            class="btn btn-sm btn-success btn-approval"
-                            data-id="${m.employee_marital_id}"
-                            data-status="1"
-                            data-api="/9a8057936e47d8a04d1bc06055434212"
-                            data-type="marital"
-                            data-table="table-appr-marital">
-                            Approve
-                          </button>
-                          <button
-                            class="btn btn-sm btn-danger btn-approval"
-                            data-id="${m.employee_marital_id}"
-                            data-status="0"
-                            data-api="/9a8057936e47d8a04d1bc06055434212"
-                            data-type="marital"
-                            data-table="table-appr-marital">
-                            Decline
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                `).join("")}
-              </div>
-            `;
-            break;
-
-          case "bank":
-            html = `
-              <h6>Bank Detail</h6>
-              <div class="row g-3">
-                ${items.map(b => `
-                  <div class="col-12">
-                    <div class="card shadow-sm border">
-                      <div class="card-body d-flex justify-content-between align-items-center">
-                        <!-- Info bank di kiri -->
-                        <div>
-                          <p class="mb-1"><b>Bank:</b> ${b.bank_name}</p>
-                          <p class="mb-1"><b>Account Name:</b> ${b.account_name}</p>
-                          <p class="mb-1"><b>Account Number:</b> ${b.account_number}</p>
-                          <p class="mb-0"><b>Main Priority:</b> ${b.main_priority_status == 1 ? "Yes" : "No"}</p>
-                        </div>
-
-                        <!-- Tombol aksi di kanan -->
-                        <div class="ms-3">
-                          <button
-                            class="btn btn-sm btn-success btn-approval"
-                            data-id="${b.employee_bank_id}"
-                            data-status="1"
-                            data-api="/4f6a147213ad8e3368c9f049ca8bc024"
-                            data-type="bank"
-                            data-table="table-appr-bank">
-                            Approve
-                          </button>
-                          <button
-                            class="btn btn-sm btn-danger btn-approval"
-                            data-id="${b.employee_bank_id}"
-                            data-status="0"
-                            data-api="/4f6a147213ad8e3368c9f049ca8bc024"
-                            data-type="bank"
-                            data-table="table-appr-bank">
-                            Decline
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                `).join("")}
-              </div>
-            `;
-            break;
-
-          case "family":
-            html = `
-              <h6>Family Detail</h6>
-              <ul>
-                ${items.map(f => `
-                  <li>
-                    <b>Fullname:</b> ${f.fullname} <br>
-                    <b>Relation:</b> ${f.relation || "-"} <br>
-                    <b>Identity No:</b> ${f.identify_number}
-                  </li>
-                `).join("")}
-              </ul>
-            `;
-            break;
-
-          default:
-            html = `<pre>${JSON.stringify(items, null, 2)}</pre>`;
-        }
-
-        $modal.find(".modal-body").html(html);
-      })
-      .fail(function () {
-        $modal.find(".modal-body").html("<div class='text-danger'>Failed to load data</div>");
-      });
+            default:
+              $modal.find(".modal-body").html(`<pre>${JSON.stringify(items, null, 2)}</pre>`);
+          }
+        })
+        .fail(function () {
+          $modal.find(".modal-body").html("<div class='text-danger'>Failed to load data</div>");
+        });
     });
+
+    // ---------- RENDER FUNCTIONS ---------- //
+
+    function renderEducation(items, eduDocRes) {
+      return `
+        <h6>Education History</h6>
+        <div class="row g-3">
+          ${items.map(e => {
+            const eduDocs = eduDocRes.filter(d => d.education_id == e.education_history_id);
+
+            return `
+              <div class="col-12">
+                <div class="card p-3 mb-3">
+                  <div class="d-flex justify-content-between align-items-center mb-3">
+                    ${e.approval_status == null
+                      ? '<span class="badge bg-secondary">Pending</span>'
+                      : (e.approval_status == 1
+                          ? '<span class="badge bg-success">Approved</span>'
+                          : '<span class="badge bg-danger">Declined</span>')}
+                    <div>
+                      <button class="btn btn-sm btn-success btn-approval"
+                        data-id="${e.education_history_id}"
+                        data-status="1"
+                        data-api="/40efa6b2092e0a769d8692b400e47591"
+                        data-type="education"
+                        data-table="table-appr-education">
+                        <i class="fa-solid fa-check"></i>
+                      </button>
+                      <button class="btn btn-sm btn-danger btn-approval"
+                        data-id="${e.education_history_id}"
+                        data-status="0"
+                        data-api="/40efa6b2092e0a769d8692b400e47591"
+                        data-type="education"
+                        data-table="table-appr-education">
+                        <i class="fa-solid fa-x"></i>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="row mb-2">
+                    <div class="col-md-3 fw-bold">Education Category</div>
+                    <div class="col-md-3">${e.education_categories}</div>
+                    <div class="col-md-3 fw-bold">Educational Institution</div>
+                    <div class="col-md-3">${e.school_name}</div>
+                  </div>
+
+                  <div class="row mb-2">
+                    <div class="col-md-3 fw-bold">Study Program</div>
+                    <div class="col-md-3">${e.program_name}</div>
+                    <div class="col-md-3 fw-bold">Final Score</div>
+                    <div class="col-md-3">${e.final_score}</div>
+                  </div>
+
+                  <div class="row mb-2">
+                    <div class="col-md-3 fw-bold">Start Date</div>
+                    <div class="col-md-3">${formatDate(e.start_date)}</div>
+                    <div class="col-md-3 fw-bold">End Date</div>
+                    <div class="col-md-3">${formatDate(e.end_date)}</div>
+                  </div>
+
+                  <div class="row mb-2">
+                    <div class="col-md-3 fw-bold">Academic Degree</div>
+                    <div class="col-md-9">${e.academic_title || "-"}</div>
+                  </div>
+
+                  <div class="row mb-2">
+                    <div class="col-md-3 fw-bold">Document</div>
+                    <div class="col-md-9">
+                      ${eduDocs.length
+                        ? eduDocs.map(d => `
+                            <a href="${d.url}" target="_blank" class="d-block mb-1">
+                              <i class="fas fa-file-alt"></i> ${d.detail_name || "Document"}
+                            </a>
+                          `).join("")
+                        : "<span class='text-muted'>No document available</span>"}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
+    }
+
+    function renderMarital(items) {
+      return `
+        <h6>Marital Detail</h6>
+        <div class="row g-3">
+          ${items.map(m => `
+            <div class="col-12">
+              <div class="card p-3 mb-3">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                  ${m.approvement_status == null
+                    ? '<span class="badge bg-secondary">Pending</span>'
+                    : (m.approvement_status == 1
+                        ? '<span class="badge bg-success">Approved</span>'
+                        : '<span class="badge bg-danger">Declined</span>')}
+                  <div>
+                    <button class="btn btn-sm btn-success btn-approval"
+                      data-id="${m.employee_marital_id}"
+                      data-status="1"
+                      data-api="/9a8057936e47d8a04d1bc06055434212"
+                      data-type="marital"
+                      data-table="table-appr-marital">
+                      <i class="fa-solid fa-check"></i>
+                    </button>
+                    <button class="btn btn-sm btn-danger btn-approval"
+                      data-id="${m.employee_marital_id}"
+                      data-status="0"
+                      data-api="/9a8057936e47d8a04d1bc06055434212"
+                      data-type="marital"
+                      data-table="table-appr-marital">
+                      <i class="fa-solid fa-x"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Row 1 -->
+                <div class="row mb-2">
+                  <div class="col-md-3 fw-bold">Marital Status</div>
+                  <div class="col-md-3">${m.marital_status || "-"}</div>
+                  <div class="col-md-3 fw-bold">Spouse Name</div>
+                  <div class="col-md-3">${m.spouse_name || "-"}</div>
+                </div>
+
+                <!-- Row 2 -->
+                <div class="row mb-2">
+                  <div class="col-md-3 fw-bold">Date</div>
+                  <div class="col-md-3">
+                    ${m.marital_status_time
+                      ? formatDate(m.marital_status_time)
+                      : "-"}
+                  </div>
+                </div>
+
+                <!-- Row 3 (Document) -->
+                <div class="row mb-2">
+                  <div class="col-md-3 fw-bold">Document</div>
+                  <div class="col-md-9">
+                    ${m.document_url
+                      ? `<a href="${m.document_url}" target="_blank">
+                          <i class="fas fa-file-alt"></i> Document
+                        </a>`
+                      : "<span class='text-muted'>No document available</span>"}
+                  </div>
+                </div>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function renderBank(items) {
+      return `
+        <h6>Bank Detail</h6>
+        <div class="row g-3">
+          ${items.map(b => `
+            <div class="col-12">
+              <div class="card p-3 mb-3">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                  ${b.approvement_status == null
+                    ? '<span class="badge bg-secondary">Pending</span>'
+                    : (b.approvement_status == 1
+                        ? '<span class="badge bg-success">Approved</span>'
+                        : '<span class="badge bg-danger">Declined</span>')}
+                  <div>
+                    <button class="btn btn-sm btn-success btn-approval"
+                      data-id="${b.employee_bank_id}"
+                      data-status="1"
+                      data-api="/4f6a147213ad8e3368c9f049ca8bc024"
+                      data-type="bank"
+                      data-table="table-appr-bank">
+                      <i class="fa-solid fa-check"></i>
+                    </button>
+                    <button class="btn btn-sm btn-danger btn-approval"
+                      data-id="${b.employee_bank_id}"
+                      data-status="0"
+                      data-api="/4f6a147213ad8e3368c9f049ca8bc024"
+                      data-type="bank"
+                      data-table="table-appr-bank">
+                      <i class="fa-solid fa-x"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Row 1 -->
+                <div class="row mb-2">
+                  <div class="col-md-3 fw-bold">Bank Name</div>
+                  <div class="col-md-3">${b.bank_name || "-"}</div>
+                  <div class="col-md-3 fw-bold">Account Number</div>
+                  <div class="col-md-3">${b.account_number || "-"}</div>
+                </div>
+
+                <!-- Row 2 -->
+                <div class="row mb-2">
+                  <div class="col-md-3 fw-bold">Owner Name</div>
+                  <div class="col-md-3">${b.account_name || "-"}</div>
+                  <div class="col-md-3 fw-bold">Is this the main account for institutional affairs?</div>
+                  <div class="col-md-3">${b.main_priority_status ? "Yes" : "No"}</div>
+                </div>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function renderFamily(items, famDocRes) {
+      return `
+      <h6>Family Detail</h6>
+      <div class="row g-3">
+        ${items.map(f => {
+            const famDocs = famDocRes.filter(d => d.family_id == f.employee_family_id);
+            return `
+              <div class="col-12">
+                <div class="card p-3 mb-3">
+                  <!-- Status & Action -->
+                  <div class="d-flex justify-content-between align-items-center mb-3">
+                    ${f.status_persetujuan == null
+                      ? '<span class="badge bg-secondary">Pending</span>'
+                      : (f.status_persetujuan == 1
+                          ? '<span class="badge bg-success">Approved</span>'
+                          : '<span class="badge bg-danger">Declined</span>')}
+                    <div>
+                      <button class="btn btn-sm btn-success btn-approval"
+                        data-id="${f.employee_family_id}"
+                        data-status="1"
+                        data-api="/221ba0ae06ab005525d6d078a6f306a1"
+                        data-type="family"
+                        data-table="table-appr-family">
+                        <i class="fa-solid fa-check"></i>
+                      </button>
+                      <button class="btn btn-sm btn-danger btn-approval"
+                        data-id="${f.employee_family_id}"
+                        data-status="0"
+                        data-api="/221ba0ae06ab005525d6d078a6f306a1"
+                        data-type="family"
+                        data-table="table-appr-family">
+                        <i class="fa-solid fa-x"></i>
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Row 1 -->
+                  <div class="row mb-2">
+                    <div class="col-md-3 fw-bold">Family Status</div>
+                    <div class="col-md-3">${f.relations || "-"}</div>
+                    <div class="col-md-3 fw-bold">Identity Card</div>
+                    <div class="col-md-3">${f.identity_number || "-"}</div>
+                  </div>
+
+                  <!-- Row 2 -->
+                  <div class="row mb-2">
+                    <div class="col-md-3 fw-bold">Full Name</div>
+                    <div class="col-md-3">${f.fullname_family || "-"}</div>
+                    <div class="col-md-3 fw-bold">Birthplace</div>
+                    <div class="col-md-3">${f.birth_place || "-"}</div>
+                  </div>
+
+                  <!-- Row 3 -->
+                  <div class="row mb-2">
+                    <div class="col-md-3 fw-bold">Date of Birth</div>
+                    <div class="col-md-3">
+                      ${f.birth_date
+                        ? new Date(f.birth_date).toLocaleDateString("en-GB", { day: "2-digit", month: "long", year: "numeric" })
+                        : "-"}
+                    </div>
+                    <div class="col-md-3 fw-bold">Gender</div>
+                    <div class="col-md-3">${f.gender || "-"}</div>
+                  </div>
+
+                  <!-- Row 4 -->
+                  <div class="row mb-2">
+                    <div class="col-md-3 fw-bold">Age</div>
+                    <div class="col-md-3">${f.usia || "-"}</div>
+                    <div class="col-md-3 fw-bold">Living Status</div>
+                    <div class="col-md-3">${f.living_status ? "ALIVE" : "DEAD"}</div>
+                  </div>
+
+                  <div class="row mb-2">
+                    <div class="col-md-3 fw-bold">Document</div>
+                    <div class="col-md-9">
+                      ${famDocs.length ? famDocs.map(d =>
+                      `<a href="${d.url}" target="_blank" class="d-block mb-1">
+                          <i class="fas fa-file-alt"></i> ${d.detail_name || "Document"}
+                        </a>
+                      `).join("")
+                      : "<span class='text-muted'>No document available</span>"}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join("")}
+      `;
+    }
+
+function formatDate(dateStr) {
+  if (!dateStr) return "";
+  return new Date(dateStr.replace(" ", "T"))
+    .toLocaleDateString("en-GB", { day: "2-digit", month: "long", year: "numeric" });
+}
+
 
     $(document).on("click", ".btn-approval", function () {
       let $btn    = $(this);
@@ -343,7 +517,7 @@
     loadApprovalData('#table-appr-education', apiUrl + '/f86412702842aef491ddbe6614ba075a', apiUrl + '/2e029f22248e8141d6cdb669198d51be','/0/0/0/null', apiUrl + '/4d445686022c1896439b81fd6fb2a6c5', 'education');
     loadApprovalData('#table-appr-bank', apiUrl + '/b0112fd8319adb32dd627a46f272eca9/0', apiUrl + '/149662757a4ffa04448303b4b4715ede', null, null,  'bank');
     loadApprovalData('#table-appr-marital', apiUrl + '/0a82b6c39cdebe530c570701b3276847', apiUrl + '/ce615625f27ad8a56a45037ab2364141' , null, null, 'marital');
-    loadApprovalData('#table-appr-family', apiUrl + '/faf1eab46f1bca6cd4e5e301003a0196', apiUrl + '/5e6349f1b583f0b529f1a466faca7175', null, null, 'family');
+    loadApprovalData('#table-appr-family', apiUrl + '/faf1eab46f1bca6cd4e5e301003a0196', apiUrl + '/9a01bca1e20f48f736f8238943518334', '/0/null', apiUrl + '/5e6349f1b583f0b529f1a466faca7175', 'family');
   });
 </script>
 @endsection
@@ -461,7 +635,7 @@
 
 <!-- Employee Detail Modal -->
 <div class="modal fade" id="employeeModal" tabindex="-1">
-  <div class="modal-dialog modal-lg">
+  <div class="modal-dialog modal-xl">
     <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title">Employee Detail</h5>
