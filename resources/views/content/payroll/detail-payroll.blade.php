@@ -280,16 +280,47 @@
             }
           });
 
-          // 🔹 Kalau sudah ada datatable, hancurkan dulu FixedColumns & DataTable
+          // ===== safe destroy existing table + fixedColumns =====
           if ($.fn.DataTable.isDataTable('.datatables-basic')) {
-            if (dt_fixedColumns) {
-              dt_fixedColumns.destroy();
-              dt_fixedColumns = null;
+            // Try to destroy FixedColumns in several safe ways
+            try {
+              // 1) If we kept the instance in dt_fixedColumns and it has destroy()
+              if (dt_fixedColumns && typeof dt_fixedColumns.destroy === 'function') {
+                dt_fixedColumns.destroy();
+              } else {
+                // 2) Try to get FixedColumns from the existing DataTable API
+                let existingTable = $('.datatables-basic').DataTable();
+                if (existingTable && typeof existingTable.fixedColumns === 'function') {
+                  let fc = existingTable.fixedColumns();
+                  if (fc && typeof fc.destroy === 'function') {
+                    fc.destroy();
+                  }
+                }
+              }
+            } catch (err) {
+              console.warn('FixedColumns destroy error:', err);
             }
-            dt_basic.destroy();
+
+            // Destroy the DataTable instance safely
+            try {
+              let existingTable = $('.datatables-basic').DataTable();
+              if (existingTable && typeof existingTable.destroy === 'function') {
+                // pass true to remove table elements from DOM if you want
+                existingTable.destroy(true);
+              }
+            } catch (err) {
+              console.warn('DataTable destroy error:', err);
+            }
+
+            // remove old DOM and recreate placeholder
             $('.datatables-basic').remove();
             $('.card-datatable').append('<table class="datatables-basic table table-bordered" style="width:100%"></table>');
+
+            // clear our references
+            dt_basic = null;
+            dt_fixedColumns = null;
           }
+
 
           // Inisialisasi ulang
           dt_basic = $('.datatables-basic').DataTable({
