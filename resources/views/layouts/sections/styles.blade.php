@@ -135,6 +135,11 @@
         color: white;
     }
 
+    .bg-maritime {
+        background-color: #003B5C;
+        color: white;
+    }
+
     .table-maritime {
       width: 100%;
       border-collapse: collapse;

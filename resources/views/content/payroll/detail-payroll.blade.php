@@ -5,25 +5,346 @@
 @section('vendor-style')
 <link rel="stylesheet" href="{{ asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.css') }}">
 <link rel="stylesheet" href="{{asset('assets/vendor/libs/select2/select2.css')}}" />
-<link rel="stylesheet" href="{{ asset('assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
+<link rel="stylesheet" href="{{asset('assets/vendor/libs/datatables-bs5/datatables.bootstrap5.css')}}">
+<link rel="stylesheet" href="{{asset('assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.css')}}">
+<link rel="stylesheet" href="{{asset('assets/vendor/libs/datatables-checkboxes-jquery/datatables.checkboxes.css')}}">
+<link rel="stylesheet" href="{{asset('assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.css')}}">
+<link rel="stylesheet" href="{{asset('assets/vendor/libs/datatables-fixedcolumns-bs5/fixedColumns.bootstrap5.css')}}">
 @endsection
 
 @section('vendor-script')
 <script src="{{ asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.js') }}"></script>
 <script src="{{asset('assets/vendor/libs/select2/select2.js')}}"></script>
-<script src="{{ asset('assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
-@endsection
-
-@section('page-style')
-
+<script src="{{asset('assets/vendor/libs/datatables/jquery.dataTables.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/datatables-bs5/datatables-bootstrap5.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/datatables-responsive/datatables.responsive.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/datatables-checkboxes-jquery/datatables.checkboxes.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/datatables-buttons/datatables-buttons.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/jszip/jszip.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/pdfmake/pdfmake.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/datatables-buttons/buttons.html5.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/datatables-buttons/buttons.print.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/datatables-fixedcolumns/dataTables.fixedColumns.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/datatables-fixedcolumns-bs5/fixedColumns.bootstrap5.js')}}"></script>
 @endsection
 
 @section('page-script')
-@include('content.payroll.scripts')
 <script>
-  $('document').ready(function(){
+  $(document).ready(function(){
     ajax_remove('.remove', response => location.reload());
     ajax_remove('.remove-periode', response => location.href = baseUrl + '/pengaturan-penggajian');
+
+    function showLoading() {
+      $('#loadingOverlay').fadeIn(200);
+    }
+
+    function hideLoading() {
+      $('#loadingOverlay').fadeOut(200);
+    }
+
+    let periodeId = window.location.pathname.split('/').pop();
+
+
+    let dt_basic;
+    let dt_fixedColumns;
+
+    // Helper cari array gaji terbanyak
+    function getMaxGajiColumns(payrolls) {
+      let gajiMap = {};
+      payrolls.forEach(row => {
+        if (Array.isArray(row.gaji)) {
+          row.gaji.forEach(g => {
+            gajiMap[g.keterangan] = true;
+          });
+        }
+      });
+      return Object.keys(gajiMap);
+    }
+
+    // 🔹 function load data dari API
+    function loadPayrolls() {
+      showLoading();
+      $.ajax({
+        url: apiUrl + '/penggajian?' +
+          'include=verify_by,update_by.periode_penggajian,' +
+          'gaji,user.mapping_employee_user.employee.employment_status_history,' +
+          'user.mapping_employee_user.employee.position_history.position' +
+          '&filters[periode_penggajian_id]=' + periodeId +
+          '&get_all=true',
+        type: 'GET',
+        dataType: 'json',
+        success: function(response) {
+          hideLoading();
+          const payrolls = response.data;
+          const gajiColumns = getMaxGajiColumns(payrolls);
+          console.log('Gaji Columns:', gajiColumns);
+          console.log('Payrolls:', payrolls);
+
+          // Cek apakah semua payroll status = 1
+          let semuaApproved = payrolls.length > 0 && payrolls.every(p => p.status == 1);
+
+          if (semuaApproved) {
+            // munculkan tombol approve periode
+            if ($('#approvePeriodeBtn').length === 0) {
+              $('.card-datatable').prepend(`
+                <div class="mb-2">
+                  <button id="approvePeriodeBtn" class="btn btn-primary">
+                    Approve Periode Penggajian
+                  </button>
+                </div>
+              `);
+            }
+          } else {
+            $('#approvePeriodeBtn').remove();
+          }
+
+          let columns = [];
+          columns.push({
+            data: null,
+            title: '{{ lang('Employee') }}',
+            width: '240px',
+            render: function (data, type, row) {
+              let name = row.nama || '-';
+              let gol = row.golongan || '-';
+              let jab = row.jabatan || '-';
+              let nrp = row.nrp || '-';
+              let createdBy = row.created_by_name || '-';
+              let verifiedBy = row.verified_by_name || '-';
+              let updatedBy = row.updated_by_name || '-';
+              let signedBy = row.signed_by_name || '-';
+              let total = 0;
+              (row.gaji || []).forEach(g => {
+              let val = Math.floor(parseFloat(g.nominal || 0));
+              if (g.tipe_gaji_id == 1) {
+                total += val;
+              } else if (g.tipe_gaji_id == 2) {
+                total -= val;
+              }
+              });
+              let totalRupiah = 'Rp ' + total.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+                // Compose PDF URL from env
+                let awsEndpoint = '{{ env('AWS_ENDPOINT') }}';
+                let awsBucket = '{{ env('AWS_BUCKET') }}';
+                let urlPdf = row.url_pdf
+                ? `<a href="${awsEndpoint}/${awsBucket}/${row.url_pdf}" data-fancybox data-caption="PDF" target="_blank">PDF</a>`
+                : '-';
+
+              // Modal trigger
+              let modalId = `payroll-info-${row.id}`;
+              let html = `
+              <div style="min-width:220px;white-space:normal;">
+                <a href="javascript:void(0);" class="fw-bold text-primary" data-bs-toggle="modal" data-bs-target="#${modalId}">
+                ${name}
+                </a>
+                <span class="badge bg-success">${gol}</span><br>
+                <small>${jab}</small>
+              </div>
+              <div class="modal fade" id="${modalId}" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                  <div class="modal-header">
+                  <h5 class="modal-title">{{ lang('Payroll Detail') }}</h5>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                  </div>
+                  <div class="modal-body">
+                  <table class="table table-sm">
+                    <tr><th>{{ lang('Name') }}</th><td>${name}</td></tr>
+                    <tr><th>NRP</th><td>${nrp}</td></tr>
+                    <tr><th>{{ lang('Position') }}</th><td>${jab}</td></tr>
+                    <tr><th>{{ lang('Rank') }}</th><td>${gol}</td></tr>
+                    <tr><th>{{ lang('Created By') }}</th><td>${createdBy}</td></tr>
+                    <tr><th>{{ lang('Verified By') }}</th><td>${verifiedBy}</td></tr>
+                    <tr><th>{{ lang('Updated By') }}</th><td>${updatedBy}</td></tr>
+                    <tr><th>{{ lang('Signed By') }}</th><td>${signedBy}</td></tr>
+                    <tr><th>{{ lang('Total Salary') }}</th><td>${totalRupiah}</td></tr>
+                    <tr><th>PDF</th><td>${urlPdf}</td></tr>
+                  </table>
+                  </div>
+                </div>
+                </div>
+              </div>
+              `;
+              return html;
+            }
+          });
+
+          // Kolom gaji dinamis (berdasarkan keterangan)
+          gajiColumns.forEach(ket => {
+            columns.push({
+              data: null,
+              title: ket,
+              width: '120px',
+              render: function (data, type, row) {
+                let gaji = (row.gaji || []).find(g => g.keterangan === ket);
+                let nominal = gaji ? gaji.nominal : '0.00';
+                let tipe = gaji ? gaji.tipe_gaji_id : '1';
+
+                // Helper format rupiah
+                function formatRupiahInput(angka) {
+                  if (!angka) return '0';
+                  let num = Math.floor(parseFloat(angka)); // pastikan angka bulat
+                  return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+                }
+                function formatRupiah(angka) {
+                  angka = angka || 0;
+                  let num = Math.floor(parseFloat(angka));
+                  return 'Rp ' + num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+                }
+
+                // Buat class unik
+                function slug(str) {
+                  return str.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+                }
+                let classUnik = `input-gaji-${slug(ket)}-${row.id}`;
+
+                if (tipe == '1') {
+                  // Value input tetap angka asli (tanpa format)
+                  let val = nominal ? Math.floor(parseFloat(nominal)) : 0;
+                  let displayVal = formatRupiahInput(val);
+                  return `<div style="display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:100px;">
+                    <input
+                      type="text"
+                      class="form-control form-control-sm edit-gaji text-end"
+                      value="${val}"
+                      autocomplete="off"
+                      data-id="${gaji ? gaji.id : ''}"
+                      data-penggajian_id="${row.id}"
+                      data-name="${ket}"
+                      data-tipe_gaji_id="${tipe}"
+                      data-persentase="${gaji ? gaji.persentase_gaji || 0 : 0}"
+                      oninput="this.value=this.value.replace(/[^\\d]/g,'');"
+                    >
+                    <small class="text-muted preview">${displayVal}</small>
+                  </div>`;
+                } else {
+                  return `<span style="min-width:100px;display:inline-block;">${formatRupiah(nominal)}</span>`;
+                }
+              }
+            });
+          });
+
+          // Tambah kolom TOTAL
+          columns.push({
+            data: null,
+            title: 'Total',
+            name: 'Total',   // <= ini penting
+            width: '150px',
+            render: function (data, type, row) {
+              let total = 0;
+              (row.gaji || []).forEach(g => {
+                let val = Math.floor(parseFloat(g.nominal || 0));
+                if (g.tipe_gaji_id == 1) {
+                  total += val;
+                } else if (g.tipe_gaji_id == 2) {
+                  total -= val;
+                }
+              });
+
+              return `<span style="font-weight:bold;">Rp ${total.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".")}</span>`;
+            }
+          });
+
+
+          // Kolom Status
+          columns.push({
+            data: 'status_display',
+            title: '{{ lang('Status') }}',
+            orderable: false,
+            render: function(data, type, row) {
+              return row.status_display || '-';
+            }
+          });
+
+          // Kolom Aksi
+          columns.push({
+            data: null,
+            title: '{{ lang('Action') }}',
+            orderable: false,
+            width: '100px',
+            render: function (data, type, row) {
+              let status = row.status || 0;
+              let btnClass = status == 1 ? 'text-warning' : 'text-success';
+              let btnIcon = status == 1 ? 'fa-solid fa-circle-check' : 'fa-solid fa-check';
+
+              return `
+                <button
+                  class="btn approve-payroll px-2"
+                  data-id="${row.id}"
+                  data-user="${row.user_id}"
+                  data-periode="${row.periode_penggajian_id}">
+                  <i class="${btnClass} ${btnIcon}"></i>
+                </button>
+              `;
+            }
+          });
+
+          // 🔹 Kalau sudah ada datatable, hancurkan dulu FixedColumns & DataTable
+          if ($.fn.DataTable.isDataTable('.datatables-basic')) {
+            if (dt_fixedColumns) {
+              dt_fixedColumns.destroy();
+              dt_fixedColumns = null;
+            }
+            dt_basic.destroy();
+            $('.datatables-basic').remove();
+            $('.card-datatable').append('<table class="datatables-basic table table-bordered" style="width:100%"></table>');
+          }
+
+          // Inisialisasi ulang
+          dt_basic = $('.datatables-basic').DataTable({
+            autoWidth: true,
+            scrollX: true,
+            data: payrolls,
+            columns: columns,
+            pageLength: 5,
+            lengthMenu: [
+              [5, 20, 30, 40, 100, -1],  // -1 artinya 'All'
+              [5, 20, 30, 40,100, 'All']
+            ],
+            headerCallback: function (thead) {
+              $(thead).find('th').eq(columns.length - 1).css({
+                "background-color": "#003B5C",
+                "color": "white"
+              });
+            }
+          });
+
+          // Handler klik tombol ubah status
+          $(document).off('click', '.approve-payroll').on('click', '.approve-payroll', function() {
+            let id = $(this).data('id');
+            let user = $(this).data('user');
+            let periode = $(this).data('periode');
+
+            $.ajax({
+              url: apiUrl + '/penggajian',
+              type: 'POST',
+              data: {
+                id: id,
+                periode_penggajian_id: periode,
+                user_id: user,
+                status: 1
+              },
+              success: function(res) {
+                toastr.success(res.message);
+                loadPayrolls(); // reload datatable
+              },
+              error: function() {
+                toastr.error('Gagal update status payroll');
+              }
+            });
+          });
+
+
+          // 🔹 attach FixedColumns hanya sekali
+          dt_fixedColumns = new $.fn.dataTable.FixedColumns(dt_basic, {
+            leftColumns: 1
+          });
+        }
+      });
+    }
+
+    loadPayrolls();
 
     $('.add-employee').click(function(){
       $('#nonEmployment').modal('show');
@@ -102,6 +423,76 @@
           }
       })
     }));
+
+    // Edit Gaji
+    $(document).on('change', '.edit-gaji', function (e) {
+      e.preventDefault();
+      let input = $(this);
+
+      const formData = new FormData();
+      formData.append('id', input.data('id'));
+      formData.append('penggajian_id', input.data('penggajian_id'));
+      formData.append('nama', input.data('name'));
+      formData.append('tipe_gaji_id', input.data('tipe_gaji_id'));
+      formData.append('persentase_gaji', input.data('persentase'));
+      formData.append('nominal', input.val().replace(/\./g, ''));
+
+      $.ajax({
+        url: apiUrl + '/gaji',
+        type: 'POST',
+        data: formData,
+        contentType: false,
+        processData: false,
+        success: function (response) {
+          toastr.success(response.message);
+
+          // 🔹 Update preview angka di sebelah input
+          let val = parseInt(input.val() || 0, 10);
+          input.siblings('.preview').text(
+            val.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".")
+          );
+
+          // 🔹 Hitung ulang total di baris ini
+          let row = input.closest('tr'); // row HTML
+          let total = 0;
+
+          row.find('.edit-gaji').each(function () {
+            let nominal = parseInt($(this).val() || 0, 10);
+            let tipe = $(this).data('tipe_gaji_id');
+            if (tipe == 1) {
+              total += nominal;
+            } else if (tipe == 2) {
+              total -= nominal;
+            }
+          });
+
+          // 🔹 Update kolom Total (pakai DataTables API)
+          let table = $('#example').DataTable();
+          let cell = table.cell(row, table.column('Total:name').index());
+          cell.data(`<span style="font-weight:bold;">Rp ${total.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".")}</span>`).draw(false);
+        },
+        error: function (response) {
+          toastr.error(JSON.parse(response.responseText).message);
+        }
+      });
+    });
+
+    // Approve Periode Penggajian
+    $(document).off('click', '#approvePeriodeBtn').on('click', '#approvePeriodeBtn', function() {
+      $.ajax({
+        url: apiUrl + '/periode-penggajian/' + periodeId,
+        type: 'PUT',
+        data: { status: 1 },
+        success: function(res) {
+          toastr.success('Periode penggajian berhasil diapprove');
+          loadPayrolls();
+        },
+        error: function(err) {
+          toastr.error('Gagal approve periode penggajian');
+        }
+      });
+    });
+
 
     $('#formPeriode').submit(function(e){
       e.preventDefault();
@@ -269,29 +660,6 @@
       });
     });
 
-    $('.approve-payroll').click(function(){
-      let id = $(this).data('id');
-      let user = $(this).data('user');
-      let periode = $(this).data('periode');
-      $.ajax({
-        url: apiUrl + '/penggajian',
-        type: 'POST',
-        data: {
-          id: id,
-          periode_penggajian_id: periode,
-          user_id: user,
-          status: 1
-        },
-        success: function(){
-          toastr.success('Success', 'Approve Payroll');
-          location.reload();
-        },
-        error: function(){
-          toastr.error('Error', 'Approve Payroll');
-        }
-      });
-    });
-
     $('#approve-periode').click(function(){
       let id = $(this).data('id');
       let periode = $(this).data('periode');
@@ -342,9 +710,8 @@
       <h5 class="card-title">{{ lang('Detail Payroll ') . date('F Y', strtotime($periode_penggajian->jadwal_pembayaran)) }}</h5>
     </div>
     <div class="{{ $periode_penggajian->status > 2 && $periode_penggajian->status < 6 ? 'd-none' : '' }}">
-      <button class="btn btn-primary btn-sm add-periode-employees" data-bs-toggle="modal" data-bs-target="#periodeEmployeeModal">{{ lang('Add Bulk Employees').' in '.lang('Periode') }}</button>
+      <button class="btn btn-primary btn-sm add-periode-employees" data-bs-toggle="modal" data-bs-target="#periodeEmployeeModal">{{ lang('Add Employees') }}</button>
       <button class="btn btn-sm btn-secondary add-employee" data-id_periode="{{ $periode_penggajian->id }}" data-bs-toggle="tooltip" title="Untuk Non Pegawai UIII">{{ lang('Add Non-employee') }}</button>
-      {{-- <button class="btn btn-danger btn-sm remove-periode" data-bs-toggle="modal" data-url="{{ api_url('/periode-penggajian/' . $periode_penggajian->id) }}">{{ lang('Delete Periode') }}</button> --}}
     </div>
   </div>
   <div class="card-body">
@@ -374,14 +741,14 @@
     <div class="accordion my-2 accordion-header-primary border-1" id="accordionStyle1">
       <div class="accordion-item card border-danger border-1">
         <h2 class="accordion-header">
-          <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordionStyle1-2" aria-expanded="false">
+          <button type="button" class="accordion-button" data-bs-toggle="collapse" data-bs-target="#accordionStyle1-2" aria-expanded="false">
             {{ lang('Decline Histories') }}
           </button>
         </h2>
         <div id="accordionStyle1-2" class="accordion-collapse collapse" data-bs-parent="#accordionStyle1">
           <div class="accordion-body table-responsive pb-0 px-0">
             <table class="table table-bordered">
-              <thead class="table-dark text-center">
+              <thead class="table-maritime text-center">
                 <tr>
                   <th>{{ lang('Reason') }}</th>
                   <th>{{ lang('Created By') }}</th>
@@ -403,106 +770,17 @@
       </div>
     </div>
     @endif
-    <div class="d-flex justify-content-end">
-      <div>
-        <form autocomplete="off">
-          <div class="input-group">
-            <select class="form-select" name="status">
-              <option value="">{{ lang('Select Status') }}</option>
-              <option value="0" {{ request('status') == 0 ? 'selected' : '' }}>{{ lang('Draft') }}</option>
-              <option value="1" {{ request('status') == 1 ? 'selected' : '' }}>{{ lang('Submitted') }}</option>
-              <option value="2" {{ request('status') == 2 ? 'selected' : '' }}>{{ lang('Validation Complete') }}</option>
-              <option value="3" {{ request('status') == 3 ? 'selected' : '' }}>{{ lang('Need Revision') }}</option>
-              <option value="4" {{ request('status') == 4 ? 'selected' : '' }}>{{ lang('Processing Tax') }}</option>
-              <option value="5" {{ request('status') == 5 ? 'selected' : '' }}>{{ lang('Tax Complete') }}</option>
-              <option value="6" {{ request('status') == 6 ? 'selected' : '' }}>{{ lang('Signed') }}</option>
-            </select>
-            <input class="form-control" type="search" name="nama" value="{{ request('nama') }}" placeholder="Employee Name">
-            <button class="btn btn-outline-secondary" type="submit"><i class="fa-solid fa-magnifying-glass"></i></button>
-            @if($periode_penggajian->status == 0 || $periode_penggajian->status == 8)
-            <button type="button" class="btn btn-success {{ $periode_emp == $payroll_approve ? '' : 'disabled' }}" id="approve-periode" data-id="{{ $periode_penggajian->id }}" data-status="{{ $periode_penggajian->status }}" data-periode="{{ $periode_penggajian->periode }}" data-bs-toggle="tooltip" title="Approve Periode"><i class="fa-solid fa-check"></i></button>
-            @endif
-          </div>
-        </form>
-      </div>
-    </div>
-  </div>
-  <div class="card-datatable">
-    <div class="table-responsive">
-      <table class="table table-sm table-hover table-striped table-bordered">
-        <thead class="table-dark">
-          <tr>
-            <th>{{ lang('No') }}</th>
-            <th style="width: 23%">{{ lang('Employee') }}</th>
-            <th>{{ lang('Work').' '.lang('Start').' '.lang('Date') }}</th>
-            <th>{{ lang('Periode').' '.lang('Employment') }}</th>
-            <th>{{ lang('Basic').' '.lang('Salary') }}</th>
-            <th>{{ lang('Created').' '.lang('By') }}</th>
-            <th>{{ lang('Verified').' '.lang('By') }}</th>
-            <th>{{ lang('Updated').' '.lang('By') }}</th>
-            <th style="width: 5%">{{ lang('Status') }}</th>
-            <th>{{ lang('Action') }}</th>
-          </tr>
+    <div class="card-datatable pt-0">
+      <table class="datatables-basic table table-bordered" style="width:100%">
+        <thead class="table-maritime">
         </thead>
-        <tbody>
-          @foreach ($response->data as $item)
-          @php
-            $work_start_date = null;
-            if ($item->user?->mapping_employee_user?->employee?->work_start_date) {
-              $work_start_date = Carbon\Carbon::parse($item->user->mapping_employee_user->employee->work_start_date)->diff(Carbon\Carbon::now());
-            }
-          @endphp
-          <tr>
-            <td class="text-center">{{ no($response,$loop) }}</td>
-            <td>
-              <div class="d-flex align-items-center">
-                @if ($item->user?->mapping_employee_user?->employee?->identity_card_number)
-                <a href="{{ route('data-pegawai.edit', $item->user->mapping_employee_user->employee->identity_card_number) }}" target="_blank">
-                  {{ \Illuminate\Support\Str::words($item->nama, 3, '...') }}<br>
-                </a>
-                @else
-                {{ \Illuminate\Support\Str::words($item->nama, 3, '...') }}<br>
-                @endif
-                @if ($item->user?->mapping_employee_user?->employee?->identity_card_number)
-                <a href="{{ route('employment-status.detail-status', $item->user->mapping_employee_user->employee->identity_card_number) }}" target="_blank">
-                  <span class="badge bg-info mx-1">{{ $item->golongan }}</span><br>
-                </a>
-                @else
-                <span class="badge bg-info mx-1">{{ $item->golongan }}</span><br>
-                @endif
-              </div>
-            </td>
-            <td>{{ date('d-m-y', strtotime($item?->user?->mapping_employee_user?->employee?->work_start_date ?? '')) }}</td>
-            <td>{{ $work_start_date?->y .' '.lang('Year') }}  {{ $work_start_date?->m .' '.lang('Month') }}</td>
-            <td>
-              @foreach ($item->gaji as $gaji)
-                @if ($gaji->nama == 'Gaji Pokok')
-                {{ number_format($gaji->nominal, 0, ',', '.') }}
-                @endif
-              @endforeach
-            </td>
-            <td>{{ $item->create_by->nick_name ?? '-' }}</td>
-            <td>{{ $item->verify_by->nick_name ?? '-' }}</td>
-            <td>{{ $item->update_by->nick_name ?? '-' }}</td>
-            <td class="text-center">{!! $item->status_display !!}</td>
-            <td>
-              <button class="btn approve-payroll px-2" data-id="{{ $item->id }}" data-user="{{ $item->user_id }}" data-periode="{{ $item->periode_penggajian_id }}"><i class="text-success fa-solid fa-check"></i></button>
-              <a class="btn px-1" data-bs-toggle="tooltip" title="{{ lang('Detail Salary Component') }}" href="{{ route('payroll.detail-component-employee', $item->id) }}" {{ $item->status == 2 || $item->status > 3 && $item->status < 8 ? 'disabled' : '' }}><i class="text-info fa-solid fa-circle-info"></i></a>
-              <button class="btn px-2 remove" data-url="{{ api_url('/penggajian/' . $item->id) }}" data-bs-toggle="tooltip" title="{{ lang('Delete employee in periode') }}" {{ in_array($item->status, [0, 1]) ? '' : 'disabled' }}><i class="text-danger fa-solid fa-trash"></i></button>
-            </td>
-          </tr>
-          @endforeach
-        </tbody>
       </table>
     </div>
   </div>
-  <div class="card-footer">
-    @include('_partials.pagination', ['paginator' => $response])
-  </div>
 </div>
 
+@foreach ($periode_penggajian->log_generate as $log_generate)
 <div class="accordion mt-3" id="accordionExample">
-  @forelse ($periode_penggajian->log_generate as $log_generate)
   <div class="card accordion-item">
     <h2 class="accordion-header" id="headingTwo">
       <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordion{{ $log_generate->id }}" aria-expanded="false" aria-controls="accordion{{ $log_generate->id }}">
@@ -544,14 +822,8 @@
       </div>
     </div>
   </div>
-  @empty
-  <div class="card">
-    <div class="card-body">
-      <p class="text-center">{{ lang('No data Available') }}</p>
-    </div>
-  </div>
-  @endforelse
 </div>
+@endforeach
 
 @include('content.payroll.modals.non-employment')
 
@@ -605,5 +877,14 @@
             </div>
         </div>
     </div>
+</div>
+
+<!-- Loading overlay -->
+<div id="loadingOverlay"
+     style="display:none; position:fixed; top:0; left:0; width:100%; height:100%;
+            background:rgba(255,255,255,0.8); z-index:9999; text-align:center;">
+  <div style="position:relative; top:40%;">
+    <img src="{{ asset('logo/Loading-UIII.gif') }}" alt="{{ lang('Loading UIII') }}" width="120">
+  </div>
 </div>
 @endsection

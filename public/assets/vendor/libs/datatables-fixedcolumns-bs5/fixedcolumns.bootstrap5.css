@@ -1,5 +1,7 @@
-table.DTFC_Cloned tr {
+table.DTFC_Cloned td {
   background-color: white;
+}
+table.DTFC_Cloned tr {
   margin-bottom: 0;
 }
 
