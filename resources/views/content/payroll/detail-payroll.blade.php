@@ -378,6 +378,52 @@
       });
     }
 
+    // Edit Gaji
+  $(document).on('change', '.edit-gaji', function (e) {
+    e.preventDefault();
+    let input = $(this);
+
+    const formData = new FormData();
+    formData.append('id', input.data('id'));
+    formData.append('penggajian_id', input.data('penggajian_id'));
+    formData.append('nama', input.data('name'));
+    formData.append('tipe_gaji_id', input.data('tipe_gaji_id'));
+    formData.append('persentase_gaji', input.data('persentase'));
+    formData.append('nominal', input.val().replace(/\./g, ''));
+
+    $.ajax({
+      url: apiUrl + '/gaji',
+      type: 'POST',
+      data: formData,
+      contentType: false,
+      processData: false,
+      success: function (response) {
+        toastr.success(response.message);
+        loadPayrolls(); // reload datatable
+      },
+      error: function (response) {
+        toastr.error(JSON.parse(response.responseText).message);
+      }
+    });
+  });
+
+
+    // Approve Periode Penggajian
+    $(document).off('click', '#approvePeriodeBtn').on('click', '#approvePeriodeBtn', function() {
+      $.ajax({
+        url: apiUrl + '/periode-penggajian/' + periodeId,
+        type: 'PUT',
+        data: { status: 1 },
+        success: function(res) {
+          toastr.success('Periode penggajian berhasil diapprove');
+          loadPayrolls();
+        },
+        error: function(err) {
+          toastr.error('Gagal approve periode penggajian');
+        }
+      });
+    });
+
     loadPayrolls();
 
     $('.add-employee').click(function(){
@@ -457,76 +503,6 @@
           }
       })
     }));
-
-    // Edit Gaji
-    $(document).on('change', '.edit-gaji', function (e) {
-      e.preventDefault();
-      let input = $(this);
-
-      const formData = new FormData();
-      formData.append('id', input.data('id'));
-      formData.append('penggajian_id', input.data('penggajian_id'));
-      formData.append('nama', input.data('name'));
-      formData.append('tipe_gaji_id', input.data('tipe_gaji_id'));
-      formData.append('persentase_gaji', input.data('persentase'));
-      formData.append('nominal', input.val().replace(/\./g, ''));
-
-      $.ajax({
-        url: apiUrl + '/gaji',
-        type: 'POST',
-        data: formData,
-        contentType: false,
-        processData: false,
-        success: function (response) {
-          toastr.success(response.message);
-
-          // 🔹 Update preview angka di sebelah input
-          let val = parseInt(input.val() || 0, 10);
-          input.siblings('.preview').text(
-            val.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".")
-          );
-
-          // 🔹 Hitung ulang total di baris ini
-          let row = input.closest('tr'); // row HTML
-          let total = 0;
-
-          row.find('.edit-gaji').each(function () {
-            let nominal = parseInt($(this).val() || 0, 10);
-            let tipe = $(this).data('tipe_gaji_id');
-            if (tipe == 1) {
-              total += nominal;
-            } else if (tipe == 2) {
-              total -= nominal;
-            }
-          });
-
-          // 🔹 Update kolom Total (pakai DataTables API)
-          let table = $('#example').DataTable();
-          let cell = table.cell(row, table.column('Total:name').index());
-          cell.data(`<span style="font-weight:bold;">Rp ${total.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".")}</span>`).draw(false);
-        },
-        error: function (response) {
-          toastr.error(JSON.parse(response.responseText).message);
-        }
-      });
-    });
-
-    // Approve Periode Penggajian
-    $(document).off('click', '#approvePeriodeBtn').on('click', '#approvePeriodeBtn', function() {
-      $.ajax({
-        url: apiUrl + '/periode-penggajian/' + periodeId,
-        type: 'PUT',
-        data: { status: 1 },
-        success: function(res) {
-          toastr.success('Periode penggajian berhasil diapprove');
-          loadPayrolls();
-        },
-        error: function(err) {
-          toastr.error('Gagal approve periode penggajian');
-        }
-      });
-    });
-
 
     $('#formPeriode').submit(function(e){
       e.preventDefault();
@@ -918,7 +894,7 @@
      style="display:none; position:fixed; top:0; left:0; width:100%; height:100%;
             background:rgba(255,255,255,0.8); z-index:9999; text-align:center;">
   <div style="position:relative; top:40%;">
-    <img src="{{ asset('logo/Loading-UIII.gif') }}" alt="{{ lang('Loading UIII') }}" width="120">
+    <img src="{{ asset('logo/Loading-UIII.gif') }}" alt="{{ lang('Loading UIII') }}" width="200">
   </div>
 </div>
 @endsection
