@@ -79,7 +79,7 @@
           hideLoading();
           const payrolls = response.data;
           const gajiColumns = getMaxGajiColumns(payrolls);
-          console.log('Gaji Columns:', gajiColumns);
+          console.log('Gaji Columns:', gajiColumns, 'array ini milik:', payrolls.map(p => p.nama));
           console.log('Payrolls:', payrolls);
 
           // Cek apakah semua payroll status = 1
