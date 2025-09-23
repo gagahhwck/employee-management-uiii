@@ -333,11 +333,15 @@
               [5, 20, 30, 40, 100, -1],  // -1 artinya 'All'
               [5, 20, 30, 40,100, 'All']
             ],
-            headerCallback: function (thead) {
-              $(thead).find('th').eq(columns.length - 1).css({
-                "background-color": "#003B5C",
-                "color": "white"
-              });
+            headerCallback: function (thead, data, start, end, display) {
+              let $ths = $(thead).find('th');
+              if ($ths.length > 0) {
+                // misalnya highlight kolom terakhir
+                $ths.eq($ths.length - 1).css({
+                  "background-color": "#003B5C",
+                  "color": "white"
+                });
+              }
             }
           });
 
