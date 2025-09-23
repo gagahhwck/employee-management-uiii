@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="{{asset('assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.css')}}">
 <link rel="stylesheet" href="{{asset('assets/vendor/libs/datatables-checkboxes-jquery/datatables.checkboxes.css')}}">
 <link rel="stylesheet" href="{{asset('assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.css')}}">
-<link rel="stylesheet" href="{{asset('assets/vendor/libs/datatables-fixedcolumns-bs5/fixedColumns.bootstrap5.css')}}">
+<link rel="stylesheet" href="{{asset('assets/vendor/libs/datatables-fixedcolumns-bs5/fixedcolumns.bootstrap5.css')}}">
 @endsection
 
 @section('vendor-script')
@@ -26,8 +26,8 @@
 <script src="{{asset('assets/vendor/libs/pdfmake/pdfmake.js')}}"></script>
 <script src="{{asset('assets/vendor/libs/datatables-buttons/buttons.html5.js')}}"></script>
 <script src="{{asset('assets/vendor/libs/datatables-buttons/buttons.print.js')}}"></script>
-<script src="{{asset('assets/vendor/libs/datatables-fixedcolumns/dataTables.fixedColumns.js')}}"></script>
-<script src="{{asset('assets/vendor/libs/datatables-fixedcolumns-bs5/fixedColumns.bootstrap5.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/datatables-fixedcolumns/datatables.fixedcolumns.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/datatables-fixedcolumns-bs5/fixedcolumns.bootstrap5.js')}}"></script>
 @endsection
 
 @section('page-script')
