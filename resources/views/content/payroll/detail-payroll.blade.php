@@ -28,13 +28,15 @@
 <script src="{{asset('assets/vendor/libs/datatables-buttons/buttons.print.js')}}"></script>
 <script src="{{asset('assets/vendor/libs/datatables-fixedcolumns/datatables.fixedcolumns.js')}}"></script>
 <script src="{{asset('assets/vendor/libs/datatables-fixedcolumns-bs5/fixedcolumns.bootstrap5.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/cleavejs/cleave.js')}}"></script>
 @endsection
 
 @section('page-script')
 <script>
   $(document).ready(function(){
-    ajax_remove('.remove', response => location.reload());
-    ajax_remove('.remove-periode', response => location.href = baseUrl + '/pengaturan-penggajian');
+    $.each($('.edit-gaji'), function (key, item) {
+        new Cleave(item, {numeral: true, numeralDecimalMark: ',', delimiter: '.'});
+    });
 
     function showLoading() {
       $('#loadingOverlay').fadeIn(200);
@@ -150,7 +152,7 @@
                   <div class="modal-body">
                   <table class="table table-sm">
                     <tr><th>{{ lang('Name') }}</th><td>${name}</td></tr>
-                    <tr><th>NRP</th><td>${nrp}</td></tr>
+                    <tr><th>{{ lang('NRP') }}</th><td>${nrp}</td></tr>
                     <tr><th>{{ lang('Position') }}</th><td>${jab}</td></tr>
                     <tr><th>{{ lang('Rank') }}</th><td>${gol}</td></tr>
                     <tr><th>{{ lang('Created By') }}</th><td>${createdBy}</td></tr>
@@ -158,7 +160,7 @@
                     <tr><th>{{ lang('Updated By') }}</th><td>${updatedBy}</td></tr>
                     <tr><th>{{ lang('Signed By') }}</th><td>${signedBy}</td></tr>
                     <tr><th>{{ lang('Total Salary') }}</th><td>${totalRupiah}</td></tr>
-                    <tr><th>PDF</th><td>${urlPdf}</td></tr>
+                    <tr><th>{{ lang('Unsigned PDF') }}</th><td>${urlPdf}</td></tr>
                   </table>
                   </div>
                 </div>
@@ -201,7 +203,6 @@
                 if (tipe == '1') {
                   // Value input tetap angka asli (tanpa format)
                   let val = nominal ? Math.floor(parseFloat(nominal)) : 0;
-                  let displayVal = formatRupiahInput(val);
                   return `<div style="display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:100px;">
                     <input
                       type="text"
@@ -215,7 +216,6 @@
                       data-persentase="${gaji ? gaji.persentase_gaji || 0 : 0}"
                       oninput="this.value=this.value.replace(/[^\\d]/g,'');"
                     >
-                    <small class="text-muted preview">${displayVal}</small>
                   </div>`;
                 } else {
                   return `<span style="min-width:100px;display:inline-block;">${formatRupiah(nominal)}</span>`;
@@ -379,34 +379,64 @@
     }
 
     // Edit Gaji
-  $(document).on('change', '.edit-gaji', function (e) {
-    e.preventDefault();
-    let input = $(this);
+    $(document).on('change', '.edit-gaji', function (e) {
+      e.preventDefault();
+      let input = $(this);
 
-    const formData = new FormData();
-    formData.append('id', input.data('id'));
-    formData.append('penggajian_id', input.data('penggajian_id'));
-    formData.append('nama', input.data('name'));
-    formData.append('tipe_gaji_id', input.data('tipe_gaji_id'));
-    formData.append('persentase_gaji', input.data('persentase'));
-    formData.append('nominal', input.val().replace(/\./g, ''));
+      const formData = new FormData();
+      formData.append('id', input.data('id'));
+      formData.append('penggajian_id', input.data('penggajian_id'));
+      formData.append('nama', input.data('name'));
+      formData.append('tipe_gaji_id', input.data('tipe_gaji_id'));
+      formData.append('persentase_gaji', input.data('persentase'));
+      formData.append('nominal', input.val().replace(/\./g, ''));
 
-    $.ajax({
-      url: apiUrl + '/gaji',
-      type: 'POST',
-      data: formData,
-      contentType: false,
-      processData: false,
-      success: function (response) {
-        toastr.success(response.message);
-        loadPayrolls(); // reload datatable
-      },
-      error: function (response) {
-        toastr.error(JSON.parse(response.responseText).message);
-      }
+      $.ajax({
+        url: apiUrl + '/gaji',
+        type: 'POST',
+        data: formData,
+        contentType: false,
+        processData: false,
+        success: function (response) {
+          toastr.success(response.message);
+
+          let table = dt_basic; // instance utama
+          let row = table.row(input.closest('tr'));
+          let rowData = row.data();
+
+          // update nominal di rowData
+          let gaji = (rowData.gaji || []).find(g => g.keterangan === input.data('name'));
+          if (gaji) {
+            gaji.nominal = input.val().replace(/\./g, '');
+          }
+
+          // update preview kecil
+          let displayVal = parseInt(input.val() || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+          input.closest("div").find("small.preview").text(displayVal);
+
+          // hitung ulang total
+          let total = 0;
+          rowData.gaji.forEach(g => {
+            let val = Math.floor(parseFloat(g.nominal || 0));
+            if (g.tipe_gaji_id == 1) total += val;
+            else if (g.tipe_gaji_id == 2) total -= val;
+          });
+
+          // update cell kolom Total
+          table.cell(row, table.column('Total:name').index()).data(
+            `<span style="font-weight:bold;">Rp ${total.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".")}</span>`
+          ).draw(false);
+
+          // sync ulang FixedColumns
+          if (dt_fixedColumns && typeof dt_fixedColumns.relayout === 'function') {
+            dt_fixedColumns.relayout();
+          }
+        },
+        error: function (response) {
+          toastr.error(JSON.parse(response.responseText).message);
+        }
+      });
     });
-  });
-
 
     // Approve Periode Penggajian
     $(document).off('click', '#approvePeriodeBtn').on('click', '#approvePeriodeBtn', function() {
