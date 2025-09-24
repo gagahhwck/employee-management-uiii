@@ -375,7 +375,7 @@
       });
     }
 
-    // Edit Gaji
+    // Edit Gaji nominal
     $(document).on('change', '.edit-gaji', function (e) {
       e.preventDefault();
       let input = $(this);
