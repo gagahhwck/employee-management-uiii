@@ -153,9 +153,7 @@
                   orderable: false,
                   searchable: false,
                   render: function (data, type, full) {
-                    let url    = baseUrl + '/data-pegawai/' + full['employee_identity_number'] + '/edit';
-                    let cv     = baseUrl + '/data-pegawai/cv-pegawai/' + full['employee_identity_number'];
-                    let detail = baseUrl + '/data-pegawai/' + full['employee_identity_number'];
+                    let detail = baseUrl + '/data-dosen/' + full['employee_identity_number'];
 
                     return (
                       '<div class="d-inline-block">' +
@@ -164,8 +162,6 @@
                         '</a>' +
                         '<ul class="dropdown-menu dropdown-menu-end m-0">' +
                           '<li><a href="' + detail + '" class="dropdown-item">Details</a></li>' +
-                          '<li><a href="' + cv + '" class="dropdown-item">CV</a></li>' +
-                          '<li><a href="' + url + '" class="dropdown-item">Edit</a></li>' +
                         '</ul>' +
                       '</div>'
                     );
@@ -328,9 +324,7 @@
      style="display:none; position:fixed; top:0; left:0; width:100%; height:100%;
             background:rgba(255,255,255,0.8); z-index:9999; text-align:center;">
   <div style="position:relative; top:40%;">
-    <img src="{{ asset('logo/Loading-UIII.gif') }}" alt="{{ lang('Loading UIII') }}" width="120">
-    <p>{{ lang('Loading'). '...' }}</p>
+    <img src="{{ asset('logo/Loading-UIII.gif') }}" alt="{{ lang('Loading UIII') }}" width="200">
   </div>
 </div>
-
 @endsection

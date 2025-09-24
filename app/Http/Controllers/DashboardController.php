@@ -25,7 +25,7 @@ class DashboardController extends Controller
     if (hasPermission('payroll.setting-gaji.will-expired')) {
       $kgbs = json_decode(http_request('get', '/setting-gaji-will-expired', array_merge(['include' => 'user.mapping_employee_user.employee,pendapatan', 'get_all' => 'true'], $request->all())));
     }
-    $employees = json_decode(http_request('get', '/employees',array_merge(['include' => 'employment_status_history.employment_status,position_history.position', 'active_status' => 'true'],request()->all())));
-    return view('content.dashboard.home', compact('response', 'employment_status', 'kgbs', 'employees'));
+    $orgverid = json_decode(http_request('get', '/4c76e10c981326a6fa92231afd15d068/0/1'))->data[0];
+    return view('content.dashboard.home', compact('response', 'employment_status', 'kgbs', 'orgverid'));
   }
 }
