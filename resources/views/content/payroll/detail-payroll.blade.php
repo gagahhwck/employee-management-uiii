@@ -321,29 +321,28 @@
             pageLength: 5,
             lengthMenu: [
               [5, 20, 30, 40, 100, -1],  // -1 artinya 'All'
-              [5, 20, 30, 40,100, 'All']
+              [5, 20, 30, 40, 100, 'All']
             ],
             dom:
-            '<"row mb-2"' +
-              '<"col-sm-6"l>' +
-              '<"col-sm-6 d-flex justify-content-end"' +
-                '<"input-group input-group-sm"f' +
-                  '<button id="approvePeriodeBtn" class="btn btn-outline-success ms-2" style="display:none;">' +
-                    '<i class="fa fa-check"></i>' +
-                  '</button>' +
-                '>' +
-              '>' +
-            '>tip',
-            buttons: [
-              {
-                className: 'btn btn-success',
-                attr: {
-                  id: 'approvePeriodeBtn',
-                  title: 'Approve Periode Penggajian'
-                },
-                text: '<i class="fa-solid fa-circle-check"></i>'
-              }
-            ],
+              '<"row mb-2"' +
+                '<"col-sm-6"l>' +
+                '<"col-sm-6 d-flex justify-content-end"f>' +
+              '>tip',
+            initComplete: function () {
+              // cari wrapper search
+              let searchWrapper = $('#myPayrollTable'); // ganti ke id table-mu
+              let input = searchWrapper.find('input');
+
+              // bungkus jadi input-group
+              input.wrap('<div class="input-group input-group-sm"></div>');
+
+              // tambah tombol di samping kanan
+              input.after(`
+                <button id="approvePeriodeBtn" class="btn btn-outline-success" style="display:none;">
+                  <i class="fa fa-check"></i>
+                </button>
+              `);
+            },
             headerCallback: function (thead, data, start, end, display) {
               let $ths = $(thead).find('th');
               if ($ths.length > 0) {
@@ -823,7 +822,7 @@
     </div>
     @endif
     <div class="card-datatable pt-0">
-      <table class="datatables-basic table table-bordered" style="width:100%">
+      <table class="datatables-basic table table-bordered" id="myPayrollTable" style="width:100%">
         <thead class="table-maritime">
         </thead>
       </table>
