@@ -87,18 +87,11 @@
           let semuaApproved = payrolls.length > 0 && payrolls.every(p => p.status == 1);
 
           if (semuaApproved) {
-            // munculkan tombol approve periode
-            if ($('#approvePeriodeBtn').length === 0) {
-              $('.card-datatable').prepend(`
-                <div class="mb-2">
-                  <button id="approvePeriodeBtn" class="btn btn-primary">
-                    Approve Periode Penggajian
-                  </button>
-                </div>
-              `);
-            }
+            // munculkan tombol approve periode (show)
+            $('#approvePeriodeBtn').closest('.dt-button').show();
           } else {
-            $('#approvePeriodeBtn').remove();
+            // sembunyikan tombol kalau belum semua approved
+            $('#approvePeriodeBtn').closest('.dt-button').hide();
           }
 
           let columns = [];
@@ -331,6 +324,17 @@
             lengthMenu: [
               [5, 20, 30, 40, 100, -1],  // -1 artinya 'All'
               [5, 20, 30, 40,100, 'All']
+            ],
+            dom: '<"d-flex justify-content-between align-items-center mb-2"fB>rtip',
+            buttons: [
+              {
+                className: 'btn btn-success',
+                attr: {
+                  id: 'approvePeriodeBtn',
+                  title: 'Approve Periode Penggajian'
+                },
+                text: '<i class="fa-solid fa-circle-check"></i>'
+              }
             ],
             headerCallback: function (thead, data, start, end, display) {
               let $ths = $(thead).find('th');
