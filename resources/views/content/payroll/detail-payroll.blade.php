@@ -438,9 +438,12 @@
     // Approve Periode Penggajian
     $(document).off('click', '#approvePeriodeBtn').on('click', '#approvePeriodeBtn', function() {
       $.ajax({
-        url: apiUrl + '/periode-penggajian/' + periodeId,
-        type: 'PUT',
-        data: { status: 1 },
+        url: apiUrl + '/periode-penggajian',
+        type: 'POST',
+        data: {
+          id: periodeId,
+          status: 1
+        },
         success: function(res) {
           toastr.success('Periode penggajian berhasil diapprove');
           loadPayrolls();
