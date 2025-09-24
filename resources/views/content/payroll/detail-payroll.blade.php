@@ -87,11 +87,9 @@
           let semuaApproved = payrolls.length > 0 && payrolls.every(p => p.status == 1);
 
           if (semuaApproved) {
-            // munculkan tombol approve periode (show)
-            $('#approvePeriodeBtn').closest('.dt-button').show();
+            $('#approvePeriodeBtn').show();
           } else {
-            // sembunyikan tombol kalau belum semua approved
-            $('#approvePeriodeBtn').closest('.dt-button').hide();
+            $('#approvePeriodeBtn').hide();
           }
 
           let columns = [];
@@ -325,7 +323,17 @@
               [5, 20, 30, 40, 100, -1],  // -1 artinya 'All'
               [5, 20, 30, 40,100, 'All']
             ],
-            dom: '<"d-flex justify-content-between align-items-center mb-2"fB>rtip',
+            dom:
+            '<"row mb-2"' +
+              '<"col-sm-6"l>' +
+              '<"col-sm-6 d-flex justify-content-end"' +
+                '<"input-group input-group-sm"f' +
+                  '<button id="approvePeriodeBtn" class="btn btn-outline-success ms-2" style="display:none;">' +
+                    '<i class="fa fa-check"></i>' +
+                  '</button>' +
+                '>' +
+              '>' +
+            '>tip',
             buttons: [
               {
                 className: 'btn btn-success',
