@@ -346,8 +346,10 @@
      style="display:none; position:fixed; top:0; left:0; width:100%; height:100%;
             background:rgba(255,255,255,0.8); z-index:9999; text-align:center;">
   <div style="position:relative; top:40%;">
-    <img src="{{ asset('logo/Loading-UIII.gif') }}" alt="{{ lang('Loading UIII') }}" width="120">
-    <p>{{ lang('Loading'). '...' }}</p>
+    <video src="{{ asset('logo/Loading-UIII.gif') }}" autoplay loop muted playsinline style="width:200px;object-fit:contain;" playbackRate="2"></video>
+    <noscript>
+      <img src="{{ asset('logo/Loading-UIII.gif') }}" alt="{{ lang('Loading UIII') }}" width="200">
+    </noscript>
   </div>
 </div>
 
