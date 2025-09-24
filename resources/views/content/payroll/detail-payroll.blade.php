@@ -92,7 +92,7 @@
               $('.approve-here').prepend(`
                 <div class="mb-2">
                   <button id="approvePeriodeBtn" class="btn btn-primary btn-sm">
-                    {{ lang('Approve Periode') }}
+                    <i class="fa-solid fa-check-double me-1"></i>
                   </button>
                 </div>
               `);
@@ -750,8 +750,8 @@
       <h5 class="card-title">{{ lang('Detail Payroll ') . date('F Y', strtotime($periode_penggajian->jadwal_pembayaran)) }}</h5>
     </div>
     <div class="{{ $periode_penggajian->status > 2 && $periode_penggajian->status < 6 ? 'd-none' : '' }}">
-      <button class="btn btn-primary btn-sm add-periode-employees" data-bs-toggle="modal" data-bs-target="#periodeEmployeeModal">{{ lang('Add Employees') }}</button>
-      <button class="btn btn-sm btn-secondary add-employee" data-id_periode="{{ $periode_penggajian->id }}" data-bs-toggle="tooltip" title="Untuk Non Pegawai UIII">{{ lang('Add Non-employee') }}</button>
+      <button class="btn btn-outline-primary btn-sm add-periode-employees" data-bs-toggle="modal" data-bs-target="#periodeEmployeeModal"><i class="fa-solid fa-user-plus"></i></button>
+      <button class="btn btn-sm btn-secondary add-employee" data-id_periode="{{ $periode_penggajian->id }}" data-bs-toggle="tooltip" title="Untuk Non Pegawai UIII"><i class="fa-solid fa-users-slash"></i></button>
       <div class="approve-here"></div>
     </div>
   </div>
