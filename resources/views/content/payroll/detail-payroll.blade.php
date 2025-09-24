@@ -445,11 +445,11 @@
           status: 1
         },
         success: function(res) {
-          toastr.success('Periode penggajian berhasil diapprove');
-          loadPayrolls();
+          toastr.success(res.message);
+          location.reload();
         },
-        error: function(err) {
-          toastr.error('Gagal approve periode penggajian');
+        error: function(res) {
+          toastr.error(JSON.parse(res.responseText).message || 'Gagal approve periode penggajian');
         }
       });
     });
@@ -696,32 +696,6 @@
               }
             }
           });
-        }
-      });
-    });
-
-    $('#approve-periode').click(function(){
-      let id = $(this).data('id');
-      let periode = $(this).data('periode');
-      let status = $(this).data('status');
-      loading();
-      $.ajax({
-        url: apiUrl + '/periode-penggajian',
-        type: 'POST',
-        data: {
-          id: id,
-          periode: periode,
-          status: 1,
-          reason: ''
-        },
-        success: function(){
-          Swal.close();
-          toastr.success('Success', 'Approve Periode');
-          location.reload();
-        },
-        error: function(){
-          Swal.close();
-          toastr.error('Error', 'Approve Periode');
         }
       });
     });
