@@ -142,7 +142,7 @@
             <th class="sticky">{{ lang('Employee') }}</th>
             <th>{{ lang('Unsigned Payslip') }}</th>
               @foreach ($columns as $column)
-                <th>{{ $column->nama }}</th>
+                <th>{{ $column->keterangan }}</th>
               @endforeach
             <th>{{ lang('Total') }}</th>
           </tr>
