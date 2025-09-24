@@ -81,7 +81,6 @@
           hideLoading();
           const payrolls = response.data;
           const gajiColumns = getMaxGajiColumns(payrolls);
-          console.log('Gaji Columns:', gajiColumns);
 
           // Cek apakah semua payroll status = 1
           let semuaApproved = payrolls.length > 0 && payrolls.every(p => p.status == 1);
@@ -90,11 +89,9 @@
             // munculkan tombol approve periode
             if ($('#approvePeriodeBtn').length === 0) {
               $('.approve-here').prepend(`
-                <div class="mb-2">
-                  <button id="approvePeriodeBtn" class="btn btn-primary btn-sm">
-                    <i class="fa-solid fa-check-double me-1"></i>
-                  </button>
-                </div>
+                <button id="approvePeriodeBtn" class="btn btn-primary btn-sm">
+                  <i class="fa-solid fa-check-double me-1"></i>
+                </button>
               `);
             }
           } else {
@@ -745,7 +742,7 @@
   </ol>
 </nav>
 <div class="card mb-3">
-  <div class="card-header d-flex justify-content-between align-items-baseline">
+  <div class="card-header d-flex justify-content-between align-items-center">
     <div>
       <h5 class="card-title">{{ lang('Detail Payroll ') . date('F Y', strtotime($periode_penggajian->jadwal_pembayaran)) }}</h5>
     </div>
