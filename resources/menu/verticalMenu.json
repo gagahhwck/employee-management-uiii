@@ -102,10 +102,10 @@
           "url": "/pengaturan-penggajian"
         },
         {
-          "name": "Run Payroll",
-          "slug": "payroll.run-payroll",
+          "name": "Verify Payroll",
+          "slug": "payroll.verify-payroll",
           "permission": "payroll.penggajian.list",
-          "url": "/jalankan-penggajian"
+          "url": "/verifikasi-penggajian"
         },
         {
           "name": "Report Payroll",

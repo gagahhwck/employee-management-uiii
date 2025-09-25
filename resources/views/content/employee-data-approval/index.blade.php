@@ -629,7 +629,7 @@ function formatDate(dateStr) {
      style="display:none; position:fixed; top:0; left:0; width:100%; height:100%;
             background:rgba(255,255,255,0.8); z-index:9999; text-align:center;">
   <div style="position:relative; top:40%;">
-    <img src="{{ asset('logo/Loading-UIII.gif') }}" alt="{{ lang('Loading UIII') }}" width="120">
+    <img src="{{ asset('logo/Loading-UIII.gif') }}" alt="{{ lang('Loading UIII') }}" width="200">
   </div>
 </div>
 

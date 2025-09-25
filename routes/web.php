@@ -128,13 +128,14 @@ Route::group(['middleware' => ['web', 'auth']], function () {
   Route::get('/kelola-penggajian-pegawai', [ManagementPayrollController::class, 'manage_employee_payroll'])->name('payroll.manage-employee-salary');
   Route::get('/reports-penggajian', [ManagementPayrollController::class, 'reports_payroll'])->name('payroll.reports-payroll');
   Route::get('/data-pribadi-penggajian', [ManagementPayrollController::class, 'personal_payroll'])->name('payroll.personal-payroll');
-  Route::get('/penggajian/detail-payroll/detail-komponen-pegawai/{id}', [ManagementPayrollController::class, 'detail_component'])->name('payroll.detail-component-employee')->middleware('permission:payroll.periode-penggajian.list');
+  // Route::get('/penggajian/detail-payroll/detail-komponen-pegawai/{id}', [ManagementPayrollController::class, 'detail_component'])->name('payroll.detail-component-employee')->middleware('permission:payroll.periode-penggajian.list');
   Route::get('/penggajian/detail-payroll/{period_payroll}', [ManagementPayrollController::class, 'detail_payroll'])->name('payroll.detail-payroll')->middleware('permission:payroll.periode-penggajian.list');
   Route::get('/penggajian/kenaikan-gaji-pegawai', [ManagementPayrollController::class, 'salary_increase'])->name('payroll.configuration.salary-increase')->middleware('permission:payroll.setting-gaji.list');
   Route::get('/kelola-referensi-pendapatan', [ManagementPayrollController::class, 'income_reference'])->name('payroll.configuration.income-reference')->middleware('permission:payroll.pendapatan.list');
   Route::get('/kelola-komponen-penggajian', [ManagementPayrollController::class, 'manage_component'])->name('payroll.configuration.manage-component')->middleware('permission:payroll.komponen-gaji.list');
   Route::resource('/riwayat-komponen-pegawai', ComponentHistoryController::class)->name('index', 'payroll.configuration.component-history');
-  Route::get('/jalankan-penggajian', [ManagementPayrollController::class, 'run_payroll'])->name('payroll.run-payroll')->middleware('permission:payroll.penggajian.list');
+  // Route::get('/jalankan-penggajian', [ManagementPayrollController::class, 'run_payroll'])->name('payroll.run-payroll')->middleware('permission:payroll.penggajian.list');
+  Route::get('/verifikasi-penggajian', [ManagementPayrollController::class, 'verify_payroll'])->name('payroll.verify-payroll')->middleware('permission:payroll.penggajian.list');
   Route::get('/penggajian/report-penggajian', [ManagementPayrollController::class, 'reports'])->name('payroll.reports')->middleware('permission:ema.admin-report-payroll');
   Route::get('/penggajian/detail-report-penggajian/{id}', [ManagementPayrollController::class, 'report_detail'])->name('payroll.report-detail')->middleware('permission:ema.admin-report-payroll');
   Route::get('/export-excel-penggajian/{id}', [ManagementPayrollController::class, 'export_excel'])->name('payroll.export-excel');

@@ -22,13 +22,10 @@
 <script src="{{asset('assets/vendor/libs/datatables-checkboxes-jquery/datatables.checkboxes.js')}}"></script>
 <script src="{{asset('assets/vendor/libs/datatables-buttons/datatables-buttons.js')}}"></script>
 <script src="{{asset('assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.js')}}"></script>
-<script src="{{asset('assets/vendor/libs/jszip/jszip.js')}}"></script>
-<script src="{{asset('assets/vendor/libs/pdfmake/pdfmake.js')}}"></script>
 <script src="{{asset('assets/vendor/libs/datatables-buttons/buttons.html5.js')}}"></script>
 <script src="{{asset('assets/vendor/libs/datatables-buttons/buttons.print.js')}}"></script>
 <script src="{{asset('assets/vendor/libs/datatables-fixedcolumns/datatables.fixedcolumns.js')}}"></script>
 <script src="{{asset('assets/vendor/libs/datatables-fixedcolumns-bs5/fixedcolumns.bootstrap5.js')}}"></script>
-<script src="{{asset('assets/vendor/libs/cleavejs/cleave.js')}}"></script>
 @endsection
 
 @section('page-script')
@@ -47,8 +44,7 @@
     }
 
     let periodeId = window.location.pathname.split('/').pop();
-
-
+    let periodeStatus = @json($periode_penggajian->status);
     let dt_basic;
     let dt_fixedColumns;
 
@@ -81,21 +77,40 @@
           hideLoading();
           const payrolls = response.data;
           const gajiColumns = getMaxGajiColumns(payrolls);
+          console.log(payrolls);
+
 
           // Cek apakah semua payroll status = 1
-          let semuaApproved = payrolls.length > 0 && payrolls.every(p => p.status == 1);
+          let allApprove = payrolls.length > 0 && payrolls.every(p => p.status == 1);
+          let allVerify = payrolls.length > 0 && payrolls.every(p => p.status == 2);
+          let disabled = periodeStatus == 0 ? '' : 'disabled';
+          console.log(disabled);
 
-          if (semuaApproved) {
+
+          if (allApprove) {
             // munculkan tombol approve periode
             if ($('#approvePeriodeBtn').length === 0) {
-              $('.approve-here').prepend(`
-                <button id="approvePeriodeBtn" class="btn btn-primary btn-sm">
+              $('.periode-buttons').prepend(`
+                <button id="approvePeriodeBtn" class="btn btn-primary btn-sm" ${disabled}>
                   <i class="fa-solid fa-check-double me-1"></i>
                 </button>
               `);
             }
           } else {
             $('#approvePeriodeBtn').remove();
+          }
+
+          if (allVerify) {
+            // munculkan tombol download excel
+            if ($('#downloadExcelBtn').length === 0) {
+              $('.periode-buttons').append(`
+                <button id="downloadExcelBtn" class="btn btn-sm btn-success">
+                  <i class="fa-solid fa-file-excel"></i>
+                </button>
+              `);
+            }
+          } else {
+            $('#downloadExcelBtn').remove();
           }
 
           let columns = [];
@@ -196,6 +211,7 @@
                   return str.toLowerCase().replace(/[^a-z0-9]+/g, '-');
                 }
                 let classUnik = `input-gaji-${slug(ket)}-${row.id}`;
+                let disabled = row.status == 0 ? '' : 'disabled';
 
                 if (tipe == '1') {
                   // Value input tetap angka asli (tanpa format)
@@ -212,6 +228,7 @@
                       data-tipe_gaji_id="${tipe}"
                       data-persentase="${gaji ? gaji.persentase_gaji || 0 : 0}"
                       oninput="this.value=this.value.replace(/[^\\d]/g,'');"
+                      ${disabled}
                     >
                   </div>`;
                 } else {
@@ -263,14 +280,23 @@
               let status = row.status || 0;
               let btnClass = status == 1 ? 'text-warning' : 'text-success';
               let btnIcon = status == 1 ? 'fa-solid fa-circle-check' : 'fa-solid fa-check';
+              let disabled = status == 0 ? '' : 'disabled';
 
               return `
                 <button
                   class="btn approve-payroll px-2"
                   data-id="${row.id}"
                   data-user="${row.user_id}"
-                  data-periode="${row.periode_penggajian_id}">
+                  data-periode="${row.periode_penggajian_id}"
+                  ${disabled}>
                   <i class="${btnClass} ${btnIcon}"></i>
+                </button>
+                <button
+                  class="btn text-danger px-2"
+                  data-bs-toggle="tooltip"
+                  title="View Details"
+                  ${disabled}>
+                  <i class="fa-solid fa-trash"></i>
                 </button>
               `;
             }
@@ -723,10 +749,9 @@
     <div>
       <h5 class="card-title">{{ lang('Detail Payroll ') . date('F Y', strtotime($periode_penggajian->jadwal_pembayaran)) }}</h5>
     </div>
-    <div class="{{ $periode_penggajian->status > 2 && $periode_penggajian->status < 6 ? 'd-none' : '' }}">
+    <div class="periode-buttons {{ $periode_penggajian->status > 2 && $periode_penggajian->status < 6 ? 'd-none' : '' }}">
       <button class="btn btn-outline-primary btn-sm add-periode-employees" data-bs-toggle="modal" data-bs-target="#periodeEmployeeModal"><i class="fa-solid fa-user-plus"></i></button>
       <button class="btn btn-sm btn-secondary add-employee" data-id_periode="{{ $periode_penggajian->id }}" data-bs-toggle="tooltip" title="Untuk Non Pegawai UIII"><i class="fa-solid fa-users-slash"></i></button>
-      <div class="approve-here"></div>
     </div>
   </div>
   <div class="card-body">
@@ -899,10 +924,7 @@
      style="display:none; position:fixed; top:0; left:0; width:100%; height:100%;
             background:rgba(255,255,255,0.8); z-index:9999; text-align:center;">
   <div style="position:relative; top:40%;">
-    <video src="{{ asset('logo/Loading-UIII.gif') }}" autoplay loop muted playsinline style="width:200px;object-fit:contain;" playbackRate="2"></video>
-    <noscript>
-      <img src="{{ asset('logo/Loading-UIII.gif') }}" alt="{{ lang('Loading UIII') }}" width="200">
-    </noscript>
+    <img src="{{ asset('logo/Loading-UIII.gif') }}" alt="{{ lang('Loading UIII') }}" width="200">
   </div>
 </div>
 @endsection
