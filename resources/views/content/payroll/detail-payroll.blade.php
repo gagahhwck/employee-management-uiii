@@ -372,7 +372,7 @@
             let id = $(this).data('id');
             let user = $(this).data('user');
             let periode = $(this).data('periode');
-
+            showLoading();
             $.ajax({
               url: apiUrl + '/penggajian',
               type: 'POST',
@@ -383,10 +383,12 @@
                 status: 1
               },
               success: function(res) {
+                hideLoading();
                 toastr.success(res.message);
                 loadPayrolls(); // reload datatable
               },
               error: function() {
+                hideLoading();
                 toastr.error('Gagal update status payroll');
               }
             });
