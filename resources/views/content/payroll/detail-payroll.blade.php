@@ -182,7 +182,7 @@
                       <th>{{ lang('Status') }}</th>
                       <td>
                       ${status}
-                      ${row.status == 3 ? ' - <span class="text-danger">' + reason + '</span>' : ''}
+                      ${row.status == 3 ? ' - <span>' + reason + '</span>' : ''}
                       </td>
                     </tr>
                     <tr><th>{{ lang('Total Salary') }}</th><td>${totalRupiah}</td></tr>
