@@ -133,6 +133,7 @@
               let updatedBy = row.updated_by_name || '-';
               let signedBy = row.signed_by_name || '-';
               let status = row.status_display || '-';
+              let reason = row.reason || '-';
               let total = 0;
               (row.gaji || []).forEach(g => {
               let val = Math.floor(parseFloat(g.nominal || 0));
@@ -177,7 +178,13 @@
                     <tr><th>{{ lang('Verified By') }}</th><td>${verifiedBy}</td></tr>
                     <tr><th>{{ lang('Updated By') }}</th><td>${updatedBy}</td></tr>
                     <tr><th>{{ lang('Signed By') }}</th><td>${signedBy}</td></tr>
-                    <tr><th>{{ lang('Status') }}</th><td>${status}</td></tr>
+                    <tr>
+                      <th>{{ lang('Status') }}</th>
+                      <td>
+                      ${status}
+                      ${row.status == 3 ? ' - <span class="text-danger">' + reason + '</span>' : ''}
+                      </td>
+                    </tr>
                     <tr><th>{{ lang('Total Salary') }}</th><td>${totalRupiah}</td></tr>
                     <tr><th>{{ lang('Unsigned PDF') }}</th><td>${urlPdf}</td></tr>
                   </table>
