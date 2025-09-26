@@ -86,31 +86,37 @@
           let disabled = periodeStatus == 0 ? '' : 'disabled';
 
 
+          // Tombol approvePeriodeBtn selalu ada dari awal
+          if ($('#approvePeriodeBtn').length === 0) {
+            $('.periode-buttons').prepend(`
+              <button id="approvePeriodeBtn" class="btn btn-primary btn-sm" disabled>
+                <i class="fa-solid fa-check-double me-1"></i>
+              </button>
+            `);
+          }
+          // Enable/disable sesuai allApprove
           if (allApprove) {
-            // munculkan tombol approve periode
-            if ($('#approvePeriodeBtn').length === 0) {
-              $('.periode-buttons').prepend(`
-                <button id="approvePeriodeBtn" class="btn btn-primary btn-sm" ${disabled}>
-                  <i class="fa-solid fa-check-double me-1"></i>
-                </button>
-              `);
-            }
+            $('#approvePeriodeBtn').prop('disabled', false);
           } else {
-            $('#approvePeriodeBtn').remove();
+            $('#approvePeriodeBtn').prop('disabled', true);
           }
 
-          if (allVerify) {
+            if (allVerify) {
             // munculkan tombol download excel
             if ($('#downloadExcelBtn').length === 0) {
               $('.periode-buttons').append(`
-                <button id="downloadExcelBtn" class="btn btn-sm btn-success">
-                  <i class="fa-solid fa-file-excel"></i>
-                </button>
+              <button id="downloadExcelBtn" class="btn btn-sm btn-success">
+                <i class="fa-solid fa-file-excel"></i>
+              </button>
               `);
             }
-          } else {
+            // handler klik tombol download excel
+            $(document).off('click', '#downloadExcelBtn').on('click', '#downloadExcelBtn', function() {
+              window.open(apiUrl + '/penggajian/export-excel?periode_penggajian_id=' + periodeId, '_blank');
+            });
+            } else {
             $('#downloadExcelBtn').remove();
-          }
+            }
 
           let columns = [];
           columns.push({
