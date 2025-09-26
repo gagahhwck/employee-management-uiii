@@ -3,6 +3,7 @@
 @section('title', 'Verify Payroll')
 
 @section('vendor-style')
+<link rel="stylesheet" href="{{ asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.css') }}">
 <link rel="stylesheet" href="{{asset('assets/vendor/libs/select2/select2.css')}}" />
 <link rel="stylesheet" href="{{ asset('assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
 <link rel="stylesheet" href="{{asset('assets/vendor/libs/datatables-bs5/datatables.bootstrap5.css')}}">
@@ -13,6 +14,7 @@
 @endsection
 
 @section('vendor-script')
+<script src="{{ asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.js') }}"></script>
 <script src="{{asset('assets/vendor/libs/select2/select2.js')}}"></script>
 <script src="{{ asset('assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
 <script src="{{asset('assets/vendor/libs/datatables/jquery.dataTables.js')}}"></script>
@@ -266,9 +268,9 @@
 
           // Kolom Status
           columns.push({
-            data: 'status_display',
+            data: 'status',
             title: '{{ lang('Status') }}',
-            orderable: false,
+            orderable: true,
             render: function(data, type, row) {
               return row.status_display || '-';
             }
@@ -346,17 +348,16 @@
             $('.card-datatable').append('<table class="datatables-basic table table-bordered" style="width:100%"><thead class="table-maritime"></thead><tbody></tbody></table>');
           }
 
-
           // Inisialisasi ulang
-          dt_basic = $('.datatables-basic').DataTable({
+            dt_basic = $('.datatables-basic').DataTable({
             autoWidth: true,
             scrollX: true,
             data: payrolls,
             columns: columns,
-            pageLength: 10,
+            pageLength: -1, // Show all rows by default
             lengthMenu: [
-              [10, 20, 30, 40, 100, -1],  // -1 artinya 'All'
-              [10, 20, 30, 40, 100, 'All']
+              [-1],  // Only 'All'
+              ['All']
             ],
             headerCallback: function (thead, data, start, end, display) {
               let $ths = $(thead).find('th');
