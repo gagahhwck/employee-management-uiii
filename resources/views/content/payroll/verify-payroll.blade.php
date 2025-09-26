@@ -523,7 +523,7 @@
 
           // 🔹 attach FixedColumns hanya sekali
           dt_fixedColumns = new $.fn.dataTable.FixedColumns(dt_basic, {
-            leftColumns: 1
+            leftColumns: 2
           });
         }
       });
