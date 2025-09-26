@@ -3,24 +3,46 @@
 @section('title', 'Verify Payroll')
 
 @section('vendor-style')
-<link rel="stylesheet" href="{{asset('assets/vendor/libs/bs-stepper/bs-stepper.css')}}" />
-<link rel="stylesheet" href="{{asset('assets/vendor/libs/bootstrap-select/bootstrap-select.css')}}" />
 <link rel="stylesheet" href="{{asset('assets/vendor/libs/select2/select2.css')}}" />
-<link rel="stylesheet" href="{{asset('assets/vendor/libs/formvalidation/dist/css/formValidation.min.css')}}" />
+<link rel="stylesheet" href="{{ asset('assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
+<link rel="stylesheet" href="{{asset('assets/vendor/libs/datatables-bs5/datatables.bootstrap5.css')}}">
+<link rel="stylesheet" href="{{asset('assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.css')}}">
+<link rel="stylesheet" href="{{asset('assets/vendor/libs/datatables-checkboxes-jquery/datatables.checkboxes.css')}}">
+<link rel="stylesheet" href="{{asset('assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.css')}}">
+<link rel="stylesheet" href="{{asset('assets/vendor/libs/datatables-fixedcolumns-bs5/fixedcolumns.bootstrap5.css')}}">
 @endsection
 
 @section('vendor-script')
-<script src="{{asset('assets/vendor/libs/bs-stepper/bs-stepper.js')}}"></script>
-<script src="{{asset('assets/vendor/libs/bootstrap-select/bootstrap-select.js')}}"></script>
 <script src="{{asset('assets/vendor/libs/select2/select2.js')}}"></script>
-<script src="{{asset('assets/vendor/libs/formvalidation/dist/js/FormValidation.min.js')}}"></script>
-<script src="{{asset('assets/vendor/libs/formvalidation/dist/js/plugins/Bootstrap5.min.js')}}"></script>
-<script src="{{asset('assets/vendor/libs/formvalidation/dist/js/plugins/AutoFocus.min.js')}}"></script>
+<script src="{{ asset('assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
+<script src="{{asset('assets/vendor/libs/datatables/jquery.dataTables.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/datatables-bs5/datatables-bootstrap5.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/datatables-responsive/datatables.responsive.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/datatables-checkboxes-jquery/datatables.checkboxes.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/datatables-buttons/datatables-buttons.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/datatables-buttons/buttons.html5.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/datatables-buttons/buttons.print.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/datatables-fixedcolumns/datatables.fixedcolumns.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/datatables-fixedcolumns-bs5/fixedcolumns.bootstrap5.js')}}"></script>
 @endsection
 
 @section('page-script')
 <script>
   $(document).ready(function () {
+    let selectedPeriode = null;
+    let dt_basic;
+    let dt_fixedColumns;
+
+    function showLoading() {
+      $('#loadingOverlay').fadeIn(200);
+    }
+
+    function hideLoading() {
+      $('#loadingOverlay').fadeOut(200);
+    }
+
     $('#selectPeriode').select2(data_select2({
       placeholder: 'Select',
       url: apiUrl + '/periode-penggajian?include=penggajian&payroll&order=desc&sort=id',
@@ -31,244 +53,416 @@
         }
       })
     }));
-  });
-  (function () {
-  const select2 = $('.select2'),
-    selectPicker = $('.selectpicker');
 
-  // Wizard Validation
-  // --------------------------------------------------------------------
-  const wizardValidation = document.querySelector('#wizard-validation');
-  if (typeof wizardValidation !== undefined && wizardValidation !== null) {
-    // Wizard form
-    const wizardValidationForm = wizardValidation.querySelector('#wizard-validation-form');
-    // Wizard steps
-    const wizardValidationFormStep1 = wizardValidationForm.querySelector('#select-period');
-    const wizardValidationFormStep2 = wizardValidationForm.querySelector('#verification-payroll');
-    const wizardValidationFormStep3 = wizardValidationForm.querySelector('#confirmation-payroll');
-    // Wizard next prev button
-    const wizardValidationNext = [].slice.call(wizardValidationForm.querySelectorAll('.btn-next'));
-    const wizardValidationPrev = [].slice.call(wizardValidationForm.querySelectorAll('.btn-prev'));
-
-    const validationStepper = new Stepper(wizardValidation, {
-      linear: true
+    $('#selectPeriode').change(function() {
+      const periodeId = $(this).val();
+      selectedPeriode = periodeId ? periodeId : null;
+      console.log(selectedPeriode);
     });
 
-    // Account details
-    const FormValidation1 = FormValidation.formValidation(wizardValidationFormStep1, {
-      fields: {
-        selectPeriode: {
-          validators: {
-            notEmpty: {
-              message: 'Please select a period'
-            }
-          }
-        }
-      },
-      plugins: {
-        trigger: new FormValidation.plugins.Trigger(),
-        bootstrap5: new FormValidation.plugins.Bootstrap5({
-          // Use this for enabling/changing valid/invalid class
-          // eleInvalidClass: '',
-          eleValidClass: '',
-          rowSelector: '.col-sm-6'
-        }),
-        autoFocus: new FormValidation.plugins.AutoFocus(),
-        submitButton: new FormValidation.plugins.SubmitButton()
-      },
-      init: instance => {
-        instance.on('plugins.message.placed', function (e) {
-          //* Move the error message out of the `input-group` element
-          if (e.element.parentElement.classList.contains('input-group')) {
-            e.element.parentElement.insertAdjacentElement('afterend', e.messageElement);
-          }
-        });
+    $('.btn-submit').click(function() {
+      if (!selectedPeriode) {
+        toastr.error('Please select a period first');
+        return;
       }
-    }).on('core.form.valid', function () {
-      // Jump to the next step when all fields in the current step are valid
-      validationStepper.next();
+      loadPayrolls();
     });
 
-    // Personal info
-    const FormValidation2 = FormValidation.formValidation(wizardValidationFormStep2, {
-      fields: {
-        formValidationFirstName: {
-          validators: {
-            notEmpty: {
-              message: 'The first name is required'
-            }
-          }
-        },
-        formValidationLastName: {
-          validators: {
-            notEmpty: {
-              message: 'The last name is required'
-            }
-          }
-        },
-        formValidationCountry: {
-          validators: {
-            notEmpty: {
-              message: 'The Country is required'
-            }
-          }
-        },
-        formValidationLanguage: {
-          validators: {
-            notEmpty: {
-              message: 'The Languages is required'
-            }
-          }
-        }
-      },
-      plugins: {
-        trigger: new FormValidation.plugins.Trigger(),
-        bootstrap5: new FormValidation.plugins.Bootstrap5({
-          // Use this for enabling/changing valid/invalid class
-          // eleInvalidClass: '',
-          eleValidClass: '',
-          rowSelector: '.col-sm-6'
-        }),
-        autoFocus: new FormValidation.plugins.AutoFocus(),
-        submitButton: new FormValidation.plugins.SubmitButton()
-      }
-    }).on('core.form.valid', function () {
-      // Jump to the next step when all fields in the current step are valid
-      validationStepper.next();
-    });
-
-    // Bootstrap Select (i.e Language select)
-    if (selectPicker.length) {
-      selectPicker.each(function () {
-        var $this = $(this);
-        $this.selectpicker().on('change', function () {
-          FormValidation2.revalidateField('formValidationLanguage');
-        });
-      });
-    }
-
-    // select2
-    if (select2.length) {
-      select2.each(function () {
-        var $this = $(this);
-        $this.wrap('<div class="position-relative"></div>');
-        $this
-          .select2({
-            placeholder: 'Select an country',
-            dropdownParent: $this.parent()
-          })
-          .on('change.select2', function () {
-            // Revalidate the color field when an option is chosen
-            FormValidation2.revalidateField('formValidationCountry');
+    function getMaxGajiColumns(payrolls) {
+      let gajiMap = {};
+      payrolls.forEach(row => {
+        if (Array.isArray(row.gaji)) {
+          row.gaji.forEach(g => {
+            gajiMap[g.keterangan] = true;
           });
+        }
       });
+      return Object.keys(gajiMap);
     }
 
-    // Social links
-    const FormValidation3 = FormValidation.formValidation(wizardValidationFormStep3, {
-      fields: {
-        formValidationTwitter: {
-          validators: {
-            notEmpty: {
-              message: 'The Twitter URL is required'
-            },
-            uri: {
-              message: 'The URL is not proper'
-            }
-          }
-        },
-        formValidationFacebook: {
-          validators: {
-            notEmpty: {
-              message: 'The Facebook URL is required'
-            },
-            uri: {
-              message: 'The URL is not proper'
-            }
-          }
-        },
-        formValidationGoogle: {
-          validators: {
-            notEmpty: {
-              message: 'The Google URL is required'
-            },
-            uri: {
-              message: 'The URL is not proper'
-            }
-          }
-        },
-        formValidationLinkedIn: {
-          validators: {
-            notEmpty: {
-              message: 'The LinkedIn URL is required'
-            },
-            uri: {
-              message: 'The URL is not proper'
-            }
-          }
-        }
-      },
-      plugins: {
-        trigger: new FormValidation.plugins.Trigger(),
-        bootstrap5: new FormValidation.plugins.Bootstrap5({
-          // Use this for enabling/changing valid/invalid class
-          // eleInvalidClass: '',
-          eleValidClass: '',
-          rowSelector: '.col-sm-6'
-        }),
-        autoFocus: new FormValidation.plugins.AutoFocus(),
-        submitButton: new FormValidation.plugins.SubmitButton()
-      }
-    }).on('core.form.valid', function () {
-      // You can submit the form
-      // wizardValidationForm.submit()
-      // or send the form data to server via an Ajax request
-      // To make the demo simple, I just placed an alert
-      alert('Submitted..!!');
-    });
+    // 🔹 function load data dari API
+    function loadPayrolls() {
+      showLoading();
+      $.ajax({
+        url: apiUrl + '/penggajian?' +
+          'include=verify_by,update_by.periode_penggajian,' +
+          'gaji,user.mapping_employee_user.employee.employment_status_history,' +
+          'user.mapping_employee_user.employee.position_history.position' +
+          '&filters[periode_penggajian_id]=' + selectedPeriode +
+          '&get_all=true',
+        type: 'GET',
+        dataType: 'json',
+        success: function(response) {
+          hideLoading();
+          const payrolls = response.data;
+          const gajiColumns = getMaxGajiColumns(payrolls);
 
-    wizardValidationNext.forEach(item => {
-      item.addEventListener('click', event => {
-        // When click the Next button, we will validate the current step
-        switch (validationStepper._currentIndex) {
-          case 0:
-            FormValidation1.validate();
-            break;
+          // Cek apakah semua payroll status = 2
+          let allApprove = payrolls.length > 0 && payrolls.every(p => p.status == 2);
 
-          case 1:
-            FormValidation2.validate();
-            break;
+          if (allApprove) {
+            setInterval(function() {
+              toastr.info('All payrolls for this period have been approved.');
+              Swal.fire({
+                title: "Are you sure?",
+                text: "You won't be able to revert this!",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonColor: "#3085d6",
+                cancelButtonColor: "#d33",
+                confirmButtonText: "Yes, Approve Period!"
+              }).then((result) => {
+                if (result.isConfirmed) {
+                  $.ajax({
+                    url: apiUrl + '/review-periode/' + selectedPeriode,
+                    type: 'POST',
+                    success: function(res) {
+                      Swal.fire({
+                        title: "Approved!",
+                        text: "The payroll period has been approved.",
+                        icon: "success"
+                      });
+                      location.reload();
+                    },
+                    error: function(res) {
+                      toastr.error(JSON.parse(res.responseText).message || 'Gagal approve periode penggajian');
+                    }
+                  });
+                }
+              });
+            }, 30000);
+          }
 
-          case 2:
-            FormValidation3.validate();
-            break;
+          let columns = [];
+          columns.push({
+            data: null,
+            title: '{{ lang('Employee') }}',
+            width: '240px',
+            render: function (data, type, row) {
+              let name = row.nama || '-';
+              let gol = row.golongan || '-';
+              let jab = row.jabatan || '-';
+              let nrp = row.nrp || '-';
+              let createdBy = row.created_by_name || '-';
+              let verifiedBy = row.verified_by_name || '-';
+              let updatedBy = row.updated_by_name || '-';
+              let signedBy = row.signed_by_name || '-';
+              let total = 0;
+              (row.gaji || []).forEach(g => {
+              let val = Math.floor(parseFloat(g.nominal || 0));
+              if (g.tipe_gaji_id == 1) {
+                total += val;
+              } else if (g.tipe_gaji_id == 2) {
+                total -= val;
+              }
+              });
+              let totalRupiah = 'Rp ' + total.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+                // Compose PDF URL from env
+                let awsEndpoint = '{{ env('AWS_ENDPOINT') }}';
+                let awsBucket = '{{ env('AWS_BUCKET') }}';
+                let urlPdf = row.url_pdf
+                ? `<a href="${awsEndpoint}/${awsBucket}/${row.url_pdf}" data-fancybox data-caption="PDF" target="_blank">PDF</a>`
+                : '-';
 
-          default:
-            break;
+              // Modal trigger
+              let modalId = `payroll-info-${row.id}`;
+              let html = `
+              <div style="min-width:220px;white-space:normal;">
+                <a href="javascript:void(0);" class="fw-bold text-primary" data-bs-toggle="modal" data-bs-target="#${modalId}">
+                ${name}
+                </a>
+                <span class="badge bg-success">${gol}</span><br>
+                <small>${jab}</small>
+              </div>
+              <div class="modal fade" id="${modalId}" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                  <div class="modal-header">
+                  <h5 class="modal-title">{{ lang('Payroll Detail') }}</h5>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                  </div>
+                  <div class="modal-body">
+                  <table class="table table-sm">
+                    <tr><th>{{ lang('Name') }}</th><td>${name}</td></tr>
+                    <tr><th>{{ lang('NRP') }}</th><td>${nrp}</td></tr>
+                    <tr><th>{{ lang('Position') }}</th><td>${jab}</td></tr>
+                    <tr><th>{{ lang('Rank') }}</th><td>${gol}</td></tr>
+                    <tr><th>{{ lang('Created By') }}</th><td>${createdBy}</td></tr>
+                    <tr><th>{{ lang('Verified By') }}</th><td>${verifiedBy}</td></tr>
+                    <tr><th>{{ lang('Updated By') }}</th><td>${updatedBy}</td></tr>
+                    <tr><th>{{ lang('Signed By') }}</th><td>${signedBy}</td></tr>
+                    <tr><th>{{ lang('Total Salary') }}</th><td>${totalRupiah}</td></tr>
+                    <tr><th>{{ lang('Unsigned PDF') }}</th><td>${urlPdf}</td></tr>
+                  </table>
+                  </div>
+                </div>
+                </div>
+              </div>
+              `;
+              return html;
+            }
+          });
+
+          // Kolom gaji dinamis (berdasarkan keterangan)
+          gajiColumns.forEach(ket => {
+            columns.push({
+              data: null,
+              title: ket,
+              width: '120px',
+              render: function (data, type, row) {
+                let gaji = (row.gaji || []).find(g => g.keterangan === ket);
+                let nominal = gaji ? gaji.nominal : '0.00';
+                let tipe = gaji ? gaji.tipe_gaji_id : '1';
+
+                // Helper format rupiah
+                function formatRupiahInput(angka) {
+                  if (!angka) return '0';
+                  let num = Math.floor(parseFloat(angka)); // pastikan angka bulat
+                  return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+                }
+                function formatRupiah(angka) {
+                  angka = angka || 0;
+                  let num = Math.floor(parseFloat(angka));
+                  return 'Rp ' + num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+                }
+
+                // Buat class unik
+                function slug(str) {
+                  return str.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+                }
+                let classUnik = `input-gaji-${slug(ket)}-${row.id}`;
+
+                if (tipe == '1') {
+                  let val = nominal ? Math.floor(parseFloat(nominal)) : 0;
+                  return `<span style="min-width:100px;display:inline-block;">${formatRupiah(nominal)}</span>`;
+                } else {
+                  return `<span style="min-width:100px;display:inline-block;">${formatRupiah(nominal)}</span>`;
+                }
+              }
+            });
+          });
+
+          // Tambah kolom TOTAL
+          columns.push({
+            data: null,
+            title: 'Total',
+            name: 'Total',   // <= ini penting
+            width: '150px',
+            render: function (data, type, row) {
+              let total = 0;
+              (row.gaji || []).forEach(g => {
+                let val = Math.floor(parseFloat(g.nominal || 0));
+                if (g.tipe_gaji_id == 1) {
+                  total += val;
+                } else if (g.tipe_gaji_id == 2) {
+                  total -= val;
+                }
+              });
+
+              return `<span style="font-weight:bold;">Rp ${total.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".")}</span>`;
+            }
+          });
+
+
+          // Kolom Status
+          columns.push({
+            data: 'status_display',
+            title: '{{ lang('Status') }}',
+            orderable: false,
+            render: function(data, type, row) {
+              return row.status_display || '-';
+            }
+          });
+
+          // Kolom Aksi
+          columns.push({
+            data: null,
+            title: '{{ lang('Action') }}',
+            orderable: false,
+            width: '100px',
+            render: function (data, type, row) {
+              let status = row.status || 0;
+              let disabled = status == 2 ? 'disabled' : '';
+
+              return `
+                <button
+                  class="btn approve-payroll px-2"
+                  data-id="${row.id}"
+                  data-user="${row.user_id}"
+                  data-periode="${row.periode_penggajian_id}"
+                  data-bs-toggle="tooltip"
+                  title="Approve"
+                  ${disabled}>
+                  <i class="text-success fa-solid fa-circle-check"></i>
+                </button>
+                <button
+                  class="btn decline-payroll px-2"
+                  data-id="${row.id}"
+                  data-user="${row.user_id}"
+                  data-periode="${row.periode_penggajian_id}"
+                  data-bs-toggle="tooltip"
+                  title="Decline"
+                  ${disabled}>
+                  <i class="text-danger fa-solid fa-circle-xmark"></i>
+                </button>
+              `;
+            }
+          });
+
+          // ===== safe destroy existing table + fixedColumns =====
+          if ($.fn.DataTable.isDataTable('.datatables-basic')) {
+            // Try to destroy FixedColumns in several safe ways
+            try {
+              // 1) If we kept the instance in dt_fixedColumns and it has destroy()
+              if (dt_fixedColumns && typeof dt_fixedColumns.destroy === 'function') {
+                dt_fixedColumns.destroy();
+              } else {
+                // 2) Try to get FixedColumns from the existing DataTable API
+                let existingTable = $('.datatables-basic').DataTable();
+                if (existingTable && typeof existingTable.fixedColumns === 'function') {
+                  let fc = existingTable.fixedColumns();
+                  if (fc && typeof fc.destroy === 'function') {
+                    fc.destroy();
+                  }
+                }
+              }
+            } catch (err) {
+              console.warn('FixedColumns destroy error:', err);
+            }
+
+            // Destroy the DataTable instance safely
+            try {
+              let existingTable = $('.datatables-basic').DataTable();
+              if (existingTable && typeof existingTable.destroy === 'function') {
+                existingTable.destroy(true);
+              }
+            } catch (err) {
+              console.warn('DataTable destroy error:', err);
+            }
+
+            // remove old DOM and recreate placeholder
+            $('.datatables-basic').remove();
+            $('.card-datatable').append('<table class="datatables-basic table table-bordered" style="width:100%"></table>');
+          }
+
+
+          // Inisialisasi ulang
+          dt_basic = $('.datatables-basic').DataTable({
+            autoWidth: true,
+            scrollX: true,
+            data: payrolls,
+            columns: columns,
+            pageLength: 10,
+            lengthMenu: [
+              [10, 20, 30, 40, 100, -1],  // -1 artinya 'All'
+              [10, 20, 30, 40, 100, 'All']
+            ],
+            headerCallback: function (thead, data, start, end, display) {
+              let $ths = $(thead).find('th');
+              if ($ths.length > 0) {
+                // misalnya highlight kolom terakhir
+                $ths.eq($ths.length - 1).css({
+                  "background-color": "#003B5C",
+                  "color": "white"
+                });
+              }
+            }
+          });
+
+          // Handler klik tombol ubah status
+          $(document).off('click', '.approve-payroll').on('click', '.approve-payroll', function() {
+            let id = $(this).data('id');
+            let user = $(this).data('user');
+            let periode = $(this).data('periode');
+
+            $.ajax({
+              url: apiUrl + '/penggajian-verified',
+              type: 'POST',
+              data: {
+                periode_penggajian_id: selectedPeriode,
+                id: id,
+                status: 2
+              },
+              success: function(res) {
+                toastr.success(res.message);
+                loadPayrolls(); // reload datatable
+              },
+              error: function() {
+                toastr.error('Gagal update status payroll');
+              }
+            });
+          });
+
+          $(document).off('click', '.decline-payroll').on('click', '.decline-payroll', function() {
+            let $btn = $(this);
+            let row = dt_basic.row($btn.closest('tr')).data();
+            let penggajianId = row.id;
+            let userId = row.user_id;
+            let periodeId = row.periode_penggajian_id;
+            let verifiedBy = `{{ session('user')->username }}`;
+
+            Swal.fire({
+              title: 'Decline Payroll',
+              html: `
+                <div class="mb-2 text-start">
+                  <label for="decline-reason" class="form-label">Reason for Decline <span class="text-danger">*</span></label>
+                  <textarea id="decline-reason" class="form-control" rows="3" placeholder="Enter reason"></textarea>
+                </div>
+              `,
+              showCancelButton: true,
+              confirmButtonText: 'Submit',
+              cancelButtonText: 'Cancel',
+              preConfirm: () => {
+                const reason = $('#decline-reason').val();
+                if (!reason || reason.trim() === '') {
+                  Swal.showValidationMessage('Reason is required');
+                  return false;
+                }
+                return reason;
+              }
+            }).then((result) => {
+              if (result.isConfirmed) {
+                let reason = result.value;
+                let formData = new FormData();
+                formData.append('periode_penggajian_id', periodeId);
+                formData.append('user_id', userId);
+                formData.append('id', penggajianId);
+                formData.append('reason', reason);
+                formData.append('status', 3);
+
+                showLoading();
+                $.ajax({
+                  url: apiUrl + '/penggajian',
+                  type: 'POST',
+                  data: formData,
+                  processData: false,
+                  contentType: false,
+                  success: function(res) {
+                    hideLoading();
+                    toastr.success(res.message || 'Payroll declined successfully');
+                    loadPayrolls();
+                  },
+                  error: function(xhr) {
+                    hideLoading();
+                    let msg = 'Failed to decline payroll';
+                    if (xhr.responseJSON && xhr.responseJSON.message) {
+                      msg = xhr.responseJSON.message;
+                    }
+                    toastr.error(msg);
+                  }
+                });
+              }
+            });
+          });
+
+          // 🔹 attach FixedColumns hanya sekali
+          dt_fixedColumns = new $.fn.dataTable.FixedColumns(dt_basic, {
+            leftColumns: 1
+          });
         }
       });
-    });
-
-    wizardValidationPrev.forEach(item => {
-      item.addEventListener('click', event => {
-        switch (validationStepper._currentIndex) {
-          case 2:
-            validationStepper.previous();
-            break;
-
-          case 1:
-            validationStepper.previous();
-            break;
-
-          case 0:
-
-          default:
-            break;
-        }
-      });
-    });
-  }
-})();
+    }
+  });
 </script>
 @endsection
 
@@ -279,129 +473,33 @@
       <a href="{{ route('home') }}">{{ lang('Home') }}</a>
     </li>
     <li class="breadcrumb-item">
-      <a href="javascript:void(0);">{{ lang('Payroll Data') }}</a>
+      <a href="javascript:void(0);">{{ lang('Financial Employees') }}</a>
     </li>
-    <li class="breadcrumb-item active">{{ lang('Run Payroll') }}</li>
+    <li class="breadcrumb-item active">{{ lang('Verify Payroll') }}</li>
   </ol>
 </nav>
-<div id="wizard-validation" class="bs-stepper mt-2">
-  <div class="bs-stepper-header">
-    <div class="step" data-target="#select-period">
-      <button type="button" class="step-trigger">
-        <span class="bs-stepper-circle">1</span>
-        <span class="bs-stepper-label">{{ lang('Select Period') }}</span>
-      </button>
+<div class="card">
+  <div class="card-body">
+    <div class="mb-2">
+      <label class="form-label"></label>{{ lang('Select Period') }} <span class="text-danger">*</span></label>
+      <select class="form-select" id="selectPeriode"></select>
     </div>
-    <div class="line"></div>
-    <div class="step" data-target="#verification-payroll">
-      <button type="button" class="step-trigger">
-        <span class="bs-stepper-circle">2</span>
-        <span class="bs-stepper-label">{{ lang('Verification Payroll') }}</span>
-      </button>
+    <div class="row g-3">
+      <div class="col-12 d-flex justify-content-between">
+        <button class="btn btn-sm btn-label-secondary btn-prev" disabled>
+          <i class="bx bx-chevron-left bx-sm ms-sm-n2"></i>
+          <span class="d-sm-inline-block d-none">Return</span>
+        </button>
+        <button class="btn btn-primary btn-sm btn-submit"> <span class="d-sm-inline-block d-none">Submit</span></button>
+      </div>
     </div>
-    <div class="line"></div>
-    <div class="step" data-target="#confirmation-payroll">
-      <button type="button" class="step-trigger">
-        <span class="bs-stepper-circle">3</span>
-        <span class="bs-stepper-label">{{ lang('Confirmation Payroll') }}</span>
-      </button>
+
+    <div class="card-datatable pt-0">
+      <table class="datatables-basic table table-bordered" style="width:100%">
+        <thead class="table-maritime">
+        </thead>
+      </table>
     </div>
-  </div>
-  <div class="bs-stepper-content">
-    <form id="wizard-validation-form" onSubmit="return false">
-      <!-- Select Period -->
-      <div id="select-period" class="content">
-        <div class="content-header mb-3">
-          <h6 class="mb-0">{{ lang('Select Period') }}</h6>
-          <small>select the current or processed periods by the implementing team</small>
-        </div>
-        <div class="row g-3">
-          <div class="col-sm">
-            <label class="form-label" for="selectPeriode">{{ lang('Select Period') }}</label>
-            <select class="form-select" id="selectPeriode"></select>
-          </div>
-          <div class="col-12 d-flex justify-content-between">
-            <button class="btn btn-label-secondary btn-prev" disabled> <i class="bx bx-chevron-left bx-sm ms-sm-n2"></i>
-              <span class="d-sm-inline-block d-none">Previous</span>
-            </button>
-            <button class="btn btn-primary btn-next"> <span class="d-sm-inline-block d-none me-sm-1">Next</span> <i class="bx bx-chevron-right bx-sm me-sm-n2"></i></button>
-          </div>
-        </div>
-      </div>
-      <!-- Verification Payroll -->
-      <div id="verification-payroll" class="content">
-        <div class="content-header mb-3">
-          <h6 class="mb-0">{{ lang('Verification Payroll') }}</h6>
-        </div>
-        <div class="row g-3">
-          <div class="col-sm-6">
-            <label class="form-label" for="formValidationFirstName">First Name</label>
-            <input type="text" id="formValidationFirstName" name="formValidationFirstName" class="form-control" placeholder="John" />
-          </div>
-          <div class="col-sm-6">
-            <label class="form-label" for="formValidationLastName">Last Name</label>
-            <input type="text" id="formValidationLastName" name="formValidationLastName" class="form-control" placeholder="Doe" />
-          </div>
-          <div class="col-sm-6">
-            <label class="form-label" for="formValidationCountry">Country</label>
-            <select class="select2" id="formValidationCountry" name="formValidationCountry">
-              <option label=" "></option>
-              <option>UK</option>
-              <option>USA</option>
-              <option>Spain</option>
-              <option>France</option>
-              <option>Italy</option>
-              <option>Australia</option>
-            </select>
-          </div>
-          <div class="col-sm-6">
-            <label class="form-label" for="formValidationLanguage">Language</label>
-            <select class="selectpicker w-auto" id="formValidationLanguage" data-style="btn-transparent" data-icon-base="bx" data-tick-icon="bx-check text-white" name="formValidationLanguage" multiple>
-              <option>English</option>
-              <option>French</option>
-              <option>Spanish</option>
-            </select>
-          </div>
-          <div class="col-12 d-flex justify-content-between">
-            <button class="btn btn-primary btn-prev"> <i class="bx bx-chevron-left bx-sm ms-sm-n2"></i>
-              <span class="d-sm-inline-block d-none">Previous</span>
-            </button>
-            <button class="btn btn-primary btn-next"> <span class="d-sm-inline-block d-none me-sm-1">Next</span> <i class="bx bx-chevron-right bx-sm me-sm-n2"></i></button>
-          </div>
-        </div>
-      </div>
-      <!-- Social Links -->
-      <div id="confirmation-payroll" class="content">
-        <div class="content-header mb-3">
-          <h6 class="mb-0">Social Links</h6>
-          <small>Enter Your Social Links.</small>
-        </div>
-        <div class="row g-3">
-          <div class="col-sm-6">
-            <label class="form-label" for="formValidationTwitter">Twitter</label>
-            <input type="text" name="formValidationTwitter" id="formValidationTwitter" class="form-control" placeholder="https://twitter.com/abc" />
-          </div>
-          <div class="col-sm-6">
-            <label class="form-label" for="formValidationFacebook">Facebook</label>
-            <input type="text" name="formValidationFacebook" id="formValidationFacebook" class="form-control" placeholder="https://facebook.com/abc" />
-          </div>
-          <div class="col-sm-6">
-            <label class="form-label" for="formValidationGoogle">Google+</label>
-            <input type="text" name="formValidationGoogle" id="formValidationGoogle" class="form-control" placeholder="https://plus.google.com/abc" />
-          </div>
-          <div class="col-sm-6">
-            <label class="form-label" for="formValidationLinkedIn">LinkedIn</label>
-            <input type="text" name="formValidationLinkedIn" id="formValidationLinkedIn" class="form-control" placeholder="https://linkedin.com/abc" />
-          </div>
-          <div class="col-12 d-flex justify-content-between">
-            <button class="btn btn-primary btn-prev"> <i class="bx bx-chevron-left bx-sm ms-sm-n2"></i>
-              <span class="d-sm-inline-block d-none">Previous</span>
-            </button>
-            <button class="btn btn-success btn-next btn-submit">Submit</button>
-          </div>
-        </div>
-      </div>
-    </form>
   </div>
 </div>
 

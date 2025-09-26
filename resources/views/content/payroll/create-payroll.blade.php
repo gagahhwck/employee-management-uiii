@@ -10,6 +10,7 @@
 @section('vendor-script')
 <script src="{{asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.js') }}"></script>
 <script src="{{asset('assets/vendor/libs/select2/select2.js')}}"></script>
+<script src="https://js.pusher.com/8.2.0/pusher.min.js"></script>
 @endsection
 
 @section('page-style')
@@ -17,7 +18,35 @@
 
 @section('page-script')
 <script>
-$('document').ready(function(){
+$(document).ready(function(){
+  const pusher = new Pusher('cGF5cm9sbC11aWlpLWtleQ==', {
+    wsHost: 'soketi.uiii.ac.id',
+    cluster: 'mt1',
+    forceTLS: true,
+    encrypted: true,
+    disableStats: true,
+    enabledTransports: ['ws', 'wss'],
+  });
+
+  const channel = pusher.subscribe('gaji-channel');
+  channel.bind('gaji-event', function(data) {
+    console.log(data);
+    $('#progress').css('width', ((data.jumlah / data.total) * 100) + '%');
+      if (data.status == 2) {
+        $('#loadingModal').modal('hide');
+        Swal.fire({
+          position: "center",
+          icon: "success",
+          title: "Generate payroll success",
+          showConfirmButton: false,
+          timer: 1500
+        });
+        setTimeout(() => {
+          window.location.href = baseUrl +  "/pengaturan-penggajian";
+        }, 1500);
+      }
+  });
+
   $('#schedulePayroll').blur(function() {
     var trimmedSchedule = $(this).val().replace(/-/g, '').slice(0, 6);
     $('#periodePayroll').val(trimmedSchedule);
@@ -103,7 +132,6 @@ $('document').ready(function(){
         success: function(response){
           Swal.close();
           $('#loadingModal').modal('show');
-          progress(response.log_generate.id);
 
         },
         error: function(res){
@@ -133,31 +161,6 @@ $('document').ready(function(){
       })
     }
   });
-
-  function progress(id) {
-    $.ajax({
-      url: apiUrl + '/log-generate/'+ id,
-      type: 'GET',
-      success: function(response){
-        $('#progress').css('width', ((response.data.jumlah / response.data.total) * 100) + '%');
-        if (response.data.status == 1 || response.data.status == 0) {
-          progress(id);
-        } else {
-          $('#loadingModal').modal('hide');
-          Swal.fire({
-            position: "center",
-            icon: "success",
-            title: "Generate payroll success",
-            showConfirmButton: false,
-            timer: 1500
-          });
-          setTimeout(() => {
-            window.location.href = baseUrl +  "/pengaturan-penggajian";
-          }, 1500);
-        }
-      }
-    });
-  }
 });
 </script>
 @endsection
