@@ -19,11 +19,11 @@ class ManagementPayrollController extends Controller
     return view('content.payroll.create-payroll');
   }
 
-  public function edit_payroll($id)
-  {
-    $data = json_decode(http_request('get', '/periode-penggajian/'.$id,array_merge(['include' => 'penggajian.user.mapping_employee_user.employee'],request()->all())))->data;
-    return view('content.payroll.edit-payroll', compact('data'));
-  }
+  // public function edit_payroll($id)
+  // {
+  //   $data = json_decode(http_request('get', '/periode-penggajian/'.$id,array_merge(['include' => 'penggajian.user.mapping_employee_user.employee'],request()->all())))->data;
+  //   return view('content.payroll.edit-payroll', compact('data'));
+  // }
 
   public function detail_payroll($id)
   {
