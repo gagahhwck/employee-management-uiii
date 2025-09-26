@@ -84,7 +84,6 @@
           let allApprove = payrolls.length > 0 && payrolls.every(p => p.status == 1);
           let allVerify = payrolls.length > 0 && payrolls.every(p => p.status == 2);
           let disabled = periodeStatus == 0 ? '' : 'disabled';
-          console.log(disabled);
 
 
           if (allApprove) {
@@ -261,14 +260,14 @@
 
 
           // Kolom Status
-          columns.push({
-            data: 'status_display',
+            columns.push({
+            data: 'status',
             title: '{{ lang('Status') }}',
-            orderable: false,
+            orderable: true,
             render: function(data, type, row) {
               return row.status_display || '-';
             }
-          });
+            });
 
           // Kolom Aksi
           columns.push({
