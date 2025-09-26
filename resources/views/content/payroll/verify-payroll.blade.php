@@ -60,13 +60,6 @@
       const periodeId = $(this).val();
       selectedPeriode = periodeId ? periodeId : null;
       console.log(selectedPeriode);
-    });
-
-    $('.btn-submit').click(function() {
-      if (!selectedPeriode) {
-        toastr.error('Please select a period first');
-        return;
-      }
       loadPayrolls();
     });
 
@@ -136,6 +129,77 @@
           }
 
           let columns = [];
+            // Checkbox column for check all
+            columns.push({
+            data: 'id',
+            title: `<input type="checkbox" id="checkAllPayrolls" />`,
+            orderable: false,
+            searchable: false,
+            width: '30px',
+            className: 'text-center',
+            render: function (data, type, row) {
+              return `<input type="checkbox" class="payroll-checkbox" value="${row.id}" />`;
+            }
+            });
+
+            // Event for check all
+            $(document).off('change', '#checkAllPayrolls').on('change', '#checkAllPayrolls', function() {
+              const checked = $(this).is(':checked');
+              $('.payroll-checkbox').prop('checked', checked);
+
+              if (checked) {
+                // Ambil semua id payroll yang dicentang
+                let ids = $('.payroll-checkbox').map(function() { return $(this).val(); }).get();
+                if (ids.length === 0) return;
+                // Konfirmasi sebelum approve massal
+                Swal.fire({
+                  title: 'Approve All Payrolls?',
+                  text: 'Semua payroll pada periode ini akan di-approve!',
+                  icon: 'warning',
+                  showCancelButton: true,
+                  confirmButtonText: 'Approve All',
+                  cancelButtonText: 'Cancel'
+                }).then((result) => {
+                  if (result.isConfirmed) {
+                    let approved = 0, failed = 0;
+                    let total = ids.length;
+                    showLoading();
+                    // Proses AJAX approve satu per satu (bisa dioptimasi ke batch jika API support)
+                    let doApprove = function(idx) {
+                      if (idx >= total) {
+                        hideLoading();
+                        toastr.success('Approve selesai: ' + approved + ' sukses, ' + failed + ' gagal');
+                        loadPayrolls();
+                        return;
+                      }
+                      let id = ids[idx];
+                      $.ajax({
+                        url: apiUrl + '/penggajian-verified',
+                        type: 'POST',
+                        data: {
+                          periode_penggajian_id: selectedPeriode,
+                          id: id,
+                          status: 2
+                        },
+                        success: function(res) {
+                          approved++;
+                          doApprove(idx+1);
+                        },
+                        error: function() {
+                          failed++;
+                          doApprove(idx+1);
+                        }
+                      });
+                    };
+                    doApprove(0);
+                  } else {
+                    // Jika batal, uncheck semua
+                    $('#checkAllPayrolls').prop('checked', false);
+                    $('.payroll-checkbox').prop('checked', false);
+                  }
+                });
+              }
+            });
           columns.push({
             data: null,
             title: '{{ lang('Employee') }}',
@@ -485,15 +549,6 @@
     <div class="mb-2">
       <label class="form-label"></label>{{ lang('Select Period') }} <span class="text-danger">*</span></label>
       <select class="form-select" id="selectPeriode"></select>
-    </div>
-    <div class="row g-3">
-      <div class="col-12 d-flex justify-content-between">
-        <button class="btn btn-sm btn-label-secondary btn-prev" disabled>
-          <i class="bx bx-chevron-left bx-sm ms-sm-n2"></i>
-          <span class="d-sm-inline-block d-none">Return</span>
-        </button>
-        <button class="btn btn-primary btn-sm btn-submit"> <span class="d-sm-inline-block d-none">Submit</span></button>
-      </div>
     </div>
 
     <div class="card-datatable pt-0">
