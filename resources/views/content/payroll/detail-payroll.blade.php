@@ -102,20 +102,20 @@
           }
 
             if (allVerify) {
-            // munculkan tombol download excel
-            if ($('#downloadExcelBtn').length === 0) {
-              $('.periode-buttons').append(`
-              <button id="downloadExcelBtn" class="btn btn-sm btn-success">
-                <i class="fa-solid fa-file-excel"></i>
-              </button>
-              `);
-            }
-            // handler klik tombol download excel
-            $(document).off('click', '#downloadExcelBtn').on('click', '#downloadExcelBtn', function() {
-              window.open(apiUrl + '/penggajian/export-excel?periode_penggajian_id=' + periodeId, '_blank');
-            });
+              // munculkan tombol download excel
+              if ($('#downloadExcelBtn').length === 0) {
+                $('.periode-buttons').append(`
+                <button id="downloadExcelBtn" class="btn btn-sm btn-success">
+                  <i class="fa-solid fa-file-excel"></i>
+                </button>
+                `);
+              }
+              // handler klik tombol download excel
+              $(document).off('click', '#downloadExcelBtn').on('click', '#downloadExcelBtn', function() {
+                window.open(apiUrl + '/penggajian/export-excel?periode_penggajian_id=' + periodeId, '_blank');
+              });
             } else {
-            $('#downloadExcelBtn').remove();
+              $('#downloadExcelBtn').remove();
             }
 
           let columns = [];
@@ -292,8 +292,7 @@
                   class="btn approve-payroll px-2"
                   data-id="${row.id}"
                   data-user="${row.user_id}"
-                  data-periode="${row.periode_penggajian_id}"
-                  ${disabled}>
+                  data-periode="${row.periode_penggajian_id}">
                   <i class="${btnClass} ${btnIcon}"></i>
                 </button>
                 <button
