@@ -24,7 +24,16 @@
     <div class="menu-inner-shadow"></div>
 
     <div class="container-fluid profile-container text-center mt-3">
-      <img src="{{ session('user')->avatar ? minio_url(session('user')->avatar) : asset(Storage::url('noavatar.png')) }}" alt="Profile Picture" class="profile-img" style="width: 80px; height: 80px; object-fit: cover; object-position: top;">
+            @php
+                $fullname = session('user')->mapping_employee_user->employee->fullname ?? '-';
+                $initial = $fullname && $fullname !== '-' ? collect(explode(' ', $fullname))->map(fn($w) => mb_substr($w,0,1))->join('') : '?';
+                $colors = ['#0d3559','#1e88e5','#43a047','#fbc02d','#e53935','#8e24aa','#00897b','#6d4c41'];
+                $color = $colors[crc32($initial)%count($colors)];
+            @endphp
+            <div class="position-relative d-inline-block" style="width:80px;height:80px;">
+                <img src="{{ session('user')->avatar ? minio_url(session('user')->avatar) : asset(Storage::url('noavatar.png')) }}" alt="Profile Picture" class="profile-img" style="width: 80px; height: 80px; object-fit: cover; object-position: top;" onerror="this.style.display='none';this.parentNode.querySelector('.avatar-fallback').style.display='flex';">
+                <span class="avatar-fallback position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center rounded-circle" style="display:none;background:{{ $color }};color:#fff;font-weight:bold;font-size:1.5em;user-select:none;">{{ mb_strtoupper(mb_substr($initial,0,2)) }}</span>
+            </div>
       <p class="mb-0">{{ session('user')->mapping_employee_user->employment_status_history->employee_identify_number ?? 'Nrp Not Available' }}</p>
       <p>{{ session('user')->mapping_employee_user ? session('user')->mapping_employee_user->employee->fullname : 'No Name' }}</p>
     </div>
