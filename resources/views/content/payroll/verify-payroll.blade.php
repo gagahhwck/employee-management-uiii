@@ -342,7 +342,8 @@
 
             // remove old DOM and recreate placeholder
             $('.datatables-basic').remove();
-            $('.card-datatable').append('<table class="datatables-basic table table-bordered" style="width:100%"></table>');
+            // Recreate table with empty thead and tbody
+            $('.card-datatable').append('<table class="datatables-basic table table-bordered" style="width:100%"><thead class="table-maritime"></thead><tbody></tbody></table>');
           }
 
 
