@@ -253,22 +253,18 @@ $(document).ready(function(){
         if (result.isConfirmed) {
           showLoading();
           $.ajax({
-        url: apiUrl + '/periode-penggajian/' + periodeId,
-        type: 'DELETE',
-        dataType: 'json',
-        success: function(response) {
-          hideLoading();
-          if (response.success) {
-            toastr.success(response.message || "Periode deleted successfully!");
-            loadPayrolls();
-          } else {
-            toastr.error(response.message || "Failed to delete periode.");
-          }
-        },
-        error: function(xhr, status, error) {
-          hideLoading();
-          toastr.error("Server error while deleting periode.");
-        }
+            url: apiUrl + '/periode-penggajian/' + periodeId,
+            type: 'DELETE',
+            dataType: 'json',
+            success: function(response) {
+              hideLoading();
+              dt_basic.clear().rows.add([]).draw();
+              loadPayrolls();
+            },
+            error: function(xhr, status, error) {
+              hideLoading();
+              toastr.error("Server error while deleting periode.");
+            }
           });
         }
       });

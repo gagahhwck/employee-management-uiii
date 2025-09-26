@@ -31,9 +31,9 @@
 @section('page-script')
 <script>
   $(document).ready(function () {
-    let selectedPeriode = null;
     let dt_basic;
     let dt_fixedColumns;
+    let selectedPeriode = null;
 
     function showLoading() {
       $('#loadingOverlay').fadeIn(200);
@@ -385,7 +385,7 @@
               },
               success: function(res) {
                 toastr.success(res.message);
-                loadPayrolls(); // reload datatable
+                loadPayrolls();
               },
               error: function() {
                 toastr.error('Gagal update status payroll');

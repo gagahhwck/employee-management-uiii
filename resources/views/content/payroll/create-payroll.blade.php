@@ -29,23 +29,7 @@ $(document).ready(function(){
   });
 
   const channel = pusher.subscribe('gaji-channel');
-  channel.bind('gaji-event', function(data) {
-    console.log(data);
-    $('#progress').css('width', ((data.jumlah / data.total) * 100) + '%');
-      if (data.status == 2) {
-        $('#loadingModal').modal('hide');
-        Swal.fire({
-          position: "center",
-          icon: "success",
-          title: "Generate payroll success",
-          showConfirmButton: false,
-          timer: 1500
-        });
-        setTimeout(() => {
-          window.location.href = baseUrl +  "/pengaturan-penggajian";
-        }, 1500);
-      }
-  });
+
 
   $('#schedulePayroll').blur(function() {
     var trimmedSchedule = $(this).val().replace(/-/g, '').slice(0, 6);
@@ -132,7 +116,24 @@ $(document).ready(function(){
         success: function(response){
           Swal.close();
           $('#loadingModal').modal('show');
-
+          channel.bind('gaji-event', function(data) {
+            if (response.log_generate.id == data.id) {
+              $('#progress').css('width', ((data.jumlah / data.total) * 100) + '%');
+              if (data.status == 2) {
+                $('#loadingModal').modal('hide');
+                Swal.fire({
+                  position: "center",
+                  icon: "success",
+                  title: "Generate payroll success",
+                  showConfirmButton: false,
+                  timer: 1500
+                });
+                setTimeout(() => {
+                  window.location.href = baseUrl +  "/pengaturan-penggajian";
+                }, 1500);
+              }
+            }
+          });
         },
         error: function(res){
           Swal.close();
