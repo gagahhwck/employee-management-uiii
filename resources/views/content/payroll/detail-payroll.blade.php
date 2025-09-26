@@ -291,7 +291,7 @@
                   <i class="${btnClass} ${btnIcon}"></i>
                 </button>
                 <button
-                  class="btn text-danger px-2"
+                  class="btn text-danger delete-payroll px-2"
                   data-bs-toggle="tooltip"
                   title="View Details"
                   ${disabled}>
@@ -390,6 +390,10 @@
                 toastr.error('Gagal update status payroll');
               }
             });
+          });
+
+          $(document).off('click', '.delete-payroll').on('click', '.delete-payroll', function() {
+            console.log('delete payroll clicked');
           });
 
 
