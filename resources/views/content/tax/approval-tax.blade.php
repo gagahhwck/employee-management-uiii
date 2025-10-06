@@ -4,13 +4,31 @@
 
 @section('vendor-style')
 <link rel="stylesheet" href="{{ asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.css') }}">
+<link rel="stylesheet" href="{{asset('assets/vendor/libs/select2/select2.css')}}" />
 <link rel="stylesheet" href="{{ asset('assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
+<link rel="stylesheet" href="{{asset('assets/vendor/libs/datatables-bs5/datatables.bootstrap5.css')}}">
+<link rel="stylesheet" href="{{asset('assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.css')}}">
+<link rel="stylesheet" href="{{asset('assets/vendor/libs/datatables-checkboxes-jquery/datatables.checkboxes.css')}}">
+<link rel="stylesheet" href="{{asset('assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.css')}}">
+<link rel="stylesheet" href="{{asset('assets/vendor/libs/datatables-fixedcolumns-bs5/fixedcolumns.bootstrap5.css')}}">
 @endsection
 
 @section('vendor-script')
-<script src="{{asset('assets/vendor/libs/cleavejs/cleave.js')}}"></script>
+<script src="https://js.pusher.com/8.2.0/pusher.min.js"></script>
 <script src="{{asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.js') }}"></script>
-<script src="{{ asset('assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
+<script src="{{asset('assets/vendor/libs/select2/select2.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
+<script src="{{asset('assets/vendor/libs/datatables/jquery.dataTables.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/datatables-bs5/datatables-bootstrap5.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/datatables-responsive/datatables.responsive.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/datatables-checkboxes-jquery/datatables.checkboxes.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/datatables-buttons/datatables-buttons.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/datatables-buttons/buttons.html5.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/datatables-buttons/buttons.print.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/datatables-fixedcolumns/datatables.fixedcolumns.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/datatables-fixedcolumns-bs5/fixedcolumns.bootstrap5.js')}}"></script>
 @endsection
 
 @section('page-style')
@@ -18,180 +36,317 @@
 
 @section('page-script')
 <script>
-  $('.thousand').toArray().forEach(function (field) {
-      new Cleave(field, {numeral: true, numeralDecimalMark: ',', delimiter: '.'});
-  });
+  $(document).ready(function () {
+    let dt_basic;
+    let dt_fixedColumns;
+    let selectedPeriode = null;
 
-  $(document).ready(function(){
-    $('#sign-slip').click(function(){
-      let periode_penggajian_id = $(this).data('periode_penggajian_id');
-      let finance_code = $(this).data('finance_code');
-      if (finance_code == 'KTU.WR.PKPU') {
-        Swal.fire({
-          title: "Are you sure?",
-          text: "You won't be able to revert this!",
-          icon: "warning",
-          showCancelButton: true,
-          confirmButtonColor: "#3085d6",
-          cancelButtonColor: "#d33",
-          confirmButtonText: "Yes"
-        }).then((result) => {
-          if (result.isConfirmed) {
-            $.when(
-            $.getJSON(apiUrl + '/periode-penggajian/' + periode_penggajian_id)
-            ).done(function(response){
-              periode = response.data.periode;
+    function showLoading() {
+      $('#loadingOverlay').fadeIn(200);
+    }
+
+    function hideLoading() {
+      $('#loadingOverlay').fadeOut(200);
+    }
+
+    $('#selectPeriode').select2(data_select2({
+      placeholder: 'Select',
+      url: apiUrl + '/periode-penggajian?include=penggajian&tax&order=desc&sort=id',
+      callback: (response) => response.data.map(function(item) {
+        return {
+            id: item.id,
+            text: item.periode + (item.keterangan ? ' - ' + item.keterangan : `{{ lang('No Description') }}`),
+        }
+      })
+    }));
+
+    $('#selectPeriode').on('change', function () {
+      selectedPeriode = $(this).val();
+      loadPayrolls();
+    });
+
+    function loadPayrolls() {
+      showLoading();
+      $.ajax({
+        url: apiUrl + '/penggajian?' +
+          'include=verify_by,update_by.periode_penggajian,' +
+          'gaji,user.mapping_employee_user.employee.employment_status_history,' +
+          'user.mapping_employee_user.employee.position_history.position' +
+          '&filters[periode_penggajian_id]=' + selectedPeriode +
+          '&get_all=true',
+        type: 'GET',
+        dataType: 'json',
+        success: function(response) {
+          hideLoading();
+          const payrolls = response.data;
+
+          let columns = [];
+            columns.push({
+              data: null,
+              title: '{{ lang('Employee') }}',
+              width: '240px',
+              render: function (data, type, row) {
+                let name = row.nama || '-';
+                let gol = row.golongan || '-';
+                let jab = row.jabatan || '-';
+                let nrp = row.nrp || '-';
+                let html = `
+                  <div style="min-width:220px;white-space:normal;">
+                    <span class="fw-bold">${name}</span>
+                    <span class="badge bg-success">${gol}</span><br>
+                    <small>${jab}</small>
+                  </div>
+                `;
+                return html;
+              }
             });
-              const form = $(this);
-              Swal.fire({
-                icon: 'warning',
-                title: 'Please enter passphrase',
-                html: `
-                    <div class="mb-3">
-                        <label for="passphrase">Passphrase</label>
-                        <div class="input-group">
-                            <input type="password" autocomplete="off" class="form-control" id="passphrase" placeholder="Enter Passphrase">
-                            <button class="input-group-text" id="btn-passphrase-eye" type="button"><i class="fas fa-eye"></i></button>
-                        </div>
-                    </div>
-                    <div class="mb-3">
-                        <label for="notes">Notes</label>
-                        <textarea class="form-control" id="notes" placeholder="Enter Notes"></textarea>
-                    </div>
-                `,
-                showCancelButton: true,
-                confirmButtonText: 'Submit',
-                showLoaderOnConfirm: true,
-                didOpen: () => {
-                  passphrase_hide_unhide("#btn-passphrase-eye");
-                },
-                preConfirm: () => {
-                    const formData = new FormData();
-                    formData.append('id', periode_penggajian_id);
-                    formData.append('periode', periode);
-                    formData.append('passphrase', $("#passphrase").val());
-                    formData.append('notes', $("#notes").val() ?? "Dokumen telah disetujui dan ditandatanngani oleh KTU.WR.PKPU");
-                    formData.append('status', 6);
-                    return fetch($(form).data('url'), {
-                            method: 'POST',
-                            headers: {
-                                Authorization: 'Bearer ' + authorization,
-                                'key': apiKey,
-                            },
-                            body: formData
-                        })
-                        .then(response => response.json())
-                        .then(response => {
-                            if (!response.success) {
-                                throw new Error(response.message);
-                            }
-                            return response;
-                        })
-                        .catch(error => {
-                            Swal.showValidationMessage(
-                                `${error.message}`
-                            );
-                        });
-                },
-                allowOutsideClick: () => !Swal.isLoading()
-              }).then((result) => {
-                if (result.isConfirmed) {
+
+            columns.push({
+              data: null,
+              title: '{{ lang('Unsigned PDF') }}',
+              name: 'UnsignedPDF',
+              width: '120px',
+              render: function (data, type, row) {
+                let awsEndpoint = '{{ env('AWS_ENDPOINT') }}';
+                let awsBucket = '{{ env('AWS_BUCKET') }}';
+                if (row.url_pdf) {
+                  let url = `${awsEndpoint}/${awsBucket}/${row.url_pdf}`;
+                  return `<a href="${url}" data-fancybox data-caption="PDF" target="_blank">PDF</a>`;
+                }
+                return '-';
+              }
+            });
+
+            columns.push({
+              data: null,
+              title: '{{ lang('Signed PDF') }}',
+              name: 'SignedPDF',
+              width: '120px',
+              render: function (data, type, row) {
+                let awsEndpoint = '{{ env('AWS_ENDPOINT') }}';
+                let awsBucket = '{{ env('AWS_BUCKET') }}';
+                if (row.url_pdf_signed) {
+                  let url = `${awsEndpoint}/${awsBucket}/${row.url_pdf_signed}`;
+                  return `<a href="${url}" data-fancybox data-caption="Signed PDF" target="_blank">PDF</a>`;
+                }
+                return '-';
+              }
+            });
+
+            columns.push({
+            data: null,
+            title: '{{ lang('Total Income') }}',
+            name: 'TotalIncome',
+            width: '150px',
+            render: function (data, type, row) {
+              let totalIncome = 0;
+              (row.gaji || []).forEach(g => {
+              let val = Math.floor(parseFloat(g.nominal || 0));
+              if (g.tipe_gaji_id == 1) {
+                totalIncome += val;
+              }
+              });
+              return `<span style="text-align:end; display:block;">Rp ${totalIncome.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".")}</span>`;
+            }
+            });
+
+            columns.push({
+            data: null,
+            title: '{{ lang('Total Deduction') }}',
+            name: 'TotalDeduction',
+            width: '150px',
+            render: function (data, type, row) {
+              let totalDeduction = 0;
+              (row.gaji || []).forEach(g => {
+              let val = Math.floor(parseFloat(g.nominal || 0));
+              if (g.tipe_gaji_id == 2) {
+                totalDeduction += val;
+              }
+              });
+              return `<span style="text-align:end;display:block;">Rp ${totalDeduction.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".")}</span>`;
+            }
+            });
+
+          // Tambah kolom TOTAL
+          columns.push({
+            data: null,
+            title: 'Total',
+            name: 'Total',   // <= ini penting
+            width: '150px',
+            render: function (data, type, row) {
+              let total = 0;
+              (row.gaji || []).forEach(g => {
+                let val = Math.floor(parseFloat(g.nominal || 0));
+                if (g.tipe_gaji_id == 1) {
+                  total += val;
+                } else if (g.tipe_gaji_id == 2) {
+                  total -= val;
+                }
+              });
+
+              return `<span style="font-weight:bold; text-align:end; display:block;">Rp ${total.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".")}</span>`;
+            }
+          });
+
+
+          // Kolom Status
+          columns.push({
+            data: 'status',
+            title: '{{ lang('Status') }}',
+            orderable: true,
+            render: function(data, type, row) {
+              return row.status_display || '-';
+            }
+          });
+
+          // ===== safe destroy existing table + fixedColumns =====
+          if ($.fn.DataTable.isDataTable('.datatables-basic')) {
+            // Try to destroy FixedColumns in several safe ways
+            try {
+              // 1) If we kept the instance in dt_fixedColumns and it has destroy()
+              if (dt_fixedColumns && typeof dt_fixedColumns.destroy === 'function') {
+                dt_fixedColumns.destroy();
+              } else {
+                // 2) Try to get FixedColumns from the existing DataTable API
+                let existingTable = $('.datatables-basic').DataTable();
+                if (existingTable && typeof existingTable.fixedColumns === 'function') {
+                  let fc = existingTable.fixedColumns();
+                  if (fc && typeof fc.destroy === 'function') {
+                    fc.destroy();
+                  }
+                }
+              }
+            } catch (err) {
+              console.warn('FixedColumns destroy error:', err);
+            }
+
+            // Destroy the DataTable instance safely
+            try {
+              let existingTable = $('.datatables-basic').DataTable();
+              if (existingTable && typeof existingTable.destroy === 'function') {
+                existingTable.destroy(true);
+              }
+            } catch (err) {
+              console.warn('DataTable destroy error:', err);
+            }
+
+            // remove old DOM and recreate placeholder
+            $('.datatables-basic').remove();
+            // Recreate table with empty thead and tbody
+            $('.card-datatable').append('<table class="datatables-basic table table-bordered" style="width:100%"><thead class="table-maritime"></thead><tbody></tbody></table>');
+          }
+
+          // Inisialisasi ulang
+            dt_basic = $('.datatables-basic').DataTable({
+            autoWidth: true,
+            scrollX: true,
+            data: payrolls,
+            columns: columns,
+            paging: false,
+            searching: true,
+            pageLength: -1,
+            lengthMenu: [
+              [-1],  // Only 'All'
+              ['All']
+            ],
+            dom: 'Bfrtip',
+            buttons: [
+              {
+                text: '{{ lang('Approve') }}',
+                className: 'btn btn-success btn-sm',
+                action: function (e, dt, node, config) {
+                  let periodeId = selectedPeriode;
+
+                  if (!periodeId) {
                     Swal.fire({
+                      icon: 'warning',
+                      title: '{{ lang('No Period Selected') }}',
+                      text: '{{ lang('Please select a period first.') }}'
+                    });
+                    return;
+                  }
+
+                  Swal.fire({
+                    title: 'Are you sure want to approve this?',
+                    html: `
+                      <div class="mb-3">
+                        <label for="passphrase">Passphrase</label>
+                        <input type="password" autocomplete="off" class="form-control" id="passphrase" placeholder="Enter Passphrase">
+                      </div>
+                      <div class="mb-3">
+                        <label for="reason">Reason</label>
+                        <textarea class="form-control" id="reason" placeholder="Enter Reason"></textarea>
+                      </div>
+                    `,
+                    showCancelButton: true,
+                    confirmButtonText: 'Approve',
+                    showLoaderOnConfirm: true,
+                    preConfirm: () => {
+                      const formData = new FormData();
+                      formData.append('id', periodeId);
+                      formData.append('passphrase', $("#passphrase").val());
+                      formData.append('notes', $("#reason").val());
+                      formData.append('status', 6);
+
+                      return fetch(apiUrl + '/periode-penggajian', {
+                        method: 'POST',
+                        headers: {
+                          Authorization: 'Bearer ' + authorization,
+                          'key': apiKey,
+                        },
+                        body: formData
+                      })
+                      .then(response => response.json())
+                      .then(response => {
+                        if (!response.success) {
+                          throw new Error(response.message);
+                        }
+                        return response;
+                      })
+                      .catch(error => {
+                        Swal.showValidationMessage(`${error.message}`);
+                      });
+                    },
+                    allowOutsideClick: () => !Swal.isLoading()
+                  }).then((result) => {
+                    if (result.isConfirmed) {
+                      Swal.fire({
                         icon: result.value.success ? 'success' : 'error',
                         title: result.value.success ? 'Success' : 'Failed',
                         text: result.value.message
-                    });
-                    location.reload();
-                }
-              });
-          }
-        });
-      } else {
-        Swal.fire({
-          position: "center",
-          icon: "danger",
-          title: "You are not authorized to send payment slip",
-          showConfirmButton: false,
-          timer: 1500
-        });
-      }
-    });
-
-    $('.signEach').click(function(){
-      let form = $(this);
-      if ($(this).data('position_code') == 'KTU.WR.PKPU') {
-        Swal.fire({
-          icon: 'warning',
-          title: 'Please enter passphrase',
-          html: `
-              <div class="mb-3">
-                  <label for="passphrase">Passphrase</label>
-                  <div class="input-group">
-                      <input type="password" autocomplete="off" class="form-control" id="passphrase" placeholder="Enter Passphrase">
-                      <button class="input-group-text" id="btn-passphrase-eye" type="button"><i class="fas fa-eye"></i></button>
-                  </div>
-              </div>
-              <div class="mb-3">
-                  <label for="notes">Notes</label>
-                  <textarea class="form-control" id="notes" placeholder="Enter Notes"></textarea>
-              </div>
-          `,
-          showCancelButton: true,
-          confirmButtonText: 'Submit',
-          showLoaderOnConfirm: true,
-          didOpen: () => {
-              passphrase_hide_unhide("#btn-passphrase-eye");
-          },
-          preConfirm: () => {
-              const formData = new FormData();
-              formData.append('id', $(this).data('id'));
-              formData.append('periode', $(this).data('periode_id'));
-              formData.append('user_id', $(this).data('user_id'));
-              formData.append('passphrase', $("#passphrase").val());
-              formData.append('notes', $("#notes").val() ?? "Dokumen telah disetujui dan ditandatanngani oleh KTU.WR.PKPU");
-              return fetch($(form).data('url'), {
-                      method: 'POST',
-                      headers: {
-                          Authorization: 'Bearer ' + authorization,
-                          'key': apiKey,
-                      },
-                      body: formData
-                  })
-                  .then(response => response.json())
-                  .then(response => {
-                      if (!response.success) {
-                          throw new Error(response.message);
+                      });
+                      if (result.value.success) {
+                        location.reload();
                       }
-                      return response;
-                  })
-                  .catch(error => {
-                      Swal.showValidationMessage(
-                          `${error.message}`
-                      );
+                    }
                   });
-          },
-          allowOutsideClick: () => !Swal.isLoading()
-        }).then((result) => {
-          if (result.isConfirmed) {
-              Swal.fire({
-                  icon: result.value.success ? 'success' : 'error',
-                  title: result.value.success ? 'Success' : 'Failed',
-                  text: result.value.message
-              });
-              location.reload();
-          }
-        });
-      } else {
-        Swal.fire({
-          position: "center",
-          icon: "danger",
-          title: "You are not authorized to sign payment slip",
-          showConfirmButton: false,
-          timer: 1500
-        });
-      }
-    });
-  })
+                }
+              }
+            ],
+            select: {
+              style: 'multi'
+            },
+            headerCallback: function (thead, data, start, end, display) {
+              let $ths = $(thead).find('th');
+              if ($ths.length > 0) {
+                // misalnya highlight kolom terakhir
+                $ths.eq($ths.length - 1).css({
+                  "background-color": "#003B5C",
+                  "color": "white"
+                });
+              }
+            }
+          });
+
+          // 🔹 attach FixedColumns hanya sekali
+          dt_fixedColumns = new $.fn.dataTable.FixedColumns(dt_basic, {
+            leftColumns: 1
+          });
+        }
+      });
+    }
+  });
+
 </script>
 @endsection
 
@@ -202,75 +357,33 @@
       <a href="{{ route('home') }}">{{ lang('Home') }}</a>
     </li>
     <li class="breadcrumb-item">
-      <a href="javascript:void(0);">{{ lang('Employment Tax') }}</a>
+      <a href="javascript:void(0);">{{ lang('Tax').' & '.lang('Slip') }}</a>
     </li>
-    <li class="breadcrumb-item active">{{ lang('Approval Tax & Signed') }}</li>
+    <li class="breadcrumb-item active">{{ lang('Approval Tax') }}</li>
   </ol>
 </nav>
+
 <div class="card">
-  <div class="card-header d-flex align-items-center justify-content-between align-items-baseline">
-    <h5 class="card-title">{{ lang('Approval Tax & Signed') }}</h5>
-    <div>
-      <form>
-        <div class="input-group">
-          <input type="text" name="nama" class="form-control" placeholder="{{ lang('Search') }}" value="{{ request('nama') }}">
-          <input type="hidden" name="periode_penggajian_id" value="{{ request('periode_penggajian_id') }}">
-          <button class="btn btn-sm btn-primary" id="sign-slip" type="button" data-url="{{ api_url('/periode-penggajian') }}" data-finance_code="{{ session('user')->mapping_employee_user?->employee?->position_history?->position?->code }}" data-periode_penggajian_id="{{ request('periode_penggajian_id') }}">{{ lang('Sign All') }}</button>
-        </div>
-      </form>
+  <div class="card-body">
+    <div class="mb-2">
+      <label class="form-label"></label>{{ lang('Select Period') }} <span class="text-danger">*</span></label>
+      <select class="form-select" id="selectPeriode"></select>
     </div>
-  </div>
-  <div class="card-body px-0">
-    <div class="table-responsive">
-      <table class="table table-bordered">
-        <thead>
-          <tr>
-            <th style="width:30%">{{ lang('Employee') }}</th>
-            <th>{{ lang('Slip').' PDF' }}</th>
-            <th>{{ lang('Tax Number') }}</th>
-            <th>{{ lang('Status') }}</th>
-            <th>{{ lang('Taxed').' '.lang('By') }}</th>
-            <th>{{ lang('Action') }}</th>
-          </tr>
+    <div class="card-datatable pt-0">
+      <table class="datatables-basic table table-bordered" style="width:100%">
+        <thead class="table-maritime">
         </thead>
-        <tbody>
-          @forelse ($response->data as $item)
-            <tr>
-              <td>
-                <div class="d-inline-flex align-items-center">
-                  <div>
-                      <span class="mb-0">
-                        {{ $item->nama }}
-                      </span>
-                      <div class="name mb-0 text-muted" style="font-size: 12px">{{ $item->jabatan }}</div>
-                  </div>
-                </div>
-              </td>
-              @if ($item->url_pdf_signed == null)
-              <td class="text-center"><a href="{{ minio_url($item->url_pdf) }}" data-fancybox="not-signed" data-bs-toggle="tooltip" class="btn btn-secondary" title="{{ lang('View Payslip Not Signed') }}"><i class="fa-solid fa-file-pdf"></i></a></td>
-              @else
-              <td class="text-center"><a href="{{ minio_url($item->url_pdf_signed) }}" data-fancybox="signed" data-bs-toggle="tooltip" class="btn btn-success" title="{{ lang('View Payslip Signed') }}"><i class="fa-solid fa-file-pdf"></i></a></td>
-              @endif
-              <td>{{ empty($item->user->mapping_employee_user) ? lang('Employee Not Sync to SSO') : (empty($item->user->mapping_employee_user->employee->tax_id_number) ? lang('Employee not updated NPWP') : $item->user->mapping_employee_user->employee->tax_id_number) }}</td>
-              <td>{!! $item->status_display !!}</td>
-              <td>{{ $item?->from_verify_by?->name ?? '-' }}</td>
-              <td>
-                <button class="btn signEach" type="button" data-id="{{ $item->id }}" data-periode_id="{{ $item->periode_penggajian_id }}" data-user_id="{{ $item->user_id }}" data-url="{{ api_url('/sign-payslip/'.$item->id) }}" data-position_code="{{ session('user')->mapping_employee_user?->employee?->position_history?->position?->code ?? '' }}" data-bs-toggle="tooltip" title="{{ lang('Sign').' '.lang('payment slip') }}">
-                  <i class="text-secondary fa-solid fa-signature"></i>
-                </button>
-              </td>
-            </tr>
-          @empty
-            <tr>
-              <td colspan="7" class="text-center">{{ lang('No Data') }}</td>
-            </tr>
-          @endforelse
-        </tbody>
       </table>
     </div>
   </div>
-  <div class="card-footer clearfix py-0">
-    @include('_partials.pagination', ['paginator' => $response])
+</div>
+
+<!-- Loading overlay -->
+<div id="loadingOverlay"
+     style="display:none; position:fixed; top:0; left:0; width:100%; height:100%;
+            background:rgba(255,255,255,0.8); z-index:9999; text-align:center;">
+  <div style="position:relative; top:40%;">
+    <img src="{{ asset('logo/Loading-UIII.gif') }}" alt="{{ lang('Loading UIII') }}" width="200">
   </div>
 </div>
 @endsection

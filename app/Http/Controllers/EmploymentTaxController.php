@@ -24,12 +24,7 @@ class EmploymentTaxController extends Controller
 
     public function approval_tax()
     {
-        if (!request()->has('periode_penggajian_id')) {
-            return redirect()->route('home')->with('error', 'Periode Penggajian required.');
-        } else {
-          $response = json_decode(http_request('get', '/penggajian', array_merge(['include' => 'gaji', 'filters' => ['periode_penggajian_id' => request('periode_penggajian_id')], 'get_all' => 'true'], request()->all())));
-          return view('content.tax.approval-tax', compact('response'));
-        }
+        return view('content.tax.approval-tax');
     }
 
     public function blast_slip()
