@@ -117,7 +117,7 @@ $(document).ready(function(){
           Swal.close();
           $('#loadingModal').modal('show');
           channel.bind('gaji-event', function(data) {
-            if (response.log_generate.id == data.id) {
+            if (response.log_import_gaji.id == data.id) {
               $('#progress').css('width', ((data.jumlah / data.total) * 100) + '%');
               if (data.status == 2) {
                 $('#loadingModal').modal('hide');
