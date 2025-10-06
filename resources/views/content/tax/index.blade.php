@@ -107,17 +107,18 @@
         formData.append('file_import', ($("#fileImport")[0].files[0]));
       }
       loading();
+      $('#importModal').modal('hide');
       $.ajax({
         url : apiUrl + '/import-gaji',
         type: 'POST',
         data: formData,
         contentType: false,
         processData: false,
-        success: function(response){
+        success: function(res){
           Swal.close();
           $('#loadingModal').modal('show');
           channel.bind('import-gaji-event', function(data) {
-            if (response.log_import_gaji.id == data.id) {
+            if (res.log_import_gaji.id == data.id) {
               $('#progress').css('width', ((data.jumlah / data.total) * 100) + '%');
               if (data.status == 2) {
                 $('#loadingModal').modal('hide');
