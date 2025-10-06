@@ -950,6 +950,10 @@
 
 @if (session('token'))
     <script>
+        const notification = [
+          'App\\Notifications\\ReminderSignedSlipNotification',
+        ];
+
         $.ajax({
             url: apiUrl + '/notification',
             type: 'GET',
@@ -962,7 +966,7 @@
                     if (response.data.length > 0) {
                         let count_notification = 0;
                         $.each(response.data, function(key, item) {
-                          if (item.type == 'App\\Notifications\\WriteLetterNotification') {
+                          if (notification.includes(item.type)) {
                               count_notification++;
                               $('#list-notification').append(`
                                   <li class="list-group-item list-group-item-action dropdown-notifications-item">
