@@ -95,38 +95,56 @@
           // Cek apakah semua payroll status = 2
           let allApprove = payrolls.length > 0 && payrolls.every(p => p.status == 2);
 
-          if (allApprove) {
-            setInterval(function() {
-              toastr.info('All payrolls for this period have been approved.');
+            // Jika semua payroll sudah approve, tampilkan tombol approve periode di atas tabel
+            if (allApprove) {
+            // Hapus tombol sebelumnya jika ada
+            $('#approvePeriodeBtn').remove();
+            // Tambahkan tombol di atas datatable
+            $('.card-datatable').prepend(`
+              <div id="approvePeriodeBtn" class="mb-2 text-end">
+              <button class="btn btn-success">
+                <i class="fa fa-check"></i> Approve Payroll Period
+              </button>
+              </div>
+            `);
+
+            // Handler tombol approve periode
+            $(document).off('click', '#approvePeriodeBtn button').on('click', '#approvePeriodeBtn button', function() {
               Swal.fire({
-                title: "Are you sure?",
-                text: "You won't be able to revert this!",
-                icon: "warning",
-                showCancelButton: true,
-                confirmButtonColor: "#3085d6",
-                cancelButtonColor: "#d33",
-                confirmButtonText: "Yes, Approve Period!"
+              title: "Approve Payroll Period?",
+              text: "All payrolls for this period have been approved. Do you want to approve the payroll period?",
+              icon: "warning",
+              showCancelButton: true,
+              confirmButtonColor: "#3085d6",
+              cancelButtonColor: "#d33",
+              confirmButtonText: "Yes, Approve Period!"
               }).then((result) => {
-                if (result.isConfirmed) {
-                  $.ajax({
-                    url: apiUrl + '/review-periode/' + selectedPeriode,
-                    type: 'POST',
-                    success: function(res) {
-                      Swal.fire({
-                        title: "Approved!",
-                        text: "The payroll period has been approved.",
-                        icon: "success"
-                      });
-                      location.reload();
-                    },
-                    error: function(res) {
-                      toastr.error(JSON.parse(res.responseText).message || 'Gagal approve periode penggajian');
-                    }
+              if (result.isConfirmed) {
+                showLoading();
+                $.ajax({
+                url: apiUrl + '/review-periode/' + selectedPeriode,
+                type: 'POST',
+                success: function(res) {
+                  hideLoading();
+                  Swal.fire({
+                  title: "Approved!",
+                  text: "The payroll period has been approved.",
+                  icon: "success"
                   });
+                  location.href = '/'
+                },
+                error: function(res) {
+                  hideLoading();
+                  toastr.error(res.responseJSON?.message || 'Gagal approve periode penggajian');
                 }
+                });
+              }
               });
-            }, 30000);
-          }
+            });
+            } else {
+            // Jika belum allApprove, pastikan tombol tidak tampil
+            $('#approvePeriodeBtn').remove();
+            }
 
           let columns = [];
             // Checkbox column for check all

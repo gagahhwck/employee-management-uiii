@@ -203,11 +203,6 @@ $(document).ready(function(){
         <label class="form-label"></label>{{ lang('Description') }}</label>
         <input class="form-control" type="text" placeholder="{{ lang('Example').': Penggajian Januari 2024' }}" name="keterangan" id="descPayroll">
       </div>
-      {{-- <div class="mb-2 d-none" id="groups">
-        <label for="group_id">{{ lang('Select').' By '.lang('Unit') }}</label>
-        <select name="group_id" id="group_id" class="form-select"></select>
-        <span class="invalid-feedback"></span>
-      </div> --}}
       <div class="mb-2">
         <label class="form-label"></label>{{ lang('Employees') }} <span class="text-danger">*</span></label>
         <select class="form-control" name="identity_card_number[]" id="employeeLists" multiple></select>

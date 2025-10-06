@@ -131,16 +131,10 @@
       ],
       "submenu": [
         {
-          "name": "Tax Configuration",
+          "name": "Taxes",
           "slug": "tax.configuration",
           "permission": "ema.admin-tax-configuration",
           "url": "/pengaturan-pajak"
-        },
-        {
-          "name": "Tax Checking",
-          "slug": "tax.checking",
-          "permission": "ema.admin-tax-configuration",
-          "url": "/pajak-pegawai"
         },
         {
           "name": "Tax Approval",

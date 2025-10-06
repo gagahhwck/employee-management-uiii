@@ -19,51 +19,21 @@ class ManagementPayrollController extends Controller
     return view('content.payroll.create-payroll');
   }
 
-  // public function edit_payroll($id)
-  // {
-  //   $data = json_decode(http_request('get', '/periode-penggajian/'.$id,array_merge(['include' => 'penggajian.user.mapping_employee_user.employee'],request()->all())))->data;
-  //   return view('content.payroll.edit-payroll', compact('data'));
-  // }
-
   public function detail_payroll($id)
   {
     $periode_penggajian = json_decode(http_request('get', '/periode-penggajian/'.$id, array_merge(['include' => 'history_declines.create_by.mapping_employee_user.employee,log_generate.failed_log_generates.employee.position_history.position,log_generate.failed_log_generates.employee.employment_status_history'],request()->all())))->data;
     return view('content.payroll.detail-payroll', compact('periode_penggajian'));
   }
 
-  // public function detail_component($id)
-  // {
-  //   $pendapatan = json_decode(http_request('get', '/gaji', array_merge(['get_all' => 'true', 'include' => 'gaji,tipe_gaji,penggajian', 'filters' => ['penggajian_id' => $id, 'tipe_gaji_id' => 1] ], request()->all())))->data;
-  //   $potongan = json_decode(http_request('get', '/gaji', array_merge(['get_all' => 'true', 'include' => 'gaji,tipe_gaji,penggajian', 'filters' => ['penggajian_id' => $id, 'tipe_gaji_id' => 2] ], request()->all())))->data;
-  //   $penggajian = json_decode(http_request('get', '/penggajian/'.$id, array_merge(['include' => 'user,bank_account'], request()->all())))->data;
-  //   return view('content.payroll.detail-component-salary', compact('pendapatan', 'potongan', 'penggajian'));
-  // }
-
   public function verify_payroll()
   {
       return view('content.payroll.verify-payroll');
   }
 
-  // public function run_payroll()
-  // {
-  //   if (request('periode_penggajian_id')) {
-  //     $columns = json_decode(http_request('get', '/tabel-penggajian-matrix', array_merge(['periode_penggajian_id' => request('periode_penggajian_id')])))->data;
-  //     $validations = json_decode(http_request('get', '/penggajian',array_merge(['include' => 'periode_penggajian,gaji,user.mapping_employee_user.employee.position_history.position,user.mapping_employee_user.employee.employment_rank_function_history.employment_rank', 'filters' => ['periode_penggajian_id' => request('periode_penggajian_id'), 'status' => '1']], request()->all())));
-  //     $approve = array_filter($validations->data, function($item) {
-  //       return $item->status == 2;
-  //     });
-  //     $empValidate = count($validations->data);
-  //     $approveCount = count($approve);
-  //     $previews = json_decode(http_request('get', '/penggajian', array_merge(['include' => 'periode_penggajian,gaji,user.mapping_employee_user.employee.position_history.position,user.mapping_employee_user.employee.employment_rank_function_history.employment_rank', 'filters' => ['periode_penggajian_id' => request('periode_penggajian_id'), 'status' => '2']],request()->all())));
-  //     return view('content.payroll.run-payroll', compact('columns', 'validations', 'empValidate','previews','approveCount'));
-  //   }
-  //   return view('content.payroll.run-payroll');
-  // }
-
   public function export_excel($id)
   {
     $periode = json_decode(http_request('get', '/periode-penggajian/'.$id))->data;
-    return Excel::download(new PayrollExport, $periode->keterangan .'.xlsx');
+    return Excel::download(new PayrollExport($id), $periode->keterangan .'.xlsx');
   }
 
   public function reports()
@@ -72,11 +42,11 @@ class ManagementPayrollController extends Controller
     return view('content.payroll.reports', compact('response'));
   }
 
-  public function report_detail($id)
-  {
-    $response = json_decode(http_request('get', '/penggajian', array_merge(['include' => 'periode_penggajian,gaji','filters' => ['periode_penggajian_id' => $id], 'get_all' => 'true'],request()->all())));
-    return view('content.payroll.detail-report', compact('response'));
-  }
+  // public function report_detail($id)
+  // {
+  //   $response = json_decode(http_request('get', '/penggajian', array_merge(['include' => 'periode_penggajian,gaji','filters' => ['periode_penggajian_id' => $id], 'get_all' => 'true'],request()->all())));
+  //   return view('content.payroll.detail-report', compact('response'));
+  // }
 
   public function personal_payroll()
   {

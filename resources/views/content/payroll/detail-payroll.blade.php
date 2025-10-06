@@ -5,6 +5,7 @@
 @section('vendor-style')
 <link rel="stylesheet" href="{{ asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.css') }}">
 <link rel="stylesheet" href="{{asset('assets/vendor/libs/select2/select2.css')}}" />
+<link rel="stylesheet" href="{{ asset('assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
 <link rel="stylesheet" href="{{asset('assets/vendor/libs/datatables-bs5/datatables.bootstrap5.css')}}">
 <link rel="stylesheet" href="{{asset('assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.css')}}">
 <link rel="stylesheet" href="{{asset('assets/vendor/libs/datatables-checkboxes-jquery/datatables.checkboxes.css')}}">
@@ -15,6 +16,7 @@
 @section('vendor-script')
 <script src="{{ asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.js') }}"></script>
 <script src="{{asset('assets/vendor/libs/select2/select2.js')}}"></script>
+<script src="{{ asset('assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
 <script src="{{asset('assets/vendor/libs/datatables/jquery.dataTables.js')}}"></script>
 <script src="{{asset('assets/vendor/libs/datatables-bs5/datatables-bootstrap5.js')}}"></script>
 <script src="{{asset('assets/vendor/libs/datatables-responsive/datatables.responsive.js')}}"></script>
@@ -82,7 +84,7 @@
 
           // Cek apakah semua payroll status = 1
           let allApprove = payrolls.length > 0 && payrolls.every(p => p.status == 1);
-          let allVerify = payrolls.length > 0 && payrolls.every(p => p.status == 2);
+          let allVerify = payrolls.length > 0 && payrolls.every(p => p.status == 4);
           let disabled = periodeStatus == 0 ? '' : 'disabled';
 
 
@@ -102,6 +104,7 @@
           }
 
             if (allVerify) {
+              console.log('All verified');
               // munculkan tombol download excel
               if ($('#downloadExcelBtn').length === 0) {
                 $('.periode-buttons').append(`
@@ -112,7 +115,7 @@
               }
               // handler klik tombol download excel
               $(document).off('click', '#downloadExcelBtn').on('click', '#downloadExcelBtn', function() {
-                window.open(apiUrl + '/penggajian/export-excel?periode_penggajian_id=' + periodeId, '_blank');
+                window.open('/export-excel-penggajian/' + periodeId, '_blank');
               });
             } else {
               $('#downloadExcelBtn').remove();
@@ -163,36 +166,35 @@
               </div>
               <div class="modal fade" id="${modalId}" tabindex="-1" aria-hidden="true">
                 <div class="modal-dialog modal-dialog-centered">
-                <div class="modal-content">
-                  <div class="modal-header">
-                  <h5 class="modal-title">{{ lang('Payroll Detail') }}</h5>
-                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                  </div>
-                  <div class="modal-body">
-                  <table class="table table-sm">
-                    <tr><th>{{ lang('Name') }}</th><td>${name}</td></tr>
-                    <tr><th>{{ lang('NRP') }}</th><td>${nrp}</td></tr>
-                    <tr><th>{{ lang('Position') }}</th><td>${jab}</td></tr>
-                    <tr><th>{{ lang('Rank') }}</th><td>${gol}</td></tr>
-                    <tr><th>{{ lang('Created By') }}</th><td>${createdBy}</td></tr>
-                    <tr><th>{{ lang('Verified By') }}</th><td>${verifiedBy}</td></tr>
-                    <tr><th>{{ lang('Updated By') }}</th><td>${updatedBy}</td></tr>
-                    <tr><th>{{ lang('Signed By') }}</th><td>${signedBy}</td></tr>
-                    <tr>
-                      <th>{{ lang('Status') }}</th>
-                      <td>
-                      ${status}
-                      ${row.status == 3 ? ' - <span>' + reason + '</span>' : ''}
-                      </td>
-                    </tr>
-                    <tr><th>{{ lang('Total Salary') }}</th><td>${totalRupiah}</td></tr>
-                    <tr><th>{{ lang('Unsigned PDF') }}</th><td>${urlPdf}</td></tr>
-                  </table>
+                  <div class="modal-content">
+                    <div class="modal-header">
+                      <h5 class="modal-title">{{ lang('Payroll Detail') }}</h5>
+                      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                      <table class="table table-sm">
+                        <tr><th>{{ lang('Name') }}</th><td>${name}</td></tr>
+                        <tr><th>{{ lang('NRP') }}</th><td>${nrp}</td></tr>
+                        <tr><th>{{ lang('Position') }}</th><td>${jab}</td></tr>
+                        <tr><th>{{ lang('Rank') }}</th><td>${gol}</td></tr>
+                        <tr><th>{{ lang('Created By') }}</th><td>${createdBy}</td></tr>
+                        <tr><th>{{ lang('Verified By') }}</th><td>${verifiedBy}</td></tr>
+                        <tr><th>{{ lang('Updated By') }}</th><td>${updatedBy}</td></tr>
+                        <tr><th>{{ lang('Signed By') }}</th><td>${signedBy}</td></tr>
+                        <tr>
+                          <th>{{ lang('Status') }}</th>
+                          <td>
+                          ${status}
+                          ${row.status == 3 ? ' - <span>' + reason + '</span>' : ''}
+                          </td>
+                        </tr>
+                        <tr><th>{{ lang('Total Salary') }}</th><td>${totalRupiah}</td></tr>
+                        <tr><th>{{ lang('Unsigned PDF') }}</th><td>${urlPdf}</td></tr>
+                      </table>
+                      </div>
                   </div>
                 </div>
-                </div>
-              </div>
-              `;
+              </div>`;
               return html;
             }
           });
@@ -364,10 +366,10 @@
             scrollX: true,
             data: payrolls,
             columns: columns,
-            pageLength: 5,
+            pageLength: 10,
             lengthMenu: [
-              [5, 20, 30, 40, 100, -1],  // -1 artinya 'All'
-              [5, 20, 30, 40,100, 'All']
+              [10, 20, 30, 40, 100, -1],  // -1 artinya 'All'
+              [10, 20, 30, 40, 100, 'All']
             ],
             headerCallback: function (thead, data, start, end, display) {
               let $ths = $(thead).find('th');

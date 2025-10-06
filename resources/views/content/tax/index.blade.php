@@ -1,13 +1,34 @@
 @extends('layouts.layoutMaster')
 
-@section('title', lang('Tax Configuration'))
+@section('title', lang('Taxes'))
 
 @section('vendor-style')
+<link rel="stylesheet" href="{{ asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.css') }}">
 <link rel="stylesheet" href="{{asset('assets/vendor/libs/select2/select2.css')}}" />
+<link rel="stylesheet" href="{{ asset('assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
+<link rel="stylesheet" href="{{asset('assets/vendor/libs/datatables-bs5/datatables.bootstrap5.css')}}">
+<link rel="stylesheet" href="{{asset('assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.css')}}">
+<link rel="stylesheet" href="{{asset('assets/vendor/libs/datatables-checkboxes-jquery/datatables.checkboxes.css')}}">
+<link rel="stylesheet" href="{{asset('assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.css')}}">
+<link rel="stylesheet" href="{{asset('assets/vendor/libs/datatables-fixedcolumns-bs5/fixedcolumns.bootstrap5.css')}}">
 @endsection
 
 @section('vendor-script')
+<script src="https://js.pusher.com/8.2.0/pusher.min.js"></script>
+<script src="{{asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.js') }}"></script>
 <script src="{{asset('assets/vendor/libs/select2/select2.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
+<script src="{{asset('assets/vendor/libs/datatables/jquery.dataTables.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/datatables-bs5/datatables-bootstrap5.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/datatables-responsive/datatables.responsive.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/datatables-checkboxes-jquery/datatables.checkboxes.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/datatables-buttons/datatables-buttons.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/datatables-buttons/buttons.html5.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/datatables-buttons/buttons.print.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/datatables-fixedcolumns/datatables.fixedcolumns.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/datatables-fixedcolumns-bs5/fixedcolumns.bootstrap5.js')}}"></script>
 @endsection
 
 @section('page-style')
@@ -15,62 +36,128 @@
 
 @section('page-script')
 <script>
-  $(document).ready(function(){
+  $(document).ready(function () {
+    const pusher = new Pusher('cGF5cm9sbC11aWlpLWtleQ==', {
+      wsHost: 'soketi.uiii.ac.id',
+      cluster: 'mt1',
+      forceTLS: true,
+      encrypted: true,
+      disableStats: true,
+      enabledTransports: ['ws', 'wss'],
+    });
+
+    const channel = pusher.subscribe('import-gaji-channel');
+    let dt_basic;
+    let dt_fixedColumns;
+    let selectedPeriode = null;
+
+    function showLoading() {
+      $('#loadingOverlay').fadeIn(200);
+    }
+
+    function hideLoading() {
+      $('#loadingOverlay').fadeOut(200);
+    }
+
     $('#selectPeriode').select2(data_select2({
       placeholder: 'Select',
-      url: apiUrl + '/periode-penggajian?tax&order=desc&sort=id',
+      url: apiUrl + '/periode-penggajian?include=penggajian&tax&order=desc&sort=id',
       callback: (response) => response.data.map(function(item) {
         return {
             id: item.id,
             text: item.periode + (item.keterangan ? ' - ' + item.keterangan : `{{ lang('No Description') }}`),
-            status: item.status,
-            date: item.jadwal_pembayaran,
-            status_display: item.status_display
         }
       })
     }));
 
-    $('#selectPeriode').change(function(){
-      loading();
-      let selectedOption = $(this).select2('data')[0];
-      if($(this).val()){
-        if (selectedOption.status == 6) {
-          Swal.close();
-          Swal.fire({
-            icon: 'warning',
-            title: 'This payroll period proccessing signed',
-            text: "redirect to validation page",
-            timer: 1500
-          });
-          location.href = baseUrl + '/pajak-pegawai?periode_penggajian_id=' + selectedOption.id;
-        } else if (selectedOption.status == 7) {
-          Swal.close();
-          Swal.fire({
-            icon: 'warning',
-            title: 'This payroll period has been finished',
-            text: "redirect to homepage",
-          });
-          $('#selectPeriode').html('');
-          location.href = baseUrl + '/penggajian/report-penggajian';
-        } else {
-          Swal.close();
-          $('#resetBtn').removeClass('disabled');
-          $('#resetBtn').attr('data-periode_id', selectedOption.id);
-          $('#info_periode').removeClass('d-none');
-          $('.status_display').html(selectedOption.status_display);
-          $('#btn-next').removeClass('disabled');
-          $('#btn-next').attr('data-periode_id', selectedOption.id);
-        }
-      }else{
-        $('#btn-next').addClass('disabled');
-        $('#info_periode').addClass('d-none');
-        $('.status_display').html('');
+    $('#selectPeriode').on('change', function () {
+      selectedPeriode = $(this).val();
+      // Show/hide import/reset buttons
+      if (selectedPeriode) {
+      if ($('#btnImportTax').length === 0) {
+        $('#button-here').prepend(`
+        <div class="mb-3" id="taxActionButtons">
+          <button type="button" class="btn btn-success me-2" id="btnImportTax">
+          <i class="fa fa-upload"></i> {{ lang('Import Tax') }}
+          </button>
+          <button type="button" class="btn btn-secondary" id="btnResetTax">
+          <i class="fa fa-undo"></i> {{ lang('Reset') }}
+          </button>
+        </div>
+        `);
       }
+      } else {
+      $('#taxActionButtons').remove();
+      }
+      // Jangan loadPayrolls di sini
     });
 
-    $('#resetBtn').click(function(){
-      $('#periode_penggajian_id').val($(this).attr('data-periode_id'));
-      $('#DeclineModal').modal('show');
+    // Import button handler
+    $(document).off('click', '#btnImportTax').on('click', '#btnImportTax', function () {
+      $('#periodePenggajianId').val(selectedPeriode);
+      $('#importModal').modal('show');
+    });
+
+    $('#importTaxForm').submit(function(e){
+      e.preventDefault();
+      const form = $(this);
+      const formData = new FormData();
+      formData.append('periode_penggajian_id', $('#periodePenggajianId').val());
+      if ($("#fileImport")[0].files.length > 0) {
+        formData.append('file_import', ($("#fileImport")[0].files[0]));
+      }
+      loading();
+      $.ajax({
+        url : apiUrl + '/import-gaji',
+        type: 'POST',
+        data: formData,
+        contentType: false,
+        processData: false,
+        success: function(response){
+          Swal.close();
+          $('#loadingModal').modal('show');
+          channel.bind('import-gaji-event', function(data) {
+            if (response.log_generate.id == data.id) {
+              $('#progress').css('width', ((data.jumlah / data.total) * 100) + '%');
+              if (data.status == 2) {
+                $('#loadingModal').modal('hide');
+                Swal.fire({
+                  position: "center",
+                  icon: "success",
+                  title: res.message || "{{ lang('Import tax data success') }}",
+                  showConfirmButton: false,
+                  timer: 1500
+                });
+                loadPayrolls();
+              }
+            }
+          });
+        },
+        error: function(res){
+          Swal.close();
+          $.each((JSON.parse(res.responseText).data), function(i, e) {
+            toastr.error(e);
+            if (!$(form).find("[name='" + i + "']").hasClass('is-invalid')) {
+              $(form).find("[name='" + i + "']").addClass('is-invalid');
+              $(form).find("[name='" + i + "']").siblings('.invalid-feedback').html(e);
+              if ($(form).find("[name='" + i + "']").is(':radio')) {
+                  $(form).find("[name='" + i + "']").parent().parent()
+                      .siblings(
+                          '.invalid-feedback').html(e);
+              }
+              if ($(form).find("[name='" + i + "']").is(':checkbox')) {
+                  $(form).find("[name='" + i + "']").parent().parent()
+                      .siblings(
+                          '.invalid-feedback').html(e);
+              }
+              if (focus) {
+                  $(form).find("[name='" + i + "']").focus();
+                  focus = false;
+              }
+            }
+          });
+        }
+      });
     });
 
     $('#formDecline').submit(function(e){
@@ -90,11 +177,7 @@
           Swal.close();
           $('#DeclineModal').modal('hide');
           $('#selectPeriode').val(null).trigger('change');
-          $('#info_periode').addClass('d-none');
-          $('.status_display').html('');
-          $('#btn-next').addClass('disabled');
-          toastr.error(response.message);
-          location.reload();
+          toastr.success(response.message);
         },
         error: function(xhr) {
           Swal.close();
@@ -115,63 +198,495 @@
       })
     });
 
-    $('#btn-next').click(function(){
-      $('#importModal').modal('show');
-      $('#periodePenggajianId').val($(this).data('periode_id'));
+    // Reset button handler
+    $(document).off('click', '#btnResetTax').on('click', '#btnResetTax', function () {
+      // Show DeclineModal instead of reset confirmation
+      $('#periode_penggajian_id').val(selectedPeriode);
+      $('#DeclineModal').modal('show');
     });
 
-    $('#importTaxForm').submit(function(e){
-      e.preventDefault();
-      const form = $(this);
-      const formData = new FormData();
-      formData.append('periode_penggajian_id', $('#periodePenggajianId').val());
-      if ($("#fileImport")[0].files.length > 0) {
-        formData.append('file_import', ($("#fileImport")[0].files[0]));
-      }
-      loading();
-      $.ajax({
-        url : apiUrl + '/import-gaji',
-        type: 'POST',
-        data: formData,
-        contentType: false,
-        processData: false,
-        success: function(response){
-          Swal.close();
-          toastr.success('Tax has been imported');
-          $('#importModal').modal('hide');
-          $('#loadingModal').modal('show');
-          progress(response.log_import_gaji.id);
-        },
-        error: function(response){
-          Swal.close();
-          toastr.error(response.responseJSON.message || 'An error occurred while importing tax');
+    function getMaxGajiColumns(payrolls) {
+      let gajiMap = {};
+      payrolls.forEach(row => {
+        if (Array.isArray(row.gaji)) {
+          row.gaji.forEach(g => {
+            gajiMap[g.keterangan] = true;
+          });
         }
       });
-    });
+      return Object.keys(gajiMap);
+    }
 
-    function progress(id) {
+    // 🔹 function load data dari API
+    function loadPayrolls() {
+      showLoading();
       $.ajax({
-        url: apiUrl + '/log-import-gaji/'+ id,
+        url: apiUrl + '/penggajian?' +
+          'include=verify_by,update_by.periode_penggajian,' +
+          'gaji,user.mapping_employee_user.employee.employment_status_history,' +
+          'user.mapping_employee_user.employee.position_history.position' +
+          '&filters[periode_penggajian_id]=' + selectedPeriode +
+          '&get_all=true',
         type: 'GET',
-        success: function(response){
-          $('#progress').css('width', ((response.data.jumlah / response.data.total) * 100) + '%');
-          if (response.data.total != response.data.jumlah) {
-            progress(id);
-          } else {
-            $('#loadingModal').modal('hide');
-            Swal.fire({
-              position: "center",
-              icon: "success",
-              title: "Tax has been imported",
-              showConfirmButton: false,
-              timer: 1500
-            });
-            location.href = baseUrl + '/pajak-pegawai?periode_penggajian_id=' + $('#periodePenggajianId').val();
+        dataType: 'json',
+        success: function(response) {
+          hideLoading();
+          const payrolls = response.data;
+          const gajiColumns = getMaxGajiColumns(payrolls);
+
+          // Cek apakah semua payroll status = 2
+          let allApprove = payrolls.length > 0 && payrolls.every(p => p.status == 2);
+
+          if (allApprove) {
+            setInterval(function() {
+              toastr.info('All payrolls for this period have been approved.');
+              Swal.fire({
+                title: "Are you sure?",
+                text: "You won't be able to revert this!",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonColor: "#3085d6",
+                cancelButtonColor: "#d33",
+                confirmButtonText: "Yes, Approve Period!"
+              }).then((result) => {
+                if (result.isConfirmed) {
+                  $.ajax({
+                    url: apiUrl + '/review-periode/' + selectedPeriode,
+                    type: 'POST',
+                    success: function(res) {
+                      Swal.fire({
+                        title: "Approved!",
+                        text: "The payroll period has been approved.",
+                        icon: "success"
+                      });
+                      location.reload();
+                    },
+                    error: function(res) {
+                      toastr.error(JSON.parse(res.responseText).message || 'Gagal approve periode penggajian');
+                    }
+                  });
+                }
+              });
+            }, 30000);
           }
+
+          let columns = [];
+            // Checkbox column for check all
+            columns.push({
+            data: 'id',
+            title: `<input type="checkbox" id="checkAllPayrolls" />`,
+            orderable: false,
+            searchable: false,
+            width: '30px',
+            className: 'text-center',
+            render: function (data, type, row) {
+              return `<input type="checkbox" class="payroll-checkbox" value="${row.id}" />`;
+            }
+            });
+
+            // Event for check all
+            $(document).off('change', '#checkAllPayrolls').on('change', '#checkAllPayrolls', function() {
+              const checked = $(this).is(':checked');
+              $('.payroll-checkbox').prop('checked', checked);
+
+              if (checked) {
+                // Ambil semua id payroll yang dicentang
+                let ids = $('.payroll-checkbox').map(function() { return $(this).val(); }).get();
+                if (ids.length === 0) return;
+                // Konfirmasi sebelum approve massal
+                Swal.fire({
+                  title: 'Approve All Payrolls?',
+                  text: 'Semua payroll pada periode ini akan di-approve!',
+                  icon: 'warning',
+                  showCancelButton: true,
+                  confirmButtonText: 'Approve All',
+                  cancelButtonText: 'Cancel'
+                }).then((result) => {
+                  if (result.isConfirmed) {
+                    let approved = 0, failed = 0;
+                    let total = ids.length;
+                    showLoading();
+                    // Proses AJAX approve satu per satu (bisa dioptimasi ke batch jika API support)
+                    let doApprove = function(idx) {
+                      if (idx >= total) {
+                        hideLoading();
+                        toastr.success('Approve selesai: ' + approved + ' sukses, ' + failed + ' gagal');
+                        loadPayrolls();
+                        return;
+                      }
+                      let id = ids[idx];
+                      $.ajax({
+                        url: apiUrl + '/penggajian-verified',
+                        type: 'POST',
+                        data: {
+                          periode_penggajian_id: selectedPeriode,
+                          id: id,
+                          status: 2
+                        },
+                        success: function(res) {
+                          approved++;
+                          doApprove(idx+1);
+                        },
+                        error: function() {
+                          failed++;
+                          doApprove(idx+1);
+                        }
+                      });
+                    };
+                    doApprove(0);
+                  } else {
+                    // Jika batal, uncheck semua
+                    $('#checkAllPayrolls').prop('checked', false);
+                    $('.payroll-checkbox').prop('checked', false);
+                  }
+                });
+              }
+            });
+          columns.push({
+            data: null,
+            title: '{{ lang('Employee') }}',
+            width: '240px',
+            render: function (data, type, row) {
+              let name = row.nama || '-';
+              let gol = row.golongan || '-';
+              let jab = row.jabatan || '-';
+              let nrp = row.nrp || '-';
+              let createdBy = row.created_by_name || '-';
+              let verifiedBy = row.verified_by_name || '-';
+              let updatedBy = row.updated_by_name || '-';
+              let signedBy = row.signed_by_name || '-';
+              let total = 0;
+              (row.gaji || []).forEach(g => {
+              let val = Math.floor(parseFloat(g.nominal || 0));
+              if (g.tipe_gaji_id == 1) {
+                total += val;
+              } else if (g.tipe_gaji_id == 2) {
+                total -= val;
+              }
+              });
+              let totalRupiah = 'Rp ' + total.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+                // Compose PDF URL from env
+                let awsEndpoint = '{{ env('AWS_ENDPOINT') }}';
+                let awsBucket = '{{ env('AWS_BUCKET') }}';
+                let urlPdf = row.url_pdf
+                ? `<a href="${awsEndpoint}/${awsBucket}/${row.url_pdf}" data-fancybox data-caption="PDF" target="_blank">PDF</a>`
+                : '-';
+
+              // Modal trigger
+              let modalId = `payroll-info-${row.id}`;
+              let html = `
+              <div style="min-width:220px;white-space:normal;">
+                <a href="javascript:void(0);" class="fw-bold text-primary" data-bs-toggle="modal" data-bs-target="#${modalId}">
+                ${name}
+                </a>
+                <span class="badge bg-success">${gol}</span><br>
+                <small>${jab}</small>
+              </div>
+              <div class="modal fade" id="${modalId}" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                  <div class="modal-header">
+                  <h5 class="modal-title">{{ lang('Payroll Detail') }}</h5>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                  </div>
+                  <div class="modal-body">
+                  <table class="table table-sm">
+                    <tr><th>{{ lang('Name') }}</th><td>${name}</td></tr>
+                    <tr><th>{{ lang('NRP') }}</th><td>${nrp}</td></tr>
+                    <tr><th>{{ lang('Position') }}</th><td>${jab}</td></tr>
+                    <tr><th>{{ lang('Rank') }}</th><td>${gol}</td></tr>
+                    <tr><th>{{ lang('Created By') }}</th><td>${createdBy}</td></tr>
+                    <tr><th>{{ lang('Verified By') }}</th><td>${verifiedBy}</td></tr>
+                    <tr><th>{{ lang('Updated By') }}</th><td>${updatedBy}</td></tr>
+                    <tr><th>{{ lang('Signed By') }}</th><td>${signedBy}</td></tr>
+                    <tr><th>{{ lang('Total Salary') }}</th><td>${totalRupiah}</td></tr>
+                    <tr><th>{{ lang('Unsigned PDF') }}</th><td>${urlPdf}</td></tr>
+                  </table>
+                  </div>
+                </div>
+                </div>
+              </div>
+              `;
+              return html;
+            }
+          });
+
+          // Kolom gaji dinamis (berdasarkan keterangan)
+          gajiColumns.forEach(ket => {
+            columns.push({
+              data: null,
+              title: ket,
+              width: '120px',
+              render: function (data, type, row) {
+                let gaji = (row.gaji || []).find(g => g.keterangan === ket);
+                let nominal = gaji ? gaji.nominal : '0.00';
+                let tipe = gaji ? gaji.tipe_gaji_id : '1';
+
+                // Helper format rupiah
+                function formatRupiahInput(angka) {
+                  if (!angka) return '0';
+                  let num = Math.floor(parseFloat(angka)); // pastikan angka bulat
+                  return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+                }
+                function formatRupiah(angka) {
+                  angka = angka || 0;
+                  let num = Math.floor(parseFloat(angka));
+                  return 'Rp ' + num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+                }
+
+                // Buat class unik
+                function slug(str) {
+                  return str.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+                }
+                let classUnik = `input-gaji-${slug(ket)}-${row.id}`;
+
+                if (tipe == '2') {
+                  // Value input tetap angka asli (tanpa format)
+                  let val = nominal ? Math.floor(parseFloat(nominal)) : 0;
+                  return `<div style="display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:100px;">
+                    <input
+                      type="text"
+                      class="form-control form-control-sm edit-gaji text-end"
+                      value="${val}"
+                      autocomplete="off"
+                      data-id="${gaji ? gaji.id : ''}"
+                      data-penggajian_id="${row.id}"
+                      data-name="${ket}"
+                      data-tipe_gaji_id="${tipe}"
+                      data-persentase="${gaji ? gaji.persentase_gaji || 0 : 0}"
+                      oninput="this.value=this.value.replace(/[^\\d]/g,'');">
+                  </div>`;
+                } else {
+                  return `<span style="min-width:100px;display:inline-block;">${formatRupiah(nominal)}</span>`;
+                }
+              }
+            });
+          });
+
+          // Tambah kolom TOTAL
+          columns.push({
+            data: null,
+            title: 'Total',
+            name: 'Total',   // <= ini penting
+            width: '150px',
+            render: function (data, type, row) {
+              let total = 0;
+              (row.gaji || []).forEach(g => {
+                let val = Math.floor(parseFloat(g.nominal || 0));
+                if (g.tipe_gaji_id == 1) {
+                  total += val;
+                } else if (g.tipe_gaji_id == 2) {
+                  total -= val;
+                }
+              });
+
+              return `<span style="font-weight:bold;">Rp ${total.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".")}</span>`;
+            }
+          });
+
+
+          // Kolom Status
+          columns.push({
+            data: 'status',
+            title: '{{ lang('Status') }}',
+            orderable: true,
+            render: function(data, type, row) {
+              return row.status_display || '-';
+            }
+          });
+
+          // Kolom Aksi
+          columns.push({
+            data: null,
+            title: '{{ lang('Action') }}',
+            orderable: false,
+            width: '100px',
+            render: function (data, type, row) {
+              let status = row.status || 0;
+              let disabled = status == 2 ? 'disabled' : '';
+
+              return `
+                <button
+                  class="btn approve-payroll px-2"
+                  data-id="${row.id}"
+                  data-user="${row.user_id}"
+                  data-periode="${row.periode_penggajian_id}"
+                  data-bs-toggle="tooltip"
+                  title="Approve"
+                  ${disabled}>
+                  <i class="text-success fa-solid fa-circle-check"></i>
+                </button>
+                <button
+                  class="btn decline-payroll px-2"
+                  data-id="${row.id}"
+                  data-user="${row.user_id}"
+                  data-periode="${row.periode_penggajian_id}"
+                  data-bs-toggle="tooltip"
+                  title="Decline"
+                  ${disabled}>
+                  <i class="text-danger fa-solid fa-circle-xmark"></i>
+                </button>
+              `;
+            }
+          });
+
+          // ===== safe destroy existing table + fixedColumns =====
+          if ($.fn.DataTable.isDataTable('.datatables-basic')) {
+            // Try to destroy FixedColumns in several safe ways
+            try {
+              // 1) If we kept the instance in dt_fixedColumns and it has destroy()
+              if (dt_fixedColumns && typeof dt_fixedColumns.destroy === 'function') {
+                dt_fixedColumns.destroy();
+              } else {
+                // 2) Try to get FixedColumns from the existing DataTable API
+                let existingTable = $('.datatables-basic').DataTable();
+                if (existingTable && typeof existingTable.fixedColumns === 'function') {
+                  let fc = existingTable.fixedColumns();
+                  if (fc && typeof fc.destroy === 'function') {
+                    fc.destroy();
+                  }
+                }
+              }
+            } catch (err) {
+              console.warn('FixedColumns destroy error:', err);
+            }
+
+            // Destroy the DataTable instance safely
+            try {
+              let existingTable = $('.datatables-basic').DataTable();
+              if (existingTable && typeof existingTable.destroy === 'function') {
+                existingTable.destroy(true);
+              }
+            } catch (err) {
+              console.warn('DataTable destroy error:', err);
+            }
+
+            // remove old DOM and recreate placeholder
+            $('.datatables-basic').remove();
+            // Recreate table with empty thead and tbody
+            $('.card-datatable').append('<table class="datatables-basic table table-bordered" style="width:100%"><thead class="table-maritime"></thead><tbody></tbody></table>');
+          }
+
+          // Inisialisasi ulang
+            dt_basic = $('.datatables-basic').DataTable({
+            autoWidth: true,
+            scrollX: true,
+            data: payrolls,
+            columns: columns,
+            pageLength: -1, // Show all rows by default
+            lengthMenu: [
+              [-1],  // Only 'All'
+              ['All']
+            ],
+            headerCallback: function (thead, data, start, end, display) {
+              let $ths = $(thead).find('th');
+              if ($ths.length > 0) {
+                // misalnya highlight kolom terakhir
+                $ths.eq($ths.length - 1).css({
+                  "background-color": "#003B5C",
+                  "color": "white"
+                });
+              }
+            }
+          });
+
+          // Handler klik tombol ubah status
+          $(document).off('click', '.approve-payroll').on('click', '.approve-payroll', function() {
+            let id = $(this).data('id');
+            let user = $(this).data('user');
+            let periode = $(this).data('periode');
+
+            $.ajax({
+              url: apiUrl + '/penggajian-verified',
+              type: 'POST',
+              data: {
+                periode_penggajian_id: selectedPeriode,
+                id: id,
+                status: 2
+              },
+              success: function(res) {
+                toastr.success(res.message);
+                loadPayrolls();
+              },
+              error: function() {
+                toastr.error('Gagal update status payroll');
+              }
+            });
+          });
+
+          $(document).off('click', '.decline-payroll').on('click', '.decline-payroll', function() {
+            let $btn = $(this);
+            let row = dt_basic.row($btn.closest('tr')).data();
+            let penggajianId = row.id;
+            let userId = row.user_id;
+            let periodeId = row.periode_penggajian_id;
+            let verifiedBy = `{{ session('user')->username }}`;
+
+            Swal.fire({
+              title: 'Decline Payroll',
+              html: `
+                <div class="mb-2 text-start">
+                  <label for="decline-reason" class="form-label">Reason for Decline <span class="text-danger">*</span></label>
+                  <textarea id="decline-reason" class="form-control" rows="3" placeholder="Enter reason"></textarea>
+                </div>
+              `,
+              showCancelButton: true,
+              confirmButtonText: 'Submit',
+              cancelButtonText: 'Cancel',
+              preConfirm: () => {
+                const reason = $('#decline-reason').val();
+                if (!reason || reason.trim() === '') {
+                  Swal.showValidationMessage('Reason is required');
+                  return false;
+                }
+                return reason;
+              }
+            }).then((result) => {
+              if (result.isConfirmed) {
+                let reason = result.value;
+                let formData = new FormData();
+                formData.append('periode_penggajian_id', periodeId);
+                formData.append('user_id', userId);
+                formData.append('id', penggajianId);
+                formData.append('reason', reason);
+                formData.append('status', 3);
+
+                showLoading();
+                $.ajax({
+                  url: apiUrl + '/penggajian',
+                  type: 'POST',
+                  data: formData,
+                  processData: false,
+                  contentType: false,
+                  success: function(res) {
+                    hideLoading();
+                    toastr.success(res.message || 'Payroll declined successfully');
+                    loadPayrolls();
+                  },
+                  error: function(xhr) {
+                    hideLoading();
+                    let msg = 'Failed to decline payroll';
+                    if (xhr.responseJSON && xhr.responseJSON.message) {
+                      msg = xhr.responseJSON.message;
+                    }
+                    toastr.error(msg);
+                  }
+                });
+              }
+            });
+          });
+
+          // 🔹 attach FixedColumns hanya sekali
+          dt_fixedColumns = new $.fn.dataTable.FixedColumns(dt_basic, {
+            leftColumns: 2
+          });
         }
       });
     }
-  });
+
+
+    });
+
 </script>
 @endsection
 
@@ -184,37 +699,26 @@
     <li class="breadcrumb-item">
       <a href="javascript:void(0);">{{ lang('Tax').' & '.lang('Slip') }}</a>
     </li>
-    <li class="breadcrumb-item active">{{ lang('Tax Configuration') }}</li>
+    <li class="breadcrumb-item active">{{ lang('Taxes') }}</li>
   </ol>
 </nav>
+
 <div class="card">
-  <div class="card-header">
-    <p class="card-text">Data periode ini hanya akan tampil apabila status periode penggajian sudah berstatus "Processing Tax" dan "Process Signed Slip"</p>
-  </div>
   <div class="card-body">
-    <div class="row g-3">
-      <div class="col-sm-6">
-        <label class="form-label">{{ lang('Payroll').' '.lang('Periode') }}</label>
-        <select class="form-select" id="selectPeriode"></select>
-      </div>
-      <div class="col-sm-6 d-none" id="info_periode">
-        <label class="form-label" for="email">{{ lang('Status').' '.lang('Periode') }}</label>
-        <div class="status_display"></div>
-      </div>
-        <div>
-          <button class="btn btn-sm btn-danger disabled" id="resetBtn" type="button">
-            <span class="d-sm-inline-block d-none me-sm-1">{{ lang('Reset').' '.lang('Periode') }}</span>
-            <i class="bx bx-reset bx-sm me-sm-n2"></i>
-          </button>
-          <button class="btn btn-sm btn-primary disabled" id="btn-next" type="button">
-            <span class="d-sm-inline-block d-none me-sm-1">{{ lang('Next') }}</span>
-            <i class="bx bx-chevron-right bx-sm me-sm-n2"></i>
-          </button>
-        </div>
-      </div>
+    <div class="mb-2">
+      <label class="form-label"></label>{{ lang('Select Period') }} <span class="text-danger">*</span></label>
+      <select class="form-select" id="selectPeriode"></select>
     </div>
+    <div class="card-datatable pt-0">
+      <table class="datatables-basic table table-bordered" style="width:100%">
+        <thead class="table-maritime">
+        </thead>
+      </table>
+    </div>
+    <div id="button-here"></div>
   </div>
 </div>
+
 
 {{-- Import --}}
 <div class="modal fade" id="importModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
@@ -267,6 +771,23 @@
         </div>
       </form>
     </div>
+  </div>
+</div>
+
+{{-- modal loading with progress bar --}}
+<div class="modal fade" id="loadingModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+  <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content bg-body">
+          <div class="modal-body">
+              <div class="text-center mb-2">
+                  <i class="fas fa-info-circle fa-5x text-info mb-3"></i>
+                  <h3>Process Import Payroll</h3>
+              </div>
+              <div class="progress">
+                  <div id="progress" class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 0%" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+              </div>
+          </div>
+      </div>
   </div>
 </div>
 @endsection

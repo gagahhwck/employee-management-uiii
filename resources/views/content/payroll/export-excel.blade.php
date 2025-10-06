@@ -1,5 +1,4 @@
 <table style="border-collapse: collapse;">
-  @if (request('periode_penggajian_id'))
   <thead>
     <tr>
       <th style="font-weight: bold; text-align: center; background-color: lightgray; border: 1px solid black;">No</th>
@@ -45,5 +44,4 @@
     </tr>
     @endforeach
   </tbody>
-  @endif
 </table>
