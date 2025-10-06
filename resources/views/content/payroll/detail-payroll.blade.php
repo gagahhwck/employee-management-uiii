@@ -85,7 +85,7 @@
           // Cek apakah semua payroll status = 1
           let allApprove = payrolls.length > 0 && payrolls.every(p => p.status == 1);
           let allVerify = payrolls.length > 0 && payrolls.every(p => p.status == 4);
-          let disabled = (periodeStatus == 0 || periodeStatus == 3) ? '' : 'disabled';
+          let disabled = periodeStatus === 0 ? '' : 'disabled';
 
 
           // Tombol approvePeriodeBtn selalu ada dari awal
@@ -227,7 +227,7 @@
                   return str.toLowerCase().replace(/[^a-z0-9]+/g, '-');
                 }
                 let classUnik = `input-gaji-${slug(ket)}-${row.id}`;
-                let disabled = row.status == 0 ? '' : 'disabled';
+                let disabled = (row.status == 0 || row.status == 3) ? '' : 'disabled';
 
                 if (tipe == '1') {
                   // Value input tetap angka asli (tanpa format)
