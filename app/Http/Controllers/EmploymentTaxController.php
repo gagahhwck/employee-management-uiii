@@ -11,16 +11,16 @@ class EmploymentTaxController extends Controller
         return view('content.tax.index');
     }
 
-    public function check_tax()
-    {
-      if (!request()->has('periode_penggajian_id')) {
-          return redirect()->route('tax.configure-tax')->with('error', 'Periode Penggajian tidak ditemukan.');
-      } else {
-        $columns = json_decode(http_request('get', '/tabel-penggajian-matrix', array_merge(['periode_penggajian_id' => request('periode_penggajian_id')])))->data;
-        $response = json_decode(http_request('get', '/penggajian', array_merge(['include' => 'gaji', 'filters' => ['periode_penggajian_id' => request('periode_penggajian_id')]], request()->all())));
-        return view('content.tax.check-tax', compact('columns','response'));
-      }
-    }
+    // public function check_tax()
+    // {
+    //   if (!request()->has('periode_penggajian_id')) {
+    //       return redirect()->route('tax.configure-tax')->with('error', 'Periode Penggajian tidak ditemukan.');
+    //   } else {
+    //     $columns = json_decode(http_request('get', '/tabel-penggajian-matrix', array_merge(['periode_penggajian_id' => request('periode_penggajian_id')])))->data;
+    //     $response = json_decode(http_request('get', '/penggajian', array_merge(['include' => 'gaji', 'filters' => ['periode_penggajian_id' => request('periode_penggajian_id')]], request()->all())));
+    //     return view('content.tax.check-tax', compact('columns','response'));
+    //   }
+    // }
 
     public function approval_tax()
     {

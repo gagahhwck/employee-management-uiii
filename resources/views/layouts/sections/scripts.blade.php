@@ -952,6 +952,7 @@
     <script>
         const notification = [
           'App\\Notifications\\ReminderSignedSlipNotification',
+          'App\\Notifications\\RejectedPayrollNotification',
         ];
 
         $.ajax({
