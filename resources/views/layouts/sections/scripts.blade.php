@@ -955,6 +955,7 @@
           'App\\Notifications\\RejectedPayrollNotification',
           'App\\Notifications\\VerifiedPayrollNotification',
           'App\\Notifications\\ImportPayrollNotification',
+          'App\\Notifications\\SlipPayrollNotification',
         ];
 
         $.ajax({
