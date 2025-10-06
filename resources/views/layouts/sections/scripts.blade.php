@@ -956,6 +956,7 @@
           'App\\Notifications\\VerifiedPayrollNotification',
           'App\\Notifications\\ImportPayrollNotification',
           'App\\Notifications\\SlipPayrollNotification',
+          'App\\Notifications\\GeneratePayrollNotification',
         ];
 
         $.ajax({
