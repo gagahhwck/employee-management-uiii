@@ -89,7 +89,6 @@
       } else {
       $('#taxActionButtons').remove();
       }
-      // Jangan loadPayrolls di sini
     });
 
     // Import button handler
