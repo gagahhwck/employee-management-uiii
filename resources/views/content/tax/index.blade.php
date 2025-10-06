@@ -135,7 +135,7 @@
                   if ($('#taxActionButtonsFixed').length === 0) {
                     $('body').append(`
                       <div id="taxActionButtonsFixed" style="position:fixed;bottom:32px;right:32px;z-index:9999;">
-                        <button type="button" class="btn btn-primary" id="btnSubmitTax">
+                        <button type="button" class="btn btn-primary" id="btnSubmitTax" data-id="${selectedPeriode}">
                           <i class="fa fa-paper-plane"></i> {{ lang('Submit') }}
                         </button>
                       </div>
@@ -209,6 +209,33 @@
           }
         }
       })
+    });
+
+    $('#btnSubmitTax').click(function(){
+      const periodePenggajianId = $(this).data('id');
+      Swal.fire({
+        title: "Are you sure?",
+        text: "You won't be able to revert this!",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonColor: "#3085d6",
+        cancelButtonColor: "#d33",
+        confirmButtonText: "Yes, proceed!"
+      }).then((result) => {
+        if (result.isConfirmed) {
+          $.ajax({
+            url: apiUrl + '/send-reminder-sign_payslip/' + periodePenggajianId,
+            type: 'POST',
+            success: function(response){
+              toastr.success(response.message);
+              window.location.href = baseUrl;
+            },
+            error: function(response){
+              toastr.error(JSON.parse(response.responseText).message);
+            }
+          })
+        }
+      });
     });
 
     // Reset button handler
