@@ -167,6 +167,7 @@
       formData.append('id', $('#periode_penggajian_id').val());
       formData.append('reason', $('#reasonDecline').val());
       loading();
+      $('#DeclineModal').modal('hide');
       $.ajax({
         url:apiUrl + '/reset-periode/' + $('#periode_penggajian_id').val(),
         type:'POST',
@@ -175,7 +176,6 @@
         contentType: false,
         success: function(response) {
           Swal.close();
-          $('#DeclineModal').modal('hide');
           $('#selectPeriode').val(null).trigger('change');
           toastr.success(response.message);
         },
