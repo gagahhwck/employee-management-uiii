@@ -271,23 +271,28 @@
                     html: `
                       <div class="mb-3">
                         <label for="passphrase">Passphrase</label>
-                        <input type="password" autocomplete="off" class="form-control" id="passphrase" placeholder="Enter Passphrase">
+                        <div class="input-group">
+                            <input type="password" autocomplete="off" class="form-control" id="passphrase" placeholder="Enter Passphrase">
+                            <button class="input-group-text" id="btn-passphrase-eye" type="button"><i class="fas fa-eye"></i></button>
+                        </div>
                       </div>
                       <div class="mb-3">
-                        <label for="reason">Reason</label>
-                        <textarea class="form-control" id="reason" placeholder="Enter Reason"></textarea>
+                        <label for="notes">Notes</label>
+                        <textarea class="form-control" id="notes" placeholder="Enter Notes"></textarea>
                       </div>
                     `,
                     showCancelButton: true,
                     confirmButtonText: 'Approve',
                     showLoaderOnConfirm: true,
+                    didOpen: () => {
+                      passphrase_hide_unhide("#btn-passphrase-eye");
+                    },
                     preConfirm: () => {
                       const formData = new FormData();
-                      formData.append('id', periodeId);
-                      formData.append('passphrase', $("#passphrase").val());
-                      formData.append('notes', $("#reason").val());
-                      formData.append('status', 6);
-
+                    formData.append('id', periodeId);
+                    formData.append('passphrase', $("#passphrase").val());
+                    formData.append('notes', $("#notes").val() ?? "Dokumen telah disetujui dan ditandatanngani oleh KTU.WR.PKPU");
+                    formData.append('status', 6);
                       return fetch(apiUrl + '/periode-penggajian', {
                         method: 'POST',
                         headers: {
@@ -316,7 +321,7 @@
                         text: result.value.message
                       });
                       if (result.value.success) {
-                        location.reload();
+                        loadPayrolls();
                       }
                     }
                   });
