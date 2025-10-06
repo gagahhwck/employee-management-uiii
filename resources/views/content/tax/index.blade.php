@@ -129,6 +129,19 @@
                   timer: 1500
                 });
                 loadPayrolls();
+                $('#taxActionButtons').remove();
+                if ($('#button-here').find('#btnSubmitTax').length === 0) {
+                  // Create a fixed position button at bottom right
+                  if ($('#taxActionButtonsFixed').length === 0) {
+                    $('body').append(`
+                      <div id="taxActionButtonsFixed" style="position:fixed;bottom:32px;right:32px;z-index:9999;">
+                        <button type="button" class="btn btn-primary" id="btnSubmitTax">
+                          <i class="fa fa-paper-plane"></i> {{ lang('Submit') }}
+                        </button>
+                      </div>
+                    `);
+                  }
+                }
               }
             }
           });
@@ -271,19 +284,6 @@
           }
 
           let columns = [];
-            // Checkbox column for check all
-            columns.push({
-            data: 'id',
-            title: `<input type="checkbox" id="checkAllPayrolls" />`,
-            orderable: false,
-            searchable: false,
-            width: '30px',
-            className: 'text-center',
-            render: function (data, type, row) {
-              return `<input type="checkbox" class="payroll-checkbox" value="${row.id}" />`;
-            }
-            });
-
             // Event for check all
             $(document).off('change', '#checkAllPayrolls').on('change', '#checkAllPayrolls', function() {
               const checked = $(this).is(':checked');
@@ -495,41 +495,6 @@
             }
           });
 
-          // Kolom Aksi
-          columns.push({
-            data: null,
-            title: '{{ lang('Action') }}',
-            orderable: false,
-            width: '100px',
-            render: function (data, type, row) {
-              let status = row.status || 0;
-              let disabled = status == 2 ? 'disabled' : '';
-
-              return `
-                <button
-                  class="btn approve-payroll px-2"
-                  data-id="${row.id}"
-                  data-user="${row.user_id}"
-                  data-periode="${row.periode_penggajian_id}"
-                  data-bs-toggle="tooltip"
-                  title="Approve"
-                  ${disabled}>
-                  <i class="text-success fa-solid fa-circle-check"></i>
-                </button>
-                <button
-                  class="btn decline-payroll px-2"
-                  data-id="${row.id}"
-                  data-user="${row.user_id}"
-                  data-periode="${row.periode_penggajian_id}"
-                  data-bs-toggle="tooltip"
-                  title="Decline"
-                  ${disabled}>
-                  <i class="text-danger fa-solid fa-circle-xmark"></i>
-                </button>
-              `;
-            }
-          });
-
           // ===== safe destroy existing table + fixedColumns =====
           if ($.fn.DataTable.isDataTable('.datatables-basic')) {
             // Try to destroy FixedColumns in several safe ways
@@ -590,92 +555,6 @@
             }
           });
 
-          // Handler klik tombol ubah status
-          $(document).off('click', '.approve-payroll').on('click', '.approve-payroll', function() {
-            let id = $(this).data('id');
-            let user = $(this).data('user');
-            let periode = $(this).data('periode');
-
-            $.ajax({
-              url: apiUrl + '/penggajian-verified',
-              type: 'POST',
-              data: {
-                periode_penggajian_id: selectedPeriode,
-                id: id,
-                status: 2
-              },
-              success: function(res) {
-                toastr.success(res.message);
-                loadPayrolls();
-              },
-              error: function() {
-                toastr.error('Gagal update status payroll');
-              }
-            });
-          });
-
-          $(document).off('click', '.decline-payroll').on('click', '.decline-payroll', function() {
-            let $btn = $(this);
-            let row = dt_basic.row($btn.closest('tr')).data();
-            let penggajianId = row.id;
-            let userId = row.user_id;
-            let periodeId = row.periode_penggajian_id;
-            let verifiedBy = `{{ session('user')->username }}`;
-
-            Swal.fire({
-              title: 'Decline Payroll',
-              html: `
-                <div class="mb-2 text-start">
-                  <label for="decline-reason" class="form-label">Reason for Decline <span class="text-danger">*</span></label>
-                  <textarea id="decline-reason" class="form-control" rows="3" placeholder="Enter reason"></textarea>
-                </div>
-              `,
-              showCancelButton: true,
-              confirmButtonText: 'Submit',
-              cancelButtonText: 'Cancel',
-              preConfirm: () => {
-                const reason = $('#decline-reason').val();
-                if (!reason || reason.trim() === '') {
-                  Swal.showValidationMessage('Reason is required');
-                  return false;
-                }
-                return reason;
-              }
-            }).then((result) => {
-              if (result.isConfirmed) {
-                let reason = result.value;
-                let formData = new FormData();
-                formData.append('periode_penggajian_id', periodeId);
-                formData.append('user_id', userId);
-                formData.append('id', penggajianId);
-                formData.append('reason', reason);
-                formData.append('status', 3);
-
-                showLoading();
-                $.ajax({
-                  url: apiUrl + '/penggajian',
-                  type: 'POST',
-                  data: formData,
-                  processData: false,
-                  contentType: false,
-                  success: function(res) {
-                    hideLoading();
-                    toastr.success(res.message || 'Payroll declined successfully');
-                    loadPayrolls();
-                  },
-                  error: function(xhr) {
-                    hideLoading();
-                    let msg = 'Failed to decline payroll';
-                    if (xhr.responseJSON && xhr.responseJSON.message) {
-                      msg = xhr.responseJSON.message;
-                    }
-                    toastr.error(msg);
-                  }
-                });
-              }
-            });
-          });
-
           // 🔹 attach FixedColumns hanya sekali
           dt_fixedColumns = new $.fn.dataTable.FixedColumns(dt_basic, {
             leftColumns: 2
@@ -684,8 +563,66 @@
       });
     }
 
+    // Edit Gaji nominal
+    $(document).on('change', '.edit-gaji', function (e) {
+      e.preventDefault();
+      let input = $(this);
 
+      const formData = new FormData();
+      formData.append('id', input.data('id'));
+      formData.append('penggajian_id', input.data('penggajian_id'));
+      formData.append('nama', input.data('name'));
+      formData.append('tipe_gaji_id', input.data('tipe_gaji_id'));
+      formData.append('persentase_gaji', input.data('persentase'));
+      formData.append('nominal', input.val().replace(/\./g, ''));
+
+      $.ajax({
+        url: apiUrl + '/gaji',
+        type: 'POST',
+        data: formData,
+        contentType: false,
+        processData: false,
+        success: function (response) {
+          toastr.success(response.message);
+
+          let table = dt_basic; // instance utama
+          let row = table.row(input.closest('tr'));
+          let rowData = row.data();
+
+          // update nominal di rowData
+          let gaji = (rowData.gaji || []).find(g => g.keterangan === input.data('name'));
+          if (gaji) {
+            gaji.nominal = input.val().replace(/\./g, '');
+          }
+
+          // update preview kecil
+          let displayVal = parseInt(input.val() || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+          input.closest("div").find("small.preview").text(displayVal);
+
+          // hitung ulang total
+          let total = 0;
+          rowData.gaji.forEach(g => {
+            let val = Math.floor(parseFloat(g.nominal || 0));
+            if (g.tipe_gaji_id == 1) total += val;
+            else if (g.tipe_gaji_id == 2) total -= val;
+          });
+
+          // update cell kolom Total
+          table.cell(row, table.column('Total:name').index()).data(
+            `<span style="font-weight:bold;">Rp ${total.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".")}</span>`
+          ).draw(false);
+
+          // sync ulang FixedColumns
+          if (dt_fixedColumns && typeof dt_fixedColumns.relayout === 'function') {
+            dt_fixedColumns.relayout();
+          }
+        },
+        error: function (response) {
+          toastr.error(JSON.parse(response.responseText).message);
+        }
+      });
     });
+  });
 
 </script>
 @endsection
