@@ -37,6 +37,16 @@
 @section('page-script')
 <script>
   $(document).ready(function () {
+    const pusher = new Pusher('cGF5cm9sbC11aWlpLWtleQ==', {
+      wsHost: 'soketi.uiii.ac.id',
+      cluster: 'mt1',
+      forceTLS: true,
+      encrypted: true,
+      disableStats: true,
+      enabledTransports: ['ws', 'wss'],
+    });
+
+    const channel = pusher.subscribe('sign-slip-channel');
     let dt_basic;
     let dt_fixedColumns;
     let selectedPeriode = null;
@@ -342,6 +352,27 @@
               }
             }
           });
+
+          // ✅ Handler realtime ➝ update kolom Signed PDF & Status
+          channel.bind('sign-slip-event', function (data) {
+            updateSignedRow(data);
+          });
+
+          function updateSignedRow(data) {
+            if (!dt_basic) return;
+
+            let rowIndex = dt_basic.rows().eq(0).filter(function (idx) {
+              return dt_basic.row(idx).data().id == data.id;
+            });
+
+            if (rowIndex.length > 0) {
+              let rowData = dt_basic.row(rowIndex[0]).data();
+              rowData.url_pdf_signed = data.url_pdf_signed;
+              rowData.status = data.status;
+              rowData.status_display = data.status_display;
+              dt_basic.row(rowIndex[0]).data(rowData).invalidate().draw(false);
+            }
+          }
 
           // 🔹 attach FixedColumns hanya sekali
           dt_fixedColumns = new $.fn.dataTable.FixedColumns(dt_basic, {
