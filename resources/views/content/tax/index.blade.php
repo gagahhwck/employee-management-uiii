@@ -212,6 +212,35 @@
     });
 
     $(document).on('click', '#btnSubmitTax', function(){
+      console.log('Submit button clicked');
+      const periodePenggajianId = $(this).data('id');
+      Swal.fire({
+        title: "Are you sure?",
+        text: "You won't be able to revert this!",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonColor: "#3085d6",
+        cancelButtonColor: "#d33",
+        confirmButtonText: "Yes, proceed!"
+      }).then((result) => {
+        if (result.isConfirmed) {
+          $.ajax({
+            url: apiUrl + '/send-reminder-sign_payslip/' + periodePenggajianId,
+            type: 'POST',
+            success: function(response){
+              toastr.success(response.message);
+              window.location.href = baseUrl;
+            },
+            error: function(response){
+              toastr.error(JSON.parse(response.responseText).message);
+            }
+          })
+        }
+      });
+    });
+
+    $('#btnSubmitTax').click(function(){
+      console.log('Submit button clicked');
       const periodePenggajianId = $(this).data('id');
       Swal.fire({
         title: "Are you sure?",
@@ -274,7 +303,7 @@
           const payrolls = response.data;
           const gajiColumns = getMaxGajiColumns(payrolls);
 
-
+          // Cek apakah semua payroll status = 2
           let allApprove = payrolls.length > 0 && payrolls.every(p => p.status == 2);
 
           if (allApprove) {
@@ -589,6 +618,66 @@
         }
       });
     }
+
+    // Edit Gaji nominal
+    $(document).on('change', '.edit-gaji', function (e) {
+      e.preventDefault();
+      let input = $(this);
+
+      const formData = new FormData();
+      formData.append('id', input.data('id'));
+      formData.append('penggajian_id', input.data('penggajian_id'));
+      formData.append('nama', input.data('name'));
+      formData.append('tipe_gaji_id', input.data('tipe_gaji_id'));
+      formData.append('persentase_gaji', input.data('persentase'));
+      formData.append('nominal', input.val().replace(/\./g, ''));
+
+      $.ajax({
+        url: apiUrl + '/gaji',
+        type: 'POST',
+        data: formData,
+        contentType: false,
+        processData: false,
+        success: function (response) {
+          toastr.success(response.message);
+
+          let table = dt_basic; // instance utama
+          let row = table.row(input.closest('tr'));
+          let rowData = row.data();
+
+          // update nominal di rowData
+          let gaji = (rowData.gaji || []).find(g => g.keterangan === input.data('name'));
+          if (gaji) {
+            gaji.nominal = input.val().replace(/\./g, '');
+          }
+
+          // update preview kecil
+          let displayVal = parseInt(input.val() || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+          input.closest("div").find("small.preview").text(displayVal);
+
+          // hitung ulang total
+          let total = 0;
+          rowData.gaji.forEach(g => {
+            let val = Math.floor(parseFloat(g.nominal || 0));
+            if (g.tipe_gaji_id == 1) total += val;
+            else if (g.tipe_gaji_id == 2) total -= val;
+          });
+
+          // update cell kolom Total
+          table.cell(row, table.column('Total:name').index()).data(
+            `<span style="font-weight:bold;">Rp ${total.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".")}</span>`
+          ).draw(false);
+
+          // sync ulang FixedColumns
+          if (dt_fixedColumns && typeof dt_fixedColumns.relayout === 'function') {
+            dt_fixedColumns.relayout();
+          }
+        },
+        error: function (response) {
+          toastr.error(JSON.parse(response.responseText).message);
+        }
+      });
+    });
   });
 
 </script>
@@ -620,6 +709,78 @@
       </table>
     </div>
     <div id="button-here"></div>
+  </div>
+</div>
+
+
+{{-- Import --}}
+<div class="modal fade" id="importModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <form id="importTaxForm" method="post" enctype="multipart/form-data">
+        @csrf
+        <div class="modal-header">
+          <h5 class="modal-title">{{ lang('Import').' '.lang('Tax') }}</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="periodePenggajianId" name="periode_penggajian_id">
+          <div class="col mb-3">
+            <label class="form-label">{{ lang('File') }}</label>
+            <input type="file" name="file_import" id="fileImport" class="form-control">
+            <div class="invalid-feedback"></div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-success">{{ lang('Import') }}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+
+<!-- Decline Modal -->
+<div class="modal fade" id="DeclineModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+  <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content">
+      <form id="formDecline" method="post">
+        @csrf
+        <div class="modal-header">
+          <h5 class="modal-title">{{ lang('Reason').' '.lang('Decline') }}</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="periode_penggajian_id" name="id">
+          <div class="col mb-3">
+            <label class="form-label">{{ lang('Reason') }} <span class="text-danger">*</span></label>
+            <textarea class="form-control" name="reason" id="reasonDecline"></textarea>
+            <div class="invalid-feedback"></div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">{{ lang('Close') }}</button>
+          <button type="submit" class="btn btn-primary">{{ lang('Submit') }}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+{{-- modal loading with progress bar --}}
+<div class="modal fade" id="loadingModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+  <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content bg-body">
+          <div class="modal-body">
+              <div class="text-center mb-2">
+                  <i class="fas fa-info-circle fa-5x text-info mb-3"></i>
+                  <h3>Process Import Payroll</h3>
+              </div>
+              <div class="progress">
+                  <div id="progress" class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 0%" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+              </div>
+          </div>
+      </div>
   </div>
 </div>
 @endsection
