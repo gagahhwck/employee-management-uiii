@@ -211,7 +211,8 @@
       })
     });
 
-    $('#btnSubmitTax').click(function(){
+    $(document).on('click', '#btnSubmitTax', function(){
+      console.log('Submit button clicked');
       const periodePenggajianId = $(this).data('id');
       Swal.fire({
         title: "Are you sure?",
