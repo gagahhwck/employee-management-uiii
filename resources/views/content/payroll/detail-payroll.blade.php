@@ -85,7 +85,7 @@
           // Cek apakah semua payroll status = 1
           let allApprove = payrolls.length > 0 && payrolls.every(p => p.status == 1);
           let allVerify = payrolls.length > 0 && payrolls.every(p => p.status == 4);
-          let disabled = periodeStatus == 0 ? '' : 'disabled';
+          let disabled = (periodeStatus == 0 || periodeStatus == 3) ? '' : 'disabled';
 
 
           // Tombol approvePeriodeBtn selalu ada dari awal
@@ -417,7 +417,8 @@
 
           // 🔹 attach FixedColumns hanya sekali
           dt_fixedColumns = new $.fn.dataTable.FixedColumns(dt_basic, {
-            leftColumns: 1
+            leftColumns: 1,
+            rightColumns: 2
           });
         }
       });
