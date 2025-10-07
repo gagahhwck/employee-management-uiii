@@ -76,72 +76,6 @@
       loadPayrolls();
     });
 
-    $('#send-slip').click(function(){
-      let periode_penggajian_id = $(this).data('periode_penggajian_id');
-      Swal.fire({
-        title: "Are you sure?",
-        text: "You won't be able to revert this!",
-        icon: "warning",
-        showCancelButton: true,
-        confirmButtonColor: "#3085d6",
-        cancelButtonColor: "#d33",
-        confirmButtonText: "Yes"
-      }).then((result) => {
-        if (result.isConfirmed) {
-          $.when(
-          $.getJSON(apiUrl + '/periode-penggajian/' + periode_penggajian_id)
-          ).done(function(response){
-            periode = response.data.periode;
-          });
-            const form = $(this);
-            Swal.fire({
-              icon: 'warning',
-              title: 'Send All Payment Slip',
-              text: 'Are you sure?',
-              showCancelButton: true,
-              confirmButtonText: 'Submit',
-              showLoaderOnConfirm: true,
-              preConfirm: () => {
-                const formData = new FormData();
-                formData.append('id', periode_penggajian_id);
-                formData.append('periode', periode);
-                formData.append('status', 7);
-                return fetch($(form).data('url'), {
-                  method: 'POST',
-                  headers: {
-                      Authorization: 'Bearer ' + authorization,
-                      'key': apiKey,
-                  },
-                  body: formData
-                })
-                .then(response => response.json())
-                .then(response => {
-                  if (!response.success) {
-                      throw new Error(response.message);
-                  }
-                  return response;
-                })
-                .catch(error => {
-                  Swal.showValidationMessage(
-                      `${error.message}`
-                  );
-                });
-              },
-            allowOutsideClick: () => !Swal.isLoading()
-            }).then((result) => {
-              if (result.isConfirmed) {
-                  Swal.fire({
-                      icon: result.value.success ? 'success' : 'error',
-                      title: result.value.success ? 'Success' : 'Failed',
-                      text: result.value.message
-                  });
-                  loadPayrolls();
-              }
-            });
-          }
-      });
-    });
-
     $(document).on('click', '.sendEach', function(){
       let form = $(this);
       Swal.fire({
@@ -180,7 +114,7 @@
                 title: result.value.success ? 'Success' : 'Failed',
                 text: result.value.message
             });
-            location.reload();
+            loadPayrolls();
         }
       });
     });
