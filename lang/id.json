@@ -297,5 +297,8 @@
     "Send Slip" : "Kirim Slip",
     "Tax & Slip" : "Pajak & Slip",
     "No Description" : "Tidak Ada Keterangan",
-    "Select Period" : "Pilih Periode"
+    "Select Period" : "Pilih Periode",
+    "If your salary slip is lost or not received, please request here by selecting the desired period" : "Jika slip gaji Anda hilang atau tidak diterima, silakan ajukan di sini dengan memilih periode yang diinginkan",
+    "Request Slip" : "Minta Slip",
+    "Slip Requested" : "Slip Diminta"
 }

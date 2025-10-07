@@ -72,7 +72,6 @@
 
     $('#selectPeriode').on('change', function () {
       selectedPeriode = $(this).val();
-      // Show/hide import/reset buttons
       if (selectedPeriode) {
       if ($('#btnImportTax').length === 0) {
         $('#button-here').prepend(`
