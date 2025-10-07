@@ -137,7 +137,7 @@ Route::group(['middleware' => ['web', 'auth']], function () {
   // Route::get('/jalankan-penggajian', [ManagementPayrollController::class, 'run_payroll'])->name('payroll.run-payroll')->middleware('permission:payroll.penggajian.list');
   Route::get('/verifikasi-penggajian', [ManagementPayrollController::class, 'verify_payroll'])->name('payroll.verify-payroll')->middleware('permission:payroll.penggajian.list');
   Route::get('/penggajian/report-penggajian', [ManagementPayrollController::class, 'reports'])->name('payroll.reports')->middleware('permission:ema.admin-report-payroll');
-  Route::get('/penggajian/detail-report-penggajian/{id}', [ManagementPayrollController::class, 'report_detail'])->name('payroll.report-detail')->middleware('permission:ema.admin-report-payroll');
+  // Route::get('/penggajian/detail-report-penggajian/{id}', [ManagementPayrollController::class, 'report_detail'])->name('payroll.report-detail')->middleware('permission:ema.admin-report-payroll');
   Route::get('/export-excel-penggajian/{id}', [ManagementPayrollController::class, 'export_excel'])->name('payroll.export-excel');
   Route::get('/export-excel-tax', [ManagementPayrollController::class, 'export_excel_tax'])->name('payroll.export-excel-tax');
 

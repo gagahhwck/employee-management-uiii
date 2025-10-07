@@ -42,21 +42,16 @@ class ManagementPayrollController extends Controller
     return view('content.payroll.reports', compact('response'));
   }
 
-  // public function report_detail($id)
-  // {
-  //   $response = json_decode(http_request('get', '/penggajian', array_merge(['include' => 'periode_penggajian,gaji','filters' => ['periode_penggajian_id' => $id], 'get_all' => 'true'],request()->all())));
-  //   return view('content.payroll.detail-report', compact('response'));
-  // }
-
   public function personal_payroll()
   {
-    $data = session('user');
-    $identity_number = $data->mapping_employee_user->employee->identity_card_number;
-    $personal = json_decode(http_request('get', '/77a5b48a29591d1639eb4d02ed7fc07b/'.$identity_number, request()->all()))->Data[0];
-    $rank = json_decode(http_request('get', '/af242c955b79a62d78df57ea84168e42/'. $identity_number, request()->all()))->data;
-    $rank = isset($rank[0]) ? $rank[0] : null;
-    $reports = json_decode(http_request('get', '/penggajian', array_merge(['include' => 'gaji,periode_penggajian', 'status' => '6', 'filters' => ['user_id' => session('user')->email, 'periode_penggajian_id' => request('periode_penggajian_id', null)], 'sort' => 'periode_penggajian_id', 'order' => 'asc'],request()->all())));
-    return view('content.payroll.personal-payroll', compact('personal','rank','reports'));
+    $data = session('user')->mapping_employee_user->employee;
+    $identity_number = $data->identity_card_number;
+    // $identity_number = $data->mapping_employee_user->employee->identity_card_number;
+    // $personal = json_decode(http_request('get', '/77a5b48a29591d1639eb4d02ed7fc07b/'.$identity_number, request()->all()))->Data[0];
+    // $rank = json_decode(http_request('get', '/af242c955b79a62d78df57ea84168e42/'. $identity_number, request()->all()))->data;
+    // $rank = isset($rank[0]) ? $rank[0] : null;
+    // $reports = json_decode(http_request('get', '/penggajian', array_merge(['include' => 'gaji,periode_penggajian', 'status' => '6', 'filters' => ['user_id' => session('user')->email, 'periode_penggajian_id' => request('periode_penggajian_id', null)], 'sort' => 'periode_penggajian_id', 'order' => 'asc'],request()->all())));
+    return view('content.payroll.personal-payroll', compact('identity_number'));
   }
 
   public function manage_employee_payroll()

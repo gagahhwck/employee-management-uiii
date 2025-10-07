@@ -3,104 +3,35 @@
 
 
 @section('vendor-style')
-<link rel="stylesheet" href="{{ asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.css') }}">
-<link rel="stylesheet" href="{{ asset('assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
 <link rel="stylesheet" href="{{asset('assets/vendor/libs/select2/select2.css')}}" />
+<link rel="stylesheet" href="{{asset('assets/vendor/libs/datatables-bs5/datatables.bootstrap5.css')}}">
+<link rel="stylesheet" href="{{asset('assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.css')}}">
+<link rel="stylesheet" href="{{asset('assets/vendor/libs/datatables-checkboxes-jquery/datatables.checkboxes.css')}}">
+<link rel="stylesheet" href="{{asset('assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.css')}}">
+<link rel="stylesheet" href="{{asset('assets/vendor/libs/datatables-rowgroup-bs5/rowgroup.bootstrap5.css')}}">
 @endsection
 
 @section('vendor-script')
-<script src="{{ asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.js') }}"></script>
-<script src="{{ asset('assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
 <script src="{{asset('assets/vendor/libs/select2/select2.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/datatables/jquery.dataTables.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/datatables-bs5/datatables-bootstrap5.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/datatables-responsive/datatables.responsive.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/datatables-checkboxes-jquery/datatables.checkboxes.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/datatables-buttons/datatables-buttons.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/jszip/jszip.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/pdfmake/pdfmake.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/datatables-buttons/buttons.html5.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/datatables-buttons/buttons.print.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/datatables-rowgroup/datatables.rowgroup.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/datatables-rowgroup-bs5/rowgroup.bootstrap5.js')}}"></script>
 @endsection
 
 @section('page-style')
-<style>
-  .profile-pic {
-    width: 150px; /* adjust as needed */
-    height: 150px; /* adjust as needed */
-    border-radius: 50%;
-    object-fit: cover;
-    object-position: top;
-  }
-
-  .radius-10 {
-    border-radius: 10px;
-  }
-</style>
 @endsection
 
 @section('page-script')
-<script>
-  $(document).ready(function() {
-    $('#periodList').select2(data_select2({
-      placeholder: 'Select',
-      url: apiUrl + '/periode-penggajian?filters[status]=7',
-      callback: (response) => response.data.map(function(item) {
-          return {
-              id: item.id,
-              text: item.keterangan,
-          }
-        })
-    }));
-
-    $('#periodList').change(function(){
-      let search = $(this).val();
-      let url = "{{ route('payroll.personal-payroll') }}";
-      if (search) {
-        url += '?periode_penggajian_id=' + search;
-      }
-      window.location.href = url;
-    });
-
-    if ($('#viewSlipPayroll').val()) {
-      let penggajian_id = $('#viewSlipPayroll').val();
-      loading();
-      $.ajax({
-        url: apiUrl + '/penggajian/' + penggajian_id,
-        type: 'GET',
-        success: function(res){
-          Swal.close();
-          if (res.data.url_pdf_signed && res.data.user_id == '{{ session("user")->email }}') {
-            $('#embedUrlPdf').attr('src', '{{ minio_url('') }}/' + res.data.url_pdf_signed);
-            $('#detailPayrollModal').modal('show');
-          } else {
-            Swal.fire({
-              icon: 'error',
-              title: 'Oops...',
-              text: 'Slip Gaji belum tersedia atau bukan slip gaji Anda!',
-            });
-          }
-        },
-        error: function(){
-          Swal.fire({
-            icon: 'error',
-            title: 'Oops...',
-            text: 'Slip Gaji belum tersedia atau bukan slip gaji Anda!',
-          });
-        }
-      });
-    }
-
-    $('.detailPayroll').click(function(){
-      $('#embedUrlPdf').attr('src', $(this).data('file'));
-      $('#detailPayrollModal').modal('show');
-    });
-
-  });
-
-  function formatIDR(value) {
-    const num = parseFloat(value);
-    if (num === 0) {
-      return '0';
-    }
-    if (num % 1 !== 0) {
-      return `${num.toLocaleString('id-ID', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
-    } else {
-      return `${num.toLocaleString('id-ID', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
-    }
-  }
-</script>
 @endsection
 
 @section('content')
@@ -115,15 +46,75 @@
     <li class="breadcrumb-item active">{{ lang('Personal Data Salary') }}</li>
   </ol>
 </nav>
-<input type="hidden" id="viewSlipPayroll" value="{{ request('slip_gaji') }}">
+
 <div class="card">
+  <div class="card-body">
+    <div class="row mb-5">
+      <div class="col-md-2 text-center">
+        <img src="" alt="" class="img-fluid profile-pic">
+      </div>
+      <div class="col-md-6">
+        <p class="fs-3 fw-bold mb-0 fullname"></p>
+        <p class="mb-0 employee-number"></p>
+        <p class="mb-0 employee-position"></p>
+        <p class="mb-0 employee-delegation"></p>
+        <div class="row mb-2">
+          <div class="col">
+            <div class="d-inline-block employee-status-name"></div>
+          </div>
+        </div>
+        <p class="employment-period"></p>
+      </div>
+    </div>
+    <hr>
+    <div class="d-flex justify-content-between px-5 py">
+      <div class="text-center" data-bs-toggle="tooltip" title="{{ lang('Years') }}">
+        <i class="fa-solid fa-cake-candles fa-2xl"></i>
+        <p class="fs-normal my-2 employee-age"></p>
+      </div>
+      <div class="text-center" data-bs-toggle="tooltip" title="{{ lang('Employee Status') }}">
+        <i class="fa-solid fa-users fa-2xl"></i>
+        <p class="fs-normal my-2 employee-status"></p>
+      </div>
+      <div class="text-center" data-bs-toggle="tooltip" title="{{ lang('Inpassing') }}">
+        <i class="fa-solid fa-ranking-star fa-2xl"></i>
+        <p class="fs-normal my-2 employee-inpassing"></p>
+      </div>
+    </div>
+    <hr class="border-bottom border-1">
+    <div>
+      <ul class="nav nav-tabs tabs-line" role="tablist">
+        <li class="nav-item">
+          <button type="button" class="nav-link active" role="tab" data-bs-toggle="tab" data-bs-target="#nav-payroll">{{ lang('Salary History') }}</button>
+        </li>
+      </ul>
+      <div class="tab-content">
+        <div class="tab-pane fade show active" id="nav-payroll" role="tabpanel">
+          <div class="card-datatable table-responsive pt-0">
+            <table class="datatables-basic table table-bordered">
+              <thead class="table-maritime">
+                <tr>
+                  <th>{{ lang('No') }}</th>
+                  <th>{{ lang('Date').' '.lang('Payroll') }}</th>
+                  <th>{{ lang('Description') }}</th>
+                  <th>{{ lang('Action') }}</th>
+                </tr>
+              </thead>
+            </table>
+          </div>
+        </div>
+    </div>
+  </div>
+</div>
+{{-- <input type="hidden" id="viewSlipPayroll" value="{{ request('slip_gaji') }}"> --}}
+{{-- <div class="card">
   <div class="card-body">
     <div class="row">
       <div class="col-md-2 text-center">
         <img src="{{ $personal->photo_url ? $personal->photo_url : asset(Storage::url('noavatar.png'))}}" alt="{{ $personal->photo_url ? minio_url($personal->photo_url) : asset(Storage::url('noavatar.png')) }}" class="img-fluid profile-pic">
       </div>
       <div class="col-md-6">
-        <p class="fs-3 fw-bold mb-0">{{ ucwords($personal->fullname) }}</p>
+        <p class="fs-3 fw-bold mb-0">{{ ucwords($personal->name) }}</p>
         <p>{{ $personal->identify_number ?? 'No NRP yet'}}</p>
         <p>{{ $personal->positionname ?? lang('No Position yet') }}</p>
         <div class="d-inline-block mb-2">
@@ -178,7 +169,7 @@
         <div class="tab-pane fade show active" id="nav-payroll" role="tabpanel">
           <div class="table-responsive">
             <table class="table table-hover table-striped" id="table-personal-payroll">
-              <thead class="table-dark">
+              <thead class="table-maritime">
                 <tr>
                   <th>{{ lang('No') }}</th>
                   <th>{{ lang('Date').' '.lang('Payroll') }}</th>
@@ -231,6 +222,14 @@
         </div>
       </div>
     </div>
+  </div>
+</div> --}}
+
+<div id="loadingOverlay"
+     style="display:none; position:fixed; top:0; left:0; width:100%; height:100%;
+            background:rgba(255,255,255,0.8); z-index:9999; text-align:center;">
+  <div style="position:relative; top:40%;">
+    <img src="{{ asset('logo/Loading-UIII.gif') }}" alt="{{ lang('Loading UIII') }}" width="200">
   </div>
 </div>
 @endsection
