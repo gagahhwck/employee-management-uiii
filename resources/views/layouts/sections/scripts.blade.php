@@ -972,6 +972,13 @@
                         let count_notification = 0;
                         $.each(response.data, function(key, item) {
                           if (notification.includes(item.type)) {
+                              var $name = item.data.name || 'User';
+                              if (typeof item.data.avatar === 'undefined' || !item.data.avatar) {
+                                var states = ['success','danger','warning','info','dark','primary','secondary'];
+                                var $state = states[Math.floor(Math.random() * states.length)];
+                                var initials = ($name.match(/\b\w/g) || []).join('').toUpperCase().slice(0,2);
+                                item.data.avatar = '<span class="avatar-initial rounded-circle bg-label-' + $state + '">' + initials + '</span>';
+                              }
                               count_notification++;
                               $('#list-notification').append(`
                                   <li class="list-group-item list-group-item-action dropdown-notifications-item">

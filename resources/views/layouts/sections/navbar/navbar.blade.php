@@ -14,7 +14,6 @@
                     <img src="{{ asset('assets/img/logo/72x72.png') }}" alt=""
                         class="app-brand-img-collapsed w-px-30">
                 </a>
-
                 @if (isset($menuHorizontal))
                     <!-- Display menu close icon only for horizontal-menu with navbar-full -->
                     <a href="javascript:void(0);" class="layout-menu-toggle menu-link text-large ms-auto d-xl-none">
@@ -35,14 +34,6 @@
         @endif
 
         <div class="navbar-nav-right d-flex align-items-center" id="navbar-collapse">
-
-            <!-- Style Switcher -->
-            {{-- <div class="navbar-nav align-items-center">
-        <a class="nav-link style-switcher-toggle hide-arrow" href="javascript:void(0);">
-          <i class='bx bx-sm'></i>
-        </a>
-      </div> --}}
-            <!--/ Style Switcher -->
 
             <ul class="navbar-nav flex-row align-items-center ms-auto">
                 <!-- Language -->
