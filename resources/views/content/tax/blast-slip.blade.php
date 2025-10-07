@@ -135,7 +135,7 @@
                       title: result.value.success ? 'Success' : 'Failed',
                       text: result.value.message
                   });
-                  location.reload();
+                  loadPayrolls();
               }
             });
           }
@@ -366,11 +366,11 @@
             ],
             dom: 'Bfrtip',
             buttons: [
-              {
+                {
                 text: '{{ lang('Send All Slip') }}',
                 className: 'btn btn-primary btn-sm',
                 action: function (e, dt, node, config) {
-                Swal.fire({
+                  Swal.fire({
                   icon: 'warning',
                   title: 'Send All Payment Slip',
                   text: 'Are you sure?',
@@ -378,43 +378,43 @@
                   confirmButtonText: 'Submit',
                   showLoaderOnConfirm: true,
                   preConfirm: () => {
-                  const formData = new FormData();
-                  formData.append('id', selectedPeriode);
-                  formData.append('status', 7);
-                  return fetch(apiUrl + '/periode-penggajian', {
+                    const formData = new FormData();
+                    formData.append('id', selectedPeriode);
+                    formData.append('status', 7);
+                    return fetch(apiUrl + '/periode-penggajian', {
                     method: 'POST',
                     headers: {
-                    Authorization: 'Bearer ' + authorization,
-                    'key': apiKey,
+                      Authorization: 'Bearer ' + authorization,
+                      'key': apiKey,
                     },
                     body: formData
-                  })
-                  .then(response => response.json())
-                  .then(response => {
+                    })
+                    .then(response => response.json())
+                    .then(response => {
                     if (!response.success) {
-                    throw new Error(response.message);
+                      throw new Error(response.message);
                     }
                     return response;
-                  })
-                  .catch(error => {
+                    })
+                    .catch(error => {
                     Swal.showValidationMessage(
-                    `${error.message}`
+                      `${error.message}`
                     );
-                  });
+                    });
                   },
                   allowOutsideClick: () => !Swal.isLoading()
-                }).then((result) => {
+                  }).then((result) => {
                   if (result.isConfirmed) {
-                  Swal.fire({
+                    Swal.fire({
                     icon: result.value.success ? 'success' : 'error',
                     title: result.value.success ? 'Success' : 'Failed',
                     text: result.value.message
-                  });
-                  location.reload();
+                    });
+                    loadPayrolls();
                   }
-                });
+                  });
                 }
-              }
+                }
             ],
             select: {
               style: 'multi'
