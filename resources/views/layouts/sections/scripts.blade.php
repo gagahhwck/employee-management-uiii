@@ -957,6 +957,7 @@
           'App\\Notifications\\ImportPayrollNotification',
           'App\\Notifications\\SlipPayrollNotification',
           'App\\Notifications\\GeneratePayrollNotification',
+          'App\\Notifications\\DeletedPayrollNotification',
         ];
 
         $.ajax({
