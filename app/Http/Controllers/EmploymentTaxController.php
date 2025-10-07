@@ -29,21 +29,21 @@ class EmploymentTaxController extends Controller
 
     public function blast_slip()
     {
-        if (request()->has('periode_penggajian_id')) {
-            $response = json_decode(http_request('get', '/penggajian', array_merge(['include' => 'gaji', 'filters' => ['periode_penggajian_id' => request('periode_penggajian_id')], 'get_all' => 'true'], request()->all())));
-            $total_data = count($response->data);
-            $filter_send = array_filter($response->data, function($item) {
-                return $item->status == 8;
-            });
-            $total_send = count($filter_send);
-            $approve = false;
-            if ($total_data == $total_send) {
-                $approve = true;
-            }  else {
-                $approve = false;
-            }
-            return view('content.tax.blast-slip', compact('response','approve'));
-        }
+        // if (request()->has('periode_penggajian_id')) {
+        //     $response = json_decode(http_request('get', '/penggajian', array_merge(['include' => 'gaji', 'filters' => ['periode_penggajian_id' => request('periode_penggajian_id')], 'get_all' => 'true'], request()->all())));
+        //     $total_data = count($response->data);
+        //     $filter_send = array_filter($response->data, function($item) {
+        //         return $item->status == 8;
+        //     });
+        //     $total_send = count($filter_send);
+        //     $approve = false;
+        //     if ($total_data == $total_send) {
+        //         $approve = true;
+        //     }  else {
+        //         $approve = false;
+        //     }
+        //     return view('content.tax.blast-slip', compact('response','approve'));
+        // }
       return view('content.tax.blast-slip');
     }
 }

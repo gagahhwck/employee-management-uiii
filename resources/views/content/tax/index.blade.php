@@ -61,7 +61,7 @@
 
     $('#selectPeriode').select2(data_select2({
       placeholder: 'Select',
-      url: apiUrl + '/periode-penggajian?include=penggajian&tax&order=desc&sort=id',
+      url: apiUrl + '/periode-penggajian?include=penggajian&filters[status]=5&order=desc&sort=id',
       callback: (response) => response.data.map(function(item) {
         return {
             id: item.id,
@@ -286,7 +286,6 @@
       return Object.keys(gajiMap);
     }
 
-    // 🔹 function load data dari API
     function loadPayrolls() {
       showLoading();
       $.ajax({
@@ -781,6 +780,15 @@
               </div>
           </div>
       </div>
+  </div>
+</div>
+
+<!-- Loading overlay -->
+<div id="loadingOverlay"
+     style="display:none; position:fixed; top:0; left:0; width:100%; height:100%;
+            background:rgba(255,255,255,0.8); z-index:9999; text-align:center;">
+  <div style="position:relative; top:40%;">
+    <img src="{{ asset('logo/Loading-UIII.gif') }}" alt="{{ lang('Loading UIII') }}" width="200">
   </div>
 </div>
 @endsection
