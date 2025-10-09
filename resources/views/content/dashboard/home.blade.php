@@ -2,41 +2,36 @@
 @section('title', lang('Home'))
 
 @section('vendor-style')
-
-@endsection
-
-@section('vendor-script')
-@endsection
-
-@section('page-style')
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/fullcalendar/3.10.2/fullcalendar.min.css" />
-<link rel="stylesheet" href="{{ asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.css') }}">
-<link rel="stylesheet" href="{{ asset('assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
+<link rel="stylesheet" href="{{asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.css')}}">
+<link rel="stylesheet" href="{{asset('assets/vendor/libs/sweetalert2/sweetalert2.css')}}">
 <link rel="stylesheet" href="{{asset('assets/vendor/libs/select2/select2.css')}}" />
 <link rel="stylesheet" href="{{asset('assets/vendor/libs/datatables-bs5/datatables.bootstrap5.css')}}">
 <link rel="stylesheet" href="{{asset('assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.css')}}">
-<link rel="stylesheet" href="{{asset('assets/vendor/libs/datatables-checkboxes-jquery/datatables.checkboxes.css')}}">
-<link rel="stylesheet" href="{{asset('assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.css')}}">
 @endsection
 
-@section('page-script')
+@section('vendor-script')
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/fullcalendar/3.10.2/fullcalendar.min.js"></script>
-<script src="{{ asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.js') }}"></script>
-<script src="{{ asset('assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
+<script src="{{asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.js') }}"></script>
+<script src="{{asset('assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
 <script src="{{asset('assets/vendor/libs/select2/select2.js')}}"></script>
 <script src="{{asset('assets/vendor/libs/datatables/jquery.dataTables.js')}}"></script>
 <script src="{{asset('assets/vendor/libs/datatables-bs5/datatables-bootstrap5.js')}}"></script>
 <script src="{{asset('assets/vendor/libs/datatables-responsive/datatables.responsive.js')}}"></script>
 <script src="{{asset('assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.js')}}"></script>
-<script src="{{asset('assets/vendor/libs/datatables-checkboxes-jquery/datatables.checkboxes.js')}}"></script>
-<script src="{{asset('assets/vendor/libs/datatables-buttons/datatables-buttons.js')}}"></script>
-<script src="{{asset('assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.js')}}"></script>
-<script src="{{asset('assets/vendor/libs/jszip/jszip.js')}}"></script>
-<script src="{{asset('assets/vendor/libs/pdfmake/pdfmake.js')}}"></script>
-<script src="{{asset('assets/vendor/libs/datatables-buttons/buttons.html5.js')}}"></script>
-<script src="{{asset('assets/vendor/libs/datatables-buttons/buttons.print.js')}}"></script>
+@endsection
+
+@section('page-style')
+@endsection
+
+@section('page-script')
 <script>
   $(document).ready(function(){
+    let dt_basic;
+    let summaryLoaded = false;
+    let employeesLoaded = false;
+    let calendarLoaded = false;
     let tab = '';
     let filters = {
       tipepegawai: '',
@@ -78,7 +73,6 @@
         loadCalendar();
     }
 
-    // handler klik tab
     $(".btn-tab").on("click", function() {
         tab = $(this).data('tab');
         var url = new URL(window.location.href);
@@ -89,8 +83,17 @@
             loadEmployees();
         } else if (tab === 'calendar') {
             loadCalendar();
+        } else if (tab === 'attendance') {
+            // loadAttendance(); // implementasi fungsi loadAttendance jika diperlukan
+        } else if (tab === 'summary') {
+            loadSummary(); // implementasi fungsi loadSummary jika diperlukan
         }
     });
+
+    const currentTab = new URL(window.location.href).searchParams.get('tab') || 'summary';
+    if (currentTab === 'summary') {
+        loadSummary();
+    }
 
     function showLoading() {
       $('#loadingOverlay').fadeIn(200);
@@ -101,90 +104,89 @@
     }
 
     function loadCalendar() {
-        $('.app-calendar').fullCalendar({
-            height: 800,
-            header: {
-                left: 'prev, next',
-                center: 'title',
-                right: 'month, agendaWeek, agendaDay'
-            },
-            defaultDate: "{{ date('Y-m-d') }}",
-            editable: false,
-            eventLimit: false, // allow "more" link when too many events
-            loading: function(isLoading, view) {
-              if (isLoading) {
-                  showLoading();
-              } else {
-                  hideLoading();
-              }
-            },
-            events: function(start, end, timezone, callback) {
-                $.ajax({
-                    url: apiUrl + '/holidays?get_all=true',
-                    method: 'GET',
-                    dataType: 'json',
-                    success: function(response) {
-                        if (Array.isArray(response.data)) {
-                            var events = [];
-                            response.data.forEach(function(holiday) {
-                                events.push({
-                                    id: holiday.id + '-bg',
-                                    start: holiday.date,
-                                    backgroundColor: '#fc0000',
-                                    borderColor: '#fc0000',
-                                    rendering: 'background'
-                                });
-                                events.push({
-                                    id: holiday.id,
-                                    title: holiday.description,
-                                    start: holiday.date,
-                                    textColor: '#fff',
-                                    backgroundColor: 'transparent',
-                                    borderColor: 'transparent'
-                                });
-                            });
-                            callback(events);
-                        } else {
-                            console.error('Data format is incorrect', response.data);
-                            Swal.fire({
-                                icon: 'error',
-                                title: 'Oops...',
-                                text: 'Data format is incorrect!',
-                            });
-                        }
-                    },
-                    error: function() {
-                        Swal.fire({
-                            icon: 'error',
-                            title: 'Oops...',
-                            text: 'Something went wrong!',
-                        });
-                    }
-                });
-            },
-            eventClick: function(calEvent, jsEvent, view) {
-                $('#eventModalLabel').text(calEvent.title);
-                var eventDate = new Date(calEvent.start).toISOString().split('T')[0];
-                var content =
-                    '<div class="form-group row">' +
-                    '<div class="col-md-3"><label class="form-control-label">Title:</label></div>' +
-                    '<div class="col-md-9"><label class="form-control-label">' + calEvent.title + '</label></div>' +
-                    '</div>' +
-                    '<div class="form-group row">' +
-                    '<div class="col-md-3"><label class="form-control-label">Date:</label></div>' +
-                    '<div class="col-md-9"><label class="form-control-label">' + eventDate + '</label></div>' +
-                    '</div>';
-                $('#modal-event-content').html(content);
-                $('#eventModal').modal('show');
+      if (calendarLoaded) return;
+      $('.app-calendar').fullCalendar({
+          height: 800,
+          header: {
+              left: 'prev, next',
+              center: 'title',
+              right: 'month, agendaWeek, agendaDay'
+          },
+          defaultDate: "{{ date('Y-m-d') }}",
+          editable: false,
+          eventLimit: false, // allow "more" link when too many events
+          loading: function(isLoading, view) {
+            if (isLoading) {
+                showLoading();
+            } else {
+                hideLoading();
             }
-        });
+          },
+          events: function(start, end, timezone, callback) {
+              $.ajax({
+                  url: apiUrl + '/holidays?get_all=true',
+                  method: 'GET',
+                  dataType: 'json',
+                  success: function(response) {
+                      if (Array.isArray(response.data)) {
+                          var events = [];
+                          response.data.forEach(function(holiday) {
+                              events.push({
+                                  id: holiday.id + '-bg',
+                                  start: holiday.date,
+                                  backgroundColor: '#fc0000',
+                                  borderColor: '#fc0000',
+                                  rendering: 'background'
+                              });
+                              events.push({
+                                  id: holiday.id,
+                                  title: holiday.description,
+                                  start: holiday.date,
+                                  textColor: '#fff',
+                                  backgroundColor: 'transparent',
+                                  borderColor: 'transparent'
+                              });
+                          });
+                          callback(events);
+                      } else {
+                          console.error('Data format is incorrect', response.data);
+                          Swal.fire({
+                              icon: 'error',
+                              title: 'Oops...',
+                              text: 'Data format is incorrect!',
+                          });
+                      }
+                  },
+                  error: function() {
+                      Swal.fire({
+                          icon: 'error',
+                          title: 'Oops...',
+                          text: 'Something went wrong!',
+                      });
+                  }
+              });
+          },
+          eventClick: function(calEvent, jsEvent, view) {
+              $('#eventModalLabel').text(calEvent.title);
+              var eventDate = new Date(calEvent.start).toISOString().split('T')[0];
+              var content =
+                  '<div class="form-group row">' +
+                  '<div class="col-md-3"><label class="form-control-label">Title:</label></div>' +
+                  '<div class="col-md-9"><label class="form-control-label">' + calEvent.title + '</label></div>' +
+                  '</div>' +
+                  '<div class="form-group row">' +
+                  '<div class="col-md-3"><label class="form-control-label">Date:</label></div>' +
+                  '<div class="col-md-9"><label class="form-control-label">' + eventDate + '</label></div>' +
+                  '</div>';
+              $('#modal-event-content').html(content);
+              $('#eventModal').modal('show');
+          }
+      });
+      calendarLoaded = true;
     }
 
-
-    let dt_basic; // simpan instance datatable
-
-    // 🔹 function load data Employees
-    function loadEmployees() {
+    function loadEmployees(reload = false) {
+      if (employeesLoaded && !reload) return;
       showLoading();
       $.ajax({
         url: apiUrl + '/77a5b48a29591d1639eb4d02ed7fc07b/0/'
@@ -200,8 +202,7 @@
           const employees = response.Data;
 
           if (!dt_basic) {
-            // inisialisasi DataTable pertama kali
-            dt_basic = $('.datatables-basic').DataTable({
+            dt_basic = $('.datatables-employees').DataTable({
               autoWidth: true,
               data: employees,
               columns: [
@@ -291,10 +292,11 @@
                 }
               }
             });
-          } else {
-            // reload data kalau datatable sudah ada
+          }else {
             dt_basic.clear().rows.add(employees).draw();
           }
+
+          employeesLoaded = true;
         },
         error: function(xhr, status, error) {
           hideLoading();
@@ -303,10 +305,259 @@
       });
     }
 
+    function loadSummary() {
+      if (summaryLoaded) return;
+      showLoading();
+
+      const summaryBody = $("#uiii-summary .card-body");
+      summaryBody.html("");
+
+      const employeeUrl = apiUrl + '/77a5b48a29591d1639eb4d02ed7fc07b';
+      const statusUrl   = apiUrl + '/d07209edfe3cc7eff70dee0985469658';
+      const positionUrl = apiUrl + '/54a1ed72613fe023c6d66921ee66844f/0/0/0/1';
+      const attendeeUrl = apiUrl + '/presents?include=user.mapping_employee_user.employment_status_history,present_status&get_all=true';
+
+      Promise.all([
+        $.getJSON(employeeUrl),
+        $.getJSON(statusUrl),
+        $.getJSON(positionUrl),
+        $.getJSON(attendeeUrl)
+      ])
+      .then(([employees, statusHistory, positionHistory, attendeeData]) => {
+        const employeeData = employees.Data || [];
+        const statusData = statusHistory.data || [];
+        const positionData = positionHistory.data || [];
+        const attendeeList = attendeeData.data || [];
+
+        console.log('Attendees:', attendeeList);
+
+        // --- hitung summary
+        const totalEmployee = employeeData.length;
+        const totalStaff     = employeeData.filter(e => e.employment_type_id == 2 && e.active_status === "1").length;
+        const totalLecturer  = employeeData.filter(e => e.employment_type_id == 1 && e.active_status === "1").length;
+        const activeCount    = employeeData.filter(e => e.active_status === "1").length;
+        const resignCount    = employeeData.filter(e => e.active_status === "0").length;
+
+        // --- pegawai paling rajin (berdasarkan kehadiran)
+        const attendanceCount = {};
+        attendeeList.forEach(p => {
+          if (p.present_status && p.present_status.name === 'Masuk') {
+            const username = p.user?.username || p.user_id;
+            if (!attendanceCount[username]) {
+              attendanceCount[username] = { count: 0, name: p.user?.name || username };
+            }
+            attendanceCount[username].count++;
+          }
+        });
+
+        // --- cari pegawai dengan jumlah hadir terbanyak
+        const topAttendance = Object.values(attendanceCount).sort((a, b) => b.count - a.count)[0];
+
+        // --- tampilkan di card
+        let topAttendanceHtml = topAttendance
+          ? `<p class="fw-bold mb-1">${topAttendance.name}</p>
+            <small class="text-muted">Most presence: ${topAttendance.count} days</small>`
+          : '<p class="text-muted mb-0">No attendance data found.</p>';
+
+        // --- pegawai lama kerja
+        const now = new Date();
+        const currentMonth = now.getMonth();
+        const currentYear = now.getFullYear();
+
+        const newThisMonth = employeeData.filter(e => {
+          if (!e.work_start_date) return false;
+          const start = new Date(e.work_start_date);
+          return start.getMonth() === currentMonth && start.getFullYear() === currentYear;
+        });
+
+        const oldestEmployee = employeeData
+        .filter(e => e.work_start_date)
+        .sort((a, b) => new Date(a.work_start_date) - new Date(b.work_start_date))[0];
+
+        // --- buat list pegawai baru bulan ini
+        let newList = newThisMonth.length
+          ? `<ul class="list-unstyled mb-0">${newThisMonth
+              .map(e => `<li>• ${e.name} – ${e.positionname || 'No Position'}</li>`)
+              .join('')}</ul>`
+          : '<p class="text-muted mb-0">No new employees this month.</p>';
+
+        // --- pegawai paling lama
+        let oldestInfo = oldestEmployee
+          ? `<p class="mb-0 fw-bold">${oldestEmployee.name}</p>
+            <small class="text-muted">${oldestEmployee.positionname || 'No Position'}<br>
+            Since: ${new Date(oldestEmployee.work_start_date).toLocaleDateString()}</small>`
+          : '<p class="text-muted mb-0">No employee data found.</p>';
+
+        // --- ringkasan posisi / unit kerja
+        const positionSummary = {};
+        positionData.forEach(pos => {
+          const count = employeeData.filter(e => e.worklocationid == pos.worklocationid && e.active_status === "1").length;
+          positionSummary[pos.worklocationname] = count;
+        });
+
+        // --- render HTML summary lebih dulu (agar canvas-nya ada)
+        summaryBody.html(`
+          <div class="row mb-4">
+            <div class="col-md-3 col-sm-6 mb-3">
+              <div class="card shadow-sm border-0">
+                <div class="card-body text-center">
+                  <h6 class="text-muted mb-1">{{ lang('Active Employees') }}</h6>
+                  <h3 class="fw-bold text-success">${activeCount}</h3>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-3 col-sm-6 mb-3">
+              <div class="card shadow-sm border-0">
+                <div class="card-body text-center">
+                  <h6 class="text-muted mb-1">{{ lang('Lecturers') }}</h6>
+                  <h3 class="fw-bold text-primary">${totalLecturer}</h3>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-3 col-sm-6 mb-3">
+              <div class="card shadow-sm border-0">
+                <div class="card-body text-center">
+                  <h6 class="text-muted mb-1">{{ lang('Staff') }}</h6>
+                  <h3 class="fw-bold text-info">${totalStaff}</h3>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-3 col-sm-6 mb-3">
+              <div class="card shadow-sm border-0">
+                <div class="card-body text-center">
+                  <h6 class="text-muted mb-1">{{ lang('Discharge Employees') }}</h6>
+                  <h3 class="fw-bold text-danger">${resignCount}</h3>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="row mt-4">
+            <div class="col-md-6">
+              <div class="card shadow-sm border-0">
+                <div class="card-header">
+                  <h6 class="mb-0 fw-bold">{{ lang('Employee Distribution by Position') }}</h6>
+                </div>
+                <div class="card-body">
+                  <canvas id="unitPieChart" style="max-height: 500px; width: 100%;"></canvas>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="row mt-4">
+                <div class="col-md-6 mb-3">
+                  <div class="card shadow-sm border-0 h-100">
+                    <div class="card-header bg-success">
+                      <h6 class="mb-0 fw-bold text-white">New Employees This Month (${now.toLocaleString('default', { month: 'long' })} ${currentYear})</h6>
+                    </div>
+                    <div class="card-body">
+                      ${newList}
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-6 mb-3">
+                  <div class="card shadow-sm border-0 h-100">
+                    <div class="card-header bg-info">
+                      <h6 class="mb-0 fw-bold text-white">Longest Serving Employee</h6>
+                    </div>
+                    <div class="card-body">
+                      ${oldestInfo}
+                    </div>
+                  </div>
+                </div>
+                <div class="col-12 mb-3">
+                  <div class="card shadow-sm border-0 h-100">
+                    <div class="card-header bg-warning text-dark">
+                      <h6 class="mb-0 fw-bold">Most Diligent Employee</h6>
+                    </div>
+                    <div class="card-body">
+                      ${topAttendanceHtml}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `);
+
+        // --- baru render chart setelah HTML di atas terpasang
+        const filtered = Object.entries(positionSummary).filter(([key, value]) => value > 0);
+        const labels = filtered.map(([key]) => key);
+        const data = filtered.map(([_, value]) => value);
+        const colors = labels.map(() => `hsl(${Math.random() * 360}, 70%, 60%)`);
+
+        new Chart(document.getElementById('unitPieChart'), {
+          type: 'pie',
+          data: {
+            labels: labels,
+            datasets: [{
+              data: data,
+              backgroundColor: colors,
+              borderColor: '#fff',
+              borderWidth: 2
+            }]
+          },
+          options: {
+            responsive: true,
+            aspectRatio: 1.2, // biar pie-nya agak besar
+            plugins: {
+              legend: {
+                display: false // legend dimatikan
+              },
+              tooltip: {
+                callbacks: {
+                  label: function (context) {
+                    return `${context.label}: ${context.formattedValue}`;
+                  }
+                }
+              }
+            },
+            layout: { padding: 20 },
+            onClick: function (evt, elements) {
+              if (elements.length > 0) {
+                const chart = elements[0];
+                const clickedLabel = this.data.labels[chart.index];
+
+                const employeesByUnit = employeeData.filter(
+                  e => e.worklocationname === clickedLabel
+                );
+
+                let list = employeesByUnit.map(e => {
+                  const fullname = e.fullname || e.name || '(No Name)';
+                  const position = e.positionname || '-';
+                  return `• <b>${fullname}</b> — ${position}`;
+                }).join('\n');
+
+                if (!list) list = 'No employees found in this unit.';
+
+                Swal.fire({
+                  title: clickedLabel,
+                  html: `<pre style="text-align:left;white-space:pre-wrap;">${list}</pre>`,
+                  icon: 'info',
+                  confirmButtonText: 'Close'
+                });
+              }
+            }
+          }
+        });
+
+
+
+        hideLoading();
+        summaryLoaded = true;
+      })
+      .catch(err => {
+        hideLoading();
+        console.error(err);
+        summaryBody.html('<div class="alert alert-danger">Failed to load summary data.</div>');
+      });
+    }
+
+
+
     // tombol apply filter
     $('#applyFilter').on('click', function () {
       console.log('Current filters:', filters);
-      loadEmployees();
+      loadEmployees(true);
     });
 
     // tombol reset filter
@@ -358,142 +609,25 @@
         }))
       }));
     });
-
-    $('#form-basic-salary').submit(function(e){
-      e.preventDefault();
-      const form = $(this);
-      const formData = new FormData();
-      formData.append('id', $('#settingGajiId').val() ?? '');
-      formData.append('user_id', $('#employeeId').val());
-      formData.append('tanggal_berlaku_sk_gaji', $('#expiredDate').val());
-      if ($('#skGaji')[0].files.length > 0){
-        formData.append('sk_gaji', ($("#skGaji")[0].files[0]));
-      }
-      loading();
-      $.ajax({
-        url: apiUrl + '/setting-gaji',
-        type: 'POST',
-        data: formData,
-        contentType: false,
-        processData: false,
-        success: function(response){
-          Swal.close();
-          Swal.fire({
-            position: "center",
-            icon: "success",
-            title: response.message,
-            showConfirmButton: false,
-            timer: 1500,
-          });
-          $('#dataModal').modal('hide');
-          location.reload();
-        },
-        error: function(res){
-          Swal.close();
-          if (JSON.parse(res.responseText).message == 'data not configured') {
-            Swal.fire({
-              position: "center",
-              icon: "error",
-              title: "Some Data not configured properly",
-              text: "Please check period employee or inpassing data",
-              showConfirmButton: true,
-              confirmButtonText: "OK",
-            });
-          }
-          $.each((JSON.parse(res.responseText).errors), function(i, e) {
-            toastr.error(e);
-            if (!$(form).find("[name='" + i + "']").hasClass('is-invalid')) {
-              $(form).find("[name='" + i + "']").addClass('is-invalid');
-              $(form).find("[name='" + i + "']").siblings('.invalid-feedback').html(e);
-              if ($(form).find("[name='" + i + "']").is(':radio')) {
-                  $(form).find("[name='" + i + "']").parent().parent()
-                      .siblings(
-                          '.invalid-feedback').html(e);
-              }
-              if ($(form).find("[name='" + i + "']").is(':checkbox')) {
-                  $(form).find("[name='" + i + "']").parent().parent()
-                      .siblings(
-                          '.invalid-feedback').html(e);
-              }
-              if (focus) {
-                  $(form).find("[name='" + i + "']").focus();
-                  focus = false;
-              }
-            }
-          });
-        }
-      })
-    })
-
-    ajax_remove('.remove', response => location.reload());
-
-    $('.add-data').click(function(){
-      $('#dataModal').modal('show');
-      $('#title-data').text(`{{ lang('Add Data') }}`);
-      $('.btn-data').html(`{{ lang('Add') }}`);
-      $('#employeeId').html('');
-      $('#employeeId').attr('disabled', false);
-      $('#skGaji').val('');
-      let currentDate = new Date();
-      let futureDate = new Date(currentDate.setFullYear(currentDate.getFullYear() + 2));
-      $('#expiredDate').val(futureDate.toISOString().split('T')[0]);
-      $('.btn-data').removeClass('btn-warning');
-      $('.btn-data').addClass('btn-success');
-    });
-
-    $('.edit-data').click(function(){
-      $('#dataModal').modal('show');
-      $('#title-data').text(`{{ lang('Edit Data') }}`);
-      $('#settingGajiId').val($(this).data('id'));
-      $('#employeeId').html(`<option value="${$(this).data('user_id')}">${$(this).data('employee')}</option>`);
-      $('#employeeId').attr('disabled', true);
-      if ($(this).data('document')){
-        $('#previewDocument').removeClass('d-none');
-        $('#previewDocument').attr('href', $(this).data('document'));
-      } else {
-        $('#previewDocument').addClass('d-none');
-      }
-      $('#expiredDate').val($(this).data('expired'));
-      $('.btn-data').html(`{{ lang('Update') }}`);
-      $('.btn-data').removeClass('btn-success');
-      $('.btn-data').addClass('btn-warning');
-    });
-
-    $('#employeeId').select2(data_select2({
-      placeholder: 'Select',
-      dropdownParent: '#dataModal',
-      url: apiUrl + '/employees?include=mapping_employee_user.user&active_status=1',
-      callback: (response) => response.data.map(function(item) {
-        console.log(item);
-        return {
-            id: item.mapping_employee_user ? (item.mapping_employee_user.user ? item.mapping_employee_user.user.username : '') : '',
-            text: item.fullname,
-        }
-      })
-    }));
   });
 </script>
 @endsection
 
 @section('content')
-<nav aria-label="breadcrumb">
-  <ol class="breadcrumb breadcrumb-style1">
-    <li class="breadcrumb-item active">
-      <a href="{{ route('home') }}">{{ lang('Home') }}</a>
-    </li>
-  </ol>
-</nav>
 <div class="card mb-3">
     <div class="card-body">
-      <span class="fs-3">Welcome Back, {{ ucwords(strtolower(session('user')->mapping_employee_user->employee->fullname)) ?? '' }}</span>
-      <p style="text-align:justify ">Application to manage main data for Education Staff and Lecturer employees at the Indonesian International Islamic University. This application includes personal data, employee work location, employment status, personal documents, filling in daily performance reports, and submitting leave and official travel documents. To use this application, we will immediately enter the method.</p>
+      <span class="fs-3"> {{ lang('Welcome Back').', '. ucwords(strtolower(session('user')->mapping_employee_user->employee->fullname)) ?? '' }}</span>
+      <p style="text-align:justify ">{{ lang('Application to manage main data for Education Staff and Lecturer employees at the Indonesian International Islamic University. This application includes personal data, employee work location, employment status, personal documents, filling in daily performance reports, and submitting leave and official travel documents. To use this application, we will immediately enter the method.') }}</p>
     </div>
 </div>
 
 <div class="nav-align-top">
   <ul class="nav nav-pills mb-3" role="tablist">
     <li class="nav-item m-1">
-      <button type="button" class="btn btn-tab btn-dark-primary {{ request('tab') == 'calendar' || request('tab') == '' ? 'active' : '' }}" data-tab="calendar" role="tab" data-bs-toggle="tab" data-bs-target="#uiii-calendar" aria-controls="uiii-calendar" aria-selected="false">UIII {{ lang('Calendar') }}</button>
+      <button type="button" class="btn btn-tab btn-dark-primary {{ request('tab') == 'summary' || request('tab') == '' ? 'active' : '' }}" data-tab="summary" role="tab" data-bs-toggle="tab" data-bs-target="#uiii-summary" aria-controls="uiii-summary" aria-selected="false">{{ lang('Summary') }}</button>
+    </li>
+    <li class="nav-item m-1">
+      <button type="button" class="btn btn-tab btn-dark-primary {{ request('tab') == 'calendar' ? 'active' : '' }}" data-tab="calendar" role="tab" data-bs-toggle="tab" data-bs-target="#uiii-calendar" aria-controls="uiii-calendar" aria-selected="false">UIII {{ lang('Calendar') }}</button>
     </li>
     @permission('sipres.present.list')
       <li class="nav-item m-1">
@@ -505,7 +639,16 @@
     </li>
   </ul>
   <div class="tab-content p-0 rounded shadow-none" style="border-radius: 10px !important;">
-    <div class="tab-pane fade {{ request('tab') == 'calendar' || request('tab') == '' ? 'show active' : '' }}" id="uiii-calendar" role="tabpanel">
+    <div class="tab-pane fade {{ request('tab') == 'summary' || request('tab') == '' ? 'show active' : '' }}" id="uiii-summary" role="tabpanel">
+      <div class="card">
+        <div class="card-header">
+          <h5 class="card-title">{{ lang('Summary') }}</h5>
+        </div>
+        <div class="card-body">
+        </div>
+      </div>
+    </div>
+    <div class="tab-pane fade {{ request('tab') == 'calendar' ? 'show active' : '' }}" id="uiii-calendar" role="tabpanel">
       <div class="card">
         <div class="card-header">
           <h5 class="card-title">UIII {{ lang('Calendar') }}</h5>
@@ -526,108 +669,6 @@
         </div>
       </div>
     </div>
-    @endpermission
-    @permission('payroll.setting-gaji.will-expired')
-      <div class="tab-pane fade {{ request('tab') == 'reminder' ? 'show active' : '' }}" id="reminder" role="tabpanel">
-        <div class="card mb-4">
-          <div class="card-header">
-            <h5 class="card-title">{{ lang('Regular Salary Increases') }}</h5>
-          </div>
-          <div class="card-body">
-            <div class="table-responsive">
-              <table class="table table-bordered table-striped">
-                <thead class="table-dark">
-                  <tr>
-                    <th>{{ lang('Employee') }}</th>
-                    <th>{{ lang('Income Nominal') }}</th>
-                    <th>{{ lang('SK Data') }}</th>
-                    <th>{{ lang('SK Date') }}</th>
-                    <th>{{ lang('Created At') }}</th>
-                    <th>{{ lang('Updated At') }}</th>
-                    <th>{{ lang('Action') }}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  @forelse ($kgbs->data as $result)
-                  <tr>
-                    <td class="align-middle">{{ $item->user?->mapping_employee_user?->employee?->name ?? '' }}</td>
-                    <td>@rupiah($item->pendapatan->nominal)</td>
-                    <td>{!! $item->sk_gaji ? '<a href="'.minio_url($item->sk_gaji).'" data-fancybox><i class="fa-solid fa-file-contract"></i></a>' : '-' !!}</td>
-                    <td>{{ $item->tanggal_berlaku_sk_gaji ? tgl(date('Y-m-d', strtotime($item->tanggal_berlaku_sk_gaji))) : '-' }}</td>
-                    <td>{{ $item->create_by->nick_name ?? '-' }}</td>
-                    <td>{{ $item->update_by->nick_name ?? '-' }}</td>
-                    <td>
-                      @permission('setting-gaji-edit')
-                      <button class="btn px-1 edit-data"
-                      data-bs-toggle="tooltip"
-                      data-id="{{ $item->id }}"
-                      data-employee="{{ $item->user->name }}"
-                      data-user_id="{{ $item->user_id }}"
-                      data-document="{{ minio_url($item->sk_gaji) }}"
-                      data-expired="{{ $item->tanggal_berlaku_sk_gaji }}"
-                      title="{{ lang('Edit Data') }}">
-                        <i class="text-warning fa-solid fa-pen-to-square"></i>
-                      </button>
-                      @endpermission
-                      @permission('setting-gaji-delete')
-                      <button class="btn px-1 remove" data-url="{{ api_url('/setting-gaji/' . $item->id) }}" data-bs-toggle="tooltip" title="{{ lang('Delete Data') }}"><i class="text-danger fa-solid fa-trash"></i></button>
-                      @endpermission
-                    </td>
-                  </tr>
-                  @empty
-                  <tr>
-                    <td colspan="7" class="text-center">{{ lang('No Data Available') }}</td>
-                  </tr>
-                  @endforelse
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-        <div class="card">
-          <div class="card-header">
-            <h5 class="card-title">{{ lang('Status Data') }}</h5>
-          </div>
-          <div class="card-body">
-            <div class="table-responsive">
-              <table class="table table-bordered" id="table-employee-status">
-                <thead class="table-dark">
-                  <tr>
-                    <th>{{ lang('No') }}</th>
-                    <th>{{ lang('NRP') }}</th>
-                    <th>{{ lang('Name') }}</th>
-                    <th>{{ lang('Employee Classification') }}</th>
-                    <th>{{ lang('Start Date') }}</th>
-                    <th>{{ lang('End Date') }}</th>
-                    <th>{{ lang('Action') }}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  @forelse ($employment_status->data as $item)
-                  <tr>
-                    <td>{{ no($employment_status, $loop) }}</td>
-                    <td>{{ $item->employee_identify_number }}</td>
-                    <td>{{ $item->employee->fullname ?? '' }}</td>
-                    <td>{{ $item->employment_status?->detail_name ?? '' }}</td>
-                    <td>{{ date('d M Y', strtotime($item->start_date)) }}</td>
-                    <td>{{ date('d M Y', strtotime($item->end_date)) }}</td>
-                    <td>
-                      <a class="btn" href="{{ route('employment-status.detail-status', $item->employee_identity_number) }}">
-                        <i class="text-info fa-solid fa-circle-info"></i>
-                      </a>
-                    </td>
-                  </tr>
-                  @empty
-                  <tr>
-                    <td colspan="7" class="text-center">{{ lang('No Data Available') }}</td>
-                  </tr>
-                  @endforelse
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </div>
     @endpermission
     <div class="tab-pane fade {{ request('tab') == 'employees' ? 'show active' : '' }}" id="employees" role="tabpanel">
       <div class="card">
@@ -663,7 +704,7 @@
           </div>
         </div>
         <div class="card-datatable table-responsive pt-0">
-          <table class="datatables-basic table table-bordered">
+          <table class="datatables-employees table table-bordered">
             <thead class="table-maritime">
               <tr>
                 <th>{{ lang('NRP') }}</th>
@@ -693,44 +734,6 @@
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
       </div>
-    </div>
-  </div>
-</div>
-
-<div class="modal fade" id="dataModal" data-bs-backdrop="static" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 id="title-data"></h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <form id="form-basic-salary" action="{{ api_url('/setting-gaji') }}" enctype="multipart/form-data">
-        @csrf
-        <div class="modal-body">
-          <input type="hidden" name="id" id="settingGajiId">
-          <div class="mb-2">
-            <label class="form-label"></label>{{ lang('Employees') }} <span class="text-danger">*</span></label>
-            <select class="form-select" name="user_id" id="employeeId"></select>
-            <span class="invalid-feedback"></span>
-          </div>
-          <div class="mb-2">
-            <label class="form-label"></label>{{ lang('Document') }}</label>
-            <div class="input-group">
-              <input class="form-control" type="file" name="sk_gaji" id="skGaji" accept="application/pdf">
-              <button class="btn btn-sm btn-primary d-none" id="previewDocument" type="button" data-fancybox><i class="fa-solid fa-file-contract"></i></button>
-            </div>
-            <span class="invalid-feedback"></span>
-          </div>
-          <div class="mb-2">
-            <label class="form-label"></label>{{ lang('Expired Date') }} <span class="text-danger">*</span></label>
-            <input type="date" class="form-control" name="tanggal_berlaku_sk_gaji" id="expiredDate">
-            <span class="invalid-feedback"></span>
-          </div>
-        </div>
-        <div class="modal-footer justify-content-center">
-          <button class="btn btn-sm btn-data" type="submit"></button>
-        </div>
-      </form>
     </div>
   </div>
 </div>
