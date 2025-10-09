@@ -3,135 +3,174 @@
 @section('title', lang('SOTK Data'))
 
 @section('vendor-style')
-<link rel="stylesheet" href="{{ asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.css') }}">
+<link rel="stylesheet" href="{{asset('assets/vendor/libs/select2/select2.css')}}" />
+<link rel="stylesheet" href="{{asset('assets/vendor/libs/datatables-bs5/datatables.bootstrap5.css')}}">
+<link rel="stylesheet" href="{{asset('assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.css')}}">
 <link rel="stylesheet" href="{{ asset('assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
-<link rel="stylesheet" href="{{ asset('assets/vendor/libs/datatables-bs5/datatables.bootstrap5.css')}}">
-<link rel="stylesheet" href="{{ asset('assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.css')}}">
-<link rel="stylesheet" href="{{ asset('assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.css')}}">
 @endsection
 
 @section('vendor-script')
-<script src="{{ asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.js') }}"></script>
+<script src="{{asset('assets/vendor/libs/select2/select2.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/datatables/jquery.dataTables.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/datatables-bs5/datatables-bootstrap5.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/datatables-responsive/datatables.responsive.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.js')}}"></script>
 <script src="{{ asset('assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
-<script src="{{ asset('assets/vendor/libs/datatables/jquery.dataTables.js')}}"></script>
-<script src="{{ asset('assets/vendor/libs/datatables-bs5/datatables-bootstrap5.js')}}"></script>
-<script src="{{ asset('assets/vendor/libs/datatables-responsive/datatables.responsive.js')}}"></script>
-<script src="{{ asset('assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.js')}}"></script>
-<script src="{{ asset('assets/vendor/libs/datatables-buttons/datatables-buttons.js')}}"></script>
-<script src="{{ asset('assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.js')}}"></script>
-<script src="{{ asset('assets/vendor/libs/jszip/jszip.js')}}"></script>
-<script src="{{ asset('assets/vendor/libs/pdfmake/pdfmake.js')}}"></script>
-<script src="{{ asset('assets/vendor/libs/datatables-buttons/buttons.html5.js')}}"></script>
-<script src="{{ asset('assets/vendor/libs/datatables-buttons/buttons.print.js')}}"></script>
 @endsection
 
 @section('page-style')
-<style>
-.pdf-body {
-      background-image: url('/assets/img/loading.gif');
-      background-repeat: no-repeat;
-      background-position: center;
-  }
-</style>
 @endsection
 
 @section('page-script')
 <script>
   $(document).ready(function() {
-    table_datatable('#table-sotk');
-    $('.switch-status').click(function(){
+    let dt_basic;
+
+    function showLoading() {
+      $('#loadingOverlay').fadeIn(200);
+    }
+
+    function hideLoading() {
+      $('#loadingOverlay').fadeOut(200);
+    }
+
+    // ✅ Global function agar bisa diakses dari render
+    window.switchStatusAjax = function(el) {
+      const $el = $(el);
+      const orgverid = $el.data('id');
+      const newStatus = $el.is(':checked') ? 1 : 0;
+      const oldStatus = newStatus === 1 ? 0 : 1;
+
+      // tampilkan konfirmasi swal
       Swal.fire({
-        title: 'Are you sure?',
-        text: "You want to change the status of this SOTK?",
+        title: '{{ lang("Nonactivated SOTK") }}',
+        text: `{{ lang("Are you sure you want to disable SOTK") }}?`,
         icon: 'warning',
         showCancelButton: true,
-        confirmButtonColor: '#3085d6',
-        cancelButtonColor: '#d33',
-        confirmButtonText: 'Yes'
+        confirmButtonText: '{{ lang("Yes, change it!") }}',
+        cancelButtonText: '{{ lang("Cancel") }}',
+        reverseButtons: true,
+        customClass: {
+          confirmButton: 'btn btn-primary me-2',
+          cancelButton: 'btn btn-label-secondary'
+        },
+        buttonsStyling: false
       }).then((result) => {
         if (result.isConfirmed) {
-          let id = $(this).data('id');
+          // kirim AJAX POST
+          $el.prop('disabled', true);
           $.ajax({
             url: apiUrl + '/03923427980908b80954fec7be52daa8',
             type: 'POST',
+            dataType: 'json',
             data: {
-              orgverid: $(this).data('id'),
-              activestatus: $(this).prop('checked') ? 1 : 0,
-              _method: 'PUT'
+              orgverid: orgverid,
+              activestatus: newStatus
             },
-            success: function(response) {
-              Swal.fire(
-                'Success!',
-                response.message,
-                'success'
-              );
-              console.log(response);
-              location.reload();
+            headers: {
+              'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
             },
-            error: function(res){
-              Swal.fire(
-                'Error!',
-                res.responseJSON.message,
-                'error'
-              );
-              location.reload();
+            success: function (response) {
+              toastr.success(response.message || 'Status berhasil diperbarui');
+              $el.prop('checked', false).prop('disabled', true);
+            },
+            error: function (xhr, status, error) {
+              console.error('Gagal update status:', error);
+              toastr.error('Gagal memperbarui status');
+              // rollback ke kondisi sebelumnya
+              $el.prop('checked', oldStatus === 1);
+            },
+            complete: function () {
+              $el.prop('disabled', false);
             }
           });
+        } else {
+          // user batal → rollback switch ke posisi semula
+          $el.prop('checked', oldStatus === 1);
         }
       });
-    });
+    };
 
-    $('.duplicate-sotk').click(function() {
-      $('#prevId').val($(this).data('prev_id'));
-      $('#duplicateModal').modal('show');
-    });
-
-    $('#formDuplicate').submit(function(e) {
-      e.preventDefault();
-      const form = $(this);
-      const formDataDuplicate = new FormData();
-      formDataDuplicate.append('name', $('#structureName').val());
-      formDataDuplicate.append('description', $('#structureDesc').val() ?? '');
-      formDataDuplicate.append('active_status', 0);
-      loading();
+    function loadStructure() {
+      showLoading();
       $.ajax({
-        url: apiUrl + '/duplicate-sotk/'+ $('#prevId').val() +'/duplicate',
-        type: 'POST',
-        data: formDataDuplicate,
-        processData: false,
-        contentType: false,
+        url: apiUrl + '/4c76e10c981326a6fa92231afd15d068',
+        type: 'GET',
+        dataType: 'json',
         success: function(response) {
-          Swal.close();
-          toastr.success(response.message);
-          $('#duplicateModal').modal('hide');
-          location.reload();
+          hideLoading();
+          const structures = response.data;
+          if (!dt_basic) {
+            dt_basic = $('.datatable-structure').DataTable({
+              autoWidth: true,
+              data: structures,
+              columns: [
+                {
+                  data: null,
+                  title: 'No',
+                  orderable: false,
+                  searchable: false,
+                  render: (data, type, row, meta) => meta.row + 1
+                },
+                { data: 'orgvername', title: '{{ lang("SOTK Name") }}' },
+                { data: 'orgverdesc', title: '{{ lang("SOTK Description") }}' },
+                {
+                  data: 'activestatus',
+                  title: '{{ lang("Active Status") }}',
+                  render: function (data, type) {
+                    if (type === 'display') {
+                      if (data == 1) {
+                        return '<span class="badge rounded-pill bg-success">Active</span>';
+                      } else if (data == 0) {
+                        return '<span class="badge rounded-pill bg-danger">Nonactive</span>';
+                      } else {
+                        return data;
+                      }
+                    }
+                    return data;
+                  }
+                },
+                {
+                  data: null,
+                  title: '{{ lang("Actions") }}',
+                  orderable: false,
+                  searchable: false,
+                  render: function (data, type, full) {
+                  const editUrl = baseUrl + '/struktur-organisasi/' + full['orgverid'] + '/edit';
+                  const isActive = parseInt(full['activestatus']) === 1;
+                  const switchChecked = isActive ? 'checked' : '';
+                  const switchDisabled = !isActive ? 'disabled' : '';
+                  return `
+                    <label class="switch">
+                    <input type="checkbox" class="switch-input switch-status" data-id="${full['orgverid']}" ${switchChecked} ${switchDisabled}
+                      onchange="switchStatusAjax(this)">
+                    <span class="switch-toggle-slider"></span>
+                    <span class="switch-label">&nbsp;</span>
+                    </label>
+                    <a href="${editUrl}" data-bs-toggle="tooltip" title="Edit">
+                    <i class="text-warning fas fa-pen"></i>
+                    </a>
+                  `;
+                  }
+                }
+              ],
+              order: [[1, 'desc']],
+              displayLength: 10,
+              lengthMenu: [10, 25, 50, 75, 100],
+              responsive: true
+            });
+          } else {
+            dt_basic.clear().rows.add(structures).draw();
+          }
         },
-        error: function(res){
-          Swal.close();
-          $.each((JSON.parse(res.responseText).errors), function(i, e) {
-            toastr.error(e);
-            if (!$(form).find("[name='" + i + "']").hasClass('is-invalid')) {
-              $(form).find("[name='" + i + "']").addClass('is-invalid');
-              $(form).find("[name='" + i + "']").siblings('.invalid-feedback').html(e);
-              if ($(form).find("[name='" + i + "']").is(':radio')) {
-                  $(form).find("[name='" + i + "']").parent().parent()
-                      .siblings(
-                          '.invalid-feedback').html(e);
-              }
-              if ($(form).find("[name='" + i + "']").is(':checkbox')) {
-                  $(form).find("[name='" + i + "']").parent().parent()
-                      .siblings(
-                          '.invalid-feedback').html(e);
-              }
-              if (focus) {
-                  $(form).find("[name='" + i + "']").focus();
-                  focus = false;
-              }
-            }
-          });
+        error: function(xhr, status, error) {
+          hideLoading();
+          console.error('Error fetching structures:', error);
         }
       });
-    })
+    }
+
+    loadStructure();
   });
 </script>
 @endsection
@@ -148,91 +187,31 @@
     <li class="breadcrumb-item active">{{ lang('SOTK Data') }}</li>
   </ol>
 </nav>
+
 <div class="card">
-  <div class="card-header d-flex justify-content-between align-items-baseline">
+  <div class="card-header d-flex align-items-center justify-content-between pb-0">
+    <h5 class="card-title">{{ lang('SOTK List') }}</h5>
     <div>
-        <h5>
-            {{ lang('SOTK List') }}
-        </h5>
-    </div>
-    <div>
-      <form>
-        <div>
-          <a class="btn btn-sm btn-success" href="{{ route('struktur-organisasi.create') }}"><i class="fas fa-plus"></i> {{ lang('Add SOTK') }}</a>
-          <a class="btn btn-sm btn-primary" href="{{ route('organizational-structure.detail-chart') }}"><i class="fas fa-bezier-curve"></i> {{ lang('View Chart') }}</a>
-        </div>
-      </form>
+      <a class="btn btn-sm btn-success" href="{{ route('struktur-organisasi.create') }}"><i class="fas fa-plus"></i> {{ lang('Add SOTK') }}</a>
+      <a class="btn btn-sm btn-primary" href="{{ route('organizational-structure.detail-chart') }}"><i class="fas fa-bezier-curve"></i> {{ lang('View Chart') }}</a>
     </div>
   </div>
   <div class="card-body">
-    <div class="table-responsive">
-      <table class="table table-hover table-striped" id="table-sotk">
-        <thead class="table-dark">
-          <tr>
-            <th>{{ lang('No') }}</th>
-            <th>{{ lang('SOTK Name') }}</th>
-            <th>{{ lang('SOTK Description') }}</th>
-            <th>{{ lang('Active Status') }}</th>
-            <th>{{ lang('Action') }}</th>
-          </tr>
+    <div class="card-datatable table-responsive pt-0">
+      <table class="datatable-structure table table-bordered">
+        <thead class="table-maritime">
         </thead>
-        <tbody>
-          @forelse ($response as $item)
-          <tr>
-            <td>{{ no($response, $loop) }}</td>
-            <td>{{ $item->orgvername }}</td>
-            <td>{{ $item->orgverdesc }}</td>
-            <td class="text-center">{!! $item->activestatus == 1 ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}</td>
-            <td>
-              <label class="switch">
-                <input type="checkbox" class="switch-input switch-status" data-id="{{ $item->orgverid }}" {{ $item->activestatus == 1 ? 'checked' : '' }}>
-                <span class="switch-toggle-slider">
-                </span>
-                <span class="switch-label">&nbsp;</span>
-              </label>
-              <a href="{{ route('struktur-organisasi.edit', $item->orgverid) }}" data-bs-toggle="tooltip" title="Edit">
-                <i class="text-warning fas fa-pen"></i>
-              </a>
-              <button class="btn duplicate-sotk" data-bs-toggle="tooltip" title="{{ lang('Duplicate') }}" data-prev_id="{{ $item->orgverid }}"><i class="text-black fa-solid fa-clone"></i></button>
-            </td>
-          </tr>
-          @empty
-          <tr>
-            <td colspan="5" class="text-center">{{ lang('No data available') }}</td>
-          </tr>
-          @endforelse
-        </tbody>
       </table>
     </div>
   </div>
 </div>
 
-{{-- Modal Duplikasi --}}
-<div class="modal fade" id="duplicateModal" tabindex="-1" role="dialog">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header align-items-baseline pt-2" style="margin-bottom: -10px;">
-        <h5>{{lang('Duplicate SOTK')}}</h5>
-      </div>
-      <form id="formDuplicate">
-        @csrf
-        <input type="hidden" id="prevId">
-        <div class="modal-body" style="padding-top: 0px;">
-          <div>
-            <label class="form-label">{{ lang('New Name') }} <span class="text-danger">*</span></label>
-            <input class="form-control" type="text" name="name" id="structureName" placeholder="{{ lang('New Name') }}" oninput="this.value = this.value.toUpperCase()">
-          </div>
-          <div class="mb-2">
-            <label class="form-label">{{ lang('Description') }}</label>
-            <textarea class="form-control" name="description" id="structureDesc"></textarea>
-          </div>
-          <div class="text-center">
-            <button class="btn btn-sm btn-success" type="submit">{{lang('Save')}}</button>
-            <button type="button" class="btn btn-sm btn-light shadow-none" data-bs-dismiss="modal" aria-label="Close">{{ lang('Close') }}</button>
-          </div>
-        </div>
-      </form>
-    </div>
+<div id="loadingOverlay"
+     style="display:none; position:fixed; top:0; left:0; width:100%; height:100%;
+            background:rgba(255,255,255,0.8); z-index:9999; text-align:center;">
+  <div style="position:relative; top:40%;">
+    <img src="{{ asset('logo/Loading-UIII.gif') }}" alt="{{ lang('Loading UIII') }}" width="200">
   </div>
 </div>
+
 @endsection

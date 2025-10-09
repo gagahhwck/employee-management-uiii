@@ -318,9 +318,10 @@
               <option value="0">{{ lang('Non Active') }}</option>
             </select>
           </div>
-        <div class="col-12 text-end">
-          <button type="button" id="applyFilter" class="btn btn-maritime">{{ lang('Apply Filter') }}</button>
-          <button type="button" id="resetFilter" class="btn btn-secondary">{{ lang('Reset Filter') }}</button>
+          <div class="col-12 text-end">
+            <button type="button" id="applyFilter" class="btn btn-maritime">{{ lang('Apply Filter') }}</button>
+            <button type="button" id="resetFilter" class="btn btn-secondary">{{ lang('Reset Filter') }}</button>
+          </div>
         </div>
       </div>
     </div>
