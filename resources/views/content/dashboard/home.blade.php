@@ -28,10 +28,12 @@
 @section('page-script')
 <script>
   $(document).ready(function(){
-    let dt_basic;
+    let dt_employees = null;
+    let dt_attendance = null;
     let summaryLoaded = false;
     let employeesLoaded = false;
     let calendarLoaded = false;
+    let attendanceLoaded = false;
     let tab = '';
     let filters = {
       tipepegawai: '',
@@ -57,7 +59,7 @@
     });
 
     function showLoading() {
-      $('#loadingOverlay').fadeIn(200);
+      $('#loadingOverlay').fadeIn(200)
     }
 
     function hideLoading() {
@@ -65,7 +67,7 @@
     }
 
     const urlParams = new URLSearchParams(window.location.search);
-    const initialTab = urlParams.get('tab'); // ✅ define dulu
+    const initialTab = urlParams.get('tab');
 
     if (initialTab === 'employees') {
         loadEmployees();
@@ -84,7 +86,7 @@
         } else if (tab === 'calendar') {
             loadCalendar();
         } else if (tab === 'attendance') {
-            // loadAttendance(); // implementasi fungsi loadAttendance jika diperlukan
+            loadAttendance(); // implementasi fungsi loadAttendance jika diperlukan
         } else if (tab === 'summary') {
             loadSummary(); // implementasi fungsi loadSummary jika diperlukan
         }
@@ -201,8 +203,8 @@
           hideLoading();
           const employees = response.Data;
 
-          if (!dt_basic) {
-            dt_basic = $('.datatables-employees').DataTable({
+          if (!dt_employees) {
+            dt_employees = $('.datatables-employees').DataTable({
               autoWidth: true,
               data: employees,
               columns: [
@@ -293,10 +295,170 @@
               }
             });
           }else {
-            dt_basic.clear().rows.add(employees).draw();
+            dt_employees.clear().rows.add(employees).draw();
           }
 
           employeesLoaded = true;
+        },
+        error: function(xhr, status, error) {
+          hideLoading();
+          console.error('Error fetching employees:', error);
+        }
+      });
+    }
+
+    function loadAttendance() {
+      if (attendanceLoaded) return;
+      showLoading();
+      $.ajax({
+        url: apiUrl + '/presents?include=user.mapping_employee_user.employment_status_history,present_status&get_all=true',
+        type: 'GET',
+        dataType: 'json',
+        success: function(response) {
+          hideLoading();
+          const attendances = response.data;
+
+          if (response.present_by_status && Array.isArray(response.present_by_status)) {
+            const summary = response.present_by_status;
+            const $summaryContainer = $('#attendance-summary');
+            $summaryContainer.empty();
+
+            summary.forEach(item => {
+              const { name, count, icon } = item;
+
+              $summaryContainer.append(`
+                <div class="col-md-3 mb-3">
+                  <div class="card shadow-sm border-0 h-100">
+                    <div class="card-body d-flex align-items-center justify-content-between">
+                      <div class="d-flex align-items-center">
+                        <div class="ms-3">
+                          <h6 class="mb-0 fw-bold">${name}</h6>
+                          <p class="mb-0 text-muted">${count}</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              `);
+            });
+          }
+
+          if (!dt_attendance) {
+            dt_attendance = $('.datatables-attendance').DataTable({
+              autoWidth: true,
+              data: attendances,
+              columns: [
+              {
+                data: 'user.mapping_employee_user.employee.fullname',
+                render: function (data, type, full) {
+                return data ? data : 'No Name';
+                }
+              },
+              {
+                data: 'present_status.id', // Status ID
+                render: function (data, type, full) {
+                // Render present_status.name for display, but use id for sorting/filtering
+                if (type === 'display') {
+                return full.present_status && full.present_status.name ? full.present_status.name : '-';
+                }
+                return data;
+                }
+              },
+              {
+                data: 'check_in',
+                render: function (data, type, full) {
+                if (type === 'display' && data) {
+                // Format "12:42:14.0000000" to "12:42:14"
+                return data.split('.')[0];
+                }
+                return data || '-';
+                }
+              },
+              {
+                data: 'check_out',
+                render: function (data, type, full) {
+                if (type === 'display' && data) {
+                // Format "17:15:00.0000000" to "17:15:00"
+                return data.split('.')[0];
+                }
+                return data || '-';
+                }
+              },
+              {
+                data: 'working_hours_frmtd',
+                render: function (data, type, full) {
+                // Sudah terformat, langsung tampilkan
+                return data || '-';
+                }
+              },
+            ],
+            columnDefs: [
+              {
+                // Avatar + name + position, avatar clickable
+                targets: 1,
+                responsivePriority: 4,
+                render: function (data, type, full) {
+                  var $user_img = full['photo_url'],
+                    $name     = full['name'],
+                    $post     = full['positionname'] || 'No Position Assigned';
+
+                  let $output;
+                  if ($user_img) {
+                    $output = '<a href="' + $user_img + '" data-fancybox="avatar" tabindex="-1">'
+                        + '<img src="' + $user_img + '" alt="Avatar" class="rounded-circle" style="cursor:pointer;">'
+                        + '</a>';
+                  } else {
+                    var states = ['success','danger','warning','info','dark','primary','secondary'];
+                    var $state = states[Math.floor(Math.random() * states.length)];
+                    var initials = ($name.match(/\b\w/g) || []).join('').toUpperCase().slice(0,2);
+                    $output = '<span class="avatar-initial rounded-circle bg-label-' + $state + '">' + initials + '</span>';
+                  }
+
+                  return (
+                    '<div class="d-flex justify-content-start align-items-center user-name">' +
+                    '<div class="avatar-wrapper">' +
+                      '<div class="avatar me-2">' + $output + '</div>' +
+                    '</div>' +
+                    '<div class="d-flex flex-column">' +
+                      '<span class="emp_name text-truncate">' + $name + '</span>' +
+                      '<small class="emp_post text-truncate text-muted">' + $post + '</small>' +
+                    '</div>' +
+                    '</div>'
+                  );
+                }
+              },
+            ],
+            order: [[1, 'asc']],
+            dom: '<<"head-label text-center"><"dt-action-buttons text-end pt-3 pt-md-0">><"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6 d-flex justify-content-center justify-content-md-end"f>>t<"row"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
+            displayLength: 10,
+            lengthMenu: [10, 25, 50, 75, 100],
+            responsive: {
+              details: {
+                display: $.fn.dataTable.Responsive.display.modal({
+                  header: function (row) {
+                    var data = row.data();
+                    return 'Details of ' + data['fullname'];
+                  }
+                }),
+                type: 'column',
+                renderer: function (api, rowIdx, columns) {
+                  var data = $.map(columns, function (col) {
+                    return col.title !== '' ?
+                      '<tr data-dt-row="' + col.rowIndex + '" data-dt-column="' + col.columnIndex + '">' +
+                        '<td>' + col.title + ':</td>' +
+                        '<td>' + col.data + '</td>' +
+                      '</tr>' : '';
+                  }).join('');
+                  return data ? $('<table class="table"/><tbody />').append(data) : false;
+                }
+              }
+            }
+          });
+          } else {
+            dt_attendance.clear().rows.add(attendances).draw();
+          }
+
+          attendanceLoaded = true;
         },
         error: function(xhr, status, error) {
           hideLoading();
@@ -328,8 +490,6 @@
         const statusData = statusHistory.data || [];
         const positionData = positionHistory.data || [];
         const attendeeList = attendeeData.data || [];
-
-        console.log('Attendees:', attendeeList);
 
         // --- hitung summary
         const totalEmployee = employeeData.length;
@@ -629,11 +789,9 @@
     <li class="nav-item m-1">
       <button type="button" class="btn btn-tab btn-dark-primary {{ request('tab') == 'calendar' ? 'active' : '' }}" data-tab="calendar" role="tab" data-bs-toggle="tab" data-bs-target="#uiii-calendar" aria-controls="uiii-calendar" aria-selected="false">UIII {{ lang('Calendar') }}</button>
     </li>
-    @permission('sipres.present.list')
       <li class="nav-item m-1">
         <button type="button" class="btn btn-tab btn-dark-primary {{ request('tab') == 'attendance' ? 'active' : '' }}" data-tab="attendance" role="tab" data-bs-toggle="tab" data-bs-target="#attendance" aria-controls="attendance" aria-selected="false">{{ lang('Attendance') }}</button>
       </li>
-    @endpermission
     <li class="nav-item m-1">
       <button type="button" class="btn btn-tab btn-dark-primary {{ request('tab') == 'employees' ? 'active' : '' }}" data-tab="employees" role="tab" data-bs-toggle="tab" data-bs-target="#employees" aria-controls="employees" aria-selected="false">{{ lang('Employees') }}</button>
     </li>
@@ -658,18 +816,29 @@
         </div>
       </div>
     </div>
-    @permission('sipres.present.list')
     <div class="tab-pane fade {{ request('tab') == 'attendance' ? 'show active' : '' }}" id="attendance" role="tabpanel">
       <div class="card">
         <div class="card-header">
           <h5 class="card-title">{{ lang('attendance') }}</h5>
         </div>
         <div class="card-body">
-          @include('content.attendance.card')
+          <div class="row" id="attendance-summary"></div>
+          <div class="card-datatable table-responsive pt-0">
+            <table class="datatables-attendance table table-bordered">
+              <thead class="table-maritime">
+                <tr>
+                    <th>{{ lang('Employee') }}</th>
+                    <th>{{ lang('Status') }}</th>
+                    <th>{{ lang('Check In') }}</th>
+                    <th>{{ lang('Check Out') }}</th>
+                    <th>{{ lang('Working Hours') }}</th>
+                </tr>
+              </thead>
+            </table>
+          </div>
         </div>
       </div>
     </div>
-    @endpermission
     <div class="tab-pane fade {{ request('tab') == 'employees' ? 'show active' : '' }}" id="employees" role="tabpanel">
       <div class="card">
         <div class="card-body">
