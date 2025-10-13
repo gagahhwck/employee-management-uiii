@@ -200,6 +200,8 @@
         $(modalId).modal('show');
       });
 
+      $(document).on()
+
       // Prevent modal from closing when interacting with Select2 dropdowns inside the modal
       $(modalId).on('hide.bs.modal', function(e) {
         if ($('.select2-container--open').length) {
@@ -207,8 +209,16 @@
         }
       });
 
+
       return dt;
     }
+
+    $(document).on('click', '.btn-edit-structure', function() {
+      let json = $(this).data('json');
+      let item = JSON.parse(decodeURIComponent(json));
+      console.log('Edit Structure:', item);
+
+    });
 
     // =====================
     // Table Struktur
@@ -234,16 +244,17 @@
           data: null,
           orderable: false,
           render: function(data, type, full, meta) {
+            let json = encodeURIComponent(JSON.stringify(full));
             return `
               <label class="switch">
-                <input type="checkbox" class="switch-input switch-status"
-              onchange="switchStatusAjax(this)">
+                <input type="checkbox" class="switch-input switch-status">
                 <span class="switch-toggle-slider"></span>
                 <span class="switch-label">&nbsp;</span>
               </label>
-              <a href="" data-bs-toggle="tooltip" title="Edit">
-                <i class="text-warning fas fa-pen"></i>
-              </a>
+              <button type="button" class="btn-edit-structure btn btn-sm btn-warning"
+                data-json='${json}' title="Edit">
+                <i class="fas fa-pen"></i>
+              </button>
             `;
           }
         }
