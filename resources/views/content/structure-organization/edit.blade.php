@@ -263,7 +263,7 @@
                   <div class="col-md-6">
                     <div class="mb-3">
                       <label class="form-label">{{ lang('Letter Title') }}</label>
-                      <input type="text" class="form-control" name="name" id="letterTitle" placeholder="{{ lang('Letter Title') }}" oninput="this.value = this.value.toUpperCase()"/>
+                      <input type="text" class="form-control" name="lettername" id="letterTitle" placeholder="{{ lang('Letter Title') }}" oninput="this.value = this.value.toUpperCase()"/>
                     </div>
                   </div>
                 </div>

@@ -192,9 +192,9 @@
         responsive: true
       });
 
-      // dt.on('xhr.dt', function (e, settings, json, xhr) {
-      //   console.log("🔍 DataTables XHR Data untuk", selector, json);
-      // });
+      dt.on('xhr.dt', function (e, settings, json, xhr) {
+        console.log("🔍 DataTables XHR Data untuk", selector, json);
+      });
 
       $(document).on('click', selector + '_wrapper .add-record-btn', function () {
         console.log('clicked Add Record di', selector, 'modal:', modalId);
