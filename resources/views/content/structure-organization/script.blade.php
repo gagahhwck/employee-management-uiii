@@ -414,7 +414,7 @@
         let docFormData = new FormData();
         docFormData.append('name', $('#letterTitle').val());
         docFormData.append('desc', $('#letterDesc').val());
-        docFormData.append('docletternumber', $('#letterNumber').val());
+        docFormData.append('letternumber', $('#letterNumber').val());
         if ($('#letterFile')[0].files[0]) {
           docFormData.append('url', $('#letterFile')[0].files[0]);
         }
@@ -428,18 +428,25 @@
           contentType: false,
           processData: false,
           success: function(res){
-            let newDocId = res.data.docid;
+            let newDocId = res.docid;
             formData.set('docid', newDocId);
 
             saveWorkLocation(formData);
           },
-          error: function (xhr) {
-            console.error('❌ Error Create Document:', xhr.responseText);
-            Swal.fire('Error', 'Gagal membuat dokumen baru', 'error');
+          error: function (res) {
+            let errorMsg = res.responseJSON?.message || 'Gagal membuat dokumen baru';
+            let errorDetails = '';
+            if (res.responseJSON?.data) {
+              Object.keys(res.responseJSON.data).forEach(function(key) {
+                  res.responseJSON.data[key].forEach(function(msg) {
+                  errorDetails += `<div>${msg}</div>`;
+                });
+              });
+            }
+            Swal.fire('Error', errorMsg + (errorDetails ? '<br>' + errorDetails : ''), 'error');
           }
         });
       } else if (docid) {
-        // langsung gunakan docid yang ada
         formData.set('docid', docid);
         saveWorkLocation(formData);
       } else {
