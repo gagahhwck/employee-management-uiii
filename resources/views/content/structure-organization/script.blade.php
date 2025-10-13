@@ -197,8 +197,14 @@
       });
 
       $(document).on('click', selector + '_wrapper .add-record-btn', function () {
-        console.log('clicked Add Record di', selector, 'modal:', modalId);
         $(modalId).modal('show');
+      });
+
+      // Prevent modal from closing when interacting with Select2 dropdowns inside the modal
+      $(modalId).on('hide.bs.modal', function(e) {
+        if ($('.select2-container--open').length) {
+          e.preventDefault();
+        }
       });
 
       return dt;
