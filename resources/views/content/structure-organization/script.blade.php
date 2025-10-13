@@ -216,8 +216,22 @@
     $(document).on('click', '.btn-edit-structure', function() {
       let json = $(this).data('json');
       let item = JSON.parse(decodeURIComponent(json));
-      console.log('Edit Structure:', item);
+      let modal = $('#modal-structure');
 
+      // Set form values
+      modal.find('#structureName').val(item.name);
+      modal.find('#letterTitle').val(item.docname);
+      modal.find('#letterNumber').val(item.docletternumber);
+      modal.find('#startDate').val(item.startdate);
+      modal.find('#endDate').val(item.enddate);
+      modal.find('#desc').val(item.desc);
+
+      // tandai mode edit
+      modal.find('form').attr('data-mode', 'edit');
+      modal.find('form').attr('data-id', item.worklocationid);
+      modal.find('.modal-title').text('Edit Structure');
+
+      modal.modal('show');
     });
 
     // =====================
