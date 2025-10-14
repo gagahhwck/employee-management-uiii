@@ -1,5 +1,6 @@
 <script>
   $(document).ready(function(){
+    // ===================== initialization =====================
     let sotkData = @json($data);
     let currentTable = null;
     let currentConfig = null;
@@ -25,6 +26,7 @@
       });
     });
 
+    // ===================== loading overlay =====================
     function showLoading() {
       $('#loadingOverlay').fadeIn(200);
     }
@@ -33,6 +35,7 @@
       $('#loadingOverlay').fadeOut(200);
     }
 
+    // ===================== select2 =====================
     $('#orgverprevid').select2(data_select2({
       placeholder: 'Select Previous SOTK',
       url: apiUrl + '/4c76e10c981326a6fa92231afd15d068',
@@ -71,7 +74,7 @@
           dropdownParent: $('#modal-structure'),
           url: apiUrl + '/23ae2d0c8be40bf0fad561a554101644/' + sotkData.orgverid, // GetOrganizationalStructureVersionWorklocationPrev
           callback: (response) => response.data.map(function(item) {
-              return {
+            return {
                   id: item.worklocationid,
                   text: item.worklocationname,
               }
@@ -88,13 +91,25 @@
       url: apiUrl + '/539377bbba3b257766056fe60bc04c98/' + sotkData.orgverid, // GetHumanresourceDocumentSotk
       callback: (response) => response.data.map(function(item) {
           return {
-              id: item.docid,
-              text: item.docname,
+            id: item.docid,
+            text: item.docname,
           }
         })
-    }));
+      }));
 
-    // Klik Add Decree
+      $('#workLocationCategory').select2(data_select2({
+        placeholder: 'Select Structure Category',
+        dropdownParent: $('#modal-structure'),
+        url: apiUrl + '/26b10f3993d0149eef8027533a0a8050/0/1', // GetWorklocationCategory
+        callback: (response) => response.data.map(function(item) {
+            return {
+                id: item.id,
+                text: item.name,
+            }
+          })
+      }));
+
+    // ===================== logika pengkondisian =====================
     $('#add-doc-decree').on('click', function () {
       $('#humanResourceDoc').val(null).trigger('change');
       $('#humanResourceDoc').prop('disabled', true).prop('readonly', true);
@@ -137,21 +152,7 @@
       `);
     });
 
-
-
-    $('#workLocationCategory').select2(data_select2({
-      placeholder: 'Select Structure Category',
-      dropdownParent: $('#modal-structure'),
-      url: apiUrl + '/26b10f3993d0149eef8027533a0a8050/0/1', // GetWorklocationCategory
-      callback: (response) => response.data.map(function(item) {
-          return {
-              id: item.id,
-              text: item.name,
-          }
-        })
-    }));
-
-
+    // ===================== function table inisiasi =====================
     function initDataTable(selector, url, columns, columnDefs, modalId) {
       let dt = $(selector).DataTable({
         ajax: url,
@@ -185,8 +186,8 @@
             text: '<i class="bx bxs-file-pdf me-1"></i> PDF'
           },
           {
-            text: '<i class="bx bx-plus"></i> Add Record',
-            className: 'btn btn-sm btn-success add-record-btn'
+            text: '<i class="bx bx-plus"></i> Add Structure',
+            className: 'btn btn-sm btn-success add-structure-btn'
           }
         ],
         responsive: true
@@ -196,19 +197,19 @@
         console.log("🔍 DataTables XHR Data untuk", selector, json);
       });
 
-      $(document).on('click', selector + '_wrapper .add-record-btn', function () {
+      $(document).on('click', selector + '_wrapper .add-structure-btn', function () {
+        let modal = $('#modal-structure');
+        modal.find('form')[0].reset();
+        modal.find('form').attr('data-mode', 'add').removeAttr('data-id');
+        modal.find('.modal-title').text('Add Structure');
         $(modalId).modal('show');
       });
 
-      $(document).on()
-
-      // Prevent modal from closing when interacting with Select2 dropdowns inside the modal
       $(modalId).on('hide.bs.modal', function(e) {
         if ($('.select2-container--open').length) {
           e.preventDefault();
         }
       });
-
 
       return dt;
     }
@@ -217,26 +218,60 @@
       let json = $(this).data('json');
       let item = JSON.parse(decodeURIComponent(json));
       let modal = $('#modal-structure');
+      console.log(item);
 
-      // Set form values
+      modal.find('#workLocationCategory').val(item.category).trigger('change');
+      if (item.parentid) {
+        modal.find('#hasParentStructure').val('1').trigger('change');
+        modal.find('#parentStructure').val(item.parentid).trigger('change');
+      } else {
+        modal.find('#hasParentStructure').val('0').trigger('change');
+        modal.find('#parentStructure').val(null).trigger('change');
+      }
+      if (item.worklocationprevid) {
+        modal.find('#hasPreviousStructure').val('1').trigger('change');
+        modal.find('#previousStructure').val(item.worklocationprevid).trigger('change');
+      } else {
+        modal.find('#hasPreviousStructure').val('0').trigger('change');
+        modal.find('#previousStructure').val(null).trigger('change');
+      }
+      if (item.docid) {
+        modal.find('#humanResourceDoc').val(item.docid).trigger('change');
+        modal.find('#humanResourceDoc').prop('disabled', false).prop('readonly', false);    $('.form-decree').addClass('d-none');
+        $('#info-upload-decree').html(`
+          <small>
+            {{lang('If the previous decision letter does not exist or is not found then you can upload a new decision letter')}}
+          </small>
+          <button type="button" class="btn btn-decree btn-link fs-6 px-1" id="add-doc-decree">{{ lang('Here') }}</button>
+        `);
+      } else {
+        modal.find('#humanResourceDoc').val(null).trigger('change');
+        modal.find('#humanResourceDoc').prop('disabled', true).prop('readonly', true);
+        $('.form-decree').removeClass('d-none');
+        $('#info-upload-decree').html(`
+          <small>
+            If the previous decree already exists, then you don't need to upload a new decree,
+            <button type="button" class="btn btn-decree btn-link fs-6 px-1" id="add-doc-decree">{{ lang('Here') }}</button>
+          </small>
+        `);
+      }
       modal.find('#structureName').val(item.name);
+      modal.find('#structureDescription').val(item.desc);
+      modal.find('#startDate').val(item.startdate);
       modal.find('#letterTitle').val(item.docname);
       modal.find('#letterNumber').val(item.docletternumber);
-      modal.find('#startDate').val(item.startdate);
-      modal.find('#endDate').val(item.enddate);
-      modal.find('#desc').val(item.desc);
-
-      // tandai mode edit
+      modal.find('#displayOrder').val(item.subtier);
       modal.find('form').attr('data-mode', 'edit');
       modal.find('form').attr('data-id', item.worklocationid);
+
+      // set mode
+      modal.find('form').attr('data-mode', 'edit').attr('data-id', item.worklocationid);
       modal.find('.modal-title').text('Edit Structure');
 
       modal.modal('show');
     });
 
-    // =====================
-    // Table Struktur
-    // =====================
+    // ===================== table struktur =====================
     let dt_structure = initDataTable(
       '#table-structure',
       apiUrl + '/0f539ca0f07cc61ca4d8b8728be3abe0/' + sotkData.orgverid, // ViewWorklocation
@@ -265,9 +300,9 @@
                 <span class="switch-toggle-slider"></span>
                 <span class="switch-label">&nbsp;</span>
               </label>
-              <button type="button" class="btn-edit-structure btn btn-sm btn-warning"
+              <button type="button" class="btn-edit-structure btn btn-sm"
                 data-json='${json}' title="Edit">
-                <i class="fas fa-pen"></i>
+                <i class="text-warning fas fa-pen"></i>
               </button>
             `;
           }
@@ -278,8 +313,7 @@
     );
 
 
-    // Wizard Validation
-    // --------------------------------------------------------------------
+    // ===================== wizard validation =====================
     const wizardValidation = document.querySelector('#wizard-validation');
     if (typeof wizardValidation !== undefined && wizardValidation !== null) {
       // Wizard form
@@ -423,16 +457,125 @@
 
 
     // ===================== form ajax =====================
-    $(document).on('submit', '#form-structure', function(e){
+    // $(document).on('submit', '#form-structure', function(e){
+    //   e.preventDefault();
+    //   let form = $('#form-structure')[0];
+    //   let formData = new FormData(form);
+    //   let mode = $('#form-structure').attr('data-mode') || 'add';
+    //   let worklocationid = $('#form-structure').attr('data-id') || null;
+
+    //   formData.append('orgverid', sotkData.orgverid);
+    //   formData.append('activestatus', 0);
+    //   formData.append('enddate', moment($('#letterDate').val()).add(4, 'years').format('YYYY-MM-DD'));
+
+    //   // cek apakah upload file baru
+    //   let hasNewDoc =
+    //     $('#letterNumber').val().trim() !== '' ||
+    //     $('#letterTitle').val().trim() !== '' ||
+    //     $('#letterDate').val().trim() !== '' ||
+    //     $('#letterFile').val() !== '';
+
+    //   let docid = $('#humanResourceDoc').val();
+
+    //   if (hasNewDoc) {
+    //     let docFormData = new FormData();
+    //     docFormData.append('name', $('#letterTitle').val());
+    //     docFormData.append('desc', $('#letterDesc').val());
+    //     docFormData.append('letternumber', $('#letterNumber').val());
+    //     if ($('#letterFile')[0].files[0]) {
+    //       docFormData.append('url', $('#letterFile')[0].files[0]);
+    //     }
+    //     docFormData.append('startdate', moment().format('YYYY-MM-DD HH:mm:ss.SSS'));
+    //     docFormData.append('enddate', moment().add(4, 'years').format('YYYY-MM-DD HH:mm:ss.SSS'));
+
+    //     let docUrl = (mode === 'add')
+    //     ? apiUrl + '/c5a27f890c837cbc63802ca3d6f06e40' // CreateHumanresourceDocumentOrganizationalStructureVersion
+    //     : apiUrl + '/8b5d5ab2f56e9ad000f1e31b43f1a50b'; // UpdateHumanresourceDocumentOrganizationalStructureVersion
+
+    //     if (mode === 'edit') {
+    //       docFormData.append('docid', docid);
+    //     }
+
+    //     $.ajax({
+    //       url: docUrl,
+    //       type: 'POST',
+    //       data: docFormData,
+    //       contentType: false,
+    //       processData: false,
+    //       success: function(res){
+    //         let newDocId = res.docid;
+    //         formData.set('docid', mode === 'add' ? newDocId : docid);
+
+    //         saveWorkLocation(mode, id, formData);
+    //       },
+    //       error: function (res) {
+    //         let errorMsg = res.responseJSON?.message || 'Gagal membuat dokumen baru';
+    //         let errorDetails = '';
+    //         if (res.responseJSON?.data) {
+    //           Object.keys(res.responseJSON.data).forEach(function(key) {
+    //               res.responseJSON.data[key].forEach(function(msg) {
+    //               errorDetails += `<div>${msg}</div>`;
+    //             });
+    //           });
+    //         }
+    //         Swal.fire('Error', errorMsg + (errorDetails ? '<br>' + errorDetails : ''), 'error');
+    //       }
+    //     });
+    //   } else if (docid) {
+    //     formData.set('docid', docid);
+    //     saveWorkLocation(mode, id, formData);
+    //   } else {
+    //     Swal.fire('Error', 'Harus pilih dokumen atau isi dokumen baru', 'error');
+    //   }
+    // });
+
+    // function saveWorkLocation(mode, id, formData) {
+    //   let worklocationUrl = (mode === 'add')
+    //   ? apiUrl + '/1c3a4349e3efb3fcdf8c63ac62028039' // CreateWorklocation
+    //   : apiUrl + '/e1a663853af5b17b172990ce24b337e7'; // UpdateWorklocation
+
+    //   if (mode === 'edit') {
+    //     formData.append('worklocationid', id);
+    //   }
+
+    //   $.ajax({
+    //     url: worklocationUrl,
+    //     type: 'POST',
+    //     data: formData,
+    //     contentType: false,
+    //     processData: false,
+    //     success: function (res) {
+    //       $('#modal-structure').modal('hide');
+
+    //       // reload datatable
+    //       if (typeof dt_structure !== 'undefined') {
+    //         dt_structure.ajax.reload(null, false);
+    //       }
+
+    //       Swal.fire('Success', res.message, 'success');
+    //     },
+    //     error: function (xhr) {
+    //       let res = xhr.responseJSON;
+    //       Swal.fire('Error', res?.message || 'Terjadi kesalahan', 'error');
+    //     }
+    //   });
+    // }
+    $(document).on('submit', '#form-structure', function (e) {
       e.preventDefault();
-      let form = $('#form-structure')[0];
+
+      let form = this;
       let formData = new FormData(form);
 
+      // extra fields
       formData.append('orgverid', sotkData.orgverid);
       formData.append('activestatus', 0);
       formData.append('enddate', moment($('#letterDate').val()).add(4, 'years').format('YYYY-MM-DD'));
 
-      // cek apakah upload file baru
+      // cek mode
+      let mode = $(form).attr('data-mode') || 'add';
+      let id = $(form).attr('data-id') || null;
+
+      // cek doc
       let hasNewDoc =
         $('#letterNumber').val().trim() !== '' ||
         $('#letterTitle').val().trim() !== '' ||
@@ -442,6 +585,7 @@
       let docid = $('#humanResourceDoc').val();
 
       if (hasNewDoc) {
+        // buat docFormData
         let docFormData = new FormData();
         docFormData.append('name', $('#letterTitle').val());
         docFormData.append('desc', $('#letterDesc').val());
@@ -452,61 +596,75 @@
         docFormData.append('startdate', moment().format('YYYY-MM-DD HH:mm:ss.SSS'));
         docFormData.append('enddate', moment().add(4, 'years').format('YYYY-MM-DD HH:mm:ss.SSS'));
 
-        $.ajax({
-          url: apiUrl + '/c5a27f890c837cbc63802ca3d6f06e40',
-          type: 'POST',
-          data: docFormData,
-          contentType: false,
-          processData: false,
-          success: function(res){
-            let newDocId = res.docid;
-            formData.set('docid', newDocId);
+        if (mode === 'edit') {
+          docFormData.append('docid', docid);
+        }
 
-            saveWorkLocation(formData);
-          },
-          error: function (res) {
-            let errorMsg = res.responseJSON?.message || 'Gagal membuat dokumen baru';
-            let errorDetails = '';
-            if (res.responseJSON?.data) {
-              Object.keys(res.responseJSON.data).forEach(function(key) {
-                  res.responseJSON.data[key].forEach(function(msg) {
-                  errorDetails += `<div>${msg}</div>`;
-                });
-              });
-            }
-            Swal.fire('Error', errorMsg + (errorDetails ? '<br>' + errorDetails : ''), 'error');
-          }
+        saveDoc(mode, docFormData, function (newDocId) {
+          // inject docid ke formData
+          formData.set('docid', newDocId);
+          saveWorkLocation(mode, id, formData);
         });
       } else if (docid) {
         formData.set('docid', docid);
-        saveWorkLocation(formData);
+        saveWorkLocation(mode, id, formData);
       } else {
         Swal.fire('Error', 'Harus pilih dokumen atau isi dokumen baru', 'error');
       }
     });
 
-    function saveWorkLocation(formData) {
+    // Simpan Dokumen
+    function saveDoc(mode, docFormData, callback) {
+      let docUrl = (mode === 'add')
+        ? apiUrl + '/c5a27f890c837cbc63802ca3d6f06e40'
+        : apiUrl + '/8b5d5ab2f56e9ad000f1e31b43f1a50b';
+
       $.ajax({
-        url: apiUrl + '/1c3a4349e3efb3fcdf8c63ac62028039',
+        url: docUrl,
+        type: 'POST',
+        data: docFormData,
+        contentType: false,
+        processData: false,
+        success: function (res) {
+          let newDocId = mode === 'add' ? res.docid : docFormData.get('docid');
+          callback(newDocId);
+        },
+        error: function (xhr) {
+          let res = xhr.responseJSON;
+          Swal.fire('Error', res?.message || 'Terjadi kesalahan saat simpan dokumen', 'error');
+        }
+      });
+    }
+
+    // Simpan WorkLocation
+    function saveWorkLocation(mode, id, formData) {
+      let worklocationUrl = (mode === 'add')
+        ? apiUrl + '/1c3a4349e3efb3fcdf8c63ac62028039'
+        : apiUrl + '/e1a663853af5b17b172990ce24b337e7';
+
+      if (mode === 'edit') {
+        formData.append('worklocationid', id);
+      }
+
+      $.ajax({
+        url: worklocationUrl,
         type: 'POST',
         data: formData,
         contentType: false,
         processData: false,
         success: function (res) {
           $('#modal-structure').modal('hide');
-
-          // reload datatable
           if (typeof dt_structure !== 'undefined') {
             dt_structure.ajax.reload(null, false);
           }
-
-          Swal.fire('Success', 'Struktur berhasil disimpan', 'success');
+          Swal.fire('Success', res.message, 'success'); // langsung pakai dari backend
         },
         error: function (xhr) {
-          console.error('Error Create Worklocation:', xhr.responseText);
-          Swal.fire('Error', 'Gagal menyimpan struktur', 'error');
+          let res = xhr.responseJSON;
+          Swal.fire('Error', res?.message || 'Terjadi kesalahan saat simpan struktur', 'error');
         }
       });
     }
+
   });
 </script>
