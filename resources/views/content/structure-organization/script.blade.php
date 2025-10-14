@@ -220,7 +220,7 @@
       let modal = $('#modal-structure');
       console.log(item);
 
-      modal.find('#workLocationCategory').val(item.category).trigger('change');
+      modal.find('#workLocationCategory').val(item.categoryid).trigger('change');
       if (item.parentid) {
         modal.find('#hasParentStructure').val('1').trigger('change');
         modal.find('#parentStructure').val(item.parentid).trigger('change');
