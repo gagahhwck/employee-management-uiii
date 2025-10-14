@@ -601,7 +601,6 @@
         }
 
         saveDoc(mode, docFormData, function (newDocId) {
-          // inject docid ke formData
           formData.set('docid', newDocId);
           saveWorkLocation(mode, id, formData);
         });
