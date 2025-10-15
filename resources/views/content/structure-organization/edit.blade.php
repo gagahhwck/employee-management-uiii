@@ -47,6 +47,7 @@
 @endsection
 
 @section('page-style')
+
 @endsection
 
 @section('page-script')
@@ -106,7 +107,10 @@
             </select>
             <input type="hidden" name="activestatus" id="activestatus">
           </div>
-            <div class="col-12 d-flex justify-content-end">
+            <div class="col-12 d-flex justify-content-between">
+            <a class="btn btn-sm btn-secondary" href="{{ route('organizational-structure.data-sotk.index') }}"><i class="bx bx-chevron-left bx-sm ms-sm-n2"></i>
+              <span class="d-sm-inline-block d-none">{{ lang('Back') }}</span>
+            </a>
             <button class="btn btn-sm btn-primary btn-next">
               <span class="d-sm-inline-block d-none me-sm-1">{{ lang('Next') }}</span>
               <i class="bx bx-chevron-right bx-sm me-sm-n2"></i>
@@ -128,10 +132,10 @@
           </table>
         </div>
         <div class="col-12 d-flex justify-content-between">
-          <button class="btn btn-sm btn-primary btn-prev"> <i class="bx bx-chevron-left bx-sm ms-sm-n2"></i>
-            <span class="d-sm-inline-block d-none">Back</span>
+          <button class="btn btn-sm btn-secondary btn-prev"> <i class="bx bx-chevron-left bx-sm ms-sm-n2"></i>
+            <span class="d-sm-inline-block d-none">{{ lang('Back') }}</span>
           </button>
-          <button class="btn btn-sm btn-primary btn-next"> <span class="d-sm-inline-block d-none me-sm-1">Next</span> <i class="bx bx-chevron-right bx-sm me-sm-n2"></i></button>
+          <button class="btn btn-sm btn-primary btn-next"> <span class="d-sm-inline-block d-none me-sm-1">{{ lang('Next') }}</span> <i class="bx bx-chevron-right bx-sm me-sm-n2"></i></button>
         </div>
       </div>
     </div>
@@ -142,29 +146,22 @@
       </div>
       <div class="row g-3">
         <div class="card-datatable table-responsive pt-0">
-          <table class="table table-bordered" id="datatables-position">
+          <table class="table table-bordered" id="table-position">
             <thead class="table-maritime">
-              <tr>
-                <th>No</th>
-                <th>Position Name</th>
-                <th>Parent Name</th>
-                <th>Parent Structure</th>
-                <th>Active Status</th>
-                <th>Action</th>
-              </tr>
             </thead>
           </table>
         </div>
       <div class="col-12 d-flex justify-content-between">
-        <button class="btn btn-primary btn-prev"> <i class="bx bx-chevron-left bx-sm ms-sm-n2"></i>
-          <span class="d-sm-inline-block d-none">Back</span>
+        <button class="btn btn-secondary btn-prev btn-sm"> <i class="bx bx-chevron-left bx-sm ms-sm-n2"></i>
+          <span class="d-sm-inline-block d-none">{{ lang('Back') }}</span>
         </button>
-        <button class="btn btn-success btn-next btn-submit">Submit</button>
+        <button class="btn btn-success btn-next btn-sm" id="btn-save" data-sotk="{{ isset($data) ? json_encode($data) : '' }}">{{ lang('Save') }}</button>
       </div>
     </div>
   </div>
 </div>
 
+<!-- MODAL STRUCTURE -->
 <div class="modal fade" id="modal-structure" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-xl modal-dialog-centered">
     <div class="modal-content">
@@ -288,7 +285,164 @@
   </div>
 </div>
 
+<!-- MODAL POSITION -->
+<div class="modal fade" id="modal-position" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title step-title">{{ lang('Position Data') }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
 
+      <div class="modal-body">
+        <!-- STEP 1 -->
+        <form id="form-position-step1">
+          <input type="hidden" name="positionid" id="positionId" />
+          <input type="text" name="positionactivestatus" id="positionActiveStatus" hidden>
+          <div class="card mb-3">
+            <div class="card-body">
+              <div class="step-content step-1-position">
+                <div class="mb-3">
+                  <label class="form-label">{{ lang('Position Category') }}</label>
+                  <select name="category" id="positionCategory" class="form-select"></select>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">{{ lang('Position Name') }}</label>
+                  <input type="text" class="form-control" name="name" id="positionName" oninput="this.value = this.value.toUpperCase()" placeholder="{{ lang('') }}"/>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">{{ lang('Position Description') }}</label>
+                  <textarea name="desc" id="positionDesc" class="form-control" oninput="this.value = this.value.toUpperCase()"></textarea>
+                </div>
+                <div class="row">
+                  <div class="col-md-6">
+                    <div class="mb-3">
+                      <label class="form-label">{{ lang('Has Boss') }}</label>
+                      <select id="hasBoss" class="form-select">
+                        <option value="">{{ lang('Select') }}</option>
+                        <option value="0">{{ lang('No') }}</option>
+                        <option value="1">{{ lang('Yes') }}</option>
+                      </select>
+                    </div>
+                    <div class="mb-3">
+                      <label class="form-label">{{ lang('Has Previous Position') }}</label>
+                      <select id="hasPreviousPosition" class="form-select">
+                        <option value="">{{ lang('Select') }}</option>
+                        <option value="0">{{ lang('No') }}</option>
+                        <option value="1">{{ lang('Yes') }}</option>
+                      </select>
+                    </div>
+                    <div class="mb-3">
+                      <label class="form-label">{{ lang('Position on Structure') }}</label>
+                      <select id="positionOnStructure" name="worklocationid" class="form-select"></select>
+                    </div>
+                    <div class="mb-3">
+                      <label class="form-label">{{ lang('Level') }}</label>
+                      <input type="text" class="form-control" name="tier" id="positionLevel" oninput="this.value = this.value.replace(/[^0-9]/g, '')"/>
+                    </div>
+                    <div class="mb-3">
+                      <label class="form-label">{{ lang('Start Date') }}</label>
+                      <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-calendar-alt"></i></span>
+                        <input type="text" class="form-control flatpickr" id="positionStartDate" name="startdate" placeholder="YYYY-MM-DD">
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="mb-3">
+                      <label class="form-label">{{ lang('Position Boss') }}</label>
+                      <select id="positionBoss" name="parentid" class="form-select"></select>
+                    </div>
+                    <div class="mb-3">
+                      <label class="form-label">{{ lang('Previous Position') }}</label>
+                      <select id="positionPrevious" name="positionprevid" class="form-select"></select>
+                    </div>
+                    <div class="mb-3">
+                      <label class="form-label">{{ lang('Is Position is leadership in Structure') }}</label>
+                      <select id="positionMainStatus" name="positionmainstatus" class="form-select">
+                        <option value="">{{ lang('Select') }}</option>
+                        <option value="0">{{ lang('No') }}</option>
+                        <option value="1">{{ lang('Yes') }}</option>
+                      </select>
+                    </div>
+                    <div class="mb-3">
+                      <label class="form-label">{{ lang('Formation') }}</label>
+                      <input type="text" class="form-control" name="quota" id="positionFormation" oninput="this.value = this.value.replace(/[^0-9]/g, '')"/>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="text-end">
+            <button type="button" class="btn btn-primary btn-sm btn-next-step1">{{ lang('Next') }}</button>
+          </div>
+        </form>
+
+        <!-- STEP 2 -->
+        <div id="form-position-step2" class="d-none">
+          <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+              <h6 class="mb-0">{{ lang('Job Description') }}</h6>
+            </div>
+            <div class="card-body">
+              <div class="mb-3">
+                <label class="form-label">{{lang('Position Name')}}</label>
+                <input type="text" class="form-control" id="jobdescPositionName" readonly />
+              </div>
+              <table id="jobdesc-table" class="table table-bordered table-striped w-100">
+                <thead class="table-maritime">
+                </thead>
+              </table>
+            </div>
+          </div>
+          <div class="d-flex justify-content-between mt-3">
+            <button type="button" class="btn btn-secondary btn-sm btn-prev-step2">{{ lang('Back')}}</button>
+            <button type="button" class="btn btn-success btn-sm btn-save-position">{{ lang('Save') }}</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL JOB DESCRIPTION -->
+<div class="modal fade" id="modal-jobdesc" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-md modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">{{ lang('Add Job Description') }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form id="form-jobdesc">
+        <input type="hidden" name="positionid" id="jobDescPositionId">
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label">{{ lang('Job Description') }}</label>
+            <textarea class="form-control" name="desc" id="jobDescDesc" rows="4" oninput="this.value = this.value.toUpperCase()"></textarea>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">{{ lang('Type') }}</label>
+            <select name="type" id="jobDescType" name="type" class="form-select"></select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">{{ lang('Status') }}</label>
+            <select name="activestatus" id="jobDescStatus" class="form-select">
+              <option value="1">{{ lang('Yes') }}</option>
+              <option value="0">{{ lang('No') }}</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-success btn-sm">{{ lang('Save') }}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+
+<!-- LOADING OVERLAY -->
 <div id="loadingOverlay"
      style="display:none; position:fixed; top:0; left:0; width:100%; height:100%;
             background:rgba(255,255,255,0.8); z-index:9999; text-align:center;">

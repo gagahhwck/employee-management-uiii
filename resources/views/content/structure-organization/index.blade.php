@@ -73,6 +73,7 @@
             success: function (response) {
               toastr.success(response.message || 'Status berhasil diperbarui');
               $el.prop('checked', false).prop('disabled', true);
+              loadStructure();
             },
             error: function (xhr, status, error) {
               console.error('Gagal update status:', error);
