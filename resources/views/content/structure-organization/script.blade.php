@@ -1054,6 +1054,9 @@
         category: $('#positionCategory').val(),
         positionmainstatus: $('#positionMainStatus').val(),
         positionactivestatus: $('#positionActiveStatus').val() || 0,
+        tier: $('#positionLevel').val(),
+        quota: $('#positionFormation').val() || 0,
+        desc: $('#positionDescription').val(),
         startdate: $('#positionStartDate').val()
       };
       let url = apiUrl + '/0daede0f4656cf5f309cbd16d32e620b'; // CreatePosition
