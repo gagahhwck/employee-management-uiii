@@ -28,6 +28,7 @@
 @section('page-script')
 <script>
   $(document).ready(function(){
+    let sotkData = @json($orgverid);
     let dt_employees = null;
     let dt_attendance = null;
     let summaryLoaded = false;
@@ -752,7 +753,7 @@
 
     $('#posisipegawai').select2(data_select2({
       placeholder: 'Select',
-      url: apiUrl + '/64d4f7003b9cc79b015f2abad3be857d/{{ $orgverid->orgverid }}/0/0/1',
+      url: apiUrl + '/64d4f7003b9cc79b015f2abad3be857d/' + (sotkData ? sotkData.orgverid : '/') + '0/0/1',
       callback: (response) => response.data.map(item => ({
         id: item.worklocationid,
         text: item.name

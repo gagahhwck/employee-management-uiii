@@ -234,6 +234,14 @@
                   </div>
                 </div>
               </div>
+              <div class="mb-3">
+                <label class="form-label">{{ lang('Status') }}</label>
+                <select class="form-select" name="activestatus" id="statusStructure">
+                  <option value="">{{ lang('Select') }}</option>
+                  <option value="0">{{ lang('Non Active') }}</option>
+                  <option value="1">{{ lang('Active') }}</option>
+                </select>
+              </div>
             </div>
           </div>
           <div class="card">
@@ -298,7 +306,6 @@
         <!-- STEP 1 -->
         <form id="form-position-step1">
           <input type="hidden" name="positionid" id="positionId" />
-          <input type="text" name="positionactivestatus" id="positionActiveStatus" hidden>
           <div class="card mb-3">
             <div class="card-body">
               <div class="step-content step-1-position">
@@ -368,6 +375,14 @@
                     <div class="mb-3">
                       <label class="form-label">{{ lang('Formation') }}</label>
                       <input type="text" class="form-control" name="quota" id="positionFormation" oninput="this.value = this.value.replace(/[^0-9]/g, '')"/>
+                    </div>
+                    <div class="mb-3">
+                      <label class="form-label">{{ lang('Status') }}</label>
+                      <select class="form-select" name="positionactivestatus" id="positionActiveStatus">
+                        <option value="">{{ lang('Select') }}</option>
+                        <option value="0">{{ lang('Non Active') }}</option>
+                        <option value="1">{{ lang('Active') }}</option>
+                      </select>
                     </div>
                   </div>
                 </div>

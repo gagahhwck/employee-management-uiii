@@ -310,6 +310,14 @@
       resetModalPosition();
     });
 
+    // save modal position
+    $(document).on('click', '.btn-save-position', function() {
+      resetModalPosition();
+      $('#modal-position').modal('hide');
+      if (dt_position !== undefined) {
+        dt_position.ajax.reload();
+      }
+    });
 
     // Saat modal dibuka (add/edit)
     $(document).on('shown.bs.modal', '#modal-position', function () {
@@ -523,6 +531,7 @@
       modal.find('#letterTitle').val(worklocationItem.docname);
       modal.find('#letterNumber').val(worklocationItem.docletternumber);
       modal.find('#displayOrder').val(worklocationItem.subtier);
+      modal.find('#statusStructure').val(worklocationItem.activestatus);
 
       // set mode
       modal.find('form').attr('data-mode', 'edit');
@@ -625,27 +634,15 @@
           render: function(data, type, full, meta) {
           let json = encodeURIComponent(JSON.stringify(full));
           return `
-            <label class="switch">
-            <input type="checkbox" class="switch-input switch-status">
-            <span class="switch-toggle-slider"></span>
-            <span class="switch-label">&nbsp;</span>
-            </label>
             <button type="button" class="btn-edit-structure btn btn-sm"
-            data-worklocation-json='${json}' title="Edit">
-            <i class="text-warning fas fa-pen"></i>
+              data-worklocation-json='${json}' title="Edit">
+              <i class="text-warning fas fa-pen"></i>
             </button>
           `;
           }
         }
       ],
-      [
-        {
-          targets: 0,
-          render: function(data, type, row, meta) {
-          return row.worklocationid ? meta.row + 1 : '';
-          }
-        }
-      ],
+      [],
       '#modal-structure',
       [
         {
@@ -660,7 +657,7 @@
       '#table-position',
       apiUrl + '/3dc0984f96abc8947f046c225c87e47e/' + sotkData.orgverid, // GetPosition
       [
-        { title: "No", data: 'positionid', render: (data, type, row, meta) => meta.row + 1 },
+        { title: "No", data: null, render: (data, type, row, meta) => meta.row + 1 },
         { title: "Position Name", data: 'name' },
         { title: "Parent Name", data: 'parentname' },
         { title: "Parent Structure", data: 'worklocationname' },
@@ -679,11 +676,6 @@
           render: function(data, type, full, meta) {
           let json = encodeURIComponent(JSON.stringify(full));
           return `
-            <label class="switch">
-            <input type="checkbox" class="switch-input switch-status">
-            <span class="switch-toggle-slider"></span>
-            <span class="switch-label">&nbsp;</span>
-            </label>
             <button type="button" class="btn-edit-position btn btn-sm"
               data-position-json='${json}' title="Edit">
               <i class="text-warning fas fa-pen"></i>
@@ -825,49 +817,79 @@
                 cancelButtonText: "{{ lang('Cancel') }}"
               }).then((result) => {
                 if (result.isConfirmed) {
-                showLoading();
-                $.ajax({
-                  url: apiUrl + '/03923427980908b80954fec7be52daa8',
-                  type: 'POST',
-                  data: {
-                  activestatus: 0,
-                  orgverid: structureOrg.orgverprevid
+                  function activateSOTK(structureOrg) {
+                    function ajaxActivate() {
+                      return $.ajax({
+                        url: apiUrl + '/fffef812d73570c3f46a134e132d2342', // UpdateOrganizationalStructureVersion
+                        type: 'POST',
+                        data: {
+                          activestatus: 1,
+                          orgverdesc: structureOrg.orgverdesc,
+                          orgverid: structureOrg.orgverid,
+                          orgvername: structureOrg.orgvername,
+                          orgverprevid: structureOrg.orgverprevid
+                        }
+                      });
+                    }
+                    if (structureOrg.orgverprevid === structureOrg.orgverid) {
+                      ajaxActivate()
+                        .done(function (res) {
+                          hideLoading();
+                          Swal.fire({
+                            title: "Success!",
+                            text: res.message || 'SOTK data successfully activated.',
+                            icon: "success"
+                          });
+                          location.href = baseUrl + '/struktur-organisasi';
+                        })
+                        .fail(function (xhr) {
+                          hideLoading();
+                          Swal.fire({
+                            icon: 'error',
+                            title: 'Error!',
+                            text: xhr.responseJSON?.message || 'Failed to activate SOTK data!'
+                          });
+                        });
+                    } else {
+                      // nonaktifkan dulu previd
+                      $.ajax({
+                        url: apiUrl + '/03923427980908b80954fec7be52daa8', // UpdateOrganizationalStructureVersionWorklocationPositionNonActive
+                        type: 'POST',
+                        data: {
+                          activestatus: 0,
+                          orgverid: structureOrg.orgverprevid
+                        }
+                      })
+                        .done(function () {
+                          ajaxActivate()
+                            .done(function (res) {
+                              hideLoading();
+                              Swal.fire({
+                                title: "Success!",
+                                text: res.message || 'SOTK data successfully activated.',
+                                icon: "success"
+                              });
+                              location.href = baseUrl + '/struktur-organisasi';
+                            })
+                            .fail(function (xhr) {
+                              hideLoading();
+                              Swal.fire({
+                                icon: 'error',
+                                title: 'Error!',
+                                text: xhr.responseJSON?.message || 'Failed to activate SOTK data!'
+                              });
+                            });
+                        })
+                        .fail(function (xhr) {
+                          hideLoading();
+                          Swal.fire({
+                            icon: 'error',
+                            title: 'Error!',
+                            text: xhr.responseJSON?.message || 'Failed to deactivate previous SOTK data!'
+                          });
+                        });
+                    }
                   }
-                }).done(function (res) {
-                  $.ajax({
-                  url: apiUrl + '/fffef812d73570c3f46a134e132d2342',
-                  type: 'POST',
-                  data: {
-                    activestatus: 1,
-                    orgverdesc: structureOrg.orgverdesc,
-                    orgverid: structureOrg.orgverid,
-                    orgvername: structureOrg.orgvername,
-                    orgverprevid: structureOrg.orgverprevid
-                  }
-                  }).done(function (res) {
-                    hideLoading();
-                    Swal.fire({
-                      title: "Success!",
-                      text: res.message || 'SOTK data successfully activated.',
-                      icon: "success"
-                    });
-                    location.href = baseUrl + '/struktur-organisasi';
-                  }).fail(function (xhr) {
-                    hideLoading();
-                    Swal.fire({
-                      icon: 'error',
-                      title: 'Error!',
-                      text: xhr.responseJSON?.message || 'Failed to activate SOTK data!'
-                    });
-                  });
-                }).fail(function (xhr) {
-                    hideLoading();
-                    Swal.fire({
-                    icon: 'error',
-                    title: 'Error!',
-                    text: xhr.responseJSON?.message || 'Failed to deactivate previous SOTK data!'
-                  });
-                });
                 } else {
                   toastr.info('SOTK Data is safe.');
                   location.href = baseUrl + '/struktur-organisasi';
@@ -899,21 +921,28 @@
 
       // extra fields
       formData.append('orgverid', sotkData.orgverid);
-      formData.append('activestatus', 0);
+      formData.append('activestatus',$('#statusStructure').val() || 0);
       formData.append('enddate', moment($('#letterDate').val()).add(4, 'years').format('YYYY-MM-DD'));
 
       // cek mode
       let mode = $(form).attr('data-mode') || 'add';
       let id = $(form).attr('data-id') || null;
 
+      // function saveValue
+      function safeVal(selector) {
+        return $(selector).length ? ($(selector).val() || '').trim() : '';
+      }
+
       // cek doc
       let hasNewDoc =
-        $('#letterNumber').val().trim() !== '' ||
-        $('#letterTitle').val().trim() !== '' ||
-        $('#letterDate').val().trim() !== '' ||
-        $('#letterFile').val() !== '';
+        safeVal('#letterNumber') !== '' ||
+        safeVal('#letterTitle') !== '' ||
+        safeVal('#letterDate') !== '' ||
+        ($('#letterFile').length && $('#letterFile').val() !== '');
 
       let docid = $('#humanResourceDoc').val();
+
+      showLoading();
 
       if (hasNewDoc) {
         // buat docFormData
@@ -934,12 +963,16 @@
         saveDoc(mode, docFormData, function (newDocId) {
           formData.set('docid', newDocId);
           saveWorkLocation(mode, id, formData);
+          hideLoading();
         });
       } else if (docid) {
         formData.set('docid', docid);
         saveWorkLocation(mode, id, formData);
+        hideLoading();
       } else {
-        Swal.fire('Error', 'Harus pilih dokumen atau isi dokumen baru', 'error');
+        // ga ada dokumen & ga ada docid → langsung save worklocation
+        saveWorkLocation(mode, id, formData);
+        hideLoading();
       }
     });
 
@@ -991,7 +1024,9 @@
             icon: 'success',
             title: 'Success',
             text: res.message,
-            showConfirmButton: false
+            showConfirmButton: false,
+            timer: 2000,
+            timerProgressBar: true
           });
         },
         error: function (xhr) {
@@ -1018,7 +1053,7 @@
         name: $('#positionName').val(),
         category: $('#positionCategory').val(),
         positionmainstatus: $('#positionMainStatus').val(),
-        positionactivestatus: $('#positionActiveStatus').val(),
+        positionactivestatus: $('#positionActiveStatus').val() || 0,
         startdate: $('#positionStartDate').val()
       };
       let url = apiUrl + '/0daede0f4656cf5f309cbd16d32e620b'; // CreatePosition
