@@ -7,6 +7,7 @@
     let currentStepPosition = 1;
     let savedPositionId = null;
     let dt_jobdesc;
+    console.log('SOTK Data:', sotkData.orgverid);
 
     $('#orgverid').val(sotkData.orgverid);
     $('#orgvername').val(sotkData.orgvername);

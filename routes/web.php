@@ -116,7 +116,7 @@ Route::group(['middleware' => ['web', 'auth']], function () {
   Route::get('/pengaturan/create', [AttendanceConfigController::class, 'create'])->name('attendance.configuration.create')->middleware('permission:sipres.setting-present.store');
   Route::get('/pengaturan/{id}/edit', [AttendanceConfigController::class, 'edit'])->name('attendance.configuration.edit')->middleware('permission:sipres.setting-present.store');
 
-  Route::get('/struktur-organisasi/sotk-pegawai', [StructurOrganizationController::class, 'personal_position_sotk'])->name('organizational-structure.personal-position-sotk');
+  Route::get('/struktur-organisasi/sotk-pegawai', [StructurOrganizationController::class, 'personal_structure'])->name('organizational-structure.personal-position-sotk');
   Route::resource('struktur-organisasi', StructurOrganizationController::class)->name('index', 'organizational-structure.data-sotk.index')->middleware('permission:ema.admin-sotk-data');
   Route::get('/struktur-organisasi/data-sotk/detail-bagan', [StructurOrganizationController::class, 'detail_chart'])->name('organizational-structure.detail-chart');
   Route::get('/kelola-posisi/kelola-data-pegawai/{employee_identify}', [StructurOrganizationController::class, 'update_employee_position'])->name('organizational-structure.update-employee-position');

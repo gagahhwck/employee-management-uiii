@@ -92,13 +92,14 @@ class StructurOrganizationController extends Controller
       return view('content.structure-organization.update-employee-position', $viewData, compact('data'));
     }
 
-    public function personal_position_sotk()
+    public function personal_structure()
     {
-      $data = session('user')->mapping_employee_user;
-      $employeeindentitynumber = $data->employment_status_history->employee_identity_number;
-      $personal = json_decode(http_request('get', '/77a5b48a29591d1639eb4d02ed7fc07b/'.$employeeindentitynumber, request()->all()))->Data[0];
-      $response = json_decode(http_request('get', '/54a1ed72613fe023c6d66921ee66844f/1/'.$employeeindentitynumber, request()->all()))->data;
-      return view('content.structure-organization.personal-employment-position', compact('personal','response'));
+      $employeeindentitynumber = session('user')->mapping_employee_user;
+      // $data = session('user')->mapping_employee_user;
+      // $employeeindentitynumber = $data->employment_status_history->employee_identity_number;
+      // $personal = json_decode(http_request('get', '/77a5b48a29591d1639eb4d02ed7fc07b/'.$employeeindentitynumber, request()->all()))->Data[0];
+      // $response = json_decode(http_request('get', '/54a1ed72613fe023c6d66921ee66844f/1/'.$employeeindentitynumber, request()->all()))->data;
+      return view('content.structure-organization.personal-structure', compact('employeeindentitynumber'));
     }
 
     /**

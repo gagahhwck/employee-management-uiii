@@ -306,5 +306,8 @@
     "Nonactivated SOTK": "Nonaktifkan SOTK",
     "Are you sure you want to disable SOTK": "Apakah Anda yakin ingin menonaktifkan SOTK",
     "ENTER A NAME": "MASUKKAN NAMA",
-    "ENTER A DESCRIPTION": "MASUKKAN DESKRIPSI"
+    "ENTER A DESCRIPTION": "MASUKKAN DESKRIPSI",
+    "Confirmation": "Konfirmasi",
+    "This employee does not yet have professional data. Do you want to add your profession first to the employee status menu": "Pegawai ini belum memiliki data profesi. Apakah Anda ingin menambahkan profesi Anda terlebih dahulu ke menu status pegawai",
+    "This employee does not yet have original position data, please add the original position data first before adding the structural position data.": "Pegawai ini belum memiliki data posisi asli, silakan tambahkan data posisi asli terlebih dahulu sebelum menambahkan data posisi struktural."
 }

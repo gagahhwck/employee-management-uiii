@@ -206,27 +206,6 @@
       border-color: #0a4c72;
       color: #d6d6d6;
     }
-
-
-
-
-
-    .floating-button {
-        position: fixed;
-        bottom: 20px;
-        right: 20px;
-        background-color: #E3A130;
-        color: white;
-        border: none;
-        border-radius: 50%;
-        width: 60px;
-        height: 60px;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-        z-index: 99;
-    }
 </style>
 <!-- Vendor Styles -->
 @yield('vendor-style')
