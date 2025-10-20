@@ -819,79 +819,7 @@
               }).then((result) => {
                 if (result.isConfirmed) {
                   console.log('jalan konfirm');
-                  function activateSOTK(structureOrg) {
-                    function ajaxActivate() {
-                      return $.ajax({
-                        url: apiUrl + '/fffef812d73570c3f46a134e132d2342', // UpdateOrganizationalStructureVersion
-                        type: 'POST',
-                        data: {
-                          activestatus: 1,
-                          orgverdesc: structureOrg.orgverdesc,
-                          orgverid: structureOrg.orgverid,
-                          orgvername: structureOrg.orgvername,
-                          orgverprevid: structureOrg.orgverprevid
-                        }
-                      });
-                    }
-                    if (structureOrg.orgverprevid === structureOrg.orgverid) {
-                      ajaxActivate()
-                        .done(function (res) {
-                          hideLoading();
-                          Swal.fire({
-                            title: "Success!",
-                            text: res.message || 'SOTK data successfully activated.',
-                            icon: "success"
-                          });
-                          location.href = baseUrl + '/struktur-organisasi';
-                        })
-                        .fail(function (xhr) {
-                          hideLoading();
-                          Swal.fire({
-                            icon: 'error',
-                            title: 'Error!',
-                            text: xhr.responseJSON?.message || 'Failed to activate SOTK data!'
-                          });
-                        });
-                    } else {
-                      // nonaktifkan dulu previd
-                      $.ajax({
-                        url: apiUrl + '/03923427980908b80954fec7be52daa8', // UpdateOrganizationalStructureVersionWorklocationPositionNonActive
-                        type: 'POST',
-                        data: {
-                          activestatus: 0,
-                          orgverid: structureOrg.orgverprevid
-                        }
-                      })
-                        .done(function () {
-                          ajaxActivate()
-                            .done(function (res) {
-                              hideLoading();
-                              Swal.fire({
-                                title: "Success!",
-                                text: res.message || 'SOTK data successfully activated.',
-                                icon: "success"
-                              });
-                              location.href = baseUrl + '/struktur-organisasi';
-                            })
-                            .fail(function (xhr) {
-                              hideLoading();
-                              Swal.fire({
-                                icon: 'error',
-                                title: 'Error!',
-                                text: xhr.responseJSON?.message || 'Failed to activate SOTK data!'
-                              });
-                            });
-                        })
-                        .fail(function (xhr) {
-                          hideLoading();
-                          Swal.fire({
-                            icon: 'error',
-                            title: 'Error!',
-                            text: xhr.responseJSON?.message || 'Failed to deactivate previous SOTK data!'
-                          });
-                        });
-                    }
-                  }
+                  activateSOTK(structureOrg);
                 } else {
                   toastr.info('SOTK Data is safe.');
                   location.href = baseUrl + '/struktur-organisasi';
@@ -902,6 +830,80 @@
           }
         });
       });
+
+      function activateSOTK(structureOrg) {
+        function ajaxActivate() {
+          return $.ajax({
+            url: apiUrl + '/fffef812d73570c3f46a134e132d2342', // UpdateOrganizationalStructureVersion
+            type: 'POST',
+            data: {
+              activestatus: 1,
+              orgverdesc: structureOrg.orgverdesc,
+              orgverid: structureOrg.orgverid,
+              orgvername: structureOrg.orgvername,
+              orgverprevid: structureOrg.orgverprevid
+            }
+          });
+        }
+        if (structureOrg.orgverprevid === structureOrg.orgverid) {
+          ajaxActivate()
+            .done(function (res) {
+              hideLoading();
+              Swal.fire({
+                title: "Success!",
+                text: res.message || 'SOTK data successfully activated.',
+                icon: "success"
+              });
+              location.href = baseUrl + '/struktur-organisasi';
+            })
+            .fail(function (xhr) {
+              hideLoading();
+              Swal.fire({
+                icon: 'error',
+                title: 'Error!',
+                text: xhr.responseJSON?.message || 'Failed to activate SOTK data!'
+              });
+            });
+        } else {
+          // nonaktifkan dulu previd
+          $.ajax({
+            url: apiUrl + '/03923427980908b80954fec7be52daa8', // UpdateOrganizationalStructureVersionWorklocationPositionNonActive
+            type: 'POST',
+            data: {
+              activestatus: 0,
+              orgverid: structureOrg.orgverprevid
+            }
+          })
+            .done(function () {
+              ajaxActivate()
+                .done(function (res) {
+                  hideLoading();
+                  Swal.fire({
+                    title: "Success!",
+                    text: res.message || 'SOTK data successfully activated.',
+                    icon: "success"
+                  });
+                  location.href = baseUrl + '/struktur-organisasi';
+                })
+                .fail(function (xhr) {
+                  hideLoading();
+                  Swal.fire({
+                    icon: 'error',
+                    title: 'Error!',
+                    text: xhr.responseJSON?.message || 'Failed to activate SOTK data!'
+                  });
+                });
+            })
+            .fail(function (xhr) {
+              hideLoading();
+              Swal.fire({
+                icon: 'error',
+                title: 'Error!',
+                text: xhr.responseJSON?.message || 'Failed to deactivate previous SOTK data!'
+              });
+            });
+        }
+      }
 
       // Prev button handler
       wizardValidationPrev.forEach(item => {
