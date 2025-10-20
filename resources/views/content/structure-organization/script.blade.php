@@ -818,6 +818,7 @@
                 cancelButtonText: "{{ lang('Cancel') }}"
               }).then((result) => {
                 if (result.isConfirmed) {
+                  console.log('jalan konfirm');
                   function activateSOTK(structureOrg) {
                     function ajaxActivate() {
                       return $.ajax({
