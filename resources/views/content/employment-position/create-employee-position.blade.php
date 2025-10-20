@@ -21,6 +21,10 @@
 <script>
   $(document).ready(function() {
     const orgverid = @json(isset($orgverid) ? $orgverid : null);
+    let currentPositionHistoryId = null;
+    let currentPositionHistoryName = null;
+    let selectedUsrId = null;
+    let homebaseEvidanceFiles = [];
 
     function showLoading() {
       $('#loadingOverlay').fadeIn(200);
@@ -74,7 +78,7 @@
 
     $('#employees').on('change', function () {
       showLoading();
-      const selectedUsrId = $(this).val();
+      selectedUsrId = $(this).val();
 
       $.get(apiUrl + '/1353810d1a39470bf97548c0999801d0/' + selectedUsrId, function (response) { // GetEmploymentStatusHistory
         if (response.data.length === 0) {
@@ -103,7 +107,6 @@
           $.get(apiUrl + '/77a5b48a29591d1639eb4d02ed7fc07b/' + selectedUsrId, function (res) { // GetEmployee
             hideLoading();
             const emp = res.Data[0];
-            console.log(emp);
 
             $('.position-delegation').removeClass('d-none');
             $('.expanded-card-trigger').removeClass('d-none');
@@ -133,10 +136,110 @@
             $('#employee-work-location').val(emp.worklocationname);
             $('#employee-nrp').val(emp.identify_number);
             $('#structural-position').val(emp.stucturalpositionname);
+            $('#homebaseEmployeeIdentify').val(selectedUsrId);
           });
         }
       });
     });
+
+    // EVIDANCE HOMEBASE TYPE
+    $('#homebaseEvidanceType').select2(data_select2({
+      placeholder: 'Select',
+      dropdownParent: '#homebaseEvidanceModal',
+      url: apiUrl + '/9ceb82c25327fa265a4212fa4d07711e/2/0/4',
+      callback: (response) => response.data.map(function(item) {
+          return {
+              id: item.docsubtypemappingid,
+              text: item.docsubtypename,
+          }
+      })
+    }));
+
+
+    // ========== form ajax submit ==========
+    $('#formHomebaseEvidance').on('submit', function (e) {
+      e.preventDefault();
+      let formData = new FormData(this);
+
+      $.ajax({
+        url: apiUrl + '/1706a7aaeeacd72074f364243a271dd9', // CreateHumanresourceDocumentPositionHistory
+        type: 'POST',
+        data: formData,
+        processData: false,
+        contentType: false
+      }).done(function (response) {
+        window.docId = response.docid; // simpan sementara
+        $('#homebaseEvidanceModal').modal('hide');
+        Swal.fire({
+          icon: 'success',
+          title: response.message,
+        });
+      });
+    });
+
+    $('#formHomebase').on('submit', function (e) {
+      e.preventDefault();
+
+      let formData = $(this).serialize();
+      showLoading();
+
+      $.get(apiUrl + '/dc7f49463e40fc35a72fc6b606afa206/0/' + selectedUsrId, function (response) { // GetEmployeePositionHistoryCategory
+        if (response.data.length > 0) {
+          hideLoading();
+          currentPositionHistoryName = response.data[0].positionname;
+          currentPositionHistoryId = response.data[0].positionhistoryid;
+          Swal.fire({
+            position: "center",
+            icon: "question",
+            title: "{{ lang('Confirmation') }}",
+            text: "{{ lang('This employee currently has an active position:') }} " + currentPositionHistoryName + "{{ lang('. If you proceed, the position') }} '" + currentPositionHistoryName + "'{{ lang(' will be deactivated.') }}",
+            showConfirmButton: true,
+            showCancelButton: false,
+            confirmButtonText: "{{ lang('OK') }}",
+            allowOutsideClick: false,
+            confirmButtonColor: "#007bff"
+          }).then((result) => {
+            showLoading();
+            if (result.isConfirmed) {
+              $.post(apiUrl + '/2a6c9948e4750924c0f8b37063f5b81d', {  // UpdatePositionHistoryNonActivePosition
+                positionhistoryid: currentPositionHistoryId,
+                enddate:  new Date().toISOString().slice(0, 10),
+                activestatus: 0
+              }).done(() => createPosition(formData))
+              .fail(() => {
+                hideLoading();
+              });
+            }
+          });
+        } else {
+          createPosition(formData);
+        }
+      }).fail(() => {
+        hideLoading();
+      });
+    });
+
+    function createPosition(data){
+      $.post(apiUrl + '/8156e5d87e6526ec96b2f15fc1881917', data).done(function (response) { // CreateEmployeePositionHistory
+        hideLoading();
+        let positionHistoryId = response.positionhistoryid;
+        if (window.docId) {
+          $.post(apiUrl + '/fe2c95096b1913e64661a5add605dd70', { // CreatePositionHistoryDocument
+            positionhistoryid: positionHistoryId,
+            docid: window.docId
+          }).always(hideLoading);
+        } else {
+          hideLoading();
+        }
+        Swal.fire({
+          icon: "success",
+          title: "{{ lang('Saved!') }}",
+          text: response.message,
+        }).then(() => {
+          window.location.href = baseUrl + "/struktur-organisasi/kelola-posisi";
+        });
+      });
+    }
   });
 </script>
 @endsection
@@ -149,6 +252,9 @@
     </li>
     <li class="breadcrumb-item">
       <a href="javascript:void(0);">{{ lang('Organizational Structure') }}</a>
+    </li>
+    <li class="breadcrumb-item">
+      <a href="{{ route('organizational-structure.struktur-organisasi') }}">{{ lang('Manage Employee Positions') }}</a>
     </li>
     <li class="breadcrumb-item active">{{ lang('Employee Position Data') }}</li>
   </ol>
@@ -227,7 +333,35 @@
       <div class="tab-content">
         {{-- HOMEBASE --}}
         <div class="tab-pane fade show active" id="homebase" role="tabpanel">
-          @include('content.employment-position.navs.homebase')
+          <form id="formHomebase" method="post">
+            @csrf
+            <input type="hidden" name="homebasestatus" value="1">
+            <input type="hidden" name="activestatus" value="1">
+            <input type="hidden" name="employeeidentitynumber" id="homebaseEmployeeIdentify">
+            <div class="mb-3">
+              <label class="form-label">{{ lang('Position Category') }} <span class="text-danger">*</span></label>
+              <select class="form-select" id="homebasePositionCategory"></select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">{{ lang('Position') }} <span class="text-danger">*</span></label>
+              <select class="form-select" id="homebasePosition" name="positionid"></select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">{{ lang('Work Location') }}</label>
+              <input class="form-control" id="homebaseWorkLocationName" type="text" readonly>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">{{ lang('Start Date') }} <span class="text-danger">*</span></label>
+              <input class="form-control" type="date" name="startdate" id="homebaseStartdate" value="{{ date('Y-m-d') }}">
+            </div>
+            <div class="mb-3 d-flex justify-content-between">
+              <label class="form-label align-content-center">{{ lang('Evidence Upload') }}</label>
+              <button class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#homebaseEvidanceModal" type="button">{{ lang('Add File') }}</button>
+            </div>
+            <div class="text-center">
+              <button class="btn btn-sm btn-success" type="submit">{{ lang('Save') }}</button>
+            </div>
+          </form>
         </div>
         {{-- STRUCTURE POSITION --}}
         <div class="tab-pane fade" id="structure" role="tabpanel">
@@ -258,7 +392,59 @@
 </div>
 
 {{-- MODAL HOMEBASE EVIDANCE --}}
-@include('content.employment-position.modals.homebase-evidance')
+<div class="modal fade" id="homebaseEvidanceModal" data-bs-backdrop="static" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-xl">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 id="title-homebase">{{ lang('Add Homebase') }}</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form id="formHomebaseEvidance">
+          @csrf
+          <div class="modal-body">
+            <div class="row">
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label class="form-label">{{ lang('Evidence Title') }} <span class="text-danger">*</span></label>
+                  <input class="form-control" type="text" name="name" id="homebaseEvidanceTitle" placeholder="{{ lang('EVIDENCE TITLE') }}" oninput="this.value = this.value.toUpperCase()">
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">{{ lang('Evidence Number') }} <span class="text-danger">*</span></label>
+                  <input class="form-control" type="text" name="letternumber" id="homebaseEvidanceNumber" placeholder="{{ lang('EVIDENCE NUMBER') }}" oninput="this.value = this.value.toUpperCase()">
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">{{ lang('Evidence Type') }} <span class="text-danger">*</span></label>
+                  <select class="form-select" name="docsubtypemappingid" id="homebaseEvidanceType"></select>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label class="form-label">{{ lang('Evidence Date') }} <span class="text-danger">*</span></label>
+                  <input class="form-control" type="date" name="start_date" id="homebaseEvidanceDate" value="{{ date('Y-m-d') }}">
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">{{ lang('Evidence') }} <span class="text-danger">*</span></label>
+                  <div class="input-group">
+                    <input class="form-control" type="file" name="url" id="homebaseEvidanceFile">
+                    <a class="btn btn-primary d-none" href="" id="homebaseEvidence" data-fancybox><i class="fa-solid fa-file"></i></a>
+                  </div>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">{{ lang('Evidence Description') }}</label>
+                  <textarea class="form-control" name="desc" id="homebaseEvidanceDesc"></textarea>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-sm btn-primary" type="submit">{{ lang('Submit') }}</button>
+            <button type="button" class="btn btn-outline-dark btn-sm" data-bs-dismiss="modal" aria-label="Close">{{ lang('Close') }}</button>
+          </div>
+        </form>
+      </div>
+  </div>
+</div>
+
 
 {{-- FUNCTIONAL ACADEMIC EVIDANCE MODAL --}}
 @include('content.employment-position.modals.functional-ac-evidance')
