@@ -31,7 +31,9 @@
 <script>
   const response = @json($employeeindentitynumber);
   const employeeIdentity = response.employment_status_history.employee_identify_number;
-  let dt_basic;
+  let dt_homebase;
+  let dt_structural;
+  let months = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 
   function showLoading() {
     $('#loadingOverlay').fadeIn(200);
@@ -47,7 +49,12 @@
   }
 
   function fetchEmpPosHistory() {
-    let url = apiUrl + '/54a1ed72613fe023c6d66921ee66844f/1/' + employeeIdentity; // GetEmployee
+    let url = apiUrl + '/54a1ed72613fe023c6d66921ee66844f/1/' + employeeIdentity; // GetEmployeePositionHistory
+    return $.getJSON(url);
+  }
+
+  function fetchEmpStructHistory() {
+    let url = apiUrl + '/6e781bd7d06b69fc53882b577b57c8bb/' + employeeIdentity + '/1/1'; // GetStructuralPositionHistory
     return $.getJSON(url);
   }
 
@@ -56,7 +63,8 @@
 
     Promise.allSettled([
       fetchEmp(),
-      fetchEmpPosHistory()
+      fetchEmpPosHistory(),
+      fetchEmpStructHistory()
     ]).then(results => {
       if (results[0].status === 'fulfilled') {
         renderEmployee(results[0].value.Data[0]);
@@ -67,6 +75,11 @@
         renderPositionHistory(results[1].value.data);
       } else {
         console.warn('Riwayat posisi gagal diambil:', results[1].reason);
+      }
+      if (results[2].status === 'fulfilled') {
+        renderStructuralHistory(results[2].value.data);
+      } else {
+        console.warn('Riwayat struktur gagal diambil:', results[2].reason);
       }
     }).finally(() => {
       hideLoading();
@@ -105,9 +118,8 @@
   }
 
   function renderPositionHistory(p){
-    if (!dt_basic) {
-      // inisialisasi DataTable pertama kali
-      dt_basic = $('#positionHistory').DataTable({
+    if (!dt_homebase) {
+      dt_homebase = $('#positionHistory').DataTable({
         autoWidth: true,
         data: p,
         columns: [
@@ -121,16 +133,9 @@
           },
           {
             data: 'positionname',
-            title: `{{ lang('Title') }}`,
+            title: `{{ lang('Position') }}`,
             render: function (data) {
               return data ? data : '-';
-            }
-          },
-          {
-            data: 'positiontypename',
-            title: `{{ lang('Position Type') }}`,
-            render: function (data) {
-              return data ? data : 'definitive';
             }
           },
           {
@@ -150,7 +155,6 @@
                 let parts = s.split('-');
                 if (parts.length < 3) return '';
                 let y = parts[0], m = parseInt(parts[1], 10), day = parseInt(parts[2], 10);
-                let months = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
                 return day + ' ' + months[m - 1] + ' ' + y;
               }
               let start = fmt(row.positionstartdate);
@@ -163,8 +167,9 @@
           {
             data: 'positionhistoryactivestatus',
             title: `{{ lang('Active Status') }}`,
+            className: 'text-center',
             render: function (data) {
-              return data == 1 ? 'Active' : 'Non Active';
+              return data == 1 ? '<span class="badge bg-success">Active</span>' : '<span class="badge bg-danger">Non Active</span>';
             }
           },
           {
@@ -173,7 +178,7 @@
             orderable: false,
             render: function (data, type, row) {
               let json = JSON.stringify(row).replace(/'/g, "&#39;");
-              return '<button type="button" class="btn btn-sm btn-primary btn-detail-position" data-json=\'' + json + '\'>{{ lang('Action') }}</button>';
+              return '<button type="button" class="btn btn-detail-position" data-json=\'' + json + '\'><i class="text-info fa-solid fa-circle-info"></i></button>';
             }
           }
         ],
@@ -204,9 +209,188 @@
         }
       });
     } else {
-      dt_basic.clear().rows.add(p).draw();
+      dt_homebase.clear().rows.add(p).draw();
     }
   }
+
+  function renderStructuralHistory(s){
+    if (s.length > 0) {
+      $('#structuralPosition').removeClass('d-none');
+      let structuralPosition = s[0]
+      $.get(apiUrl + '/1765f47fdeda02f2e2a42b5476b4dd1c/0/' + structuralPosition.positionid + '/' + structuralPosition.employeeidentifynumber, function(res){
+        const structuralPositionData = res.data;
+        console.log(structuralPositionData);
+
+        if (!dt_structural) {
+          dt_structural = $('#structuralHistory').DataTable({
+            autoWidth: true,
+            data: structuralPositionData,
+            columns: [
+              {
+                data: null,
+                title: 'No',
+                orderable: false,
+                render: function (data, type, row, meta) {
+                  return meta.row + 1;
+                }
+              },
+              {
+                data: 'stucturalpositionname',
+                title: `{{ lang('Position') }}`,
+                render: function (data) {
+                  return data ? data : '-';
+                }
+              },
+              {
+                data: 'structuralworklocationname',
+                title: `{{ lang('Work Location') }}`,
+                render: function (data) {
+                  return data ? data : '-';
+                }
+              },
+              {
+                data: null,
+                title: `{{ lang('Work Start Date') }}`,
+                render: function (data, type, row) {
+                  function fmt(d) {
+                    if (!d) return '';
+                    let s = (d + '').split(' ')[0];
+                    let parts = s.split('-');
+                    if (parts.length < 3) return '';
+                    let y = parts[0], m = parseInt(parts[1], 10), day = parseInt(parts[2], 10);
+
+                    return day + ' ' + months[m - 1] + ' ' + y;
+                  }
+                  let start = fmt(row.structuralpositionstartdate);
+                  let end = fmt(row.structuralpositionenddate);
+                  if (start && end) return start + ' - ' + end;
+                  if (start) return start;
+                  return '';
+                }
+              },
+              {
+                data: null,
+                title: `{{ lang('Active Status') }}`,
+                className: 'text-center',
+                render: function (data, type, row) {
+                  var end = row.structuralpositionenddate;
+                  // Treat null/empty/undefined/'null' as active (no end date)
+                  if (end === null || end === undefined || end === '' || String(end).toLowerCase() === 'null') {
+                    return '<span class="badge bg-success">Active</span>';
+                  }
+                  return '<span class="badge bg-danger">Non Active</span>';
+                }
+              },
+              {
+                data: null,
+                title: `{{ lang('Action') }}`,
+                orderable: false,
+                render: function (data, type, row) {
+                  let json = JSON.stringify(row).replace(/'/g, "&#39;");
+                  return '<button type="button" class="btn btn-structural-position" data-structural_json=\'' + json + '\'><i class="text-info fa-solid fa-circle-info"></i></button>';
+                }
+              }
+            ],
+            order: [[3, 'desc']],
+            dom: '<<"head-label text-center"><"dt-action-buttons text-end pt-3 pt-md-0">><"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6 d-flex justify-content-center justify-content-md-end"f>>t<"row"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
+            displayLength: 10,
+            lengthMenu: [10, 25, 50, 75, 100],
+            responsive: {
+              details: {
+                display: $.fn.dataTable.Responsive.display.modal({
+                  header: function (row) {
+                    var data = row.data();
+                    return 'Details of ' + data['fullname'];
+                  }
+                }),
+                type: 'column',
+                renderer: function (api, rowIdx, columns) {
+                  var data = $.map(columns, function (col) {
+                    return col.title !== '' ?
+                      '<tr data-dt-row="' + col.rowIndex + '" data-dt-column="' + col.columnIndex + '">' +
+                        '<td>' + col.title + ':</td>' +
+                        '<td>' + col.data + '</td>' +
+                      '</tr>' : '';
+                  }).join('');
+                  return data ? $('<table class="table"/><tbody />').append(data) : false;
+                }
+              }
+            }
+          });
+        } else {
+          dt_structural.clear().rows.add(s).draw();
+        }
+      });
+    }
+  }
+
+  $(document).on('click', '.btn-detail-position', function(){
+    showLoading();
+    let HomebaseData = $(this).data('json');
+
+    $('#employeeIdentifyNumber').val(HomebaseData.employeeidentifynumber ?? '-');
+    $('#employeeName').val(HomebaseData.fullname ?? '-');
+    $('#employeePosition').val(HomebaseData.positionname ?? '-');
+    $('#employeeParentPosition').val(HomebaseData.positionparentname ?? '-');
+    $('#employeeWorkLocation').val(HomebaseData.worklocationname ?? '-');
+    function fmt(d) {
+      if (!d) return '-';
+      let s = (d + '').split(' ')[0];
+      let parts = s.split('-');
+      if (parts.length < 3) return '-';
+      let y = parts[0], m = parseInt(parts[1], 10), day = parseInt(parts[2], 10);
+      return day + ' ' + months[m - 1] + ' ' + y;
+    }
+    $('#employeeStartDate').val(fmt(HomebaseData.positionstartdate));
+    $.get(apiUrl + '/adeed74755a2e3adb6589e6c96e656d2/0/' + HomebaseData.positionid, function(res){
+      hideLoading();
+      if (res.data.length > 0){
+        $('#employeePositionDoc').attr('src', res.data[0].document_url);
+        $('.no-data-doc').addClass('d-none');
+        $('#employeePositionDoc').removeClass('d-none');
+        $('#detailPositionModal').modal('show');
+      } else {
+        $('#employeePositionDoc').attr('src', '');
+        $('.no-data-doc').removeClass('d-none');
+        $('#employeePositionDoc').addClass('d-none');
+        $('#detailPositionModal').modal('show');
+      }
+    });
+  });
+
+  $(document).on('click', '.btn-structural-position', function(){
+    showLoading();
+    let StructuralData = $(this).data('structural_json');
+    $('#employeeIdentifyNumber').val(StructuralData.userid ?? '-');
+    $('#employeeName').val(StructuralData.fullname ?? '-');
+    $('#employeePosition').val(StructuralData.stucturalpositionname ?? '-');
+    $('#employeeParentPosition').val(StructuralData.parentstructuralpositionname ?? '-');
+    $('#employeeWorkLocation').val(StructuralData.structuralworklocationname ?? '-');
+    function fmt(d) {
+      if (!d) return '-';
+      let s = (d + '').split(' ')[0];
+      let parts = s.split('-');
+      if (parts.length < 3) return '-';
+      let y = parts[0], m = parseInt(parts[1], 10), day = parseInt(parts[2], 10);
+      return day + ' ' + months[m - 1] + ' ' + y;
+    }
+    $('#employeeStartDate').val(fmt(StructuralData.structuralpositionstartdate));
+    $.get(apiUrl + '/adeed74755a2e3adb6589e6c96e656d2/0/' + StructuralData.positionid, function(res){
+      hideLoading();
+      if (res.data.length > 0){
+        $('#employeePositionDoc').attr('src', res.data[0].document_url);
+        $('.no-data-doc').addClass('d-none');
+        $('#employeePositionDoc').removeClass('d-none');
+        $('#detailPositionModal').modal('show');
+      } else {
+        $('#employeePositionDoc').attr('src', '');
+        $('.no-data-doc').removeClass('d-none');
+        $('#employeePositionDoc').addClass('d-none');
+        $('#detailPositionModal').modal('show');
+      }
+    });
+    $('#detailPositionModal').modal('hide');
+  });
 
   $(document).ready(function() {
     initEmployeePage();
@@ -258,11 +442,22 @@
         <li class="nav-item">
           <button type="button" class="nav-link active" role="tab" data-bs-toggle="tab" data-bs-target="#employee-position">{{ lang('Position') }}</button>
         </li>
+        <li class="nav-item d-none" id="structuralPosition">
+          <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#structural-position">{{ lang('Structural') }}</button>
+        </li>
       </ul>
       <div class="tab-content">
         <div class="tab-pane fade show active" id="employee-position" role="tabpanel">
           <div class="card-datatable table-responsive pt-0">
             <table class="table table-bordered" id="positionHistory">
+              <thead class="table-maritime">
+              </thead>
+            </table>
+          </div>
+        </div>
+        <div class="tab-pane fade" id="structural-position" role="tabpanel">
+          <div class="card-datatable table-responsive pt-0">
+            <table class="table table-bordered" id="structuralHistory">
               <thead class="table-maritime">
               </thead>
             </table>
@@ -291,13 +486,13 @@
                 <div class="col-md-6">
                   <div class="mb-3">
                     <label class="form-label">{{ lang('NRP') }}</label>
-                    <input class="form-control" type="text" id="nrp" disabled>
+                    <input class="form-control" type="text" id="employeeIdentifyNumber" disabled>
                   </div>
                 </div>
                 <div class="col-md-6">
                   <div class="mb-3">
                     <label class="form-label">{{ lang('Employee Name') }}</label>
-                    <input class="form-control" type="text" id="name" disabled>
+                    <input class="form-control" type="text" id="employeeName" disabled>
                   </div>
                 </div>
               </div>
@@ -312,21 +507,21 @@
                 <div class="col-md-6">
                   <div class="mb-3">
                     <label class="form-label">{{ lang('Position') }}</label>
-                    <input class="form-control" type="text" id="position" disabled>
+                    <input class="form-control" type="text" id="employeePosition" disabled>
                   </div>
                   <div class="mb-3">
                     <label class="form-label">{{ lang('Parent Structure') }}</label>
-                    <input class="form-control" type="text" id="parent" disabled>
+                    <input class="form-control" type="text" id="employeeParentPosition" disabled>
                   </div>
                 </div>
                 <div class="col-md-6">
                   <div class="mb-3">
                     <label class="form-label">{{ lang('Work Location') }}</label>
-                    <input class="form-control" type="text" id="work-location" disabled>
+                    <input class="form-control" type="text" id="employeeWorkLocation" disabled>
                   </div>
                   <div class="mb-3">
                     <label class="form-label">{{ lang('Work Start Date') }}</label>
-                    <input class="form-control" type="text" id="start-date" disabled>
+                    <input class="form-control" type="text" id="employeeStartDate" disabled>
                   </div>
                 </div>
               </div>
@@ -338,9 +533,10 @@
             </div>
             <div class="card-body text-center">
               <div class="embed-responsive embed-responsive-16by9">
-                <iframe class="embed-responsive-item sk-content" src="" style="height:400px;width:100%;border:none;overflow:hidden;"></iframe>
+                <iframe class="embed-responsive-item" id="employeePositionDoc" src="" style="height:400px;width:100%;border:none;overflow:hidden;"></iframe>
               </div>
-              <span class="no-data-doc d-none">{{ lang('No Data Available') }}</span>
+              <span class="no-data-doc d-none">{{ lang('No Document Uploaded') }}</span><br>
+              <a href="https://wa.me/6287771257208?text=saya%20mau%20menanyakan%20SK%20jabatan%20saya%20sebagai..." target="_blank" rel="noopener noreferrer">{{ lang('Contact HR for more Detail') }}</a>
             </div>
           </div>
         </div>
