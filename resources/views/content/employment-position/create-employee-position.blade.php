@@ -175,9 +175,9 @@
     });
 
     // EVIDANCE HOMEBASE TYPE
-    $('#homebaseEvidanceType').select2(data_select2({
+    $('#homebaseEvidenceType').select2(data_select2({
       placeholder: 'Select',
-      dropdownParent: '#homebaseEvidanceModal',
+      dropdownParent: '#homebaseEvidenceModal',
       url: apiUrl + '/9ceb82c25327fa265a4212fa4d07711e/2/0/4',
       callback: (response) => response.data.map(function(item) {
           return {
@@ -186,6 +186,46 @@
           }
       })
     }));
+
+    $('#delegationPositionType').select2(data_select2({
+        placeholder: 'Select',
+        url: apiUrl + '/bef29120a07c9c92cd0199599ae8f593',
+        callback: (response) => response.data.map(function(item) {
+            return {
+                id: item.id,
+                text: item.name + ' - ' + item.abbreviation,
+            }
+        })
+      }));
+
+      $('#delegationPositionCategory').select2(data_select2({
+        placeholder: 'Select',
+        url: apiUrl + '/d707940521a9c64579d7c70d7bf5089b/0/1',
+        callback: (response) => response.data.map(function(item) {
+            return {
+                id: item.id,
+                text: item.name,
+            }
+        })
+      }));
+
+      $('#delegationPositionCategory').change(function(){
+        $('#delegationPosition').select2(data_select2({
+          placeholder: 'Select',
+          url: apiUrl + '/3dc0984f96abc8947f046c225c87e47e' + (orgverid != null ? '/' + orgverid : '') + '/0/' + $(this).val() + '/0/1', // GetPosition
+          callback: (response) => response.data.map(function(item) {
+            return {
+                id: item.positionid,
+                text: item.name,
+                worklocationname: item.worklocationname
+            }
+          })
+        }));
+      });
+
+      $('#delegationPosition').change(function(){
+        $('#delegationWorkLocationName').val($(this).select2("data")[0].worklocationname);
+      });
 
     // ========== form ajax submit ==========
     function initEvidenceForm(formId, modalId) {
@@ -289,6 +329,76 @@
     initEvidenceForm("formStructuralEvidence", "structuralEvidenceModal");
     initPositionForm("formStructural", baseUrl + "/struktur-organisasi/kelola-posisi");
 
+    // Untuk Delegation
+    // $('#formDelegation').on('submit', function(e){
+    //   e.preventDefault();
+
+    //   let formData = $(this).serialize();
+    //   showLoading();
+
+    //   $.get(apiUrl + '/dc7f49463e40fc35a72fc6b606afa206/0/' + selectedUsrId, function (response) {
+    //     let activePosition = response.data.find(item =>
+    //       item.homebasestatus == homebaseStatus && item.activestatus == 1
+    //     );
+
+    //     if (activePosition) {
+    //       hideLoading();
+    //       let currentPositionHistoryName = activePosition.positionname;
+    //       let currentPositionHistoryId   = activePosition.positionhistoryid;
+
+    //       Swal.fire({
+    //         position: "center",
+    //         icon: "question",
+    //         title: "{{ lang('Confirmation') }}",
+    //         text: "{{ lang('This employee currently has an active position:') }} "
+    //               + currentPositionHistoryName
+    //               + "{{ lang('. If you proceed, the position') }} '"
+    //               + currentPositionHistoryName
+    //               + "'{{ lang(' will be deactivated.') }}",
+    //         showConfirmButton: true,
+    //         showCancelButton: false,
+    //         confirmButtonText: "{{ lang('OK') }}",
+    //         allowOutsideClick: false,
+    //         confirmButtonColor: "#007bff"
+    //       }).then((result) => {
+    //         if (result.isConfirmed) {
+    //           showLoading();
+    //           $.post(apiUrl + '/2a6c9948e4750924c0f8b37063f5b81d', {
+    //             positionhistoryid: currentPositionHistoryId,
+    //             enddate: new Date().toISOString().slice(0, 10),
+    //             activestatus: 0
+    //           }).done(() => {
+    //             createDelegation(formData, baseUrl + '/struktur-organisasi/kelola-posisi');
+    //           }).fail(() => hideLoading());
+    //         }
+    //       });
+    //     } else {
+    //       createDelegation(formData, baseUrl + '/struktur-organisasi/kelola-posisi');
+    //     }
+    //   }).fail(() => hideLoading());
+    // });
+
+    // function createDelegation(data, redirectUrl) {
+    //   $.post(apiUrl + '/8156e5d87e6526ec96b2f15fc1881917', data).done(function (response) {
+    //     hideLoading();
+    //     let positionHistoryId = response.positionhistoryid;
+
+    //     if (window.docId) {
+    //       $.post(apiUrl + '/fe2c95096b1913e64661a5add605dd70', {
+    //         positionhistoryid: positionHistoryId,
+    //         docid: window.docId
+    //       }).always(hideLoading);
+    //     }
+
+    //     Swal.fire({
+    //       icon: "success",
+    //       title: "{{ lang('Saved!') }}",
+    //       text: response.message,
+    //     }).then(() => {
+    //       window.location.href = redirectUrl;
+    //     });
+    //   });
+    // }
   });
 </script>
 @endsection
@@ -405,7 +515,7 @@
             </div>
             <div class="mb-3 d-flex justify-content-between">
               <label class="form-label align-content-center">{{ lang('Evidence Upload') }}</label>
-              <button class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#homebaseEvidanceModal" type="button">{{ lang('Add File') }}</button>
+              <button class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#homebaseEvidenceModal" type="button">{{ lang('Add File') }}</button>
             </div>
             <div class="text-center">
               <button class="btn btn-sm btn-success" type="submit">{{ lang('Save') }}</button>
@@ -460,7 +570,42 @@
         </div>
         {{-- DELEGATION --}}
         <div class="tab-pane fade" id="delegation" role="tabpanel">
-          @include('content.employment-position.navs.delegation')
+          <form id="formDelegation" method="post">
+            @csrf
+            <div class="mb-3">
+              <label class="form-label">{{ lang('Delegation Type') }} <span class="text-danger">*</span></label>
+              <select class="form-select" id="delegationPositionType" name="positiontypeid"></select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">{{ lang('Position Category') }} <span class="text-danger">*</span></label>
+              <select class="form-select" id="delegationPositionCategory"></select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">{{ lang('Position') }} <span class="text-danger">*</span></label>
+              <select class="form-select" id="delegationPosition" name="positionid"></select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">{{ lang('Work Location') }}</label>
+              <input class="form-control" type="text" id="delegationWorkLocationName" disabled>
+            </div>
+            <div class="d-inline-flex">
+              <div class="mb-3 me-4">
+                <label class="form-label">{{ lang('Start Date') }} <span class="text-danger">*</span></label>
+                <input class="form-control" type="date" name="startdate" id="delegationStartdate">
+              </div>
+              <div class="mb-3">
+                <label class="form-label">{{ lang('End Date') }}</label>
+                <input class="form-control" type="date" name="enddate" id="delegationEnddate">
+              </div>
+            </div>
+            <div class="mb-3 d-flex justify-content-between">
+              <label class="form-label align-content-center">{{ lang('Evidence Upload') }}</label>
+              <button class="btn btn-sm btn-success" id="evidance-delegation-btn" data-bs-toggle="modal" data-bs-target="#delegationEvidanceModal" type="button">add file</button>
+            </div>
+            <div class="text-center">
+              <button class="btn btn-sm btn-success disabled" id="btn-add-delegation" type="submit">{{ lang('Save') }}</button>
+            </div>
+          </form>
         </div>
       </div>
     </div>
@@ -490,7 +635,7 @@
                 </div>
                 <div class="mb-3">
                   <label class="form-label">{{ lang('Evidence Type') }} <span class="text-danger">*</span></label>
-                  <select class="form-select" name="docsubtypemappingid" id="homebaseEvidanceType"></select>
+                  <select class="form-select" name="docsubtypemappingid" id="homebaseEvidenceType"></select>
                 </div>
               </div>
               <div class="col-md-6">
