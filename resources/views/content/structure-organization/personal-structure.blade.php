@@ -33,6 +33,9 @@
   const employeeIdentity = response.employment_status_history.employee_identify_number;
   let dt_homebase;
   let dt_structural;
+  let dt_functional_academic;
+  let dt_functional_position;
+  let dt_delegation;
   let months = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 
   function showLoading() {
@@ -58,13 +61,31 @@
     return $.getJSON(url);
   }
 
+  function fetchEmpFunctionalHistory() {
+    let url = apiUrl + '/employee-functional-history?include=functionalCategory,functionalType,functional&filters[academic_status]=0&&employeeidentitynumber=' + employeeIdentity; // getEmployeeFunctionalHistory
+    return $.getJSON(url);
+  }
+
+  function fetchEmpAcademicFuncHistory() {
+    let url = apiUrl + '/employee-functional-history?include=functionalCategory&filters[academic_status]=1&&employeeidentitynumber=' + employeeIdentity; // getEmployeeFunctionalHistory
+    return $.getJSON(url);
+  }
+
+  function fetchEmpDelegationHistory() {
+    let url = apiUrl + '/2200e114e171737b3588a912a77db23d/0/' + employeeIdentity; // GetPositionDelegationHistory
+    return $.getJSON(url);
+  }
+
   function initEmployeePage(){
     showLoading();
 
     Promise.allSettled([
       fetchEmp(),
       fetchEmpPosHistory(),
-      fetchEmpStructHistory()
+      fetchEmpStructHistory(),
+      fetchEmpFunctionalHistory(),
+      fetchEmpAcademicFuncHistory(),
+      fetchEmpDelegationHistory()
     ]).then(results => {
       if (results[0].status === 'fulfilled') {
         renderEmployee(results[0].value.Data[0]);
@@ -81,10 +102,272 @@
       } else {
         console.warn('Riwayat struktur gagal diambil:', results[2].reason);
       }
+      if (results[3].status === 'fulfilled') {
+        renderFunctionalHistory(results[3].value.data);
+      } else {
+        console.warn('Riwayat fungsional gagal diambil:', results[3].reason);
+      }
+      if (results[4].status === 'fulfilled') {
+        renderAcademicFunctionalHistory(results[4].value.data);
+      } else {
+        console.warn('Riwayat akademik gagal diambil:', results[4].reason);
+      }
+      if (results[5].status === 'fulfilled') {
+        renderDelegationHistory(results[5].value.data);
+      } else {
+        console.warn('Riwayat delegasi gagal diambil:', results[5].reason);
+      }
     }).finally(() => {
       hideLoading();
     });
   }
+
+  // Inisialisasi DataTable dengan konfigurasi dinamis
+  function initDataTable(selector, data) {
+    // Mapping urutan per tabel
+    const defaultOrderMap = {
+      '#positionHistory': [[0, 'asc']],
+      '#structuralHistory': [[0, 'asc']],
+      '#functionalAcademicHistory': [[0, 'asc']],
+      '#functionalPositionHistory': [[0, 'asc']],
+    };
+
+    // Mapping kolom per tabel
+    const columnMap = {
+      '#positionHistory': [
+        { data: null, title: 'No', orderable: true, render: (d, t, r, m) => m.row + 1 },
+        { data: 'positionname', title: '{{ lang("Position") }}', render: d => d || '-' },
+        { data: 'worklocationname', title: '{{ lang("Work Location") }}', render: d => d || '-' },
+        {
+          data: null,
+          title: '{{ lang("Work Start Date") }}',
+          render: (d, t, r) => {
+            const fmt = d => {
+              if (!d) return '';
+              const [y, m, day] = (d + '').split('-');
+              return `${parseInt(day)} ${months[parseInt(m) - 1]} ${y}`;
+            };
+            let start = fmt(r.positionstartdate);
+            let end = fmt(r.positionenddate);
+            return start && end ? `${start} - ${end}` : start || '';
+          }
+        },
+        {
+          data: 'positionhistoryactivestatus',
+          title: '{{ lang("Active Status") }}',
+          className: 'text-center',
+          render: d =>
+            d == 1
+              ? '<span class="badge bg-success">Active</span>'
+              : '<span class="badge bg-danger">Non Active</span>'
+        },
+        {
+          data: null,
+          title: '{{ lang("Action") }}',
+          orderable: false,
+          render: (d, t, r) => {
+            const json = JSON.stringify(r).replace(/'/g, '&#39;');
+            return `<button type="button" class="btn btn-detail-position" data-json='${json}'><i class="text-info fa-solid fa-circle-info"></i></button>`;
+          }
+        }
+      ],
+
+      '#structuralHistory': [
+        { data: null, title: 'No', orderable: true, render: (d, t, r, m) => m.row + 1 },
+        { data: 'stucturalpositionname', title: '{{ lang("Position") }}', render: d => d || '-' },
+        { data: 'structuralworklocationname', title: '{{ lang("Work Location") }}', render: d => d || '-' },
+        {
+          data: null,
+          title: '{{ lang("Work Start Date") }}',
+          render: (d, t, r) => {
+            const fmt = d => {
+              if (!d) return '';
+              const [y, m, day] = (d + '').split('-');
+              return `${parseInt(day)} ${months[parseInt(m) - 1]} ${y}`;
+            };
+            let start = fmt(r.structuralpositionstartdate);
+            let end = fmt(r.structuralpositionenddate);
+            return start && end ? `${start} - ${end}` : start || '';
+          }
+        },
+        {
+          data: null,
+          title: '{{ lang("Active Status") }}',
+          className: 'text-center',
+          render: (d, t, r) => {
+            const end = r.structuralpositionenddate;
+            return (!end || String(end).toLowerCase() === 'null')
+              ? '<span class="badge bg-success">Active</span>'
+              : '<span class="badge bg-danger">Non Active</span>';
+          }
+        },
+        {
+          data: null,
+          title: '{{ lang("Action") }}',
+          orderable: false,
+          render: (d, t, r) => {
+            const json = JSON.stringify(r).replace(/'/g, '&#39;');
+            return `<button type="button" class="btn btn-structural-position" data-structural_json='${json}'><i class="text-info fa-solid fa-circle-info"></i></button>`;
+          }
+        }
+      ],
+
+      '#functionalAcademicHistory' : [
+        { data: null, title: 'No', orderable: true, render: (d, t, r, m) => m.row + 1 },
+        {
+          data: 'functional_category.name',
+          title: '{{ lang("Category") }}',
+          render: function (data, type, row) {
+            return row.functional_category ? row.functional_category.name : '-';
+          }
+        },
+        {
+          data: null,
+          title: '{{ lang("Start Date") }}',
+          render: (d, t, r) => {
+            if (!r.start_date) return '-';
+            const [y, m, day] = (r.start_date + '').split('-');
+            return `${parseInt(day)} ${months[parseInt(m) - 1]} ${y}`;
+          }
+        },
+        {
+          data: null,
+          title: '{{ lang("End Date") }}',
+          render: (d, t, r) => {
+            if (!r.end_date) return '-';
+            const [y, m, day] = (r.end_date + '').split('-');
+            return `${parseInt(day)} ${months[parseInt(m) - 1]} ${y}`;
+          }
+        },
+        {
+          data: null,
+          title: '{{ lang("Active Status") }}',
+          className: 'text-center',
+          render: (d, t, r) => {
+            const status = r.active_status;
+            return (status === 1 || status === '1')
+              ? '<span class="badge bg-success">active</span>'
+              : '<span class="badge bg-danger">Non Active</span>';
+          }
+        },
+        {
+          data: null,
+          title: '{{ lang("Action") }}',
+          orderable: false,
+          render: (d, t, r) => {
+            const json = JSON.stringify(r).replace(/'/g, '&#39;');
+            return `<button type="button" class="btn btn-structural-position" data-academic_json='${json}'><i class="text-info fa-solid fa-circle-info"></i></button>`;
+          }
+        }
+      ],
+
+      '#functionalPositionHistory' : [
+        { data: null, title: 'No', orderable: true, render: (d, t, r, m) => m.row + 1 },
+        {
+          data: 'functional_type.name',
+          title: '{{ lang("Type") }}',
+          render: function (data, type, row) {
+            return row.functional_type ? row.functional_type.name : '-';
+          }
+        },
+        {
+          data: 'functional_category.name',
+          title: '{{ lang("Category") }}',
+          render: function (data, type, row) {
+            return row.functional_category ? row.functional_category.name : '-';
+          }
+        },
+        {
+          data: 'functional.name',
+          title: '{{ lang("Functional") }}',
+          render: function (data, type, row) {
+            return row.functional ? row.functional.name : '-';
+          }
+        },
+        {
+          data: null,
+          title: '{{ lang("Start Date") }}',
+          render: (d, t, r) => {
+            if (!r.start_date) return '-';
+            const [y, m, day] = (r.start_date + '').split('-');
+            return `${parseInt(day)} ${months[parseInt(m) - 1]} ${y}`;
+          }
+        },
+        {
+          data: null,
+          title: '{{ lang("End Date") }}',
+          render: (d, t, r) => {
+            if (!r.end_date) return '-';
+            const [y, m, day] = (r.end_date + '').split('-');
+            return `${parseInt(day)} ${months[parseInt(m) - 1]} ${y}`;
+          }
+        },
+        {
+          data: null,
+          title: '{{ lang("Active Status") }}',
+          className: 'text-center',
+          render: (d, t, r) => {
+            const status = r.active_status;
+            return (status === 1 || status === '1')
+              ? '<span class="badge bg-success">active</span>'
+              : '<span class="badge bg-danger">Non Active</span>';
+          }
+        },
+        {
+          data: null,
+          title: '{{ lang("Action") }}',
+          orderable: false,
+          render: (d, t, r) => {
+            const json = JSON.stringify(r).replace(/'/g, '&#39;');
+            return `<button type="button" class="btn btn-structural-position" data-academic_json='${json}'><i class="text-info fa-solid fa-circle-info"></i></button>`;
+          }
+        }
+      ]
+    };
+
+    const order = defaultOrderMap[selector] || [[0, 'asc']];
+    const columns = columnMap[selector] || [];
+
+    // Inisialisasi DataTable
+    if (!$.fn.DataTable.isDataTable(selector)) {
+      return $(selector).DataTable({
+        autoWidth: true,
+        data: data,
+        columns: columns,
+        order: order,
+        dom: '<<"head-label text-center"><"dt-action-buttons text-end pt-3 pt-md-0">><"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6 d-flex justify-content-center justify-content-md-end"f>>t<"row"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
+        displayLength: 10,
+        lengthMenu: [10, 25, 50, 75, 100],
+        responsive: {
+          details: {
+            display: $.fn.dataTable.Responsive.display.modal({
+              header: function (row) {
+                const data = row.data();
+                return 'Details of ' + (data['fullname'] ?? '');
+              }
+            }),
+            type: 'column',
+            renderer: function (api, rowIdx, columns) {
+              const data = $.map(columns, function (col) {
+                return col.title !== ''
+                  ? `<tr data-dt-row="${col.rowIndex}" data-dt-column="${col.columnIndex}">
+                      <td>${col.title}:</td>
+                      <td>${col.data}</td>
+                    </tr>`
+                  : '';
+              }).join('');
+              return data ? $('<table class="table"/><tbody />').append(data) : false;
+            }
+          }
+        }
+      });
+    } else {
+      const dt = $(selector).DataTable();
+      dt.clear().rows.add(data).draw();
+      return dt;
+    }
+  }
+
 
   function renderEmployee(e){
     let $output;
@@ -118,209 +401,43 @@
   }
 
   function renderPositionHistory(p){
-    if (!dt_homebase) {
-      dt_homebase = $('#positionHistory').DataTable({
-        autoWidth: true,
-        data: p,
-        columns: [
-          {
-            data: null,
-            title: 'No',
-            orderable: false,
-            render: function (data, type, row, meta) {
-              return meta.row + 1;
-            }
-          },
-          {
-            data: 'positionname',
-            title: `{{ lang('Position') }}`,
-            render: function (data) {
-              return data ? data : '-';
-            }
-          },
-          {
-            data: 'worklocationname',
-            title: `{{ lang('Work Location') }}`,
-            render: function (data) {
-              return data ? data : '-';
-            }
-          },
-          {
-            data: null,
-            title: `{{ lang('Work Start Date') }}`,
-            render: function (data, type, row) {
-              function fmt(d) {
-                if (!d) return '';
-                let s = (d + '').split(' ')[0];
-                let parts = s.split('-');
-                if (parts.length < 3) return '';
-                let y = parts[0], m = parseInt(parts[1], 10), day = parseInt(parts[2], 10);
-                return day + ' ' + months[m - 1] + ' ' + y;
-              }
-              let start = fmt(row.positionstartdate);
-              let end = fmt(row.positionenddate);
-              if (start && end) return start + ' - ' + end;
-              if (start) return start;
-              return '';
-            }
-          },
-          {
-            data: 'positionhistoryactivestatus',
-            title: `{{ lang('Active Status') }}`,
-            className: 'text-center',
-            render: function (data) {
-              return data == 1 ? '<span class="badge bg-success">Active</span>' : '<span class="badge bg-danger">Non Active</span>';
-            }
-          },
-          {
-            data: null,
-            title: `{{ lang('Action') }}`,
-            orderable: false,
-            render: function (data, type, row) {
-              let json = JSON.stringify(row).replace(/'/g, "&#39;");
-              return '<button type="button" class="btn btn-detail-position" data-json=\'' + json + '\'><i class="text-info fa-solid fa-circle-info"></i></button>';
-            }
-          }
-        ],
-        order: [[3, 'desc']],
-        dom: '<<"head-label text-center"><"dt-action-buttons text-end pt-3 pt-md-0">><"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6 d-flex justify-content-center justify-content-md-end"f>>t<"row"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
-        displayLength: 10,
-        lengthMenu: [10, 25, 50, 75, 100],
-        responsive: {
-          details: {
-            display: $.fn.dataTable.Responsive.display.modal({
-              header: function (row) {
-                var data = row.data();
-                return 'Details of ' + data['fullname'];
-              }
-            }),
-            type: 'column',
-            renderer: function (api, rowIdx, columns) {
-              var data = $.map(columns, function (col) {
-                return col.title !== '' ?
-                  '<tr data-dt-row="' + col.rowIndex + '" data-dt-column="' + col.columnIndex + '">' +
-                    '<td>' + col.title + ':</td>' +
-                    '<td>' + col.data + '</td>' +
-                  '</tr>' : '';
-              }).join('');
-              return data ? $('<table class="table"/><tbody />').append(data) : false;
-            }
-          }
-        }
-      });
-    } else {
-      dt_homebase.clear().rows.add(p).draw();
-    }
+    console.log('Position History:', p);
+    let dt_homebase = initDataTable('#positionHistory', p);
   }
 
   function renderStructuralHistory(s){
+    console.log('Structural History:', s);
     if (s.length > 0) {
       $('#structuralPosition').removeClass('d-none');
       let structuralPosition = s[0]
       $.get(apiUrl + '/1765f47fdeda02f2e2a42b5476b4dd1c/0/' + structuralPosition.positionid + '/' + structuralPosition.employeeidentifynumber, function(res){
         const structuralPositionData = res.data;
-        console.log(structuralPositionData);
 
-        if (!dt_structural) {
-          dt_structural = $('#structuralHistory').DataTable({
-            autoWidth: true,
-            data: structuralPositionData,
-            columns: [
-              {
-                data: null,
-                title: 'No',
-                orderable: false,
-                render: function (data, type, row, meta) {
-                  return meta.row + 1;
-                }
-              },
-              {
-                data: 'stucturalpositionname',
-                title: `{{ lang('Position') }}`,
-                render: function (data) {
-                  return data ? data : '-';
-                }
-              },
-              {
-                data: 'structuralworklocationname',
-                title: `{{ lang('Work Location') }}`,
-                render: function (data) {
-                  return data ? data : '-';
-                }
-              },
-              {
-                data: null,
-                title: `{{ lang('Work Start Date') }}`,
-                render: function (data, type, row) {
-                  function fmt(d) {
-                    if (!d) return '';
-                    let s = (d + '').split(' ')[0];
-                    let parts = s.split('-');
-                    if (parts.length < 3) return '';
-                    let y = parts[0], m = parseInt(parts[1], 10), day = parseInt(parts[2], 10);
-
-                    return day + ' ' + months[m - 1] + ' ' + y;
-                  }
-                  let start = fmt(row.structuralpositionstartdate);
-                  let end = fmt(row.structuralpositionenddate);
-                  if (start && end) return start + ' - ' + end;
-                  if (start) return start;
-                  return '';
-                }
-              },
-              {
-                data: null,
-                title: `{{ lang('Active Status') }}`,
-                className: 'text-center',
-                render: function (data, type, row) {
-                  var end = row.structuralpositionenddate;
-                  // Treat null/empty/undefined/'null' as active (no end date)
-                  if (end === null || end === undefined || end === '' || String(end).toLowerCase() === 'null') {
-                    return '<span class="badge bg-success">Active</span>';
-                  }
-                  return '<span class="badge bg-danger">Non Active</span>';
-                }
-              },
-              {
-                data: null,
-                title: `{{ lang('Action') }}`,
-                orderable: false,
-                render: function (data, type, row) {
-                  let json = JSON.stringify(row).replace(/'/g, "&#39;");
-                  return '<button type="button" class="btn btn-structural-position" data-structural_json=\'' + json + '\'><i class="text-info fa-solid fa-circle-info"></i></button>';
-                }
-              }
-            ],
-            order: [[3, 'desc']],
-            dom: '<<"head-label text-center"><"dt-action-buttons text-end pt-3 pt-md-0">><"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6 d-flex justify-content-center justify-content-md-end"f>>t<"row"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
-            displayLength: 10,
-            lengthMenu: [10, 25, 50, 75, 100],
-            responsive: {
-              details: {
-                display: $.fn.dataTable.Responsive.display.modal({
-                  header: function (row) {
-                    var data = row.data();
-                    return 'Details of ' + data['fullname'];
-                  }
-                }),
-                type: 'column',
-                renderer: function (api, rowIdx, columns) {
-                  var data = $.map(columns, function (col) {
-                    return col.title !== '' ?
-                      '<tr data-dt-row="' + col.rowIndex + '" data-dt-column="' + col.columnIndex + '">' +
-                        '<td>' + col.title + ':</td>' +
-                        '<td>' + col.data + '</td>' +
-                      '</tr>' : '';
-                  }).join('');
-                  return data ? $('<table class="table"/><tbody />').append(data) : false;
-                }
-              }
-            }
-          });
-        } else {
-          dt_structural.clear().rows.add(s).draw();
-        }
+        let dt_structural = initDataTable('#structuralHistory', structuralPositionData);
       });
+    }
+  }
+
+  function renderAcademicFunctionalHistory(fa){
+    console.log('Academic Functional History:', fa);
+    if (fa.length > 0) {
+      $('#functionalAcademic').removeClass('d-none');
+      let dt_functional_academic = initDataTable('#functionalAcademicHistory', fa);
+    }
+  }
+
+  function renderFunctionalHistory(f){
+    console.log('Functional History:', f);
+    if (f.length > 0) {
+      $('#functionalPosition').removeClass('d-none');
+      let dt_functional_position = initDataTable('#functionalPositionHistory', f);
+    }
+  }
+
+  function renderDelegationHistory(d){
+    console.log('Delegation History:', d);
+    if (d.length > 0) {
+      $('#delegationPosition').removeClass('d-none');
     }
   }
 
@@ -445,6 +562,15 @@
         <li class="nav-item d-none" id="structuralPosition">
           <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#structural-position">{{ lang('Structural') }}</button>
         </li>
+        <li class="nav-item d-none" id="functionalAcademic">
+          <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#functional-academic">{{ lang('Functional Academic') }}</button>
+        </li>
+        <li class="nav-item d-none" id="functionalPosition">
+          <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#functional-position">{{ lang('Functional') }}</button>
+        </li>
+        <li class="nav-item d-none" id="delegationPosition">
+          <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#delegation-position">{{ lang('Delegation') }}</button>
+        </li>
       </ul>
       <div class="tab-content">
         <div class="tab-pane fade show active" id="employee-position" role="tabpanel">
@@ -463,11 +589,34 @@
             </table>
           </div>
         </div>
+        <div class="tab-pane fade" id="functional-academic" role="tabpanel">
+          <div class="card-datatable table-responsive pt-0">
+            <table class="table table-bordered" id="functionalAcademicHistory">
+              <thead class="table-maritime">
+              </thead>
+            </table>
+          </div>
+        </div>
+        <div class="tab-pane fade" id="functional-position" role="tabpanel">
+          <div class="card-datatable table-responsive pt-0">
+            <table class="table table-bordered" id="functionalPositionHistory">
+              <thead class="table-maritime">
+              </thead>
+            </table>
+          </div>
+        </div>
+        <div class="tab-pane fade" id="delegation-position" role="tabpanel">
+          <div class="card-datatable table-responsive pt-0">
+            <table class="table table-bordered" id="delegationPositionHistory">
+              <thead class="table-maritime">
+              </thead>
+            </table>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 </div>
-
 
 <div class="modal fade" id="detailPositionModal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-lg">
