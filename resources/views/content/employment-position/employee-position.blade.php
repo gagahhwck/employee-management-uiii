@@ -76,7 +76,7 @@
                   return d && !isNaN(d.getTime()) ? d.getDate() + ' ' + months[d.getMonth()] + ' ' + d.getFullYear() : data;
                 }},
                 { title: `{{ lang('Actions')}}`, data: null, render: function(data, type, row) {
-                   let detail = baseUrl + '/struktur-organisasi/kelola-posisi/lihat-data-pegawai/' + row.userid;
+                   let detail = baseUrl + '/struktur-organisasi/kelola-posisi/kelola-data-pegawai/' + row.userid;
                     return `
                       <a class="btn" href="${detail}"><i class="text-warning fa-solid fa-pen-to-square"></i></a>
                     `;

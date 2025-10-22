@@ -52,12 +52,12 @@
   }
 
   function fetchEmpPosHistory() {
-    let url = apiUrl + '/54a1ed72613fe023c6d66921ee66844f/1/' + employeeIdentity; // GetEmployeePositionHistory
+    let url = apiUrl + '/54a1ed72613fe023c6d66921ee66844f/0/' + employeeIdentity; // GetEmployeePositionHistory
     return $.getJSON(url);
   }
 
   function fetchEmpStructHistory() {
-    let url = apiUrl + '/6e781bd7d06b69fc53882b577b57c8bb/' + employeeIdentity + '/1/1'; // GetStructuralPositionHistory
+    let url = apiUrl + '/6e781bd7d06b69fc53882b577b57c8bb/' + employeeIdentity; // GetStructuralPositionHistory
     return $.getJSON(url);
   }
 

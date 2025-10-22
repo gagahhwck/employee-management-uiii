@@ -38,19 +38,6 @@ class EmploymentPositionController extends Controller
 
     public function edit($userid)
     {
-      $orgverid = json_decode(http_request('get', '/4c76e10c981326a6fa92231afd15d068/0/1'))->data;
-      $orgverid = isset($orgverid[0]) ? $orgverid[0] : null;
-      $data = json_decode(http_request('get', '/employees/'.$userid, array_merge(['include' => 'employment_status_history.employment_status,position_history.position.work_location,position_history.position.position_category,position_structural_history.position.work_location,position_structural_history.position.position_category,position_delegation_history.position.position_category,position_delegation_history.position.work_location,position_delegation_history.position_type,position_functional_history.position,position_functional_history.functional,position_functional_history.functionalCategory,position_functional_history.functionalType,position_academic_history.position,position_academic_history.functional,position_academic_history.functional,position_academic_history.functionalCategory,position_academic_history.functionalType'], request()->all())))->data;
-      $position = $data->position_history;
-      $position_category = isset($position->position) ? $position->position->position_category : '';
-      $structural = $data->position_structural_history;
-      $delegation = $data->position_delegation_history;
-      $functional = $data->position_functional_history;
-      $functional_academic = $data->position_academic_history;
-      $employment_status = $data->employment_status_history;
-      $position_document = $position ? json_decode(http_request('get', '/adeed74755a2e3adb6589e6c96e656d2/0/'. $position->id . '/0/'. $userid))->data : null;
-      $structural_document = $structural ? json_decode(http_request('get', '/adeed74755a2e3adb6589e6c96e656d2/0/'. $structural->id . '/0/'. $userid))->data : null;
-      $delegation_document = $delegation ? json_decode(http_request('get', '/adeed74755a2e3adb6589e6c96e656d2/0/'. $delegation->id . '/0/'. $userid))->data : null;
-      return view('content.employment-position.edit-employee-position', compact('orgverid','data', 'position','position_category', 'structural', 'delegation', 'functional', 'functional_academic', 'employment_status', 'position_document', 'structural_document', 'delegation_document'));
+      return view('content.employment-position.edit-employee-position', compact('userid'));
     }
 }

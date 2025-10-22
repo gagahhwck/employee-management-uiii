@@ -1,0 +1,547 @@
+<script>
+  $(document).ready(function(){
+    const userid = @json($userid);
+    const months = {
+      'januari': 1, 'februari': 2, 'maret': 3, 'april': 4, 'mei': 5, 'juni': 6,
+      'juli': 7, 'agustus': 8, 'september': 9, 'oktober': 10, 'november': 11, 'desember': 12,
+      'january': 1, 'february': 2, 'march': 3, 'april': 4, 'may': 5, 'june': 6,
+      'july': 7, 'august': 8, 'september': 9, 'october': 10, 'november': 11, 'december': 12,
+      'apr': 4
+    };
+    let orgverid = null;
+
+    function showLoading() {
+      $('#loadingOverlay').fadeIn(200);
+    }
+
+    function hideLoading() {
+      $('#loadingOverlay').fadeOut(200);
+    }
+
+    function fetchOrgVerId() {
+      return new Promise((resolve, reject) => {
+        $.get(apiUrl + '/4c76e10c981326a6fa92231afd15d068/0/1', function(response) { // GetOrganizationalStructureVersion
+          orgverid = response.data[0].orgverid;
+          resolve(orgverid);
+        }).fail(function() {
+          reject('Failed to fetch SOTK Versions');
+        });
+      });
+    }
+
+    showLoading();
+    fetchOrgVerId().then(id => {
+      $.get(apiUrl + '/1353810d1a39470bf97548c0999801d0/' + userid, function(response){ // GetEmployeeActive
+        const employee = response.data[0];
+        console.log('Employee: ', employee);
+        $('#employee').val(employee.fullname);
+        if (employee.structuralworklocationid) {
+          $('#structural-position').val(employee.stucturalpositionname);
+          $('#employee-list').removeClass('col-md-12');
+          $('.structural-position').removeClass('d-none');
+        } else {
+          $('#employee-list').addClass('col-md-12');
+          $('.structural-position').addClass('d-none');
+        }
+        $('#employee-nrp').val(employee.identifynumber);
+        $('#employee-position').val(employee.positionname);
+        $('#employee-classification').val(employee.employmentstatusname);
+        $('#employee-work-location').val(employee.worklocationname);
+        $('#employeePositionHistory').attr('href', baseUrl + '/struktur-organisasi/kelola-posisi/sotk-pegawai/' + userid);
+        // ====================== HOMEBASE POSITION =====================
+        if (employee.positionhistoryactivestatus == '1') {
+          $('.expanded-card-trigger').removeClass('d-none');
+          $.get(apiUrl + '/3dc0984f96abc8947f046c225c87e47e/' + orgverid + '/' + employee.worklocationid + '/0/' + employee.positionid)
+            .done(function (homebaseResponse) {
+              const homebasePosition = homebaseResponse.data[0];
+              const getCategory = $.get(apiUrl + '/d707940521a9c64579d7c70d7bf5089b/' + homebasePosition.category + '/1');
+              const getDocuments = $.get(apiUrl + '/adeed74755a2e3adb6589e6c96e656d2/0/' + employee.positionhistoryid);
+
+              $.when(getCategory, getDocuments).done(function (categoryResponse, documentResponse) {
+                const positionCategory = categoryResponse[0].data[0];
+                const documents = documentResponse[0].data;
+
+                if ($('#homebasePositionCategory option[value="' + positionCategory.id + '"]').length === 0) {
+                  $('#homebasePositionCategory').append(
+                    new Option(positionCategory.name, positionCategory.id, true, true)
+                  );
+                }
+                loadHomebasePosition(positionCategory.id);
+                $('#homebasePosition')
+                  .append(new Option(homebasePosition.name, homebasePosition.positionid, true, true))
+                  .trigger('change');
+                $('#homebaseWorkLocationName').val(homebasePosition.worklocationname);
+                $('#homebaseStartdate').val(homebasePosition.startdate);
+
+                $('#homebaseDocuments').empty();
+                documents.forEach(homebaseDoc => {
+                  const docData = encodeURIComponent(JSON.stringify(homebaseDoc));
+                  $('#homebaseDocuments').append(`
+                    <div class="card me-2 mb-2 position-relative" style="width: 12rem;">
+                      <div class="card-body">
+                        <h6 class="card-title mb-2">
+                          <a href="${homebaseDoc.docurl}" class="text-decoration-none text-primary" data-fancybox>
+                            ${homebaseDoc.docsubtypename || 'Evidence Document'}
+                          </a>
+                        </h6>
+                        <div class="mt-2 text-end">
+                          <button type="button" class="btn btn-sm btn-warning btn-edit-homebase-doc"
+                            data-doc="${docData}">
+                            <i class="fa fa-edit"></i>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  `);
+                });
+
+                $(document).on('click', '.btn-edit-homebase-doc', function (e) {
+                  e.preventDefault();
+                  e.stopPropagation();
+
+                  try {
+                    const homebaseDoc = JSON.parse(decodeURIComponent($(this).attr('data-doc')));
+
+                    $('.homebase-title').text(`{{ lang('Edit Homebase Evidence')}}`);
+                    $('#homebaseEvidanceTitle').val(homebaseDoc.docname || '');
+                    $('#homebaseEvidanceNumber').val(homebaseDoc.docnumber || '');
+                    try {
+                      $('#homebaseEvidenceType').append(new Option(homebaseDoc.docsubtypename || '', homebaseDoc.docsubtypemappingid || '', true, true)).trigger('change');
+                    } catch (e) {
+                      $('#homebaseEvidenceType').val(homebaseDoc.docsubtypemappingid || '');
+                    }
+                    const rawDate = homebaseDoc.docstartdate || homebaseDoc.startdate || '';
+
+                    function toISODate(input) {
+                      if (!input) return '';
+                      if (typeof input === 'number' || /^\d+$/.test(String(input))) {
+                        const d = new Date(Number(input));
+                        if (!isNaN(d)) return d.toISOString().slice(0, 10);
+                      }
+                      const s = String(input).trim();
+                      if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+
+                      const m = s.toLowerCase().match(/(\d{1,2})\s+([a-z\u00C0-\u017F]+)\s+(\d{4})/);
+                      if (m) {
+                        const day = parseInt(m[1], 10);
+                        const monName = m[2];
+                        const year = parseInt(m[3], 10);
+                        const mon = months[monName] || parseInt(monName, 10);
+                        if (mon && !isNaN(day) && !isNaN(year)) {
+                          const mm = String(mon).padStart(2, '0');
+                          const dd = String(day).padStart(2, '0');
+                          return `${year}-${mm}-${dd}`;
+                        }
+                      }
+                      // fallback to Date parsing
+                      const d = new Date(s);
+                      if (!isNaN(d)) return d.toISOString().slice(0, 10);
+                      return '';
+                    }
+                    $('#homebaseEvidanceDate').val(toISODate(rawDate));
+                    $('#homebaseEvidanceDesc').val(homebaseDoc.docdesc || '');
+                    if (homebaseDoc.docurl) {
+                      $('#homebaseEvidence').attr('href', homebaseDoc.docurl).removeClass('d-none');
+                    } else {
+                      $('#homebaseEvidence').addClass('d-none').attr('href', '');
+                    }
+                    $('#formHomebaseEvidence').data('doc-id', homebaseDoc.docid);
+                    new bootstrap.Modal(document.getElementById('homebaseEvidenceModal')).show();
+                  } catch (err) {
+                    console.error('Failed to open edit modal', err);
+                  }
+                });
+              }).fail(function () {
+                console.error('Failed to fetch category or documents');
+              }).always(function () {
+                hideLoading();
+              });
+            })
+            .fail(function () {
+              hideLoading();
+              console.error('Failed to fetch Homebase Position');
+            });
+          // ====================== STRUCTURAL POSITION =====================
+          if (employee.structuralworklocationid) {
+            $('.structure-option-2').addClass('d-none');
+            $('.structure-option-1').removeClass('d-none');
+            $.get(apiUrl + '/dc7f49463e40fc35a72fc6b606afa206/2/' + employee.userid, function(structuralResponse){
+              const structuralPosition = structuralResponse.data[0];
+              console.log('Structural Position:', structuralPosition);
+              const getStructuralCategory = $.get(apiUrl + '/d707940521a9c64579d7c70d7bf5089b/' + structuralPosition.category + '/1');
+              const getStructuralDocuments = $.get(apiUrl + '/adeed74755a2e3adb6589e6c96e656d2/0/' + structuralPosition.positionhistoryid);
+
+              $.when(getStructuralCategory, getStructuralDocuments).done(function (categoryResponse, documentResponse) {
+                const structuralCategory = categoryResponse[0].data[0];
+                const structuralDocuments = documentResponse[0].data;
+
+                if ($('#structuralPositionCategory option[value="' + structuralCategory.id + '"]').length === 0) {
+                  $('#structuralPositionCategory').append(
+                    new Option(structuralCategory.name, structuralCategory.id, true, true)
+                  );
+                }
+                loadStructuralPosition(structuralCategory.id);
+                $('#structuralPosition').append(new Option(structuralPosition.positionname, structuralPosition.positionid, true, true)).trigger('change');
+                $('#structuralWorkLocationName').val(structuralPosition.worklocationname);
+                (function() {
+                  const structuralRawDate = structuralPosition.positionhistorystartdate || '';
+
+                  function toISODate(input) {
+                  if (!input) return '';
+                  if (typeof input === 'number' || /^\d+$/.test(String(input))) {
+                    const d = new Date(Number(input));
+                    if (!isNaN(d)) return d.toISOString().slice(0, 10);
+                  }
+                  const s = String(input).trim();
+                  if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+
+                  const m = s.toLowerCase().match(/(\d{1,2})\s+([a-z\u00C0-\u017F]+)\s+(\d{4})/);
+                  if (m) {
+                    const day = parseInt(m[1], 10);
+                    const monName = m[2];
+                    const year = parseInt(m[3], 10);
+                    const mon = months[monName] || parseInt(monName, 10);
+                    if (mon && !isNaN(day) && !isNaN(year)) {
+                    const mm = String(mon).padStart(2, '0');
+                    const dd = String(day).padStart(2, '0');
+                    return `${year}-${mm}-${dd}`;
+                    }
+                  }
+
+                  const d = new Date(s);
+                  if (!isNaN(d)) return d.toISOString().slice(0, 10);
+                  return '';
+                  }
+
+                  $('#structuralStartdate').val(toISODate(structuralRawDate));
+                })();
+
+                $('#structuralDocuments').empty();
+                structuralDocuments.forEach(structuralDoc => {
+                  const StructuraldocData = encodeURIComponent(JSON.stringify(structuralDoc));
+                  $('#structuralDocuments').append(`
+                    <div class="card me-2 mb-2 position-relative" style="width: 12rem;">
+                      <div class="card-body">
+                        <h6 class="card-title mb-2">
+                          <a href="${structuralDoc.docurl}" class="text-decoration-none text-primary" data-fancybox>
+                            ${structuralDoc.docsubtypename || 'Evidence Document'}
+                          </a>
+                        </h6>
+                        <div class="mt-2 text-end">
+                          <button type="button" class="btn btn-sm btn-warning btn-edit-structural-doc"
+                            data-structuraldoc="${StructuraldocData}">
+                            <i class="fa fa-edit"></i>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  `);
+                });
+
+                $(document).on('click', '.btn-edit-structural-doc', function (e) {
+                  e.preventDefault();
+                  e.stopPropagation();
+
+                  try {
+                    const structuralDoc = JSON.parse(decodeURIComponent($(this).attr('data-structuraldoc')));
+
+                    $('.title-structural').text(`{{ lang('Edit Structural Evidence')}}`);
+                    $('#structuralEvidanceTitle').val(structuralDoc.docname || '');
+                    $('#structuralEvidanceNumber').val(structuralDoc.docnumber || '');
+                    try {
+                      $('#structuralEvidenceType').append(new Option(structuralDoc.docsubtypename || '', structuralDoc.docsubtypemappingid || '', true, true)).trigger('change');
+                    } catch (e) {
+                      $('#structuralEvidenceType').val(structuralDoc.docsubtypemappingid || '');
+                    }
+                    const rawDate = structuralDoc.docstartdate || structuralDoc.startdate || '';
+
+                    function toISODate(input) {
+                      if (!input) return '';
+                      // numeric timestamp
+                      if (typeof input === 'number' || /^\d+$/.test(String(input))) {
+                        const d = new Date(Number(input));
+                        if (!isNaN(d)) return d.toISOString().slice(0, 10);
+                      }
+                      const s = String(input).trim();
+                      // already ISO-ish
+                      if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+
+                      const m = s.toLowerCase().match(/(\d{1,2})\s+([a-z\u00C0-\u017F]+)\s+(\d{4})/);
+                      if (m) {
+                        const day = parseInt(m[1], 10);
+                        const monName = m[2];
+                        const year = parseInt(m[3], 10);
+                        const mon = months[monName] || parseInt(monName, 10);
+                        if (mon && !isNaN(day) && !isNaN(year)) {
+                          const mm = String(mon).padStart(2, '0');
+                          const dd = String(day).padStart(2, '0');
+                          return `${year}-${mm}-${dd}`;
+                        }
+                      }
+
+                      // fallback to Date parsing
+                      const d = new Date(s);
+                      if (!isNaN(d)) return d.toISOString().slice(0, 10);
+                      return '';
+                    }
+
+                    $('#structuralEvidanceDate').val(toISODate(rawDate));
+                    $('#structuralEvidanceDesc').val(structuralDoc.docdesc || '');
+
+                    if (structuralDoc.docurl) {
+                      $('#structuralEvidence').attr('href', structuralDoc.docurl).removeClass('d-none');
+                    } else {
+                      $('#structuralEvidence').addClass('d-none').attr('href', '');
+                    }
+
+                    $('#formStructuralEvidence').data('doc-id', structuralDoc.docid);
+
+                    new bootstrap.Modal(document.getElementById('structuralEvidenceModal')).show();
+
+                  } catch (err) {
+                    console.error('Failed to open edit modal', err);
+                  }
+                });
+              }).fail(function () {
+                console.error('Failed to fetch category or documents');
+              }).always(function () {
+                hideLoading();
+              });
+            });
+          } else {
+            $('.structure-option-2').removeClass('d-none');
+            $('.structure-option-1').addClass('d-none');
+          }
+        }
+        // ====================== FUNCTIONAL ACADEMIC POSITION =====================
+        $.get(apiUrl + '/employee-functional-history?include=functional_document.humanresource_document&filters[academic_status]=1&employeeidentitynumber=' + employee.userid, function(functionalAcaResponse){
+          if (functionalAcaResponse.data.length > 0) {
+            const functionalAcaPosition = functionalAcaResponse.data[0];
+            $('£functionalCategoryAcademic').append(new Option(functionalAcaPosition.functionalCategory.name || '', functionalAcaPosition.functional_category_id || '', true, true)).trigger('change');
+            (function () {
+              const rawFunctionalAca = functionalAcaPosition.start_date || '';
+              const $input = $('#functionalAcStartDate');
+              const pad = (n) => String(n).padStart(2, '0');
+
+              if (!rawFunctionalAca) {
+              $input.val('');
+              return;
+              }
+
+              let dateObj = null;
+              if (typeof rawFunctionalAca === 'number' || /^\d+$/.test(String(rawFunctionalAca))) {
+              dateObj = new Date(Number(rawFunctionalAca));
+              }
+
+              // kalau formatnya "2025-10-01 00:00:00.000"
+              if (!dateObj || isNaN(dateObj)) {
+              dateObj = new Date(String(rawFunctionalAca).replace(' ', 'T'));
+              }
+
+              // fallback kalau masih gagal
+              if (isNaN(dateObj)) {
+              try {
+                const onlyDate = String(rawFunctionalAca).trim().split(' ')[0];
+                dateObj = new Date(onlyDate);
+              } catch {
+                dateObj = null;
+              }
+              }
+
+              if (dateObj && !isNaN(dateObj)) {
+              const formatted = `${dateObj.getFullYear()}-${pad(dateObj.getMonth() + 1)}-${pad(dateObj.getDate())}`;
+              $input.val(formatted);
+              } else {
+              $input.val('');
+              }
+            })();
+          } else {
+            hideLoading();
+            $('.functional-aca-option-2').removeClass('d-none');
+            $('.functional-aca-option-1').addClass('d-none');
+          }
+        });
+        // ====================== FUNCTIONAL POSITION =====================
+        $.get(apiUrl + '/employee-functional-history?include=functional_document.humanresource_document&filters[academic_status]=0&employeeidentitynumber=' + employee.userid, function(functionalResponse){
+          if (functionalResponse.data.length > 0) {
+            const functionalPosition = functionalResponse.data[0];
+            $('#functionalCategory').append(new Option(functionalPosition.functionalCategory.name || '', functionalPosition.functional_category_id || '', true, true)).trigger('change');
+            (function () {
+              const rawFunctional = functionalPosition.start_date || '';
+              const $input = $('#functionalStartDate');
+              const pad = (n) => String(n).padStart(2, '0');
+
+              if (!rawFunctional) {
+              $input.val('');
+              return;
+              }
+
+              let dateObj = null;
+              if (typeof rawFunctional === 'number' || /^\d+$/.test(String(rawFunctional))) {
+              dateObj = new Date(Number(rawFunctional));
+              }
+
+              // kalau formatnya "2025-10-01 00:00:00.000"
+              if (!dateObj || isNaN(dateObj)) {
+              dateObj = new Date(String(rawFunctional).replace(' ', 'T'));
+              }
+
+              // fallback kalau masih gagal
+              if (isNaN(dateObj)) {
+              try {
+                const onlyDate = String(rawFunctional).trim().split(' ')[0];
+                dateObj = new Date(onlyDate);
+              } catch {
+                dateObj = null;
+              }
+              }
+
+              if (dateObj && !isNaN(dateObj)) {
+              const formatted = `${dateObj.getFullYear()}-${pad(dateObj.getMonth() + 1)}-${pad(dateObj.getDate())}`;
+              $input.val(formatted);
+              } else {
+              $input.val('');
+              }
+            })();
+          } else {
+            hideLoading();
+            $('.functional-option-2').removeClass('d-none');
+            $('.functional-option-1').addClass('d-none');
+          }
+        });
+        // ====================== DELEGATION POSITION =====================
+        $.get(apiUrl + '/2200e114e171737b3588a912a77db23d/0/' + employee.userid + '/1', function(delegationResponse){
+            if (delegationResponse.data.length > 0) {
+            const delegationPosition = delegationResponse.data[0];
+            const title = (delegationPosition.positiontypename || '') + (delegationPosition.positiontypeabbreviation ? ' - ' + delegationPosition.positiontypeabbreviation : '');
+            $('#delegationPositionType').append(new Option(title, delegationPosition.delegationpositiontypeid || '', true, true)).trigger('change');
+            $('#delegationPositionCategory').append(new Option(delegationPosition.positioncategoryname || '', delegationPosition.positioncategoryid || '', true, true)).trigger('change');
+            $('#delegationPosition').append(new Option(delegationPosition.positionname || '', delegationPosition.positionid || '', true, true)).trigger('change');
+            $('#delegationWorkLocationName').val(delegationPosition.worklocationname || '');
+            (function () {
+              const raw = delegationPosition.startdate || '';
+              const $input = $('#delegationStartdate');
+              const pad = (n) => String(n).padStart(2, '0');
+
+              if (!raw) {
+                $input.val('');
+                return;
+              }
+
+              let dateObj = null;
+              if (typeof raw === 'number' || /^\d+$/.test(String(raw))) {
+                dateObj = new Date(Number(raw));
+              }
+
+              // kalau formatnya "2025-10-01 00:00:00.000"
+              if (!dateObj || isNaN(dateObj)) {
+                dateObj = new Date(String(raw).replace(' ', 'T'));
+              }
+
+              // fallback kalau masih gagal
+              if (isNaN(dateObj)) {
+                try {
+                  const onlyDate = String(raw).trim().split(' ')[0];
+                  dateObj = new Date(onlyDate);
+                } catch {
+                  dateObj = null;
+                }
+              }
+
+              if (dateObj && !isNaN(dateObj)) {
+                const formatted = `${dateObj.getFullYear()}-${pad(dateObj.getMonth() + 1)}-${pad(dateObj.getDate())}`;
+                $input.val(formatted);
+              } else {
+                $input.val('');
+              }
+            })();
+          } else {
+            hideLoading();
+            $('.delegation-option-1').removeClass('d-none');
+            $('.delegation-option-2').addClass('d-none');
+          }
+        });
+        $('.employeeIdentify').val(employee.userid);
+      }).fail(function() {
+        hideLoading();
+        console.error('Failed to fetch Employee Data');
+      });
+    }).catch(err => console.error(err));
+
+    $('#homebasePositionCategory').select2(data_select2({
+      placeholder: 'Select',
+      url: apiUrl + '/d707940521a9c64579d7c70d7bf5089b', // GetPositionCategory
+      callback: (response) => response.data.map(function (item) {
+        return {
+          id: item.id,
+          text: item.name
+        };
+      })
+    }));
+
+    $('#homebasePositionCategory').change(function () {
+      const categoryId = $(this).val();
+      if (categoryId) {
+        loadHomebasePosition(categoryId);
+      }
+    });
+
+    function loadHomebasePosition(categoryId) {
+      $('#homebasePosition').select2(data_select2({
+        placeholder: 'Select',
+        url: apiUrl + '/3dc0984f96abc8947f046c225c87e47e'
+          + (orgverid != null ? '/' + orgverid : '')
+          + '/0/' + categoryId + '/0/1', // GetPosition
+        callback: (response) => response.data.map(item => ({
+          id: item.positionid,
+          text: item.name,
+          worklocationname: item.worklocationname
+        }))
+      }));
+
+      $('#homebasePosition').on('select2:select', function (e) {
+        let data = e.params.data;
+        $('#homebaseWorkLocationName').val(data.worklocationname);
+      });
+    }
+
+    $('#structuralPositionCategory').change(function () {
+      const structuralCategoryId = $(this).val();
+      if (structuralCategoryId) {
+        loadStructuralPosition(structuralCategoryId);
+      }
+    });
+
+    function loadStructuralPosition(structuralCategoryId) {
+      $('#structuralPosition').select2(data_select2({
+        placeholder: 'Select',
+        url: apiUrl + '/3dc0984f96abc8947f046c225c87e47e'
+          + (orgverid != null ? '/' + orgverid : '')
+          + '/0/' + structuralCategoryId + '/0/1', // GetPosition
+        callback: (response) => response.data.map(item => ({
+          id: item.positionid,
+          text: item.name,
+          worklocationname: item.worklocationname
+        }))
+      }));
+
+      $('#homebasePosition').on('select2:select', function (e) {
+        let data = e.params.data;
+        $('#homebaseWorkLocationName').val(data.worklocationname);
+      });
+    }
+
+    // EVIDANCE HOMEBASE TYPE
+    $('#homebaseEvidenceType').select2(data_select2({
+      placeholder: 'Select',
+      dropdownParent: '#homebaseEvidenceModal',
+      url: apiUrl + '/9ceb82c25327fa265a4212fa4d07711e',
+      callback: (response) => response.data.map(function(item) {
+          return {
+              id: item.docsubtypemappingid,
+              text: item.docsubtypename,
+          }
+      })
+    }));
+  });
+</script>
