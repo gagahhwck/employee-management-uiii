@@ -136,8 +136,9 @@
             <div class="mb-3">
               <div class="d-flex" id="homebaseDocuments"></div>
             </div>
-            <div class="text-center">
+            <div class="justify-content-center input-group">
               <button class="btn btn-sm btn-success" type="submit">{{ lang('Save') }}</button>
+              <button class="btn btn-sm btn-danger" type="button" id="btn-disabled-homebase">{{ lang('Disabled Position') }}</button>
             </div>
           </form>
         </div>
@@ -169,8 +170,9 @@
                 <label class="form-label align-content-center">{{ lang('Evidence Upload') }}</label>
                 <button class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#structuralEvidenceModal" type="button">{{ lang('Add File') }}</button>
               </div>
-              <div class="text-center">
+              <div class="justify-content-center input-group">
                 <button class="btn btn-sm btn-success" type="submit">{{ lang('Save') }}</button>
+                <button class="btn btn-sm btn-danger" type="button" id="btn-disabled-structural">{{ lang('Disabled Position') }}</button>
               </div>
             </form>
           </div>
@@ -200,8 +202,9 @@
                 <label class="form-label align-content-center">{{ lang('Evidence Upload') }}</label>
                 <button class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#functionalAcEvidanceModal" type="button">add file</button>
               </div>
-              <div class="text-center">
+              <div class="justify-content-center input-group">
                 <button class="btn btn-sm btn-success" type="submit">{{ lang('Save') }}</button>
+                <button class="btn btn-sm btn-danger" type="button" id="btn-disabled-func-aca">{{ lang('Disabled Position') }}</button>
               </div>
             </form>
           </div>
@@ -247,8 +250,9 @@
                 <label class="form-label align-content-center">{{ lang('Evidence Upload') }}</label>
                 <button class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#functionalEvidanceModal" type="button">{{ lang('Add File') }}</button>
               </div>
-              <div class="text-center">
+              <div class="justify-content-center input-group">
                 <button class="btn btn-sm btn-success" type="submit">{{ lang('Save') }}</button>
+                <button class="btn btn-sm btn-danger" type="button" id="btn-disabled-functional">{{ lang('Disabled Position') }}</button>
               </div>
             </form>
           </div>
@@ -293,8 +297,9 @@
                 <label class="form-label align-content-center">{{ lang('Evidence Upload') }}</label>
                 <button class="btn btn-sm btn-success" id="evidance-delegation-btn" data-bs-toggle="modal" data-bs-target="#delegationEvidanceModal" type="button">add file</button>
               </div>
-              <div class="text-center">
-                <button class="btn btn-sm btn-success" id="btn-add-delegation" type="submit">{{ lang('Save') }}</button>
+              <div class="justify-content-center input-group">
+                <button class="btn btn-sm btn-success" type="submit">{{ lang('Save') }}</button>
+                <button class="btn btn-sm btn-danger" type="button" id="btn-disabled-delegation">{{ lang('Disabled Position') }}</button>
               </div>
             </form>
           </div>
