@@ -604,7 +604,7 @@
 
         // === 2️⃣ Create Document ===
         const formData = new FormData();
-        formData.append('document_subtype_mapping_id', $('#disabledEvidenceType').val());
+        formData.append('docsubtypemappingid', $('#disabledEvidenceType').val());
         formData.append('name', $('#disabledName').val());
         formData.append('desc', $('#disabledDescription').val());
         formData.append('number', $('#disabledLetterNumber').val());
