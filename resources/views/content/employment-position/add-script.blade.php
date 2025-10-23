@@ -291,6 +291,33 @@
             icon: 'success',
             title: response.message,
           });
+        }).fail(function (xhr) {
+          let msg = 'Failed to save document.';
+
+          if (xhr.responseJSON) {
+            const res = xhr.responseJSON;
+
+            // Ambil message utama dari backend
+            if (res.message) {
+              msg = res.message;
+            }
+
+            // Ambil semua pesan validasi (misal dari "data")
+            if (res.data) {
+              const errors = Object.values(res.data)
+                .flat() // gabung nested array
+                .join('<br>'); // biar rapi di toastr pakai <br>
+              msg += `<br>${errors}`;
+            }
+          }
+
+          toastr.error(msg, 'Error', {
+            timeOut: 5000,
+            extendedTimeOut: 2000,
+            closeButton: true,
+            progressBar: true,
+            escapeHtml: false, // penting biar <br> bisa tampil
+          });
         });
       });
     }
