@@ -174,6 +174,7 @@
           $.get(apiUrl + '/dc7f49463e40fc35a72fc6b606afa206/2/' + employee.userid, function(structuralResponse){
             const structuralPosition = structuralResponse.data[0];
             console.log('Structural Position:', structuralPosition);
+            $('.btn-disabled[data-type="structural"]').attr('data-positionhistoryid', structuralPosition.positionhistoryid || '');
             const getStructuralCategory = $.get(apiUrl + '/d707940521a9c64579d7c70d7bf5089b/' + structuralPosition.category + '/1');
             const getStructuralDocuments = $.get(apiUrl + '/adeed74755a2e3adb6589e6c96e656d2/0/' + structuralPosition.positionhistoryid);
 
@@ -416,8 +417,9 @@
         });
         // ====================== DELEGATION POSITION =====================
         $.get(apiUrl + '/2200e114e171737b3588a912a77db23d/0/' + employee.userid + '/1', function(delegationResponse){
-            if (delegationResponse.data.length > 0) {
+          if (delegationResponse.data.length > 0) {
             const delegationPosition = delegationResponse.data[0];
+            $('#disabledDelegation').attr('data-delegation-id', delegationPosition.id || '');
             const title = (delegationPosition.positiontypename || '') + (delegationPosition.positiontypeabbreviation ? ' - ' + delegationPosition.positiontypeabbreviation : '');
             $('#delegationPositionType').append(new Option(title, delegationPosition.delegationpositiontypeid || '', true, true)).trigger('change');
             $('#delegationPositionCategory').append(new Option(delegationPosition.positioncategoryname || '', delegationPosition.positioncategoryid || '', true, true)).trigger('change');
@@ -462,8 +464,8 @@
             })();
           } else {
             hideLoading();
-            $('.delegation-option-1').removeClass('d-none');
-            $('.delegation-option-2').addClass('d-none');
+            $('.delegation-option-2').removeClass('d-none');
+            $('.delegation-option-1').addClass('d-none');
           }
         });
         $('.employeeIdentify').val(employee.userid);
@@ -661,6 +663,50 @@
           title: '{{ lang("Error") }}',
           text: err.responseJSON?.message || err.message || 'An error occurred while processing the request.'
         });
+      });
+    });
+
+    $('#disabledDelegation').on('click', function() {
+      const delegationId = $(this).data('delegation-id');
+      Swal.fire({
+        title: "{{ lang('Are you sure?') }}",
+        text: "{{ lang('You are about to disabled this delegation position.') }}",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonColor: "#3085d6",
+        cancelButtonColor: "#d33",
+        confirmButtonText: "{{ lang('Yes') }}"
+      }).then((result) => {
+        if (result.isConfirmed) {
+          showLoading();
+          $.ajax({
+            url: apiUrl + '/6ec9505b9658033133974104a6275a7b',
+            type: 'POST',
+            data: {
+              activestatus: 0,
+              delegationhistoryid: delegationId,
+              enddate: new Date().toISOString().split('T')[0]
+            },
+            success: function(res){
+              hideLoading();
+              Swal.fire({
+                title: "{{ lang('Disabled') }}",
+                text: res.message || "{{ lang('Delegation position has been disabled.') }}",
+                icon: "success"
+              });
+              location.reload();
+            },
+            error: function(err){
+              hideLoading();
+              console.error(err);
+              Swal.fire({
+                icon: 'error',
+                title: '{{ lang("Error") }}',
+                text: err.responseJSON?.message || err.message || 'An error occurred while processing the request.'
+              });
+            }
+          })
+        }
       });
     });
   });

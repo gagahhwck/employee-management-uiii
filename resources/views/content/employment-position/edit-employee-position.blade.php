@@ -178,7 +178,7 @@
               </div>
               <div class="justify-content-center input-group">
                 <button class="btn btn-sm btn-success" type="submit">{{ lang('Save') }}</button>
-                <button class="btn btn-sm btn-danger btn-disabled" type="structural" type="button">{{ lang('Disabled Position') }}</button>
+                <button class="btn btn-sm btn-danger btn-disabled" data-type="structural" type="button">{{ lang('Disabled Position') }}</button>
               </div>
             </form>
           </div>
@@ -206,11 +206,11 @@
               </div>
               <div class="mb-3 d-flex justify-content-between">
                 <label class="form-label align-content-center">{{ lang('Evidence Upload') }}</label>
-                <button class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#functionalAcEvidanceModal" type="button">add file</button>
+                <button class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#functionalAcEvidanceModal" type="button">{{ lang('Add File') }}</button>
               </div>
               <div class="justify-content-center input-group">
                 <button class="btn btn-sm btn-success" type="submit">{{ lang('Save') }}</button>
-                <button class="btn btn-sm btn-danger btn-disabled" data-type="functional-academic" type="button">{{ lang('Disabled Position') }}</button>
+                {{-- <button class="btn btn-sm btn-danger btn-disabled" data-type="functional-academic" type="button">{{ lang('Disabled Position') }}</button> --}}
               </div>
             </form>
           </div>
@@ -258,7 +258,7 @@
               </div>
               <div class="justify-content-center input-group">
                 <button class="btn btn-sm btn-success" type="submit">{{ lang('Save') }}</button>
-                <button class="btn btn-sm btn-danger btn-disabled" data-type="functional" type="button">{{ lang('Disabled Position') }}</button>
+                {{-- <button class="btn btn-sm btn-danger btn-disabled" data-type="functional" type="button">{{ lang('Disabled Position') }}</button> --}}
               </div>
             </form>
           </div>
@@ -305,7 +305,7 @@
               </div>
               <div class="justify-content-center input-group">
                 <button class="btn btn-sm btn-success" type="submit">{{ lang('Save') }}</button>
-                <button class="btn btn-sm btn-danger btn-disabled" data-type="delegation" type="button">{{ lang('Disabled Position') }}</button>
+                <button class="btn btn-sm btn-danger" id="disabledDelegation" type="button">{{ lang('Disabled Position') }}</button>
               </div>
             </form>
           </div>
