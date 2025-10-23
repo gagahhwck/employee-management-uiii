@@ -303,6 +303,7 @@
         </div>
         <form id="formHomebaseEvidence">
           @csrf
+          <input type="hidden" name="employeeidentitynumber" class="employeeIdentify">
           <div class="modal-body">
             <div class="row">
               <div class="col-md-6">
@@ -357,6 +358,7 @@
         </div>
         <form id="formStructuralEvidence">
           @csrf
+          <input type="hidden" name="employeeidentitynumber" class="employeeIdentify">
           <div class="modal-body">
             <div class="row">
               <div class="col-md-6">
@@ -413,7 +415,7 @@
         <form id="formEvidancefunctionalAcademic">
           @csrf
           <div class="modal-body">
-            <input type="hidden" class="employee-nrp" name="employeeidentitynumber" id="functionalAcEvidanceEmployeeIdentify">
+            <input type="hidden" name="employeeidentitynumber" class="employeeIdentify">
             <div class="row">
               <div class="col-md-6">
                 <div class="mb-3">
@@ -461,7 +463,7 @@
         <form id="formEvidancefunctional">
           @csrf
           <div class="modal-body">
-            <input type="hidden" class="employee-nrp" name="employeeidentitynumber" id="functionalEvidanceEmployeeIdentify">
+            <input type="hidden" name="employeeidentitynumber" class="employeeIdentify">
             <div class="row">
               <div class="col-md-6">
                 <div class="mb-3">
@@ -508,6 +510,7 @@
         </div>
         <form id="formDelegationEvidence" method="post">
           @csrf
+          <input type="hidden" name="employeeidentitynumber" class="employeeIdentify">
           <div class="modal-body">
             <div class="row">
               <div class="col-md-6">
