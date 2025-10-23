@@ -220,15 +220,15 @@
     });
 
     $('#functionalCategoryAcademic').select2(data_select2({
-        placeholder: 'Select',
-        url: apiUrl + '/functional-category?functional_type_id=3',
-        callback: (response) => response.data.map(function(item) {
-            return {
-                id: item.id,
-                text: item.name,
-            }
-        })
-      }));
+      placeholder: 'Select',
+      url: apiUrl + '/functional-category?functional_type_id=3',
+      callback: (response) => response.data.map(function(item) {
+          return {
+              id: item.id,
+              text: item.name,
+          }
+      })
+    }));
 
     $('#delegationPositionType').select2(data_select2({
         placeholder: 'Select',

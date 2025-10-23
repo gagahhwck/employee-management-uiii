@@ -52,9 +52,11 @@
         $('#employeePositionHistory').attr('href', baseUrl + '/struktur-organisasi/kelola-posisi/sotk-pegawai/' + userid);
         // ====================== HOMEBASE POSITION =====================
         if (employee.positionhistoryid) {
+          $('#homebaseId').val(employee.positionhistoryid);
           $.get(apiUrl + '/3dc0984f96abc8947f046c225c87e47e/' + orgverid + '/' + employee.worklocationid + '/0/' + employee.positionid)
             .done(function (homebaseResponse) {
               const homebasePosition = homebaseResponse.data[0];
+              console.log('Homebase Position:', homebasePosition);
               const getCategory = $.get(apiUrl + '/d707940521a9c64579d7c70d7bf5089b/' + homebasePosition.category + '/1');
               const getDocuments = $.get(apiUrl + '/adeed74755a2e3adb6589e6c96e656d2/0/' + employee.positionhistoryid);
 
@@ -73,7 +75,7 @@
                   .trigger('change');
                 $('#homebaseWorkLocationName').val(homebasePosition.worklocationname);
                 $('#homebaseStartdate').val(homebasePosition.startdate);
-
+                $('#homebaseActiveStatus').val(homebasePosition.positionactivestatus);
                 $('#homebaseDocuments').empty();
                 documents.forEach(homebaseDoc => {
                   const docData = encodeURIComponent(JSON.stringify(homebaseDoc));
@@ -182,6 +184,7 @@
               const structuralCategory = categoryResponse[0].data[0];
               const structuralDocuments = documentResponse[0].data;
 
+
               if ($('#structuralPositionCategory option[value="' + structuralCategory.id + '"]').length === 0) {
                 $('#structuralPositionCategory').append(
                   new Option(structuralCategory.name, structuralCategory.id, true, true)
@@ -190,6 +193,8 @@
               loadStructuralPosition(structuralCategory.id);
               $('#structuralPosition').append(new Option(structuralPosition.positionname, structuralPosition.positionid, true, true)).trigger('change');
               $('#structuralWorkLocationName').val(structuralPosition.worklocationname);
+              $('#structuralActiveStatus').val(structuralPosition.activestatus);
+              $('#structuralId').val(structuralPosition.positionhistoryid);
               (function() {
                 const structuralRawDate = structuralPosition.positionhistorystartdate || '';
 
@@ -320,10 +325,12 @@
           $('.structure-option-1').addClass('d-none');
         }
         // ====================== FUNCTIONAL ACADEMIC POSITION =====================
-        $.get(apiUrl + '/employee-functional-history?include=functional_document.humanresource_document&filters[academic_status]=1&employeeidentitynumber=' + employee.userid, function(functionalAcaResponse){
+        $.get(apiUrl + '/employee-functional-history?include=functional,functionalCategory,functionalType&filters[academic_status]=1&filters[active_status]=1&employeeidentitynumber=' + employee.userid, function(functionalAcaResponse){
           if (functionalAcaResponse.data.length > 0) {
             const functionalAcaPosition = functionalAcaResponse.data[0];
-            $('#functionalCategoryAcademic').append(new Option(functionalAcaPosition.functionalCategory.name || '', functionalAcaPosition.functional_category_id || '', true, true)).trigger('change');
+            console.log('Functional Academic Position:', functionalAcaPosition);
+            $('#functionalCategoryAcademic').append(new Option(functionalAcaPosition.functional_category.name || '', functionalAcaPosition.functional_category.id || '', true, true)).trigger('change');
+            $('#disabled-func-academic').attr('data-functional-id', functionalAcaPosition.id || '');
             (function () {
               const rawFunctionalAca = functionalAcaPosition.start_date || '';
               const $input = $('#functionalAcStartDate');
@@ -368,10 +375,21 @@
           }
         });
         // ====================== FUNCTIONAL POSITION =====================
-        $.get(apiUrl + '/employee-functional-history?include=functional_document.humanresource_document&filters[academic_status]=0&employeeidentitynumber=' + employee.userid, function(functionalResponse){
+        $.get(apiUrl + '/employee-functional-history?include=functional,functionalCategory,functionalType&filters[academic_status]=0&filters[active_status]=1&employeeidentitynumber=' + employee.userid, function(functionalResponse){
           if (functionalResponse.data.length > 0) {
             const functionalPosition = functionalResponse.data[0];
-            $('#functionalCategory').append(new Option(functionalPosition.functionalCategory.name || '', functionalPosition.functional_category_id || '', true, true)).trigger('change');
+            $('#disabledFunctional').attr('data-functional-id', functionalPosition.id || '');
+            $('#functionalType').append(new Option(functionalPosition.functional_type.name || '', functionalPosition.functional_type.id || '', true, true)).trigger('change');
+            if (functionalPosition.functional_type_id == '1') {
+              $('#functionalSkill').removeClass('d-none');
+              $('#functionalTalent').addClass('d-none');
+              $('#functionalCategoryEmployee').append(new Option(functionalPosition.functional_category.name || '', functionalPosition.functional_category.id || '', true, true)).trigger('change');
+              $('#functionalPositionSkill').append(new Option(functionalPosition.functional.name || '', functionalPosition.functional.id || '', true, true)).trigger('change');
+            } else {
+              $('#functionalSkill').addClass('d-none');
+              $('#functionalTalent').removeClass('d-none');
+              $('#functionalPositionTalent').append(new Option(functionalPosition.functional.name || '', functionalPosition.functional.id || '', true, true)).trigger('change');
+            }
             (function () {
               const rawFunctional = functionalPosition.start_date || '';
               const $input = $('#functionalStartDate');
@@ -493,6 +511,17 @@
       }
     });
 
+    $('#structuralPositionCategory').select2(data_select2({
+      placeholder: 'Select',
+      url: apiUrl + '/d707940521a9c64579d7c70d7bf5089b', // GetPositionCategory
+      callback: (response) => response.data.map(function (item) {
+        return {
+          id: item.id,
+          text: item.name
+        };
+      })
+    }));
+
     function loadHomebasePosition(categoryId) {
       $('#homebasePosition').select2(data_select2({
         placeholder: 'Select',
@@ -532,9 +561,9 @@
         }))
       }));
 
-      $('#homebasePosition').on('select2:select', function (e) {
+      $('#structuralPosition').on('select2:select', function (e) {
         let data = e.params.data;
-        $('#homebaseWorkLocationName').val(data.worklocationname);
+        $('#structuralWorkLocationName').val(data.worklocationname);
       });
     }
 
@@ -547,6 +576,71 @@
           return {
               id: item.docsubtypemappingid,
               text: item.docsubtypename,
+          }
+      })
+    }));
+
+    $('#functionalType').select2(data_select2({
+      placeholder: 'Select',
+      url: apiUrl + '/functional-type',
+      callback: (response) => response.data.map(function(item) {
+          return {
+              id: item.id,
+              text: item.name,
+          }
+      })
+    }));
+
+    $('#functionalType').change(function(){
+      $('#functionalCategoryEmployee').select2(data_select2({
+        placeholder: 'Select',
+        url: apiUrl + '/functional-category?functional_type_id=' + $(this).val(),
+        callback: (response) => response.data.map(function(item) {
+            return {
+                id: item.id,
+                text: item.name,
+            }
+        })
+      }));
+      if ($(this).val() == 1) {
+        $('#functionalPositionSkill').select2(data_select2({
+          placeholder: 'Select',
+          url: apiUrl + '/jabatan-fungsional',
+          callback: (response) => response.data.map(function(item) {
+              return {
+                  id: item.id,
+                  text: item.name,
+              }
+          })
+        }));
+        $('#functionalSkill').removeClass('d-none');
+        $('#functionalTalent').addClass('d-none');
+        $('#functionalPositionTalent').html('');
+      } else {
+        $('#functionalPositionTalent').select2(data_select2({
+          placeholder: 'Select',
+          url: apiUrl + '/functional-category?functional_type_id=' + $(this).val(),
+          callback: (response) => response.data.map(function(item) {
+              return {
+                  id: item.id,
+                  text: item.name,
+              }
+          })
+        }));
+        $('#functionalSkill').addClass('d-none');
+        $('#functionalTalent').removeClass('d-none');
+        $('#functionalPositionSkill').html('');
+        $('#functionalCategoryEmployee').html('');
+      }
+    });
+
+    $('#functionalCategoryAcademic').select2(data_select2({
+      placeholder: 'Select',
+      url: apiUrl + '/functional-category?functional_type_id=3',
+      callback: (response) => response.data.map(function(item) {
+          return {
+              id: item.id,
+              text: item.name,
           }
       })
     }));
@@ -708,6 +802,140 @@
           })
         }
       });
+    });
+
+    $('#disabled-func-academic').on('click', function(){
+      const functionalId = $(this).data('functional-id');
+      Swal.fire({
+        title: "{{ lang('Are you sure?') }}",
+        text: "{{ lang('You are about to disabled this Functional Academic position.') }}",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonColor: "#3085d6",
+        cancelButtonColor: "#d33",
+        confirmButtonText: "{{ lang('Yes') }}"
+      }).then((result) => {
+        if (result.isConfirmed) {
+          showLoading();
+          $.ajax({
+            url: apiUrl + '/nonactive-functional-history',
+            type: 'POST',
+            data: {
+              activestatus: 0,
+              functionalhistoryid: functionalId,
+              enddate: new Date().toISOString().split('T')[0]
+            },
+            success: function(res){
+              hideLoading();
+              Swal.fire({
+                title: "{{ lang('Disabled') }}",
+                text: res.message || "{{ lang('Delegation position has been disabled.') }}",
+                icon: "success"
+              });
+              location.reload();
+            },
+            error: function(err){
+              hideLoading();
+              console.error(err);
+              Swal.fire({
+                icon: 'error',
+                title: '{{ lang("Error") }}',
+                text: err.responseJSON?.message || err.message || 'An error occurred while processing the request.'
+              });
+            }
+          })
+        }
+      });
+    });
+
+    $('#disabledFunctional').on('click', function(){
+      const functionalId = $(this).data('functional-id');
+      Swal.fire({
+        title: "{{ lang('Are you sure?') }}",
+        text: "{{ lang('You are about to disabled this Functional position.') }}",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonColor: "#3085d6",
+        cancelButtonColor: "#d33",
+        confirmButtonText: "{{ lang('Yes') }}"
+      }).then((result) => {
+        if (result.isConfirmed) {
+          showLoading();
+          $.ajax({
+            url: apiUrl + '/nonactive-functional-history',
+            type: 'POST',
+            data: {
+              activestatus: 0,
+              functionalhistoryid: functionalId,
+              enddate: new Date().toISOString().split('T')[0]
+            },
+            success: function(res){
+              hideLoading();
+              Swal.fire({
+                title: "{{ lang('Disabled') }}",
+                text: res.message || "{{ lang('Delegation position has been disabled.') }}",
+                icon: "success"
+              });
+              location.reload();
+            },
+            error: function(err){
+              hideLoading();
+              console.error(err);
+              Swal.fire({
+                icon: 'error',
+                title: '{{ lang("Error") }}',
+                text: err.responseJSON?.message || err.message || 'An error occurred while processing the request.'
+              });
+            }
+          })
+        }
+      });
+    });
+
+    $('#formHomebase').on('submit', function(e) {
+      e.preventDefault();
+      let formData = $(this).serialize();
+      showLoading();
+      $.post(apiUrl + '/c113d920fca25d02d24aaf7cdb1d419c', formData).done(function(res){
+        hideLoading();
+        Swal.fire({
+          icon: 'success',
+          title: '{{ lang("Success") }}',
+          text: res.message || '{{ lang("Homebase position updated successfully.") }}',
+          confirmButtonText: '{{ lang("OK") }}'
+        }).then(() => location.reload());
+      }).fail(function(res){
+        hideLoading();
+        console.error(res);
+        Swal.fire({
+          icon: 'error',
+          title: '{{ lang("Error") }}',
+          text: res.responseJSON?.message || res.message || 'An error occurred while updating homebase position.'
+        });
+      })
+    });
+
+    $('#formStructural').on('submit', function(e) {
+      e.preventDefault();
+      let formData = $(this).serialize();
+      showLoading();
+      $.post(apiUrl + '/c113d920fca25d02d24aaf7cdb1d419c', formData).done(function(res){
+        hideLoading();
+        Swal.fire({
+          icon: 'success',
+          title: '{{ lang("Success") }}',
+          text: res.message || '{{ lang("Homebase position updated successfully.") }}',
+          confirmButtonText: '{{ lang("OK") }}'
+        }).then(() => location.reload());
+      }).fail(function(res){
+        hideLoading();
+        console.error(res);
+        Swal.fire({
+          icon: 'error',
+          title: '{{ lang("Error") }}',
+          text: res.responseJSON?.message || res.message || 'An error occurred while updating homebase position.'
+        });
+      })
     });
   });
 </script>

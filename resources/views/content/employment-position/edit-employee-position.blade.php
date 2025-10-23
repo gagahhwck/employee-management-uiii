@@ -111,9 +111,10 @@
           <div class="homebase-option-1">
             <form id="formHomebase" method="post">
               @csrf
-              <input type="hidden" name="homebasestatus" id="homebaseStatus">
+              <input type="hidden" name="homebasestatus" value="1">
               <input type="hidden" name="activestatus" id="homebaseActiveStatus">
               <input type="hidden" name="employeeidentitynumber" class="employeeIdentify">
+              <input type="hidden" name="positionhistoryid" id="homebaseId">
               <div class="mb-3">
                 <label class="form-label">{{ lang('Position Category') }} <span class="text-danger">*</span></label>
                 <select class="form-select" id="homebasePositionCategory"></select>
@@ -154,8 +155,9 @@
             <form id="formStructural" method="post">
               @csrf
               <input type="hidden" name="homebasestatus" value="0">
-              <input type="hidden" name="activestatus" value="1">
+              <input type="hidden" name="activestatus" id="structuralActiveStatus">
               <input type="hidden" name="employeeidentitynumber" class="employeeIdentify">
+              <input type="hidden" name="positionhistoryid" id="structuralId">
               <div class="mb-3">
                 <label class="form-label">{{ lang('Position Category') }} <span class="text-danger">*</span></label>
                 <select class="form-select" id="structuralPositionCategory"></select>
@@ -192,10 +194,6 @@
           <div class="functional-aca-option-1">
             <form id="formFunctionalAcademic" method="post">
               @csrf
-              <input type="hidden" name="employeeidentitynumber" class="employeeIdentify">
-              <input type="hidden" name="positionid" id="functionalAcPositionId">
-              <input type="hidden" name="academicstatus" id="funcAcademicStatus">
-              <input type="hidden" name="activestatus" id="funcAcademicActiveStatus">
               <div class="mb-3">
                 <label class="form-label">{{ lang('Functional Category') }} <span class="text-danger">*</span></label>
                 <select class="form-select" id="functionalCategoryAcademic" name="functionalcategoryid"></select>
@@ -209,8 +207,8 @@
                 <button class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#functionalAcEvidanceModal" type="button">{{ lang('Add File') }}</button>
               </div>
               <div class="justify-content-center input-group">
-                <button class="btn btn-sm btn-success" type="submit">{{ lang('Save') }}</button>
-                {{-- <button class="btn btn-sm btn-danger btn-disabled" data-type="functional-academic" type="button">{{ lang('Disabled Position') }}</button> --}}
+                {{-- <button class="btn btn-sm btn-success" type="submit">{{ lang('Save') }}</button> --}}
+                <button class="btn btn-sm btn-danger" id="disabled-func-academic" type="button">{{ lang('Disabled Position') }}</button>
               </div>
             </form>
           </div>
@@ -257,8 +255,8 @@
                 <button class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#functionalEvidanceModal" type="button">{{ lang('Add File') }}</button>
               </div>
               <div class="justify-content-center input-group">
-                <button class="btn btn-sm btn-success" type="submit">{{ lang('Save') }}</button>
-                {{-- <button class="btn btn-sm btn-danger btn-disabled" data-type="functional" type="button">{{ lang('Disabled Position') }}</button> --}}
+                {{-- <button class="btn btn-sm btn-success" type="submit">{{ lang('Save') }}</button> --}}
+                <button class="btn btn-sm btn-danger" id="disabledFunctional" type="button">{{ lang('Disabled Position') }}</button>
               </div>
             </form>
           </div>
