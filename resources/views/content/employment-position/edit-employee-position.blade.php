@@ -299,7 +299,7 @@
               </div>
               <div class="mb-3 d-flex justify-content-between">
                 <label class="form-label align-content-center">{{ lang('Evidence Upload') }}</label>
-                <button class="btn btn-sm btn-success" id="evidance-delegation-btn" data-bs-toggle="modal" data-bs-target="#delegationEvidanceModal" type="button">add file</button>
+                <button class="btn btn-sm btn-success" id="evidance-delegation-btn" data-bs-toggle="modal" data-bs-target="#delegationEvidanceModal" type="button">{{ lang('Add File') }}</button>
               </div>
               <div class="justify-content-center input-group">
                 <button class="btn btn-sm btn-success" type="submit">{{ lang('Save') }}</button>
@@ -330,6 +330,7 @@
         </div>
         <form id="formHomebaseEvidence">
           @csrf
+          <input type="hidden" name="docid" id="homebaseDocId">
           <div class="modal-body">
             <div class="row">
               <div class="col-md-6">
@@ -384,6 +385,7 @@
         </div>
         <form id="formStructuralEvidence">
           @csrf
+          <input type="hidden" name="docid" id="structuralDocId">
           <div class="modal-body">
             <div class="row">
               <div class="col-md-6">
