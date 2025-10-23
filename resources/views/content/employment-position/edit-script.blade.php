@@ -598,8 +598,8 @@
         data: disableData
       })
       .done(function(res1) {
-        if (res1.status !== 'success') {
-          throw new Error('Failed to disable position.');
+        if (!res1 || res1.status.toLowerCase() !== 'success') {
+          throw new Error(res1.message || 'Failed to disable position.');
         }
 
         // === 2️⃣ Create Document ===
@@ -621,8 +621,8 @@
         });
       })
       .done(function(res2) {
-        if (!res2.status || !res2.docid) {
-          throw new Error('Failed to create document.');
+        if (res2.status !== 'success') {
+          throw new Error('Failed to save document position history.');
         }
 
         // === 3️⃣ Link Document to Position History ===
