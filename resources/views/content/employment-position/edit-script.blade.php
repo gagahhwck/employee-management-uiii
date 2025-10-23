@@ -9,6 +9,7 @@
       'apr': 4
     };
     let orgverid = null;
+    let currentDisabledButton = null;
 
     function showLoading() {
       $('#loadingOverlay').fadeIn(200);
@@ -34,6 +35,7 @@
       $.get(apiUrl + '/1353810d1a39470bf97548c0999801d0/' + userid, function(response){ // GetEmployeeActive
         const employee = response.data[0];
         console.log('Employee: ', employee);
+        $('.btn-disabled[data-type="homebase"]').attr('data-positionhistoryid', employee.positionhistoryid || '');
         $('#employee').val(employee.fullname);
         if (employee.structuralworklocationid) {
           $('#structural-position').val(employee.stucturalpositionname);
@@ -49,8 +51,7 @@
         $('#employee-work-location').val(employee.worklocationname);
         $('#employeePositionHistory').attr('href', baseUrl + '/struktur-organisasi/kelola-posisi/sotk-pegawai/' + userid);
         // ====================== HOMEBASE POSITION =====================
-        if (employee.positionhistoryactivestatus == '1') {
-          $('.expanded-card-trigger').removeClass('d-none');
+        if (employee.positionhistoryid) {
           $.get(apiUrl + '/3dc0984f96abc8947f046c225c87e47e/' + orgverid + '/' + employee.worklocationid + '/0/' + employee.positionid)
             .done(function (homebaseResponse) {
               const homebasePosition = homebaseResponse.data[0];
@@ -161,163 +162,167 @@
               hideLoading();
               console.error('Failed to fetch Homebase Position');
             });
-          // ====================== STRUCTURAL POSITION =====================
-          if (employee.structuralworklocationid) {
-            $('.structure-option-2').addClass('d-none');
-            $('.structure-option-1').removeClass('d-none');
-            $.get(apiUrl + '/dc7f49463e40fc35a72fc6b606afa206/2/' + employee.userid, function(structuralResponse){
-              const structuralPosition = structuralResponse.data[0];
-              console.log('Structural Position:', structuralPosition);
-              const getStructuralCategory = $.get(apiUrl + '/d707940521a9c64579d7c70d7bf5089b/' + structuralPosition.category + '/1');
-              const getStructuralDocuments = $.get(apiUrl + '/adeed74755a2e3adb6589e6c96e656d2/0/' + structuralPosition.positionhistoryid);
+        } else {
+          hideLoading();
+          $('.homebase-option-2').removeClass('d-none');
+          $('.homebase-option-1').addClass('d-none');
+        }
+        // ====================== STRUCTURAL POSITION =====================
+        if (employee.structuralworklocationid) {
+          $('.structure-option-2').addClass('d-none');
+          $('.structure-option-1').removeClass('d-none');
+          $.get(apiUrl + '/dc7f49463e40fc35a72fc6b606afa206/2/' + employee.userid, function(structuralResponse){
+            const structuralPosition = structuralResponse.data[0];
+            console.log('Structural Position:', structuralPosition);
+            const getStructuralCategory = $.get(apiUrl + '/d707940521a9c64579d7c70d7bf5089b/' + structuralPosition.category + '/1');
+            const getStructuralDocuments = $.get(apiUrl + '/adeed74755a2e3adb6589e6c96e656d2/0/' + structuralPosition.positionhistoryid);
 
-              $.when(getStructuralCategory, getStructuralDocuments).done(function (categoryResponse, documentResponse) {
-                const structuralCategory = categoryResponse[0].data[0];
-                const structuralDocuments = documentResponse[0].data;
+            $.when(getStructuralCategory, getStructuralDocuments).done(function (categoryResponse, documentResponse) {
+              const structuralCategory = categoryResponse[0].data[0];
+              const structuralDocuments = documentResponse[0].data;
 
-                if ($('#structuralPositionCategory option[value="' + structuralCategory.id + '"]').length === 0) {
-                  $('#structuralPositionCategory').append(
-                    new Option(structuralCategory.name, structuralCategory.id, true, true)
-                  );
-                }
-                loadStructuralPosition(structuralCategory.id);
-                $('#structuralPosition').append(new Option(structuralPosition.positionname, structuralPosition.positionid, true, true)).trigger('change');
-                $('#structuralWorkLocationName').val(structuralPosition.worklocationname);
-                (function() {
-                  const structuralRawDate = structuralPosition.positionhistorystartdate || '';
+              if ($('#structuralPositionCategory option[value="' + structuralCategory.id + '"]').length === 0) {
+                $('#structuralPositionCategory').append(
+                  new Option(structuralCategory.name, structuralCategory.id, true, true)
+                );
+              }
+              loadStructuralPosition(structuralCategory.id);
+              $('#structuralPosition').append(new Option(structuralPosition.positionname, structuralPosition.positionid, true, true)).trigger('change');
+              $('#structuralWorkLocationName').val(structuralPosition.worklocationname);
+              (function() {
+                const structuralRawDate = structuralPosition.positionhistorystartdate || '';
 
-                  function toISODate(input) {
-                  if (!input) return '';
-                  if (typeof input === 'number' || /^\d+$/.test(String(input))) {
-                    const d = new Date(Number(input));
-                    if (!isNaN(d)) return d.toISOString().slice(0, 10);
-                  }
-                  const s = String(input).trim();
-                  if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
-
-                  const m = s.toLowerCase().match(/(\d{1,2})\s+([a-z\u00C0-\u017F]+)\s+(\d{4})/);
-                  if (m) {
-                    const day = parseInt(m[1], 10);
-                    const monName = m[2];
-                    const year = parseInt(m[3], 10);
-                    const mon = months[monName] || parseInt(monName, 10);
-                    if (mon && !isNaN(day) && !isNaN(year)) {
-                    const mm = String(mon).padStart(2, '0');
-                    const dd = String(day).padStart(2, '0');
-                    return `${year}-${mm}-${dd}`;
-                    }
-                  }
-
-                  const d = new Date(s);
+                function toISODate(input) {
+                if (!input) return '';
+                if (typeof input === 'number' || /^\d+$/.test(String(input))) {
+                  const d = new Date(Number(input));
                   if (!isNaN(d)) return d.toISOString().slice(0, 10);
-                  return '';
+                }
+                const s = String(input).trim();
+                if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+
+                const m = s.toLowerCase().match(/(\d{1,2})\s+([a-z\u00C0-\u017F]+)\s+(\d{4})/);
+                if (m) {
+                  const day = parseInt(m[1], 10);
+                  const monName = m[2];
+                  const year = parseInt(m[3], 10);
+                  const mon = months[monName] || parseInt(monName, 10);
+                  if (mon && !isNaN(day) && !isNaN(year)) {
+                  const mm = String(mon).padStart(2, '0');
+                  const dd = String(day).padStart(2, '0');
+                  return `${year}-${mm}-${dd}`;
                   }
+                }
 
-                  $('#structuralStartdate').val(toISODate(structuralRawDate));
-                })();
+                const d = new Date(s);
+                if (!isNaN(d)) return d.toISOString().slice(0, 10);
+                return '';
+                }
 
-                $('#structuralDocuments').empty();
-                structuralDocuments.forEach(structuralDoc => {
-                  const StructuraldocData = encodeURIComponent(JSON.stringify(structuralDoc));
-                  $('#structuralDocuments').append(`
-                    <div class="card me-2 mb-2 position-relative" style="width: 12rem;">
-                      <div class="card-body">
-                        <h6 class="card-title mb-2">
-                          <a href="${structuralDoc.docurl}" class="text-decoration-none text-primary" data-fancybox>
-                            ${structuralDoc.docsubtypename || 'Evidence Document'}
-                          </a>
-                        </h6>
-                        <div class="mt-2 text-end">
-                          <button type="button" class="btn btn-sm btn-warning btn-edit-structural-doc"
-                            data-structuraldoc="${StructuraldocData}">
-                            <i class="fa fa-edit"></i>
-                          </button>
-                        </div>
+                $('#structuralStartdate').val(toISODate(structuralRawDate));
+              })();
+
+              $('#structuralDocuments').empty();
+              structuralDocuments.forEach(structuralDoc => {
+                const StructuraldocData = encodeURIComponent(JSON.stringify(structuralDoc));
+                $('#structuralDocuments').append(`
+                  <div class="card me-2 mb-2 position-relative" style="width: 12rem;">
+                    <div class="card-body">
+                      <h6 class="card-title mb-2">
+                        <a href="${structuralDoc.docurl}" class="text-decoration-none text-primary" data-fancybox>
+                          ${structuralDoc.docsubtypename || 'Evidence Document'}
+                        </a>
+                      </h6>
+                      <div class="mt-2 text-end">
+                        <button type="button" class="btn btn-sm btn-warning btn-edit-structural-doc"
+                          data-structuraldoc="${StructuraldocData}">
+                          <i class="fa fa-edit"></i>
+                        </button>
                       </div>
                     </div>
-                  `);
-                });
-
-                $(document).on('click', '.btn-edit-structural-doc', function (e) {
-                  e.preventDefault();
-                  e.stopPropagation();
-
-                  try {
-                    const structuralDoc = JSON.parse(decodeURIComponent($(this).attr('data-structuraldoc')));
-
-                    $('.title-structural').text(`{{ lang('Edit Structural Evidence')}}`);
-                    $('#structuralEvidanceTitle').val(structuralDoc.docname || '');
-                    $('#structuralEvidanceNumber').val(structuralDoc.docnumber || '');
-                    try {
-                      $('#structuralEvidenceType').append(new Option(structuralDoc.docsubtypename || '', structuralDoc.docsubtypemappingid || '', true, true)).trigger('change');
-                    } catch (e) {
-                      $('#structuralEvidenceType').val(structuralDoc.docsubtypemappingid || '');
-                    }
-                    const rawDate = structuralDoc.docstartdate || structuralDoc.startdate || '';
-
-                    function toISODate(input) {
-                      if (!input) return '';
-                      // numeric timestamp
-                      if (typeof input === 'number' || /^\d+$/.test(String(input))) {
-                        const d = new Date(Number(input));
-                        if (!isNaN(d)) return d.toISOString().slice(0, 10);
-                      }
-                      const s = String(input).trim();
-                      // already ISO-ish
-                      if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
-
-                      const m = s.toLowerCase().match(/(\d{1,2})\s+([a-z\u00C0-\u017F]+)\s+(\d{4})/);
-                      if (m) {
-                        const day = parseInt(m[1], 10);
-                        const monName = m[2];
-                        const year = parseInt(m[3], 10);
-                        const mon = months[monName] || parseInt(monName, 10);
-                        if (mon && !isNaN(day) && !isNaN(year)) {
-                          const mm = String(mon).padStart(2, '0');
-                          const dd = String(day).padStart(2, '0');
-                          return `${year}-${mm}-${dd}`;
-                        }
-                      }
-
-                      // fallback to Date parsing
-                      const d = new Date(s);
-                      if (!isNaN(d)) return d.toISOString().slice(0, 10);
-                      return '';
-                    }
-
-                    $('#structuralEvidanceDate').val(toISODate(rawDate));
-                    $('#structuralEvidanceDesc').val(structuralDoc.docdesc || '');
-
-                    if (structuralDoc.docurl) {
-                      $('#structuralEvidence').attr('href', structuralDoc.docurl).removeClass('d-none');
-                    } else {
-                      $('#structuralEvidence').addClass('d-none').attr('href', '');
-                    }
-
-                    $('#formStructuralEvidence').data('doc-id', structuralDoc.docid);
-
-                    new bootstrap.Modal(document.getElementById('structuralEvidenceModal')).show();
-
-                  } catch (err) {
-                    console.error('Failed to open edit modal', err);
-                  }
-                });
-              }).fail(function () {
-                console.error('Failed to fetch category or documents');
-              }).always(function () {
-                hideLoading();
+                  </div>
+                `);
               });
+
+              $(document).on('click', '.btn-edit-structural-doc', function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+
+                try {
+                  const structuralDoc = JSON.parse(decodeURIComponent($(this).attr('data-structuraldoc')));
+
+                  $('.title-structural').text(`{{ lang('Edit Structural Evidence')}}`);
+                  $('#structuralEvidanceTitle').val(structuralDoc.docname || '');
+                  $('#structuralEvidanceNumber').val(structuralDoc.docnumber || '');
+                  try {
+                    $('#structuralEvidenceType').append(new Option(structuralDoc.docsubtypename || '', structuralDoc.docsubtypemappingid || '', true, true)).trigger('change');
+                  } catch (e) {
+                    $('#structuralEvidenceType').val(structuralDoc.docsubtypemappingid || '');
+                  }
+                  const rawDate = structuralDoc.docstartdate || structuralDoc.startdate || '';
+
+                  function toISODate(input) {
+                    if (!input) return '';
+                    // numeric timestamp
+                    if (typeof input === 'number' || /^\d+$/.test(String(input))) {
+                      const d = new Date(Number(input));
+                      if (!isNaN(d)) return d.toISOString().slice(0, 10);
+                    }
+                    const s = String(input).trim();
+                    // already ISO-ish
+                    if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+
+                    const m = s.toLowerCase().match(/(\d{1,2})\s+([a-z\u00C0-\u017F]+)\s+(\d{4})/);
+                    if (m) {
+                      const day = parseInt(m[1], 10);
+                      const monName = m[2];
+                      const year = parseInt(m[3], 10);
+                      const mon = months[monName] || parseInt(monName, 10);
+                      if (mon && !isNaN(day) && !isNaN(year)) {
+                        const mm = String(mon).padStart(2, '0');
+                        const dd = String(day).padStart(2, '0');
+                        return `${year}-${mm}-${dd}`;
+                      }
+                    }
+
+                    // fallback to Date parsing
+                    const d = new Date(s);
+                    if (!isNaN(d)) return d.toISOString().slice(0, 10);
+                    return '';
+                  }
+
+                  $('#structuralEvidanceDate').val(toISODate(rawDate));
+                  $('#structuralEvidanceDesc').val(structuralDoc.docdesc || '');
+
+                  if (structuralDoc.docurl) {
+                    $('#structuralEvidence').attr('href', structuralDoc.docurl).removeClass('d-none');
+                  } else {
+                    $('#structuralEvidence').addClass('d-none').attr('href', '');
+                  }
+
+                  $('#formStructuralEvidence').data('doc-id', structuralDoc.docid);
+
+                  new bootstrap.Modal(document.getElementById('structuralEvidenceModal')).show();
+
+                } catch (err) {
+                  console.error('Failed to open edit modal', err);
+                }
+              });
+            }).fail(function () {
+              console.error('Failed to fetch category or documents');
+            }).always(function () {
+              hideLoading();
             });
-          } else {
-            $('.structure-option-2').removeClass('d-none');
-            $('.structure-option-1').addClass('d-none');
-          }
+          });
+        } else {
+          $('.structure-option-2').removeClass('d-none');
+          $('.structure-option-1').addClass('d-none');
         }
         // ====================== FUNCTIONAL ACADEMIC POSITION =====================
         $.get(apiUrl + '/employee-functional-history?include=functional_document.humanresource_document&filters[academic_status]=1&employeeidentitynumber=' + employee.userid, function(functionalAcaResponse){
           if (functionalAcaResponse.data.length > 0) {
             const functionalAcaPosition = functionalAcaResponse.data[0];
-            $('£functionalCategoryAcademic').append(new Option(functionalAcaPosition.functionalCategory.name || '', functionalAcaPosition.functional_category_id || '', true, true)).trigger('change');
+            $('#functionalCategoryAcademic').append(new Option(functionalAcaPosition.functionalCategory.name || '', functionalAcaPosition.functional_category_id || '', true, true)).trigger('change');
             (function () {
               const rawFunctionalAca = functionalAcaPosition.start_date || '';
               const $input = $('#functionalAcStartDate');
@@ -543,5 +548,120 @@
           }
       })
     }));
+
+    // jika hasil hanya 1 item, langsung select
+    $.get(apiUrl + '/9ceb82c25327fa265a4212fa4d07711e/1/0/3/18', function(response){
+      if (response && Array.isArray(response.data) && response.data.length === 1) {
+      const item = response.data[0];
+      const option = new Option(item.docsubtypename, item.docsubtypemappingid, true, true);
+      $('#disabledEvidenceType').append(option).trigger('change');
+      }
+    });
+
+    // DISABLED POSITION BUTTON
+
+    // Simpan tombol yang diklik
+    $('.btn-disabled').click(function() {
+      currentDisabledButton = $(this);
+      const type = currentDisabledButton.data('type');
+      $('.disabled-position-title').text(`Disable ${type.charAt(0).toUpperCase() + type.slice(1)} Position`);
+      new bootstrap.Modal(document.getElementById('disabledPositionModal')).show();
+    });
+
+    // Handle form submit
+    $('#formdisabledPosition').submit(function(e) {
+      e.preventDefault();
+      showLoading();
+
+      if (!currentDisabledButton) {
+        hideLoading();
+        Swal.fire({ icon: 'error', title: 'Error', text: 'No position selected.' });
+        return;
+      }
+
+      const positionhistoryid = currentDisabledButton.data('positionhistoryid');
+      const endDate = $('#disabledEndDate').val();
+      const fileInput = document.getElementById('disabledFile');
+      const file = fileInput && fileInput.files.length ? fileInput.files[0] : null;
+
+      // Data untuk endpoint #1
+      const disableData = {
+        positionhistoryid: positionhistoryid,
+        enddate: endDate,
+        activestatus: 0
+      };
+
+      // === 1️⃣ Disable Position ===
+      $.ajax({
+        url: apiUrl + '/2a6c9948e4750924c0f8b37063f5b81d',
+        type: 'POST',
+        data: disableData
+      })
+      .done(function(res1) {
+        if (res1.status !== 'success') {
+          throw new Error('Failed to disable position.');
+        }
+
+        // === 2️⃣ Create Document ===
+        const formData = new FormData();
+        formData.append('document_subtype_mapping_id', $('#disabledEvidenceType').val());
+        formData.append('name', $('#disabledName').val());
+        formData.append('desc', $('#disabledDescription').val());
+        formData.append('number', $('#disabledLetterNumber').val());
+        formData.append('url', file || '');
+        formData.append('start_date', endDate);
+        formData.append('end_date', endDate);
+
+        return $.ajax({
+          url: apiUrl + '/1706a7aaeeacd72074f364243a271dd9',
+          type: 'POST',
+          processData: false,
+          contentType: false,
+          data: formData
+        });
+      })
+      .done(function(res2) {
+        if (!res2.status || !res2.docid) {
+          throw new Error('Failed to create document.');
+        }
+
+        // === 3️⃣ Link Document to Position History ===
+        return $.ajax({
+          url: apiUrl + '/fe2c95096b1913e64661a5add605dd70',
+          type: 'POST',
+          data: {
+            positionhistoryid: currentDisabledButton.data('positionhistoryid'),
+            docid: res2.docid
+          }
+        });
+      })
+      .done(function(res3) {
+        hideLoading();
+
+        if (res3.status === 'success') {
+          Swal.fire({
+            icon: 'success',
+            title: '{{ lang("Success") }}',
+            text: '{{ lang("Position disabled and document linked successfully.") }}',
+            confirmButtonText: '{{ lang("OK") }}'
+          }).then(() => location.reload());
+        } else {
+          Swal.fire({
+            icon: 'warning',
+            title: '{{ lang("Partial Success") }}',
+            text: '{{ lang("Position disabled but document linking failed.") }}'
+          });
+        }
+      })
+      .fail(function(err) {
+        hideLoading();
+        console.error(err);
+        Swal.fire({
+          icon: 'error',
+          title: '{{ lang("Error") }}',
+          text: err.responseJSON?.message || err.message || 'An error occurred while processing the request.'
+        });
+      });
+    });
   });
 </script>

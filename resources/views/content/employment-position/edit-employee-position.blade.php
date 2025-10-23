@@ -86,7 +86,7 @@
         </div>
       </div>
     </div>
-    <div class="card expanded-card-trigger d-none mt-4">
+    <div class="card expanded-card-trigger mt-4">
       <ul class="nav nav-tabs tabs-line" role="tablist">
         <li class="nav-item">
           <button type="button" class="nav-link active" role="tab" data-bs-toggle="tab" data-bs-target="#homebase">{{ lang('Homebase') }}</button>
@@ -108,39 +108,45 @@
       <div class="tab-content">
         {{-- HOMEBASE --}}
         <div class="tab-pane fade show active" id="homebase" role="tabpanel">
-          <form id="formHomebase" method="post">
-            @csrf
-            <input type="hidden" name="homebasestatus" id="homebaseStatus">
-            <input type="hidden" name="activestatus" id="homebaseActiveStatus">
-            <input type="hidden" name="employeeidentitynumber" class="employeeIdentify">
-            <div class="mb-3">
-              <label class="form-label">{{ lang('Position Category') }} <span class="text-danger">*</span></label>
-              <select class="form-select" id="homebasePositionCategory"></select>
-            </div>
-            <div class="mb-3">
-              <label class="form-label">{{ lang('Position') }} <span class="text-danger">*</span></label>
-              <select class="form-select" id="homebasePosition" name="positionid"></select>
-            </div>
-            <div class="mb-3">
-              <label class="form-label">{{ lang('Work Location') }}</label>
-              <input class="form-control" id="homebaseWorkLocationName" type="text" readonly>
-            </div>
-            <div class="mb-3">
-              <label class="form-label">{{ lang('Start Date') }} <span class="text-danger">*</span></label>
-              <input class="form-control" type="date" name="startdate" id="homebaseStartdate">
-            </div>
-            <div class="mb-3 d-flex justify-content-between">
-              <label class="form-label align-content-center">{{ lang('Evidence') }}</label>
-              <button class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#homebaseEvidenceModal" type="button">{{ lang('Add File') }}</button>
-            </div>
-            <div class="mb-3">
-              <div class="d-flex" id="homebaseDocuments"></div>
-            </div>
-            <div class="justify-content-center input-group">
-              <button class="btn btn-sm btn-success" type="submit">{{ lang('Save') }}</button>
-              <button class="btn btn-sm btn-danger" type="button" id="btn-disabled-homebase">{{ lang('Disabled Position') }}</button>
-            </div>
-          </form>
+          <div class="homebase-option-1">
+            <form id="formHomebase" method="post">
+              @csrf
+              <input type="hidden" name="homebasestatus" id="homebaseStatus">
+              <input type="hidden" name="activestatus" id="homebaseActiveStatus">
+              <input type="hidden" name="employeeidentitynumber" class="employeeIdentify">
+              <div class="mb-3">
+                <label class="form-label">{{ lang('Position Category') }} <span class="text-danger">*</span></label>
+                <select class="form-select" id="homebasePositionCategory"></select>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">{{ lang('Position') }} <span class="text-danger">*</span></label>
+                <select class="form-select" id="homebasePosition" name="positionid"></select>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">{{ lang('Work Location') }}</label>
+                <input class="form-control" id="homebaseWorkLocationName" type="text" readonly>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">{{ lang('Start Date') }} <span class="text-danger">*</span></label>
+                <input class="form-control" type="date" name="startdate" id="homebaseStartdate">
+              </div>
+              <div class="mb-3 d-flex justify-content-between">
+                <label class="form-label align-content-center">{{ lang('Evidence') }}</label>
+                <button class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#homebaseEvidenceModal" type="button">{{ lang('Add File') }}</button>
+              </div>
+              <div class="mb-3">
+                <div class="d-flex" id="homebaseDocuments"></div>
+              </div>
+              <div class="justify-content-center input-group">
+                <button class="btn btn-sm btn-success" type="submit">{{ lang('Save') }}</button>
+                <button class="btn btn-sm btn-danger btn-disabled" data-type="homebase" type="button">{{ lang('Disabled Position') }}</button>
+              </div>
+            </form>
+          </div>
+          <div class="homebase-option-2 badge bg-warning text-dark p-3 d-none w-100 text-start">
+            <p>{{ lang('This employee does not yet have original position data, please add the original position data first before adding the structural position data.') }}</p>
+            <a class="text-decoration-none" href="{{route('organizational-structure.create-employee-position')}}" target="_blank" rel="noopener noreferrer">{{ lang('Click here to add') }}</a>
+          </div>
         </div>
         {{-- STRUCTURE --}}
         <div class="tab-pane fade" id="structure" role="tabpanel">
@@ -172,7 +178,7 @@
               </div>
               <div class="justify-content-center input-group">
                 <button class="btn btn-sm btn-success" type="submit">{{ lang('Save') }}</button>
-                <button class="btn btn-sm btn-danger" type="button" id="btn-disabled-structural">{{ lang('Disabled Position') }}</button>
+                <button class="btn btn-sm btn-danger btn-disabled" type="structural" type="button">{{ lang('Disabled Position') }}</button>
               </div>
             </form>
           </div>
@@ -188,8 +194,8 @@
               @csrf
               <input type="hidden" name="employeeidentitynumber" class="employeeIdentify">
               <input type="hidden" name="positionid" id="functionalAcPositionId">
-              <input type="hidden" name="academicstatus" value="1">
-              <input type="hidden" name="activestatus" value="1">
+              <input type="hidden" name="academicstatus" id="funcAcademicStatus">
+              <input type="hidden" name="activestatus" id="funcAcademicActiveStatus">
               <div class="mb-3">
                 <label class="form-label">{{ lang('Functional Category') }} <span class="text-danger">*</span></label>
                 <select class="form-select" id="functionalCategoryAcademic" name="functionalcategoryid"></select>
@@ -204,7 +210,7 @@
               </div>
               <div class="justify-content-center input-group">
                 <button class="btn btn-sm btn-success" type="submit">{{ lang('Save') }}</button>
-                <button class="btn btn-sm btn-danger" type="button" id="btn-disabled-func-aca">{{ lang('Disabled Position') }}</button>
+                <button class="btn btn-sm btn-danger btn-disabled" data-type="functional-academic" type="button">{{ lang('Disabled Position') }}</button>
               </div>
             </form>
           </div>
@@ -220,8 +226,8 @@
               @csrf
               <input type="hidden" name="employeeidentitynumber" class="employeeIdentify">
               <input type="hidden" name="positionid" id="functionalPositionId">
-              <input type="hidden" name="academicstatus" value="0">
-              <input type="hidden" name="activestatus" value="1">
+              <input type="hidden" name="academicstatus" id="funcStatus">
+              <input type="hidden" name="activestatus" id="funcActiveStatus">
               <div class="mb-3">
                 <label class="form-label">{{ lang('Functional Type') }} <span class="text-danger">*</span></label>
                 <select class="form-select" id="functionalType" name="functionaltypeid"></select>
@@ -252,7 +258,7 @@
               </div>
               <div class="justify-content-center input-group">
                 <button class="btn btn-sm btn-success" type="submit">{{ lang('Save') }}</button>
-                <button class="btn btn-sm btn-danger" type="button" id="btn-disabled-functional">{{ lang('Disabled Position') }}</button>
+                <button class="btn btn-sm btn-danger btn-disabled" data-type="functional" type="button">{{ lang('Disabled Position') }}</button>
               </div>
             </form>
           </div>
@@ -299,7 +305,7 @@
               </div>
               <div class="justify-content-center input-group">
                 <button class="btn btn-sm btn-success" type="submit">{{ lang('Save') }}</button>
-                <button class="btn btn-sm btn-danger" type="button" id="btn-disabled-delegation">{{ lang('Disabled Position') }}</button>
+                <button class="btn btn-sm btn-danger btn-disabled" data-type="delegation" type="button">{{ lang('Disabled Position') }}</button>
               </div>
             </form>
           </div>
@@ -418,6 +424,57 @@
           <div class="modal-footer">
             <button class="btn btn-sm btn-primary" type="submit">{{ lang('Submit') }}</button>
             <button type="button" class="btn btn-outline-dark btn-sm" data-bs-dismiss="modal" aria-label="Close">{{ lang('Close') }}</button>
+          </div>
+        </form>
+      </div>
+  </div>
+</div>
+
+{{-- MODAL DISABLED POSITION --}}
+<div class="modal fade" id="disabledPositionModal" data-bs-backdrop="static" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-xl">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="disabled-position-title"></h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form id="formdisabledPosition">
+          @csrf
+          <div class="modal-body">
+            <div class="mb-3 col-md-6">
+              <label class="form-label">{{ lang('End Date') }} <span class="text-danger">*</span></label>
+              <input class="form-control" type="date" name="enddate" id="disabledEndDate" value="{{ date('Y-m-d') }}">
+            </div>
+            <div class="row">
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label class="form-label">{{ lang('Evidence Type') }} <span class="text-danger">*</span></label>
+                  <select class="form-select" name="docsubtypemappingid" id="disabledEvidenceType"></select>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">{{ lang('SK Number') }} <span class="text-danger">*</span></label>
+                  <input class="form-control" type="text" name="letternumber" id="disabledLetterNumber" placeholder="{{ lang('ENTER NUMBER') }}" oninput="this.value = this.value.toUpperCase()">
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label class="form-label">{{ lang('SK Title') }} <span class="text-danger">*</span></label>
+                  <input class="form-control" type="text" name="name" id="disabledName" placeholder="{{ lang('ENTER TITLE') }}" oninput="this.value = this.value.toUpperCase()">
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">{{ lang('SK Description') }}</label>
+                  <textarea class="form-control" name="desc" id="disabledDescription" placeholder="{{ lang('ENTER DESCRIPTION') }}" oninput="this.value = this.value.toUpperCase()"></textarea>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">{{ lang('Upload') }} <span class="text-danger">*</span></label>
+              <input class="form-control" type="file" name="url" id="disabledFile" accept=".pdf, .doc, .docx, .jpg, .jpeg, .png">
+              <small>{{ lang('Document formats are jpg, jpeg, png, pdf, docx, doc and the maximum size per document is 2MB') }}</small>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-sm btn-success" type="submit">{{ lang('Save') }}</button>
           </div>
         </form>
       </div>
