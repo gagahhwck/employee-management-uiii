@@ -83,10 +83,9 @@
                 $('#homebaseActiveStatus').val(homebasePosition.positionactivestatus);
                 $('#homebaseDocuments').empty();
                 documents.forEach(homebaseDoc => {
-                  console.log(homebaseDoc);
                   const docData = encodeURIComponent(JSON.stringify(homebaseDoc));
                   $('#homebaseDocId').val(homebaseDoc.docid || '');
-                  $('#homebasePositionHistoryId').val(homebaseDoc.positionhistoryid || '');
+                  $('#homebasePositionHistoryId').val(homebaseDoc.positionhistoryid || employee.positionhistoryid || '');
                   $('#homebaseDocuments').append(`
                     <div class="card me-2 mb-2 position-relative" style="width: 12rem;">
                       <div class="card-body">
@@ -237,7 +236,7 @@
               structuralDocuments.forEach(structuralDoc => {
                 const StructuraldocData = encodeURIComponent(JSON.stringify(structuralDoc));
                 $('#structuralDocId').val(structuralDoc.docid || '');
-                $('#structuralPositionHistoryId').val(structuralDoc.positionhistoryid || '');
+                $('#structuralPositionHistoryId').val(structuralDoc.positionhistoryid || employee.positionhistoryid || '');
                 $('#structuralDocuments').append(`
                   <div class="card me-2 mb-2 position-relative" style="width: 12rem;">
                     <div class="card-body">
