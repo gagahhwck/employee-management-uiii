@@ -334,6 +334,8 @@
         <form id="formHomebaseEvidence">
           @csrf
           <input type="hidden" name="docid" id="homebaseDocId">
+          <input type="hidden" name="employeeidentitynumber" class="employeeIdentify">
+          <input type="hidden" name="positionhistoryid" id="homebasePositionHistoryId">
           <div class="modal-body">
             <div class="row">
               <div class="col-md-6">
@@ -389,6 +391,8 @@
         <form id="formStructuralEvidence">
           @csrf
           <input type="hidden" name="docid" id="structuralDocId">
+          <input type="hidden" name="employeeidentitynumber" class="employeeIdentify">
+          <input type="hidden" name="positionhistoryid" id="structuralPositionHistoryId">
           <div class="modal-body">
             <div class="row">
               <div class="col-md-6">

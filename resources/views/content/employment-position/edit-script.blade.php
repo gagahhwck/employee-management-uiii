@@ -84,6 +84,8 @@
                 $('#homebaseDocuments').empty();
                 documents.forEach(homebaseDoc => {
                   const docData = encodeURIComponent(JSON.stringify(homebaseDoc));
+                  $('#homebaseDocId').val(homebaseDoc.docid || '');
+                  $('#homebasePositionHistoryId').val(homebaseDoc.positionhistoryid || '');
                   $('#homebaseDocuments').append(`
                     <div class="card me-2 mb-2 position-relative" style="width: 12rem;">
                       <div class="card-body">
@@ -153,7 +155,6 @@
                     } else {
                       $('#homebaseEvidence').addClass('d-none').attr('href', '');
                     }
-                    $('#formHomebaseEvidence').data('doc-id', homebaseDoc.docid);
                     new bootstrap.Modal(document.getElementById('homebaseEvidenceModal')).show();
                   } catch (err) {
                     console.error('Failed to open edit modal', err);
@@ -234,6 +235,8 @@
               $('#structuralDocuments').empty();
               structuralDocuments.forEach(structuralDoc => {
                 const StructuraldocData = encodeURIComponent(JSON.stringify(structuralDoc));
+                $('#structuralDocId').val(structuralDoc.docid || '');
+                $('#structuralPositionHistoryId').val(structuralDoc.positionhistoryid || '');
                 $('#structuralDocuments').append(`
                   <div class="card me-2 mb-2 position-relative" style="width: 12rem;">
                     <div class="card-body">
@@ -1003,120 +1006,144 @@
       })
     });
 
+    $('#formHomebaseEvidence').on('submit', function (e) {
+      e.preventDefault();
+      showLoading();
 
-    function initEvidenceForm({ formId, modalId, addBtnClass, editBtnClass, evidenceTypeValue, api = {} }) {
-      let mode = 'create';
-      let currentDocId = null;
+      const formData = new FormData(this);
+      const docid = $('#homebaseDocId').val();
+      const positionhistoryid = $('#homebasePositionHistoryId').val();
 
-      const $form = $('#' + formId);
-      const $modal = $('#' + modalId);
+      // Tentukan mode: create / edit
+      const isEdit = !!docid;
 
-      // tombol Add
-      $(document).on('click', '.' + addBtnClass, function() {
-        mode = 'create';
-        currentDocId = null;
-        $form[0].reset();
-        $form.find('#homebaseEvidence').addClass('d-none');
-        $modal.find('.homebase-title').text('Add Evidence');
-      });
+      // Tentukan endpoint utama
+      const url = "{{ config('api.ema') }}" + (isEdit ? '/29dad9d8030be5ebc6fadede80457fb6' : '/1706a7aaeeacd72074f364243a271dd9');
 
-      // tombol Edit
-      $(document).on('click', '.' + editBtnClass, function() {
-        mode = 'update';
-        currentDocId = $(this).data('id');
+      $.ajax({
+        url: url,
+        type: 'POST',
+        data: formData,
+        processData: false,
+        contentType: false,
+        success: function (res) {
+          if (!isEdit) {
+            const mappingPayload = {
+              docid: res.docid,
+              positionhistoryid: positionhistoryid
+            };
 
-        $.get(api.getEvidence + '/' + currentDocId, function(res) {
-          const d = res.data;
-          $form.find('[name="name"]').val(d.name);
-          $form.find('[name="letternumber"]').val(d.letternumber);
-          $form.find('[name="docsubtypemappingid"]').val(d.docsubtypemappingid).trigger('change');
-          $form.find('[name="start_date"]').val(d.start_date);
-          $form.find('[name="desc"]').val(d.desc);
-
-          if (d.url) {
-            $form.find('#homebaseEvidence').removeClass('d-none').attr('href', d.url);
-          }
-
-          $modal.find('.homebase-title').text('Edit Evidence');
-          $modal.modal('show');
-        });
-      });
-
-      // submit
-      $form.on('submit', function(e) {
-        e.preventDefault();
-        const formData = new FormData(this);
-        formData.append('is_homebase', evidenceTypeValue);
-        showLoading();
-
-        if (mode === 'create') {
-          $.ajax({
-            url: api.uploadDoc,
-            type: 'POST',
-            data: formData,
-            processData: false,
-            contentType: false
-          }).done(function(res) {
-            const docId = res.data.docid;
-            $.post(api.mapDoc, { docid: docId, is_homebase: evidenceTypeValue })
-              .done(function() {
+            $.post("{{ config('api.ema') }}" + '/fe2c95096b1913e64661a5add605dd70', mappingPayload)
+              .done(function (resp) {
                 hideLoading();
-                Swal.fire('Success', 'Evidence created', 'success');
-                $modal.modal('hide');
-                location.reload();
+                Swal.fire({
+                  icon: 'success',
+                  title: '{{ lang("Success") }}',
+                  text: resp.message || '{{ lang("Homebase evidence added successfully.") }}',
+                  confirmButtonText: '{{ lang("OK") }}'
+                }).then(() => location.reload());
               })
-              .fail(handleError);
-          }).fail(handleError);
+              .fail(function (err) {
+                hideLoading();
+                console.error(err);
+                Swal.fire({
+                  icon: 'error',
+                  title: '{{ lang("Error") }}',
+                  text: err.responseJSON?.message || 'Error mapping document to position history.'
+                });
+              });
 
-        } else {
-          formData.append('docid', currentDocId);
-          $.ajax({
-            url: api.updateDoc,
-            type: 'POST',
-            data: formData,
-            processData: false,
-            contentType: false
-          }).done(function() {
+          } else {
+            // Kalau EDIT, langsung tampilkan sukses
             hideLoading();
-            Swal.fire('Success', 'Evidence updated', 'success');
-            $modal.modal('hide');
-            location.reload();
-          }).fail(handleError);
+            Swal.fire({
+              icon: 'success',
+              title: '{{ lang("Success") }}',
+              text: res.message || '{{ lang("Homebase evidence updated successfully.") }}',
+              confirmButtonText: '{{ lang("OK") }}'
+            }).then(() => location.reload());
+          }
+        },
+        error: function (res) {
+          hideLoading();
+          console.error(res);
+          Swal.fire({
+            icon: 'error',
+            title: '{{ lang("Error") }}',
+            text: res.responseJSON?.message || res.message || 'An error occurred while saving homebase evidence.'
+          });
         }
       });
-
-      function handleError(xhr) {
-        hideLoading();
-        Swal.fire('Error', xhr.responseJSON?.message || 'Something went wrong', 'error');
-      }
-    }
-
-    initEvidenceForm({
-      formId: 'formHomebaseEvidence',
-      modalId: 'homebaseEvidenceModal',
-      addBtnClass: 'btn-add-homebase-evidence',
-      editBtnClass: 'btn-edit-homebase-evidence',
-      evidenceTypeValue: 1,
-      api: {
-        uploadDoc: apiUrl + '/1706a7aaeeacd72074f364243a271dd9',
-        mapDoc: apiUrl + '/fe2c95096b1913e64661a5add605dd70',
-        updateDoc: apiUrl + '/29dad9d8030be5ebc6fadede80457fb6',
-        getEvidence: apiUrl + '/get-evidence'
-      }
     });
 
-    initEvidenceForm({
-      formId: 'formStructuralEvidence',
-      modalId: 'structuralEvidenceModal',
-      addBtnClass: 'btn-add-structural-evidence',
-      editBtnClass: 'btn-edit-structural-evidence',
-      evidenceTypeValue: 0,
-      api: {
-        uploadDoc: apiUrl + '/1706a7aaeeacd72074f364243a271dd9',
-        mapDoc: apiUrl + '/fe2c95096b1913e64661a5add605dd70',
-        updateDoc: apiUrl + '/29dad9d8030be5ebc6fadede80457fb6',
-        getEvidence: apiUrl + '/get-evidence'
-      }
+    $('#formStructuralEvidence').on('submit', function (e) {
+      e.preventDefault();
+      showLoading();
+
+      const formData = new FormData(this);
+      const docid = $('#structuralDocId').val();
+      const positionhistoryid = $('#structuralPositionHistoryId').val();
+
+      // Tentukan mode: create / edit
+      const isEdit = !!docid;
+
+      // Tentukan endpoint utama
+      const url = "{{ config('api.ema') }}" + (isEdit ? '/29dad9d8030be5ebc6fadede80457fb6' : '/1706a7aaeeacd72074f364243a271dd9');
+
+      $.ajax({
+        url: url,
+        type: 'POST',
+        data: formData,
+        processData: false,
+        contentType: false,
+        success: function (res) {
+          if (!isEdit) {
+            const mappingPayload = {
+              docid: res.docid,
+              positionhistoryid: positionhistoryid
+            };
+
+            $.post("{{ config('api.ema') }}" + '/fe2c95096b1913e64661a5add605dd70', mappingPayload)
+              .done(function (resp) {
+                hideLoading();
+                Swal.fire({
+                  icon: 'success',
+                  title: '{{ lang("Success") }}',
+                  text: resp.message || '{{ lang("Homebase evidence added successfully.") }}',
+                  confirmButtonText: '{{ lang("OK") }}'
+                }).then(() => location.reload());
+              })
+              .fail(function (err) {
+                hideLoading();
+                console.error(err);
+                Swal.fire({
+                  icon: 'error',
+                  title: '{{ lang("Error") }}',
+                  text: err.responseJSON?.message || 'Error mapping document to position history.'
+                });
+              });
+
+          } else {
+            // Kalau EDIT, langsung tampilkan sukses
+            hideLoading();
+            Swal.fire({
+              icon: 'success',
+              title: '{{ lang("Success") }}',
+              text: res.message || '{{ lang("Homebase evidence updated successfully.") }}',
+              confirmButtonText: '{{ lang("OK") }}'
+            }).then(() => location.reload());
+          }
+        },
+        error: function (res) {
+          hideLoading();
+          console.error(res);
+          Swal.fire({
+            icon: 'error',
+            title: '{{ lang("Error") }}',
+            text: res.responseJSON?.message || res.message || 'An error occurred while saving homebase evidence.'
+          });
+        }
+      });
     });
   });
 </script>
