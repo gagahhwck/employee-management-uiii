@@ -241,12 +241,12 @@ if (!function_exists('sso')) {
   }
 }
 if (!function_exists('api_url')) {
-  function api_url($app = null, $value)
+  function api_url($value, $app = null)
   {
     if ($app) {
-      return config('api.' . $app) . (substr($value, 0, 1) == '/' ? $value : '/'. $value);
+      return config('api.' . $app) . (substr($value, 0, 1) == '/' ? $value : '/' . $value);
     } else {
-      return config('api.gw') . (substr($value, 0, 1) == '/' ? $value : '/'. $value);
+      return config('api.gw') . (substr($value, 0, 1) == '/' ? $value : '/' . $value);
     }
   }
 }

@@ -502,17 +502,34 @@
         // --- pegawai paling rajin (berdasarkan kehadiran)
         const attendanceCount = {};
         attendeeList.forEach(p => {
-          if (p.present_status && p.present_status.name === 'Masuk') {
+          if (p.check_in) {
             const username = p.user?.username || p.user_id;
+            const name = p.user?.name || username;
+
+            // Bersihkan format check_in (hapus .0000000)
+            const cleanCheckIn = p.check_in.split('.')[0];
+            const checkInTime = new Date(`${p.date}T${cleanCheckIn}`);
+
             if (!attendanceCount[username]) {
-              attendanceCount[username] = { count: 0, name: p.user?.name || username };
+              attendanceCount[username] = {
+                name,
+                check_in: p.check_in,
+                check_in_time: checkInTime
+              };
+            } else {
+              // Bandingkan waktu check-in, simpan yang paling awal
+              if (checkInTime < attendanceCount[username].check_in_time) {
+                attendanceCount[username].check_in = p.check_in;
+                attendanceCount[username].check_in_time = checkInTime;
+              }
             }
-            attendanceCount[username].count++;
           }
         });
 
-        // --- cari pegawai dengan jumlah hadir terbanyak
-        const topAttendance = Object.values(attendanceCount).sort((a, b) => b.count - a.count)[0];
+        const topAttendance = Object.values(attendanceCount).forEach(v => delete v.check_in_time);
+
+        console.log(topAttendance);
+
 
         // --- tampilkan di card
         let topAttendanceHtml = topAttendance
