@@ -83,6 +83,7 @@
                 $('#homebaseActiveStatus').val(homebasePosition.positionactivestatus);
                 $('#homebaseDocuments').empty();
                 documents.forEach(homebaseDoc => {
+                  console.log(homebaseDoc);
                   const docData = encodeURIComponent(JSON.stringify(homebaseDoc));
                   $('#homebaseDocId').val(homebaseDoc.docid || '');
                   $('#homebasePositionHistoryId').val(homebaseDoc.positionhistoryid || '');
