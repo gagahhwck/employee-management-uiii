@@ -133,7 +133,7 @@
               </div>
               <div class="mb-3 d-flex justify-content-between">
                 <label class="form-label align-content-center">{{ lang('Evidence') }}</label>
-                <button class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#homebaseEvidenceModal" type="button">{{ lang('Add File') }}</button>
+                <button class="btn btn-sm btn-success add-homebase-evidence" data-bs-toggle="modal" data-bs-target="#homebaseEvidenceModal" type="button">{{ lang('Add File') }}</button>
               </div>
               <div class="mb-3">
                 <div class="d-flex" id="homebaseDocuments"></div>

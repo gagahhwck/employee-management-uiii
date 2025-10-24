@@ -1,4 +1,13 @@
 <script>
+  // =============== LOADING OVERLAY ===============
+  function showLoading() {
+    $('#loadingOverlay').fadeIn(200);
+  }
+
+  function hideLoading() {
+    $('#loadingOverlay').fadeOut(200);
+  }
+
   $(document).ready(function(){
     // =============== VARIABLE GLOBAL ===============
     const userid = @json($userid);
@@ -11,15 +20,6 @@
     };
     let orgverid = null;
     let currentDisabledButton = null;
-
-    // =============== LOADING OVERLAY ===============
-    function showLoading() {
-      $('#loadingOverlay').fadeIn(200);
-    }
-
-    function hideLoading() {
-      $('#loadingOverlay').fadeOut(200);
-    }
 
     // =============== FUNCTION ORGANIZATION STRUCTURE ACTIVE ===============
     function fetchOrgVerId() {
@@ -93,7 +93,7 @@
                           </a>
                         </h6>
                         <div class="mt-2 text-end">
-                          <button type="button" class="btn btn-sm btn-warning btn-edit-homebase-doc"
+                          <button type="button" class="btn btn-sm btn-warning edit-homebase-evidence"
                             data-doc="${docData}">
                             <i class="fa fa-edit"></i>
                           </button>
@@ -103,7 +103,7 @@
                   `);
                 });
 
-                $(document).on('click', '.btn-edit-homebase-doc', function (e) {
+                $(document).on('click', '.edit-homebase-evidence', function (e) {
                   e.preventDefault();
                   e.stopPropagation();
 
@@ -1003,6 +1003,120 @@
       })
     });
 
+    // ---- reusable function ----
+    function initEvidenceForm({ formId, modalId, addBtnClass, editBtnClass, evidenceTypeValue, api = {} }) {
+      let mode = 'create';
+      let currentDocId = null;
 
+      const $form = $('#' + formId);
+      const $modal = $('#' + modalId);
+
+      // tombol Add
+      $(document).on('click', '.' + addBtnClass, function() {
+        mode = 'create';
+        currentDocId = null;
+        $form[0].reset();
+        $form.find('a#homebaseEvidence').addClass('d-none');
+        $modal.find('.homebase-title').text('Add Evidence');
+      });
+
+      // tombol Edit
+      $(document).on('click', '.' + editBtnClass, function() {
+        mode = 'update';
+        currentDocId = $(this).data('id');
+
+        $.get(api.getEvidence + '/' + currentDocId, function(res) {
+          const d = res.data;
+          $form.find('[name="name"]').val(d.name);
+          $form.find('[name="letternumber"]').val(d.letternumber);
+          $form.find('[name="docsubtypemappingid"]').val(d.docsubtypemappingid).trigger('change');
+          $form.find('[name="start_date"]').val(d.start_date);
+          $form.find('[name="desc"]').val(d.desc);
+
+          if (d.url) {
+            $form.find('#homebaseEvidence').removeClass('d-none').attr('href', d.url);
+          }
+
+          $modal.find('.homebase-title').text('Edit Evidence');
+          $modal.modal('show');
+        });
+      });
+
+      // submit
+      $form.on('submit', function(e) {
+        e.preventDefault();
+        const formData = new FormData(this);
+        formData.append('is_homebase', evidenceTypeValue);
+        showLoading();
+
+        if (mode === 'create') {
+          $.ajax({
+            url: api.uploadDoc,
+            type: 'POST',
+            data: formData,
+            processData: false,
+            contentType: false
+          }).done(function(res) {
+            const docId = res.data.docid;
+            $.post(api.mapDoc, { docid: docId, is_homebase: evidenceTypeValue })
+              .done(function() {
+                hideLoading();
+                Swal.fire('Success', 'Evidence created', 'success');
+                $modal.modal('hide');
+                reloadTable?.();
+              })
+              .fail(handleError);
+          }).fail(handleError);
+
+        } else {
+          formData.append('docid', currentDocId);
+          $.ajax({
+            url: api.updateDoc,
+            type: 'POST',
+            data: formData,
+            processData: false,
+            contentType: false
+          }).done(function() {
+            hideLoading();
+            Swal.fire('Success', 'Evidence updated', 'success');
+            $modal.modal('hide');
+            reloadTable?.();
+          }).fail(handleError);
+        }
+      });
+
+      function handleError(xhr) {
+        hideLoading();
+        Swal.fire('Error', xhr.responseJSON?.message || 'Something went wrong', 'error');
+      }
+    }
+
+    initEvidenceForm({
+      formId: 'formHomebaseEvidence',
+      modalId: 'homebaseEvidenceModal',
+      addBtnClass: 'btn-add-homebase-evidence',
+      editBtnClass: 'btn-edit-homebase-evidence',
+      evidenceTypeValue: 1,
+      api: {
+        uploadDoc: apiUrl + '/1706a7aaeeacd72074f364243a271dd9',
+        mapDoc: apiUrl + '/fe2c95096b1913e64661a5add605dd70',
+        updateDoc: apiUrl + '/29dad9d8030be5ebc6fadede80457fb6',
+        getEvidence: apiUrl + '/get-evidence'
+      }
+    });
+
+    initEvidenceForm({
+      formId: 'formStructuralEvidence',
+      modalId: 'structuralEvidenceModal',
+      addBtnClass: 'btn-add-structural-evidence',
+      editBtnClass: 'btn-edit-structural-evidence',
+      evidenceTypeValue: 0,
+      api: {
+        uploadDoc: apiUrl + '/1706a7aaeeacd72074f364243a271dd9',
+        mapDoc: apiUrl + '/fe2c95096b1913e64661a5add605dd70',
+        updateDoc: apiUrl + '/29dad9d8030be5ebc6fadede80457fb6',
+        getEvidence: apiUrl + '/get-evidence'
+      }
+    });
   });
 </script>

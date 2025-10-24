@@ -460,8 +460,8 @@
               dom: '<<"head-label text-center"><"dt-action-buttons text-end pt-3 pt-md-0">><"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6 d-flex justify-content-center justify-content-md-end"f>>t<"row"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
               displayLength: 20,
               lengthMenu: [
-                [20, 30, 40, 50, 100, -1],     // -1 = semua data
-                [20, 30, 40, 50, 100, "All"]   // label yang ditampilkan di dropdown
+                [20, 30, 40, 50, 100, -1],
+                [20, 30, 40, 50, 100, "All"]
               ],
               responsive: {
                 details: {
