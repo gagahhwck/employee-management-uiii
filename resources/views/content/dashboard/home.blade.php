@@ -348,113 +348,143 @@
             dt_attendance = $('.datatables-attendance').DataTable({
               autoWidth: true,
               data: attendances,
-              columns: [
-              {
-                data: 'user.mapping_employee_user.employee.fullname',
-                render: function (data, type, full) {
-                return data ? data : 'No Name';
-                }
-              },
-              {
-                data: 'present_status.id', // Status ID
-                render: function (data, type, full) {
-                // Render present_status.name for display, but use id for sorting/filtering
-                if (type === 'display') {
-                return full.present_status && full.present_status.name ? full.present_status.name : '-';
-                }
-                return data;
-                }
-              },
-              {
-                data: 'check_in',
-                render: function (data, type, full) {
-                if (type === 'display' && data) {
-                // Format "12:42:14.0000000" to "12:42:14"
-                return data.split('.')[0];
-                }
-                return data || '-';
-                }
-              },
-              {
-                data: 'check_out',
-                render: function (data, type, full) {
-                if (type === 'display' && data) {
-                // Format "17:15:00.0000000" to "17:15:00"
-                return data.split('.')[0];
-                }
-                return data || '-';
-                }
-              },
-              {
-                data: 'working_hours_frmtd',
-                render: function (data, type, full) {
-                // Sudah terformat, langsung tampilkan
-                return data || '-';
-                }
-              },
-            ],
-            columnDefs: [
-              {
-                // Avatar + name + position, avatar clickable
-                targets: 1,
-                responsivePriority: 4,
-                render: function (data, type, full) {
-                  var $user_img = full['photo_url'],
-                    $name     = full['name'],
-                    $post     = full['positionname'] || 'No Position Assigned';
+              columns:
+              [
+                {
+                  data: 'user.mapping_employee_user.employee.fullname',
+                  render: function (data, type, full) {
+                    // Ambil fullname kalau ada
+                    if (data) return data;
 
-                  let $output;
-                  if ($user_img) {
-                    $output = '<a href="' + $user_img + '" data-fancybox="avatar" tabindex="-1">'
-                        + '<img src="' + $user_img + '" alt="Avatar" class="rounded-circle" style="cursor:pointer;">'
-                        + '</a>';
-                  } else {
-                    var states = ['success','danger','warning','info','dark','primary','secondary'];
-                    var $state = states[Math.floor(Math.random() * states.length)];
-                    var initials = ($name.match(/\b\w/g) || []).join('').toUpperCase().slice(0,2);
-                    $output = '<span class="avatar-initial rounded-circle bg-label-' + $state + '">' + initials + '</span>';
-                  }
+                    // Kalau gak ada, ambil user_id dari root data
+                    if (full.user_id) return full.user_id + ' (Not Registered SSO)';
 
-                  return (
-                    '<div class="d-flex justify-content-start align-items-center user-name">' +
-                    '<div class="avatar-wrapper">' +
-                      '<div class="avatar me-2">' + $output + '</div>' +
-                    '</div>' +
-                    '<div class="d-flex flex-column">' +
-                      '<span class="emp_name text-truncate">' + $name + '</span>' +
-                      '<small class="emp_post text-truncate text-muted">' + $post + '</small>' +
-                    '</div>' +
-                    '</div>'
-                  );
-                }
-              },
-            ],
-            order: [[1, 'asc']],
-            dom: '<<"head-label text-center"><"dt-action-buttons text-end pt-3 pt-md-0">><"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6 d-flex justify-content-center justify-content-md-end"f>>t<"row"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
-            displayLength: 10,
-            lengthMenu: [10, 25, 50, 75, 100],
-            responsive: {
-              details: {
-                display: $.fn.dataTable.Responsive.display.modal({
-                  header: function (row) {
-                    var data = row.data();
-                    return 'Details of ' + data['fullname'];
+                    // Kalau dua-duanya gak ada
+                    return 'Not Registered SSO';
                   }
-                }),
-                type: 'column',
-                renderer: function (api, rowIdx, columns) {
-                  var data = $.map(columns, function (col) {
-                    return col.title !== '' ?
-                      '<tr data-dt-row="' + col.rowIndex + '" data-dt-column="' + col.columnIndex + '">' +
-                        '<td>' + col.title + ':</td>' +
-                        '<td>' + col.data + '</td>' +
-                      '</tr>' : '';
-                  }).join('');
-                  return data ? $('<table class="table"/><tbody />').append(data) : false;
+                },
+                {
+                  data: 'present_status.id',
+                  render: function (data, type, full) {
+                    const name = full.present_status?.name || '-';
+
+                    if (type === 'display') {
+                      return name;
+                    }
+
+                    if (type === 'sort') {
+                      // Prioritaskan yang "Masuk"
+                      if (name.toLowerCase() === 'masuk') return 1;
+                      if (name === '-') return 99; // null di paling akhir
+                      return 10; // selain "Masuk"
+                    }
+
+                    return data;
+                  }
+                },
+                {
+                  data: 'check_in',
+                  render: function (data, type, full) {
+                    if (!data) return '-';
+                    const clean = data.split('.')[0];
+
+                    if (type === 'display') {
+                      return clean;
+                    }
+
+                    if (type === 'sort') {
+                      // Ubah jam ke detik total agar bisa diurutkan
+                      const [h, m, s] = clean.split(':').map(Number);
+                      return h * 3600 + m * 60 + s;
+                    }
+
+                    return data;
+                  }
+                },
+                {
+                  data: 'check_out',
+                  render: function (data, type, full) {
+                    if (type === 'display' && data) {
+                      return data.split('.')[0];
+                    }
+                    return data || '-';
+                  }
+                },
+                {
+                  data: 'working_hours_frmtd',
+                  render: function (data) {
+                    return data || '-';
+                  }
+                }
+              ],
+              columnDefs: [
+                {
+                  // Avatar + name + position, avatar clickable
+                  targets: 1,
+                  responsivePriority: 4,
+                  render: function (data, type, full) {
+                    var $user_img = full['photo_url'],
+                      $name     = full['name'],
+                      $post     = full['positionname'] || 'No Position Assigned';
+
+                    let $output;
+                    if ($user_img) {
+                      $output = '<a href="' + $user_img + '" data-fancybox="avatar" tabindex="-1">'
+                          + '<img src="' + $user_img + '" alt="Avatar" class="rounded-circle" style="cursor:pointer;">'
+                          + '</a>';
+                    } else {
+                      var states = ['success','danger','warning','info','dark','primary','secondary'];
+                      var $state = states[Math.floor(Math.random() * states.length)];
+                      var initials = ($name.match(/\b\w/g) || []).join('').toUpperCase().slice(0,2);
+                      $output = '<span class="avatar-initial rounded-circle bg-label-' + $state + '">' + initials + '</span>';
+                    }
+
+                    return (
+                      '<div class="d-flex justify-content-start align-items-center user-name">' +
+                      '<div class="avatar-wrapper">' +
+                        '<div class="avatar me-2">' + $output + '</div>' +
+                      '</div>' +
+                      '<div class="d-flex flex-column">' +
+                        '<span class="emp_name text-truncate">' + $name + '</span>' +
+                        '<small class="emp_post text-truncate text-muted">' + $post + '</small>' +
+                      '</div>' +
+                      '</div>'
+                    );
+                  }
+                },
+              ],
+              order: [
+                [1, 'asc'],
+                [2, 'asc']
+              ],
+              dom: '<<"head-label text-center"><"dt-action-buttons text-end pt-3 pt-md-0">><"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6 d-flex justify-content-center justify-content-md-end"f>>t<"row"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
+              displayLength: 20,
+              lengthMenu: [
+                [20, 30, 40, 50, 100, -1],     // -1 = semua data
+                [20, 30, 40, 50, 100, "All"]   // label yang ditampilkan di dropdown
+              ],
+              responsive: {
+                details: {
+                  display: $.fn.dataTable.Responsive.display.modal({
+                    header: function (row) {
+                      var data = row.data();
+                      return 'Details of ' + data['fullname'];
+                    }
+                  }),
+                  type: 'column',
+                  renderer: function (api, rowIdx, columns) {
+                    var data = $.map(columns, function (col) {
+                      return col.title !== '' ?
+                        '<tr data-dt-row="' + col.rowIndex + '" data-dt-column="' + col.columnIndex + '">' +
+                          '<td>' + col.title + ':</td>' +
+                          '<td>' + col.data + '</td>' +
+                        '</tr>' : '';
+                    }).join('');
+                    return data ? $('<table class="table"/><tbody />').append(data) : false;
+                  }
                 }
               }
-            }
-          });
+            });
           } else {
             dt_attendance.clear().rows.add(attendances).draw();
           }
@@ -679,7 +709,14 @@
         const filtered = Object.entries(positionSummary).filter(([key, value]) => value > 0);
         const labels = filtered.map(([key]) => key);
         const data = filtered.map(([_, value]) => value);
-        const palette = ['#00778B', '#84754E', '#003B5C', '#31261D', '#C7C9C7', '#E3A130'];
+        const palette = [
+          '#00778B', '#00778B', '#00778B',
+          '#003B5C', '#003B5C', '#003B5C',
+          '#84754E',
+          '#31261D',
+          '#C7C9C7',
+          '#E3A130'
+        ];
         const colors = labels.map(() => palette[Math.floor(Math.random() * palette.length)]);
 
         new Chart(document.getElementById('unitPieChart'), {
