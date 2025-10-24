@@ -1,28 +1,14 @@
 @extends('layouts.layoutMaster')
-@section('title', lang('Manage Employee Positions'))
+@section('title', lang('Employee Position Data'))
 
 
 @section('vendor-style')
-<link rel="stylesheet" href="{{ asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.css') }}">
-<link rel="stylesheet" href="{{ asset('assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
-<link rel="stylesheet" href="{{ asset('assets/vendor/libs/datatables-bs5/datatables.bootstrap5.css')}}">
-<link rel="stylesheet" href="{{ asset('assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.css')}}">
-<link rel="stylesheet" href="{{ asset('assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.css')}}">
+<link rel="stylesheet" href="{{ asset('assets/vendor/libs/orgChart/orgchart.css') }}" />
 @endsection
 
 @section('vendor-script')
-<script src="{{ asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.js') }}"></script>
-<script src="{{ asset('assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
-<script src="{{ asset('assets/vendor/libs/datatables/jquery.dataTables.js')}}"></script>
-<script src="{{ asset('assets/vendor/libs/datatables-bs5/datatables-bootstrap5.js')}}"></script>
-<script src="{{ asset('assets/vendor/libs/datatables-responsive/datatables.responsive.js')}}"></script>
-<script src="{{ asset('assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.js')}}"></script>
-<script src="{{ asset('assets/vendor/libs/datatables-buttons/datatables-buttons.js')}}"></script>
-<script src="{{ asset('assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.js')}}"></script>
-<script src="{{ asset('assets/vendor/libs/jszip/jszip.js')}}"></script>
-<script src="{{ asset('assets/vendor/libs/pdfmake/pdfmake.js')}}"></script>
-<script src="{{ asset('assets/vendor/libs/datatables-buttons/buttons.html5.js')}}"></script>
-<script src="{{ asset('assets/vendor/libs/datatables-buttons/buttons.print.js')}}"></script>
+<script src="{{ asset('assets/vendor/libs/orgChart/orgchart.js') }}"></script>
+<script src="{{ asset('assets/vendor/libs/orgChart/jquery-orgchart.js') }}"></script>
 @endsection
 
 @section('page-style')
@@ -42,47 +28,490 @@
 @endsection
 
 @section('page-script')
-    <script>
-      $(document).ready(function() {
-        $('.detail-position').click(function(){
-          Swal.fire({
-            title: 'Loading...',
-            allowOutsideClick: false,
-            didOpen: () => {
-              Swal.showLoading()
-            },
-          });
-          $.ajax({
-            url: "{{ config('api.ema') }}" + '/54a1ed72613fe023c6d66921ee66844f/1/'+ $(this).data('employee_indentity')+'/'+ $(this).data('position_history_id'),
-            type: 'GET',
-            success: function(response){
-              Swal.close();
-              $('#detailPositionModal').modal('show');
-              $('#nrp').val(response.data[0].employeeidentifynumber);
-              $('#name').val(response.data[0].fullname);
-              $('#position').val(response.data[0].positionname);
-              $('#parent').val(response.data[0].positionparentname);
-              $('#work-location').val(response.data[0].worklocationname);
-              $('#start-date').val(new Date(response.data[0].positionstartdate).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }));
-            }
-          })
-          $.ajax({
-            url: "{{ config('api.ema') }}" + '/adeed74755a2e3adb6589e6c96e656d2/0/'+$(this).data('position_history_id')+'/0/'+$(this).data('employee_indentity'),
-            type: 'GET',
-            success: function(response){
-              if (response.data.length > 0) {
-                $('.sk-content').attr('src', response.data[0].docurl + '#toolbar=0&navpanes=0&scrollbar=0');
-                $('.sk-content').removeClass('d-none');
-                $('.no-data-doc').addClass('d-none');
-              } else {
-                $('.sk-content').addClass('d-none');
-                $('.no-data-doc').removeClass('d-none');
+<script>
+  const employeeIdentity = @json($userid);
+  let dt_homebase;
+  let dt_structural;
+  let dt_functional_academic;
+  let dt_functional_position;
+  let dt_delegation;
+  let months = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+
+  function showLoading() {
+    $('#loadingOverlay').fadeIn(200);
+  }
+
+  function hideLoading() {
+    $('#loadingOverlay').fadeOut(200);
+  }
+
+  function fetchEmp() {
+    let url = "{{ config('api.ema') }}" + '/77a5b48a29591d1639eb4d02ed7fc07b/' + employeeIdentity; // GetEmployee
+    return $.getJSON(url);
+  }
+
+  function fetchEmpPosHistory() {
+    let url = "{{ config('api.ema') }}" + '/54a1ed72613fe023c6d66921ee66844f/0/' + employeeIdentity; // GetEmployeePositionHistory
+    return $.getJSON(url);
+  }
+
+  function fetchEmpStructHistory() {
+    let url = "{{ config('api.ema') }}" + '/6e781bd7d06b69fc53882b577b57c8bb/' + employeeIdentity; // GetStructuralPositionHistory
+    return $.getJSON(url);
+  }
+
+  function fetchEmpFunctionalHistory() {
+    let url = "{{ config('api.ema') }}" + '/employee-functional-history?include=functionalCategory,functionalType,functional&filters[academic_status]=0&&employeeidentitynumber=' + employeeIdentity; // getEmployeeFunctionalHistory
+    return $.getJSON(url);
+  }
+
+  function fetchEmpAcademicFuncHistory() {
+    let url = "{{ config('api.ema') }}" + '/employee-functional-history?include=functionalCategory&filters[academic_status]=1&&employeeidentitynumber=' + employeeIdentity; // getEmployeeFunctionalHistory
+    return $.getJSON(url);
+  }
+
+  function fetchEmpDelegationHistory() {
+    let url = "{{ config('api.ema') }}" + '/2200e114e171737b3588a912a77db23d/0/' + employeeIdentity; // GetPositionDelegationHistory
+    return $.getJSON(url);
+  }
+
+  function initEmployeePage(){
+    showLoading();
+
+    Promise.allSettled([
+      fetchEmp(),
+      fetchEmpPosHistory(),
+      fetchEmpStructHistory(),
+      fetchEmpFunctionalHistory(),
+      fetchEmpAcademicFuncHistory(),
+      fetchEmpDelegationHistory()
+    ]).then(results => {
+      if (results[0].status === 'fulfilled') {
+        renderEmployee(results[0].value.Data[0]);
+      } else {
+        console.warn('Employee gagal diambil:', results[0].reason);
+      }
+      if (results[1].status === 'fulfilled') {
+        renderPositionHistory(results[1].value.data);
+      } else {
+        console.warn('Riwayat posisi gagal diambil:', results[1].reason);
+      }
+      if (results[2].status === 'fulfilled') {
+        renderStructuralHistory(results[2].value.data);
+      } else {
+        console.warn('Riwayat struktur gagal diambil:', results[2].reason);
+      }
+      if (results[3].status === 'fulfilled') {
+        renderFunctionalHistory(results[3].value.data);
+      } else {
+        console.warn('Riwayat fungsional gagal diambil:', results[3].reason);
+      }
+      if (results[4].status === 'fulfilled') {
+        renderAcademicFunctionalHistory(results[4].value.data);
+      } else {
+        console.warn('Riwayat akademik gagal diambil:', results[4].reason);
+      }
+      if (results[5].status === 'fulfilled') {
+        renderDelegationHistory(results[5].value.data);
+      } else {
+        console.warn('Riwayat delegasi gagal diambil:', results[5].reason);
+      }
+    }).finally(() => {
+      hideLoading();
+    });
+  }
+
+  // Inisialisasi DataTable dengan konfigurasi dinamis
+  function initDataTable(selector, data) {
+    // Mapping urutan per tabel
+    const defaultOrderMap = {
+      '#positionHistory': [[0, 'asc']],
+      '#structuralHistory': [[0, 'asc']],
+      '#functionalAcademicHistory': [[0, 'asc']],
+      '#functionalPositionHistory': [[0, 'asc']],
+    };
+
+    // Mapping kolom per tabel
+    const columnMap = {
+      '#positionHistory': [
+        { data: null, title: 'No', orderable: true, render: (d, t, r, m) => m.row + 1 },
+        { data: 'positionname', title: '{{ lang("Position") }}', render: d => d || '-' },
+        { data: 'worklocationname', title: '{{ lang("Work Location") }}', render: d => d || '-' },
+        {
+          data: null,
+          title: '{{ lang("Work Start Date") }}',
+          render: (d, t, r) => {
+            const fmt = d => {
+              if (!d) return '';
+              const [y, m, day] = (d + '').split('-');
+              return `${parseInt(day)} ${months[parseInt(m) - 1]} ${y}`;
+            };
+            let start = fmt(r.positionstartdate);
+            let end = fmt(r.positionenddate);
+            return start && end ? `${start} - ${end}` : start || '';
+          }
+        },
+        {
+          data: 'positionhistoryactivestatus',
+          title: '{{ lang("Active Status") }}',
+          className: 'text-center',
+          render: d =>
+            d == 1
+              ? '<span class="badge bg-success">Active</span>'
+              : '<span class="badge bg-danger">Non Active</span>'
+        },
+        {
+          data: null,
+          title: '{{ lang("Action") }}',
+          orderable: false,
+          render: (d, t, r) => {
+            const json = JSON.stringify(r).replace(/'/g, '&#39;');
+            return `<button type="button" class="btn btn-detail-position" data-json='${json}'><i class="text-info fa-solid fa-circle-info"></i></button>`;
+          }
+        }
+      ],
+
+      '#structuralHistory': [
+        { data: null, title: 'No', orderable: true, render: (d, t, r, m) => m.row + 1 },
+        { data: 'stucturalpositionname', title: '{{ lang("Position") }}', render: d => d || '-' },
+        { data: 'structuralworklocationname', title: '{{ lang("Work Location") }}', render: d => d || '-' },
+        {
+          data: null,
+          title: '{{ lang("Work Start Date") }}',
+          render: (d, t, r) => {
+            const fmt = d => {
+              if (!d) return '';
+              const [y, m, day] = (d + '').split('-');
+              return `${parseInt(day)} ${months[parseInt(m) - 1]} ${y}`;
+            };
+            let start = fmt(r.structuralpositionstartdate);
+            let end = fmt(r.structuralpositionenddate);
+            return start && end ? `${start} - ${end}` : start || '';
+          }
+        },
+        {
+          data: null,
+          title: '{{ lang("Active Status") }}',
+          className: 'text-center',
+          render: (d, t, r) => {
+            const end = r.structuralpositionenddate;
+            return (!end || String(end).toLowerCase() === 'null')
+              ? '<span class="badge bg-success">Active</span>'
+              : '<span class="badge bg-danger">Non Active</span>';
+          }
+        },
+        {
+          data: null,
+          title: '{{ lang("Action") }}',
+          orderable: false,
+          render: (d, t, r) => {
+            const json = JSON.stringify(r).replace(/'/g, '&#39;');
+            return `<button type="button" class="btn btn-structural-position" data-structural_json='${json}'><i class="text-info fa-solid fa-circle-info"></i></button>`;
+          }
+        }
+      ],
+
+      '#functionalAcademicHistory' : [
+        { data: null, title: 'No', orderable: true, render: (d, t, r, m) => m.row + 1 },
+        {
+          data: 'functional_category.name',
+          title: '{{ lang("Category") }}',
+          render: function (data, type, row) {
+            return row.functional_category ? row.functional_category.name : '-';
+          }
+        },
+        {
+          data: null,
+          title: '{{ lang("Start Date") }}',
+          render: (d, t, r) => {
+            if (!r.start_date) return '-';
+            const [y, m, day] = (r.start_date + '').split('-');
+            return `${parseInt(day)} ${months[parseInt(m) - 1]} ${y}`;
+          }
+        },
+        {
+          data: null,
+          title: '{{ lang("End Date") }}',
+          render: (d, t, r) => {
+            if (!r.end_date) return '-';
+            const [y, m, day] = (r.end_date + '').split('-');
+            return `${parseInt(day)} ${months[parseInt(m) - 1]} ${y}`;
+          }
+        },
+        {
+          data: null,
+          title: '{{ lang("Active Status") }}',
+          className: 'text-center',
+          render: (d, t, r) => {
+            const status = r.active_status;
+            return (status === 1 || status === '1')
+              ? '<span class="badge bg-success">active</span>'
+              : '<span class="badge bg-danger">Non Active</span>';
+          }
+        },
+        {
+          data: null,
+          title: '{{ lang("Action") }}',
+          orderable: false,
+          render: (d, t, r) => {
+            const json = JSON.stringify(r).replace(/'/g, '&#39;');
+            return `<button type="button" class="btn btn-structural-position" data-academic_json='${json}'><i class="text-info fa-solid fa-circle-info"></i></button>`;
+          }
+        }
+      ],
+
+      '#functionalPositionHistory' : [
+        { data: null, title: 'No', orderable: true, render: (d, t, r, m) => m.row + 1 },
+        {
+          data: 'functional_type.name',
+          title: '{{ lang("Type") }}',
+          render: function (data, type, row) {
+            return row.functional_type ? row.functional_type.name : '-';
+          }
+        },
+        {
+          data: 'functional_category.name',
+          title: '{{ lang("Category") }}',
+          render: function (data, type, row) {
+            return row.functional_category ? row.functional_category.name : '-';
+          }
+        },
+        {
+          data: 'functional.name',
+          title: '{{ lang("Functional") }}',
+          render: function (data, type, row) {
+            return row.functional ? row.functional.name : '-';
+          }
+        },
+        {
+          data: null,
+          title: '{{ lang("Start Date") }}',
+          render: (d, t, r) => {
+            if (!r.start_date) return '-';
+            const [y, m, day] = (r.start_date + '').split('-');
+            return `${parseInt(day)} ${months[parseInt(m) - 1]} ${y}`;
+          }
+        },
+        {
+          data: null,
+          title: '{{ lang("End Date") }}',
+          render: (d, t, r) => {
+            if (!r.end_date) return '-';
+            const [y, m, day] = (r.end_date + '').split('-');
+            return `${parseInt(day)} ${months[parseInt(m) - 1]} ${y}`;
+          }
+        },
+        {
+          data: null,
+          title: '{{ lang("Active Status") }}',
+          className: 'text-center',
+          render: (d, t, r) => {
+            const status = r.active_status;
+            return (status === 1 || status === '1')
+              ? '<span class="badge bg-success">active</span>'
+              : '<span class="badge bg-danger">Non Active</span>';
+          }
+        },
+        {
+          data: null,
+          title: '{{ lang("Action") }}',
+          orderable: false,
+          render: (d, t, r) => {
+            const json = JSON.stringify(r).replace(/'/g, '&#39;');
+            return `<button type="button" class="btn btn-structural-position" data-academic_json='${json}'><i class="text-info fa-solid fa-circle-info"></i></button>`;
+          }
+        }
+      ]
+    };
+
+    const order = defaultOrderMap[selector] || [[0, 'asc']];
+    const columns = columnMap[selector] || [];
+
+    // Inisialisasi DataTable
+    if (!$.fn.DataTable.isDataTable(selector)) {
+      return $(selector).DataTable({
+        autoWidth: true,
+        data: data,
+        columns: columns,
+        order: order,
+        dom: '<<"head-label text-center"><"dt-action-buttons text-end pt-3 pt-md-0">><"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6 d-flex justify-content-center justify-content-md-end"f>>t<"row"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
+        displayLength: 10,
+        lengthMenu: [10, 25, 50, 75, 100],
+        responsive: {
+          details: {
+            display: $.fn.dataTable.Responsive.display.modal({
+              header: function (row) {
+                const data = row.data();
+                return 'Details of ' + (data['fullname'] ?? '');
               }
+            }),
+            type: 'column',
+            renderer: function (api, rowIdx, columns) {
+              const data = $.map(columns, function (col) {
+                return col.title !== ''
+                  ? `<tr data-dt-row="${col.rowIndex}" data-dt-column="${col.columnIndex}">
+                      <td>${col.title}:</td>
+                      <td>${col.data}</td>
+                    </tr>`
+                  : '';
+              }).join('');
+              return data ? $('<table class="table"/><tbody />').append(data) : false;
             }
-          })
-        });
+          }
+        }
       });
-    </script>
+    } else {
+      const dt = $(selector).DataTable();
+      dt.clear().rows.add(data).draw();
+      return dt;
+    }
+  }
+
+
+  function renderEmployee(e){
+    let $output;
+    if (e.photo_url) {
+      $output = `<img src="${e.photo_url}" alt="Avatar" class="profile-pic">`;
+    } else {
+      let states = ['success','danger','warning','info','dark','primary','secondary'];
+      let $state = states[Math.floor(Math.random() * states.length)];
+      let initials = (e.fullname?.match(/\b\w/g) || [])
+        .join('')
+        .toUpperCase()
+        .slice(0, 2);
+
+      $output = `
+        <span class="avatar-initial profile-pic bg-label-${$state} d-flex align-items-center justify-content-center"
+              style="width:150px;height:150px;font-size:2rem;">
+          ${initials}
+        </span>`;
+    }
+    $('.profile-pic').parent().html($output);
+    $('.fullname').text([e.fronttitle, e.name, e.backtitle].filter(Boolean).join(' '));
+    $('.employee-number').text(e.identify_number ?? '-');
+    $('.employee-position').text(e.positionname ?? '-');
+    $('.employee-delegation').text(
+        e.position_delegation_history
+          ? `${e.position_delegation_history.position_type.abbreviation} - ${e.position_delegation_history.position.detail_name}`
+          : '-'
+      );
+      $('.employee-status-name').text(e.employee_status ?? '-');
+      $('.employment-period').text(e.lamakerja ?? '-');
+  }
+
+  function renderPositionHistory(p){
+    console.log('Position History:', p);
+    let dt_homebase = initDataTable('#positionHistory', p);
+  }
+
+  function renderStructuralHistory(s){
+    console.log('Structural History:', s);
+    if (s.length > 0) {
+      $('#structuralPosition').removeClass('d-none');
+      let structuralPosition = s[0]
+      $.get("{{ config('api.ema') }}" + '/1765f47fdeda02f2e2a42b5476b4dd1c/0/' + structuralPosition.positionid + '/' + structuralPosition.employeeidentifynumber, function(res){
+        const structuralPositionData = res.data;
+
+        let dt_structural = initDataTable('#structuralHistory', structuralPositionData);
+      });
+    }
+  }
+
+  function renderAcademicFunctionalHistory(fa){
+    console.log('Academic Functional History:', fa);
+    if (fa.length > 0) {
+      $('#functionalAcademic').removeClass('d-none');
+      let dt_functional_academic = initDataTable('#functionalAcademicHistory', fa);
+    }
+  }
+
+  function renderFunctionalHistory(f){
+    console.log('Functional History:', f);
+    if (f.length > 0) {
+      $('#functionalPosition').removeClass('d-none');
+      let dt_functional_position = initDataTable('#functionalPositionHistory', f);
+    }
+  }
+
+  function renderDelegationHistory(d){
+    console.log('Delegation History:', d);
+    if (d.length > 0) {
+      $('#delegationPosition').removeClass('d-none');
+    }
+  }
+
+  $(document).on('click', '.btn-detail-position', function(){
+    showLoading();
+    let HomebaseData = $(this).data('json');
+
+    $('#employeeIdentifyNumber').val(HomebaseData.employeeidentifynumber ?? '-');
+    $('#employeeName').val(HomebaseData.fullname ?? '-');
+    $('#employeePosition').val(HomebaseData.positionname ?? '-');
+    $('#employeeParentPosition').val(HomebaseData.positionparentname ?? '-');
+    $('#employeeWorkLocation').val(HomebaseData.worklocationname ?? '-');
+    function fmt(d) {
+      if (!d) return '-';
+      let s = (d + '').split(' ')[0];
+      let parts = s.split('-');
+      if (parts.length < 3) return '-';
+      let y = parts[0], m = parseInt(parts[1], 10), day = parseInt(parts[2], 10);
+      return day + ' ' + months[m - 1] + ' ' + y;
+    }
+    $('#employeeStartDate').val(fmt(HomebaseData.positionstartdate));
+    $.get("{{ config('api.ema') }}" + '/adeed74755a2e3adb6589e6c96e656d2/0/' + HomebaseData.positionid, function(res){
+      hideLoading();
+      if (res.data.length > 0){
+        $('#employeePositionDoc').attr('src', res.data[0].document_url);
+        $('.no-data-doc').addClass('d-none');
+        $('#employeePositionDoc').removeClass('d-none');
+        $('#detailPositionModal').modal('show');
+      } else {
+        $('#employeePositionDoc').attr('src', '');
+        $('.no-data-doc').removeClass('d-none');
+        $('#employeePositionDoc').addClass('d-none');
+        $('#detailPositionModal').modal('show');
+      }
+    });
+  });
+
+  $(document).on('click', '.btn-structural-position', function(){
+    showLoading();
+    let StructuralData = $(this).data('structural_json');
+    $('#employeeIdentifyNumber').val(StructuralData.userid ?? '-');
+    $('#employeeName').val(StructuralData.fullname ?? '-');
+    $('#employeePosition').val(StructuralData.stucturalpositionname ?? '-');
+    $('#employeeParentPosition').val(StructuralData.parentstructuralpositionname ?? '-');
+    $('#employeeWorkLocation').val(StructuralData.structuralworklocationname ?? '-');
+    function fmt(d) {
+      if (!d) return '-';
+      let s = (d + '').split(' ')[0];
+      let parts = s.split('-');
+      if (parts.length < 3) return '-';
+      let y = parts[0], m = parseInt(parts[1], 10), day = parseInt(parts[2], 10);
+      return day + ' ' + months[m - 1] + ' ' + y;
+    }
+    $('#employeeStartDate').val(fmt(StructuralData.structuralpositionstartdate));
+    $.get("{{ config('api.ema') }}" + '/adeed74755a2e3adb6589e6c96e656d2/0/' + StructuralData.positionid, function(res){
+      hideLoading();
+      if (res.data.length > 0){
+        $('#employeePositionDoc').attr('src', res.data[0].document_url);
+        $('.no-data-doc').addClass('d-none');
+        $('#employeePositionDoc').removeClass('d-none');
+        $('#detailPositionModal').modal('show');
+      } else {
+        $('#employeePositionDoc').attr('src', '');
+        $('.no-data-doc').removeClass('d-none');
+        $('#employeePositionDoc').addClass('d-none');
+        $('#detailPositionModal').modal('show');
+      }
+    });
+    $('#detailPositionModal').modal('hide');
+  });
+
+  $(document).ready(function() {
+    initEmployeePage();
+  });
+</script>
 @endsection
 
 @section('content')
@@ -94,204 +523,94 @@
     <li class="breadcrumb-item">
       <a href="javascript:void(0);">{{ lang('Organizational Structure') }}</a>
     </li>
-    <li class="breadcrumb-item">
-      <a href="{{ route('organizational-structure.struktur-organisasi') }}">{{ lang('Manage Employee Positions') }}</a>
-    </li>
-    <li class="breadcrumb-item active">{{ lang('Detail Positions') }}</li>
+    <li class="breadcrumb-item active">{{ lang('Employee Position Data') }}</li>
   </ol>
 </nav>
 <div class="card">
   <div class="card-body">
-    <div class="row mb-5">
+    <div class="row">
       <div class="col-md-2 text-center">
-        <img src="{{ $personal->photo_url ? $personal->photo_url : asset(Storage::url('noavatar.png'))}}" alt="{{ $personal->photo_url ? minio_url($personal->photo_url) : asset(Storage::url('noavatar.png')) }}" class="img-fluid profile-pic">
+        <img src="" alt="" class="img-fluid profile-pic">
       </div>
       <div class="col-md-6">
-        <p class="fs-3 fw-bold mb-0">{{ ucwords($personal->fullname) }}</p>
-        <p>{{ $personal->employee_identity_number }}</p>
-        <p>{{ $personal->positionname }}</p>
-        <div class="d-inline-block mb-2">
-          {{ $personal->employee_status }}
+        <p class="fs-3 fw-bold mb-0 fullname"></p>
+        <p class="mb-0 employee-number"></p>
+        <p class="mb-0 employee-position"></p>
+        <p class="mb-0 employee-delegation"></p>
+        <div class="row mb-2">
+          <div class="col">
+            <div class="d-inline-block employee-status-name"></div>
+          </div>
         </div>
-        <p>
-          @php
-            $work_start_date = Carbon\Carbon::parse($personal->work_start_date)->diff(Carbon\Carbon::now());
-            echo lang('PERIOD OF EMPLOYMENT').' '. (session('locale') == 'id' ? $work_start_date->y . ' TAHUN ' . $work_start_date->m . ' BULAN ' . $work_start_date->d . ' HARI' : $work_start_date->y . ' YEAR ' . $work_start_date->m . ' MONTH ' . $work_start_date->d . ' DAY')
-          @endphp
-        </p>
+        <p class="employment-period"></p>
       </div>
-      <div class="col-md-4 text-end">
-        &nbsp;
+    </div>
+    <div class="card">
+      <div class="card-header border-bottom pb-0">
+        <h5>{{ lang('Chart Organization Structure') }}</h5>
+      </div>
+      <div class="card-body">
+        <a class="btn btn-sm btn-primary mt-3" href="#">{{ lang('View Chart') }}</a>
       </div>
     </div>
     <div>
       <ul class="nav nav-tabs tabs-line" role="tablist">
         <li class="nav-item">
-          <button type="button" class="nav-link active" role="tab" data-bs-toggle="tab" data-bs-target="#nav-positions">{{ lang('Position') }}</button>
+          <button type="button" class="nav-link active" role="tab" data-bs-toggle="tab" data-bs-target="#employee-position">{{ lang('Position') }}</button>
         </li>
-        <li class="nav-item">
-          <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#nav-structurals">{{ lang('Structural') }}</button>
+        <li class="nav-item d-none" id="structuralPosition">
+          <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#structural-position">{{ lang('Structural') }}</button>
         </li>
-        <li class="nav-item">
-          <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#nav-functionals">{{ lang('Functional') }}</button>
+        <li class="nav-item d-none" id="functionalAcademic">
+          <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#functional-academic">{{ lang('Functional Academic') }}</button>
         </li>
-        <li class="nav-item">
-          <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#nav-delegations">{{ lang('Delegation') }}</button>
+        <li class="nav-item d-none" id="functionalPosition">
+          <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#functional-position">{{ lang('Functional') }}</button>
+        </li>
+        <li class="nav-item d-none" id="delegationPosition">
+          <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#delegation-position">{{ lang('Delegation') }}</button>
         </li>
       </ul>
       <div class="tab-content">
-        <div class="tab-pane fade show active" id="nav-positions" role="tabpanel">
-          <table class="table table-hover table-striped ">
-            <thead class="table-dark">
-              <tr>
-                <th>{{ lang('No') }}</th>
-                <th>{{ lang('Position') }}</th>
-                <th>{{ lang('Position Type') }}</th>
-                <th>{{ lang('Work Location') }}</th>
-                <th>{{ lang('Work Start Date') }}</th>
-                <th>{{ lang('Active Status') }}</th>
-                <th>{{ lang('Action') }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              @forelse ($status_histories as $history)
-              <tr>
-                <td>{{ no($status_histories, $loop) }}</td>
-                <td>{{ $history->positionname }}</td>
-                <td>{{ $history->positiontypename ?? '-' }}</td>
-                <td>{{ $history->worklocationname }}</td>
-                <td>{{ date('d M Y', strtotime($history->positionstartdate)) }}</td>
-                <td>{!! $history->positionhistoryactivestatus == 1 ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}</td>
-                <td>
-                  <button class="btn detail-position"
-                  data-employee_indentity="{{ $history->employeeidentitynumber }}"
-                  data-position_history_id="{{ $history->positionhistoryid }}"
-                  data-position_id="{{ $history->positionid }}">
-                    <i class="text-info fas fa-info-circle"></i>
-                  </button>
-                </td>
-              </tr>
-              @empty
-              <tr>
-                <td colspan="7" class="text-center">{{ lang('No Data Available') }}</td>
-              </tr>
-              @endforelse
-            </tbody>
-          </table>
+        <div class="tab-pane fade show active" id="employee-position" role="tabpanel">
+          <div class="card-datatable table-responsive pt-0">
+            <table class="table table-bordered" id="positionHistory">
+              <thead class="table-maritime">
+              </thead>
+            </table>
+          </div>
         </div>
-        <div class="tab-pane fade" id="nav-structurals" role="tabpanel">
-          <table class="table table-hover table-striped">
-            <thead class="table-dark">
-              <tr>
-                <th>{{ lang('No') }}</th>
-                <th>{{ lang('Position') }}</th>
-                <th>{{ lang('Position Type') }}</th>
-                <th>{{ lang('Work Location') }}</th>
-                <th>{{ lang('Work Start Date') }}</th>
-                <th>{{ lang('Active Status') }}</th>
-                <th>{{ lang('Action') }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              @forelse ($status_structurals as $structural)
-              <tr>
-                <td>{{ no($status_structurals, $loop) }}</td>
-                <td>{{ $structural->positionname }}</td>
-                <td>{{ $structural->positiontypename ?? '-' }}</td>
-                <td>{{ $structural->worklocationname }}</td>
-                <td>{{ date('d M Y', strtotime($structural->positionstartdate)) }}</td>
-                <td>{!! $structural->positionhistoryactivestatus == 1 ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}</td>
-                <td>
-                  <button class="btn detail-position"
-                  data-employee_indentity="{{ $structural->employeeidentitynumber }}"
-                  data-position_history_id="{{ $structural->positionhistoryid }}"
-                  data-position_id="{{ $structural->positionid }}">
-                    <i class="text-info fas fa-info-circle"></i>
-                  </button>
-                </td>
-              </tr>
-              @empty
-              <tr>
-                <td colspan="7" class="text-center">{{ lang('No Data Available') }}</td>
-              </tr>
-              @endforelse
-            </tbody>
-          </table>
+        <div class="tab-pane fade" id="structural-position" role="tabpanel">
+          <div class="card-datatable table-responsive pt-0">
+            <table class="table table-bordered" id="structuralHistory">
+              <thead class="table-maritime">
+              </thead>
+            </table>
+          </div>
         </div>
-        <div class="tab-pane fade" id="nav-functionals" role="tabpanel">
-          <table class="table table-hover table-striped ">
-            <thead class="table-dark">
-              <tr>
-                <th>{{ lang('No') }}</th>
-                <th>{{ lang('Functional Position') }}</th>
-                <th>{{ lang('Functional') }}</th>
-                <th>{{ lang('Functional Type') }}</th>
-                <th>{{ lang('Functional Category') }}</th>
-                <th>{{ lang('SK Document') }}</th>
-                <th>{{ lang('Work Start Date') }}</th>
-                <th>{{ lang('Active Status') }}</th>
-                <th>{{ lang('Action') }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              @forelse ($functional_history as $data)
-              <tr>
-                <td>{{ no($functional_history, $loop) }}</td>
-                <td>{{ $data->academic_status == '1' ? lang('Functional Academic') : lang('Functional Employee') }}</td>
-                <td>{{ $data->functional->name ?? '-' }}</td>
-                <td>{{ $data->functional_type->name ?? '-' }}</td>
-                <td>{{ $data->functional_category->name ?? '-' }}</td>
-                <td>
-                  @if ($data->functional_document)
-                    <a class="btn mx-0" href="{{ $data->functional_document->humanresource_document->url }}" data-fancybox><i class="text-secondary fas fa-file"></i></a>
-                  @else
-                  -
-                  @endif
-                </td>
-                <td>{{ date('d M Y', strtotime($data->start_date)) }}</td>
-                <td>{!! $data->active_status == 1 ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}</td>
-                <td>
-                  <button class="btn detail-functional"
-                  data-id="{{ $data->id }}">
-                    <i class="text-info fas fa-info-circle"></i>
-                  </button>
-                </td>
-              </tr>
-              @empty
-              <tr>
-                <td colspan="8" class="text-center">{{ lang('No Data Available') }}</td>
-              </tr>
-              @endforelse
-            </tbody>
-          </table>
+        <div class="tab-pane fade" id="functional-academic" role="tabpanel">
+          <div class="card-datatable table-responsive pt-0">
+            <table class="table table-bordered" id="functionalAcademicHistory">
+              <thead class="table-maritime">
+              </thead>
+            </table>
+          </div>
         </div>
-        <div class="tab-pane fade" id="nav-delegations" role="tabpanel">
-          <table class="table table-hover table-striped ">
-            <thead class="table-dark">
-              <tr>
-                <th>{{ lang('No') }}</th>
-                <th>{{ lang('Position Type') }}</th>
-                <th>{{ lang('Work Location') }}</th>
-                <th>{{ lang('Work Start Date') }}</th>
-                <th>{{ lang('Active Status') }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              @forelse ($status_delegations as $delegation)
-              <tr>
-                <td>{{ no($status_delegations, $loop) }}</td>
-                <td>{{ $delegation->positiontypename ?? '-' }}</td>
-                <td>{{ $delegation->worklocationname }}</td>
-                <td>{{ date('d M Y', strtotime($delegation->startdate)) }}</td>
-                <td>{!! $delegation->activestatus == 1 ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>'!!}</td>
-              </tr>
-              @empty
-              <tr>
-                <td colspan="5" class="text-center">{{ lang('No Data Available') }}</td>
-              </tr>
-              @endforelse
-            </tbody>
-          </table>
+        <div class="tab-pane fade" id="functional-position" role="tabpanel">
+          <div class="card-datatable table-responsive pt-0">
+            <table class="table table-bordered" id="functionalPositionHistory">
+              <thead class="table-maritime">
+              </thead>
+            </table>
+          </div>
+        </div>
+        <div class="tab-pane fade" id="delegation-position" role="tabpanel">
+          <div class="card-datatable table-responsive pt-0">
+            <table class="table table-bordered" id="delegationPositionHistory">
+              <thead class="table-maritime">
+              </thead>
+            </table>
+          </div>
         </div>
       </div>
     </div>
@@ -315,13 +634,13 @@
                 <div class="col-md-6">
                   <div class="mb-3">
                     <label class="form-label">{{ lang('NRP') }}</label>
-                    <input class="form-control" type="text" id="nrp" disabled>
+                    <input class="form-control" type="text" id="employeeIdentifyNumber" disabled>
                   </div>
                 </div>
                 <div class="col-md-6">
                   <div class="mb-3">
                     <label class="form-label">{{ lang('Employee Name') }}</label>
-                    <input class="form-control" type="text" id="name" disabled>
+                    <input class="form-control" type="text" id="employeeName" disabled>
                   </div>
                 </div>
               </div>
@@ -336,21 +655,21 @@
                 <div class="col-md-6">
                   <div class="mb-3">
                     <label class="form-label">{{ lang('Position') }}</label>
-                    <input class="form-control" type="text" id="position" disabled>
+                    <input class="form-control" type="text" id="employeePosition" disabled>
                   </div>
                   <div class="mb-3">
                     <label class="form-label">{{ lang('Parent Structure') }}</label>
-                    <input class="form-control" type="text" id="parent" disabled>
+                    <input class="form-control" type="text" id="employeeParentPosition" disabled>
                   </div>
                 </div>
                 <div class="col-md-6">
                   <div class="mb-3">
                     <label class="form-label">{{ lang('Work Location') }}</label>
-                    <input class="form-control" type="text" id="work-location" disabled>
+                    <input class="form-control" type="text" id="employeeWorkLocation" disabled>
                   </div>
                   <div class="mb-3">
                     <label class="form-label">{{ lang('Work Start Date') }}</label>
-                    <input class="form-control" type="text" id="start-date" disabled>
+                    <input class="form-control" type="text" id="employeeStartDate" disabled>
                   </div>
                 </div>
               </div>
@@ -362,13 +681,22 @@
             </div>
             <div class="card-body text-center">
               <div class="embed-responsive embed-responsive-16by9">
-                <iframe class="embed-responsive-item sk-content" src="" style="height:400px;width:100%;border:none;overflow:hidden;"></iframe>
+                <iframe class="embed-responsive-item" id="employeePositionDoc" src="" style="height:400px;width:100%;border:none;overflow:hidden;"></iframe>
               </div>
-              <span class="no-data-doc d-none">{{ lang('No Data Available') }}</span>
+              <span class="no-data-doc d-none">{{ lang('No Document Uploaded') }}</span><br>
+              <a href="https://wa.me/6287771257208?text=saya%20mau%20menanyakan%20SK%20jabatan%20saya%20sebagai..." target="_blank" rel="noopener noreferrer">{{ lang('Contact HR for more Detail') }}</a>
             </div>
           </div>
         </div>
       </div>
+  </div>
+</div>
+
+<div id="loadingOverlay"
+     style="display:none; position:fixed; top:0; left:0; width:100%; height:100%;
+            background:rgba(255,255,255,0.8); z-index:9999; text-align:center;">
+  <div style="position:relative; top:40%;">
+    <img src="{{ asset('logo/Loading-UIII.gif') }}" alt="{{ lang('Loading UIII') }}" width="200">
   </div>
 </div>
 @endsection
