@@ -355,7 +355,7 @@
               <div class="col-md-6">
                 <div class="mb-3">
                   <label class="form-label">{{ lang('Evidence Date') }} <span class="text-danger">*</span></label>
-                  <input class="form-control" type="date" name="start_date" id="homebaseEvidanceDate">
+                  <input class="form-control" type="date" name="startdate" id="homebaseEvidanceDate">
                 </div>
                 <div class="mb-3">
                   <label class="form-label">{{ lang('Evidence') }} <span class="text-danger">*</span></label>
@@ -412,13 +412,13 @@
               <div class="col-md-6">
                 <div class="mb-3">
                   <label class="form-label">{{ lang('Evidence Date') }} <span class="text-danger">*</span></label>
-                  <input class="form-control" type="date" name="start_date" id="structuralEvidanceDate" value="{{ date('Y-m-d') }}">
+                  <input class="form-control" type="date" name="startdate" id="structuralEvidanceDate" value="{{ date('Y-m-d') }}">
                 </div>
                 <div class="mb-3">
                   <label class="form-label">{{ lang('Evidence') }} <span class="text-danger">*</span></label>
                   <div class="input-group">
                     <input class="form-control" type="file" name="url" id="structuralEvidanceFile" accept=".pdf">
-                    <a class="btn btn-primary d-none" href="" id="homebaseEvidence" data-fancybox><i class="fa-solid fa-file"></i></a>
+                    <a class="btn btn-primary d-none" href="" id="structuralEvidence" data-fancybox><i class="fa-solid fa-file"></i></a>
                   </div>
                 </div>
                 <div class="mb-3">

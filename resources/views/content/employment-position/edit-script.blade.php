@@ -262,6 +262,11 @@
 
                 try {
                   const structuralDoc = JSON.parse(decodeURIComponent($(this).attr('data-structuraldoc')));
+                  if (structuralDoc.docurl) {
+                    $('#structuralEvidence').attr('href', structuralDoc.docurl).removeClass('d-none');
+                  } else {
+                    $('#structuralEvidence').addClass('d-none').attr('href', '');
+                  }
 
                   $('.title-structural').text(`{{ lang('Edit Structural Evidence')}}`);
                   $('#structuralEvidanceTitle').val(structuralDoc.docname || '');
@@ -1122,7 +1127,7 @@
                 Swal.fire({
                   icon: 'success',
                   title: '{{ lang("Success") }}',
-                  text: resp.message || '{{ lang("Homebase evidence added successfully.") }}',
+                  text: resp.message || '{{ lang("Structural evidence added successfully.") }}',
                   confirmButtonText: '{{ lang("OK") }}'
                 }).then(() => location.reload());
               })
@@ -1142,7 +1147,7 @@
             Swal.fire({
               icon: 'success',
               title: '{{ lang("Success") }}',
-              text: res.message || '{{ lang("Homebase evidence updated successfully.") }}',
+              text: res.message || '{{ lang("Structural evidence updated successfully.") }}',
               confirmButtonText: '{{ lang("OK") }}'
             }).then(() => location.reload());
           }
@@ -1153,7 +1158,7 @@
           Swal.fire({
             icon: 'error',
             title: '{{ lang("Error") }}',
-            text: res.responseJSON?.message || res.message || 'An error occurred while saving homebase evidence.'
+            text: res.responseJSON?.message || res.message || 'An error occurred while saving structural evidence.'
           });
         }
       });
