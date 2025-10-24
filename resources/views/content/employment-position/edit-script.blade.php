@@ -1,5 +1,6 @@
 <script>
   $(document).ready(function(){
+    // =============== VARIABLE GLOBAL ===============
     const userid = @json($userid);
     const months = {
       'januari': 1, 'februari': 2, 'maret': 3, 'april': 4, 'mei': 5, 'juni': 6,
@@ -11,6 +12,7 @@
     let orgverid = null;
     let currentDisabledButton = null;
 
+    // =============== LOADING OVERLAY ===============
     function showLoading() {
       $('#loadingOverlay').fadeIn(200);
     }
@@ -19,6 +21,7 @@
       $('#loadingOverlay').fadeOut(200);
     }
 
+    // =============== FUNCTION ORGANIZATION STRUCTURE ACTIVE ===============
     function fetchOrgVerId() {
       return new Promise((resolve, reject) => {
         $.get(apiUrl + '/4c76e10c981326a6fa92231afd15d068/0/1', function(response) { // GetOrganizationalStructureVersion
@@ -31,6 +34,7 @@
     }
 
     showLoading();
+    // ============== FETCH EMPLOYEE DATA ===============
     fetchOrgVerId().then(id => {
       $.get(apiUrl + '/1353810d1a39470bf97548c0999801d0/' + userid, function(response){ // GetEmployeeActive
         const employee = response.data[0];
@@ -50,7 +54,8 @@
         $('#employee-classification').val(employee.employmentstatusname);
         $('#employee-work-location').val(employee.worklocationname);
         $('#employeePositionHistory').attr('href', baseUrl + '/struktur-organisasi/kelola-posisi/sotk-pegawai/' + userid);
-        // ====================== HOMEBASE POSITION =====================
+        $('.employeeIdentify').val(employee.userid);
+        // ====================== FETCH HOMEBASE POSITION =====================
         if (employee.positionhistoryid) {
           $('#homebaseId').val(employee.positionhistoryid);
           $.get(apiUrl + '/3dc0984f96abc8947f046c225c87e47e/' + orgverid + '/' + employee.worklocationid + '/0/' + employee.positionid)
@@ -169,7 +174,7 @@
           $('.homebase-option-2').removeClass('d-none');
           $('.homebase-option-1').addClass('d-none');
         }
-        // ====================== STRUCTURAL POSITION =====================
+        // ====================== FETCH STRUCTURAL POSITION =====================
         if (employee.structuralworklocationid) {
           $('.structure-option-2').addClass('d-none');
           $('.structure-option-1').removeClass('d-none');
@@ -183,8 +188,6 @@
             $.when(getStructuralCategory, getStructuralDocuments).done(function (categoryResponse, documentResponse) {
               const structuralCategory = categoryResponse[0].data[0];
               const structuralDocuments = documentResponse[0].data;
-
-
               if ($('#structuralPositionCategory option[value="' + structuralCategory.id + '"]').length === 0) {
                 $('#structuralPositionCategory').append(
                   new Option(structuralCategory.name, structuralCategory.id, true, true)
@@ -324,7 +327,7 @@
           $('.structure-option-2').removeClass('d-none');
           $('.structure-option-1').addClass('d-none');
         }
-        // ====================== FUNCTIONAL ACADEMIC POSITION =====================
+        // ====================== FETCH FUNCTIONAL ACADEMIC POSITION =====================
         $.get(apiUrl + '/employee-functional-history?include=functional,functionalCategory,functionalType&filters[academic_status]=1&filters[active_status]=1&employeeidentitynumber=' + employee.userid, function(functionalAcaResponse){
           if (functionalAcaResponse.data.length > 0) {
             const functionalAcaPosition = functionalAcaResponse.data[0];
@@ -337,35 +340,33 @@
               const pad = (n) => String(n).padStart(2, '0');
 
               if (!rawFunctionalAca) {
-              $input.val('');
-              return;
+                $input.val('');
+                return;
               }
 
               let dateObj = null;
               if (typeof rawFunctionalAca === 'number' || /^\d+$/.test(String(rawFunctionalAca))) {
-              dateObj = new Date(Number(rawFunctionalAca));
+                dateObj = new Date(Number(rawFunctionalAca));
               }
 
-              // kalau formatnya "2025-10-01 00:00:00.000"
               if (!dateObj || isNaN(dateObj)) {
-              dateObj = new Date(String(rawFunctionalAca).replace(' ', 'T'));
+                dateObj = new Date(String(rawFunctionalAca).replace(' ', 'T'));
               }
 
-              // fallback kalau masih gagal
               if (isNaN(dateObj)) {
-              try {
-                const onlyDate = String(rawFunctionalAca).trim().split(' ')[0];
-                dateObj = new Date(onlyDate);
-              } catch {
-                dateObj = null;
-              }
+                try {
+                  const onlyDate = String(rawFunctionalAca).trim().split(' ')[0];
+                  dateObj = new Date(onlyDate);
+                } catch {
+                  dateObj = null;
+                }
               }
 
               if (dateObj && !isNaN(dateObj)) {
-              const formatted = `${dateObj.getFullYear()}-${pad(dateObj.getMonth() + 1)}-${pad(dateObj.getDate())}`;
-              $input.val(formatted);
+                const formatted = `${dateObj.getFullYear()}-${pad(dateObj.getMonth() + 1)}-${pad(dateObj.getDate())}`;
+                $input.val(formatted);
               } else {
-              $input.val('');
+                $input.val('');
               }
             })();
           } else {
@@ -374,7 +375,7 @@
             $('.functional-aca-option-1').addClass('d-none');
           }
         });
-        // ====================== FUNCTIONAL POSITION =====================
+        // ====================== FETCH FUNCTIONAL POSITION =====================
         $.get(apiUrl + '/employee-functional-history?include=functional,functionalCategory,functionalType&filters[academic_status]=0&filters[active_status]=1&employeeidentitynumber=' + employee.userid, function(functionalResponse){
           if (functionalResponse.data.length > 0) {
             const functionalPosition = functionalResponse.data[0];
@@ -396,35 +397,33 @@
               const pad = (n) => String(n).padStart(2, '0');
 
               if (!rawFunctional) {
-              $input.val('');
-              return;
+                $input.val('');
+                return;
               }
 
               let dateObj = null;
               if (typeof rawFunctional === 'number' || /^\d+$/.test(String(rawFunctional))) {
-              dateObj = new Date(Number(rawFunctional));
+                dateObj = new Date(Number(rawFunctional));
               }
 
-              // kalau formatnya "2025-10-01 00:00:00.000"
               if (!dateObj || isNaN(dateObj)) {
-              dateObj = new Date(String(rawFunctional).replace(' ', 'T'));
+                dateObj = new Date(String(rawFunctional).replace(' ', 'T'));
               }
 
-              // fallback kalau masih gagal
               if (isNaN(dateObj)) {
-              try {
-                const onlyDate = String(rawFunctional).trim().split(' ')[0];
-                dateObj = new Date(onlyDate);
-              } catch {
-                dateObj = null;
-              }
+                try {
+                  const onlyDate = String(rawFunctional).trim().split(' ')[0];
+                  dateObj = new Date(onlyDate);
+                } catch {
+                  dateObj = null;
+                }
               }
 
               if (dateObj && !isNaN(dateObj)) {
-              const formatted = `${dateObj.getFullYear()}-${pad(dateObj.getMonth() + 1)}-${pad(dateObj.getDate())}`;
-              $input.val(formatted);
+                const formatted = `${dateObj.getFullYear()}-${pad(dateObj.getMonth() + 1)}-${pad(dateObj.getDate())}`;
+                $input.val(formatted);
               } else {
-              $input.val('');
+                $input.val('');
               }
             })();
           } else {
@@ -437,12 +436,16 @@
         $.get(apiUrl + '/2200e114e171737b3588a912a77db23d/0/' + employee.userid + '/1', function(delegationResponse){
           if (delegationResponse.data.length > 0) {
             const delegationPosition = delegationResponse.data[0];
+            console.log('Delegation Position:', delegationPosition);
             $('#disabledDelegation').attr('data-delegation-id', delegationPosition.id || '');
             const title = (delegationPosition.positiontypename || '') + (delegationPosition.positiontypeabbreviation ? ' - ' + delegationPosition.positiontypeabbreviation : '');
-            $('#delegationPositionType').append(new Option(title, delegationPosition.delegationpositiontypeid || '', true, true)).trigger('change');
+            $('#delegationPositionType').append(new Option(title, delegationPosition.delegationtypeid || '', true, true)).trigger('change');
             $('#delegationPositionCategory').append(new Option(delegationPosition.positioncategoryname || '', delegationPosition.positioncategoryid || '', true, true)).trigger('change');
             $('#delegationPosition').append(new Option(delegationPosition.positionname || '', delegationPosition.positionid || '', true, true)).trigger('change');
             $('#delegationWorkLocationName').val(delegationPosition.worklocationname || '');
+            $('#delegationId').val(delegationPosition.id || '');
+            $('#delegationActiveStatus').val(delegationPosition.activestatus || '');
+            $('#delegationPositionId').val(delegationPosition.positionid || '');
             (function () {
               const raw = delegationPosition.startdate || '';
               const $input = $('#delegationStartdate');
@@ -458,12 +461,10 @@
                 dateObj = new Date(Number(raw));
               }
 
-              // kalau formatnya "2025-10-01 00:00:00.000"
               if (!dateObj || isNaN(dateObj)) {
                 dateObj = new Date(String(raw).replace(' ', 'T'));
               }
 
-              // fallback kalau masih gagal
               if (isNaN(dateObj)) {
                 try {
                   const onlyDate = String(raw).trim().split(' ')[0];
@@ -486,13 +487,13 @@
             $('.delegation-option-1').addClass('d-none');
           }
         });
-        $('.employeeIdentify').val(employee.userid);
       }).fail(function() {
         hideLoading();
         console.error('Failed to fetch Employee Data');
       });
     }).catch(err => console.error(err));
 
+    // ====================== FUNCTION SELECT2 =====================
     $('#homebasePositionCategory').select2(data_select2({
       placeholder: 'Select',
       url: apiUrl + '/d707940521a9c64579d7c70d7bf5089b', // GetPositionCategory
@@ -645,6 +646,46 @@
       })
     }));
 
+    $('#delegationPositionType').select2(data_select2({
+      placeholder: 'Select',
+      url: apiUrl + '/bef29120a07c9c92cd0199599ae8f593',
+      callback: (response) => response.data.map(function(item) {
+          return {
+              id: item.id,
+              text: item.name + ' - ' + item.abbreviation,
+          }
+      })
+    }));
+
+    $('#delegationPositionCategory').select2(data_select2({
+      placeholder: 'Select',
+      url: apiUrl + '/d707940521a9c64579d7c70d7bf5089b/0/1',
+      callback: (response) => response.data.map(function(item) {
+          return {
+              id: item.id,
+              text: item.name,
+          }
+      })
+    }));
+
+    $('#delegationPositionCategory').change(function(){
+      $('#delegationPosition').select2(data_select2({
+        placeholder: 'Select',
+        url: apiUrl + '/3dc0984f96abc8947f046c225c87e47e' + (orgverid != null ? '/' + orgverid : '') + '/0/' + $(this).val() + '/0/1', // GetPosition
+        callback: (response) => response.data.map(function(item) {
+          return {
+              id: item.positionid,
+              text: item.name,
+              worklocationname: item.worklocationname
+          }
+        })
+      }));
+    });
+
+    $('#delegationPosition').change(function(){
+      $('#delegationWorkLocationName').val($(this).select2("data")[0].worklocationname);
+    });
+
     // jika hasil hanya 1 item, langsung select
     $.get(apiUrl + '/9ceb82c25327fa265a4212fa4d07711e/1/0/3/18', function(response){
       if (response && Array.isArray(response.data) && response.data.length === 1) {
@@ -654,9 +695,7 @@
       }
     });
 
-    // DISABLED POSITION BUTTON
-
-    // Simpan tombol yang diklik
+    // ====================== FUNCTION DISABLED =====================
     $('.btn-disabled').click(function() {
       currentDisabledButton = $(this);
       const type = currentDisabledButton.data('type');
@@ -664,7 +703,7 @@
       new bootstrap.Modal(document.getElementById('disabledPositionModal')).show();
     });
 
-    // Handle form submit
+    // ====================== FORM SUBMIT DISABLED =====================
     $('#formdisabledPosition').submit(function(e) {
       e.preventDefault();
       showLoading();
@@ -892,6 +931,7 @@
       });
     });
 
+    // ====================== FORM SUBMIT EDIT HOMEBASE & STRUCTURAL =====================
     $('#formHomebase').on('submit', function(e) {
       e.preventDefault();
       let formData = $(this).serialize();
@@ -934,6 +974,31 @@
           icon: 'error',
           title: '{{ lang("Error") }}',
           text: res.responseJSON?.message || res.message || 'An error occurred while updating homebase position.'
+        });
+      })
+    });
+
+    // ======================= FORM SUBMIT EDIT FUNCTIONAL =====================
+    // ======================= FORM SUBMIT EDIT DELEGATION =====================
+    $('#formDelegation').on('submit', function(e){
+      e.preventDefault();
+      let formData = $(this).serialize();
+      showLoading();
+      $.post(apiUrl + '/d417bf44c52ed2c9c0993ce3e10eb78a', formData).done(function(res){
+        hideLoading();
+        Swal.fire({
+          icon: 'success',
+          title: '{{ lang("Success") }}',
+          text: res.message || '{{ lang("Delegation position updated successfully.") }}',
+          confirmButtonText: '{{ lang("OK") }}'
+        }).then(() => location.reload());
+      }).fail(function(res){
+        hideLoading();
+        console.error(res);
+        Swal.fire({
+          icon: 'error',
+          title: '{{ lang("Error") }}',
+          text: res.responseJSON?.message || res.message || 'An error occurred while updating delegation position.'
         });
       })
     });

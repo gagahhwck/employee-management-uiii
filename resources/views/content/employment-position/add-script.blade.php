@@ -231,44 +231,44 @@
     }));
 
     $('#delegationPositionType').select2(data_select2({
+      placeholder: 'Select',
+      url: apiUrl + '/bef29120a07c9c92cd0199599ae8f593',
+      callback: (response) => response.data.map(function(item) {
+          return {
+              id: item.id,
+              text: item.name + ' - ' + item.abbreviation,
+          }
+      })
+    }));
+
+    $('#delegationPositionCategory').select2(data_select2({
+      placeholder: 'Select',
+      url: apiUrl + '/d707940521a9c64579d7c70d7bf5089b/0/1',
+      callback: (response) => response.data.map(function(item) {
+          return {
+              id: item.id,
+              text: item.name,
+          }
+      })
+    }));
+
+    $('#delegationPositionCategory').change(function(){
+      $('#delegationPosition').select2(data_select2({
         placeholder: 'Select',
-        url: apiUrl + '/bef29120a07c9c92cd0199599ae8f593',
+        url: apiUrl + '/3dc0984f96abc8947f046c225c87e47e' + (orgverid != null ? '/' + orgverid : '') + '/0/' + $(this).val() + '/0/1', // GetPosition
         callback: (response) => response.data.map(function(item) {
-            return {
-                id: item.id,
-                text: item.name + ' - ' + item.abbreviation,
-            }
+          return {
+              id: item.positionid,
+              text: item.name,
+              worklocationname: item.worklocationname
+          }
         })
       }));
+    });
 
-      $('#delegationPositionCategory').select2(data_select2({
-        placeholder: 'Select',
-        url: apiUrl + '/d707940521a9c64579d7c70d7bf5089b/0/1',
-        callback: (response) => response.data.map(function(item) {
-            return {
-                id: item.id,
-                text: item.name,
-            }
-        })
-      }));
-
-      $('#delegationPositionCategory').change(function(){
-        $('#delegationPosition').select2(data_select2({
-          placeholder: 'Select',
-          url: apiUrl + '/3dc0984f96abc8947f046c225c87e47e' + (orgverid != null ? '/' + orgverid : '') + '/0/' + $(this).val() + '/0/1', // GetPosition
-          callback: (response) => response.data.map(function(item) {
-            return {
-                id: item.positionid,
-                text: item.name,
-                worklocationname: item.worklocationname
-            }
-          })
-        }));
-      });
-
-      $('#delegationPosition').change(function(){
-        $('#delegationWorkLocationName').val($(this).select2("data")[0].worklocationname);
-      });
+    $('#delegationPosition').change(function(){
+      $('#delegationWorkLocationName').val($(this).select2("data")[0].worklocationname);
+    });
 
     // ========== form ajax submit ==========
     // 1. Homebase and Structural Evidence Form
