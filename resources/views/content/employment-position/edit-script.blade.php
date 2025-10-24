@@ -1003,7 +1003,7 @@
       })
     });
 
-    // ---- reusable function ----
+    // ======================= FORM SUBMIT EVIDENCE =====================
     function initEvidenceForm({ formId, modalId, addBtnClass, editBtnClass, evidenceTypeValue, api = {} }) {
       let mode = 'create';
       let currentDocId = null;
@@ -1063,7 +1063,7 @@
                 hideLoading();
                 Swal.fire('Success', 'Evidence created', 'success');
                 $modal.modal('hide');
-                reloadTable?.();
+                location.reload();
               })
               .fail(handleError);
           }).fail(handleError);
@@ -1080,7 +1080,7 @@
             hideLoading();
             Swal.fire('Success', 'Evidence updated', 'success');
             $modal.modal('hide');
-            reloadTable?.();
+            location.reload();
           }).fail(handleError);
         }
       });
