@@ -360,7 +360,7 @@
                 <div class="mb-3">
                   <label class="form-label">{{ lang('Evidence') }} <span class="text-danger">*</span></label>
                   <div class="input-group">
-                    <input class="form-control" type="file" name="url" id="homebaseEvidanceFile">
+                    <input class="form-control" type="file" name="url" id="homebaseEvidanceFile" accept=".pdf">
                     <a class="btn btn-primary d-none" href="" id="homebaseEvidence" data-fancybox><i class="fa-solid fa-file"></i></a>
                   </div>
                 </div>
@@ -417,7 +417,7 @@
                 <div class="mb-3">
                   <label class="form-label">{{ lang('Evidence') }} <span class="text-danger">*</span></label>
                   <div class="input-group">
-                    <input class="form-control" type="file" name="url" id="structuralEvidanceFile">
+                    <input class="form-control" type="file" name="url" id="structuralEvidanceFile" accept=".pdf">
                     <a class="btn btn-primary d-none" href="" id="homebaseEvidence" data-fancybox><i class="fa-solid fa-file"></i></a>
                   </div>
                 </div>
@@ -476,8 +476,8 @@
             </div>
             <div class="col-md-6">
               <label class="form-label">{{ lang('Upload') }} <span class="text-danger">*</span></label>
-              <input class="form-control" type="file" name="url" id="disabledFile" accept=".pdf, .doc, .docx, .jpg, .jpeg, .png">
-              <small>{{ lang('Document formats are jpg, jpeg, png, pdf, docx, doc and the maximum size per document is 2MB') }}</small>
+              <input class="form-control" type="file" name="url" id="disabledFile" accept=".pdf">
+              <small>{{ lang('Document formats are pdf and the maximum size per document is 2MB') }}</small>
             </div>
           </div>
           <div class="modal-footer">
