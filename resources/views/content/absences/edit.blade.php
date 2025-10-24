@@ -144,10 +144,7 @@
                 <div class="mb-3">
                     <label for="evidence">Evidence <span class="text-danger">(* Please attach a photo of proof of activity if on a business trip etc)</span></label>
                     <div class="input-group">
-                        <input type="hidden" name="attachments[0][name]" value="evidence">
-                        <input type="hidden" name="attachments[0][path]" value="sipres/absent/evidence">
-                        <input accept=".pdf" type="file" name="attachments[0][file]" id="evidence"
-                            class="form-control">
+                        <input accept=".pdf" type="file" name="evidence" id="evidence" class="form-control">
                         @if ($absent->evidence)
                             <div class="input-group-append">
                                 <a href="{{ minio_url($absent->evidence) }}" class="btn btn-success" data-fancybox>
