@@ -312,7 +312,7 @@
       if (attendanceLoaded) return;
       showLoading();
       $.ajax({
-        url: "{{ config('api.sipres') }}" + '/presents?include=user.mapping_employee_user.employment_status_history,present_status&get_all=true',
+        url: "{{ config('api.sipres') }}" + '/presents?include=user.mapping_employee_user.employee,user.mapping_employee_user.employment_status_history,present_status&get_all=true',
         type: 'GET',
         dataType: 'json',
         success: function(response) {
