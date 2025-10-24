@@ -500,71 +500,89 @@
         const resignCount    = employeeData.filter(e => e.active_status === "0").length;
 
         // --- pegawai paling rajin (berdasarkan kehadiran)
-        const attendanceCount = {};
-        attendeeList.forEach(p => {
-          if (p.check_in) {
-            const username = p.user?.username || p.user_id;
-            const name = p.user?.name || username;
-
-            // Bersihkan format check_in (hapus .0000000)
+        const earlyComers = attendeeList
+          .filter(p => p.check_in)
+          .map(p => {
             const cleanCheckIn = p.check_in.split('.')[0];
             const checkInTime = new Date(`${p.date}T${cleanCheckIn}`);
+            return {
+              user_id: p.user?.username || p.user_id,
+              name: p.user?.name || p.user_id,
+              check_in: cleanCheckIn,
+              date: p.date,
+              checkInTime
+            };
+          })
+          .filter(p => {
+            const limit = new Date(`${p.date}T08:00:00`);
+            return p.checkInTime < limit;
+          })
+          .sort((a, b) => a.checkInTime - b.checkInTime)
+          .slice(0, 5);
 
-            if (!attendanceCount[username]) {
-              attendanceCount[username] = {
-                name,
-                check_in: p.check_in,
-                check_in_time: checkInTime
-              };
-            } else {
-              // Bandingkan waktu check-in, simpan yang paling awal
-              if (checkInTime < attendanceCount[username].check_in_time) {
-                attendanceCount[username].check_in = p.check_in;
-                attendanceCount[username].check_in_time = checkInTime;
-              }
-            }
-          }
-        });
+        // Buat HTML untuk 5 besar
+        let topAttendanceHtml = '';
 
-        const topAttendance = Object.values(attendanceCount).forEach(v => delete v.check_in_time);
-
-        console.log(topAttendance);
-
-
-        // --- tampilkan di card
-        let topAttendanceHtml = topAttendance
-          ? `<p class="fw-bold mb-1">${topAttendance.name}</p>
-            <small class="text-muted">Most presence: ${topAttendance.count} days</small>`
-          : '<p class="text-muted mb-0">No attendance data found.</p>';
+        if (earlyComers.length > 0) {
+          topAttendanceHtml = earlyComers
+            .map((p, i) => `
+              <div class="d-flex justify-content-between align-items-center border-bottom py-1">
+                <div>
+                  <p class="fw-bold mb-0">${i + 1}. ${p.name}</p>
+                  <small class="text-muted">${p.check_in} (${p.date})</small>
+                </div>
+                <span class="badge bg-success">#${i + 1}</span>
+              </div>
+            `)
+            .join('');
+        } else {
+          topAttendanceHtml = '<p class="text-muted mb-0">No early attendance found.</p>';
+        }
 
         // --- pegawai lama kerja
         const now = new Date();
         const currentMonth = now.getMonth();
         const currentYear = now.getFullYear();
 
+        // Fungsi bantu: validasi tanggal kerja
+        function isValidWorkDate(dateStr) {
+          if (!dateStr) return false;
+          const d = new Date(dateStr);
+          if (isNaN(d)) return false;
+
+          // Buang tanggal default/null seperti 1970 atau 0000
+          const year = d.getFullYear();
+          return year > 1970;
+        }
+
+        // --- Pegawai baru bulan ini
         const newThisMonth = employeeData.filter(e => {
-          if (!e.work_start_date) return false;
+          if (!isValidWorkDate(e.work_start_date)) return false;
           const start = new Date(e.work_start_date);
           return start.getMonth() === currentMonth && start.getFullYear() === currentYear;
         });
 
+        // --- Pegawai paling lama kerja (valid)
         const oldestEmployee = employeeData
-        .filter(e => e.work_start_date)
-        .sort((a, b) => new Date(a.work_start_date) - new Date(b.work_start_date))[0];
+          .filter(e => isValidWorkDate(e.work_start_date))
+          .sort((a, b) => new Date(a.work_start_date) - new Date(b.work_start_date))[0];
 
-        // --- buat list pegawai baru bulan ini
+        // --- Buat list pegawai baru bulan ini
         let newList = newThisMonth.length
           ? `<ul class="list-unstyled mb-0">${newThisMonth
               .map(e => `<li>• ${e.name} – ${e.positionname || 'No Position'}</li>`)
               .join('')}</ul>`
           : '<p class="text-muted mb-0">No new employees this month.</p>';
 
-        // --- pegawai paling lama
+        // --- Info pegawai paling lama
         let oldestInfo = oldestEmployee
           ? `<p class="mb-0 fw-bold">${oldestEmployee.name}</p>
-            <small class="text-muted">${oldestEmployee.positionname || 'No Position'}<br>
-            Since: ${new Date(oldestEmployee.work_start_date).toLocaleDateString()}</small>`
+              <small class="text-muted">
+                ${oldestEmployee.positionname || 'No Position'}<br>
+                Since: ${new Date(oldestEmployee.work_start_date).toLocaleDateString()}
+              </small>`
           : '<p class="text-muted mb-0">No employee data found.</p>';
+
 
         // --- ringkasan posisi / unit kerja
         const positionSummary = {};
@@ -635,7 +653,7 @@
                 <div class="col-md-6 mb-3">
                   <div class="card shadow-sm border-0 h-100">
                     <div class="card-header bg-info">
-                      <h6 class="mb-0 fw-bold text-white">Longest Serving Employee</h6>
+                      <h6 class="mb-0 fw-bold text-white">Longest Tenured Employee</h6>
                     </div>
                     <div class="card-body">
                       ${oldestInfo}
@@ -644,8 +662,8 @@
                 </div>
                 <div class="col-12 mb-3">
                   <div class="card shadow-sm border-0 h-100">
-                    <div class="card-header bg-warning text-dark">
-                      <h6 class="mb-0 fw-bold">Most Diligent Employee</h6>
+                    <div class="card-header bg-warning">
+                      <h6 class="mb-0 fw-bold text-white">Top 5 Most Punctual Employees Today</h6>
                     </div>
                     <div class="card-body">
                       ${topAttendanceHtml}
@@ -661,7 +679,8 @@
         const filtered = Object.entries(positionSummary).filter(([key, value]) => value > 0);
         const labels = filtered.map(([key]) => key);
         const data = filtered.map(([_, value]) => value);
-        const colors = labels.map(() => `hsl(${Math.random() * 360}, 70%, 60%)`);
+        const palette = ['#00778B', '#84754E', '#003B5C', '#31261D', '#C7C9C7', '#E3A130'];
+        const colors = labels.map(() => palette[Math.floor(Math.random() * palette.length)]);
 
         new Chart(document.getElementById('unitPieChart'), {
           type: 'pie',
