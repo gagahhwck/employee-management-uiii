@@ -91,7 +91,7 @@
 <div class="modal fade" id="holidayModal" tabindex="-1" aria-labelledby="holidayModalLabel" aria-hidden="true">
   <div class="modal-dialog">
       <div class="modal-content">
-          <form id="form-holiday" action="{{ api_url('holidays') }}" method="post">
+          <form id="form-holiday" action="{{ api_url('sipres', 'holidays') }}" method="post">
               @csrf
               <div class="modal-header">
                 <h5 class="modal-title" id="holidayModalLabel"></h5>

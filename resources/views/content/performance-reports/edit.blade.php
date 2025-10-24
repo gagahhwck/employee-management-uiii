@@ -268,7 +268,7 @@
     </nav>
     <div class="alert alert-info">{{ lang('Attention please! for all files the maximum total file size is') }} 15000 KB (15 MB)</div>
     <form id="form-performance-report" class="mb-2"
-        action="{{ api_url('performance-reports/' . $performance_report->id) }}" method="post"
+        action="{{ api_url('lkh', 'performance-reports/' . $performance_report->id) }}" method="post"
         enctype="multipart/form-data">
         @csrf @method('PUT')
         <div class="card mb-3">
@@ -357,7 +357,7 @@
                                             @if (session('user')->username == $performance_report->created_by && $performance_report->status != 2)
                                                 <a href="#" class="mb-1 btn btn-icon remove-attachment"
                                                     title="Delete Attachment"
-                                                    data-url="{{ api_url('activities/' . $activity->id . '/attachment') }}">
+                                                    data-url="{{ api_url('lkh', 'activities/' . $activity->id . '/attachment') }}">
                                                     <i class="text-danger fas fa-trash"></i>
                                                 </a>
                                             @endif
@@ -388,14 +388,14 @@
                                       @permission('activity-delete')
                                         <a href="#" class="mb-2 btn btn-icon remove-activity" title="Delete"
                                           data-bs-toggle="tooltip"
-                                          data-url="{{ api_url('activities/' . $activity->id) }}">
+                                          data-url="{{ api_url('lkh', 'activities/' . $activity->id) }}">
                                           <i class="text-danger fas fa-trash"></i>
                                         </a>
                                       @endpermission
                                     @endif
                                     @if ($performance_report->approve_by->email == session('user')->email)
                                         <form class="approve d-inline"
-                                            action="{{ api_url('activities/' . $activity->id . '/approve') }}"
+                                            action="{{ api_url('lkh', 'activities/' . $activity->id . '/approve') }}"
                                             method="post">
                                             <button type="submit" class="mb-2 btn btn-icon " title="Approved"
                                                 data-bs-toggle="tooltip">
@@ -403,7 +403,7 @@
                                             </button>
                                         </form>
                                         <a href="#"
-                                            data-url="{{ api_url('/activities/' . $activity->id . '/reject') }}"
+                                            data-url="{{ api_url('lkh', '/activities/' . $activity->id . '/reject') }}"
                                             class="mx-1 mb-2 btn btn-icon btn-sm reject" title="Reject"
                                             data-bs-toggle="tooltip">
                                             <i class="text-danger fas fa-x"></i>
@@ -431,7 +431,7 @@
             <div class="card-footer text-end">
                 @if ($performance_report->create_by->email == session('user')->email)
                     <button class="btn btn-success submitAll" {{ $performance_report->status != 2 ? '' : 'disabled' }}
-                        data-url="{{ api_url('performance-reports/' . $performance_report->id . '/submit') }}"
+                        data-url="{{ api_url('lkh', 'performance-reports/' . $performance_report->id . '/submit') }}"
                         type="button">{{ lang('Submit') }}</button>
                 @endif
                 @if ($performance_report->approve_by->email == session('user')->email)
@@ -445,11 +445,11 @@
                         }
                     @endphp
                     <button class="btn btn-success submitAll" {{ $allApproved ? '' : 'disabled' }}
-                        data-url="{{ api_url('performance-reports/' . $performance_report->id . '/approve') }}"
+                        data-url="{{ api_url('lkh', 'performance-reports/' . $performance_report->id . '/approve') }}"
                         type="button">{{ lang('Approve') }}</button>
                     @if (!$allApproved)
                         <button class="btn btn-primary approveAll"
-                            data-url="{{ api_url('performance-reports/' . $performance_report->id . '/approve-all-activity') }}"
+                            data-url="{{ api_url('lkh', 'performance-reports/' . $performance_report->id . '/approve-all-activity') }}"
                             type="button">{{ lang('Check All Activity') }}</button>
                     @endif
                 @endif
@@ -460,7 +460,7 @@
     <div class="modal fade" id="activityModal" tabindex="-1" aria-labelledby="activityModalLabel" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">
-                <form id="form-activity" action="{{ api_url('activities') }}" method="post"
+                <form id="form-activity" action="{{ api_url('lkh', 'activities') }}" method="post"
                     enctype="multipart/form-data">
                     @csrf
                     <div class="modal-header">

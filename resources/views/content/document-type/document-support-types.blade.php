@@ -35,7 +35,7 @@
       $('#document-type-name').val('');
       $('#document-type-desc').val('');
       $('#document-type-method').val('POST');
-      $('#document-endpoint').val(apiUrl + '/2cdad01d71e88b092ad223449ff33e8f');
+      $('#document-endpoint').val("{{ config('api.ema') }}" + '/2cdad01d71e88b092ad223449ff33e8f');
     });
 
     $('.edit-type').click(function(){
@@ -46,13 +46,13 @@
       $('#document-type-desc').val($(this).data('desc'));
       $('#document-type-id').val($(this).data('type_id'));
       $('#document-type-method').val('PUT');
-      $('#document-endpoint').val(apiUrl + '/fd1394d9a3bbfcdfc35396e39472e967');
+      $('#document-endpoint').val("{{ config('api.ema') }}" + '/fd1394d9a3bbfcdfc35396e39472e967');
     });
 
     $('#document-category').select2(data_select2({
       placeholder: 'Select',
       dropdownParent: $('#documentTypeModal'),
-      url: apiUrl + '/1e1d846660e051003dc76dd5385e19cf',
+      url: "{{ config('api.ema') }}" + '/1e1d846660e051003dc76dd5385e19cf',
       callback: (response) => response.Data.map(function(item) {
         return {
           id: item.id,

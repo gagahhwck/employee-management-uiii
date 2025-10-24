@@ -68,7 +68,7 @@
   $('document').ready(function() {
     $('#selectPeriode').select2(data_select2({
       placeholder: 'Select',
-      url: apiUrl + '/periode-penggajian?include=penggajian&payroll&order=desc&sort=id',
+      url: "{{ config('api.payroll') }}" + '/periode-penggajian?include=penggajian&payroll&order=desc&sort=id',
       callback: (response) => response.data.map(function(item) {
         return {
             id: item.id,
@@ -123,7 +123,7 @@
           });
         } else {
           $.ajax({
-            url: apiUrl + '/periode-penggajian',
+            url: "{{ config('api.payroll') }}" + '/periode-penggajian',
             type: 'post',
             data: {
               id : selectedOption.id,
@@ -168,11 +168,11 @@
         if (result.isConfirmed) {
           loading();
           $.ajax({
-            url: apiUrl + '/periode-penggajian/' + periode_id,
+            url: "{{ config('api.payroll') }}" + '/periode-penggajian/' + periode_id,
             type: 'GET',
             success: function(response){
               $.ajax({
-                url: apiUrl + '/periode-penggajian',
+                url: "{{ config('api.payroll') }}" + '/periode-penggajian',
                 type: 'post',
                 data: {
                   id : response.data.id,
@@ -221,7 +221,7 @@
 
       const ajaxRequests = ids.map(function(item) {
           return $.ajax({
-              url: apiUrl + '/penggajian-verified',
+              url: "{{ config('api.payroll') }}" + '/penggajian-verified',
               type: 'POST',
               data: {
                   periode_penggajian_id: periodeId,
@@ -266,7 +266,7 @@
       $('#DeclineModal').modal('hide');
       loading();
       $.ajax({
-        url: apiUrl + '/penggajian',
+        url: "{{ config('api.payroll') }}" + '/penggajian',
         type: 'post',
         data: formData,
         contentType: false,
@@ -312,11 +312,11 @@
       let periode_id = $(this).data('periode_id');
       loading();
       $.ajax({
-        url: apiUrl + '/periode-penggajian/' + periode_id,
+        url: "{{ config('api.payroll') }}" + '/periode-penggajian/' + periode_id,
         type: 'GET',
         success: function(response){
           $.ajax({
-            url: apiUrl + '/periode-penggajian',
+            url: "{{ config('api.payroll') }}" + '/periode-penggajian',
             type: 'post',
             data: {
               id : response.data.id,
@@ -343,7 +343,7 @@
     $('#btn-finish').click(function(){
       loading();
       $.ajax({
-        url: apiUrl + '/review-periode/' + $(this).data('periode_id'),
+        url: "{{ config('api.payroll') }}" + '/review-periode/' + $(this).data('periode_id'),
         type: 'POST',
         success: function(response){
           Swal.fire({

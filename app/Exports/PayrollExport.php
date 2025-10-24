@@ -44,14 +44,14 @@ class PayrollExport extends StringValueBinder implements FromView, ShouldAutoSiz
     {
         $id = $this->periodeId;
 
-        $columns = json_decode(http_request('get', '/tabel-penggajian-matrix', ['periode_penggajian_id' => $id]))->data;
-        $response = json_decode(http_request('get', '/penggajian', array_merge(['include' => 'gaji,user.mapping_employee_user.employee.position_history.position,user.mapping_employee_user.employee.employment_rank_function_history.employment_rank', 'get_all' => 'true', 'filters' => ['periode_penggajian_id' => $id]],request()->all())));
+        $columns = json_decode(http_request('get', config('api.payroll') . '/tabel-penggajian-matrix', ['periode_penggajian_id' => $id]))->data;
+        $response = json_decode(http_request('get', config('api.payroll') . '/penggajian', array_merge(['include' => 'gaji,user.mapping_employee_user.employee.position_history.position,user.mapping_employee_user.employee.employment_rank_function_history.employment_rank', 'get_all' => 'true', 'filters' => ['periode_penggajian_id' => $id]],request()->all())));
         return view('content.payroll.export-excel', compact('columns','response'));
     }
 
     public function title(): string
     {
-      $periode = json_decode(http_request('get', '/periode-penggajian/'.$this->periodeId))->data;
+      $periode = json_decode(http_request('get', config('api.payroll') . '/periode-penggajian/'.$this->periodeId))->data;
       return $periode->keterangan ?? 'Payroll';
     }
 }

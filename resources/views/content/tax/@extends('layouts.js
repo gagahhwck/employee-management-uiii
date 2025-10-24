@@ -18,7 +18,7 @@
   $(document).ready(function(){
     $('#selectPeriode').select2(data_select2({
       placeholder: 'Select',
-      url: apiUrl + '/periode-penggajian?tax&order=desc&sort=id',
+      url: "{{ config('api.payroll') }}" + '/periode-penggajian?tax&order=desc&sort=id',
       callback: (response) => response.data.map(function(item) {
         return {
             id: item.id,
@@ -81,7 +81,7 @@
       formData.append('reason', $('#reasonDecline').val());
       loading();
       $.ajax({
-        url:apiUrl + '/reset-periode/' + $('#periode_penggajian_id').val(),
+        url:"{{ config('api.payroll') }}" + '/reset-periode/' + $('#periode_penggajian_id').val(),
         type:'POST',
         data: formData,
         processData: false,
@@ -130,7 +130,7 @@
       }
       loading();
       $.ajax({
-        url : apiUrl + '/import-gaji',
+        url : "{{ config('api.payroll') }}" + '/import-gaji',
         type: 'POST',
         data: formData,
         contentType: false,
@@ -151,7 +151,7 @@
 
     function progress(id) {
       $.ajax({
-        url: apiUrl + '/log-import-gaji/'+ id,
+        url: "{{ config('api.payroll') }}" + '/log-import-gaji/'+ id,
         type: 'GET',
         success: function(response){
           $('#progress').css('width', ((response.data.jumlah / response.data.total) * 100) + '%');

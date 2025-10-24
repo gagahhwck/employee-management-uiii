@@ -10,7 +10,7 @@ class ManagementPayrollController extends Controller
 {
   public function setup_payroll()
   {
-    $response = json_decode(http_request('get', '/periode-penggajian', array_merge(['include' => 'penggajian,log_generate.failed_log_generates.employee', 'sort' => 'id', 'order' => 'desc'], request()->all())));
+    $response = json_decode(http_request('get', config('api.payroll') . '/periode-penggajian', array_merge(['include' => 'penggajian,log_generate.failed_log_generates.employee', 'sort' => 'id', 'order' => 'desc'], request()->all())));
     return view('content.payroll.setup-payroll', compact('response'));
   }
 
@@ -21,7 +21,7 @@ class ManagementPayrollController extends Controller
 
   public function detail_payroll($id)
   {
-    $periode_penggajian = json_decode(http_request('get', '/periode-penggajian/'.$id, array_merge(['include' => 'history_declines.create_by.mapping_employee_user.employee,log_generate.failed_log_generates.employee.position_history.position,log_generate.failed_log_generates.employee.employment_status_history'],request()->all())))->data;
+    $periode_penggajian = json_decode(http_request('get', config('api.payroll') . '/periode-penggajian/'.$id, array_merge(['include' => 'history_declines.create_by.mapping_employee_user.employee,log_generate.failed_log_generates.employee.position_history.position,log_generate.failed_log_generates.employee.employment_status_history'],request()->all())))->data;
     return view('content.payroll.detail-payroll', compact('periode_penggajian'));
   }
 
@@ -32,13 +32,13 @@ class ManagementPayrollController extends Controller
 
   public function export_excel($id)
   {
-    $periode = json_decode(http_request('get', '/periode-penggajian/'.$id))->data;
+    $periode = json_decode(http_request('get', config('api.payroll') . '/periode-penggajian/'.$id))->data;
     return Excel::download(new PayrollExport($id), $periode->keterangan .'.xlsx');
   }
 
   public function reports()
   {
-    $response = json_decode(http_request('get', '/periode-penggajian', array_merge(['include' => 'penggajian.gaji,log_generate.failed_log_generates.employee'], request()->all())));
+    $response = json_decode(http_request('get', config('api.payroll') . '/periode-penggajian', array_merge(['include' => 'penggajian.gaji,log_generate.failed_log_generates.employee'], request()->all())));
     return view('content.payroll.reports', compact('response'));
   }
 
@@ -51,26 +51,26 @@ class ManagementPayrollController extends Controller
 
   public function manage_employee_payroll()
   {
-    $response = json_decode(http_request('get', '/setting-gaji', array_merge(['include' => 'user'], request()->all())))->data;
+    $response = json_decode(http_request('get', config('api.payroll') . '/setting-gaji', array_merge(['include' => 'user'], request()->all())))->data;
     return view('content.payroll.employees-payroll', compact('response'));
   }
 
   public function salary_increase()
   {
-    $response = json_decode(http_request('get', '/setting-gaji', array_merge(['include' => 'user,pendapatan,update_by,create_by,approve_by'],request()->all())));
+    $response = json_decode(http_request('get', config('api.payroll') . '/setting-gaji', array_merge(['include' => 'user,pendapatan,update_by,create_by,approve_by'],request()->all())));
     return view('content.payroll.increase-salary', compact('response'));
   }
 
   public function manage_component()
   {
-    $response = json_decode(http_request('get', '/komponen-gaji/', array_merge(['include' => 'tipe_gaji,sub_komponen_gaji,mapping_komponen_pegawai.employee','sort' => 'order', 'order' => 'asc'],request()->all())));
+    $response = json_decode(http_request('get', config('api.payroll') . '/komponen-gaji/', array_merge(['include' => 'tipe_gaji,sub_komponen_gaji,mapping_komponen_pegawai.employee','sort' => 'order', 'order' => 'asc'],request()->all())));
     $total_component = count($response->data);
     return view('content.payroll.component-payroll', compact('response', 'total_component'));
   }
 
   public function income_reference()
   {
-    $response = json_decode(http_request('get', '/pendapatan',request()->all()));
+    $response = json_decode(http_request('get', config('api.payroll') . '/pendapatan',request()->all()));
     return view('content.payroll.income-reference', compact('response'));
   }
 }

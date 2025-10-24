@@ -62,7 +62,7 @@
 
     $('#selectPeriode').select2(data_select2({
       placeholder: 'Select',
-      url: apiUrl + '/periode-penggajian?order=desc&sort=created_at',
+      url: "{{ config('api.payroll') }}" + '/periode-penggajian?order=desc&sort=created_at',
       callback: (response) => response.data.map(function(item) {
         return {
             id: item.id,
@@ -122,7 +122,7 @@
     function loadPayrolls() {
       showLoading();
       $.ajax({
-        url: apiUrl + '/penggajian?' +
+        url: "{{ config('api.payroll') }}" + '/penggajian?' +
           'include=verify_by,update_by.periode_penggajian,' +
           'gaji,user.mapping_employee_user.employee.employment_status_history,' +
           'user.mapping_employee_user.employee.position_history.position' +
@@ -243,7 +243,7 @@
             width: '120px',
             orderable: false,
             render: function (data, type, row) {
-              let url = apiUrl + `/send-payslip/${row.id}`;
+              let url = "{{ config('api.payroll') }}" + `/send-payslip/${row.id}`;
               return `<button class="btn sendEach" data-url="${url}"><i class="text-secondary fa-solid fa-paper-plane"></i></button>`;
             }
           });
@@ -315,7 +315,7 @@
                     const formData = new FormData();
                     formData.append('id', selectedPeriode);
                     formData.append('status', 7);
-                    return fetch(apiUrl + '/periode-penggajian', {
+                    return fetch("{{ config('api.payroll') }}" + '/periode-penggajian', {
                     method: 'POST',
                     headers: {
                       Authorization: 'Bearer ' + authorization,

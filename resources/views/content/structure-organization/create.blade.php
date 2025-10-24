@@ -56,7 +56,7 @@
 
     $('#orgverprevid').select2(data_select2({
       placeholder: 'Select Previous SOTK',
-      url: apiUrl + '/4c76e10c981326a6fa92231afd15d068',
+      url: "{{ config('api.ema') }}" + '/4c76e10c981326a6fa92231afd15d068',
       callback: (response) => response.data.map(function(item) {
           return {
               id: item.orgverid,
@@ -146,7 +146,7 @@
         showLoading();
 
         $.ajax({
-          url: apiUrl + '/578aeca6b8baf066974d9ffcaf2bf448',
+          url: "{{ config('api.ema') }}" + '/578aeca6b8baf066974d9ffcaf2bf448',
           type: 'POST',
           data: formData,
           processData: false,

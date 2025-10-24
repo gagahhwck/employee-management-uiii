@@ -23,7 +23,7 @@
     $('#homebaseEvidanceType').select2(data_select2({
       placeholder: 'Select',
       dropdownParent: '#homebaseEvidanceModal',
-      url: apiUrl + '/9ceb82c25327fa265a4212fa4d07711e/2/0/4',
+      url: "{{ config('api.ema') }}" + '/9ceb82c25327fa265a4212fa4d07711e/2/0/4',
       callback: (response) => response.data.map(function(item) {
           return {
               id: item.docsubtypemappingid,
@@ -34,7 +34,7 @@
 
     $('#homebasePositionCategory').select2(data_select2({
       placeholder: 'Select',
-      url: apiUrl + '/d707940521a9c64579d7c70d7bf5089b',
+      url: "{{ config('api.ema') }}" + '/d707940521a9c64579d7c70d7bf5089b',
       callback: (response) => response.data.map(function(item) {
           return {
               id: item.id,
@@ -45,7 +45,7 @@
 
     $('#homebasePosition').select2(data_select2({
       placeholder: 'Select',
-        url: apiUrl + '/3dc0984f96abc8947f046c225c87e47e/0/0/{{ $homebase_history->category ?? '' }}',
+        url: "{{ config('api.ema') }}" + '/3dc0984f96abc8947f046c225c87e47e/0/0/{{ $homebase_history->category ?? '' }}',
         callback: (response) => response.data.map(function(item) {
           return {
             id: item.positionid,
@@ -57,7 +57,7 @@
 
     $('#delegation-type').select2(data_select2({
       placeholder: 'Select',
-      url: apiUrl + '/bef29120a07c9c92cd0199599ae8f593',
+      url: "{{ config('api.ema') }}" + '/bef29120a07c9c92cd0199599ae8f593',
       callback: (response) => response.data.map(function(item) {
           return {
               id: item.id,
@@ -68,7 +68,7 @@
 
     $('#delegation-position-category').select2(data_select2({
       placeholder: 'Select',
-      url: apiUrl + '/d707940521a9c64579d7c70d7bf5089b',
+      url: "{{ config('api.ema') }}" + '/d707940521a9c64579d7c70d7bf5089b',
       callback: (response) => response.data.map(function(item) {
           return {
               id: item.id,
@@ -79,7 +79,7 @@
 
     $('#delegationPosition').select2(data_select2({
       placeholder: 'Select',
-        url: apiUrl + '/3dc0984f96abc8947f046c225c87e47e/0/0',
+        url: "{{ config('api.ema') }}" + '/3dc0984f96abc8947f046c225c87e47e/0/0',
         callback: (response) => response.data.map(function(item) {
           return {
             id: item.positionid,
@@ -116,7 +116,7 @@
         },
       });
       $.ajax({
-        url: apiUrl + '/1706a7aaeeacd72074f364243a271dd9',
+        url: "{{ config('api.ema') }}" + '/1706a7aaeeacd72074f364243a271dd9',
         type: 'POST',
         data: DocEviHomebase,
         contentType: false,
@@ -156,7 +156,7 @@
       formDisabledDelegation.append('_method', 'put');
       // DISABLE POSITION
       $.ajax({
-        url: apiUrl + '/2a6c9948e4750924c0f8b37063f5b81d',
+        url: "{{ config('api.ema') }}" + '/2a6c9948e4750924c0f8b37063f5b81d',
         type: 'POST',
         data: formDisabledPosition,
         contentType: false,
@@ -185,7 +185,7 @@
       });
       // DISABLE DELEGATION
       $.ajax({
-        url : apiUrl + '/6ec9505b9658033133974104a6275a7b',
+        url : "{{ config('api.ema') }}" + '/6ec9505b9658033133974104a6275a7b',
         type: 'POST',
         data: formDisabledDelegation,
         contentType: false,
@@ -234,7 +234,7 @@
       });
       // UPDATE POSITION HISTORY
       $.ajax({
-        url: apiUrl + '/c113d920fca25d02d24aaf7cdb1d419c',
+        url: "{{ config('api.ema') }}" + '/c113d920fca25d02d24aaf7cdb1d419c',
         type: 'POST',
         data: formDataHomebase,
         contentType: false,
@@ -250,7 +250,7 @@
           formUpdateActivePosition.append('_method', 'put');
           // UPDATE ACTIVE POSITION BY ID RIWAYAT POSISI
           $.ajax({
-            url: apiUrl + '/2a6c9948e4750924c0f8b37063f5b81d',
+            url: "{{ config('api.ema') }}" + '/2a6c9948e4750924c0f8b37063f5b81d',
             type: 'POST',
             data: formUpdateActivePosition,
             contentType: false,
@@ -262,7 +262,7 @@
 
           // MAPPING DOC
           $.ajax({
-            url: apiUrl + '/fe2c95096b1913e64661a5add605dd70',
+            url: "{{ config('api.ema') }}" + '/fe2c95096b1913e64661a5add605dd70',
             type: 'POST',
             data: formMappingDoc,
             contentType: false,

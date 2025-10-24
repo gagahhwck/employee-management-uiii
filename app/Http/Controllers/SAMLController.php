@@ -17,10 +17,10 @@ class SAMLController extends Controller
       'user-agent' => request()->userAgent(),
       'ip'        => request()->ip(),
       'log-name'  => 'EMA',
-    ])->post(config('setting.api_url') . '/saml/login', $request->all());
+    ])->post(config('api.gw') . '/saml/login', $request->all());
     if (isset($response->json()['token'])) {
       session(['token' => $response->json()['token']], $response->json()['expires_in']);
-      $response = json_decode(http_request('get', '/profile'));
+      $response = json_decode(http_request('get', config('api.gw') . '/profile'));
       if ($response->data->mapping_employee_user == null) {
         session()->flush();
         return redirect(config('app_link.sso'));
@@ -44,7 +44,7 @@ class SAMLController extends Controller
 
   public function logout()
   {
-    http_request('post', '/logout');
+    http_request('post', config('api.gw') . '/logout');
     session()->flush();
 
     $auth = new Auth(config('php-saml'));

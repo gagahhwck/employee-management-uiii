@@ -10,7 +10,7 @@ $(function () {
     dt_basic = dt_basic_table.DataTable({
       autoWidth: true,
       ajax: {
-        url: apiUrl + '/77a5b48a29591d1639eb4d02ed7fc07b',
+        url: "{{ config('api.ema') }}" + '/77a5b48a29591d1639eb4d02ed7fc07b',
         type: 'GET',
         data: function (d) {
           d.identitynumber = null;

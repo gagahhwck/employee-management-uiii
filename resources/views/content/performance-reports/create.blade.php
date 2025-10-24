@@ -24,7 +24,7 @@
     </li>
   </ol>
 </nav>
-<form action="{{ api_url('performance-reports') }}" method="post" enctype="multipart/form-data">
+<form action="{{ api_url('lkh', 'performance-reports') }}" method="post" enctype="multipart/form-data">
     @csrf
     <div class="card">
         <div class="card-header d-flex justify-content-between align-items-baseline">

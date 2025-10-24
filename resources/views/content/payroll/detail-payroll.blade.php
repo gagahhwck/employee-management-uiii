@@ -67,7 +67,7 @@
     function loadPayrolls() {
       showLoading();
       $.ajax({
-        url: apiUrl + '/penggajian?' +
+        url: "{{ config('api.payroll') }}" + '/penggajian?' +
           'include=verify_by,update_by.periode_penggajian,' +
           'gaji,user.mapping_employee_user.employee.employment_status_history,' +
           'user.mapping_employee_user.employee.position_history.position' +
@@ -390,7 +390,7 @@
             let periode = $(this).data('periode');
             showLoading();
             $.ajax({
-              url: apiUrl + '/penggajian',
+              url: "{{ config('api.payroll') }}" + '/penggajian',
               type: 'POST',
               data: {
                 id: id,
@@ -438,7 +438,7 @@
       formData.append('nominal', input.val().replace(/\./g, ''));
 
       $.ajax({
-        url: apiUrl + '/gaji',
+        url: "{{ config('api.payroll') }}" + '/gaji',
         type: 'POST',
         data: formData,
         contentType: false,
@@ -487,7 +487,7 @@
     // Approve Periode Penggajian
     $(document).off('click', '#approvePeriodeBtn').on('click', '#approvePeriodeBtn', function() {
       $.ajax({
-        url: apiUrl + '/periode-penggajian',
+        url: "{{ config('api.payroll') }}" + '/periode-penggajian',
         type: 'POST',
         data: {
           id: periodeId,
@@ -524,7 +524,7 @@
     $('#employmentRank').select2(data_select2({
       placeholder: 'Select',
       dropdownParent: "#nonEmployment",
-      url: apiUrl + '/06142ac7337f51ef376672a4ffc45338/0/0/1',
+      url: "{{ config('api.ema') }}" + '/06142ac7337f51ef376672a4ffc45338/0/0/1',
       callback: (response) => response.data.map(function(item) {
           return {
               id: item.rankgroup,
@@ -536,7 +536,7 @@
     $('#employmentPositionCategory').select2(data_select2({
       placeholder: 'Select',
       dropdownParent: "#nonEmployment",
-      url: apiUrl + '/d707940521a9c64579d7c70d7bf5089b',
+      url: "{{ config('api.ema') }}" + '/d707940521a9c64579d7c70d7bf5089b',
       callback: (response) => response.data.map(function(item) {
         return {
           id: item.id,
@@ -549,7 +549,7 @@
       $('#employmentPosition').select2(data_select2({
         placeholder: 'Select',
         dropdownParent: "#nonEmployment",
-        url: apiUrl + '/3dc0984f96abc8947f046c225c87e47e/0/0/' + $(this).val(),
+        url: "{{ config('api.ema') }}" + '/3dc0984f96abc8947f046c225c87e47e/0/0/' + $(this).val(),
         callback: (response) => response.data.map(function(item) {
           return {
             id: item.name,
@@ -562,7 +562,7 @@
     $('#employmentBankName').select2(data_select2({
       placeholder: 'Select',
       dropdownParent: "#nonEmployment",
-      url: apiUrl + '/4f3a695ae6b42be415e9ffea41fa59a0',
+      url: "{{ config('api.ema') }}" + '/4f3a695ae6b42be415e9ffea41fa59a0',
       callback: (response) => response.Data.map(function(item) {
           return {
               id: item.bankname,
@@ -574,7 +574,7 @@
     $('#employeeLists').select2(data_select2({
       placeholder: 'Select',
       dropdownParent: "#periodeEmployeeModal",
-      url: apiUrl + '/employees?active_status=1',
+      url: "{{ config('api.ema') }}" + '/employees?active_status=1',
       callback: (response) => response.data.map(function(item) {
           return {
             id: item.identity_card_number,
@@ -611,7 +611,7 @@
         formDataPeriode.append('_method', 'POST');
         loading();
         $.ajax({
-          url: apiUrl + '/generate-payroll',
+          url: "{{ config('api.payroll') }}" + '/generate-payroll',
           type: 'POST',
           data: formDataPeriode,
           contentType: false,
@@ -652,7 +652,7 @@
 
     function progress(id) {
       $.ajax({
-        url: apiUrl + '/log-generate/'+ id,
+        url: "{{ config('api.payroll') }}" + '/log-generate/'+ id,
         type: 'GET',
         success: function(response){
           console.log('response:' + response.data);
@@ -698,7 +698,7 @@
         },
       });
       $.ajax({
-        url: apiUrl + "/penggajian",
+        url: "{{ config('api.payroll') }}" + "/penggajian",
         type: 'POST',
         data: formEmployment,
         contentType: false,

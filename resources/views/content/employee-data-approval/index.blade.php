@@ -490,7 +490,7 @@ function formatDate(dateStr) {
 
       console.log("Posting approval:", { tableId, api, type, payload });
 
-      $.post(apiUrl + api, payload)
+      $.post("{{ config('api.ema') }}" + api, payload)
         .done(res => {
           toastr.success(res.Message || "Approval processed successfully");
 
@@ -514,10 +514,10 @@ function formatDate(dateStr) {
 
     // contoh pemanggilan untuk 4 datatable berbeda
     // id, api endpoint, api detail, tambahan param (jika perlu), api dokumen (jika perlu), type
-    loadApprovalData('#table-appr-education', apiUrl + '/f86412702842aef491ddbe6614ba075a', apiUrl + '/2e029f22248e8141d6cdb669198d51be','/0/0/0/null', apiUrl + '/4d445686022c1896439b81fd6fb2a6c5', 'education');
-    loadApprovalData('#table-appr-bank', apiUrl + '/b0112fd8319adb32dd627a46f272eca9/0', apiUrl + '/149662757a4ffa04448303b4b4715ede', null, null,  'bank');
-    loadApprovalData('#table-appr-marital', apiUrl + '/0a82b6c39cdebe530c570701b3276847', apiUrl + '/ce615625f27ad8a56a45037ab2364141' , null, null, 'marital');
-    loadApprovalData('#table-appr-family', apiUrl + '/faf1eab46f1bca6cd4e5e301003a0196', apiUrl + '/9a01bca1e20f48f736f8238943518334', '/0/null', apiUrl + '/5e6349f1b583f0b529f1a466faca7175', 'family');
+    loadApprovalData('#table-appr-education', "{{ config('api.ema') }}" + '/f86412702842aef491ddbe6614ba075a', "{{ config('api.ema') }}" + '/2e029f22248e8141d6cdb669198d51be','/0/0/0/null', "{{ config('api.ema') }}" + '/4d445686022c1896439b81fd6fb2a6c5', 'education');
+    loadApprovalData('#table-appr-bank', "{{ config('api.ema') }}" + '/b0112fd8319adb32dd627a46f272eca9/0', "{{ config('api.ema') }}" + '/149662757a4ffa04448303b4b4715ede', null, null,  'bank');
+    loadApprovalData('#table-appr-marital', "{{ config('api.ema') }}" + '/0a82b6c39cdebe530c570701b3276847', "{{ config('api.ema') }}" + '/ce615625f27ad8a56a45037ab2364141' , null, null, 'marital');
+    loadApprovalData('#table-appr-family', "{{ config('api.ema') }}" + '/faf1eab46f1bca6cd4e5e301003a0196', "{{ config('api.ema') }}" + '/9a01bca1e20f48f736f8238943518334', '/0/null', "{{ config('api.ema') }}" + '/5e6349f1b583f0b529f1a466faca7175', 'family');
   });
 </script>
 @endsection

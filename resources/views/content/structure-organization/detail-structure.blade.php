@@ -91,7 +91,7 @@
 
   $(document).ready(function(){
     $.ajax({
-      url: apiUrl + '/247a9c57113f039acd903eb378360f39',
+      url: "{{ config('api.ema') }}" + '/247a9c57113f039acd903eb378360f39',
       type: 'GET',
       dataType: 'json',
       success: function(response){

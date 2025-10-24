@@ -47,7 +47,7 @@
 
     $('#selectPeriode').select2(data_select2({
       placeholder: 'Select',
-      url: apiUrl + '/periode-penggajian?include=penggajian&payroll&order=desc&sort=id',
+      url: "{{ config('api.payroll') }}" + '/periode-penggajian?include=penggajian&payroll&order=desc&sort=id',
       callback: (response) => response.data.map(function(item) {
         return {
             id: item.id,
@@ -79,7 +79,7 @@
     function loadPayrolls() {
       showLoading();
       $.ajax({
-        url: apiUrl + '/penggajian?' +
+        url: "{{ config('api.payroll') }}" + '/penggajian?' +
           'include=verify_by,update_by.periode_penggajian,' +
           'gaji,user.mapping_employee_user.employee.employment_status_history,' +
           'user.mapping_employee_user.employee.position_history.position' +
@@ -122,7 +122,7 @@
               if (result.isConfirmed) {
                 showLoading();
                 $.ajax({
-                url: apiUrl + '/review-periode/' + selectedPeriode,
+                url: "{{ config('api.payroll') }}" + '/review-periode/' + selectedPeriode,
                 type: 'POST',
                 success: function(res) {
                   hideLoading();
@@ -192,7 +192,7 @@
                       }
                       let id = ids[idx];
                       $.ajax({
-                        url: apiUrl + '/penggajian-verified',
+                        url: "{{ config('api.payroll') }}" + '/penggajian-verified',
                         type: 'POST',
                         data: {
                           periode_penggajian_id: selectedPeriode,
@@ -460,7 +460,7 @@
             let periode = $(this).data('periode');
 
             $.ajax({
-              url: apiUrl + '/penggajian-verified',
+              url: "{{ config('api.payroll') }}" + '/penggajian-verified',
               type: 'POST',
               data: {
                 periode_penggajian_id: selectedPeriode,
@@ -516,7 +516,7 @@
 
                 showLoading();
                 $.ajax({
-                  url: apiUrl + '/penggajian',
+                  url: "{{ config('api.payroll') }}" + '/penggajian',
                   type: 'POST',
                   data: formData,
                   processData: false,

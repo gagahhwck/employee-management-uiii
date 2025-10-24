@@ -71,7 +71,7 @@
     function loadEmployees() {
       showLoading();
       $.ajax({
-        url: apiUrl + '/77a5b48a29591d1639eb4d02ed7fc07b/0/'
+        url: "{{ config('api.ema') }}" + '/77a5b48a29591d1639eb4d02ed7fc07b/0/'
           + (filters.tipepegawai || 0) + '/'
           + (filters.statuspegawai || 0) + '/'
           + '0/' // statusjafunc
@@ -246,7 +246,7 @@
     // select2
     $('#tipepegawai').select2(data_select2({
       placeholder: 'Select',
-      url: apiUrl + '/8d8a35533d087bfce2ff5c2a77f0a7f4',
+      url: "{{ config('api.ema') }}" + '/8d8a35533d087bfce2ff5c2a77f0a7f4',
       callback: (response) => response.data.map(item => ({
         id: item.id,
         text: item.name
@@ -255,7 +255,7 @@
 
     $('#posisipegawai').select2(data_select2({
       placeholder: 'Select',
-      url: apiUrl + '/64d4f7003b9cc79b015f2abad3be857d/{{ $orgverid->orgverid }}/0/0/1',
+      url: "{{ config('api.ema') }}" + '/64d4f7003b9cc79b015f2abad3be857d/{{ $orgverid->orgverid }}/0/0/1',
       callback: (response) => response.data.map(item => ({
         id: item.worklocationid,
         text: item.name
@@ -265,7 +265,7 @@
     $('#tipepegawai').change(function(){
       $('#statuspegawai').select2(data_select2({
         placeholder: 'Select',
-        url: apiUrl + '/b26a98ce2dcf27a19d94ffc201d1b328/0/' + $(this).val() + '/1',
+        url: "{{ config('api.ema') }}" + '/b26a98ce2dcf27a19d94ffc201d1b328/0/' + $(this).val() + '/1',
         callback: (response) => response.data.map(item => ({
           id: item.id,
           text: item.name

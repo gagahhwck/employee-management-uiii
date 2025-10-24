@@ -63,7 +63,7 @@
             <h5 class="m-0 pt-1">{{ lang('Attendance Problem') . ' - ' . lang('Create') }}</h5>
         </div>
         <div class="card-body">
-            <form id="form-absents" action="{{ api_url('/absents') }}" method="post">
+            <form id="form-absents" action="{{ api_url('sipres', '/absents') }}" method="post">
                 @csrf
                 <input type="hidden" name="problem" value="1">
                 <div class="mb-3">

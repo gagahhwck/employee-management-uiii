@@ -183,7 +183,7 @@
                                 @endpermission
                                 @permission('performance-report-delete')
                                 @if ($item->status != 2)
-                                    <a href="#" class="mb-1 btn btn-icon remove" title="Delete" data-bs-toggle="tooltip" data-url="{{ api_url('performance-reports/' . $item->id) }}">
+                                    <a href="#" class="mb-1 btn btn-icon remove" title="Delete" data-bs-toggle="tooltip" data-url="{{ api_url('lkh', 'performance-reports/' . $item->id) }}">
                                         <i class="text-danger fas fa-trash"></i>
                                     </a>
                                 @endif

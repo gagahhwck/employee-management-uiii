@@ -75,7 +75,7 @@
     $('#typeComponent').select2(data_select2({
       placeholder: 'Select',
       dropdownParent: '#componentModal',
-      url: apiUrl + '/tipe-gaji?order=asc&sort=id',
+      url: "{{ config('api.payroll') }}" + '/tipe-gaji?order=asc&sort=id',
       callback: (response) => response.data.map(function(item) {
         return {
             id: item.id,
@@ -87,7 +87,7 @@
     $('#employeesComponent').select2(data_select2({
       placeholder: 'Select',
       dropdownParent: '#componentModal',
-      url: apiUrl + '/employees?include=mapping_employee_user.user&active_status=true',
+      url: "{{ config('api.ema') }}" + '/employees?include=mapping_employee_user.user&active_status=true',
       callback: (response) => response.data.map(function(item) {
         console.log(item);
         return {
@@ -135,7 +135,7 @@
         },
       });
       $.ajax({
-        url: apiUrl + '/komponen-gaji',
+        url: "{{ config('api.payroll') }}" + '/komponen-gaji',
         type: 'POST',
         data: formComponent,
         processData: false,
@@ -209,7 +209,7 @@
       let tipe_gaji_id = $(this).data('tipe_gaji_id');
       loading();
       $.ajax({
-        url: apiUrl + '/komponen-gaji',
+        url: "{{ config('api.payroll') }}" + '/komponen-gaji',
         type: 'POST',
         data: {
           id: id,
@@ -223,7 +223,7 @@
           let nama = $(element).closest('tr').prev().find('.order-up').data('nama');
           let tipe_gaji_id = $(element).closest('tr').prev().find('.order-up').data('tipe_gaji_id');
           $.ajax({
-            url: apiUrl + '/komponen-gaji',
+            url: "{{ config('api.payroll') }}" + '/komponen-gaji',
             type: 'POST',
             data: {
               id: id_prev,
@@ -249,7 +249,7 @@
       let tipe_gaji_id = $(this).data('tipe_gaji_id');
       loading();
       $.ajax({
-        url: apiUrl + '/komponen-gaji',
+        url: "{{ config('api.payroll') }}" + '/komponen-gaji',
         type: 'POST',
         data: {
           id: id,
@@ -267,7 +267,7 @@
             toastr.error('Data Order in the first position');
           } else {
             $.ajax({
-              url: apiUrl + '/komponen-gaji',
+              url: "{{ config('api.payroll') }}" + '/komponen-gaji',
               type: 'POST',
               data: {
                 id: id_next,
@@ -402,7 +402,7 @@
                 </button>
               @endpermission
               @permission('payroll.komponen-gaji.destroy')
-                <button class="btn remove" data-url="{{ api_url('/komponen-gaji/' . $item->id) }}" data-bs-toggle="tooltip" title="{{ lang('Delete Component') }}"><i class="text-danger fa-solid fa-trash"></i></button>
+                <button class="btn remove" data-url="{{ api_url('payroll', '/komponen-gaji/' . $item->id) }}" data-bs-toggle="tooltip" title="{{ lang('Delete Component') }}"><i class="text-danger fa-solid fa-trash"></i></button>
               @endpermission
             </td>
           </tr>

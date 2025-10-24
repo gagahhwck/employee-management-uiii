@@ -81,7 +81,7 @@
       $('#allowanceComponent').select2(data_select2({
         placeholder: 'Select',
         dropdownParent: '#employeeModal',
-        url: apiUrl + '/komponen-gaji',
+        url: "{{ config('api.payroll') }}" + '/komponen-gaji',
         callback: (response) => response.data.map(function(item) {
           return {
               id: item.id,
@@ -98,7 +98,7 @@
     $('#employeeLists').select2(data_select2({
       placeholder: 'Select',
       dropdownParent: $('#employeeModal'),
-      url: apiUrl + '/employees?include=mapping_employee_user.user,employment_rank_function_history.employment_rank',
+      url: "{{ config('api.ema') }}" + '/employees?include=mapping_employee_user.user,employment_rank_function_history.employment_rank',
       callback: (response) => response.data.map(function(item) {
           return {
               id: item.mapping_employee_user.user_id,
@@ -145,7 +145,7 @@
       // const yearsOfWork = duration.years();
       // console.log('Lama Kerja:' + yearsOfWork);
       $.ajax({
-        url: apiUrl + '/setting-gaji/'+selectedEmployeeEmail+'?include=pendapatan',
+        url: "{{ config('api.payroll') }}" + '/setting-gaji/'+selectedEmployeeEmail+'?include=pendapatan',
         type: 'GET',
         success: function(response){
           console.log(response);
@@ -171,7 +171,7 @@
         },
       });
       $.ajax({
-        url: apiUrl + '/setting-gaji',
+        url: "{{ config('api.payroll') }}" + '/setting-gaji',
         type: 'POST',
         data: formEmployeeSalary,
         processData: false,
@@ -291,7 +291,7 @@
             title="{{ lang('Edit salary') }}">
               <i class="text-warning fa-solid fa-pen-to-square"></i>
             </button>
-            <button class="btn remove" data-url="{{ api_url('/setting-gaji/' . $item->id) }}" data-bs-toggle="tooltip" title="{{ lang('Delete employee in periode') }}"><i class="text-danger fa-solid fa-trash"></i></button>
+            <button class="btn remove" data-url="{{ api_url('payroll', '/setting-gaji/' . $item->id) }}" data-bs-toggle="tooltip" title="{{ lang('Delete employee in periode') }}"><i class="text-danger fa-solid fa-trash"></i></button>
           </td>
         </tr>
         @endforeach

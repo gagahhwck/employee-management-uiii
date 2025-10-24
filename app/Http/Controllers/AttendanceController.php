@@ -13,13 +13,13 @@ class AttendanceController extends Controller
 {
     public function index(Request $request)
     {
-      $response = json_decode(http_request('get', '/presents', $request->all()));
+      $response = json_decode(http_request('get', config('api.sipres') . '/presents', $request->all()));
       return view('content.attendance.index', compact('response'));
     }
 
     public function reports_daily(Request $request)
     {
-      $response = json_decode(http_request('get', '/presents/reports' , $request->all()));
+      $response = json_decode(http_request('get', config('api.sipres') . '/presents/reports' , $request->all()));
       return view('content.attendance.reports', compact('response'));
     }
 
@@ -30,7 +30,7 @@ class AttendanceController extends Controller
 
     public function reports_yearly(Request $request)
     {
-      $response = json_decode(http_request('get', '/yearly-reports-presents' , $request->all()));
+      $response = json_decode(http_request('get', config('api.sipres') . '/yearly-reports-presents' , $request->all()));
       return view('content.attendance.yearly-reports', compact('response'));
     }
 
@@ -41,25 +41,25 @@ class AttendanceController extends Controller
 
     public function show(Request $request)
     {
-        $response = json_decode(http_request('get','/presents/show', $request->all()));
+        $response = json_decode(http_request('get', config('api.sipres') . '/presents/show', $request->all()));
         return view('content.attendance.show', compact('response'));
     }
 
     public function employee_present(Request $request)
     {
-      $response = json_decode(http_request('get', '/presents', array_merge(['include' => 'user.mapping_employee_user.employment_status_history,present_status'],$request->all())));
+      $response = json_decode(http_request('get', config('api.sipres') . '/presents', array_merge(['include' => 'user.mapping_employee_user.employment_status_history,present_status'],$request->all())));
       return view('content.attendance.employee-present', compact('response'));
     }
 
     public function user($id)
     {
-        $data = json_decode(http_request('get', '/presents/user/'. $id, request()->all()));
+        $data = json_decode(http_request('get', config('api.sipres') . '/presents/user/'. $id, request()->all()));
         return view('content.attendance.detail', compact('data'));
     }
 
     public function excelUser(Request $request, $username)
     {
-        $response = json_decode(http_request('get', '/presents/excel-user/'. $username, $request->all()));
+        $response = json_decode(http_request('get', config('api.sipres') . '/presents/excel-user/'. $username, $request->all()));
         return Excel::download(new PresentExport($response->data, request('month', date('Y-m'))), 'kehadiran-' . $response->data->user->username . '-' . request('month', date('Y-m')) . '.xlsx');
     }
 

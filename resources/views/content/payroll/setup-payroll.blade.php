@@ -45,7 +45,7 @@ $(document).ready(function(){
     function loadPayrolls() {
       showLoading();
       $.ajax({
-        url: apiUrl + '/periode-penggajian?include=penggajian,log_generate.failed_log_generates.employee&sort=id&order=desc&get_all=true',
+        url: "{{ config('api.payroll') }}" + '/periode-penggajian?include=penggajian,log_generate.failed_log_generates.employee&sort=id&order=desc&get_all=true',
         type: 'GET',
         dataType: 'json',
         success: function(response) {
@@ -219,7 +219,7 @@ $(document).ready(function(){
 
         // kirim request ke API
         $.ajax({
-            url: apiUrl + '/periode-penggajian/bulk-delete',
+            url: "{{ config('api.payroll') }}" + '/periode-penggajian/bulk-delete',
             method: 'POST',
             data: { ids: validIds },
             success: function (res) {
@@ -253,7 +253,7 @@ $(document).ready(function(){
         if (result.isConfirmed) {
           showLoading();
           $.ajax({
-            url: apiUrl + '/periode-penggajian/' + periodeId,
+            url: "{{ config('api.payroll') }}" + '/periode-penggajian/' + periodeId,
             type: 'DELETE',
             dataType: 'json',
             success: function(response) {
@@ -290,7 +290,7 @@ $(document).ready(function(){
       showLoading();
       $.ajax({
           type: "POST",
-          url: apiUrl +'/periode-penggajian/' + $('#prevId').val() + '/duplicate',
+          url: "{{ config('api.payroll') }}" +'/periode-penggajian/' + $('#prevId').val() + '/duplicate',
           data: formDataDuplicate,
           contentType: false,
           processData: false,

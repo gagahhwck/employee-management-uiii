@@ -20,7 +20,7 @@
   $(document).ready(function(){
     $('#unit').select2(data_select2({
       placeholder: 'Select',
-      url: apiUrl + '/64d4f7003b9cc79b015f2abad3be857d',
+      url: "{{ config('api.ema') }}" + '/64d4f7003b9cc79b015f2abad3be857d',
       callback: (response) => response.data.map(function(item) {
           return {
               id: item.name,
@@ -31,7 +31,7 @@
 
     $('#employee').select2(data_select2({
       placeholder: 'Select',
-      url: apiUrl + '/employees?include=mapping_employee_user.user&active_status=1',
+      url: "{{ config('api.ema') }}" + '/employees?include=mapping_employee_user.user&active_status=1',
       callback: (response) => response.data.map(function(item) {
           return {
               id: item.mapping_employee_user.user.username,
@@ -42,7 +42,7 @@
 
     $('.daily-activities').click(function(){
       let id = $(this).data('id');
-      $.get(apiUrl + '/performance-reports/' + id, function(response){
+      $.get("{{ config('api.lkh') }}" + '/performance-reports/' + id, function(response){
         $('#result').html('');
         response.data.activities.map(function(item){
           $('#result').append(`

@@ -45,7 +45,7 @@
     $('#employee-list').select2(data_select2({
       placeholder: 'Select',
       dropdownParent: '#requestModal',
-      url: apiUrl + '/employees?include=mapping_employee_user.user.ptkp,employment_status_history,employment_rank_function_history.employment_rank,position_history.position.work_location,contacts&get_all=true&active_status=1',
+      url: "{{ config('api.ema') }}" + '/employees?include=mapping_employee_user.user.ptkp,employment_status_history,employment_rank_function_history.employment_rank,position_history.position.work_location,contacts&get_all=true&active_status=1',
       callback: (response) => response.data.map(function(item) {
         return {
           id: item.identity_card_number,
@@ -75,7 +75,7 @@
       $('.employee-name').val(selectedName);
       $('.employee-position').val($(this).select2("data")[0].positionEmployee);
       $.ajax({
-        url: apiUrl + '/8386c04d4c9a631ead065bf69e16227f/'+ selectedidentity,
+        url: "{{ config('api.ema') }}" + '/8386c04d4c9a631ead065bf69e16227f/'+ selectedidentity,
         type: 'GET',
         success: function(response){
           Swal.close();
@@ -114,7 +114,7 @@
         },
       });
       $.ajax({
-        url: apiUrl + '/users',
+        url: "{{ config('api.gw') }}" + '/users',
         type: 'POST',
         data: formAccount,
         contentType: false,
@@ -137,7 +137,7 @@
           // formRequest.append('date', new Date().toLocaleDateString('en-GB', {day: '2-digit',month: '2-digit',year: 'numeric'}).replace(/\//g, '-'))
           // formRequest.append('time', new Date().toLocaleTimeString('en-GB'));
           // $.ajax({
-          //   url: apiUrl + '/ticket',
+          //   url: "{{ config('api.gw') }}" + '/ticket',
           //   type: 'POST',
           //   data: formRequest,
           //   contentType: false,

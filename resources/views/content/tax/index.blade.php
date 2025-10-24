@@ -61,7 +61,7 @@
 
     $('#selectPeriode').select2(data_select2({
       placeholder: 'Select',
-      url: apiUrl + '/periode-penggajian?include=penggajian&filters[status]=5&order=desc&sort=id',
+      url: "{{ config('api.payroll') }}" + '/periode-penggajian?include=penggajian&filters[status]=5&order=desc&sort=id',
       callback: (response) => response.data.map(function(item) {
         return {
             id: item.id,
@@ -107,7 +107,7 @@
       loading();
       $('#importModal').modal('hide');
       $.ajax({
-        url : apiUrl + '/import-gaji',
+        url : "{{ config('api.payroll') }}" + '/import-gaji',
         type: 'POST',
         data: formData,
         contentType: false,
@@ -181,7 +181,7 @@
       loading();
       $('#DeclineModal').modal('hide');
       $.ajax({
-        url:apiUrl + '/reset-periode/' + $('#periode_penggajian_id').val(),
+        url:"{{ config('api.payroll') }}" + '/reset-periode/' + $('#periode_penggajian_id').val(),
         type:'POST',
         data: formData,
         processData: false,
@@ -224,7 +224,7 @@
       }).then((result) => {
         if (result.isConfirmed) {
           $.ajax({
-            url: apiUrl + '/send-reminder-sign_payslip/' + periodePenggajianId,
+            url: "{{ config('api.payroll') }}" + '/send-reminder-sign_payslip/' + periodePenggajianId,
             type: 'POST',
             success: function(response){
               toastr.success(response.message);
@@ -252,7 +252,7 @@
       }).then((result) => {
         if (result.isConfirmed) {
           $.ajax({
-            url: apiUrl + '/send-reminder-sign_payslip/' + periodePenggajianId,
+            url: "{{ config('api.payroll') }}" + '/send-reminder-sign_payslip/' + periodePenggajianId,
             type: 'POST',
             success: function(response){
               toastr.success(response.message);
@@ -288,7 +288,7 @@
     function loadPayrolls() {
       showLoading();
       $.ajax({
-        url: apiUrl + '/penggajian?' +
+        url: "{{ config('api.payroll') }}" + '/penggajian?' +
           'include=verify_by,update_by.periode_penggajian,' +
           'gaji,user.mapping_employee_user.employee.employment_status_history,' +
           'user.mapping_employee_user.employee.position_history.position' +
@@ -318,7 +318,7 @@
               }).then((result) => {
                 if (result.isConfirmed) {
                   $.ajax({
-                    url: apiUrl + '/review-periode/' + selectedPeriode,
+                    url: "{{ config('api.payroll') }}" + '/review-periode/' + selectedPeriode,
                     type: 'POST',
                     success: function(res) {
                       Swal.fire({
@@ -370,7 +370,7 @@
                       }
                       let id = ids[idx];
                       $.ajax({
-                        url: apiUrl + '/penggajian-verified',
+                        url: "{{ config('api.payroll') }}" + '/penggajian-verified',
                         type: 'POST',
                         data: {
                           periode_penggajian_id: selectedPeriode,
@@ -631,7 +631,7 @@
       formData.append('nominal', input.val().replace(/\./g, ''));
 
       $.ajax({
-        url: apiUrl + '/gaji',
+        url: "{{ config('api.payroll') }}" + '/gaji',
         type: 'POST',
         data: formData,
         contentType: false,

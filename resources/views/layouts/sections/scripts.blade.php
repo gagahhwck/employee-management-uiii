@@ -961,7 +961,7 @@
         ];
 
         $.ajax({
-            url: apiUrl + '/notification',
+            url: "{{ config('api.gw') }}" + '/notification',
             type: 'GET',
             headers: {
                 'Authorization': 'Bearer ' + authorization,
@@ -1010,7 +1010,7 @@
             event.preventDefault();
             let btn = $(this);
             $.ajax({
-                url: apiUrl + '/mark-notification',
+                url: "{{ config('api.gw') }}" + '/mark-notification',
                 type: 'POST',
                 headers: {
                     'Authorization': 'Bearer ' + authorization,

@@ -13,13 +13,13 @@ class StructurOrganizationController extends Controller
      */
     public function index()
     {
-      $response = json_decode(http_request('get', '/4c76e10c981326a6fa92231afd15d068', request()->all()))->data;
+      $response = json_decode(http_request('get', config('api.ema') . '/4c76e10c981326a6fa92231afd15d068', request()->all()))->data;
       return view('content.structure-organization.index', compact('response'));
     }
 
     public function employee_position()
     {
-      $response = json_decode(http_request('get', '/1765f47fdeda02f2e2a42b5476b4dd1c', request()->all()));
+      $response = json_decode(http_request('get', config('api.ema') . '/1765f47fdeda02f2e2a42b5476b4dd1c', request()->all()));
       return view('content.structure-organization.employee-position', compact('response'));
     }
 
@@ -40,22 +40,22 @@ class StructurOrganizationController extends Controller
 
     public function update_employee_position($employee_identify)
     {
-      $data = json_decode(http_request('get', '/1765f47fdeda02f2e2a42b5476b4dd1c/0/0/'. $employee_identify));
+      $data = json_decode(http_request('get', config('api.ema') . '/1765f47fdeda02f2e2a42b5476b4dd1c/0/0/'. $employee_identify));
       $data = $data->data[0] ?? null;
-      $homebase_history = json_decode(http_request('get', '/dc7f49463e40fc35a72fc6b606afa206/1/'.$data->userid))->data;
+      $homebase_history = json_decode(http_request('get', config('api.ema') . '/dc7f49463e40fc35a72fc6b606afa206/1/'.$data->userid))->data;
       $homebase_history = isset($homebase_history[0]) ? $homebase_history[0] : null;
       if ($homebase_history) {
-        $homebase_doc = json_decode(http_request('get', '/adeed74755a2e3adb6589e6c96e656d2/0/'.$homebase_history->positionhistoryid.'/0/'.$homebase_history->employeeidentitycardnumber))->data;
+        $homebase_doc = json_decode(http_request('get', config('api.ema') . '/adeed74755a2e3adb6589e6c96e656d2/0/'.$homebase_history->positionhistoryid.'/0/'.$homebase_history->employeeidentitycardnumber))->data;
       }
-      $structure_history = json_decode(http_request('get', '/dc7f49463e40fc35a72fc6b606afa206/2/'.$data->userid))->data;
+      $structure_history = json_decode(http_request('get', config('api.ema') . '/dc7f49463e40fc35a72fc6b606afa206/2/'.$data->userid))->data;
       $structure_history = isset($structure_history[0]) ? $structure_history[0] : null;
       if ($structure_history) {
-        $structure_doc = json_decode(http_request('get', '/adeed74755a2e3adb6589e6c96e656d2/0/'.$structure_history->positionhistoryid.'/0/'.$structure_history->employeeidentitycardnumber))->data;
+        $structure_doc = json_decode(http_request('get', config('api.ema') . '/adeed74755a2e3adb6589e6c96e656d2/0/'.$structure_history->positionhistoryid.'/0/'.$structure_history->employeeidentitycardnumber))->data;
       }
-      $delegation_history = json_decode(http_request('get', '/2200e114e171737b3588a912a77db23d/0/'.$data->userid.'/1/0'))->data;
+      $delegation_history = json_decode(http_request('get', config('api.ema') . '/2200e114e171737b3588a912a77db23d/0/'.$data->userid.'/1/0'))->data;
       $delegation_history = isset($delegation_history[0]) ? $delegation_history[0] : null;
       if ($delegation_history) {
-        $delegation_doc = json_decode(http_request('get', '/0cff7074847d7349d584a59d83be55f2/0/'.$delegation_history->id))->data;
+        $delegation_doc = json_decode(http_request('get', config('api.ema') . '/0cff7074847d7349d584a59d83be55f2/0/'.$delegation_history->id))->data;
       }
       $viewData = ['data'];
 
@@ -118,7 +118,7 @@ class StructurOrganizationController extends Controller
      */
     public function edit($id)
     {
-      $data = json_decode(http_request('get', '/4c76e10c981326a6fa92231afd15d068/'.$id))->data[0];
+      $data = json_decode(http_request('get', config('api.ema') . '/4c76e10c981326a6fa92231afd15d068/'.$id))->data[0];
       return view('content.structure-organization.edit', compact('data'));
     }
 
@@ -147,7 +147,7 @@ class StructurOrganizationController extends Controller
 
     public function detail_chart()
     {
-      // $sotk = json_decode(http_request('get', '/positions/structure-organization', request()->all()))->data;
+      // $sotk = json_decode(http_request('get', config('api.ema') . '/positions/structure-organization', request()->all()))->data;
       return view('content.structure-organization.detail-structure');
     }
 }

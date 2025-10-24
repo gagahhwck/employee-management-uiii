@@ -26,7 +26,7 @@ class UserPresentExport implements FromView, WithCustomValueBinder, ShouldAutoSi
 
     public function view(): View
     {
-        $response = json_decode(http_request('get', '/presents/excel-users/', request()->all()));
+        $response = json_decode(http_request('get', config('api.sipres') . '/presents/excel-users/', request()->all()));
         return view('content.attendance.users-excel', compact('response'));
     }
 }

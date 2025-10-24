@@ -15,7 +15,7 @@
                 data-fullname-edu="{{ strtoupper($data->name) }}"
                 data-front-title="{{ $data->fronttitle }}"
                 data-back-title="{{ $data->backtitle }}"
-                {{-- data-action="{{ api_url('/30e33c31b666c068ec302d7e7d895833') }}" --}}
+                {{-- data-action="{{ api_url('ema', '/30e33c31b666c068ec302d7e7d895833') }}" --}}
                 data-action="{{ route('employee-education.store') }}"
                 data-bs-target="#educationModal">
                   <i class="fas fa-plus"></i> {{ lang('Add Data') }}
@@ -53,9 +53,9 @@
             <td>
               <button
                 type="button" class="btn edit-education"
-                data-url_education="{{ api_url('/2e029f22248e8141d6cdb669198d51be/'.$item->employee_identity_number) }}"
-                data-url_education_doc="{{ api_url('/4d445686022c1896439b81fd6fb2a6c5/'.$item->employee_identity_number) }}"
-                data-action="{{ api_url('/8fc9070f7524bd116db7d089a3e605dc') }}"
+                data-url_education="{{ api_url('ema', '/2e029f22248e8141d6cdb669198d51be/'.$item->employee_identity_number) }}"
+                data-url_education_doc="{{ api_url('ema', '/4d445686022c1896439b81fd6fb2a6c5/'.$item->employee_identity_number) }}"
+                data-action="{{ api_url('ema', '/8fc9070f7524bd116db7d089a3e605dc') }}"
                 data-bs-toggle="modal" data-bs-target="#educationModal">
                 <i class="text-warning fas fa-pen"></i>
               </button>

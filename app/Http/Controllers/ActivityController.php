@@ -19,7 +19,7 @@ class ActivityController extends Controller
         $request->validate([
             'attachment' => ['nullable', 'file', 'mimes:pdf', 'max:8048'],
         ]);
-        $response = http_request('post', '/activities', $request->all(), $request->files);
+        $response = http_request('post', config('api.lkh') . '/activities', $request->all(), $request->files);
         $result = json_decode($response->getBody());
         return response()->json($result, $response->status());
     }

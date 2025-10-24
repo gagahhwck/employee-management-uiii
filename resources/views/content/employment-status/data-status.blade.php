@@ -73,7 +73,7 @@
             formClassification.append('_method', $('#method-classification').val());
             loading();
             $.ajax({
-              url : apiUrl + $('#endpoint-classification').val(),
+              url : "{{ config('api.ema') }}" + $('#endpoint-classification').val(),
               type: 'POST',
               data: formClassification,
               contentType: false,
@@ -160,7 +160,7 @@
             formAcademicPosition.append('_method', $('#method-academic').val());
             loading();
             $.ajax({
-              url : apiUrl + $('#endpoint-academic').val(),
+              url : "{{ config('api.ema') }}" + $('#endpoint-academic').val(),
               type: 'POST',
               data: formAcademicPosition,
               contentType: false,
@@ -235,7 +235,7 @@
           $('#academic-promotion').select2(data_select2({
             placeholder: 'Select',
             dropdownParent: $('#inpassingPromotionModal'),
-            url: apiUrl + '/79663a73db8d080be13ee387c057585d/0/0/1',
+            url: "{{ config('api.ema') }}" + '/79663a73db8d080be13ee387c057585d/0/0/1',
             callback: (response) => response.data.map(function(item) {
                 return {
                     id: item.id,
@@ -258,7 +258,7 @@
             formPromotion.append('_method', $('#method-promotion').val());
             loading();
             $.ajax({
-              url : apiUrl + $('#endpoint-promotion').val(),
+              url : "{{ config('api.ema') }}" + $('#endpoint-promotion').val(),
               type: 'POST',
               data: formPromotion,
               contentType: false,

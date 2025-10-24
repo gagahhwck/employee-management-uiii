@@ -73,7 +73,7 @@
     $('#selectPeriod').select2(data_select2({
       placeholder: 'Select',
       dropdownParent: $('#requestPayrollModal'),
-      url: apiUrl + '/periode-penggajian?filters[status]=7&order=desc&sort=created_at',
+      url: "{{ config('api.payroll') }}" + '/periode-penggajian?filters[status]=7&order=desc&sort=created_at',
       callback: (response) => response.data.map(function(item) {
         return {
             id: item.id,
@@ -220,25 +220,25 @@
 
     // ======= start fetch data employee API =======
     function fetchEmp() {
-      let url = apiUrl + '/77a5b48a29591d1639eb4d02ed7fc07b/' + employeeIdentityNumber; // GetEmployee
+      let url = "{{ config('api.ema') }}" + '/77a5b48a29591d1639eb4d02ed7fc07b/' + employeeIdentityNumber; // GetEmployee
       return $.getJSON(url);
     }
 
     function fetchEmpStatusHistory()
     {
-      let url = apiUrl + '/d07209edfe3cc7eff70dee0985469658/' + employeeIdentityNumber + '/0/1'; // GetEmploymentStatusHistory
+      let url = "{{ config('api.ema') }}" + '/d07209edfe3cc7eff70dee0985469658/' + employeeIdentityNumber + '/0/1'; // GetEmploymentStatusHistory
       return $.getJSON(url);
     }
 
     function fetchEmpRankFunctionHistory()
     {
-      let url = apiUrl + '/af242c955b79a62d78df57ea84168e42/' + employeeIdentityNumber + '/0/1'; // GetEmploymentRankFunctionHistory
+      let url = "{{ config('api.ema') }}" + '/af242c955b79a62d78df57ea84168e42/' + employeeIdentityNumber + '/0/1'; // GetEmploymentRankFunctionHistory
       return $.getJSON(url);
     }
 
     function fetchPayrolls()
     {
-      let url = apiUrl + '/penggajian?include=periode_penggajian&filters[user_id]='+ employeeUser +'&filters[status]=6'; // GetPayrolls
+      let url = "{{ config('api.payroll') }}" + '/penggajian?include=periode_penggajian&filters[user_id]='+ employeeUser +'&filters[status]=6'; // GetPayrolls
       return $.getJSON(url);
     }
 

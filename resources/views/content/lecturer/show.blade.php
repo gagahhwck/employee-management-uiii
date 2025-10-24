@@ -103,21 +103,21 @@
     // FETCH FUNCTIONS (RETURN PROMISE)
     // ==========================
     function fetchLecturer() {
-      let url = apiUrl + '/77a5b48a29591d1639eb4d02ed7fc07b/' + employeeIdentity; // GetEmployee
+      let url = "{{ config('api.ema') }}" + '/77a5b48a29591d1639eb4d02ed7fc07b/' + employeeIdentity; // GetEmployee
       return $.getJSON(url)
         .done(res => console.log('Lecturer:', res))
         .fail(err => console.error('Lecturer:', err));
     }
 
     function fetchPositionHistory() {
-      let url = apiUrl + '/54a1ed72613fe023c6d66921ee66844f/1/' + employeeIdentity; // GetEmployeePositionHistory
+      let url = "{{ config('api.ema') }}" + '/54a1ed72613fe023c6d66921ee66844f/1/' + employeeIdentity; // GetEmployeePositionHistory
       return $.getJSON(url)
         .done(res => console.log('Position History:', res))
         .fail(err => console.error('Position History:', err));
     }
 
     function fetchEducationHistory() {
-      let url = apiUrl + '/2e029f22248e8141d6cdb669198d51be/' + employeeIdentity + '/0/0/0/1/0/1'; // GetEmployeeEducationHistory
+      let url = "{{ config('api.ema') }}" + '/2e029f22248e8141d6cdb669198d51be/' + employeeIdentity + '/0/0/0/1/0/1'; // GetEmployeeEducationHistory
       return $.getJSON(url)
         .done(res => console.log('Education History:', res))
         .fail(err => console.error('Education History:', err));
@@ -125,7 +125,7 @@
 
     function fetchLecturerCode()
     {
-      let url = apiUrl + '/b2f46c462f2755c4362d2db4822fea6a/' + employeeIdentity; // GetEmployeeLecturerCode
+      let url = "{{ config('api.ema') }}" + '/b2f46c462f2755c4362d2db4822fea6a/' + employeeIdentity; // GetEmployeeLecturerCode
       return $.getJSON(url)
         .done(res => console.log('Lecturer Code:', res))
         .fail(err => console.error('Lecturer Code:', err));
@@ -133,7 +133,7 @@
 
     function fetchEmploymentStatusHistories()
     {
-      let url = apiUrl + '/d07209edfe3cc7eff70dee0985469658/' + employeeIdentity; // GetEmploymentStatusHistory loop table
+      let url = "{{ config('api.ema') }}" + '/d07209edfe3cc7eff70dee0985469658/' + employeeIdentity; // GetEmploymentStatusHistory loop table
       return $.getJSON(url)
         .done(res => console.log('Employment Status Histories:', res))
         .fail(err => console.error('Employment Status Histories:', err));
@@ -141,7 +141,7 @@
 
     function fetchEmploymentStatusHistory()
     {
-      let url = apiUrl + '/d07209edfe3cc7eff70dee0985469658/' + employeeIdentity + '/0/1'; // GetEmploymentStatusHistory
+      let url = "{{ config('api.ema') }}" + '/d07209edfe3cc7eff70dee0985469658/' + employeeIdentity + '/0/1'; // GetEmploymentStatusHistory
       return $.getJSON(url)
         .done(res => console.log('Employment Status History:', res))
         .fail(err => console.error('Employment Status History:', err));
@@ -149,7 +149,7 @@
 
     function fetchEmploymentFunctionHistory()
     {
-      let url = apiUrl + '/97e741e5c02ee4098ed4cf5c5cabbd01/' + employeeIdentity + '/0/1'; // GetEmploymentFunctionHistory
+      let url = "{{ config('api.ema') }}" + '/97e741e5c02ee4098ed4cf5c5cabbd01/' + employeeIdentity + '/0/1'; // GetEmploymentFunctionHistory
       return $.getJSON(url)
         .done(res => console.log('Employment Function History:', res))
         .fail(err => console.error('Employment Function History:', err));
@@ -157,7 +157,7 @@
 
     function fetchEmploymentRankFunctionHistory()
     {
-      let url = apiUrl + '/af242c955b79a62d78df57ea84168e42/' + employeeIdentity + '/0/1'; // GetEmploymentRankFunctionHistory
+      let url = "{{ config('api.ema') }}" + '/af242c955b79a62d78df57ea84168e42/' + employeeIdentity + '/0/1'; // GetEmploymentRankFunctionHistory
       return $.getJSON(url)
         .done(res => console.log('Employment Rank Function History:', res))
         .fail(err => console.error('Employment Rank Function History:', err));
