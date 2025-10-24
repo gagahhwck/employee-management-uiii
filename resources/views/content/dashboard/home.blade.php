@@ -494,8 +494,8 @@
 
         // --- hitung summary
         const totalEmployee = employeeData.length;
-        const totalStaff     = employeeData.filter(e => e.employment_type_id == 2 && e.active_status === "1").length;
-        const totalLecturer  = employeeData.filter(e => e.employment_type_id == 1 && e.active_status === "1").length;
+        const totalStaff     = employeeData.filter(e => e.employment_type_id == "2" && e.active_status === "1").length;
+        const totalLecturer  = employeeData.filter(e => e.employment_type_id == "1" && e.active_status === "1").length;
         const activeCount    = employeeData.filter(e => e.active_status === "1").length;
         const resignCount    = employeeData.filter(e => e.active_status === "0").length;
 
