@@ -1003,7 +1003,7 @@
       })
     });
 
-    // ======================= FORM SUBMIT EVIDENCE =====================
+
     function initEvidenceForm({ formId, modalId, addBtnClass, editBtnClass, evidenceTypeValue, api = {} }) {
       let mode = 'create';
       let currentDocId = null;
@@ -1016,7 +1016,7 @@
         mode = 'create';
         currentDocId = null;
         $form[0].reset();
-        $form.find('a#homebaseEvidence').addClass('d-none');
+        $form.find('#homebaseEvidence').addClass('d-none');
         $modal.find('.homebase-title').text('Add Evidence');
       });
 
