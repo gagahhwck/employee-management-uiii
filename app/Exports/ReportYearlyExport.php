@@ -20,7 +20,7 @@ class ReportYearlyExport implements FromView, WithCustomValueBinder, ShouldAutoS
 
     public function view(): View
     {
-      $response = json_decode(http_request('get', '/yearly-reports-presents', array_merge(['get_all' => 'true'], request()->all())));
+      $response = json_decode(http_request('get', config('api.sipres') . '/yearly-reports-presents', array_merge(['get_all' => 'true'], request()->all())));
         return view('content.attendance.report-yearly', compact('response'));
     }
 }

@@ -31,7 +31,7 @@
     $('#dischargeType').select2(data_select2({
       placeholder: 'Select',
       dropdownParent: $('#employeeDischargeForm'),
-      url: apiUrl + '/fe2cc71d11bac0895bf4239e055d7faf/0/1',
+      url: "{{ config('api.ema') }}" + '/fe2cc71d11bac0895bf4239e055d7faf/0/1',
       callback: (response) => response.data.map(function(item) {
         return {
           id: item.id,
@@ -50,7 +50,7 @@
       $('#work-duration').val($(this).data('duration_work'));
       $.ajax({
         // GetEmployee
-        url: apiUrl + '/77a5b48a29591d1639eb4d02ed7fc07b/' + $(this).data('id'),
+        url: "{{ config('api.ema') }}" + '/77a5b48a29591d1639eb4d02ed7fc07b/' + $(this).data('id'),
         type: 'GET',
         success: function(res){
           const data = res.Data[0];
@@ -59,7 +59,7 @@
           $('#workEndDate').val(data.work_end_date ? new Date(data.work_end_date).toISOString().split('T')[0] : '');
           $.ajax({
             // GetDocumentSubtypeForEmploymentStatus
-            url: apiUrl + '/cc19f6e0694086f8288e60000159b80e/0/0/' + data.employee_status_id + '/0/1',
+            url: "{{ config('api.ema') }}" + '/cc19f6e0694086f8288e60000159b80e/0/0/' + data.employee_status_id + '/0/1',
             type: 'GET',
             success: function(res){
               Swal.close();
@@ -116,7 +116,7 @@
       if ($("#evidence")[0].files[0]) {
         $.ajax({
           // CreateHumanresourceDocumentEmployeeDischarge
-          url: apiUrl + '/c06eff225ba6a8cd24a20cdbda0dfcf7',
+          url: "{{ config('api.ema') }}" + '/c06eff225ba6a8cd24a20cdbda0dfcf7',
           type: 'POST',
           data: dischargeEvidence,
           contentType: false,
@@ -125,7 +125,7 @@
             console.log(response);
             $.ajax({
               // CreateEmployeeDischargeDocument
-              url: apiUrl + '/c6d586c75217dcbd913f6f20482e2b74',
+              url: "{{ config('api.ema') }}" + '/c6d586c75217dcbd913f6f20482e2b74',
               type: 'POST',
               data: {
                 employeeidentitynumber: $('#nrp').val(),
@@ -147,7 +147,7 @@
       }
       $.ajax({
         // UpdateEmployeeDischarge
-        url: apiUrl + '/9077a5bda76b1292f4322b3b1b7416ad',
+        url: "{{ config('api.ema') }}" + '/9077a5bda76b1292f4322b3b1b7416ad',
         type: 'POST',
         data: dischargeEmployee,
         async: false,
@@ -162,7 +162,7 @@
       });
       $.ajax({
         // UpdateEmployeeNonActive
-        url: apiUrl + '/3cfa1fdcc3d7ca67612e4b7e82fdf4cc',
+        url: "{{ config('api.ema') }}" + '/3cfa1fdcc3d7ca67612e4b7e82fdf4cc',
         type: 'POST',
         data: nonActive,
         async: false,

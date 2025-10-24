@@ -60,7 +60,7 @@
           // kirim AJAX POST
           $el.prop('disabled', true);
           $.ajax({
-            url: apiUrl + '/03923427980908b80954fec7be52daa8',
+            url: "{{ config('api.ema') }}" + '/03923427980908b80954fec7be52daa8',
             type: 'POST',
             dataType: 'json',
             data: {
@@ -95,7 +95,7 @@
     function loadStructure() {
       showLoading();
       $.ajax({
-        url: apiUrl + '/4c76e10c981326a6fa92231afd15d068',
+        url: "{{ config('api.ema') }}" + '/4c76e10c981326a6fa92231afd15d068',
         type: 'GET',
         dataType: 'json',
         success: function(response) {

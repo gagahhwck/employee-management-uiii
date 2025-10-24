@@ -73,7 +73,7 @@
 @endsection
 
 @section('content')
-    <form id="form-performance-report" class="mb-2" action="{{ api_url('performance-reports/'. $performance_report->id) }}" method="post" enctype="multipart/form-data">
+    <form id="form-performance-report" class="mb-2" action="{{ api_url('lkh', 'performance-reports/'. $performance_report->id) }}" method="post" enctype="multipart/form-data">
         @csrf @method('PUT')
         <div class="card mb-3">
             <div class="card-header d-flex justify-content-between align-items-baseline">
@@ -175,7 +175,7 @@
                                             <embed src="{{ minio_url($activity->attachment) }}" type="application/pdf" width="100%" height="200px"></embed>
                                             @role('Staff')
                                                 <a href="#" class="mb-1 btn btn-icon remove-attachment" title="Delete"
-                                                    data-url="{{ api_url('activities/' . $activity->id. '/attachment') }}">
+                                                    data-url="{{ api_url('lkh', 'activities/' . $activity->id. '/attachment') }}">
                                                     <i class="text-danger fas fa-trash"></i>
                                                 </a>
                                             @endrole
@@ -196,7 +196,7 @@
                                         data-description="{{ $activity->description }}"><i class="text-warning fas fa-pen"></i>
                                     </a>
                                     <a href="#" class="mb-1 btn btn-icon remove-activity" title="Delete"
-                                        data-url="{{ api_url('activities/' . $activity->id) }}">
+                                        data-url="{{ api_url('lkh', 'activities/' . $activity->id) }}">
                                         <i class="text-danger fas fa-trash"></i>
                                     </a>
                                     @endrole

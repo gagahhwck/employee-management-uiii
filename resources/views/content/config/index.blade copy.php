@@ -195,7 +195,7 @@
         @endforeach
       </tbody>
     </table>
-    {{-- <form action=" {{ api_url('/setting-present') }} " method="post" enctype="multipart/form-data">
+    {{-- <form action=" {{ api_url('sipres', '/setting-present') }} " method="post" enctype="multipart/form-data">
       @csrf
       <div class="row mb-3">
         <label class="col-sm-2 col-form-label" for="basic-default-name">{{ lang('Check In') }}</label>
@@ -227,7 +227,7 @@
 <div class="modal fade" id="configModal" tabindex="-1" aria-labelledby="configModalLabel" aria-hidden="true">
   <div class="modal-dialog">
       <div class="modal-content">
-          <form id="form-config" action="{{ api_url('setting-present') }}" method="post">
+          <form id="form-config" action="{{ api_url('sipres', 'setting-present') }}" method="post">
               @csrf
               <div class="modal-header">
                   <h5 class="modal-title" id="configLabel"></h5>

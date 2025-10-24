@@ -29,7 +29,7 @@
   $('document').ready(function(){
     $('#WorkLocation').select2(data_select2({
         placeholder: 'Select Work Location',
-        url: apiUrl + '/64d4f7003b9cc79b015f2abad3be857d/0/0/0/1',
+        url: "{{ config('api.ema') }}" + '/64d4f7003b9cc79b015f2abad3be857d/0/0/0/1',
         callback: (response) => response.data.map(function(item) {
             return {
                 id: item.worklocationid,

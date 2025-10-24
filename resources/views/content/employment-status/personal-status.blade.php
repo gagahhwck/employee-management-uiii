@@ -74,10 +74,10 @@
 
     $('.edit-classification').click(function(){
       loading();
-      $.get(apiUrl + '/d07209edfe3cc7eff70dee0985469658/' + $(this).data('employee_identity') +'/'+ $(this).data('status_history_id') , function(response) {
+      $.get("{{ config('api.ema') }}" + '/d07209edfe3cc7eff70dee0985469658/' + $(this).data('employee_identity') +'/'+ $(this).data('status_history_id') , function(response) {
         data = response.data[0];
         console.log(data);
-        $.get(apiUrl + '/f0ea47a99c8f6b9d420bbfa284ba5c2d/0/' + data.employmentstatushistoryid +'/0/'+ data.employeeidentitynumber , function(res) {
+        $.get("{{ config('api.ema') }}" + '/f0ea47a99c8f6b9d420bbfa284ba5c2d/0/' + data.employmentstatushistoryid +'/0/'+ data.employeeidentitynumber , function(res) {
           if (res.data.length > 0) {
             doc = res.data[0];
             console.log(doc);
@@ -158,9 +158,9 @@
 
     $('.edit-inpassing').click(function(){
       loading();
-      $.get(apiUrl + '/af242c955b79a62d78df57ea84168e42/' + $(this).data('employee_identity') +'/'+ $(this).data('inpassing_history_id') , function(response) {
+      $.get("{{ config('api.ema') }}" + '/af242c955b79a62d78df57ea84168e42/' + $(this).data('employee_identity') +'/'+ $(this).data('inpassing_history_id') , function(response) {
         data = response.data[0];
-        $.get(apiUrl + '/451e7d5daeb8e7fe3f3e904d51cf0afe/0/' + data.employmentrankfunctionhistoryid + '/0/' + data.employeeidentitynumber, function(response){
+        $.get("{{ config('api.ema') }}" + '/451e7d5daeb8e7fe3f3e904d51cf0afe/0/' + data.employmentrankfunctionhistoryid + '/0/' + data.employeeidentitynumber, function(response){
           if (response.data.length > 0) {
             docInpassing = response.data[0];
             $('#inpassingEvidanceTitle').val(docInpassing.docname);
@@ -224,9 +224,9 @@
 
     $('.edit-functional').click(function(){
       loading();
-      $.get(apiUrl + '/97e741e5c02ee4098ed4cf5c5cabbd01/' + $(this).data('employee_identity')  + '/' + $(this).data('functional_history_id'), function(response){
+      $.get("{{ config('api.ema') }}" + '/97e741e5c02ee4098ed4cf5c5cabbd01/' + $(this).data('employee_identity')  + '/' + $(this).data('functional_history_id'), function(response){
         data = response.data[0];
-        $.get(apiUrl + '/8197eee9d7cd75ffc32548c7963715e0/0/' + data.employmentfunctionhistoryid + '/0/' + data.employeeidentitynumber, function(response){
+        $.get("{{ config('api.ema') }}" + '/8197eee9d7cd75ffc32548c7963715e0/0/' + data.employmentfunctionhistoryid + '/0/' + data.employeeidentitynumber, function(response){
           if (response.data.length > 0) {
             docFunctional = response.data[0];
             $('#functionalEvidanceTitle').val(docFunctional.docname);
@@ -281,7 +281,7 @@
     $('#employeeClassificationStatus').select2(data_select2({
       placeholder: 'Employee Status',
       dropdownParent: '#classificationModal',
-      url: apiUrl + '/d71df24d732f13050f0b2b3fab395786/0',
+      url: "{{ config('api.ema') }}" + '/d71df24d732f13050f0b2b3fab395786/0',
       callback: (response) => response.data.map(function(item) {
         return {
             id: item.id,
@@ -303,7 +303,7 @@
     $('#employeeClassificationDetails').select2(data_select2({
       placeholder: 'Employee Cassification Details',
       dropdownParent: '#classificationModal',
-      url: apiUrl + '/b26a98ce2dcf27a19d94ffc201d1b328/0/0/1',
+      url: "{{ config('api.ema') }}" + '/b26a98ce2dcf27a19d94ffc201d1b328/0/0/1',
       callback: (response) => response.data.map(function(item) {
         return {
             id: item.id,
@@ -315,7 +315,7 @@
     $('#classificationEvidanceType').select2(data_select2({
       placeholder: 'Select',
       dropdownParent: '#classificationModal',
-      url: apiUrl + '/9ceb82c25327fa265a4212fa4d07711e/2/0/4',
+      url: "{{ config('api.ema') }}" + '/9ceb82c25327fa265a4212fa4d07711e/2/0/4',
       callback: (response) => response.data.map(function(item) {
           return {
               id: item.docsubtypemappingid,
@@ -327,7 +327,7 @@
     $('#inpassingRank').select2(data_select2({
       placeholder: 'Select',
       dropdownParent: '#inpassingModal',
-      url: apiUrl + '/06142ac7337f51ef376672a4ffc45338/0/0/1',
+      url: "{{ config('api.ema') }}" + '/06142ac7337f51ef376672a4ffc45338/0/0/1',
       callback: (response) => response.data.map(function(item) {
         return {
           id: item.rankid,
@@ -339,7 +339,7 @@
     $('#inpassingEvidanceType').select2(data_select2({
       placeholder: 'Select',
       dropdownParent: '#inpassingModal',
-      url: apiUrl + '/9ceb82c25327fa265a4212fa4d07711e/2/0/4',
+      url: "{{ config('api.ema') }}" + '/9ceb82c25327fa265a4212fa4d07711e/2/0/4',
       callback: (response) => response.data.map(function(item) {
           return {
               id: item.docsubtypemappingid,
@@ -351,7 +351,7 @@
     $('#functionalPosition').select2(data_select2({
       placeholder: 'Select',
       dropdownParent: '#functionalModal',
-      url: apiUrl + '/79663a73db8d080be13ee387c057585d/0/0/1',
+      url: "{{ config('api.ema') }}" + '/79663a73db8d080be13ee387c057585d/0/0/1',
       callback: (response) => response.data.map(function(item) {
         return {
           id: item.id,
@@ -389,7 +389,7 @@
       let documentid;
       loading();
       $.ajax({
-        url: apiUrl + $('#endpointStatusHistory').val(),
+        url: "{{ config('api.ema') }}" + $('#endpointStatusHistory').val(),
         type: 'POST',
         data: dataClassification,
         contentType: false,
@@ -398,7 +398,7 @@
           employmentstatushistoryid = res.employmentstatushistoryid;
           if ($('#methodStatusHistory').val() == 'PUT') {
             $.ajax({
-              url: apiUrl + '/4b341b52e3424df25a5f173a01e421c2',
+              url: "{{ config('api.ema') }}" + '/4b341b52e3424df25a5f173a01e421c2',
               type: 'POST',
               async: false,
               data: {
@@ -420,7 +420,7 @@
           }
           if ($("#classificationEvidanceFile")[0].files.length > 0) {
             $.ajax({
-              url: apiUrl + $('#endpointDocumentStatusHistory').val(),
+              url: "{{ config('api.ema') }}" + $('#endpointDocumentStatusHistory').val(),
               type: 'POST',
               async: false,
               data: docClassification,
@@ -429,7 +429,7 @@
               success: function(response){
                 documentid = response.docid;
                 $.ajax({
-                  url: apiUrl + $('#endpointEmployeeStatusDocument').val(),
+                  url: "{{ config('api.ema') }}" + $('#endpointEmployeeStatusDocument').val(),
                   type: 'POST',
                   async: false,
                   data: {
@@ -494,7 +494,7 @@
     $('#classificationApprovalStatus').change(function(){
       loading();
       $.ajax({
-        url: apiUrl + '/4b341b52e3424df25a5f173a01e421c2',
+        url: "{{ config('api.ema') }}" + '/4b341b52e3424df25a5f173a01e421c2',
         type: 'POST',
         data: {
           employmentstatushistoryid: $('#employmentStatusHistoryId').val(),
@@ -551,7 +551,7 @@
       let documentid;
       loading();
       $.ajax({
-        url: apiUrl + $('#endpointFunctional').val(),
+        url: "{{ config('api.ema') }}" + $('#endpointFunctional').val(),
         type: 'POST',
         data: dataFunctional,
         contentType: false,
@@ -560,7 +560,7 @@
           employmentfunctionhistoryid = res.employmentfunctionhistoryid;
           if ($("#functionalEvidanceFile")[0].files.length > 0) {
             $.ajax({
-              url: apiUrl + $('#endpointFunctionalDocument').val(),
+              url: "{{ config('api.ema') }}" + $('#endpointFunctionalDocument').val(),
               type: 'POST',
               data: docFunctional,
               contentType: false,
@@ -568,7 +568,7 @@
               success: function(response){
                 documentid = response.docid;
                 $.ajax({
-                  url: apiUrl + $('#endpointFunctionalMapping').val(),
+                  url: "{{ config('api.ema') }}" + $('#endpointFunctionalMapping').val(),
                   type: 'POST',
                   data: {
                     employmentfunctionhistoryid: employmentfunctionhistoryid,
@@ -651,7 +651,7 @@
       loading();
       if ($('#methodInpassingHistory').val() == 'PUT') {
         $.ajax({
-          url: apiUrl + '/aa33ab4b1cf41ccf5a366b33026e8536',
+          url: "{{ config('api.ema') }}" + '/aa33ab4b1cf41ccf5a366b33026e8536',
           type: 'POST',
           data: {
             employmentrankfunctionhistoryid: $('#employmentRankFunctionHistoryId').val() || employmentrankhistoryid,
@@ -671,7 +671,7 @@
         });
       }
       $.ajax({
-        url : apiUrl + $('#endpointInpassingHistory').val(),
+        url : "{{ config('api.ema') }}" + $('#endpointInpassingHistory').val(),
         type: 'POST',
         data: dataInpassing,
         contentType: false,
@@ -680,7 +680,7 @@
           employmentrankhistoryid = res.employmentrankfunctionhistoryid;
           if ($("#inpassingEvidanceFile")[0].files.length > 0) {
             $.ajax({
-              url: apiUrl + $('#endpointDocumentInpassingHistory').val(),
+              url: "{{ config('api.ema') }}" + $('#endpointDocumentInpassingHistory').val(),
               type: 'POST',
               data: docInpassing,
               contentType: false,
@@ -688,7 +688,7 @@
               success: function(response){
                 documentid = response.docid;
                 $.ajax({
-                  url: apiUrl + $('#endpointEmployeeInpassingDocument').val(),
+                  url: "{{ config('api.ema') }}" + $('#endpointEmployeeInpassingDocument').val(),
                   type: 'POST',
                   data: {
                     rankfunctionhistoryid: employmentrankhistoryid,
@@ -748,7 +748,7 @@
     $('#inpassingApprovalStatus').change(function(){
       loading();
       $.ajax({
-        url: apiUrl + '/aa33ab4b1cf41ccf5a366b33026e8536',
+        url: "{{ config('api.ema') }}" + '/aa33ab4b1cf41ccf5a366b33026e8536',
         type: 'POST',
         data: {
           employmentrankfunctionhistoryid : $('#employmentRankFunctionHistoryId').val(),
@@ -787,7 +787,7 @@
     $('#functionalApprovalStatus').change(function(){
       loading();
       $.ajax({
-        url: apiUrl + '/aa33ab4b1cf41ccf5a366b33026e8536',
+        url: "{{ config('api.ema') }}" + '/aa33ab4b1cf41ccf5a366b33026e8536',
         type: 'POST',
         data: {
           employmentrankfunctionhistoryid : $('#employmentFunctionHistoryId').val(),

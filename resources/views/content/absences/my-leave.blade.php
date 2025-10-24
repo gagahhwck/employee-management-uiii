@@ -202,7 +202,7 @@
                                 <td class="align-middle text-center">{{ $item->total_leave ?? '' }}</td>
                                 <td class="align-middle" style="text-wrap: wrap">{{ $item->reason }}</td>
                                 <td class="align-middle text-center" style="text-wrap: wrap">
-                                    <a href="#modal-status" class="status" data-url="{{ api_url("/absents/$item->id") }}">{!! $item->status_display !!}</a>
+                                    <a href="#modal-status" class="status" data-url="{{ api_url('sipres', '/absents/' . $item->id) }}">{!! $item->status_display !!}</a>
                                 </td>
                                 <td class="align-middle text-center">
                                     @if (($item->status == 0 || $item->status == 3) && $item->user_id == session('user')->username)
@@ -213,7 +213,7 @@
                                         @endpermission
                                     @endif
                                         @permission('ema.personal-leave-destroy')
-                                            <a href="#" data-url="{{ api_url('/absents/' . $item->id) }}" class="btn remove" title="Delete/Cancel" data-bs-toggle="tooltip">
+                                            <a href="#" data-url="{{ api_url('sipres', '/absents/' . $item->id) }}" class="btn remove" title="Delete/Cancel" data-bs-toggle="tooltip">
                                                 <i class="fas fa-ban text-danger"></i>
                                             </a>
                                         @endpermission

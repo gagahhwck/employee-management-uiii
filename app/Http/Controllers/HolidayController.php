@@ -13,7 +13,7 @@ class HolidayController extends Controller
    */
   public function index()
   {
-    $response = json_decode(http_request('get', '/holidays', request()->all()));
+    $response = json_decode(http_request('get', config('api.sipres') . '/holidays', request()->all()));
     return view('content.holiday.index', compact('response'));
   }
 }

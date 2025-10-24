@@ -38,7 +38,7 @@ $(document).ready(function(){
 
   $('#employeeLists').select2(data_select2({
     placeholder: 'Select',
-    url: apiUrl + '/employees?active_status=1',
+    url: "{{ config('api.ema') }}" + '/employees?active_status=1',
     callback: (response) => response.data.map(function(item) {
         return {
             id: item.identity_card_number,
@@ -58,7 +58,7 @@ $(document).ready(function(){
         },
     });
     $.ajax({
-      url: apiUrl + '/employees?active_status=1&get_all=true',
+      url: "{{ config('api.ema') }}" + '/employees?active_status=1&get_all=true',
       method: 'GET',
       success: function(response) {
         Swal.close();
@@ -108,7 +108,7 @@ $(document).ready(function(){
       formDataPeriode.append('_method', 'POST');
       loading();
       $.ajax({
-        url: apiUrl + '/generate-payroll',
+        url: "{{ config('api.payroll') }}" + '/generate-payroll',
         type: 'POST',
         data: formDataPeriode,
         contentType: false,

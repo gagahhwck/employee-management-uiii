@@ -26,7 +26,7 @@
       return;
     } else {
       $.ajax({
-        url: apiUrl + '/employees/'+idCard+'?attributes=lama_kerja_tahun&include=mapping_employee_user.user,position_history.position.position_category,bank_account.bank,employment_status_history,employment_rank_function_history.employment_rank,families,education_history&active_status=1',
+        url: "{{ config('api.ema') }}" + '/employees/'+idCard+'?attributes=lama_kerja_tahun&include=mapping_employee_user.user,position_history.position.position_category,bank_account.bank,employment_status_history,employment_rank_function_history.employment_rank,families,education_history&active_status=1',
         type: 'GET',
         success: function(response){
           responseEmployee = response.data;
@@ -43,7 +43,7 @@
           formDataEmployees.append('status', 0);
           let basicSalary = {"nominal": 0};
           $.ajax({
-            url: apiUrl + '/penggajian',
+            url: "{{ config('api.payroll') }}" + '/penggajian',
             type: 'POST',
             data: formDataEmployees,
             contentType: false,
@@ -53,7 +53,7 @@
               if (responseEmployee.mapping_employee_user != null) {
                 if ((responseEmployee.employment_status_history ? responseEmployee.employment_status_history.employment_category_id : '') == 2) {
                   $.ajax({
-                    url: apiUrl + '/pendapatan',
+                    url: "{{ config('api.payroll') }}" + '/pendapatan',
                     data: {
                       filters: {
                         employment_rank_id: responseEmployee.employment_rank_function_history ? responseEmployee.employment_rank_function_history.employment_rank_id : '',
@@ -97,7 +97,7 @@
   {
     // GET KOMPONEN GAJI
     $.ajax({
-      url: apiUrl + '/komponen-gaji?include=tipe_gaji',
+      url: "{{ config('api.payroll') }}" + '/komponen-gaji?include=tipe_gaji',
       type: 'GET',
       success: function(response){
         let gajiPokokId = null;
@@ -118,7 +118,7 @@
           // TUNJANGAN
           else if (item.persentase == 100 ) {
             $.ajax({
-              url: apiUrl + '/pendapatan',
+              url: "{{ config('api.payroll') }}" + '/pendapatan',
               data: {
                 filters: {
                   employment_rank_id: responseEmployee.employment_rank_function_history ? responseEmployee.employment_rank_function_history.employment_rank_id : '',
@@ -187,7 +187,7 @@
                         }
                       } else if (salary.nama == "Tunjangan Kinerja") {
                         $.ajax({
-                          url: apiUrl + '/2200e114e171737b3588a912a77db23d/0/'+responseEmployee.identity_card_number+'/1/0',
+                          url: "{{ config('api.ema') }}" + '/2200e114e171737b3588a912a77db23d/0/'+responseEmployee.identity_card_number+'/1/0',
                           type: 'GET',
                           async: false,
                           success: function(response){
@@ -195,7 +195,7 @@
                             if (response.data.length > 0) {
                               $.each(response.data, function(i, data){
                                 $.ajax({
-                                  url: apiUrl + '/pendapatan',
+                                  url: "{{ config('api.payroll') }}" + '/pendapatan',
                                   data: {
                                     filters: {
                                       employment_rank_id: responseEmployee.employment_rank_function_history ? responseEmployee.employment_rank_function_history.employment_rank_id : '',
@@ -238,7 +238,7 @@
           // Tunjangan Keluarga
           } else {
             $.ajax({
-              url: apiUrl + '/penggajian/'+penggajian.id+'?include=gaji',
+              url: "{{ config('api.payroll') }}" + '/penggajian/'+penggajian.id+'?include=gaji',
               type: 'GET',
               async: false,
               success: function(response){
@@ -292,7 +292,7 @@
             });
           }
           $.ajax({
-            url: apiUrl + '/gaji',
+            url: "{{ config('api.payroll') }}" + '/gaji',
             type: 'POST',
             data: formDataEmployeeGaji,
             contentType: false,

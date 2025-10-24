@@ -47,32 +47,32 @@
   }
 
   function fetchEmp() {
-    let url = apiUrl + '/77a5b48a29591d1639eb4d02ed7fc07b/' + employeeIdentity; // GetEmployee
+    let url = "{{ config('api.ema') }}" + '/77a5b48a29591d1639eb4d02ed7fc07b/' + employeeIdentity; // GetEmployee
     return $.getJSON(url);
   }
 
   function fetchEmpPosHistory() {
-    let url = apiUrl + '/54a1ed72613fe023c6d66921ee66844f/0/' + employeeIdentity; // GetEmployeePositionHistory
+    let url = "{{ config('api.ema') }}" + '/54a1ed72613fe023c6d66921ee66844f/0/' + employeeIdentity; // GetEmployeePositionHistory
     return $.getJSON(url);
   }
 
   function fetchEmpStructHistory() {
-    let url = apiUrl + '/6e781bd7d06b69fc53882b577b57c8bb/' + employeeIdentity; // GetStructuralPositionHistory
+    let url = "{{ config('api.ema') }}" + '/6e781bd7d06b69fc53882b577b57c8bb/' + employeeIdentity; // GetStructuralPositionHistory
     return $.getJSON(url);
   }
 
   function fetchEmpFunctionalHistory() {
-    let url = apiUrl + '/employee-functional-history?include=functionalCategory,functionalType,functional&filters[academic_status]=0&&employeeidentitynumber=' + employeeIdentity; // getEmployeeFunctionalHistory
+    let url = "{{ config('api.ema') }}" + '/employee-functional-history?include=functionalCategory,functionalType,functional&filters[academic_status]=0&&employeeidentitynumber=' + employeeIdentity; // getEmployeeFunctionalHistory
     return $.getJSON(url);
   }
 
   function fetchEmpAcademicFuncHistory() {
-    let url = apiUrl + '/employee-functional-history?include=functionalCategory&filters[academic_status]=1&&employeeidentitynumber=' + employeeIdentity; // getEmployeeFunctionalHistory
+    let url = "{{ config('api.ema') }}" + '/employee-functional-history?include=functionalCategory&filters[academic_status]=1&&employeeidentitynumber=' + employeeIdentity; // getEmployeeFunctionalHistory
     return $.getJSON(url);
   }
 
   function fetchEmpDelegationHistory() {
-    let url = apiUrl + '/2200e114e171737b3588a912a77db23d/0/' + employeeIdentity; // GetPositionDelegationHistory
+    let url = "{{ config('api.ema') }}" + '/2200e114e171737b3588a912a77db23d/0/' + employeeIdentity; // GetPositionDelegationHistory
     return $.getJSON(url);
   }
 
@@ -410,7 +410,7 @@
     if (s.length > 0) {
       $('#structuralPosition').removeClass('d-none');
       let structuralPosition = s[0]
-      $.get(apiUrl + '/1765f47fdeda02f2e2a42b5476b4dd1c/0/' + structuralPosition.positionid + '/' + structuralPosition.employeeidentifynumber, function(res){
+      $.get("{{ config('api.ema') }}" + '/1765f47fdeda02f2e2a42b5476b4dd1c/0/' + structuralPosition.positionid + '/' + structuralPosition.employeeidentifynumber, function(res){
         const structuralPositionData = res.data;
 
         let dt_structural = initDataTable('#structuralHistory', structuralPositionData);
@@ -459,7 +459,7 @@
       return day + ' ' + months[m - 1] + ' ' + y;
     }
     $('#employeeStartDate').val(fmt(HomebaseData.positionstartdate));
-    $.get(apiUrl + '/adeed74755a2e3adb6589e6c96e656d2/0/' + HomebaseData.positionid, function(res){
+    $.get("{{ config('api.ema') }}" + '/adeed74755a2e3adb6589e6c96e656d2/0/' + HomebaseData.positionid, function(res){
       hideLoading();
       if (res.data.length > 0){
         $('#employeePositionDoc').attr('src', res.data[0].document_url);
@@ -492,7 +492,7 @@
       return day + ' ' + months[m - 1] + ' ' + y;
     }
     $('#employeeStartDate').val(fmt(StructuralData.structuralpositionstartdate));
-    $.get(apiUrl + '/adeed74755a2e3adb6589e6c96e656d2/0/' + StructuralData.positionid, function(res){
+    $.get("{{ config('api.ema') }}" + '/adeed74755a2e3adb6589e6c96e656d2/0/' + StructuralData.positionid, function(res){
       hideLoading();
       if (res.data.length > 0){
         $('#employeePositionDoc').attr('src', res.data[0].document_url);

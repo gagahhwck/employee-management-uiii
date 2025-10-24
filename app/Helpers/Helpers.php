@@ -203,7 +203,7 @@ if (!function_exists('tgl')) {
 if (!function_exists('setting')) {
   function setting()
   {
-    return json_decode(http_request('post', '/setting'))->data;
+    return json_decode(http_request('post', config('api.gw') . '/setting'))->data;
   }
 }
 if (!function_exists('is_holiday')) {
@@ -212,7 +212,7 @@ if (!function_exists('is_holiday')) {
       if (date('l', strtotime($date)) == 'Saturday' || date('l', strtotime($date)) == 'Sunday') {
           return true;
       }
-      $response = json_decode(http_request('get',"/holidays/$date"));
+      $response = json_decode(http_request('get', config('api.sipres') . "/holidays/$date"));
       if ($response->success) {
           return true;
       }
@@ -241,9 +241,13 @@ if (!function_exists('sso')) {
   }
 }
 if (!function_exists('api_url')) {
-  function api_url($value)
+  function api_url($app = null, $value)
   {
-    return config('setting.api_url_js') . (substr($value, 0, 1) == '/' ? $value : '/'. $value);
+    if ($app) {
+      return config('api.' . $app) . (substr($value, 0, 1) == '/' ? $value : '/'. $value);
+    } else {
+      return config('api.gw') . (substr($value, 0, 1) == '/' ? $value : '/'. $value);
+    }
   }
 }
 if (!function_exists('minio_url')) {
@@ -270,7 +274,7 @@ if (!function_exists('http_request')) {
             $data[$key][$key2] = Http::withOptions(['verify' => false])->withToken(session('token'))->withHeaders(['key' => config('setting.api_key')])
               ->attach('attachment', file_get_contents($item2->getRealPath()), $item2->getClientOriginalName())
               ->attach('path', config('app.name') . '/' . $key )
-              ->post(config('setting.api_url') . '/file')->json()['data'];
+              ->post(config('api.gw') . '/file')->json()['data'];
               $file_names[] = $data[$key][$key2];
           }
         }
@@ -279,16 +283,16 @@ if (!function_exists('http_request')) {
           $data[$key] = Http::withOptions(['verify' => false])->withToken(session('token'))->withHeaders(['key' => config('setting.api_key')])
               ->attach('attachment', file_get_contents($item->getRealPath()), $item->getClientOriginalName())
               ->attach('path', config('app.name') . '/' . $key )
-              ->post(config('setting.api_url') . '/file')->json()['data'];
+              ->post(config('api.gw') . '/file')->json()['data'];
           $file_names[] = $data[$key];
         }
       }
     }
-    $response = $response->$method(config('setting.api_url') . $url, $data);
+    $response = $response->$method($url, $data);
     if ($response->failed()) {
         foreach ($file_names as $key => $item) {
           Http::withOptions(['verify' => false])->withToken(session('token'))->withHeaders(['key' => config('setting.api_key')])
-              ->delete(config('setting.api_url') . '/file', ['path' => $item])->json()['data'];
+              ->delete(config('api.gw') . '/file', ['path' => $item])->json()['data'];
         }
     }
     if ($response->status() == 401) {
@@ -382,7 +386,7 @@ if (!function_exists('http_post')) {
         //         $i++;
         //     }
         // }
-        $send = $http->request('POST', config('setting.api_url') . $url, ['multipart' => $multipart, 'headers'  => $headers]);
+        $send = $http->request('POST', $url, ['multipart' => $multipart, 'headers'  => $headers]);
         return $send->getBody();
     } catch (GuzzleException $e) {
       if ($e->getCode() == 401) {
@@ -408,7 +412,7 @@ if (!function_exists('no')) {
 if (!function_exists('generate_pdf')) {
   function generate_pdf($fpdi, $performance_report)
   {
-    $qrcode = '<img src="data:image/png;base64,' . http_request('get', '/generate-qr-code', ['text' => route('performance-reports.pdf', $performance_report->id)])->json() . '" alt="QR Code" />';
+    $qrcode = '<img src="data:image/png;base64,' . http_request('get', config('api.gw') . '/generate-qr-code', ['text' => route('performance-reports.pdf', $performance_report->id)])->json() . '" alt="QR Code" />';
     $pdf = Pdf::loadView('content.performance-reports.pdf', ['data' => $performance_report, 'qrcode' => $qrcode]);
     $fpdi->setSourceFile(StreamReader::createByString($pdf->output()));
     $tplIdx = $fpdi->importPage(1);

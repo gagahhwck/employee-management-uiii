@@ -94,7 +94,7 @@
 
     $('#bloodType').select2(data_select2({
       placeholder: 'Select',
-      url: apiUrl + '/5c2545d4cc76ebfd7923d61d28f0f638',
+      url: "{{ config('api.ema') }}" + '/5c2545d4cc76ebfd7923d61d28f0f638',
       callback: (response) => response.Data.map(function(item) {
           return {
               id: item,
@@ -105,7 +105,7 @@
 
     $('#rhesusType').select2(data_select2({
       placeholder: 'Select',
-      url: apiUrl + '/e0255455c96bdc1a691fa833cd9b9ece',
+      url: "{{ config('api.ema') }}" + '/e0255455c96bdc1a691fa833cd9b9ece',
       callback: (response) => response.Data.map(function(item) {
           return {
               id: item,
@@ -116,7 +116,7 @@
 
     $('#nationality').select2(data_select2({
       placeholder: 'Select',
-      url: apiUrl + '/656e4f66e3d64b398e28f32c5a364466',
+      url: "{{ config('api.ema') }}" + '/656e4f66e3d64b398e28f32c5a364466',
       callback: (response) => response.Data.map(function(item) {
           return {
               id: item.id,
@@ -127,7 +127,7 @@
 
     $('#gender').select2(data_select2({
       placeholder: 'Select',
-      url: apiUrl + '/4dca921574decc447fe18547a9121db7',
+      url: "{{ config('api.ema') }}" + '/4dca921574decc447fe18547a9121db7',
       callback: (response) => response.Data.map(function(item) {
         return {
             id: item.id,
@@ -138,7 +138,7 @@
 
     $('#religion').select2(data_select2({
       placeholder: 'Select',
-      url: apiUrl + '/6176ad706c225e80e4731d477f318026',
+      url: "{{ config('api.ema') }}" + '/6176ad706c225e80e4731d477f318026',
       callback: (response) => response.Data.map(function(item) {
           return {
               id: item.id,
@@ -178,7 +178,7 @@
       loading();
       let identityCardNumber;
       $.ajax({
-        url: apiUrl + '/96b9ee5518d176d29048e326de47cc76',
+        url: "{{ config('api.ema') }}" + '/96b9ee5518d176d29048e326de47cc76',
         type: 'POST',
         data: formPersonal,
         contentType: false,
@@ -193,7 +193,7 @@
               formNationality.append('activestatus', 1);
               formNationality.append('employeeidentitynumber', identityCardNumber);
               $.ajax({
-                url: apiUrl + '/cfddad1709e4bb0b4c8d07128d99520f',
+                url: "{{ config('api.ema') }}" + '/cfddad1709e4bb0b4c8d07128d99520f',
                 type: 'POST',
                 data: formNationality,
                 async: false,
@@ -220,7 +220,7 @@
             formIdCard.append('url', $('#idCardFile')[0].files[0]);
             formIdCard.append('description', 'KARTU TANDA PENDUDUK');
             $.ajax({
-              url: apiUrl + '/852691340a60f4cf23c00d3b8a2ea007',
+              url: "{{ config('api.ema') }}" + '/852691340a60f4cf23c00d3b8a2ea007',
               type: 'POST',
               data: formIdCard,
               async: false,
@@ -229,7 +229,7 @@
               success: function(response){
                 //Tambah mappingan data dokumen personal
                 $.ajax({
-                  url: apiUrl + '/bcd2f602ab8d9caa0bb79dea794f62f2',
+                  url: "{{ config('api.ema') }}" + '/bcd2f602ab8d9caa0bb79dea794f62f2',
                   type: 'POST',
                   async: false,
                   data: {
@@ -261,7 +261,7 @@
             formTaxCard.append('url', ($("#taxCardFile")[0].files[0]));
             formTaxCard.append('description', 'KARTU NPWP');
             $.ajax({
-              url: apiUrl + '/852691340a60f4cf23c00d3b8a2ea007',
+              url: "{{ config('api.ema') }}" + '/852691340a60f4cf23c00d3b8a2ea007',
               type: 'POST',
               data: formTaxCard,
               async: false,
@@ -270,7 +270,7 @@
               success: function(response){
                 //Tambah mappingan data dokumen personal
                 $.ajax({
-                  url: apiUrl + '/bcd2f602ab8d9caa0bb79dea794f62f2',
+                  url: "{{ config('api.ema') }}" + '/bcd2f602ab8d9caa0bb79dea794f62f2',
                   type: 'POST',
                   async: false,
                   data: {
@@ -302,7 +302,7 @@
             formHealthInsurance.append('url', ($("#BpjsKesehatanFile")[0].files[0]));
             formHealthInsurance.append('description', 'BPJS KESEHATAN');
             $.ajax({
-              url: apiUrl + '/852691340a60f4cf23c00d3b8a2ea007',
+              url: "{{ config('api.ema') }}" + '/852691340a60f4cf23c00d3b8a2ea007',
               type: 'POST',
               data: formHealthInsurance,
               async: false,
@@ -311,7 +311,7 @@
               success: function(response){
                 //Tambah mappingan data dokumen personal
                 $.ajax({
-                  url: apiUrl + '/bcd2f602ab8d9caa0bb79dea794f62f2',
+                  url: "{{ config('api.ema') }}" + '/bcd2f602ab8d9caa0bb79dea794f62f2',
                   type: 'POST',
                   async: false,
                   data: {
@@ -343,7 +343,7 @@
             formEmploymentInsurance.append('url', ($("#BpjsKetenagakerjaanFile")[0].files[0]));
             formEmploymentInsurance.append('description', 'BPJS KETENAGAKERJAAN');
             $.ajax({
-              url: apiUrl + '/852691340a60f4cf23c00d3b8a2ea007',
+              url: "{{ config('api.ema') }}" + '/852691340a60f4cf23c00d3b8a2ea007',
               type: 'POST',
               data: formEmploymentInsurance,
               async: false,
@@ -352,7 +352,7 @@
               success: function(response){
                 //Tambah mappingan data dokumen personal
                 $.ajax({
-                  url: apiUrl + '/bcd2f602ab8d9caa0bb79dea794f62f2',
+                  url: "{{ config('api.ema') }}" + '/bcd2f602ab8d9caa0bb79dea794f62f2',
                   type: 'POST',
                   async: false,
                   data: {

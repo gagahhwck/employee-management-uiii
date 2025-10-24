@@ -9,7 +9,7 @@
       <form>
           <div class="input-group">
             <button
-                type="button" class="btn btn-sm btn-primary add-address" data-bs-toggle="modal" data-id="{{ $data->employee_identity_number }}" data-action="{{ api_url('/81b365d7cbd61e2520cbfb734380825e') }}" data-bs-target="#addressModal">
+                type="button" class="btn btn-sm btn-primary add-address" data-bs-toggle="modal" data-id="{{ $data->employee_identity_number }}" data-action="{{ api_url('ema', '/81b365d7cbd61e2520cbfb734380825e') }}" data-bs-target="#addressModal">
                 <i class="fas fa-plus"></i> {{ lang('Add Data') }}
             </button>
           </div>
@@ -47,7 +47,7 @@
                 data-city_id="{{ $item->city_region_id }}"
                 data-city="{{ $item->city_region_name }}"
                 data-postal_code="{{ $item->postal_code }}"
-                data-action="{{ api_url('/8fc9070f7524bd116db7d089a3e605dc') }}"
+                data-action="{{ api_url('ema', '/8fc9070f7524bd116db7d089a3e605dc') }}"
                 data-bs-toggle="modal" data-bs-target="#addressModal">
                 <i class="text-warning fas fa-pen"></i>
               </button>
@@ -73,7 +73,7 @@
       <form>
         <div class="input-group">
           <button
-            type="button" class="btn btn-sm btn-primary add-contact" data-id="{{ $data->employee_identity_number }}" data-action="{{ api_url('d67caa8b9c91f3c21b33455cc8418137') }}" data-bs-toggle="modal" data-bs-target="#contactModal">
+            type="button" class="btn btn-sm btn-primary add-contact" data-id="{{ $data->employee_identity_number }}" data-action="{{ api_url('ema', 'd67caa8b9c91f3c21b33455cc8418137') }}" data-bs-toggle="modal" data-bs-target="#contactModal">
             <i class="fas fa-plus"></i> {{ lang('Add Data') }}
           </button>
         </div>
@@ -107,7 +107,7 @@
                 data-contact_type_id="{{ $item->id_contacttype }}"
                 data-contact_type="{{ $item->contacttype }}"
                 data-account_value="{{ $item->account_value }}"
-                data-action="{{ api_url('/ab51236db79dee3ce8e9e4851d505f81') }}"
+                data-action="{{ api_url('ema', '/ab51236db79dee3ce8e9e4851d505f81') }}"
                 data-bs-toggle="modal" data-bs-target="#contactModal">
                 <i class="text-warning fas fa-pen"></i>
               </button>

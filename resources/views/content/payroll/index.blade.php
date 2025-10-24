@@ -64,7 +64,7 @@
             data-bs-toggle="tooltip"
             data-periode_id="{{ $item->id }}"
             title="{{ lang('Edit Periode') }}"><i class="text-warning fa-solid fa-pen-to-square"></i></button>
-            <button class="btn remove" data-bs-toggle="tooltip" title="{{ lang('Delete Periode') }}" data-url="{{ api_url('/periode-penggajian/' . $item->id) }}"><i class="text-danger fa-solid fa-trash"></i></button>
+            <button class="btn remove" data-bs-toggle="tooltip" title="{{ lang('Delete Periode') }}" data-url="{{ api_url('payroll', '/periode-penggajian/' . $item->id) }}"><i class="text-danger fa-solid fa-trash"></i></button>
           </td>
         </tr>
         @endforeach

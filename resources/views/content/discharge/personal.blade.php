@@ -28,7 +28,7 @@
     loading();
     console.log($(this).data('id'));
     $.ajax({
-      url: apiUrl + '/77a5b48a29591d1639eb4d02ed7fc07b/' + $(this).data('id'),
+      url: "{{ config('api.ema') }}" + '/77a5b48a29591d1639eb4d02ed7fc07b/' + $(this).data('id'),
       type: 'GET',
       success: function(response) {
         if (response.Data.length > 0) {

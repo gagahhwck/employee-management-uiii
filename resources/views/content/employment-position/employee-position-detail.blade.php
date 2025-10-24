@@ -53,7 +53,7 @@
             },
           });
           $.ajax({
-            url: apiUrl + '/54a1ed72613fe023c6d66921ee66844f/1/'+ $(this).data('employee_indentity')+'/'+ $(this).data('position_history_id'),
+            url: "{{ config('api.ema') }}" + '/54a1ed72613fe023c6d66921ee66844f/1/'+ $(this).data('employee_indentity')+'/'+ $(this).data('position_history_id'),
             type: 'GET',
             success: function(response){
               Swal.close();
@@ -67,7 +67,7 @@
             }
           })
           $.ajax({
-            url: apiUrl + '/adeed74755a2e3adb6589e6c96e656d2/0/'+$(this).data('position_history_id')+'/0/'+$(this).data('employee_indentity'),
+            url: "{{ config('api.ema') }}" + '/adeed74755a2e3adb6589e6c96e656d2/0/'+$(this).data('position_history_id')+'/0/'+$(this).data('employee_indentity'),
             type: 'GET',
             success: function(response){
               if (response.data.length > 0) {

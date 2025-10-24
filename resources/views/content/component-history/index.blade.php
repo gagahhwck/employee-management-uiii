@@ -26,7 +26,7 @@
 
       $('#employeesSelect').select2(data_select2({
         placeholder: 'Select',
-        url: apiUrl + '/employees?position_category_id=11&active_status=true',
+        url: "{{ config('api.ema') }}" + '/employees?position_category_id=11&active_status=true',
         callback: (response) => response.data.map(function(item) {
           return {
               id: item.identity_card_number,
@@ -44,7 +44,7 @@
           nominal = 0;
         }
         $.ajax({
-          url: apiUrl + '/riwayat-mapping-komponen-pegawai',
+          url: "{{ config('api.payroll') }}" + '/riwayat-mapping-komponen-pegawai',
           type: 'POST',
           data: {
             nominal: nominal,
@@ -162,7 +162,7 @@
               </td>
               <td>
                 <label class="switch">
-                  <input type="checkbox" class="switch-input switch-status" data-url="{{ api_url('/update-active-status/' . $item->id) }}" {{ $item->is_active == 1 ? 'checked' : '' }}>
+                  <input type="checkbox" class="switch-input switch-status" data-url="{{ api_url('payroll', '/update-active-status/' . $item->id) }}" {{ $item->is_active == 1 ? 'checked' : '' }}>
                   <span class="switch-toggle-slider">
                   </span>
                   <span class="switch-label">&nbsp;</span>

@@ -17,7 +17,7 @@
                   $(".detail_present_status").removeClass("d-none");
                   $('#detail_present_status_id').select2(data_select2({
                       placeholder: 'Select Detail Present Status',
-                      url: apiUrl + '/presents/detail-status-absent?present_status_id=' + $(
+                      url: "{{ config('api.sipres') }}" + '/presents/detail-status-absent?present_status_id=' + $(
                           "#present_status_id").val(),
                       callback: (response) => response.data.map(function(item) {
                           return {
@@ -83,7 +83,7 @@
             <h5 class="m-0 pt-1">{{ lang('Absences') }} - {{ lang('Create') }}</h5>
         </div>
         <div class="card-body">
-            <form id="form-absents" action="{{ api_url('/absents') }}" method="post">
+            <form id="form-absents" action="{{ api_url('sipres', '/absents') }}" method="post">
                 @csrf
                 <div class="mb-3">
                     <label for="date">{{ lang('Date') }} <span class="text-danger">*</span></label>
@@ -114,9 +114,7 @@
                 </div>
                 <div class="mb-3">
                     <label for="evidence">{{ lang('Evidence') }} <small class="text-danger">(*some types of leave require proof)</small></label>
-                    <input type="hidden" name="attachments[0][name]" value="evidence">
-                    <input type="hidden" name="attachments[0][path]" value="sipres/absent/evidence">
-                    <input accept=".pdf" type="file" name="attachments[0][file]" id="evidence" class="form-control">
+                    <input accept=".pdf" type="file" name="evidence" id="evidence" class="form-control">
                 </div>
                 <div class="text-end mb-3">
                     <a href="{{ route('attendance.my-leave') }}" class="btn btn-secondary">Back</a>

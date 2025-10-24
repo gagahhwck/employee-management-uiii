@@ -61,7 +61,7 @@
 
     $('#selectPeriode').select2(data_select2({
       placeholder: 'Select',
-      url: apiUrl + '/periode-penggajian?include=penggajian&filters[status]=6&order=desc&sort=id',
+      url: "{{ config('api.payroll') }}" + '/periode-penggajian?include=penggajian&filters[status]=6&order=desc&sort=id',
       callback: (response) => response.data.map(function(item) {
         return {
             id: item.id,
@@ -78,7 +78,7 @@
     function loadPayrolls() {
       showLoading();
       $.ajax({
-        url: apiUrl + '/penggajian?' +
+        url: "{{ config('api.payroll') }}" + '/penggajian?' +
           'include=verify_by,update_by.periode_penggajian,' +
           'gaji,user.mapping_employee_user.employee.employment_status_history,' +
           'user.mapping_employee_user.employee.position_history.position' +
@@ -303,7 +303,7 @@
                     formData.append('passphrase', $("#passphrase").val());
                     formData.append('notes', $("#notes").val() ?? "Dokumen telah disetujui dan ditandatanngani oleh KTU.WR.PKPU");
                     formData.append('status', 6);
-                      return fetch(apiUrl + '/periode-penggajian', {
+                      return fetch("{{ config('api.payroll') }}" + '/periode-penggajian', {
                         method: 'POST',
                         headers: {
                           Authorization: 'Bearer ' + authorization,

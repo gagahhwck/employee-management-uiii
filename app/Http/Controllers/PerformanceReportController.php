@@ -15,7 +15,7 @@ class PerformanceReportController extends Controller
    */
   public function index(Request $request)
   {
-    $response = json_decode(http_request('get', '/performance-reports', array_merge($request->all(), ['include' => 'create_by.mapping_employee_user.employee.employment_status_history,create_by.mapping_employee_user.employee.position_history.position,activities', 'attributes' => 'status_display'])));
+    $response = json_decode(http_request('get', config('api.lkh') . '/performance-reports', array_merge($request->all(), ['include' => 'create_by.mapping_employee_user.employee.employment_status_history,create_by.mapping_employee_user.employee.position_history.position,activities', 'attributes' => 'status_display'])));
     return view('content.performance-reports.index', compact('response'));
   }
 
@@ -26,7 +26,7 @@ class PerformanceReportController extends Controller
    */
   public function approval(Request $request)
   {
-    $response = json_decode(http_request('get', '/performance-reports/approval', array_merge($request->all(), ['include' => 'create_by.mapping_employee_user.employee.employment_status_history,create_by.mapping_employee_user.employee.position_history.position,activities', 'attributes' => 'status_display'])));
+    $response = json_decode(http_request('get', config('api.lkh') . '/performance-reports/approval', array_merge($request->all(), ['include' => 'create_by.mapping_employee_user.employee.employment_status_history,create_by.mapping_employee_user.employee.position_history.position,activities', 'attributes' => 'status_display'])));
     return view('content.performance-reports.approval', compact('response'));
   }
 
@@ -47,7 +47,7 @@ class PerformanceReportController extends Controller
 
   public function archive(Request $request)
   {
-    $performance_reports = json_decode(http_request('get', '/performance-reports/archive', ['created_by' => $request->created_by, 'date_start' => $request->date_start, 'date_end' => $request->date_end]))->data;
+    $performance_reports = json_decode(http_request('get', config('api.lkh') . '/performance-reports/archive', ['created_by' => $request->created_by, 'date_start' => $request->date_start, 'date_end' => $request->date_end]))->data;
 
     if (count($performance_reports) > 0) {
       $fpdi = new Fpdi();
@@ -63,7 +63,7 @@ class PerformanceReportController extends Controller
   public function pdf($id)
   {
     $id = base64_decode($id);
-    $performance_report = json_decode(http_request('get', '/performance-reports/' . $id))->data;
+    $performance_report = json_decode(http_request('get', config('api.lkh') . '/performance-reports/' . $id))->data;
     return view('content.performance-reports.pdf', compact('performance_report'));
   }
 
@@ -75,7 +75,7 @@ class PerformanceReportController extends Controller
    */
   public function edit($id)
   {
-    $performance_report = json_decode(http_request('get', '/performance-reports/' . $id))->data;
+    $performance_report = json_decode(http_request('get', config('api.lkh') . '/performance-reports/' . $id))->data;
     return view('content.performance-reports.edit', ['title' => 'Laporan Kinerja', 'subtitle' => 'Edit'], compact('performance_report'));
   }
 
@@ -88,7 +88,7 @@ class PerformanceReportController extends Controller
    */
   public function update(Request $request, $id)
   {
-    $response = http_request('post', '/performance-reports/' . $id, $request->all());
+    $response = http_request('post', config('api.lkh') . '/performance-reports/' . $id, $request->all());
     $result = json_decode($response->getBody());
     $performance_report = $result->data;
     $fpdi = new Fpdi();
@@ -99,7 +99,7 @@ class PerformanceReportController extends Controller
 
   public function reports()
   {
-    $response = json_decode(http_request('get', '/report-performance', array_merge(['include' => 'create_by.mapping_employee_user.employee.employment_status_history,create_by.mapping_employee_user.employee.position_history.position,activities' ,'attributes' => 'status_display'], request()->all())));
+    $response = json_decode(http_request('get', config('api.lkh') . '/report-performance', array_merge(['include' => 'create_by.mapping_employee_user.employee.employment_status_history,create_by.mapping_employee_user.employee.position_history.position,activities' ,'attributes' => 'status_display'], request()->all())));
     return view('content.performance-reports.reports', compact('response'));
   }
 }

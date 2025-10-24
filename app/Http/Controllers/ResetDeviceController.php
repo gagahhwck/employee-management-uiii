@@ -8,7 +8,7 @@ class ResetDeviceController extends Controller
 {
   public function index()
   {
-    $response = json_decode(http_request('get', '/reset-device', array_merge(['include' => 'user.mapping_employee_user.employee.employment_status_history'],request()->all())));
+    $response = json_decode(http_request('get', config('api.gw') . '/reset-device', array_merge(['include' => 'user.mapping_employee_user.employee.employment_status_history'],request()->all())));
     return view('content.reset-device.index',compact('response'));
   }
 
@@ -26,13 +26,13 @@ class ResetDeviceController extends Controller
 
         setcookie('device', $cookie_device_to_register, time() + (10 * 365 * 24 * 60 * 60));
 
-        $response = json_decode(http_request('post', '/reset-device', [
+        $response = json_decode(http_request('post', config('api.gw') . '/reset-device', [
             'cookie_device_to_register' => $cookie_device_to_register,
             'old_device' => $old_device,
             'new_device' => $new_device,
         ]));
 
-        $user = json_decode(http_request('get', '/profile')->getBody());
+        $user = json_decode(http_request('get', config('api.gw') . '/profile')->getBody());
         session(['user' => $user->data]);
 
         return redirect()->back()->with($response->success ? 'success' : 'error', $response->message);

@@ -1,4 +1,4 @@
-<form id="form-employee-data" action="{{ api_url('/edada5bb23f313fff2ef6e908ccf8061') }}" method="post">
+<form id="form-employee-data" action="{{ api_url('ema', '/edada5bb23f313fff2ef6e908ccf8061') }}" method="post">
   @csrf
   @method('put')
   <div class="text-center">

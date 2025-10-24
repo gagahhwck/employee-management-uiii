@@ -47,7 +47,7 @@
           $('#present-modal').modal('show');
           $("#_method").val('POST');
           $("#date").attr('disabled',false);
-          $('#form-present').attr('action', apiUrl + "/presents");
+          $('#form-present').attr('action', "{{ config('api.sipres') }}" + "/presents");
           $("#presentLabel").html('Add Present');
           $('#btn-submit').html(`{{ lang('Save') }}`);
           $('#btn-submit').addClass('btn-primary');
@@ -57,7 +57,7 @@
           let id = $(this).data('id');
           $("#_method").val('POST');
           $("#presentLabel").html('Edit Present');
-          $('#form-present').attr('action', apiUrl + "/presents-update/" + id);
+          $('#form-present').attr('action', "{{ config('api.sipres') }}" + "/presents-update/" + id);
           $('#present-modal').modal('show');
           $("#date").attr('disabled',true);
           $('#date').val($(this).data("date"));
@@ -101,7 +101,7 @@
   <div class="card-body">
     <div class="table-responsive mt-3">
         @permission('sipres.absent.sisa-cuti')
-            <form id="sisa-cuti" class="d-inline" action="{{ api_url('/absents-user/'.$data->user->id. '/sisa-cuti') }}" method="POST">
+            <form id="sisa-cuti" class="d-inline" action="{{ api_url('sipres', '/absents-user/'.$data->user->id. '/sisa-cuti') }}" method="POST">
         @endpermission
         <table class="table">
           <tbody>
@@ -243,7 +243,7 @@
                             </button>
                           @endpermission
                           @permission('sipres.present.destroy')
-                            <button type="button" data-url="{{ api_url('/presents/'. $present->id) }}" class="btn px-0 btnRemove" title="Hapus"><i class="text-danger fas fa-trash"></i></button>
+                            <button type="button" data-url="{{ api_url('sipres', '/presents/'. $present->id) }}" class="btn px-0 btnRemove" title="Hapus"><i class="text-danger fas fa-trash"></i></button>
                           @endpermission
                       </td>
                   </tr>
@@ -266,7 +266,7 @@
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <div class="modal-body">
-          <form id="form-present" action="{{ api_url('/presents') }}" method="post">
+          <form id="form-present" action="{{ api_url('sipres', '/presents') }}" method="post">
             @csrf
             <input type="hidden" id="_method" name="_method" value="POST">
             <div class="modal-body">

@@ -210,10 +210,10 @@
                     <td class="align-middle text-center" style="text-wrap: wrap">{!! $item->status_display !!} <div>{{ $item->notes }}</div></td>
                     <td class="align-middle text-center">
                         @if ($item->status == 0)
-                            <a href="#modal-approve" data-url="{{ api_url('/absents/'. $item->id . '/approve') }}" data-pdf="{{ minio_url($item->file_pdf) }}" class="mx-1 btn btn-icon btn-sm approve" title="Approve" data-toggle="tooltip">
+                            <a href="#modal-approve" data-url="{{ api_url('sipres', '/absents/'. $item->id . '/approve') }}" data-pdf="{{ minio_url($item->file_pdf) }}" class="mx-1 btn btn-icon btn-sm approve" title="Approve" data-toggle="tooltip">
                                 <i class="fas fa-check text-success"></i>
                             </a>
-                            <a href="#" data-url="{{ api_url('/absents/'. $item->id . '/reject') }}" class="mx-1 btn btn-icon btn-sm reject" title="Reject" data-toggle="tooltip">
+                            <a href="#" data-url="{{ api_url('sipres', '/absents/'. $item->id . '/reject') }}" class="mx-1 btn btn-icon btn-sm reject" title="Reject" data-toggle="tooltip">
                                 <i class="fas fa-times-circle text-danger"></i>
                             </a>
                         @endif

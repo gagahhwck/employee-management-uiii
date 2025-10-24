@@ -50,7 +50,7 @@
     function loadPositions() {
       showLoading();
       $.ajax({
-        url: apiUrl + '/1765f47fdeda02f2e2a42b5476b4dd1c', // GetEmployeeStructuralPosition
+        url: "{{ config('api.ema') }}" + '/1765f47fdeda02f2e2a42b5476b4dd1c', // GetEmployeeStructuralPosition
         type: 'GET',
         dataType: 'json',
         success: function(response) {

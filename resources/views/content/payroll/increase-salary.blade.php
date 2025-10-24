@@ -57,7 +57,7 @@
     $('#employeeId').select2(data_select2({
       placeholder: 'Select',
       dropdownParent: '#dataModal',
-      url: apiUrl + '/employees?include=mapping_employee_user.user&active_status=1',
+      url: "{{ config('api.ema') }}" + '/employees?include=mapping_employee_user.user&active_status=1',
       callback: (response) => response.data.map(function(item) {
         console.log(item);
         return {
@@ -79,7 +79,7 @@
       }
       loading();
       $.ajax({
-        url: apiUrl + '/setting-gaji',
+        url: "{{ config('api.payroll') }}" + '/setting-gaji',
         type: 'POST',
         data: formData,
         contentType: false,
@@ -207,7 +207,7 @@
                 </button>
               @endpermission
               @permission('payroll.setting-gaji.destroy')
-                <button class="btn px-1 remove" data-url="{{ api_url('/setting-gaji/' . $item->id) }}" data-bs-toggle="tooltip" title="{{ lang('Delete Data') }}"><i class="text-danger fa-solid fa-trash"></i></button>
+                <button class="btn px-1 remove" data-url="{{ api_url('payroll', '/setting-gaji/' . $item->id) }}" data-bs-toggle="tooltip" title="{{ lang('Delete Data') }}"><i class="text-danger fa-solid fa-trash"></i></button>
               @endpermission
             </td>
           </tr>
@@ -232,7 +232,7 @@
         <h5 id="title-data"></h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
-      <form id="form-basic-salary" action="{{ api_url('/setting-gaji') }}" enctype="multipart/form-data">
+      <form id="form-basic-salary" action="{{ api_url('payroll', '/setting-gaji') }}" enctype="multipart/form-data">
         @csrf
         <div class="modal-body">
           <input type="hidden" name="id" id="settingGajiId">

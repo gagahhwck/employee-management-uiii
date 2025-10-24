@@ -44,7 +44,7 @@
     // ===================== select2 =====================
     $('#orgverprevid').select2(data_select2({
       placeholder: 'Select Previous SOTK',
-      url: apiUrl + '/4c76e10c981326a6fa92231afd15d068',
+      url: "{{ config('api.ema') }}" + '/4c76e10c981326a6fa92231afd15d068',
       callback: (response) => response.data.map(function(item) {
           return {
               id: item.orgverid,
@@ -59,7 +59,7 @@
         $('#parentStructure').select2(data_select2({
           placeholder: 'Select Parent Structure',
           dropdownParent: $('#modal-structure'),
-          url: apiUrl + '/0f539ca0f07cc61ca4d8b8728be3abe0/' + sotkData.orgverid, // ViewWorklocation
+          url: "{{ config('api.ema') }}" + '/0f539ca0f07cc61ca4d8b8728be3abe0/' + sotkData.orgverid, // ViewWorklocation
           callback: (response) => response.data.map(function(item) {
               return {
                   id: item.worklocationid,
@@ -78,7 +78,7 @@
         $('#previousStructure').select2(data_select2({
           placeholder: 'Select Previous Structure',
           dropdownParent: $('#modal-structure'),
-          url: apiUrl + '/23ae2d0c8be40bf0fad561a554101644/' + sotkData.orgverid, // GetOrganizationalStructureVersionWorklocationPrev
+          url: "{{ config('api.ema') }}" + '/23ae2d0c8be40bf0fad561a554101644/' + sotkData.orgverid, // GetOrganizationalStructureVersionWorklocationPrev
           callback: (response) => response.data.map(function(item) {
             return {
                   id: item.worklocationid,
@@ -94,7 +94,7 @@
     $('#humanResourceDoc').select2(data_select2({
       placeholder: 'Select Decree',
       dropdownParent: $('#modal-structure'),
-      url: apiUrl + '/539377bbba3b257766056fe60bc04c98/' + sotkData.orgverid, // GetHumanresourceDocumentSotk
+      url: "{{ config('api.ema') }}" + '/539377bbba3b257766056fe60bc04c98/' + sotkData.orgverid, // GetHumanresourceDocumentSotk
       callback: (response) => response.data.map(function(item) {
           return {
             id: item.docid,
@@ -106,7 +106,7 @@
     $('#workLocationCategory').select2(data_select2({
       placeholder: 'Select Structure Category',
       dropdownParent: $('#modal-structure'),
-      url: apiUrl + '/26b10f3993d0149eef8027533a0a8050/0/1', // GetWorklocationCategory
+      url: "{{ config('api.ema') }}" + '/26b10f3993d0149eef8027533a0a8050/0/1', // GetWorklocationCategory
       callback: (response) => response.data.map(function(item) {
           return {
               id: item.id,
@@ -118,7 +118,7 @@
     $('#positionCategory').select2(data_select2({
       placeholder: 'Select Position Category',
       dropdownParent: $('#modal-position'),
-      url: apiUrl + '/d707940521a9c64579d7c70d7bf5089b/0/1',
+      url: "{{ config('api.ema') }}" + '/d707940521a9c64579d7c70d7bf5089b/0/1',
       callback: (response) => response.data.map(function(item) {
           return {
               id: item.id,
@@ -134,7 +134,7 @@
         $('#positionBoss').select2(data_select2({
       placeholder: 'Select Position Boss',
       dropdownParent: $('#modal-position'),
-      url: apiUrl + '/3dc0984f96abc8947f046c225c87e47e/' + sotkData.orgverid + '/0/0/0/1',
+      url: "{{ config('api.ema') }}" + '/3dc0984f96abc8947f046c225c87e47e/' + sotkData.orgverid + '/0/0/0/1',
       callback: (response) => response.data.map(function(item) {
         return {
           id: item.positionid,
@@ -154,7 +154,7 @@
         $('#positionPrevious').select2(data_select2({
       placeholder: 'Select Position Previous',
       dropdownParent: $('#modal-position'),
-      url: apiUrl + '/3dc0984f96abc8947f046c225c87e47e/' + sotkData.orgverid,
+      url: "{{ config('api.ema') }}" + '/3dc0984f96abc8947f046c225c87e47e/' + sotkData.orgverid,
       callback: (response) => response.data.map(function(item) {
         return {
           id: item.positionid,
@@ -170,7 +170,7 @@
     $('#positionOnStructure').select2(data_select2({
       placeholder: 'Select Position On Structure',
       dropdownParent: $('#modal-position'),
-      url: apiUrl + '/64d4f7003b9cc79b015f2abad3be857d', // GetWorklocation
+      url: "{{ config('api.ema') }}" + '/64d4f7003b9cc79b015f2abad3be857d', // GetWorklocation
       callback: (response) => response.data.map(function(item) {
           return {
               id: item.worklocationid,
@@ -182,7 +182,7 @@
     $('#jobDescType').select2(data_select2({
       placeholder: 'Select Type',
       dropdownParent: $('#modal-jobdesc'),
-      url: apiUrl + '/ca78db7c378e2b83ca331e797f3371c0/0/1', // GetWorklocation
+      url: "{{ config('api.ema') }}" + '/ca78db7c378e2b83ca331e797f3371c0/0/1', // GetWorklocation
       callback: (response) => response.data.map(function(item) {
           return {
               id: item.id,
@@ -329,7 +329,7 @@
       if (!$.fn.DataTable.isDataTable('#jobdesc-table')) {
         dt_jobdesc = initDataTable(
           '#jobdesc-table',
-          apiUrl + '/05efc8706ecd2f452e4e09fdec0d5b6c/' + positionId,
+          "{{ config('api.ema') }}" + '/05efc8706ecd2f452e4e09fdec0d5b6c/' + positionId,
           [
             { title: "No", data: null, render: (d,t,r,m) => m.row + 1 },
             { title: "Description Position", data: "desc" },
@@ -360,7 +360,7 @@
         );
       } else {
         dt_jobdesc.clear().draw(); // kosongin dulu biar data lama ga nongol
-        dt_jobdesc.ajax.url(apiUrl + '/05efc8706ecd2f452e4e09fdec0d5b6c/' + positionId).load();
+        dt_jobdesc.ajax.url("{{ config('api.ema') }}" + '/05efc8706ecd2f452e4e09fdec0d5b6c/' + positionId).load();
       }
     });
 
@@ -472,7 +472,7 @@
       console.log(worklocationItem);
       if (worklocationItem.categoryid) {
         $.ajax({
-          url: apiUrl + '/26b10f3993d0149eef8027533a0a8050/' + worklocationItem.categoryid + '/1',
+          url: "{{ config('api.ema') }}" + '/26b10f3993d0149eef8027533a0a8050/' + worklocationItem.categoryid + '/1',
           type: 'GET',
           success: function(res) {
             let structureCategory = res.data[0];
@@ -550,7 +550,7 @@
       console.log(positionItem);
       if (positionItem.category){
         $.ajax({
-          url: apiUrl + '/d707940521a9c64579d7c70d7bf5089b/' + positionItem.category + '/1',
+          url: "{{ config('api.ema') }}" + '/d707940521a9c64579d7c70d7bf5089b/' + positionItem.category + '/1',
           type: 'GET',
           success: function(res) {
             let posCategory = res.data[0];
@@ -614,7 +614,7 @@
     // ===================== table struktur =====================
     let dt_structure = initDataTable(
       '#table-structure',
-      apiUrl + '/0f539ca0f07cc61ca4d8b8728be3abe0/' + sotkData.orgverid, // ViewWorklocation
+      "{{ config('api.ema') }}" + '/0f539ca0f07cc61ca4d8b8728be3abe0/' + sotkData.orgverid, // ViewWorklocation
       [
         { title: "No", data: null, render: (data, type, row, meta) => meta.row + 1 },
         { title: "Nama Struktur", data: 'name' },
@@ -656,7 +656,7 @@
     // ===================== table posisi =====================
     let dt_position = initDataTable(
       '#table-position',
-      apiUrl + '/3dc0984f96abc8947f046c225c87e47e/' + sotkData.orgverid, // GetPosition
+      "{{ config('api.ema') }}" + '/3dc0984f96abc8947f046c225c87e47e/' + sotkData.orgverid, // GetPosition
       [
         { title: "No", data: null, render: (data, type, row, meta) => meta.row + 1 },
         { title: "Position Name", data: 'name' },
@@ -764,7 +764,7 @@
         const formData = new FormData(wizardValidationForm);
         showLoading();
         $.ajax({
-          url: apiUrl + '/fffef812d73570c3f46a134e132d2342',
+          url: "{{ config('api.ema') }}" + '/fffef812d73570c3f46a134e132d2342',
           type: 'POST',
           data: formData,
           processData: false,
@@ -834,7 +834,7 @@
       function activateSOTK(structureOrg) {
         function ajaxActivate() {
           return $.ajax({
-            url: apiUrl + '/fffef812d73570c3f46a134e132d2342', // UpdateOrganizationalStructureVersion
+            url: "{{ config('api.ema') }}" + '/fffef812d73570c3f46a134e132d2342', // UpdateOrganizationalStructureVersion
             type: 'POST',
             data: {
               activestatus: 1,
@@ -867,7 +867,7 @@
         } else {
           // nonaktifkan dulu previd
           $.ajax({
-            url: apiUrl + '/03923427980908b80954fec7be52daa8', // UpdateOrganizationalStructureVersionWorklocationPositionNonActive
+            url: "{{ config('api.ema') }}" + '/03923427980908b80954fec7be52daa8', // UpdateOrganizationalStructureVersionWorklocationPositionNonActive
             type: 'POST',
             data: {
               activestatus: 0,
@@ -983,8 +983,8 @@
     // Simpan Dokumen
     function saveDoc(mode, docFormData, callback) {
       let docUrl = (mode === 'add')
-        ? apiUrl + '/c5a27f890c837cbc63802ca3d6f06e40'
-        : apiUrl + '/8b5d5ab2f56e9ad000f1e31b43f1a50b';
+        ? "{{ config('api.ema') }}" + '/c5a27f890c837cbc63802ca3d6f06e40'
+        : "{{ config('api.ema') }}" + '/8b5d5ab2f56e9ad000f1e31b43f1a50b';
 
       $.ajax({
         url: docUrl,
@@ -1006,8 +1006,8 @@
     // Simpan WorkLocation
     function saveWorkLocation(mode, id, formData) {
       let worklocationUrl = (mode === 'add')
-        ? apiUrl + '/1c3a4349e3efb3fcdf8c63ac62028039'
-        : apiUrl + '/e1a663853af5b17b172990ce24b337e7';
+        ? "{{ config('api.ema') }}" + '/1c3a4349e3efb3fcdf8c63ac62028039'
+        : "{{ config('api.ema') }}" + '/e1a663853af5b17b172990ce24b337e7';
 
       if (mode === 'edit') {
         formData.append('worklocationid', id);
@@ -1063,10 +1063,10 @@
         desc: $('#positionDescription').val(),
         startdate: $('#positionStartDate').val()
       };
-      let url = apiUrl + '/0daede0f4656cf5f309cbd16d32e620b'; // CreatePosition
+      let url = "{{ config('api.ema') }}" + '/0daede0f4656cf5f309cbd16d32e620b'; // CreatePosition
       if (savedPositionId) {
         formData.positionid = savedPositionId;
-        url = apiUrl + '/be5e2d9120d0ba8790107771f2deccff'; // UpdatePosition
+        url = "{{ config('api.ema') }}" + '/be5e2d9120d0ba8790107771f2deccff'; // UpdatePosition
       }
 
       $.ajax({
@@ -1110,8 +1110,8 @@
 
       $.ajax({
         url: (mode === 'add')
-          ? apiUrl + '/8403cfc517ed68c1cc3ff5f99b4a424f' // CreateJobDescription
-          : apiUrl + '/d1b1f3e2e4f0c8e3f3a5b6c7d8e9f0a1', //UpdateJobDescription
+          ? "{{ config('api.ema') }}" + '/8403cfc517ed68c1cc3ff5f99b4a424f' // CreateJobDescription
+          : "{{ config('api.ema') }}" + '/d1b1f3e2e4f0c8e3f3a5b6c7d8e9f0a1', //UpdateJobDescription
         type: 'POST',
         data: formData,
         contentType: false,

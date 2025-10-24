@@ -5,7 +5,7 @@
       $('#discharge-category').val(this).data('category');
       loading();
       $.ajax({
-        url: apiUrl + '/77a5b48a29591d1639eb4d02ed7fc07b/' + id,
+        url: "{{ config('api.ema') }}" + '/77a5b48a29591d1639eb4d02ed7fc07b/' + id,
         type: 'GET',
         success: function(res){
           let data = res.Data[0];
@@ -16,7 +16,7 @@
           $('#start-date').val(data.work_start_date ? new Date(data.work_start_date).toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' }) : '-');
           $('#WorkEndDate').val(data.work_end_date ? new Date(data.work_end_date).toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' }) : '-');
           $.ajax({
-            url: apiUrl + '/a83c483e597e174800a6ed4d4d4d4504/0/' + data.employee_identity_number,
+            url: "{{ config('api.ema') }}" + '/a83c483e597e174800a6ed4d4d4d4504/0/' + data.employee_identity_number,
             type: 'GET',
             success: function(response){
               Swal.close();

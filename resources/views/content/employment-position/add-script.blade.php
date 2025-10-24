@@ -17,7 +17,7 @@
     // ===================================== section select and change =====================================
     $('#employees').select2(data_select2({
       placeholder: 'Select',
-      url: apiUrl + '/1353810d1a39470bf97548c0999801d0', // GetEmployeeActive
+      url: "{{ config('api.ema') }}" + '/1353810d1a39470bf97548c0999801d0', // GetEmployeeActive
       callback: (response) => response.data.map(function (item) {
         return {
           id: item.userid,
@@ -30,7 +30,7 @@
       showLoading();
       selectedUsrId = $(this).val();
 
-      $.get(apiUrl + '/1353810d1a39470bf97548c0999801d0/' + selectedUsrId, function (response) { // GetEmploymentStatusHistory
+      $.get("{{ config('api.ema') }}" + '/1353810d1a39470bf97548c0999801d0/' + selectedUsrId, function (response) { // GetEmploymentStatusHistory
         if (response.data.length === 0) {
           // Handle no data case
           hideLoading();
@@ -54,7 +54,7 @@
             }
           });
         } else {
-          $.get(apiUrl + '/77a5b48a29591d1639eb4d02ed7fc07b/' + selectedUsrId, function (res) { // GetEmployee
+          $.get("{{ config('api.ema') }}" + '/77a5b48a29591d1639eb4d02ed7fc07b/' + selectedUsrId, function (res) { // GetEmployee
             hideLoading();
             const emp = res.Data[0];
             console.log(emp);
@@ -94,7 +94,7 @@
 
     $('#homebasePositionCategory').select2(data_select2({
       placeholder: 'Select',
-      url: apiUrl + '/d707940521a9c64579d7c70d7bf5089b', // GetPositionCategory
+      url: "{{ config('api.ema') }}" + '/d707940521a9c64579d7c70d7bf5089b', // GetPositionCategory
       callback: (response) => response.data.map(function (item) {
         return {
           id: item.id,
@@ -105,7 +105,7 @@
 
     $('#structuralPositionCategory').select2(data_select2({
       placeholder: 'Select',
-      url: apiUrl + '/d707940521a9c64579d7c70d7bf5089b', // GetPositionCategory
+      url: "{{ config('api.ema') }}" + '/d707940521a9c64579d7c70d7bf5089b', // GetPositionCategory
       callback: (response) => response.data.map(function (item) {
         return {
           id: item.id,
@@ -117,7 +117,7 @@
     $('#homebasePositionCategory').change(function () {
       $('#homebasePosition').select2(data_select2({
         placeholder: 'Select',
-        url: apiUrl + '/3dc0984f96abc8947f046c225c87e47e' + (orgverid != null ? '/' + orgverid : '') + '/0/' + $(this).val() + '/0/1', // GetPosition
+        url: "{{ config('api.ema') }}" + '/3dc0984f96abc8947f046c225c87e47e' + (orgverid != null ? '/' + orgverid : '') + '/0/' + $(this).val() + '/0/1', // GetPosition
         callback: (response) => response.data.map(function (item) {
           return {
             id: item.positionid,
@@ -131,7 +131,7 @@
     $('#structuralPositionCategory').change(function () {
       $('#structuralPosition').select2(data_select2({
         placeholder: 'Select',
-        url: apiUrl + '/3dc0984f96abc8947f046c225c87e47e' + (orgverid != null ? '/' + orgverid : '') + '/0/' + $(this).val() + '/0/1', // GetPosition
+        url: "{{ config('api.ema') }}" + '/3dc0984f96abc8947f046c225c87e47e' + (orgverid != null ? '/' + orgverid : '') + '/0/' + $(this).val() + '/0/1', // GetPosition
         callback: (response) => response.data.map(function (item) {
           return {
             id: item.positionid,
@@ -156,7 +156,7 @@
     $('#homebaseEvidenceType').select2(data_select2({
       placeholder: 'Select',
       dropdownParent: '#homebaseEvidenceModal',
-      url: apiUrl + '/9ceb82c25327fa265a4212fa4d07711e/2/0/4',
+      url: "{{ config('api.ema') }}" + '/9ceb82c25327fa265a4212fa4d07711e/2/0/4',
       callback: (response) => response.data.map(function(item) {
           return {
               id: item.docsubtypemappingid,
@@ -167,7 +167,7 @@
 
     $('#functionalType').select2(data_select2({
       placeholder: 'Select',
-      url: apiUrl + '/functional-type',
+      url: "{{ config('api.ema') }}" + '/functional-type',
       callback: (response) => response.data.map(function(item) {
           return {
               id: item.id,
@@ -179,7 +179,7 @@
     $('#functionalType').change(function(){
       $('#functionalCategoryEmployee').select2(data_select2({
         placeholder: 'Select',
-        url: apiUrl + '/functional-category?functional_type_id=' + $(this).val(),
+        url: "{{ config('api.ema') }}" + '/functional-category?functional_type_id=' + $(this).val(),
         callback: (response) => response.data.map(function(item) {
             return {
                 id: item.id,
@@ -190,7 +190,7 @@
       if ($(this).val() == 1) {
         $('#functionalPositionSkill').select2(data_select2({
           placeholder: 'Select',
-          url: apiUrl + '/jabatan-fungsional',
+          url: "{{ config('api.ema') }}" + '/jabatan-fungsional',
           callback: (response) => response.data.map(function(item) {
               return {
                   id: item.id,
@@ -204,7 +204,7 @@
       } else {
         $('#functionalPositionTalent').select2(data_select2({
           placeholder: 'Select',
-          url: apiUrl + '/functional-category?functional_type_id=' + $(this).val(),
+          url: "{{ config('api.ema') }}" + '/functional-category?functional_type_id=' + $(this).val(),
           callback: (response) => response.data.map(function(item) {
               return {
                   id: item.id,
@@ -221,7 +221,7 @@
 
     $('#functionalCategoryAcademic').select2(data_select2({
       placeholder: 'Select',
-      url: apiUrl + '/functional-category?functional_type_id=3',
+      url: "{{ config('api.ema') }}" + '/functional-category?functional_type_id=3',
       callback: (response) => response.data.map(function(item) {
           return {
               id: item.id,
@@ -232,7 +232,7 @@
 
     $('#delegationPositionType').select2(data_select2({
       placeholder: 'Select',
-      url: apiUrl + '/bef29120a07c9c92cd0199599ae8f593',
+      url: "{{ config('api.ema') }}" + '/bef29120a07c9c92cd0199599ae8f593',
       callback: (response) => response.data.map(function(item) {
           return {
               id: item.id,
@@ -243,7 +243,7 @@
 
     $('#delegationPositionCategory').select2(data_select2({
       placeholder: 'Select',
-      url: apiUrl + '/d707940521a9c64579d7c70d7bf5089b/0/1',
+      url: "{{ config('api.ema') }}" + '/d707940521a9c64579d7c70d7bf5089b/0/1',
       callback: (response) => response.data.map(function(item) {
           return {
               id: item.id,
@@ -255,7 +255,7 @@
     $('#delegationPositionCategory').change(function(){
       $('#delegationPosition').select2(data_select2({
         placeholder: 'Select',
-        url: apiUrl + '/3dc0984f96abc8947f046c225c87e47e' + (orgverid != null ? '/' + orgverid : '') + '/0/' + $(this).val() + '/0/1', // GetPosition
+        url: "{{ config('api.ema') }}" + '/3dc0984f96abc8947f046c225c87e47e' + (orgverid != null ? '/' + orgverid : '') + '/0/' + $(this).val() + '/0/1', // GetPosition
         callback: (response) => response.data.map(function(item) {
           return {
               id: item.positionid,
@@ -279,7 +279,7 @@
         let formData = new FormData(this);
 
         $.ajax({
-          url: apiUrl + '/1706a7aaeeacd72074f364243a271dd9', // CreateHumanresourceDocumentPositionHistory
+          url: "{{ config('api.ema') }}" + '/1706a7aaeeacd72074f364243a271dd9', // CreateHumanresourceDocumentPositionHistory
           type: 'POST',
           data: formData,
           processData: false,
@@ -310,7 +310,7 @@
         let homebaseStatus = $(`#${formId} input[name="homebasestatus"]`).val();
         showLoading();
 
-        $.get(apiUrl + '/dc7f49463e40fc35a72fc6b606afa206/0/' + selectedUsrId, function (response) { // GetEmployeePositionHistoryCategory
+        $.get("{{ config('api.ema') }}" + '/dc7f49463e40fc35a72fc6b606afa206/0/' + selectedUsrId, function (response) { // GetEmployeePositionHistoryCategory
           console.log(response);
           let activePosition = response.data.find(item => item.homebasestatus == homebaseStatus && item.activestatus == 1);
           console.log(activePosition);
@@ -333,7 +333,7 @@
             }).then((result) => {
               showLoading();
               if (result.isConfirmed) {
-                $.post(apiUrl + '/2a6c9948e4750924c0f8b37063f5b81d', { // UpdatePositionHistoryNonActivePosition
+                $.post("{{ config('api.ema') }}" + '/2a6c9948e4750924c0f8b37063f5b81d', { // UpdatePositionHistoryNonActivePosition
                   positionhistoryid: currentPositionHistoryId,
                   enddate: new Date().toISOString().slice(0, 10),
                   activestatus: 0
@@ -350,12 +350,12 @@
 
     // 3. Helper untuk Create dan Mapping
     function createPosition(data, redirectUrl) {
-      $.post(apiUrl + '/8156e5d87e6526ec96b2f15fc1881917', data).done(function (response) { // CreatePositionHistory
+      $.post("{{ config('api.ema') }}" + '/8156e5d87e6526ec96b2f15fc1881917', data).done(function (response) { // CreatePositionHistory
         hideLoading();
         let positionHistoryId = response.positionhistoryid;
 
         if (window.docId) {
-          $.post(apiUrl + '/fe2c95096b1913e64661a5add605dd70', { // CreatePositionHistoryDocument
+          $.post("{{ config('api.ema') }}" + '/fe2c95096b1913e64661a5add605dd70', { // CreatePositionHistoryDocument
             positionhistoryid: positionHistoryId,
             docid: window.docId
           }).always(hideLoading);
@@ -389,7 +389,7 @@
         const formData = new FormData(this);
 
         $.ajax({
-          url: apiUrl + '/functional-history-document',
+          url: "{{ config('api.ema') }}" + '/functional-history-document',
           type: 'POST',
           data: formData,
           processData: false,
@@ -410,7 +410,7 @@
         const formData = $(this).serialize();
         showLoading();
 
-        $.get(apiUrl + '/employee-functional-history?include=functionalCategory&employeeidentitynumber=' + selectedUsrId)
+        $.get("{{ config('api.ema') }}" + '/employee-functional-history?include=functionalCategory&employeeidentitynumber=' + selectedUsrId)
         .done(function (response) {
           // filter sesuai status akademik
           const activeFunctional = response.data.find(item =>
@@ -443,7 +443,7 @@
                 showLoading();
 
                 // nonaktifkan posisi lama
-                $.post(apiUrl + '/nonactive-functional-history', {
+                $.post("{{ config('api.ema') }}" + '/nonactive-functional-history', {
                   functionalhistoryid: currentId,
                   enddate: new Date().toISOString().slice(0, 19).replace('T', ' '),
                   activestatus: 0
@@ -464,7 +464,7 @@
 
     // --- Helper untuk create & mapping dokumen
     function createFunctionalHistory(data, redirectUrl, docId = null) {
-      $.post(apiUrl + '/employee-functional-history', data)
+      $.post("{{ config('api.ema') }}" + '/employee-functional-history', data)
         .done(function (response) {
           const newId = response.functionhistoryid;
 
@@ -480,7 +480,7 @@
           };
 
           if (docId) {
-            $.post(apiUrl + '/functional-history-mapping-document', {
+            $.post("{{ config('api.ema') }}" + '/functional-history-mapping-document', {
               functionalhistoryid: newId,
               docid: docId
             }).always(finish);
@@ -523,7 +523,7 @@
       let formData = new FormData(this);
 
       $.ajax({
-        url: apiUrl + '/1706a7aaeeacd72074f364243a271dd9', // CreateHumanresourceDocumentPositionHistory
+        url: "{{ config('api.ema') }}" + '/1706a7aaeeacd72074f364243a271dd9', // CreateHumanresourceDocumentPositionHistory
         type: 'POST',
         data: formData,
         processData: false,
@@ -544,7 +544,7 @@
       let formData = $(this).serialize();
       showLoading();
 
-      $.get(apiUrl + '/2200e114e171737b3588a912a77db23d/0/' + selectedUsrId + '/1', function (response) { // GetPositionDelegationHistory
+      $.get("{{ config('api.ema') }}" + '/2200e114e171737b3588a912a77db23d/0/' + selectedUsrId + '/1', function (response) { // GetPositionDelegationHistory
         if (response.data.length > 0) {
           hideLoading();
           let currentDelegationHistoryName = response.data[0].positionname;
@@ -567,7 +567,7 @@
           }).then((result) => {
             if (result.isConfirmed) {
               showLoading();
-              $.post(apiUrl + '/6ec9505b9658033133974104a6275a7b', { // UpdatePositionDelegationHistoryNonActive
+              $.post("{{ config('api.ema') }}" + '/6ec9505b9658033133974104a6275a7b', { // UpdatePositionDelegationHistoryNonActive
                 delegationhistoryid: currentDelegationHistoryId,
                 enddate: new Date().toISOString().slice(0, 10),
                 activestatus: 0
@@ -583,12 +583,12 @@
     });
 
     function createDelegation(data, redirectUrl) {
-      $.post(apiUrl + '/af4af0cdc76361d810474c1d184a985a', data).done(function (response) { // CreatePositionDelegationHistory
+      $.post("{{ config('api.ema') }}" + '/af4af0cdc76361d810474c1d184a985a', data).done(function (response) { // CreatePositionDelegationHistory
         hideLoading();
         let delegationHistoryId = response.delegationhistoryid;
 
         if (window.docId) {
-          $.post(apiUrl + '/fe2c95096b1913e64661a5add605dd70', { // CreatePositionDelegationHistoryDocument
+          $.post("{{ config('api.ema') }}" + '/fe2c95096b1913e64661a5add605dd70', { // CreatePositionDelegationHistoryDocument
             delegationhistoryid: delegationHistoryId,
             docid: window.docId
           }).always(hideLoading);

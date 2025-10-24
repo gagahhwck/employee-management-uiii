@@ -13,7 +13,7 @@
 
     $('#documentCategoryList').select2(data_select2({
     placeholder: 'Select',
-    url: apiUrl + '/1e1d846660e051003dc76dd5385e19cf',
+    url: "{{ config('api.ema') }}" + '/1e1d846660e051003dc76dd5385e19cf',
     callback: (response) => response.Data.filter(item => item.id >= 1 && item.id <= 5).map(function(item) {
         return {
         id: item.id,
@@ -25,7 +25,7 @@
     $('#documentCategoryList').change(function(){
       $('#documentTypeList').select2(data_select2({
         placeholder: 'Select',
-        url: apiUrl + '/6e0a2791ef2515a50a5e2d76c2ad84c6/0/' + $(this).val(),
+        url: "{{ config('api.ema') }}" + '/6e0a2791ef2515a50a5e2d76c2ad84c6/0/' + $(this).val(),
         callback: (response) => response.Data.map(function(item) {
           return {
               id: item.type_id,
@@ -38,7 +38,7 @@
     $('#documentTypeList').change(function(){
       $('#documentTypeSupportingList').select2(data_select2({
         placeholder: 'Select',
-        url: apiUrl + '/adbaa6e121327260f52f22abc9c385d7/' + $(this).val(),
+        url: "{{ config('api.ema') }}" + '/adbaa6e121327260f52f22abc9c385d7/' + $(this).val(),
         callback: (response) => response.Data.map(function(item) {
           return {
               id: item.document_type_id,
@@ -50,7 +50,7 @@
 
     $('#unitList').select2(data_select2({
         placeholder: 'Select',
-        url: apiUrl + '/64d4f7003b9cc79b015f2abad3be857d/{{ $orgverid }}',
+        url: "{{ config('api.ema') }}" + '/64d4f7003b9cc79b015f2abad3be857d/{{ $orgverid }}',
         callback: (response) => response.data.map(function(item) {
           return {
               id: item.worklocationid,
@@ -62,7 +62,7 @@
     $('#categoryDocument').select2(data_select2({
     placeholder: 'Select',
     dropdownParent: $('#DocumentModal'),
-    url: apiUrl + '/1e1d846660e051003dc76dd5385e19cf',
+    url: "{{ config('api.ema') }}" + '/1e1d846660e051003dc76dd5385e19cf',
     callback: (response) => response.Data.filter(item => item.id >= 1 && item.id <= 5).map(function(item) {
         return {
         id: item.id,
@@ -75,7 +75,7 @@
       $('#typeDocument').select2(data_select2({
         placeholder: 'Select',
         dropdownParent: $('#DocumentModal'),
-        url: apiUrl + '/6e0a2791ef2515a50a5e2d76c2ad84c6/0/' + $(this).val(),
+        url: "{{ config('api.ema') }}" + '/6e0a2791ef2515a50a5e2d76c2ad84c6/0/' + $(this).val(),
         callback: (response) => response.Data.map(function(item) {
           return {
               id: item.type_id,
@@ -104,7 +104,7 @@
         $('#familyMember').select2(data_select2({
           placeholder: 'Select',
           dropdownParent: $('#DocumentModal'),
-          url: apiUrl + '/9a01bca1e20f48f736f8238943518334/' + $('#employeeIdentityNumber').val() + '/0/1/0',
+          url: "{{ config('api.ema') }}" + '/9a01bca1e20f48f736f8238943518334/' + $('#employeeIdentityNumber').val() + '/0/1/0',
           callback: (response) => response.Data.map(function(item) {
             return {
                 id: item.employee_family_id,
@@ -126,7 +126,7 @@
         $('#educationHistory').select2(data_select2({
           placeholder: 'Select',
           dropdownParent: $('#DocumentModal'),
-          url: apiUrl + '/2e029f22248e8141d6cdb669198d51be/' + $('#employeeIdentityNumber').val(),
+          url: "{{ config('api.ema') }}" + '/2e029f22248e8141d6cdb669198d51be/' + $('#employeeIdentityNumber').val(),
           callback: (response) => response.Data.map(function(item) {
             return {
                 id: item.education_history_id,
@@ -145,7 +145,7 @@
           $('#supportingCategory').select2(data_select2({
             placeholder: 'Select',
             dropdownParent: $('#DocumentModal'),
-            url: apiUrl + '/adbaa6e121327260f52f22abc9c385d7/' + $(this).val(),
+            url: "{{ config('api.ema') }}" + '/adbaa6e121327260f52f22abc9c385d7/' + $(this).val(),
             callback: (response) => response.Data.map(function(item) {
               return {
                   id: item.document_type_id,
@@ -164,7 +164,7 @@
     $('.detail-document').click(function(){
       loading();
       $.ajax({
-        url: apiUrl + '/20764598aa9148dd2e81dff88ab7e247/' + $(this).data('identity') + '/' + $(this).data('doc_category_id') + '/' + $(this).data('doc_type_id'),
+        url: "{{ config('api.ema') }}" + '/20764598aa9148dd2e81dff88ab7e247/' + $(this).data('identity') + '/' + $(this).data('doc_category_id') + '/' + $(this).data('doc_type_id'),
         type: 'GET',
         success: function(res){
           Swal.close();
@@ -202,7 +202,7 @@
     $('#employeeIdentityNumber').select2(data_select2({
       placeholder: 'Select Employee',
       dropdownParent: $('#DocumentModal'),
-      url: apiUrl + '/employees?filters[active_status]=1&sort=fullname&order=asc',
+      url: "{{ config('api.ema') }}" + '/employees?filters[active_status]=1&sort=fullname&order=asc',
       callback: (response) => response.data.map((item) => ({
       id: item.identity_card_number,
       text: item.fullname,
@@ -247,7 +247,7 @@
       let document_id;
       $('#DocumentModal').modal('hide');
       $.ajax({
-        url: apiUrl + '/852691340a60f4cf23c00d3b8a2ea007',
+        url: "{{ config('api.ema') }}" + '/852691340a60f4cf23c00d3b8a2ea007',
         type: 'POST',
         data: Document,
         processData: false,
@@ -257,7 +257,7 @@
           //Tambah mappingan data dokumen personal
           if ($('#categoryDocument').val() == 1) {
             $.ajax({
-              url: apiUrl + '/bcd2f602ab8d9caa0bb79dea794f62f2',
+              url: "{{ config('api.ema') }}" + '/bcd2f602ab8d9caa0bb79dea794f62f2',
               type: 'POST',
               async: false,
               data: {
@@ -274,7 +274,7 @@
           }
           if ($('#categoryDocument').val() == 2) {
             $.ajax({
-              url: apiUrl + '/9b771f92c1d4e3c6a51bf31bd6d500d2',
+              url: "{{ config('api.ema') }}" + '/9b771f92c1d4e3c6a51bf31bd6d500d2',
               type: 'POST',
               async: false,
               data: {
@@ -291,7 +291,7 @@
           }
           if ($('#categoryDocument').val() == 4) {
             $.ajax({
-              url: apiUrl + '/26618ee2388a4805474c40963ded90d7',
+              url: "{{ config('api.ema') }}" + '/26618ee2388a4805474c40963ded90d7',
               type: 'POST',
               async: false,
               data: {
@@ -308,7 +308,7 @@
           }
           if ($('#categoryDocument').val() == 5) {
             $.ajax({
-              url: apiUrl + '/cd6ee587a37bbe21342eebbb4a4e7325',
+              url: "{{ config('api.ema') }}" + '/cd6ee587a37bbe21342eebbb4a4e7325',
               type: 'POST',
               async: false,
               data: {
@@ -379,7 +379,7 @@
       loading();
       $('#detailDocumentModal').modal('hide');
       $.ajax({
-        url: apiUrl + '/301bb908670825c97abed4baa0051bfb',
+        url: "{{ config('api.ema') }}" + '/301bb908670825c97abed4baa0051bfb',
         type: 'POST',
         data: approvalDocument,
         processData: false,
@@ -449,7 +449,7 @@
     // Fungsi untuk melakukan AJAX POST
     async function approveDocument(item, user) {
         return $.ajax({
-            url: apiUrl + '/301bb908670825c97abed4baa0051bfb',
+            url: "{{ config('api.ema') }}" + '/301bb908670825c97abed4baa0051bfb',
             type: 'POST',
             data: {
                 id: item.document_id,
@@ -468,14 +468,14 @@
       let user = $(this).data('user');
       loading();
       $.ajax({
-        url: apiUrl + '/20764598aa9148dd2e81dff88ab7e247/0/' + (doccategoryid ? doccategoryid : 0) + '/' + (doctypeid ? doctypeid : 0) + '/' + (docsupportid ? docsupportid : 0) + '/null',
+        url: "{{ config('api.ema') }}" + '/20764598aa9148dd2e81dff88ab7e247/0/' + (doccategoryid ? doccategoryid : 0) + '/' + (doctypeid ? doctypeid : 0) + '/' + (docsupportid ? docsupportid : 0) + '/null',
         type: 'GET',
         success:function(res){
           Swal.close();
           $.each(res.Data, function(index, item){
             console.log(item);
             $.ajax({
-              url: apiUrl + '/301bb908670825c97abed4baa0051bfb',
+              url: "{{ config('api.ema') }}" + '/301bb908670825c97abed4baa0051bfb',
               type: 'POST',
               async: false,
               data: {

@@ -95,7 +95,7 @@
         },
       });
       $.ajax({
-        url: apiUrl + '/pendapatan-import',
+        url: "{{ config('api.payroll') }}" + '/pendapatan-import',
         type: 'POST',
         data: formDataImport,
         contentType: false,
@@ -144,7 +144,7 @@
       formData.append('jenjang_pendidikan_id', $('#jenjang_pendidikan_id').val() ?? '');
       loading();
       $.ajax({
-        url: apiUrl + '/pendapatan',
+        url: "{{ config('api.payroll') }}" + '/pendapatan',
         type: 'POST',
         data: formData,
         contentType: false,
@@ -195,7 +195,7 @@
       formNominal.append('id', $(this).data('id'));
       formNominal.append('lama_kerja', $(this).data('period'));
       $.ajax({
-        url: apiUrl + '/pendapatan',
+        url: "{{ config('api.payroll') }}" + '/pendapatan',
         type: 'POST',
         data: formNominal,
         contentType: false,
@@ -213,7 +213,7 @@
     $('#tipe_pendapatan_id').select2(data_select2({
       placeholder: 'Select Type Income',
       dropdownParent: '#modal-pendapatan',
-      url: apiUrl + '/tipe-pendapatan',
+      url: "{{ config('api.payroll') }}" + '/tipe-pendapatan',
       callback: (response) => response.data.map(function(item) {
         return {
             id: item.id,
@@ -225,7 +225,7 @@
     $('#employment_rank_id').select2(data_select2({
       placeholder: 'Select Employment Rank',
       dropdownParent: '#modal-pendapatan',
-      url: apiUrl + '/06142ac7337f51ef376672a4ffc45338',
+      url: "{{ config('api.ema') }}" + '/06142ac7337f51ef376672a4ffc45338',
       callback: (response) => response.data.map(function(item) {
         return {
             id: item.rankid,
@@ -237,7 +237,7 @@
     $('#status_kepegawaian_id').select2(data_select2({
       placeholder: 'Select Employment Status',
       dropdownParent: '#modal-pendapatan',
-      url: apiUrl + '/b26a98ce2dcf27a19d94ffc201d1b328',
+      url: "{{ config('api.ema') }}" + '/b26a98ce2dcf27a19d94ffc201d1b328',
       callback: (response) => response.data.map(function(item) {
         return {
             id: item.id,
@@ -249,7 +249,7 @@
     $('#jenjang_pendidikan_id').select2(data_select2({
       placeholder: 'Select Educational Level',
       dropdownParent: '#modal-pendapatan',
-      url: apiUrl + '/87db2096cef82b7759f23a7961a01962',
+      url: "{{ config('api.ema') }}" + '/87db2096cef82b7759f23a7961a01962',
       callback: (response) => response.Data.map(function(item) {
         return {
             id: item.id,
@@ -261,7 +261,7 @@
     $('#jabatan_fungsional_id').select2(data_select2({
       placeholder: 'Select Employment Rank',
       dropdownParent: '#modal-pendapatan',
-      url: apiUrl + '/79663a73db8d080be13ee387c057585d',
+      url: "{{ config('api.ema') }}" + '/79663a73db8d080be13ee387c057585d',
       callback: (response) => response.data.map(function(item) {
         return {
             id: item.id,
@@ -273,7 +273,7 @@
     $('#position_import_id').select2(data_select2({
       placeholder: 'Select Position',
       dropdownParent: '#pendapatanImportModal',
-      url: apiUrl + '/positions',
+      url: "{{ config('api.ema') }}" + '/positions',
       callback: (response) => response.data.map(function(item) {
         return {
             id: item.id,
@@ -285,7 +285,7 @@
     $('#position_id').select2(data_select2({
       placeholder: 'Select Position',
       dropdownParent: '#modal-pendapatan',
-      url: apiUrl + '/positions?filters[active_status]=1',
+      url: "{{ config('api.ema') }}" + '/positions?filters[active_status]=1',
       callback: (response) => response.data.map(function(item) {
         return {
             id: item.id,
@@ -297,7 +297,7 @@
     $('#component-name').select2(data_select2({
       placeholder: 'Select Component',
       dropdownParent: '#modal-filter',
-      url: apiUrl + '/komponen-gaji',
+      url: "{{ config('api.payroll') }}" + '/komponen-gaji',
       callback: (response) => response.data.map(function(item) {
         return {
             id: item.nama,
@@ -309,7 +309,7 @@
     $('#employee-rank').select2(data_select2({
       placeholder: 'Select Rank',
       dropdownParent: '#modal-filter',
-      url: apiUrl + '/06142ac7337f51ef376672a4ffc45338',
+      url: "{{ config('api.ema') }}" + '/06142ac7337f51ef376672a4ffc45338',
       callback: (response) => response.data.map(function(item) {
         return {
             id: item.rankid,
@@ -325,7 +325,7 @@
     $('#employee-education').select2(data_select2({
       placeholder: 'Select',
       dropdownParent: '#modal-filter',
-      url: apiUrl + '/pendapatan',
+      url: "{{ config('api.payroll') }}" + '/pendapatan',
       callback: (response) => response.data.map(function(item) {
         return {
             id: item.id,
@@ -341,7 +341,7 @@
     $('#income-type').select2(data_select2({
       placeholder: 'Select Income',
       dropdownParent: '#modal-filter',
-      url: apiUrl + '/tipe-pendapatan',
+      url: "{{ config('api.payroll') }}" + '/tipe-pendapatan',
       callback: (response) => response.data.map(function(item) {
         return {
             id: item.id,
@@ -357,7 +357,7 @@
     $('#position-type').select2(data_select2({
       placeholder: 'Select Position',
       dropdownParent: '#modal-filter',
-      url: apiUrl + '/3dc0984f96abc8947f046c225c87e47e',
+      url: "{{ config('api.ema') }}" + '/3dc0984f96abc8947f046c225c87e47e',
       callback: (response) => response.data.map(function(item) {
         return {
             id: item.positionid,
@@ -373,7 +373,7 @@
     $('#employment-status').select2(data_select2({
       placeholder: 'Select Employment',
       dropdownParent: '#modal-filter',
-      url: apiUrl + '/b26a98ce2dcf27a19d94ffc201d1b328/0/0/1/0',
+      url: "{{ config('api.ema') }}" + '/b26a98ce2dcf27a19d94ffc201d1b328/0/0/1/0',
       callback: (response) => response.data.map(function(item) {
         return {
             id: item.id,
@@ -389,7 +389,7 @@
     $('#employment-education').select2(data_select2({
       placeholder: 'Select Educational level',
       dropdownParent: '#modal-filter',
-      url: apiUrl + '/87db2096cef82b7759f23a7961a01962',
+      url: "{{ config('api.ema') }}" + '/87db2096cef82b7759f23a7961a01962',
       callback: (response) => response.Data.map(function(item) {
         return {
             id: item.id,
@@ -523,7 +523,7 @@
                   </button>
                 @endpermission
                 @permission('payroll.pendapatan.destroy')
-                  <button class="btn remove px-1" data-url="{{ api_url('/pendapatan/' . $item->id) }}" data-bs-toggle="tooltip" title="{{ lang('Delete Component') }}"><i class="text-danger fa-solid fa-trash"></i></button>
+                  <button class="btn remove px-1" data-url="{{ api_url('payroll', '/pendapatan/' . $item->id) }}" data-bs-toggle="tooltip" title="{{ lang('Delete Component') }}"><i class="text-danger fa-solid fa-trash"></i></button>
                 @endpermission
               </td>
             </tr>

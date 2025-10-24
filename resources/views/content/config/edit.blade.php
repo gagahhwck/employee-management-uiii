@@ -59,7 +59,7 @@
   $(document).ready(function(){
     $('#employee').select2(data_select2({
       placeholder: 'Select',
-      url: apiUrl + '/users?status=1',
+      url: "{{ config('api.gw') }}" + '/users?status=1',
       callback: (response) => response.data.map(function(item) {
         return {
           id: item.username,
@@ -169,7 +169,7 @@
       </h5>
     </div>
   </div>
-  <form id="form-config" action="{{ api_url('setting-present') }}" method="post">
+  <form id="form-config" action="{{ api_url('sipres', 'setting-present') }}" method="post">
   <div class="card-body table-responsive">
       @csrf
       <div class="row">

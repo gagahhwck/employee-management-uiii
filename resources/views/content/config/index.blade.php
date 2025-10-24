@@ -82,7 +82,7 @@
               <a class="btn px-1" href="{{ route('attendance.configuration.edit', $setting->id) }}"><i class="text-warning fa-solid fa-pen-to-square"></i></a>
             @endpermission
             @permission('sipres.setting-present.destroy')
-              <button class="btn px-1 delete-config" data-url="{{ api_url('/setting-present/'.$setting->id) }}"><i class="text-danger fa-solid fa-trash"></i></button>
+              <button class="btn px-1 delete-config" data-url="{{ api_url('sipres', '/setting-present/'.$setting->id) }}"><i class="text-danger fa-solid fa-trash"></i></button>
             @endpermission
           </td>
         </tr>
