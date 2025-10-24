@@ -81,11 +81,11 @@
                 $('#homebaseWorkLocationName').val(homebasePosition.worklocationname);
                 $('#homebaseStartdate').val(homebasePosition.startdate);
                 $('#homebaseActiveStatus').val(homebasePosition.positionactivestatus);
+                $('#homebasePositionHistoryId').val(employee.positionhistoryid);
                 $('#homebaseDocuments').empty();
                 documents.forEach(homebaseDoc => {
                   const docData = encodeURIComponent(JSON.stringify(homebaseDoc));
                   $('#homebaseDocId').val(homebaseDoc.docid || '');
-                  $('#homebasePositionHistoryId').val(homebaseDoc.positionhistoryid || employee.positionhistoryid || '');
                   $('#homebaseDocuments').append(`
                     <div class="card me-2 mb-2 position-relative" style="width: 12rem;">
                       <div class="card-body">
@@ -199,6 +199,7 @@
               $('#structuralWorkLocationName').val(structuralPosition.worklocationname);
               $('#structuralActiveStatus').val(structuralPosition.activestatus);
               $('#structuralId').val(structuralPosition.positionhistoryid);
+              $('#structuralPositionHistoryId').val(employee.stucturalpositionid || '');
               (function() {
                 const structuralRawDate = structuralPosition.positionhistorystartdate || '';
 
@@ -236,7 +237,6 @@
               structuralDocuments.forEach(structuralDoc => {
                 const StructuraldocData = encodeURIComponent(JSON.stringify(structuralDoc));
                 $('#structuralDocId').val(structuralDoc.docid || '');
-                $('#structuralPositionHistoryId').val(structuralDoc.positionhistoryid || employee.positionhistoryid || '');
                 $('#structuralDocuments').append(`
                   <div class="card me-2 mb-2 position-relative" style="width: 12rem;">
                     <div class="card-body">
