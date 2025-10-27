@@ -1158,25 +1158,32 @@
       const formData = new FormData(this);
       const docid = $('#delegationDocId').val();
       const delegationid = $('#delegationHistoryId').val();
+      const delegationHistoryDocid = $('#delegationHistoryDocid').val();
 
       const isEdit = !!docid;
 
-      const url = "{{ config('api.ema') }}" + (isEdit ? '/8f639f15c1d29c82946bea9bc4ac905e' : '/e59c590b94400a3e35d13a35fcce58af');
+      // URL utama (berdasarkan mode)
+      const urlMain = isEdit
+        ? "{{ config('api.ema') }}/28e9adf618012a4e0c95b8ff1becc18c"
+        : "{{ config('api.ema') }}/e59c590b94400a3e35d13a35fcce58af";
 
       $.ajax({
-        url: url,
+        url: urlMain,
         type: 'POST',
         data: formData,
         processData: false,
         contentType: false,
         success: function (res) {
+          const newDocId = res.docid || docid;
+
           if (!isEdit) {
+            // CREATE → map ke delegationhistory
             const mappingPayload = {
-              docid: res.docid,
-              delegationhistoryid: delegationid
+              delegationhistoryid: delegationid,
+              docid: newDocId
             };
 
-            $.post("{{ config('api.ema') }}" + '/99f411b3f19e6f880849cccea0536150', mappingPayload)
+            $.post("{{ config('api.ema') }}/99f411b3f19e6f880849cccea0536150", mappingPayload)
               .done(function (resp) {
                 hideLoading();
                 Swal.fire({
@@ -1197,14 +1204,31 @@
               });
 
           } else {
-            // Kalau EDIT, langsung tampilkan sukses
-            hideLoading();
-            Swal.fire({
-              icon: 'success',
-              title: '{{ lang("Success") }}',
-              text: res.message || '{{ lang("Delegation evidence updated successfully.") }}',
-              confirmButtonText: '{{ lang("OK") }}'
-            }).then(() => location.reload());
+            // UPDATE → update relasi delegationhistorydocid + docid
+            const updateMappingPayload = {
+              delegationhistorydocid: delegationHistoryDocid,
+              docid: newDocId
+            };
+
+            $.post("{{ config('api.ema') }}/8f639f15c1d29c82946bea9bc4ac905e", updateMappingPayload)
+              .done(function (resp) {
+                hideLoading();
+                Swal.fire({
+                  icon: 'success',
+                  title: '{{ lang("Success") }}',
+                  text: resp.message || '{{ lang("Delegation evidence updated successfully.") }}',
+                  confirmButtonText: '{{ lang("OK") }}'
+                }).then(() => location.reload());
+              })
+              .fail(function (err) {
+                hideLoading();
+                console.error(err);
+                Swal.fire({
+                  icon: 'error',
+                  title: '{{ lang("Error") }}',
+                  text: err.responseJSON?.message || 'Error updating delegation mapping.'
+                });
+              });
           }
         },
         error: function (res) {
@@ -1213,10 +1237,11 @@
           Swal.fire({
             icon: 'error',
             title: '{{ lang("Error") }}',
-            text: res.responseJSON?.message || res.message || 'An error occurred while saving structural evidence.'
+            text: res.responseJSON?.message || res.message || 'An error occurred while saving delegation evidence.'
           });
         }
       });
     });
+
   });
 </script>
