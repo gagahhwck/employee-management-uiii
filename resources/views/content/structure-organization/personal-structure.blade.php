@@ -36,7 +36,7 @@
   let dt_functional_academic;
   let dt_functional_position;
   let dt_delegation;
-  let months = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  let bulan = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 
   function showLoading() {
     $('#loadingOverlay').fadeIn(200);
@@ -145,7 +145,7 @@
             const fmt = d => {
               if (!d) return '';
               const [y, m, day] = (d + '').split('-');
-              return `${parseInt(day)} ${months[parseInt(m) - 1]} ${y}`;
+              return `${parseInt(day)} ${bulan[parseInt(m) - 1]} ${y}`;
             };
             let start = fmt(r.positionstartdate);
             let end = fmt(r.positionenddate);
@@ -183,7 +183,7 @@
             const fmt = d => {
               if (!d) return '';
               const [y, m, day] = (d + '').split('-');
-              return `${parseInt(day)} ${months[parseInt(m) - 1]} ${y}`;
+              return `${parseInt(day)} ${bulan[parseInt(m) - 1]} ${y}`;
             };
             let start = fmt(r.structuralpositionstartdate);
             let end = fmt(r.structuralpositionenddate);
@@ -227,7 +227,7 @@
           render: (d, t, r) => {
             if (!r.start_date) return '-';
             const [y, m, day] = (r.start_date + '').split('-');
-            return `${parseInt(day)} ${months[parseInt(m) - 1]} ${y}`;
+            return `${parseInt(day)} ${bulan[parseInt(m) - 1]} ${y}`;
           }
         },
         {
@@ -236,7 +236,7 @@
           render: (d, t, r) => {
             if (!r.end_date) return '-';
             const [y, m, day] = (r.end_date + '').split('-');
-            return `${parseInt(day)} ${months[parseInt(m) - 1]} ${y}`;
+            return `${parseInt(day)} ${bulan[parseInt(m) - 1]} ${y}`;
           }
         },
         {
@@ -290,7 +290,7 @@
           render: (d, t, r) => {
             if (!r.start_date) return '-';
             const [y, m, day] = (r.start_date + '').split('-');
-            return `${parseInt(day)} ${months[parseInt(m) - 1]} ${y}`;
+            return `${parseInt(day)} ${bulan[parseInt(m) - 1]} ${y}`;
           }
         },
         {
@@ -299,7 +299,7 @@
           render: (d, t, r) => {
             if (!r.end_date) return '-';
             const [y, m, day] = (r.end_date + '').split('-');
-            return `${parseInt(day)} ${months[parseInt(m) - 1]} ${y}`;
+            return `${parseInt(day)} ${bulan[parseInt(m) - 1]} ${y}`;
           }
         },
         {
@@ -456,7 +456,7 @@
       let parts = s.split('-');
       if (parts.length < 3) return '-';
       let y = parts[0], m = parseInt(parts[1], 10), day = parseInt(parts[2], 10);
-      return day + ' ' + months[m - 1] + ' ' + y;
+      return day + ' ' + bulan[m - 1] + ' ' + y;
     }
     $('#employeeStartDate').val(fmt(HomebaseData.positionstartdate));
     $.get("{{ config('api.ema') }}" + '/adeed74755a2e3adb6589e6c96e656d2/0/' + HomebaseData.positionid, function(res){
@@ -489,7 +489,7 @@
       let parts = s.split('-');
       if (parts.length < 3) return '-';
       let y = parts[0], m = parseInt(parts[1], 10), day = parseInt(parts[2], 10);
-      return day + ' ' + months[m - 1] + ' ' + y;
+      return day + ' ' + bulan[m - 1] + ' ' + y;
     }
     $('#employeeStartDate').val(fmt(StructuralData.structuralpositionstartdate));
     $.get("{{ config('api.ema') }}" + '/adeed74755a2e3adb6589e6c96e656d2/0/' + StructuralData.positionid, function(res){

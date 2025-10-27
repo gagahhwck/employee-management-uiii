@@ -394,40 +394,51 @@
             $('#delegationPositionId').val(delegationPosition.id || '');
             $('#delegationHistoryId').val(delegationPosition.id || '');
             (function () {
-              const raw = delegationPosition.startdate || '';
-              const $input = $('#delegationStartdate');
               const pad = (n) => String(n).padStart(2, '0');
 
-              if (!raw) {
-                $input.val('');
-                return;
-              }
+              function setFormattedDate(rawValue, $input) {
+                const raw = rawValue || '';
 
-              let dateObj = null;
-              if (typeof raw === 'number' || /^\d+$/.test(String(raw))) {
-                dateObj = new Date(Number(raw));
-              }
+                if (!raw) {
+                  $input.val('');
+                  return;
+                }
 
-              if (!dateObj || isNaN(dateObj)) {
-                dateObj = new Date(String(raw).replace(' ', 'T'));
-              }
+                let dateObj = null;
 
-              if (isNaN(dateObj)) {
-                try {
-                  const onlyDate = String(raw).trim().split(' ')[0];
-                  dateObj = new Date(onlyDate);
-                } catch {
-                  dateObj = null;
+                // Case: timestamp (number or numeric string)
+                if (typeof raw === 'number' || /^\d+$/.test(String(raw))) {
+                  dateObj = new Date(Number(raw));
+                }
+
+                // Case: ISO-like or space-separated string
+                if (!dateObj || isNaN(dateObj)) {
+                  dateObj = new Date(String(raw).replace(' ', 'T'));
+                }
+
+                // Case: fallback (try split by space)
+                if (isNaN(dateObj)) {
+                  try {
+                    const onlyDate = String(raw).trim().split(' ')[0];
+                    dateObj = new Date(onlyDate);
+                  } catch {
+                    dateObj = null;
+                  }
+                }
+
+                // Final formatting
+                if (dateObj && !isNaN(dateObj)) {
+                  const formatted = `${dateObj.getFullYear()}-${pad(dateObj.getMonth() + 1)}-${pad(dateObj.getDate())}`;
+                  $input.val(formatted);
+                } else {
+                  $input.val('');
                 }
               }
 
-              if (dateObj && !isNaN(dateObj)) {
-                const formatted = `${dateObj.getFullYear()}-${pad(dateObj.getMonth() + 1)}-${pad(dateObj.getDate())}`;
-                $input.val(formatted);
-              } else {
-                $input.val('');
-              }
+              setFormattedDate(delegationPosition.startdate, $('#delegationStartdate'));
+              setFormattedDate(delegationPosition.enddate, $('#delegationEnddate'));
             })();
+
             $.when(getDocuments).done(function (delegationDocumentResponse) {
               const delegationDocs = delegationDocumentResponse.data;
               $('#delegationDocuments').empty();

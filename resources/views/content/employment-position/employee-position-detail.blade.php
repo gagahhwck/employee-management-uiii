@@ -3,12 +3,9 @@
 
 
 @section('vendor-style')
-<link rel="stylesheet" href="{{ asset('assets/vendor/libs/orgChart/orgchart.css') }}" />
 @endsection
 
 @section('vendor-script')
-<script src="{{ asset('assets/vendor/libs/orgChart/orgchart.js') }}"></script>
-<script src="{{ asset('assets/vendor/libs/orgChart/jquery-orgchart.js') }}"></script>
 @endsection
 
 @section('page-style')
@@ -29,13 +26,13 @@
 
 @section('page-script')
 <script>
-  const employeeIdentity = @json($userid);
+  const employeeIdentity = "{{ $userid }}";
   let dt_homebase;
   let dt_structural;
   let dt_functional_academic;
   let dt_functional_position;
   let dt_delegation;
-  let months = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  let bulan = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 
   function showLoading() {
     $('#loadingOverlay').fadeIn(200);
@@ -144,7 +141,7 @@
             const fmt = d => {
               if (!d) return '';
               const [y, m, day] = (d + '').split('-');
-              return `${parseInt(day)} ${months[parseInt(m) - 1]} ${y}`;
+              return `${parseInt(day)} ${bulan[parseInt(m) - 1]} ${y}`;
             };
             let start = fmt(r.positionstartdate);
             let end = fmt(r.positionenddate);
@@ -182,7 +179,7 @@
             const fmt = d => {
               if (!d) return '';
               const [y, m, day] = (d + '').split('-');
-              return `${parseInt(day)} ${months[parseInt(m) - 1]} ${y}`;
+              return `${parseInt(day)} ${bulan[parseInt(m) - 1]} ${y}`;
             };
             let start = fmt(r.structuralpositionstartdate);
             let end = fmt(r.structuralpositionenddate);
@@ -226,7 +223,7 @@
           render: (d, t, r) => {
             if (!r.start_date) return '-';
             const [y, m, day] = (r.start_date + '').split('-');
-            return `${parseInt(day)} ${months[parseInt(m) - 1]} ${y}`;
+            return `${parseInt(day)} ${bulan[parseInt(m) - 1]} ${y}`;
           }
         },
         {
@@ -235,7 +232,7 @@
           render: (d, t, r) => {
             if (!r.end_date) return '-';
             const [y, m, day] = (r.end_date + '').split('-');
-            return `${parseInt(day)} ${months[parseInt(m) - 1]} ${y}`;
+            return `${parseInt(day)} ${bulan[parseInt(m) - 1]} ${y}`;
           }
         },
         {
@@ -289,7 +286,7 @@
           render: (d, t, r) => {
             if (!r.start_date) return '-';
             const [y, m, day] = (r.start_date + '').split('-');
-            return `${parseInt(day)} ${months[parseInt(m) - 1]} ${y}`;
+            return `${parseInt(day)} ${bulan[parseInt(m) - 1]} ${y}`;
           }
         },
         {
@@ -298,7 +295,7 @@
           render: (d, t, r) => {
             if (!r.end_date) return '-';
             const [y, m, day] = (r.end_date + '').split('-');
-            return `${parseInt(day)} ${months[parseInt(m) - 1]} ${y}`;
+            return `${parseInt(day)} ${bulan[parseInt(m) - 1]} ${y}`;
           }
         },
         {
@@ -455,7 +452,7 @@
       let parts = s.split('-');
       if (parts.length < 3) return '-';
       let y = parts[0], m = parseInt(parts[1], 10), day = parseInt(parts[2], 10);
-      return day + ' ' + months[m - 1] + ' ' + y;
+      return day + ' ' + bulan[m - 1] + ' ' + y;
     }
     $('#employeeStartDate').val(fmt(HomebaseData.positionstartdate));
     $.get("{{ config('api.ema') }}" + '/adeed74755a2e3adb6589e6c96e656d2/0/' + HomebaseData.positionid, function(res){
@@ -488,7 +485,7 @@
       let parts = s.split('-');
       if (parts.length < 3) return '-';
       let y = parts[0], m = parseInt(parts[1], 10), day = parseInt(parts[2], 10);
-      return day + ' ' + months[m - 1] + ' ' + y;
+      return day + ' ' + bulan[m - 1] + ' ' + y;
     }
     $('#employeeStartDate').val(fmt(StructuralData.structuralpositionstartdate));
     $.get("{{ config('api.ema') }}" + '/adeed74755a2e3adb6589e6c96e656d2/0/' + StructuralData.positionid, function(res){
@@ -522,6 +519,9 @@
     </li>
     <li class="breadcrumb-item">
       <a href="javascript:void(0);">{{ lang('Organizational Structure') }}</a>
+    </li>
+    <li class="breadcrumb-item">
+      <a href="javascript:void(0);">{{ lang('Manage Employee Positions') }}</a>
     </li>
     <li class="breadcrumb-item active">{{ lang('Employee Position Data') }}</li>
   </ol>
@@ -558,16 +558,16 @@
         <li class="nav-item">
           <button type="button" class="nav-link active" role="tab" data-bs-toggle="tab" data-bs-target="#employee-position">{{ lang('Position') }}</button>
         </li>
-        <li class="nav-item d-none" id="structuralPosition">
+        <li class="nav-item" id="structuralPosition">
           <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#structural-position">{{ lang('Structural') }}</button>
         </li>
-        <li class="nav-item d-none" id="functionalAcademic">
+        <li class="nav-item" id="functionalAcademic">
           <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#functional-academic">{{ lang('Functional Academic') }}</button>
         </li>
-        <li class="nav-item d-none" id="functionalPosition">
+        <li class="nav-item" id="functionalPosition">
           <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#functional-position">{{ lang('Functional') }}</button>
         </li>
-        <li class="nav-item d-none" id="delegationPosition">
+        <li class="nav-item" id="delegationPosition">
           <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#delegation-position">{{ lang('Delegation') }}</button>
         </li>
       </ul>
