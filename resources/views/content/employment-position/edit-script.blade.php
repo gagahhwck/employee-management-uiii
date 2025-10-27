@@ -453,7 +453,7 @@
             $('#delegationWorkLocationName').val(delegationPosition.worklocationname || '');
             $('#delegationId').val(delegationPosition.id || '');
             $('#delegationActiveStatus').val(delegationPosition.activestatus || '');
-            $('#delegationPositionId').val(delegationPosition.positionid || '');
+            $('#delegationPositionId').val(delegationPosition.id || '');
             (function () {
               const raw = delegationPosition.startdate || '';
               const $input = $('#delegationStartdate');

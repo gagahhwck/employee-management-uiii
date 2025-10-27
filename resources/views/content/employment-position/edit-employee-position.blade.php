@@ -452,7 +452,7 @@
           @csrf
           <input type="hidden" name="docid" id="delegationDocId">
           <input type="hidden" name="employeeidentitynumber" class="employeeIdentify">
-          <input type="hidden" name="delegationhistoryid" id="delegationHistoryId">
+          <input type="hidden" name="delegationhistoryid" id="delegationPositionId">
           <div class="modal-body">
             <div class="row">
               <div class="col-md-6">
@@ -472,11 +472,11 @@
                 </div>
                 <div class="mb-3">
                   <label class="form-label">{{ lang('Evidence') }} <span class="text-danger">*</span></label>
-                  <input class="form-control" type="file" name="url" id="delegationEvidanceFile">
+                  <input class="form-control" type="file" name="url" id="delegationEvidanceFile" accept=".pdf">
                 </div>
               </div>
               <div class="mb-3">
-                <label class="form-label">{{ lang('Evidence Description') }} <span class="text-danger">*</span></label>
+                <label class="form-label">{{ lang('Evidence Description') }}</label>
                 <textarea class="form-control" name="desc" id="delegationEvidanceDesc"></textarea>
               </div>
             </div>
