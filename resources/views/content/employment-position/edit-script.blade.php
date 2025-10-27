@@ -1207,6 +1207,7 @@
             // UPDATE → update relasi delegationhistorydocid + docid
             const updateMappingPayload = {
               delegationhistorydocid: delegationHistoryDocid,
+              delegationhistoryid: delegationid,
               docid: newDocId
             };
 
