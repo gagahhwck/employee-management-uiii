@@ -3,9 +3,11 @@
 
 
 @section('vendor-style')
+<link rel="stylesheet" href="{{ asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.css') }}">
 @endsection
 
 @section('vendor-script')
+<script src="{{ asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.js') }}"></script>
 @endsection
 
 @section('page-style')
@@ -48,12 +50,12 @@
   }
 
   function fetchEmpPosHistory() {
-    let url = "{{ config('api.ema') }}" + '/54a1ed72613fe023c6d66921ee66844f/0/' + employeeIdentity; // GetEmployeePositionHistory
+    let url = "{{ config('api.ema') }}" + '/54a1ed72613fe023c6d66921ee66844f/1/' + employeeIdentity; // GetEmployeePositionHistory type 1
     return $.getJSON(url);
   }
 
   function fetchEmpStructHistory() {
-    let url = "{{ config('api.ema') }}" + '/6e781bd7d06b69fc53882b577b57c8bb/' + employeeIdentity; // GetStructuralPositionHistory
+    let url = "{{ config('api.ema') }}" + '/54a1ed72613fe023c6d66921ee66844f/2/' + employeeIdentity; // GetEmployeePositionHistory type 2
     return $.getJSON(url);
   }
 
@@ -163,15 +165,15 @@
           orderable: false,
           render: (d, t, r) => {
             const json = JSON.stringify(r).replace(/'/g, '&#39;');
-            return `<button type="button" class="btn btn-detail-position" data-json='${json}'><i class="text-info fa-solid fa-circle-info"></i></button>`;
+            return `<button type="button" class="btn btn-homebase-position" data-json='${json}'><i class="text-info fa-solid fa-circle-info"></i></button>`;
           }
         }
       ],
 
       '#structuralHistory': [
         { data: null, title: 'No', orderable: true, render: (d, t, r, m) => m.row + 1 },
-        { data: 'stucturalpositionname', title: '{{ lang("Position") }}', render: d => d || '-' },
-        { data: 'structuralworklocationname', title: '{{ lang("Work Location") }}', render: d => d || '-' },
+        { data: 'positionname', title: '{{ lang("Position") }}', render: d => d || '-' },
+        { data: 'worklocationname', title: '{{ lang("Work Location") }}', render: d => d || '-' },
         {
           data: null,
           title: '{{ lang("Work Start Date") }}',
@@ -181,21 +183,19 @@
               const [y, m, day] = (d + '').split('-');
               return `${parseInt(day)} ${bulan[parseInt(m) - 1]} ${y}`;
             };
-            let start = fmt(r.structuralpositionstartdate);
-            let end = fmt(r.structuralpositionenddate);
+            let start = fmt(r.positionstartdate);
+            let end = fmt(r.positionenddate);
             return start && end ? `${start} - ${end}` : start || '';
           }
         },
         {
-          data: null,
+          data: 'positionhistoryactivestatus',
           title: '{{ lang("Active Status") }}',
           className: 'text-center',
-          render: (d, t, r) => {
-            const end = r.structuralpositionenddate;
-            return (!end || String(end).toLowerCase() === 'null')
+          render: d =>
+            d == 1
               ? '<span class="badge bg-success">Active</span>'
-              : '<span class="badge bg-danger">Non Active</span>';
-          }
+              : '<span class="badge bg-danger">Non Active</span>'
         },
         {
           data: null,
@@ -203,7 +203,7 @@
           orderable: false,
           render: (d, t, r) => {
             const json = JSON.stringify(r).replace(/'/g, '&#39;');
-            return `<button type="button" class="btn btn-structural-position" data-structural_json='${json}'><i class="text-info fa-solid fa-circle-info"></i></button>`;
+            return `<button type="button" class="btn btn-structural-position" data-structural-json='${json}'><i class="text-info fa-solid fa-circle-info"></i></button>`;
           }
         }
       ],
@@ -252,7 +252,7 @@
           orderable: false,
           render: (d, t, r) => {
             const json = JSON.stringify(r).replace(/'/g, '&#39;');
-            return `<button type="button" class="btn btn-structural-position" data-academic_json='${json}'><i class="text-info fa-solid fa-circle-info"></i></button>`;
+            return `<button type="button" class="btn btn-academic-detail" data-academic_json='${json}'><i class="text-info fa-solid fa-circle-info"></i></button>`;
           }
         }
       ],
@@ -315,7 +315,48 @@
           orderable: false,
           render: (d, t, r) => {
             const json = JSON.stringify(r).replace(/'/g, '&#39;');
-            return `<button type="button" class="btn btn-structural-position" data-academic_json='${json}'><i class="text-info fa-solid fa-circle-info"></i></button>`;
+            return `<button type="button" class="btn btn-functional" data-functional_json='${json}'><i class="text-info fa-solid fa-circle-info"></i></button>`;
+          }
+        }
+      ],
+
+      '#delegationPositionHistory' : [
+        { data: null, title: 'No', orderable: true, render: (d, t, r, m) => m.row + 1 },
+        { data: 'positiontypename', title: '{{ lang("Delegation Type") }}', render: d => d || '-' },
+        { data: 'positionname', title: '{{ lang("Position") }}', render: d => d || '-' },
+        { data: 'worklocationname', title: '{{ lang("Work Location") }}', render: d => d || '-' },
+        {
+          data: null,
+          title: '{{ lang("Start Date") }}',
+          render: (d, t, r) => {
+            const fmt = d => {
+              if (!d) return '';
+              const [y, m, day] = (d + '').split('-');
+              return `${parseInt(day)} ${bulan[parseInt(m) - 1]} ${y}`;
+            };
+            let start = fmt(r.startdate);
+            let end = fmt(r.enddate);
+            return start && end ? `${start} - ${end}` : start || '';
+          }
+        },
+        {
+          data: null,
+          title: '{{ lang("Active Status") }}',
+          className: 'text-center',
+          render: (d, t, r) => {
+            const status = r.activestatus;
+            return (status === 1 || status === '1')
+              ? '<span class="badge bg-success">active</span>'
+              : '<span class="badge bg-danger">Non Active</span>';
+          }
+        },
+        {
+          data: null,
+          title: '{{ lang("Action") }}',
+          orderable: false,
+          render: (d, t, r) => {
+            const json = JSON.stringify(r).replace(/'/g, '&#39;');
+            return `<button type="button" class="btn btn-delegation-detail" data-delegation_json='${json}'><i class="text-info fa-solid fa-circle-info"></i></button>`;
           }
         }
       ]
@@ -403,44 +444,28 @@
 
   function renderStructuralHistory(s){
     console.log('Structural History:', s);
-    if (s.length > 0) {
-      $('#structuralPosition').removeClass('d-none');
-      let structuralPosition = s[0]
-      $.get("{{ config('api.ema') }}" + '/1765f47fdeda02f2e2a42b5476b4dd1c/0/' + structuralPosition.positionid + '/' + structuralPosition.employeeidentifynumber, function(res){
-        const structuralPositionData = res.data;
-
-        let dt_structural = initDataTable('#structuralHistory', structuralPositionData);
-      });
-    }
+    let dt_structural = initDataTable('#structuralHistory', s);
   }
 
   function renderAcademicFunctionalHistory(fa){
     console.log('Academic Functional History:', fa);
-    if (fa.length > 0) {
-      $('#functionalAcademic').removeClass('d-none');
-      let dt_functional_academic = initDataTable('#functionalAcademicHistory', fa);
-    }
+    let dt_functional_academic = initDataTable('#functionalAcademicHistory', fa);
   }
 
   function renderFunctionalHistory(f){
     console.log('Functional History:', f);
-    if (f.length > 0) {
-      $('#functionalPosition').removeClass('d-none');
-      let dt_functional_position = initDataTable('#functionalPositionHistory', f);
-    }
+    let dt_functional_position = initDataTable('#functionalPositionHistory', f);
   }
 
   function renderDelegationHistory(d){
     console.log('Delegation History:', d);
-    if (d.length > 0) {
-      $('#delegationPosition').removeClass('d-none');
-    }
+    let dt_delegation = initDataTable('#delegationPositionHistory', d);
   }
 
-  $(document).on('click', '.btn-detail-position', function(){
+  $(document).on('click', '.btn-homebase-position', function(){
     showLoading();
     let HomebaseData = $(this).data('json');
-
+    $('#detailPositionModalLabel').text('{{ lang("Employee Position Detail") }}');
     $('#employeeIdentifyNumber').val(HomebaseData.employeeidentifynumber ?? '-');
     $('#employeeName').val(HomebaseData.fullname ?? '-');
     $('#employeePosition').val(HomebaseData.positionname ?? '-');
@@ -457,15 +482,31 @@
     $('#employeeStartDate').val(fmt(HomebaseData.positionstartdate));
     $.get("{{ config('api.ema') }}" + '/adeed74755a2e3adb6589e6c96e656d2/0/' + HomebaseData.positionid, function(res){
       hideLoading();
-      if (res.data.length > 0){
-        $('#employeePositionDoc').attr('src', res.data[0].document_url);
-        $('.no-data-doc').addClass('d-none');
-        $('#employeePositionDoc').removeClass('d-none');
+      $('.position-documents').empty();
+      if (res.data && res.data.length > 0) {
+        let homebaseDocs = res.data;
+        homebaseDocs.forEach(homebaseDoc => {
+          $('#homebaseDocId').val(homebaseDoc.docid || '');
+          $('#homebaseDocuments').append(`
+            <div class="card me-2 mb-2 position-relative" style="width: 12rem;">
+              <div class="card-body">
+                <h6 class="card-title mb-2">
+                  <a href="${homebaseDoc.docurl}" class="text-decoration-none text-primary" data-fancybox>
+                    ${homebaseDoc.docsubtypename || 'Evidence Document'}
+                  </a>
+                </h6>
+              </div>
+            </div>
+          `);
+        });
         $('#detailPositionModal').modal('show');
       } else {
-        $('#employeePositionDoc').attr('src', '');
-        $('.no-data-doc').removeClass('d-none');
-        $('#employeePositionDoc').addClass('d-none');
+        $('.position-documents').empty();
+        $('.position-documents').addClass('text-center');
+        $('.position-documents').append(`
+          <span>{{ lang('No Document Uploaded') }}</span><br>
+          <a href="https://wa.me/6287771257208?text=saya%20mau%20menanyakan%20SK%20jabatan%20saya%20sebagai%20${HomebaseData.positionname}" target="_blank" rel="noopener noreferrer">{{ lang('Contact HR for more Detail') }}</a>
+        `);
         $('#detailPositionModal').modal('show');
       }
     });
@@ -473,12 +514,13 @@
 
   $(document).on('click', '.btn-structural-position', function(){
     showLoading();
-    let StructuralData = $(this).data('structural_json');
-    $('#employeeIdentifyNumber').val(StructuralData.userid ?? '-');
-    $('#employeeName').val(StructuralData.fullname ?? '-');
-    $('#employeePosition').val(StructuralData.stucturalpositionname ?? '-');
-    $('#employeeParentPosition').val(StructuralData.parentstructuralpositionname ?? '-');
-    $('#employeeWorkLocation').val(StructuralData.structuralworklocationname ?? '-');
+    let structuralData = $(this).data('structural-json');
+    $('#detailPositionModalLabel').text('{{ lang("Structural Position Detail") }}');
+    $('#employeeIdentifyNumber').val(structuralData.employeeidentifynumber ?? '-');
+    $('#employeeName').val(structuralData.fullname ?? '-');
+    $('#employeePosition').val(structuralData.positionname ?? '-');
+    $('#employeeParentPosition').val(structuralData.positionparentname ?? '-');
+    $('#employeeWorkLocation').val(structuralData.worklocationname ?? '-');
     function fmt(d) {
       if (!d) return '-';
       let s = (d + '').split(' ')[0];
@@ -487,22 +529,36 @@
       let y = parts[0], m = parseInt(parts[1], 10), day = parseInt(parts[2], 10);
       return day + ' ' + bulan[m - 1] + ' ' + y;
     }
-    $('#employeeStartDate').val(fmt(StructuralData.structuralpositionstartdate));
-    $.get("{{ config('api.ema') }}" + '/adeed74755a2e3adb6589e6c96e656d2/0/' + StructuralData.positionid, function(res){
+    $('#employeeStartDate').val(fmt(structuralData.positionstartdate));
+    $.get("{{ config('api.ema') }}" + '/adeed74755a2e3adb6589e6c96e656d2/0/' + structuralData.positionid, function(res){
       hideLoading();
-      if (res.data.length > 0){
-        $('#employeePositionDoc').attr('src', res.data[0].document_url);
-        $('.no-data-doc').addClass('d-none');
-        $('#employeePositionDoc').removeClass('d-none');
+      $('.position-documents').empty();
+      if (res.data && res.data.length > 0) {
+        let structuralDocs = res.data;
+        structuralDocs.forEach(structuralDoc => {
+          $('.position-documents').append(`
+            <div class="card me-2 mb-2 position-relative" style="width: 12rem;">
+              <div class="card-body">
+                <h6 class="card-title mb-2">
+                  <a href="${structuralDoc.docurl}" class="text-decoration-none text-primary" data-fancybox>
+                    ${structuralDoc.docsubtypename || 'Evidence Document'}
+                  </a>
+                </h6>
+              </div>
+            </div>
+          `);
+        });
         $('#detailPositionModal').modal('show');
       } else {
-        $('#employeePositionDoc').attr('src', '');
-        $('.no-data-doc').removeClass('d-none');
-        $('#employeePositionDoc').addClass('d-none');
+        $('.position-documents').empty();
+        $('.position-documents').addClass('text-center');
+        $('.position-documents').append(`
+          <span>{{ lang('No Document Uploaded') }}</span><br>
+          <a href="https://wa.me/6287771257208?text=saya%20mau%20menanyakan%20SK%20jabatan%20Structural%20saya%20sebagai%20${structuralData.positionname}" target="_blank" rel="noopener noreferrer">{{ lang('Contact HR for more Detail') }}</a>
+        `);
         $('#detailPositionModal').modal('show');
       }
     });
-    $('#detailPositionModal').modal('hide');
   });
 
   $(document).ready(function() {
@@ -621,7 +677,7 @@
   <div class="modal-dialog modal-lg">
       <div class="modal-content">
         <div class="modal-header">
-          <h5>{{ lang('Position Detail') }}</h5>
+          <h5 id="detailPositionModalLabel">{{ lang('Position Detail') }}</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <div class="modal-body">
@@ -679,12 +735,9 @@
             <div class="card-header border-bottom pb-0 mb-3">
               <h5>{{ lang('SK Data') }}</h5>
             </div>
-            <div class="card-body text-center">
-              <div class="embed-responsive embed-responsive-16by9">
-                <iframe class="embed-responsive-item" id="employeePositionDoc" src="" style="height:400px;width:100%;border:none;overflow:hidden;"></iframe>
+            <div class="card-body">
+              <div class="position-documents">
               </div>
-              <span class="no-data-doc d-none">{{ lang('No Document Uploaded') }}</span><br>
-              <a href="https://wa.me/6287771257208?text=saya%20mau%20menanyakan%20SK%20jabatan%20saya%20sebagai..." target="_blank" rel="noopener noreferrer">{{ lang('Contact HR for more Detail') }}</a>
             </div>
           </div>
         </div>
