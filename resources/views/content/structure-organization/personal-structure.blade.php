@@ -576,9 +576,6 @@
     <li class="breadcrumb-item">
       <a href="javascript:void(0);">{{ lang('Organizational Structure') }}</a>
     </li>
-    <li class="breadcrumb-item">
-      <a href="javascript:void(0);">{{ lang('Manage Employee Positions') }}</a>
-    </li>
     <li class="breadcrumb-item active">{{ lang('Employee Position Data') }}</li>
   </ol>
 </nav>
