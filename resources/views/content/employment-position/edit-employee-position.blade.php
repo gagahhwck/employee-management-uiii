@@ -273,7 +273,7 @@
               <input type="hidden" name="employeeidentitynumber" class="employeeIdentify">
               <input type="hidden" name="delegationhistoryid" id="delegationId">
               <input type="hidden" name="activestatus" id="delegationActiveStatus">
-              <input type="hidden" name="positionid" id="delegationPositionId">
+              <input type="hidden" name="positionid" id="delegationHistoryId">
               <div class="mb-3">
                 <label class="form-label">{{ lang('Delegation Type') }} <span class="text-danger">*</span></label>
                 <select class="form-select" id="delegationPositionType" name="positiontypeid"></select>

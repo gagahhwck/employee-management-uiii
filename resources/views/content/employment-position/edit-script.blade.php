@@ -446,6 +446,8 @@
             const delegationPosition = delegationResponse.data[0];
             const getDocuments = $.get("{{ config('api.ema') }}" + '/0cff7074847d7349d584a59d83be55f2/0/' + delegationPosition.id + '/' + employee.userid);
             const title = (delegationPosition.positiontypename || '') + (delegationPosition.positiontypeabbreviation ? ' - ' + delegationPosition.positiontypeabbreviation : '');
+            console.log('Delegation: ', delegationPosition);
+
             $('#disabledDelegation').attr('data-delegation-id', delegationPosition.id || '');
             $('#delegationPositionType').append(new Option(title, delegationPosition.delegationtypeid || '', true, true)).trigger('change');
             $('#delegationPositionCategory').append(new Option(delegationPosition.positioncategoryname || '', delegationPosition.positioncategoryid || '', true, true)).trigger('change');
@@ -454,6 +456,7 @@
             $('#delegationId').val(delegationPosition.id || '');
             $('#delegationActiveStatus').val(delegationPosition.activestatus || '');
             $('#delegationPositionId').val(delegationPosition.id || '');
+            $('#delegationHistoryId').val(delegationPosition.id || '');
             (function () {
               const raw = delegationPosition.startdate || '';
               const $input = $('#delegationStartdate');
