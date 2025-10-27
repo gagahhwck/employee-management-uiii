@@ -465,6 +465,7 @@
                   $('.title-delegation').text(`{{ lang('Edit Delegation Evidence')}}`);
                   $('#delegationEvidanceTitle').val(delegationDoc.docname || '');
                   $('#delegationEvidanceNumber').val(delegationDoc.docnumber || '');
+                  $('#delegationHistoryDocid').val(delegationDoc.delegationhistorydocid || '');
                   const rawDate = delegationDoc.docstartdate  ||'';
                   $('#delegationEvidanceDate').val(toISODate(rawDate));
                   $('#delegationEvidanceDesc').val(delegationDoc.docdesc || '');
@@ -1160,7 +1161,7 @@
 
       const isEdit = !!docid;
 
-      const url = "{{ config('api.ema') }}" + (isEdit ? '/29dad9d8030be5ebc6fadede80457fb6' : '/e59c590b94400a3e35d13a35fcce58af');
+      const url = "{{ config('api.ema') }}" + (isEdit ? '/8f639f15c1d29c82946bea9bc4ac905e' : '/e59c590b94400a3e35d13a35fcce58af');
 
       $.ajax({
         url: url,

@@ -453,6 +453,7 @@
           <input type="hidden" name="docid" id="delegationDocId">
           <input type="hidden" name="employeeidentitynumber" class="employeeIdentify">
           <input type="hidden" name="delegationhistoryid" id="delegationPositionId">
+          <input type="hidden" name="delegationhistorydocid" id="delegationHistoryDocid">
           <div class="modal-body">
             <div class="row">
               <div class="col-md-6">
