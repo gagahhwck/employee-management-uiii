@@ -28,7 +28,7 @@
 
 @section('page-script')
 <script>
-  const employeeIdentity = "{{ $employeeindentitynumber }}";
+  const employeeIdentity = '{{ $employeeindentitynumber }}';
   let dt_homebase;
   let dt_structural;
   let dt_functional_academic;

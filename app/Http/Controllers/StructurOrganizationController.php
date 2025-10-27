@@ -84,7 +84,7 @@ class StructurOrganizationController extends Controller
 
     public function personal_structure()
     {
-      $employeeindentitynumber = session('user')->mapping_employee_user;
+      $employeeindentitynumber = session('user')->mapping_employee_user->employee_identity_number ?? null;
       return view('content.structure-organization.personal-structure', compact('employeeindentitynumber'));
     }
 
