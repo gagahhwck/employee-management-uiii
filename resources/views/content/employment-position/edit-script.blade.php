@@ -8,16 +8,40 @@
     $('#loadingOverlay').fadeOut(200);
   }
 
+  function toISODate(input) {
+    if (!input) return '';
+
+    if (typeof input === 'number' || /^\d+$/.test(String(input))) {
+      const d = new Date(Number(input));
+      if (!isNaN(d)) return d.toISOString().slice(0, 10);
+    }
+
+    const s = String(input).trim();
+    if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+
+    const m = s.toLowerCase().match(/(\d{1,2})\s+([a-z\u00C0-\u017F]+)\s+(\d{4})/);
+    if (m) {
+      const day = parseInt(m[1], 10);
+      const monName = m[2];
+      const year = parseInt(m[3], 10);
+      const mon = months[monName] || parseInt(monName, 10);
+      if (mon && !isNaN(day) && !isNaN(year)) {
+        const mm = String(mon).padStart(2, '0');
+        const dd = String(day).padStart(2, '0');
+        return `${year}-${mm}-${dd}`;
+      }
+    }
+
+    const d = new Date(s);
+    if (!isNaN(d)) return d.toISOString().slice(0, 10);
+
+    // fallback terakhir
+    return String(input).trim().slice(0, 10);
+  }
+
   $(document).ready(function(){
     // =============== VARIABLE GLOBAL ===============
     const userid = @json($userid);
-    const months = {
-      'januari': 1, 'februari': 2, 'maret': 3, 'april': 4, 'mei': 5, 'juni': 6,
-      'juli': 7, 'agustus': 8, 'september': 9, 'oktober': 10, 'november': 11, 'desember': 12,
-      'january': 1, 'february': 2, 'march': 3, 'april': 4, 'may': 5, 'june': 6,
-      'july': 7, 'august': 8, 'september': 9, 'october': 10, 'november': 11, 'december': 12,
-      'apr': 4
-    };
     let orgverid = null;
     let currentDisabledButton = null;
 
@@ -38,7 +62,6 @@
     fetchOrgVerId().then(id => {
       $.get("{{ config('api.ema') }}" + '/1353810d1a39470bf97548c0999801d0/' + userid, function(response){ // GetEmployeeActive
         const employee = response.data[0];
-        console.log('Employee: ', employee);
         $('.btn-disabled[data-type="homebase"]').attr('data-positionhistoryid', employee.positionhistoryid || '');
         $('#employee').val(employee.fullname);
         if (employee.structuralworklocationid) {
@@ -61,7 +84,6 @@
           $.get("{{ config('api.ema') }}" + '/3dc0984f96abc8947f046c225c87e47e/' + orgverid + '/' + employee.worklocationid + '/0/' + employee.positionid)
             .done(function (homebaseResponse) {
               const homebasePosition = homebaseResponse.data[0];
-              console.log('Homebase Position:', homebasePosition);
               const getCategory = $.get("{{ config('api.ema') }}" + '/d707940521a9c64579d7c70d7bf5089b/' + homebasePosition.category + '/1');
               const getDocuments = $.get("{{ config('api.ema') }}" + '/adeed74755a2e3adb6589e6c96e656d2/0/' + employee.positionhistoryid);
 
@@ -122,32 +144,6 @@
                     }
                     const rawDate = homebaseDoc.docstartdate || homebaseDoc.startdate || '';
 
-                    function toISODate(input) {
-                      if (!input) return '';
-                      if (typeof input === 'number' || /^\d+$/.test(String(input))) {
-                        const d = new Date(Number(input));
-                        if (!isNaN(d)) return d.toISOString().slice(0, 10);
-                      }
-                      const s = String(input).trim();
-                      if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
-
-                      const m = s.toLowerCase().match(/(\d{1,2})\s+([a-z\u00C0-\u017F]+)\s+(\d{4})/);
-                      if (m) {
-                        const day = parseInt(m[1], 10);
-                        const monName = m[2];
-                        const year = parseInt(m[3], 10);
-                        const mon = months[monName] || parseInt(monName, 10);
-                        if (mon && !isNaN(day) && !isNaN(year)) {
-                          const mm = String(mon).padStart(2, '0');
-                          const dd = String(day).padStart(2, '0');
-                          return `${year}-${mm}-${dd}`;
-                        }
-                      }
-                      // fallback to Date parsing
-                      const d = new Date(s);
-                      if (!isNaN(d)) return d.toISOString().slice(0, 10);
-                      return '';
-                    }
                     $('#homebaseEvidanceDate').val(toISODate(rawDate));
                     $('#homebaseEvidanceDesc').val(homebaseDoc.docdesc || '');
                     if (homebaseDoc.docurl) {
@@ -181,7 +177,6 @@
           $('.structure-option-1').removeClass('d-none');
           $.get("{{ config('api.ema') }}" + '/dc7f49463e40fc35a72fc6b606afa206/2/' + employee.userid, function(structuralResponse){
             const structuralPosition = structuralResponse.data[0];
-            console.log('Structural Position:', structuralPosition);
             $('.btn-disabled[data-type="structural"]').attr('data-positionhistoryid', structuralPosition.positionhistoryid || '');
             const getStructuralCategory = $.get("{{ config('api.ema') }}" + '/d707940521a9c64579d7c70d7bf5089b/' + structuralPosition.category + '/1');
             const getStructuralDocuments = $.get("{{ config('api.ema') }}" + '/adeed74755a2e3adb6589e6c96e656d2/0/' + structuralPosition.positionhistoryid);
@@ -202,34 +197,6 @@
               $('#structuralPositionHistoryId').val(employee.stucturalpositionid || '');
               (function() {
                 const structuralRawDate = structuralPosition.positionhistorystartdate || '';
-
-                function toISODate(input) {
-                if (!input) return '';
-                if (typeof input === 'number' || /^\d+$/.test(String(input))) {
-                  const d = new Date(Number(input));
-                  if (!isNaN(d)) return d.toISOString().slice(0, 10);
-                }
-                const s = String(input).trim();
-                if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
-
-                const m = s.toLowerCase().match(/(\d{1,2})\s+([a-z\u00C0-\u017F]+)\s+(\d{4})/);
-                if (m) {
-                  const day = parseInt(m[1], 10);
-                  const monName = m[2];
-                  const year = parseInt(m[3], 10);
-                  const mon = months[monName] || parseInt(monName, 10);
-                  if (mon && !isNaN(day) && !isNaN(year)) {
-                  const mm = String(mon).padStart(2, '0');
-                  const dd = String(day).padStart(2, '0');
-                  return `${year}-${mm}-${dd}`;
-                  }
-                }
-
-                const d = new Date(s);
-                if (!isNaN(d)) return d.toISOString().slice(0, 10);
-                return '';
-                }
-
                 $('#structuralStartdate').val(toISODate(structuralRawDate));
               })();
 
@@ -277,36 +244,6 @@
                     $('#structuralEvidenceType').val(structuralDoc.docsubtypemappingid || '');
                   }
                   const rawDate = structuralDoc.docstartdate || structuralDoc.startdate || '';
-
-                  function toISODate(input) {
-                    if (!input) return '';
-                    // numeric timestamp
-                    if (typeof input === 'number' || /^\d+$/.test(String(input))) {
-                      const d = new Date(Number(input));
-                      if (!isNaN(d)) return d.toISOString().slice(0, 10);
-                    }
-                    const s = String(input).trim();
-                    // already ISO-ish
-                    if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
-
-                    const m = s.toLowerCase().match(/(\d{1,2})\s+([a-z\u00C0-\u017F]+)\s+(\d{4})/);
-                    if (m) {
-                      const day = parseInt(m[1], 10);
-                      const monName = m[2];
-                      const year = parseInt(m[3], 10);
-                      const mon = months[monName] || parseInt(monName, 10);
-                      if (mon && !isNaN(day) && !isNaN(year)) {
-                        const mm = String(mon).padStart(2, '0');
-                        const dd = String(day).padStart(2, '0');
-                        return `${year}-${mm}-${dd}`;
-                      }
-                    }
-
-                    // fallback to Date parsing
-                    const d = new Date(s);
-                    if (!isNaN(d)) return d.toISOString().slice(0, 10);
-                    return '';
-                  }
 
                   $('#structuralEvidanceDate').val(toISODate(rawDate));
                   $('#structuralEvidanceDesc').val(structuralDoc.docdesc || '');
@@ -446,7 +383,6 @@
             const delegationPosition = delegationResponse.data[0];
             const getDocuments = $.get("{{ config('api.ema') }}" + '/0cff7074847d7349d584a59d83be55f2/0/' + delegationPosition.id);
             const title = (delegationPosition.positiontypename || '') + (delegationPosition.positiontypeabbreviation ? ' - ' + delegationPosition.positiontypeabbreviation : '');
-            console.log('Delegation Doc: ', getDocuments);
 
             $('#disabledDelegation').attr('data-delegation-id', delegationPosition.id || '');
             $('#delegationPositionType').append(new Option(title, delegationPosition.delegationtypeid || '', true, true)).trigger('change');
@@ -493,79 +429,55 @@
               }
             })();
             $.when(getDocuments).done(function (delegationDocumentResponse) {
-                const delegationDoc = delegationDocumentResponse[0].data;
-                $('#delegationDocuments').empty();
-                delegationDoc.forEach(homebaseDoc => {
-                  const docData = encodeURIComponent(JSON.stringify(homebaseDoc));
-                  $('#delegationDocId').val(delegationDoc.docid || '');
-                  $('#delegationDocuments').append(`
-                    <div class="card me-2 mb-2 position-relative" style="width: 12rem;">
-                      <div class="card-body">
-                        <h6 class="card-title mb-2">
-                          <a href="${homebaseDoc.docurl}" class="text-decoration-none text-primary" data-fancybox>
-                            ${homebaseDoc.doctypename || 'Evidence Document'}
-                          </a>
-                        </h6>
-                        <div class="mt-2 text-end">
-                          <button type="button" class="btn btn-sm btn-warning edit-delegation-evidence"
-                            data-doc="${docData}">
-                            <i class="fa fa-edit"></i>
-                          </button>
-                        </div>
+              const delegationDocs = delegationDocumentResponse.data;
+              $('#delegationDocuments').empty();
+              delegationDocs.forEach(delegationDoc => {
+                const docData = encodeURIComponent(JSON.stringify(delegationDoc));
+                $('#delegationDocId').val(delegationDoc.docid || '');
+                $('#delegationDocuments').append(`
+                  <div class="card me-2 mb-2 position-relative" style="width: 12rem;">
+                    <div class="card-body">
+                      <h6 class="card-title mb-2">
+                        <a href="${delegationDoc.docurl}" class="text-decoration-none text-primary" data-fancybox>
+                          ${delegationDoc.doctypename || 'Evidence Document'}
+                        </a>
+                      </h6>
+                      <div class="mt-2 text-end">
+                        <button type="button" class="btn btn-sm btn-warning edit-delegation-evidence"
+                          data-doc="${docData}">
+                          <i class="fa fa-edit"></i>
+                        </button>
                       </div>
                     </div>
-                  `);
-                });
-
-                $(document).on('click', '.edit-delegation-evidence', function (e) {
-                  e.preventDefault();
-                  e.stopPropagation();
-
-                  try {
-                    const delegationDoc = JSON.parse(decodeURIComponent($(this).attr('data-doc')));
-
-                    $('.title-delegation').text(`{{ lang('Edit Delegation Evidence')}}`);
-                    $('#delegationEvidanceTitle').val(delegationDoc.docname || '');
-                    $('#delegationEvidanceNumber').val(delegationDoc.docnumber || '');
-                    const rawDate = delegationDoc.docstartdate  ||'';
-
-                    function toISODate(input) {
-                      if (!input) return '';
-                      if (typeof input === 'number' || /^\d+$/.test(String(input))) {
-                        const d = new Date(Number(input));
-                        if (!isNaN(d)) return d.toISOString().slice(0, 10);
-                      }
-                      const s = String(input).trim();
-                      if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
-
-                      const m = s.toLowerCase().match(/(\d{1,2})\s+([a-z\u00C0-\u017F]+)\s+(\d{4})/);
-                      if (m) {
-                        const day = parseInt(m[1], 10);
-                        const monName = m[2];
-                        const year = parseInt(m[3], 10);
-                        const mon = months[monName] || parseInt(monName, 10);
-                        if (mon && !isNaN(day) && !isNaN(year)) {
-                          const mm = String(mon).padStart(2, '0');
-                          const dd = String(day).padStart(2, '0');
-                          return `${year}-${mm}-${dd}`;
-                        }
-                      }
-                      const d = new Date(s);
-                      if (!isNaN(d)) return d.toISOString().slice(0, 10);
-                      return '';
-                    }
-                    $('#delegationEvidanceDate').val(toISODate(rawDate));
-                    $('#delegationEvidanceDesc').val(delegationDoc.docdesc || '');
-                    new bootstrap.Modal(document.getElementById('delegationEvidenceModal')).show();
-                  } catch (err) {
-                    console.error('Failed to open edit modal', err);
-                  }
-                });
-              }).fail(function () {
-                console.error('Failed to fetch category or documents');
-              }).always(function () {
-                hideLoading();
+                  </div>
+                `);
               });
+
+              $(document).on('click', '.edit-delegation-evidence', function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+
+                try {
+                  const delegationDoc = JSON.parse(decodeURIComponent($(this).attr('data-doc')));
+                  console.log(delegationDoc);
+
+
+                  $('.title-delegation').text(`{{ lang('Edit Delegation Evidence')}}`);
+                  $('#delegationEvidanceTitle').val(delegationDoc.docname || '');
+                  $('#delegationEvidanceNumber').val(delegationDoc.docnumber || '');
+                  const rawDate = delegationDoc.docstartdate  ||'';
+                  $('#delegationEvidanceDate').val(toISODate(rawDate));
+                  $('#delegationEvidanceDesc').val(delegationDoc.docdesc || '');
+                  new bootstrap.Modal(document.getElementById('delegationEvidanceModal')).show();
+                } catch (err) {
+                  console.error('Failed to open edit modal', err);
+                }
+              });
+            }).fail(function () {
+              console.error('Failed to fetch category or documents');
+            }).always(function () {
+              hideLoading();
+            });
           } else {
             hideLoading();
             $('.delegation-option-2').removeClass('d-none');
