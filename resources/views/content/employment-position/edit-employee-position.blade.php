@@ -478,7 +478,7 @@
               </div>
               <div class="mb-3">
                 <label class="form-label">{{ lang('Evidence Description') }}</label>
-                <textarea class="form-control" name="desc" id="delegationEvidanceDesc"></textarea>
+                <textarea class="form-control" name="desc" id="delegationEvidanceDesc" oninput="this.value = this.value.toUpperCase()"></textarea>
               </div>
             </div>
           </div>
