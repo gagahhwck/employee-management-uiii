@@ -444,9 +444,9 @@
         $.get("{{ config('api.ema') }}" + '/2200e114e171737b3588a912a77db23d/0/' + employee.userid + '/1', function(delegationResponse){
           if (delegationResponse.data.length > 0) {
             const delegationPosition = delegationResponse.data[0];
-            const getDocuments = $.get("{{ config('api.ema') }}" + '/0cff7074847d7349d584a59d83be55f2/0/' + delegationPosition.id + '/' + employee.userid);
+            const getDocuments = $.get("{{ config('api.ema') }}" + '/0cff7074847d7349d584a59d83be55f2/0/' + delegationPosition.id);
             const title = (delegationPosition.positiontypename || '') + (delegationPosition.positiontypeabbreviation ? ' - ' + delegationPosition.positiontypeabbreviation : '');
-            console.log('Delegation: ', delegationPosition);
+            console.log('Delegation Doc: ', getDocuments);
 
             $('#disabledDelegation').attr('data-delegation-id', delegationPosition.id || '');
             $('#delegationPositionType').append(new Option(title, delegationPosition.delegationtypeid || '', true, true)).trigger('change');
