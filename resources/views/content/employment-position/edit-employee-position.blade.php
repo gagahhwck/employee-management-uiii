@@ -304,6 +304,9 @@
                 <label class="form-label align-content-center">{{ lang('Evidence Upload') }}</label>
                 <button class="btn btn-sm btn-success" id="evidance-delegation-btn" data-bs-toggle="modal" data-bs-target="#delegationEvidanceModal" type="button">{{ lang('Add File') }}</button>
               </div>
+              <div class="mb-3">
+                <div class="d-flex" id="delegationDocuments"></div>
+              </div>
               <div class="justify-content-center input-group">
                 <button class="btn btn-sm btn-success" type="submit">{{ lang('Save') }}</button>
                 <button class="btn btn-sm btn-danger" id="disabledDelegation" type="button">{{ lang('Disabled Position') }}</button>
@@ -436,6 +439,57 @@
       </div>
   </div>
 </div>
+
+{{-- DELEGATION EVIDANCE MODAL --}}
+<div class="modal fade" id="delegationEvidanceModal" data-bs-backdrop="static" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-xl">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title title-delegation">{{ lang('Add Delegation Evidance') }}</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form id="formDelegationEvidence" method="post">
+          @csrf
+          <input type="hidden" name="docid" id="delegationDocId">
+          <input type="hidden" name="employeeidentitynumber" class="employeeIdentify">
+          <input type="hidden" name="delegationhistoryid" id="delegationHistoryId">
+          <div class="modal-body">
+            <div class="row">
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label class="form-label">{{ lang('Evidence Title') }} <span class="text-danger">*</span></label>
+                  <input class="form-control" type="text" name="name" id="delegationEvidanceTitle" placeholder="{{ lang('Evidence TITLE') }}" oninput="this.value = this.value.toUpperCase()">
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">{{ lang('Evidence Number') }} <span class="text-danger">*</span></label>
+                  <input class="form-control" type="text" name="letternumber" id="delegationEvidanceNumber" placeholder="{{ lang('Evidence NUMBER') }}" oninput="this.value = this.value.toUpperCase()">
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label class="form-label">{{ lang('Evidence Date') }} <span class="text-danger">*</span></label>
+                  <input class="form-control" type="date" name="startdate" id="delegationEvidanceDate">
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">{{ lang('Evidence') }} <span class="text-danger">*</span></label>
+                  <input class="form-control" type="file" name="url" id="delegationEvidanceFile">
+                </div>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">{{ lang('Evidence Description') }} <span class="text-danger">*</span></label>
+                <textarea class="form-control" name="desc" id="delegationEvidanceDesc"></textarea>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-primary" type="submit">{{ lang('Submit') }}</button>
+            <button type="button" class="btn btn-outline-dark" data-bs-dismiss="modal" aria-label="Close">{{ lang('Close') }}</button>
+          </div>
+        </form>
+      </div>
+  </div>
+</div>
+{{-- END OF MODAL --}}
 
 {{-- MODAL DISABLED POSITION --}}
 <div class="modal fade" id="disabledPositionModal" data-bs-backdrop="static" tabindex="-1" aria-hidden="true">

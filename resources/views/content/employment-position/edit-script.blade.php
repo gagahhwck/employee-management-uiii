@@ -444,9 +444,9 @@
         $.get("{{ config('api.ema') }}" + '/2200e114e171737b3588a912a77db23d/0/' + employee.userid + '/1', function(delegationResponse){
           if (delegationResponse.data.length > 0) {
             const delegationPosition = delegationResponse.data[0];
-            console.log('Delegation Position:', delegationPosition);
-            $('#disabledDelegation').attr('data-delegation-id', delegationPosition.id || '');
+            const getDocuments = $.get("{{ config('api.ema') }}" + '/0cff7074847d7349d584a59d83be55f2/0/' + delegationPosition.id + '/' + employee.userid);
             const title = (delegationPosition.positiontypename || '') + (delegationPosition.positiontypeabbreviation ? ' - ' + delegationPosition.positiontypeabbreviation : '');
+            $('#disabledDelegation').attr('data-delegation-id', delegationPosition.id || '');
             $('#delegationPositionType').append(new Option(title, delegationPosition.delegationtypeid || '', true, true)).trigger('change');
             $('#delegationPositionCategory').append(new Option(delegationPosition.positioncategoryname || '', delegationPosition.positioncategoryid || '', true, true)).trigger('change');
             $('#delegationPosition').append(new Option(delegationPosition.positionname || '', delegationPosition.positionid || '', true, true)).trigger('change');
@@ -489,6 +489,80 @@
                 $input.val('');
               }
             })();
+            $.when(getDocuments).done(function (delegationDocumentResponse) {
+                const delegationDoc = delegationDocumentResponse[0].data;
+                $('#delegationDocuments').empty();
+                delegationDoc.forEach(homebaseDoc => {
+                  const docData = encodeURIComponent(JSON.stringify(homebaseDoc));
+                  $('#delegationDocId').val(delegationDoc.docid || '');
+                  $('#delegationDocuments').append(`
+                    <div class="card me-2 mb-2 position-relative" style="width: 12rem;">
+                      <div class="card-body">
+                        <h6 class="card-title mb-2">
+                          <a href="${homebaseDoc.docurl}" class="text-decoration-none text-primary" data-fancybox>
+                            ${homebaseDoc.doctypename || 'Evidence Document'}
+                          </a>
+                        </h6>
+                        <div class="mt-2 text-end">
+                          <button type="button" class="btn btn-sm btn-warning edit-delegation-evidence"
+                            data-doc="${docData}">
+                            <i class="fa fa-edit"></i>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  `);
+                });
+
+                $(document).on('click', '.edit-delegation-evidence', function (e) {
+                  e.preventDefault();
+                  e.stopPropagation();
+
+                  try {
+                    const delegationDoc = JSON.parse(decodeURIComponent($(this).attr('data-doc')));
+
+                    $('.title-delegation').text(`{{ lang('Edit Delegation Evidence')}}`);
+                    $('#delegationEvidanceTitle').val(delegationDoc.docname || '');
+                    $('#delegationEvidanceNumber').val(delegationDoc.docnumber || '');
+                    const rawDate = delegationDoc.docstartdate  ||'';
+
+                    function toISODate(input) {
+                      if (!input) return '';
+                      if (typeof input === 'number' || /^\d+$/.test(String(input))) {
+                        const d = new Date(Number(input));
+                        if (!isNaN(d)) return d.toISOString().slice(0, 10);
+                      }
+                      const s = String(input).trim();
+                      if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+
+                      const m = s.toLowerCase().match(/(\d{1,2})\s+([a-z\u00C0-\u017F]+)\s+(\d{4})/);
+                      if (m) {
+                        const day = parseInt(m[1], 10);
+                        const monName = m[2];
+                        const year = parseInt(m[3], 10);
+                        const mon = months[monName] || parseInt(monName, 10);
+                        if (mon && !isNaN(day) && !isNaN(year)) {
+                          const mm = String(mon).padStart(2, '0');
+                          const dd = String(day).padStart(2, '0');
+                          return `${year}-${mm}-${dd}`;
+                        }
+                      }
+                      const d = new Date(s);
+                      if (!isNaN(d)) return d.toISOString().slice(0, 10);
+                      return '';
+                    }
+                    $('#delegationEvidanceDate').val(toISODate(rawDate));
+                    $('#delegationEvidanceDesc').val(delegationDoc.docdesc || '');
+                    new bootstrap.Modal(document.getElementById('delegationEvidenceModal')).show();
+                  } catch (err) {
+                    console.error('Failed to open edit modal', err);
+                  }
+                });
+              }).fail(function () {
+                console.error('Failed to fetch category or documents');
+              }).always(function () {
+                hideLoading();
+              });
           } else {
             hideLoading();
             $('.delegation-option-2').removeClass('d-none');
@@ -1072,7 +1146,6 @@
               });
 
           } else {
-            // Kalau EDIT, langsung tampilkan sukses
             hideLoading();
             Swal.fire({
               icon: 'success',
@@ -1102,10 +1175,8 @@
       const docid = $('#structuralDocId').val();
       const positionhistoryid = $('#structuralPositionHistoryId').val();
 
-      // Tentukan mode: create / edit
       const isEdit = !!docid;
 
-      // Tentukan endpoint utama
       const url = "{{ config('api.ema') }}" + (isEdit ? '/29dad9d8030be5ebc6fadede80457fb6' : '/1706a7aaeeacd72074f364243a271dd9');
 
       $.ajax({
@@ -1148,6 +1219,74 @@
               icon: 'success',
               title: '{{ lang("Success") }}',
               text: res.message || '{{ lang("Structural evidence updated successfully.") }}',
+              confirmButtonText: '{{ lang("OK") }}'
+            }).then(() => location.reload());
+          }
+        },
+        error: function (res) {
+          hideLoading();
+          console.error(res);
+          Swal.fire({
+            icon: 'error',
+            title: '{{ lang("Error") }}',
+            text: res.responseJSON?.message || res.message || 'An error occurred while saving structural evidence.'
+          });
+        }
+      });
+    });
+
+    $('#formDelegationEvidence').on('submit', function (e) {
+      e.preventDefault();
+      showLoading();
+
+      const formData = new FormData(this);
+      const docid = $('#delegationDocId').val();
+      const delegationid = $('#delegationHistoryId').val();
+
+      const isEdit = !!docid;
+
+      const url = "{{ config('api.ema') }}" + (isEdit ? '/29dad9d8030be5ebc6fadede80457fb6' : '/e59c590b94400a3e35d13a35fcce58af');
+
+      $.ajax({
+        url: url,
+        type: 'POST',
+        data: formData,
+        processData: false,
+        contentType: false,
+        success: function (res) {
+          if (!isEdit) {
+            const mappingPayload = {
+              docid: res.docid,
+              delegationhistoryid: delegationid
+            };
+
+            $.post("{{ config('api.ema') }}" + '/99f411b3f19e6f880849cccea0536150', mappingPayload)
+              .done(function (resp) {
+                hideLoading();
+                Swal.fire({
+                  icon: 'success',
+                  title: '{{ lang("Success") }}',
+                  text: resp.message || '{{ lang("Delegation evidence added successfully.") }}',
+                  confirmButtonText: '{{ lang("OK") }}'
+                }).then(() => location.reload());
+              })
+              .fail(function (err) {
+                hideLoading();
+                console.error(err);
+                Swal.fire({
+                  icon: 'error',
+                  title: '{{ lang("Error") }}',
+                  text: err.responseJSON?.message || 'Error mapping document to position history.'
+                });
+              });
+
+          } else {
+            // Kalau EDIT, langsung tampilkan sukses
+            hideLoading();
+            Swal.fire({
+              icon: 'success',
+              title: '{{ lang("Success") }}',
+              text: res.message || '{{ lang("Delegation evidence updated successfully.") }}',
               confirmButtonText: '{{ lang("OK") }}'
             }).then(() => location.reload());
           }
