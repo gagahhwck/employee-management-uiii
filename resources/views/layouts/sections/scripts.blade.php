@@ -59,6 +59,7 @@
       'july': 7, 'august': 8, 'september': 9, 'october': 10, 'november': 11, 'december': 12,
       'apr': 4
     };
+
     $.ajaxSetup({
         headers: {
             'key': apiKey,
@@ -149,6 +150,12 @@
                 return data.text;
             }
         };
+    }
+
+    function toDateInputFormat(datetime) {
+      if (!datetime) return '';
+      // Ambil hanya 10 karakter pertama (yyyy-mm-dd)
+      return datetime.toString().slice(0, 10);
     }
 
     function buttons(title, columns = [], className) {
