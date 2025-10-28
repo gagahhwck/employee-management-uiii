@@ -136,6 +136,8 @@
       <div class="modal-body">
         <form id="formEmployeeStatus">
           @csrf
+          <input type="hidden" name="employmentstatushistoryid" id="employmentStatusHistoryId">
+          <input type="hidden" name="employeeidentitynumber" id="employeeIdentityNumber">
           <div class="card">
             <div class="card-body">
               <div class="mb-3">
@@ -144,25 +146,25 @@
               </div>
               <div class="mb-3">
                 <label class="form-label">{{ lang('Employee Classification Details') }}<span class="text-danger">*</span></label>
-                <select name="" id="employeeClassification" class="form-select"></select>
+                <select name="employmentcategoryid" id="employeeClassification" class="form-select"></select>
               </div>
               <div class="mb-3">
                 <label class="form-label">{{ lang('Employee Status') }}<span class="text-danger">*</span></label>
-                <select name="" id="employeeStatus" class="form-select"></select>
+                <select name="employmentstatusid" id="employeeStatus" class="form-select"></select>
               </div>
               <div class="d-flex row mb-3">
                 <div class="col-md-4">
                   <label class="form-label">{{ lang('NRP') }}<span class="text-danger">*</span></label>
-                  <input type="text" class="form-control" name="nrp" id="employeeIdentifyNumber"/>
+                  <input type="text" class="form-control" name="employeeidentifynumber" id="employeeIdentifyNumber"/>
                   <small class="nrp-availablity"></small>
                 </div>
                 <div class="col-md-4">
                   <label class="form-label">{{ lang('Civil Servant NIP') }}</label>
-                  <input type="text" class="form-control" name="" id="employeeCivilServantNIP"/>
+                  <input type="text" class="form-control" name="civilservantnumber" id="employeeCivilServantNIP"/>
                 </div>
                 <div class="col-md-4">
                   <label class="form-label">{{ lang('NITK') }}</label>
-                  <input type="text" class="form-control" name="nitk" id="employeeNITK"/>
+                  <input type="text" class="form-control" name="instidentitynumber" id="employeeNITK"/>
                 </div>
               </div>
               <div class="border border-dark border-width-2 rounded-3 p-2 mb-3">
@@ -201,11 +203,11 @@
               <div class="d-flex row mb-3">
                 <div class="col-md-6">
                   <label class="form-label">{{ lang('Work Start Date') }}<span class="text-danger">*</span></label>
-                  <input type="date" class="form-control" name="" id="startDateStatus"/>
+                  <input type="date" class="form-control" name="startdate" id="startDateStatus"/>
                 </div>
                 <div class="col-md-6">
                   <label class="form-label">{{ lang('Work End Date') }}</label>
-                  <input type="date" class="form-control" name="" id="endDateStatus"/>
+                  <input type="date" class="form-control" name="enddate" id="endDateStatus"/>
                 </div>
               </div>
               <div class="approval-area d-flex row mb-4">

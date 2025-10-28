@@ -88,6 +88,7 @@
         $('#employeeClassification').append(new Option(classificationData.employmentstatusname, classificationData.employmentstatusid, true, true)).trigger('change');
         $('#employeeStatus').append(new Option(classificationData.employmentcategoryname, classificationData.employmentcategoryid, true, true)).trigger('change');
         $('#employeeIdentifyNumber').val(classificationData.employeeidentifynumber).attr('readonly', true);
+        $('#employeeIdentityNumber').val(classificationData.employeeidentitynumber);
         $('#workStartDate').val(classificationData.startdate);
         $('#employeeCivilServantNIP').val(classificationData.civilservantnumber);
         $('#instidentitynumber').val(classificationData.instidentitynumber);
