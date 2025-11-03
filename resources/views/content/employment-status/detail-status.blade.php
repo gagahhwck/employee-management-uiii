@@ -132,7 +132,6 @@
         <h5 class="modal-title step-title">{{ lang('Add Employee Classification Details') }}</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
       </div>
-
       <div class="modal-body">
         <form id="formEmployeeStatus">
           @csrf

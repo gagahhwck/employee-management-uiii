@@ -386,7 +386,23 @@
 
       $(document).off('click', `#${btnId}`).on('click', `#${btnId}`, function () {
         if (selector === '#classificationDetails') {
-          console.log('Add Classification button clicked');
+          showLoading();
+          $.ajax({
+            url: "{{ config('api.ema') }}" + '/d07209edfe3cc7eff70dee0985469658/' + employeeIdentity + '/0/1', // GetEmploymentStatusHistory
+            type: 'get',
+            success: function(res){
+              console.log(res);
+              $('#employeeName').val(res.data[0].fullname);
+              $('#employeeIdentityNumber').val(res.data[0].employeeidentitynumber);
+              hideLoading();
+              $('#employeeStatusModal').modal('show');
+            },
+            error: function(err){
+              console.log(err);
+              $('#employeeStatusModal').modal('show');
+            }
+          })
+          $('#employeeStatusModal').modal('show');
         } else if (selector === '#academicPositions') {
           console.log('Add Academic Position button clicked');
         } else if (selector === '#functionalPositions') {
@@ -429,6 +445,140 @@
           };
         })
       }));
+    });
+
+    $(document).on('submit', '#formEmployeeStatus', async function (e) {
+      e.preventDefault();
+
+      const form = $(this);
+      const formData = new FormData(this);
+      const employeeIdentityNumber = $('#employeeIdentityNumber').val();
+
+      try {
+        // Ambil status aktif dulu
+        const getStatusRes = await $.ajax({
+          url: "{{ config('api.ema') }}" + '/d07209edfe3cc7eff70dee0985469658/' +  employeeIdentityNumber + '/0/1', // GetEmploymentStatusHistory
+          type: 'GET',
+        });
+
+        const activeHistoryId = getStatusRes?.data?.employmentstatushistoryid || null;
+        let newHistoryId = null;
+        let newDocId = null;
+
+        console.log(activeHistoryId);
+
+
+        // Create Employment Status History
+        const createHistoryRes = await $.ajax({
+          url: "{{ url('/api/CreateEmploymentStatusHistory') }}",
+          type: 'POST',
+          data: formData,
+          contentType: false,
+          processData: false,
+        });
+
+        newHistoryId = createHistoryRes?.data?.employmentstatushistoryid;
+
+        // Upload dokumen evidence (opsional)
+        const hasEvidence = $('#evidenceUpload').get(0).files.length > 0;
+
+        if (hasEvidence) {
+          const evidenceForm = new FormData();
+          evidenceForm.append('file', $('#evidenceUpload').get(0).files[0]);
+          evidenceForm.append('title', $('#evidenceTitle').val());
+          evidenceForm.append('number', $('#evidenceNumber').val());
+          evidenceForm.append('type', $('#evidenceType').val());
+          evidenceForm.append('date', $('#evidenceDate').val());
+          evidenceForm.append('description', $('#evidenceDescription').val());
+          evidenceForm.append('employmentstatushistoryid', newHistoryId);
+
+          // CreateHumanresourceDocumentEmploymentStatusHistory
+          const createDocRes = await $.ajax({
+            url: "{{ url('/api/CreateHumanresourceDocumentEmploymentStatusHistory') }}",
+            type: 'POST',
+            data: evidenceForm,
+            contentType: false,
+            processData: false,
+            headers: {
+              'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+            }
+          });
+
+          newDocId = createDocRes?.data?.docid;
+
+          // CreateEmploymentStatusDocument
+          if (newDocId) {
+            await $.ajax({
+              url: "{{ url('/api/CreateEmploymentStatusDocument') }}",
+              type: 'POST',
+              data: {
+                employmentstatushistoryid: newHistoryId,
+                docid: newDocId,
+              },
+            });
+          }
+        }
+
+        const isAdmin = true;
+        if (isAdmin) {
+          await $.ajax({
+            url: "{{ url('/api/UpdateEmploymentStatusHistoryApproval') }}",
+            type: 'POST',
+            data: {
+              employmentstatushistoryid: newHistoryId,
+              statusapproval: $('#statusApproval').val(),
+              statusactive: $('#statusActive').val(),
+            },
+            headers: {
+              'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+            }
+          });
+        }
+
+        // UpdateEmployeeLecturerCode (opsional)
+        const employeeType = $('#employeeClassification').val();
+        if (employeeType === 'lecturer') {
+          await $.ajax({
+            url: "{{ url('/api/UpdateEmployeeLecturerCode') }}",
+            type: 'POST',
+            data: { employmentstatushistoryid: newHistoryId },
+            headers: {
+              'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+            }
+          });
+        }
+
+        // Setelah semua sukses, baru nonaktifkan status lama
+        if (activeHistoryId) {
+          await $.ajax({
+            url: "{{ url('/api/UpdateEmploymentStatusHistoryNonActive') }}",
+            type: 'POST',
+            data: { employmentstatushistoryid: activeHistoryId },
+            headers: {
+              'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+            }
+          });
+        }
+
+        // Notifikasi sukses
+        Swal.fire({
+          icon: 'success',
+          title: "{{ lang('Success') }}",
+          text: "{{ lang('Employment status has been saved successfully!') }}",
+        });
+
+        // Tutup modal & reload data
+        $('#yourModalId').modal('hide');
+        if (typeof reloadEmployeeStatusTable === 'function') reloadEmployeeStatusTable();
+
+      } catch (error) {
+        console.error('Error during employment status process:', error);
+        Swal.fire({
+          icon: 'error',
+          title: "{{ lang('Error') }}",
+          text: "{{ lang('Something went wrong. Please try again.') }}",
+        });
+      }
     });
 
   });
