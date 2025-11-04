@@ -4,9 +4,9 @@
     'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
   ];
 
-  let dt_classification;
 
   $(document).ready(function() {
+    let dt_classification;
     let employeeIdentity = @json($employeeidentitynumber);
 
     function showLoading() {
