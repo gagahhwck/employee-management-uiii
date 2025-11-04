@@ -603,7 +603,7 @@
     async function updateEmploymentStatus() {
       try {
         const empHistoryId = $('#employmentStatusHistoryId').val();
-        const docId = $('#docId').val();  // Dapatkan docId yang sudah ada
+        const docId = $('#docStatusId').val();  // Dapatkan docId yang sudah ada
 
         // 1️⃣ Update status kepegawaian
         const formData = new FormData(document.getElementById('formEmployeeStatus'));
