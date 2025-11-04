@@ -601,6 +601,8 @@
 
       } catch (err) {
         console.error(err);
+        hideLoading();
+        $('#employeeStatusModal').modal('show');
         toastr.error('Failed to save employment status');
       }
     }
@@ -684,6 +686,8 @@
 
       } catch (err) {
         console.error(err);
+        hideLoading();
+        $('#employeeStatusModal').modal('show');
         toastr.error('Failed to update employment status');
       }
     }
