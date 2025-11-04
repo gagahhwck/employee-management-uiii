@@ -75,7 +75,7 @@
     }
 
     function renderEmploymentStatusHistories(classification) {
-      dt_classification = initDataTable('#classificationDetails', classification);
+      dt_classification = initDataTable('#classificationDetails', classification || []);
     }
 
     $(document).on('click', '.btn-classification-detail', function(){
@@ -380,7 +380,11 @@
         });
       } else {
         table = $(selector).DataTable();
-        table.clear().rows.add(data).draw();
+        table.clear();
+        if (Array.isArray(data) && data.length) {
+            table.rows.add(data);
+        }
+        table.draw();
       }
 
       $(document).off('click', `#${btnId}`).on('click', `#${btnId}`, function () {
