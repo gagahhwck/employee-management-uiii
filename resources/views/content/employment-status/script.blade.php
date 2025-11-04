@@ -676,7 +676,7 @@
         // 5️⃣ Tutup modal dan reload tabel
         $('#employeeStatusModal').modal('hide');
         toastr.success('Employment status updated successfully');
-        dt_classification.ajax.reload();  // Reload tabel setelah update
+        dt_classification.ajax.reload();
 
       } catch (err) {
         console.error(err);
