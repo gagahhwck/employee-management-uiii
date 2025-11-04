@@ -512,7 +512,8 @@
       e.preventDefault();
 
       const formMode = $('#formModeStatus').val(); // 'add' atau 'edit'
-
+      $('#employeeStatusModal').modal('hide');
+      showLoading();
       if (formMode === 'add') {
         storeEmploymentStatus();
       } else {
@@ -594,7 +595,7 @@
         }
 
         // 6️⃣ Tutup modal & reload data
-        $('#employeeStatusModal').modal('hide');
+        hideLoading();
         toastr.success('Employment status added successfully');
         location.reload();
 
@@ -676,8 +677,8 @@
           docid: docRes.docid
         });
 
-        // 5️⃣ Tutup modal dan reload tabel
-        $('#employeeStatusModal').modal('hide');
+        // 5️⃣ Tutup modal & reload data
+        hideLoading();
         toastr.success('Employment status updated successfully');
         location.reload();
 
