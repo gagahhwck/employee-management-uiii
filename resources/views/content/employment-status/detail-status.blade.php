@@ -125,7 +125,7 @@
 </div>
 
 <!-- CLASSIFICATION MODALS -->
-<div class="modal fade" id="employeeStatusModal" tabindex="-1" aria-hidden="true">
+<div class="modal fade" id="employeeStatusModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false" aria-hidden="true">
   <div class="modal-dialog modal-lg modal-dialog-centered">
     <div class="modal-content">
       <div class="modal-header">
@@ -137,6 +137,8 @@
           @csrf
           <input type="hidden" name="employmentstatushistoryid" id="employmentStatusHistoryId">
           <input type="hidden" name="employeeidentitynumber" id="employeeIdentityNumber">
+          <input type="hidden" name="docid" id="docId">
+          <input type="hidden" id="formModeStatus">
           <div class="card">
             <div class="card-body">
               <div class="mb-3">
@@ -144,12 +146,12 @@
                 <input type="text" class="form-control" name="employeename" id="employeeName" readonly>
               </div>
               <div class="mb-3">
-                <label class="form-label">{{ lang('Employee Classification Details') }}<span class="text-danger">*</span></label>
-                <select name="employmentcategoryid" id="employeeClassification" class="form-select"></select>
+                <label class="form-label">{{ lang('Employee Classification Details') }} <span class="text-danger">*</span></label>
+                <select name="employmentstatusid" id="employeeClassification" class="form-select"></select>
               </div>
               <div class="mb-3">
-                <label class="form-label">{{ lang('Employee Status') }}<span class="text-danger">*</span></label>
-                <select name="employmentstatusid" id="employeeStatus" class="form-select"></select>
+                <label class="form-label">{{ lang('Employee Status') }} <span class="text-danger">*</span></label>
+                <select name="employmentcategoryid" id="employeeStatus" class="form-select"></select>
               </div>
               <div class="d-flex row mb-3">
                 <div class="col-md-4">
@@ -158,7 +160,7 @@
                   <small class="nrp-availablity"></small>
                 </div>
                 <div class="col-md-4">
-                  <label class="form-label">{{ lang('Civil Servant NIP') }}</label>
+                  <label class="form-label civil-servant-nip">{{ lang('Civil Servant NIP') }}</label>
                   <input type="text" class="form-control" name="civilservantnumber" id="employeeCivilServantNIP"/>
                 </div>
                 <div class="col-md-4">
@@ -171,11 +173,11 @@
                 <div class="d-flex row">
                   <div class="col-md-6 mb-3">
                     <label class="form-label">{{ lang('Evidence Title') }}<span class="text-danger">*</span></label>
-                    <input type="text" class="form-control" name="" id="evidenceTitle"/>
+                    <input type="text" class="form-control" name="name" id="evidenceTitle"/>
                   </div>
                   <div class="col-md-6 mb-3">
                     <label class="form-label">{{ lang('Evidence Number') }}<span class="text-danger">*</span></label>
-                    <input type="text" class="form-control" name="" id="evidenceNumber"/>
+                    <input type="text" class="form-control" name="letternumber" id="evidenceNumber"/>
                   </div>
                   <div class="col-md-6 mb-3">
                     <label class="form-label">{{ lang('Evidence Type') }}<span class="text-danger">*</span></label>
@@ -183,17 +185,16 @@
                   </div>
                   <div class="col-md-6 mb-3">
                     <label class="form-label">{{ lang('Evidence Date') }}<span class="text-danger">*</span></label>
-                    <input type="date" class="form-control" name="" id="evidenceDate" />
+                    <input type="date" class="form-control" name="startdate" id="evidenceDate" />
                   </div>
                   <div class="col-md-6 mb-3">
                     <label class="form-label">{{ lang('Evidence Description') }}<span class="text-danger">*</span></label>
-                    <input type="text" class="form-control" name="" id="evidenceDescription"/>
+                    <input type="text" class="form-control" name="desc" id="evidenceDescription"/>
                   </div>
                   <div class="col-md-6 mb-3">
                     <label class="form-label">{{ lang('Upload Evidence') }}<span class="text-danger">*</span></label>
                     <div class="input-group">
-                      <input type="file" class="form-control" name="" id="evidenceUpload"/>
-                      <a class="btn btn-primary d-none" id="evidenceFile" href="" data-fancybox><i class="fa-solid fa-file"></i></a>
+                      <input type="file" class="form-control" name="url" id="evidenceUpload"/>
                     </div>
                     <small class="text-muted">{{ lang('Supported file types: .pdf Max: 2MB') }}</small>
                   </div>
@@ -220,7 +221,7 @@
                 </div>
                 <div class="col-md-6">
                   <label class="form-label">{{ lang('Active Status') }}</label>
-                  <select class="form-select" name="" id="statusActive">
+                  <select class="form-select" name="activestatus" id="statusActive">
                     <option value="">{{ lang('Select') }}</option>
                     <option value="1">{{ lang('Active') }}</option>
                     <option value="0">{{ lang('Not Active') }}</option>
@@ -234,15 +235,15 @@
                 <div class="d-flex row">
                   <div class="col-md-6">
                     <label class="form-label">{{ lang('Approved Date') }}</label>
-                    <p class="statusApproveDate"></p>
+                    <p id="statusApproveDate"></p>
                   </div>
                   <div class="col-md-6">
                     <label class="form-label">{{ lang('Approval/Rejected By') }}</label>
-                    <p class="statusApprovalBy"></p>
+                    <p id="statusApprovalBy"></p>
                   </div>
                   <div class="col-md-6">
                     <label class="form-label">{{ lang('Notes') }}</label>
-                    <p class="statusNotes"></p>
+                    <p id="statusNotes"></p>
                   </div>
                 </div>
               </div>
