@@ -479,7 +479,7 @@
         $('.civil-servant-nip').html(`{{ lang('Civil Servant NIP') }} <span class="text-danger">*</span>`).attr('required', true);
       } else {
         $('.civil-servant-nip').html(`{{ lang('Civil Servant NIP') }}`).removeAttr('required');
-        $('.civil-servant-nip').val('');
+        $('#employeeCivilServantNIP').val('');
       }
     });
 
