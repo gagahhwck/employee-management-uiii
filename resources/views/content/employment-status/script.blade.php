@@ -257,15 +257,11 @@
 
     function initDataTable(selector, data) {
       const defaultOrderMap = {
-        '#classificationDetails': [[0, 'desc']],
+        '#classificationDetails': [[6, 'asc']],
       };
 
       const columnMap = {
         '#classificationDetails': [
-          {
-            data: 'employmentstatushistoryid',
-            visible: false
-          },
           { data: null, title: 'No', width: '5%', render: function (data, type, row, meta) {
               return meta.row + 1;
             }
@@ -308,12 +304,12 @@
             }
           },
           {
-            data: null,
+            data: 'activestatus',
             title: '{{ lang("Active Status") }}',
             render: function (data, type, row) {
-              if (row.activestatus === null) {
+              if (data === null) {
                 return '<span class="badge bg-secondary">-</span>';
-              } else if (row.activestatus == '1') {
+              } else if (data == '1') {
                 return '<span class="badge bg-success">Active</span>';
               } else {
                 return '<span class="badge bg-danger">Not Active</span>';
