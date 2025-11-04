@@ -116,6 +116,7 @@
         }
         $.get("{{ config('api.ema') }}" + '/f0ea47a99c8f6b9d420bbfa284ba5c2d/0/' + classificationData.employmentstatushistoryid, function(res) {
           hideLoading();
+          console.log(res.data);
           if (res.data.length > 0) {
             const statusDoc = res.data[0];
             console.log(statusDoc);
