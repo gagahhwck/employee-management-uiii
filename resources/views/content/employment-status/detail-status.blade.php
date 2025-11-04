@@ -181,7 +181,7 @@
                   </div>
                   <div class="col-md-6 mb-3">
                     <label class="form-label">{{ lang('Evidence Type') }}<span class="text-danger">*</span></label>
-                    <select name="" id="evidenceType" class="form-select"></select>
+                    <select name="docsubtypemappingid" id="evidenceType" class="form-select"></select>
                   </div>
                   <div class="col-md-6 mb-3">
                     <label class="form-label">{{ lang('Evidence Date') }}<span class="text-danger">*</span></label>
