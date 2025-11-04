@@ -596,7 +596,7 @@
         // 6️⃣ Tutup modal & reload data
         $('#employeeStatusModal').modal('hide');
         toastr.success('Employment status added successfully');
-        dt_classification.ajax.reload();
+        location.reload();
 
       } catch (err) {
         console.error(err);
@@ -679,7 +679,7 @@
         // 5️⃣ Tutup modal dan reload tabel
         $('#employeeStatusModal').modal('hide');
         toastr.success('Employment status updated successfully');
-        dt_classification.ajax.reload();
+        location.reload();
 
       } catch (err) {
         console.error(err);
