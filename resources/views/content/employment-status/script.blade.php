@@ -262,10 +262,6 @@
 
       const columnMap = {
         '#classificationDetails': [
-          { data: null, title: 'No', width: '5%', render: function (data, type, row, meta) {
-              return meta.row + 1;
-            }
-          },
           { data: 'employmentstatusname',
             title: '{{ lang("Employee Classification Details") }}'
           },
