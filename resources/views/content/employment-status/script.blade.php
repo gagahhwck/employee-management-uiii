@@ -634,7 +634,7 @@
         docForm.append('name', $('#evidenceTitle').val());
         docForm.append('letternumber', $('#evidenceNumber').val());
         docForm.append('startdate', $('#evidenceDate').val());
-        docForm.append('docdesc', $('#evidenceDescription').val());
+        docForm.append('desc', $('#evidenceDescription').val());
         docForm.append('employeeidentitynumber', $('#employeeIdentityNumber').val());
         docForm.append('docsubtypemappingid', $('#evidenceType').val());
         if (newFile) {
@@ -665,7 +665,6 @@
             contentType: false
           });
         }
-        console.log(docRes);
 
         // Hubungkan dokumen ke status kepegawaian
         await $.post("{{ config('api.ema') }}" + '/5c99d26b5320d28a5893593d34b244ee', { // CreateEmploymentStatusDocument
