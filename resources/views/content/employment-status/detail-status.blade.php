@@ -137,7 +137,7 @@
           @csrf
           <input type="hidden" name="employmentstatushistoryid" id="employmentStatusHistoryId">
           <input type="hidden" name="employeeidentitynumber" id="employeeIdentityNumber">
-          <input type="hidden" name="docid" id="docId">
+          <input type="hidden" name="docid" id="docStatusId">
           <input type="hidden" id="formModeStatus">
           <div class="card">
             <div class="card-body">

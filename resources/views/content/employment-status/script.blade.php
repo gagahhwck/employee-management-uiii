@@ -121,6 +121,7 @@
             const statusDoc = res.data[0];
             console.log(statusDoc);
             const statusEvidenceDate = toDateInputFormat(statusDoc.docstartdate);
+            $('#docStatusId').val(statusDoc.docid);
             $('#evidenceTitle').val(statusDoc.docname);
             $('#evidenceNumber').val(statusDoc.docnumber);
             $('#evidenceType').append(new Option(statusDoc.docsubtypename, statusDoc.docsubtypemappingid, true, true)).trigger('change');
