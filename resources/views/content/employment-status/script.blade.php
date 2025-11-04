@@ -566,9 +566,9 @@
         if (hasEvidence) {
           const docForm = new FormData();
           docForm.append('name', $('#evidenceTitle').val());
-          docForm.append('number', $('#evidenceNumber').val());
-          docForm.append('type', $('#evidenceType').val());
-          docForm.append('date', $('#evidenceDate').val());
+          docForm.append('letternumber', $('#evidenceNumber').val());
+          docForm.append('docsubtypemappingid', $('#evidenceType').val());
+          docForm.append('startdate', $('#evidenceDate').val());
           docForm.append('url', $('#evidenceUpload')[0].files[0]);
           docForm.append('employeeidentitynumber', empNumber);
 
@@ -632,6 +632,9 @@
           // Jika ada file baru atau tidak ada docId (dokumen baru)
           const docForm = new FormData();
           docForm.append('name', $('#evidenceTitle').val());
+          docForm.append('letternumber', $('#evidenceNumber').val());
+          docForm.append('startdate', $('#evidenceDate').val());
+          docForm.append('docdesc', $('#evidenceDescription').val());
           docForm.append('employeeidentitynumber', $('#employeeIdentityNumber').val());
           docForm.append('docsubtypemappingid', $('#evidenceType').val());
           docForm.append('url', newFile);
