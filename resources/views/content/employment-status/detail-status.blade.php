@@ -173,11 +173,11 @@
                 <div class="d-flex row">
                   <div class="col-md-6 mb-3">
                     <label class="form-label">{{ lang('Evidence Title') }}<span class="text-danger">*</span></label>
-                    <input type="text" class="form-control" name="name" id="evidenceTitle"/>
+                    <input type="text" class="form-control" name="name" id="evidenceTitle" oninput="this.value = this.value.toUpperCase()"/>
                   </div>
                   <div class="col-md-6 mb-3">
                     <label class="form-label">{{ lang('Evidence Number') }}<span class="text-danger">*</span></label>
-                    <input type="text" class="form-control" name="letternumber" id="evidenceNumber"/>
+                    <input type="text" class="form-control" name="letternumber" id="evidenceNumber" oninput="this.value = this.value.toUpperCase()"/>
                   </div>
                   <div class="col-md-6 mb-3">
                     <label class="form-label">{{ lang('Evidence Type') }}<span class="text-danger">*</span></label>
@@ -189,7 +189,7 @@
                   </div>
                   <div class="col-md-6 mb-3">
                     <label class="form-label">{{ lang('Evidence Description') }}<span class="text-danger">*</span></label>
-                    <input type="text" class="form-control" name="desc" id="evidenceDescription"/>
+                    <input type="text" class="form-control" name="desc" id="evidenceDescription" oninput="this.value = this.value.toUpperCase()"/>
                   </div>
                   <div class="col-md-6 mb-3">
                     <label class="form-label">{{ lang('Upload Evidence') }}<span class="text-danger">*</span></label>

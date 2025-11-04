@@ -665,6 +665,7 @@
             contentType: false
           });
         }
+        console.log(docRes);
 
         // Hubungkan dokumen ke status kepegawaian
         await $.post("{{ config('api.ema') }}" + '/5c99d26b5320d28a5893593d34b244ee', { // CreateEmploymentStatusDocument
