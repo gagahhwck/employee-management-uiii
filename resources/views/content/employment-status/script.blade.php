@@ -75,7 +75,7 @@
     }
 
     function renderEmploymentStatusHistories(classification) {
-      let dt_classification = initDataTable('#classificationDetails', classification);
+      dt_classification = initDataTable('#classificationDetails', classification);
     }
 
     $(document).on('click', '.btn-classification-detail', function(){
