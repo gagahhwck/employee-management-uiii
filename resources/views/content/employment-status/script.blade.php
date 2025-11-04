@@ -473,9 +473,11 @@
 
     $('#employeeStatus').change(function() {
       const selectedStatus = $(this).find('option:selected').text();
+      console.log();
+
       if (selectedStatus === 'PNS') {
         $('.civil-servant-nip').html(`{{ lang('Civil Servant NIP') }} <span class="text-danger">*</span>`).attr('required', true);
-      } else if (selectedStatus === 'Non PNS' || selectedStatus === 'PPPK') {
+      } else {
         $('.civil-servant-nip').html(`{{ lang('Civil Servant NIP') }}`).removeAttr('required');
         $('.civil-servant-nip').val('');
       }
