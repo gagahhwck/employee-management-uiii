@@ -661,6 +661,8 @@
         } else {
           // Buat dokumen baru (wajib ada file)
           if (!newFile) {
+            hideLoading();
+            $('#employeeStatusModal').modal('show');
             toastr.error('Silakan upload file dokumen baru.');
             return;
           }
