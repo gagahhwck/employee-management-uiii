@@ -126,7 +126,7 @@
 
 <!-- CLASSIFICATION MODALS -->
 <div class="modal fade" id="employeeStatusModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false" aria-hidden="true">
-  <div class="modal-dialog modal-lg modal-dialog-centered">
+  <div class="modal-dialog modal-xl modal-dialog-centered">
     <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title step-title">{{ lang('Add Employee Classification Details') }}</h5>
