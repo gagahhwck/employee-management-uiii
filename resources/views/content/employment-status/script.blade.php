@@ -120,7 +120,7 @@
           if (res.data.length > 0) {
             const statusDoc = res.data[0];
             console.log(statusDoc);
-            const statusEvidenceDate = toDateInputFormat(statusDoc.docstartdate);
+            const statusEvidenceDate = DatetoInputFormat(statusDoc.docstartdate);
             $('#docStatusId').val(statusDoc.docid);
             $('#evidenceTitle').val(statusDoc.docname);
             $('#evidenceNumber').val(statusDoc.docnumber);

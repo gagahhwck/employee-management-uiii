@@ -158,6 +158,28 @@
       return datetime.toString().slice(0, 10);
     }
 
+    function DatetoInputFormat(datetime) {
+      if (!datetime) return '';
+
+      const months = {
+        'January': '01', 'February': '02', 'March': '03', 'April': '04',
+        'May': '05', 'June': '06', 'July': '07', 'August': '08',
+        'September': '09', 'October': '10', 'November': '11', 'December': '12'
+      };
+
+      // split tanggal
+      const parts = datetime.split(' '); // ["04", "November", "2025"]
+      if (parts.length !== 3) return '';
+
+      const day = parts[0].padStart(2, '0');
+      const month = months[parts[1]];
+      const year = parts[2];
+
+      if (!month) return '';
+      return `${year}-${month}-${day}`; // YYYY-MM-DD
+    }
+
+
     function buttons(title, columns = [], className) {
         return {
             extend: 'collection',
