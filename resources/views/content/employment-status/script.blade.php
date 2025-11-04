@@ -257,7 +257,7 @@
 
     function initDataTable(selector, data) {
       const defaultOrderMap = {
-        '#classificationDetails': [[6, 'asc']],
+        '#classificationDetails': [[5, 'asc']],
       };
 
       const columnMap = {
