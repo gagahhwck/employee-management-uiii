@@ -475,8 +475,9 @@
       const selectedStatus = $(this).find('option:selected').text();
       if (selectedStatus === 'PNS') {
         $('.civil-servant-nip').html(`{{ lang('Civil Servant NIP') }} <span class="text-danger">*</span>`).attr('required', true);
-      } else {
+      } else if (selectedStatus === 'Non PNS' || selectedStatus === 'PPPK') {
         $('.civil-servant-nip').html(`{{ lang('Civil Servant NIP') }}`).removeAttr('required');
+        $('.civil-servant-nip').val('');
       }
     });
 
