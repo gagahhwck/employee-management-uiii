@@ -195,6 +195,7 @@
                     <label class="form-label">{{ lang('Upload Evidence') }}<span class="text-danger">*</span></label>
                     <div class="input-group">
                       <input type="file" class="form-control" name="url" id="evidenceUpload"/>
+                      <a id="evidenceFile" class="btn btn-primary d-none">{{ lang('View Current File') }}</a>
                     </div>
                     <small class="text-muted">{{ lang('Supported file types: .pdf Max: 2MB') }}</small>
                   </div>

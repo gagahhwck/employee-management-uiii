@@ -123,7 +123,7 @@
             const statusEvidenceDate = toDateInputFormat(statusDoc.docstartdate);
             $('#evidenceTitle').val(statusDoc.docname);
             $('#evidenceNumber').val(statusDoc.docnumber);
-            $('#evidenceType').append(new Option(statusDoc.docsubtypemappingid, statusDoc.docsubtypename, true, true)).trigger('change');
+            $('#evidenceType').append(new Option(statusDoc.docsubtypename, statusDoc.docsubtypemappingid, true, true)).trigger('change');
             $('#evidenceDescription').val(statusDoc.docdesc);
             $('#evidenceFile').attr('href', statusDoc.docurl).removeClass('d-none');
             $('#evidenceDate').val(statusEvidenceDate);
@@ -630,7 +630,6 @@
         // 3️⃣ Cek apakah dokumen baru perlu dibuat atau hanya diperbarui
         const newFile = $('#evidenceUpload')[0].files[0];
         if (newFile || !docId) {
-          // Jika ada file baru atau tidak ada docId (dokumen baru)
           const docForm = new FormData();
           docForm.append('name', $('#evidenceTitle').val());
           docForm.append('letternumber', $('#evidenceNumber').val());
