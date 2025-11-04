@@ -630,44 +630,47 @@
 
         // 3️⃣ Cek apakah dokumen baru perlu dibuat atau hanya diperbarui
         const newFile = $('#evidenceUpload')[0].files[0];
-        if (newFile || !docId) {
-          const docForm = new FormData();
-          docForm.append('name', $('#evidenceTitle').val());
-          docForm.append('letternumber', $('#evidenceNumber').val());
-          docForm.append('startdate', $('#evidenceDate').val());
-          docForm.append('docdesc', $('#evidenceDescription').val());
-          docForm.append('employeeidentitynumber', $('#employeeIdentityNumber').val());
-          docForm.append('docsubtypemappingid', $('#evidenceType').val());
+        const docForm = new FormData();
+        docForm.append('name', $('#evidenceTitle').val());
+        docForm.append('letternumber', $('#evidenceNumber').val());
+        docForm.append('startdate', $('#evidenceDate').val());
+        docForm.append('docdesc', $('#evidenceDescription').val());
+        docForm.append('employeeidentitynumber', $('#employeeIdentityNumber').val());
+        docForm.append('docsubtypemappingid', $('#evidenceType').val());
+        if (newFile) {
           docForm.append('url', newFile);
-
-          let docRes;
-          if (docId) {
-            // Update dokumen jika sudah ada docId
-            docForm.append('docid', docId);
-            docRes = await $.ajax({
-              url: "{{ config('api.ema') }}" + '/b9a9439be9bdf379c1779f598f78dbe8', // UpdateHumanresourceDocumentEmploymentStatusHistory
-              type: 'POST',
-              data: docForm,
-              processData: false,
-              contentType: false
-            });
-          } else {
-            // Buat dokumen baru jika belum ada docId
-            docRes = await $.ajax({
-              url: "{{ config('api.ema') }}" + '/d0d381539195952bebe3518c56db64da', // CreateHumanresourceDocumentEmploymentStatusHistory
-              type: 'POST',
-              data: docForm,
-              processData: false,
-              contentType: false
-            });
+        }
+        let docRes;
+        if (docId) {
+          // Selalu update dokumen kalau sudah ada docId
+          docForm.append('docid', docId);
+          docRes = await $.ajax({
+            url: "{{ config('api.ema') }}" + '/b9a9439be9bdf379c1779f598f78dbe8', // UpdateHumanresourceDocumentEmploymentStatusHistory
+            type: 'POST',
+            data: docForm,
+            processData: false,
+            contentType: false
+          });
+        } else {
+          // Buat dokumen baru (wajib ada file)
+          if (!newFile) {
+            toastr.error('Silakan upload file dokumen baru.');
+            return;
           }
-
-          // 4️⃣ Setelah dokumen berhasil dibuat atau diupdate, hubungkan dengan status kepegawaian
-          await $.post("{{ config('api.ema') }}" + '/5c99d26b5320d28a5893593d34b244ee', {  // CreateEmploymentStatusDocument
-            employmentstatushistoryid: empHistoryId,
-            docid: docRes.docid  // Dapatkan docid dari respons
+          docRes = await $.ajax({
+            url: "{{ config('api.ema') }}" + '/d0d381539195952bebe3518c56db64da', // CreateHumanresourceDocumentEmploymentStatusHistory
+            type: 'POST',
+            data: docForm,
+            processData: false,
+            contentType: false
           });
         }
+
+        // Hubungkan dokumen ke status kepegawaian
+        await $.post("{{ config('api.ema') }}" + '/5c99d26b5320d28a5893593d34b244ee', { // CreateEmploymentStatusDocument
+          employmentstatushistoryid: empHistoryId,
+          docid: docRes.docid
+        });
 
         // 5️⃣ Tutup modal dan reload tabel
         $('#employeeStatusModal').modal('hide');
