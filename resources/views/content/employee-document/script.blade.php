@@ -457,7 +457,7 @@
                 approvalstatus: 1,
                 approvalcomment: 'APPROVED',
                 approvaldate: new Date().toISOString(),
-                _method: 'PUT',
+                _method: 'POST',
             },
             processData: false,
             contentType: false
@@ -484,7 +484,7 @@
                 approvalstatus: 1,
                 approvalcomment: 'APPROVED',
                 approvaldate: new Date().toISOString(),
-                _method: 'PUT',
+                _method: 'POST',
               },
               processData: false,
               contentType: false,

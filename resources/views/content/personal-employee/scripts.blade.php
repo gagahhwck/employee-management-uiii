@@ -672,7 +672,7 @@
         contentType: false,
         success: function(response){
           if (response.success || response.status == 'Success') {
-            if ($('#methodAddress').val() == 'put') {
+            if ($('#methodAddress').val() == 'POST') {
               Swal.fire({
                 position: "center",
                 icon: "warning",
@@ -875,7 +875,7 @@
                 accountvalue: $('#accountValue').val(),
               },
               success: function(response){
-                if ($('#methodContact').val() == 'put') {
+                if ($('#methodContact').val() == 'POST') {
                   Swal.fire({
                     position: "center",
                     icon: "warning",
@@ -905,7 +905,7 @@
             })
           }
           if (response.success || response.status == 'Success') {
-            if ($('#methodContact').val() == 'put') {
+            if ($('#methodContact').val() == 'POST') {
               Swal.fire({
                 position: "center",
                 icon: "warning",
@@ -1456,7 +1456,7 @@
                       approvalcomment: "APPROVED",
                       approvalstatus: 1,
                       approveddate: new Date().toISOString().split("T")[0],
-                      _method: 'PUT'
+                      _method: 'POST'
                     },
                     success: function(response){
                       if (response.success || response.status == 'Success') {
@@ -1913,7 +1913,7 @@
                   approvalcomment: "APPROVED",
                   approvalstatus: 1,
                   approveddate: new Date().toISOString().split("T")[0],
-                  _method: 'PUT'
+                  _method: 'POST'
                 },
                 success: function(response){
                   if (response.success || response.status == 'Success') {
@@ -2129,7 +2129,7 @@
         formDataFamily.append('endpoint', $('#endpointFamily').val());
         formDataFamily.append('id', $('#idFamilyMember').val() ?? "");
         if ($('#livingStatusFamilyMember').val() === '0') {
-          if ($('#methodFamily').val() === 'put') {
+          if ($('#methodFamily').val() === 'POST') {
             formDataFamily.append('deathdate', $('#deathDateFamilyMember').val());
           } else {
             formDataFamily.append('death_date', $('#deathDateFamilyMember').val());

@@ -396,7 +396,7 @@
         processData: false,
         success:function(res){
           employmentstatushistoryid = res.employmentstatushistoryid;
-          if ($('#methodStatusHistory').val() == 'PUT') {
+          if ($('#methodStatusHistory').val() == 'POST') {
             $.ajax({
               url: "{{ config('api.ema') }}" + '/4b341b52e3424df25a5f173a01e421c2',
               type: 'POST',
@@ -407,7 +407,7 @@
                 approvalstatus: null,
                 approvaldate: null,
                 approvalcomment: null,
-                _method: 'PUT'
+                _method: 'POST'
               },
               success: function(){
                 toastr.warning('Jabatan mengalami perubahan, silahkan menunggu persetujuan');
@@ -502,7 +502,7 @@
           approvalstatus: $(this).val(),
           approvaldate: new Date().toISOString().split('T')[0],
           approvalcomment: $(this).val() == 1 ? 'APPROVED' : 'REJECTED',
-          _method: 'PUT'
+          _method: 'POST'
         },
         success: function(response){
           Swal.close();
@@ -649,7 +649,7 @@
       let employmentrankhistoryid;
       let documentid;
       loading();
-      if ($('#methodInpassingHistory').val() == 'PUT') {
+      if ($('#methodInpassingHistory').val() == 'POST') {
         $.ajax({
           url: "{{ config('api.ema') }}" + '/aa33ab4b1cf41ccf5a366b33026e8536',
           type: 'POST',
@@ -659,7 +659,7 @@
             approvalstatus: null,
             approvaldate: null,
             approvalcomment: null,
-            _method: 'PUT'
+            _method: 'POST'
           },
           success: function(){
             toastr.warning('Golongan mengalami perubahan, silahkan menunggu persetujuan');
@@ -756,7 +756,7 @@
           approvalstatus: $(this).val(),
           approvaldate: new Date().toISOString().split('T')[0],
           approvalcomment: $(this).val() == 1 ? 'APPROVED' : 'REJECTED',
-          _method: 'PUT'
+          _method: 'POST'
         },
         success: function(){
           Swal.close();
@@ -795,7 +795,7 @@
           approvalstatus: $(this).val(),
           approvaldate: new Date().toISOString().split('T')[0],
           approvalcomment: $(this).val() == 1 ? 'APPROVED' : 'REJECTED',
-          _method: 'PUT'
+          _method: 'POST'
         },
         success: function(){
           Swal.close();
