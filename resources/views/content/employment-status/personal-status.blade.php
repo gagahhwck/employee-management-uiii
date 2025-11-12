@@ -122,7 +122,7 @@
         $('#endpointStatusHistory').val('/48a5284dd87feb48941873c18eef3f54');
         $('#endpointDocumentStatusHistory').val('/b9a9439be9bdf379c1779f598f78dbe8');
         $('#endpointEmployeeStatusDocument').val('/38c50bf1509b6c36a6f57028ce9ed432');
-        $('#methodStatusHistory').val('PUT');
+        $('#methodStatusHistory').val('POST');
         $('#title-classification').text(`{{ lang('Edit').' '.lang('Employee').' '.lang('Classification') }}`);
         $('#btn-submit-classification').addClass('btn-warning');
         $('#btn-submit-classification').text(`{{ lang('Update') }}`);
@@ -195,7 +195,7 @@
         $('#endpointInpassingHistory').val('/7a305b1eaa8df33f4696bfe3a0182635');
         $('#endpointDocumentInpassingHistory').val('/1de4195c9938c964df12f52e57efa6c8');
         $('#endpointEmployeeInpassingDocument').val('/43e0901f3a7ce27e3a1a2d266309b702');
-        $('#methodInpassingHistory').val('PUT');
+        $('#methodInpassingHistory').val('POST');
         $('#title-inpassing').text(`{{ lang('Edit').' '.lang('Inpassing').' '.lang('Promotion') }}`);
         $('#btn-submit-inpassing').addClass('btn-warning');
         $('#btn-submit-inpassing').text(`{{ lang('Update') }}`);
@@ -265,7 +265,7 @@
         $('#endpointFunctional').val('/10516c773cb7f88dc14e00e111346cdc');
         $('#endpointFunctionalDocument').val('/7305fd6c845c9e4af535da2d78cc5714');
         $('#endpointFunctionalMapping').val('/7cc0078fcf29dde96a6f0b3fd998575c');
-        $('#methodFunction').val('PUT');
+        $('#methodFunction').val('POST');
         $('#title-functional').text(`{{ lang('Edit').' '.lang('Functional').' '.lang('Position') }}`);
         $('#btn-submit-functional').addClass('btn-warning');
         $('#btn-submit-functional').text(`{{ lang('Update') }}`);

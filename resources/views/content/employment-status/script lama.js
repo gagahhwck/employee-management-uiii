@@ -19,7 +19,7 @@
             $('#employeeClassificationModalLabel').text(`{{ lang('Edit Employee Classification Details') }}`);
             $('.btn-classification').text(`{{ lang('Update') }}`);
             $('#endpoint-classification').val($(this).data('url'));
-            $('#method-classification').val('PUT');
+            $('#method-classification').val('POST');
             $('#id-classification').val($(this).data('id'));
             $('#name-classification').val($(this).data('name'));
             $('#desc-classification').val($(this).data('desc'));
@@ -102,7 +102,7 @@
             $('#academicPositionModalLabel').text(`{{ lang('Edit Academic Position') }}`);
             $('.btn-academic').text(`{{ lang('Update') }}`);
             $('#endpoint-academic').val($(this).data('url'));
-            $('#method-academic').val('PUT');
+            $('#method-academic').val('POST');
             $('#id-academic').val($(this).data('id'));
             $('#name-academic').val($(this).data('name'));
             $('#description-academic').val($(this).data('desc'));
@@ -188,7 +188,7 @@
             $('#inpassingPromotionModalLabel').text(`{{ lang('Edit Inpassing') }}`);
             $('.btn-promotion').text(`{{ lang('Update') }}`);
             $('#endpoint-promotion').val($(this).data('url'));
-            $('#method-promotion').val('PUT');
+            $('#method-promotion').val('POST');
             $('#id-promotion').val($(this).data('id'));
             $('#rank-promotion').val($(this).data('rankname'));
             $('#group-promotion').val($(this).data('rankgroup'));

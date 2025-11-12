@@ -759,7 +759,7 @@
       }
       $('#title-contact').html('Edit Contacts');
       $('#endpointContact').val('/ab51236db79dee3ce8e9e4851d505f81');
-      $('#methodContact').val('put');
+      $('#methodContact').val('POST');
       $('#idContact').val($(this).data('id_contact'));
       $('#employeeIdentityContact').val($(this).data('employee_contact'));
       $('#mainPriorityStatus').val($(this).data('main_priority'));
@@ -1674,7 +1674,7 @@
     $('.edit-bank').click(function(){
       $('#title-bank').html('Edit Bank Account');
       $('#endpointAccountBank').val('/6cc0216c8141944f8ed53de8d2518918');
-      $('#methodAccountBank').val('put');
+      $('#methodAccountBank').val('POST');
       $('#employee_bank_id').val($(this).data('employee_bank_id'));
       $('#bankDocumentId').val($(this).data('document_id'));
       $('#employeeIdentityBank').val($(this).data('id'));
@@ -2091,7 +2091,7 @@
 
     $('.edit-family').click(function(){
       $('#title-family').html('Edit Family Member');
-      $('#methodFamily').val('put');
+      $('#methodFamily').val('POST');
       $('#endpointFamily').val('/7d6516d99d6027c594b7aa54c1eac3a3');
       $('#idFamilyMember').val($(this).data('family_id'));
       $('#employeeIdentityFamily').val($(this).data('id_employee_family'));
@@ -2289,7 +2289,7 @@
     $('.edit-martial').click(function(){
       $('#title-martial').html('Edit Marital Status');
       $('#endpointMarital').val('/330ffadfc43099e8d0081691061528aa');
-      $('#methodMarital').val('PUT');
+      $('#methodMarital').val('POST');
       $('#button-martial').addClass('btn-warning');
       $('#button-martial').html('Update');
       $('#employeeIdentityMarital').val($(this).data('id'));

@@ -45,7 +45,7 @@
       $('#document-type-name').val($(this).data('document_type'));
       $('#document-type-desc').val($(this).data('desc'));
       $('#document-type-id').val($(this).data('type_id'));
-      $('#document-type-method').val('PUT');
+      $('#document-type-method').val('POST');
       $('#document-endpoint').val("{{ config('api.ema') }}" + '/fd1394d9a3bbfcdfc35396e39472e967');
     });
 
