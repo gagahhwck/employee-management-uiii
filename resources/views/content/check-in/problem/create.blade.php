@@ -64,18 +64,11 @@
                 @csrf
                 <input type="hidden" name="problem" value="1">
                 <div class="mb-3">
-                    <label for="date_start">{{ lang('Date') }} <span class="text-danger">*</span></label>
+                    <label for="date_check_in">{{ lang('Date') }} - {{ lang('Check In') }}<span class="text-danger">*</span></label>
                     <div class="input-group">
-                        <input type="date" name="date_start" id="date_start" class="form-control pr-3"
-                            value="{{ date('Y-m-d') }}">
-                    </div>
-                </div>
-                <div class="mb-3">
-                    <label for="check_in_check_out">{{ lang('Check In') }} - {{ lang('Check Out') }} <span class="text-danger">*</span></label>
-                    <div class="input-group">
-                        <input type="time" name="check_in" id="check_in" class="form-control pr-3">
+                        <input type="date" name="date_start" id="date_start" class="form-control pr-3" value="{{ date('Y-m-d') }}">
                         <span class="input-group-text rounded-0">-</span>
-                        <input type="time" name="check_out" id="check_out" class="form-control pl-3">
+                        <input type="time" name="check_in" id="check_in" class="form-control pr-3" value="{{ date('H:i') }}">
                     </div>
                 </div>
                 <div class="mb-3">

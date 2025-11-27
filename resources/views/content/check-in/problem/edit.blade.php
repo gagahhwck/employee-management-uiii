@@ -75,7 +75,7 @@
         <input type="hidden" name="problem" value="1">
         <input type="hidden" name="id" value="{{ $absent->id }}">
         <div class="mb-3">
-            <label for="check_in_check_out">{{ lang('Date') }} - {{ lang('Check In') }}<span class="text-danger">*</span></label>
+            <label for="date_check_in">{{ lang('Date') }} - {{ lang('Check In') }}<span class="text-danger">*</span></label>
             <div class="input-group">
                 <input type="date" name="date_start" id="date_start" class="form-control pr-3" value="{{ $absent->date_start }}">
                 <span class="input-group-text rounded-0">-</span>
