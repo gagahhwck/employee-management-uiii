@@ -94,14 +94,7 @@
                   render: function (data, type, full) {
                     let edit = baseUrl + '/status-pegawai/kelola-status/detail-status-pegawai/' + full['employeeidentitynumber'];
                     return (
-                      '<div class="d-inline-block">' +
-                        '<a href="javascript:;" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown">' +
-                          '<i class="bx bx-dots-vertical-rounded"></i>' +
-                        '</a>' +
-                        '<ul class="dropdown-menu dropdown-menu-end m-0">' +
-                          '<li><a href="' + edit + '" class="dropdown-item">Edit</a></li>' +
-                        '</ul>' +
-                      '</div>'
+                      '<a class="btn" href="'+ edit +'"><i class="text-warning fa-solid fa-pen-to-square"></i></a>'
                     );
                   }
                 }

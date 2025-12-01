@@ -70,32 +70,35 @@
     </div>
     <hr class="border-bottom border-1 mb-5">
     <div class="d-flex justify-content-between px-5 py">
-      <div class="text-center" data-bs-toggle="tooltip" title="{{ lang('Years') }}">
+      <div class="text-center">
         <i class="fa-solid mb-2 fa-cake-candles fa-2xl"></i>
         <p class="fs-normal my-2 employee-age"></p>
       </div>
-      <div class="text-center" data-bs-toggle="tooltip" title="{{ lang('Last Education') }}">
+      <div class="text-center">
         <i class="fa-solid mb-2 fa-user-graduate fa-2xl"></i>
         <p class="fs-normal my-2 employee-education"></p>
       </div>
-      <div class="text-center" data-bs-toggle="tooltip" title="{{ lang('Academic Position') }}">
+      <div class="text-center">
         <i class="fa-solid mb-2 fa-handshake fa-2xl"></i>
         <p class="fs-normal my-2 academic-position"></p>
       </div>
-      <div class="text-center" data-bs-toggle="tooltip" title="{{ lang('Inpassing') }}">
+      <div class="text-center">
         <i class="fa-solid mb-2 fa-ranking-star fa-2xl"></i>
         <p class="fs-normal my-2 inpassing"></p>
       </div>
-      <div class="text-center" data-bs-toggle="tooltip" title="{{ lang('Lecturer Card') }}">
+      {{-- <div class="text-center">
         <i class="fa-solid mb-2 fa-id-card fa-2xl"></i>
         <p class="fs-normal my-2 employee-card"></p>
-      </div>
+      </div> --}}
     </div>
     <hr class="border-bottom border-1">
     <div>
       <ul class="nav nav-tabs tabs-line" role="tablist">
         <li class="nav-item">
           <button type="button" class="nav-link active" role="tab" data-bs-toggle="tab" data-bs-target="#employee-classification-details">{{ lang('Employee Classification Details') }}</button>
+        </li>
+        <li class="nav-item d-none">
+          <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#functional-position">{{ lang('Functional Position') }}</button>
         </li>
         <li class="nav-item">
           <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#academic-position">{{ lang('Academic Position') }}</button>
@@ -113,11 +116,29 @@
             </table>
           </div>
         </div>
+        <div class="tab-pane fade" id="functional-position" role="tabpanel">
+          <div class="card-datatable table-responsive pt-0">
+            <table class="table table-bordered" id="functionalPositions">
+              <thead class="table-maritime">
+              </thead>
+            </table>
+          </div>
+        </div>
         <div class="tab-pane fade" id="academic-position" role="tabpanel">
-          {{-- @include('content.employees.tabs.contact-data') --}}
+          <div class="card-datatable table-responsive pt-0">
+            <table class="table table-bordered" id="academicPositions">
+              <thead class="table-maritime">
+              </thead>
+            </table>
+          </div>
         </div>
         <div class="tab-pane fade" id="inpassing-promotion" role="tabpanel">
-          {{-- @include('content.employees.tabs.education-data') --}}
+          <div class="card-datatable table-responsive pt-0">
+            <table class="table table-bordered" id="inpassingPromotions">
+              <thead class="table-maritime">
+              </thead>
+            </table>
+          </div>
         </div>
       </div>
     </div>
@@ -126,7 +147,7 @@
 
 <!-- CLASSIFICATION MODALS -->
 <div class="modal fade" id="employeeStatusModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false" aria-hidden="true">
-  <div class="modal-dialog modal-xl modal-dialog-centered">
+  <div class="modal-dialog modal-xl modal-dialog-scrollable">
     <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title step-title">{{ lang('Add Employee Classification Details') }}</h5>
@@ -245,6 +266,177 @@
                   <div class="col-md-6">
                     <label class="form-label">{{ lang('Notes') }}</label>
                     <p id="statusNotes"></p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="card-footer text-center">
+              <button type="submit" class="btn btn-success btn-sm">{{ lang('Save') }}</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RANK MODALS -->
+<div class="modal fade" id="employeeRankModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title step-title">{{ lang('Add Employee Rank') }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <form id="formEmployeeRank">
+          @csrf
+          <input type="hidden" id="formModeStatusRank">
+          <input type="hidden" name="employmentrankfunctionhistoryid" id="employmentRankFunctionHistoryId">
+          <div class="card">
+            <div class="card-body">
+              <div class="d-flex row mb-3">
+                <div class="col-md-6">
+                  <label class="form-label">{{ lang('Name') }}</label>
+                  <input type="text" class="form-control" id="employeeNameRank" readonly>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">{{ lang('NRP') }} <span class="text-danger">*</span></label>
+                  <input type="text" class="form-control" name="employeeidentitynumber" id="employeeIdentityNumberRank" readonly/>
+                </div>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">{{ lang('Rank') }} <span class="text-danger">*</span></label>
+                <select name="employmentrankid" id="employeeRank" class="form-select"></select>
+              </div>
+              <div class="d-flex row mb-3">
+                <div class="col-md-6">
+                  <label class="form-label">{{ lang('Work Start Date') }}<span class="text-danger">*</span></label>
+                  <input type="date" class="form-control" name="startdate" id="startDateRank"/>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">{{ lang('Work End Date') }}</label>
+                  <input type="date" class="form-control" name="enddate" id="endDateRank" readonly/>
+                </div>
+              </div>
+              <div class="approval-area d-flex row mb-4">
+                <div class="col-md-6">
+                  <label class="form-label">{{ lang('Approval Status') }}</label>
+                  <select class="form-select" id="statusApprovalRank">
+                    <option value="">{{ lang('Select') }}</option>
+                    <option value="1">{{ lang('Approved') }}</option>
+                    <option value="0">{{ lang('Reject') }}</option>
+                  </select>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">{{ lang('Active Status') }}</label>
+                  <select class="form-select" name="activestatus" id="statusActiveRank">
+                    <option value="">{{ lang('Select') }}</option>
+                    <option value="1">{{ lang('Active') }}</option>
+                    <option value="0">{{ lang('Not Active') }}</option>
+                  </select>
+                </div>
+              </div>
+              <div class="approval-information d-none">
+                <div class="border-bottom border-2 mb-2">
+                  <h5 class="mb-1">{{ lang('Approval Information') }}</h5>
+                </div>
+                <div class="d-flex row">
+                  <div class="col-md-6">
+                    <label class="form-label">{{ lang('Approved Date') }}</label>
+                    <p id="statusApproveDate"></p>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">{{ lang('Approval/Rejected By') }}</label>
+                    <p id="statusApprovalBy"></p>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">{{ lang('Notes') }}</label>
+                    <p id="statusNotes"></p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="card-footer text-center">
+              <button type="submit" class="btn btn-success btn-sm">{{ lang('Save') }}</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="employeeAcademicModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title step-title">{{ lang('Add Academic Position') }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <form id="formEmployeeAcademic">
+          @csrf
+          <input type="hidden" id="formModeAcademic">
+          <input type="hidden" name="employmentfunctionhistoryid" id="employmentFunctionHistoryId">
+          <div class="card">
+            <div class="card-body">
+              <div class="d-flex row">
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">{{ lang('Name') }}</label>
+                  <input type="text" class="form-control" id="employeeNameAcademic" readonly>
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">{{ lang('NRP') }} <span class="text-danger">*</span></label>
+                  <input type="text" class="form-control" name="employeeidentitynumber" id="employeeIdentityNumberAcademic" readonly/>
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">{{ lang('Lecturer Academic Position') }} <span class="text-danger">*</span></label>
+                  <select class="form-select" name="employmentfunctionid" id="employeeAcademicPosition"></select>
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">{{ lang('Work Start Date') }}<span class="text-danger">*</span></label>
+                  <input type="date" class="form-control" name="startdate" id="startDateAcademicPosition"/>
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">{{ lang('Work End Date') }}</label>
+                  <input type="date" class="form-control" name="enddate" id="endDateAcademicPosition" readonly/>
+                </div>
+              </div>
+              <div class="approval-academic-area d-none d-flex row mb-4">
+                <div class="col-md-6">
+                  <label class="form-label">{{ lang('Approval Status') }}</label>
+                  <select class="form-select" id="statusApprovalAcademic">
+                    <option value="">{{ lang('Select') }}</option>
+                    <option value="1">{{ lang('Approved') }}</option>
+                    <option value="0">{{ lang('Reject') }}</option>
+                  </select>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">{{ lang('Active Status') }}</label>
+                  <select class="form-select" name="activestatus" id="statusActiveAcademic">
+                    <option value="">{{ lang('Select') }}</option>
+                    <option value="1">{{ lang('Active') }}</option>
+                    <option value="0">{{ lang('Not Active') }}</option>
+                  </select>
+                </div>
+              </div>
+              <div class="approval-academic-information d-none">
+                <div class="border-bottom border-2 mb-2">
+                  <h5 class="mb-1">{{ lang('Approval Information') }}</h5>
+                </div>
+                <div class="d-flex row">
+                  <div class="col-md-6">
+                    <label class="form-label">{{ lang('Approved Date') }}</label>
+                    <p id="statusApproveDateAcademic"></p>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">{{ lang('Approval/Rejected By') }}</label>
+                    <p id="statusApprovalByAcademic"></p>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">{{ lang('Notes') }}</label>
+                    <p id="statusNotesAcademic"></p>
                   </div>
                 </div>
               </div>

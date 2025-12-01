@@ -18,21 +18,17 @@ class EmploymentStatusController extends Controller
 
     public function detail_status($employeeidentitynumber)
     {
-      // $personal = json_decode(http_request('get', config('api.ema') . '/77a5b48a29591d1639eb4d02ed7fc07b/'.$employee_indentity, request()->all()))->Data[0];
-      // $graduate = json_decode(http_request('get', config('api.ema') . '/2e029f22248e8141d6cdb669198d51be/'.$employee_indentity, request()->all()))->Data;
-      // $graduate = isset($graduate[0]) ? $graduate[0] : null;
-      // $rank = json_decode(http_request('get', config('api.ema') . '/1267c0a33266014b441ba9121a65a86d/'. $employee_indentity, request()->all()))->data; // GetEmploymentRankFunctionHistoryActive
-      // $rank = isset($rank[0]) ? $rank[0] : null;
-      // $rank_histories = json_decode(http_request('get', config('api.ema') . '/af242c955b79a62d78df57ea84168e42/'. $employee_indentity, request()->all()))->data;
-      // $clasifications = json_decode(http_request('get', config('api.ema') . '/d07209edfe3cc7eff70dee0985469658/'. $employee_indentity .'/0', request()->all()))->data;
-      // $functionals = json_decode(http_request('get', config('api.ema') . '/97e741e5c02ee4098ed4cf5c5cabbd01/'. $employee_indentity, request()->all()))->data;
       return view('content.employment-status.detail-status', compact('employeeidentitynumber'));
     }
 
     public function approval_history()
     {
-      $status_histories = json_decode(http_request('get', config('api.ema') . '/5238d2d5b7006fa1f8b433b2fc1dd199/0/0', request()->all()))->data;
-      return view('content.employment-status.approval-status',compact('status_histories'));
+      $sotk = json_decode(http_request('get', config('api.ema') . '/4c76e10c981326a6fa92231afd15d068/0/1', request()->all()))->data[0];
+      if ($sotk != null) {
+        $sotk_id = $sotk->orgverid;
+        return view('content.employment-status.approval-status', compact('sotk_id'));
+      }
+      return view('content.employment-status.approval-status');
     }
 
     public function employee_status()

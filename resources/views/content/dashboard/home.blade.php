@@ -709,15 +709,13 @@
         const filtered = Object.entries(positionSummary).filter(([key, value]) => value > 0);
         const labels = filtered.map(([key]) => key);
         const data = filtered.map(([_, value]) => value);
-        const palette = [
-          '#00778B', '#00778B', '#00778B',
-          '#003B5C', '#003B5C', '#003B5C',
-          '#84754E',
-          '#31261D',
-          '#C7C9C7',
-          '#E3A130'
-        ];
-        const colors = labels.map(() => palette[Math.floor(Math.random() * palette.length)]);
+        const colors = labels.map(() => {
+          const h = Math.floor(Math.random() * 360);
+          const s = Math.floor(Math.random() * 30) + 70;
+          const l = Math.floor(Math.random() * 20) + 40;
+          return `hsl(${h}, ${s}%, ${l}%)`;
+        });
+
 
         new Chart(document.getElementById('unitPieChart'), {
           type: 'pie',
