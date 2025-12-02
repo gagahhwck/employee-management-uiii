@@ -46,6 +46,10 @@
     let dt_academicPositions;
     let dt_inpassingPromotions;
     const employeeIdentity = "{{ $data }}";
+      const monthsID = [
+      'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+      'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+    ];
 
     function fetchEmployee() {
       let url = "{{ config('api.ema') }}" + '/77a5b48a29591d1639eb4d02ed7fc07b/' + employeeIdentity; // GetEmployee
@@ -60,6 +64,12 @@
     function fetchEmploymentStatusHistory()
     {
       let url = "{{ config('api.ema') }}" + '/d07209edfe3cc7eff70dee0985469658/' + employeeIdentity + '/0/1'; // GetEmploymentStatusHistory
+      return $.getJSON(url);
+    }
+
+    function fetchEmploymentRankFunctionHistory()
+    {
+      let url = "{{ config('api.ema') }}" + '/af242c955b79a62d78df57ea84168e42/' + employeeIdentity + '/0/1'; // GetEmploymentRankFunctionHistory
       return $.getJSON(url);
     }
 
@@ -87,55 +97,74 @@
       return $.getJSON(url);
     }
 
+    function fetchEmploymentFunctionHistory()
+    {
+      let url = "{{ config('api.ema') }}" + '/97e741e5c02ee4098ed4cf5c5cabbd01/' + employeeIdentity + '/0/1'; // GetEmploymentFunctionHistory
+      return $.getJSON(url);
+    }
+
+    function fetchEmploymentDelegationHistory()
+    {
+      let url = "{{ config('api.ema') }}" + '/2200e114e171737b3588a912a77db23d/0/' + employeeIdentity + '/1'; // GetPositionDelegationHistory
+      return $.getJSON(url);
+    }
+
     function initEmployeePage(){
       showLoading();
 
       Promise.allSettled([
-        fetchEmployee(),
-        fetchEducationHistory(),
-        fetchEmploymentStatusHistory(),
-        fetchEmploymentStatusHistories(),
-        fetchEmploymentFunctionHistories(),
-        fetchEmploymentRankFunctionHistories(),
-        fetchEmploymentFunctionalHistories()
+        fetchEmployee(), // 0
+        fetchEducationHistory(), // 1
+        fetchEmploymentStatusHistory(), // 2
+        fetchEmploymentStatusHistories(), // 3
+        fetchEmploymentFunctionHistories(), // 4
+        fetchEmploymentRankFunctionHistories(), // 5
+        fetchEmploymentFunctionalHistories(), // 6
+        fetchEmploymentRankFunctionHistory(), // 7
+        fetchEmploymentFunctionHistory(), // 8
+        fetchEmploymentDelegationHistory(), // 9
       ]).then(results => {
         if (results[0].status === 'fulfilled') {
           renderEmployeeProfile(results[0].value.Data[0]);
-        } else {
-          console.warn('Lecturer gagal diambil:', results[0].reason);
         }
-
         if (results[1].status === 'fulfilled') {
           $('.employee-education').text(
             results[1].value.Data[0] ? `${results[1].value.Data[0].education_categories}` : '-'
           );
-        } else {
-          console.warn('Education history gagal diambil:', results[1].reason);
         }
-
-        // Initialize DataTables here using results[3], results[4], results[5], results[6]
         if (results[3].status === 'fulfilled') {
-          console.log('data status history: ',results[3].value.data);
-        } else {
-          console.warn('Employment status histories gagal diambil:', results[3].reason);
+          renderEmploymentStatusHistories(results[3].value.data);
         }
         if (results[4].status === 'fulfilled') {
-          console.log('data function histories: ',results[4].value.data);
-        } else {
-          console.warn('Employment status histories gagal diambil:', results[4].reason);
+          renderAcademicPositionHistories(results[4].value.data);
         }
         if (results[5].status === 'fulfilled') {
-          console.log('data rank function histories: ',results[5].value.data);
-        } else {
-          console.warn('Employment status histories gagal diambil:', results[5].reason);
+          renderInpassingPromotionHistories(results[5].value.data);
         }
         if (results[6].status === 'fulfilled') {
-          console.log('data functional histories: ',results[6].value.data);
-        } else {
-          console.warn('Employment status histories gagal diambil:', results[6].reason);
+          renderFunctionalPositionHistories(results[6].value.data);
         }
-
-
+        if (results[7].status === 'fulfilled') {
+          $('.inpassing').text(
+            results[7].value.data[0]
+              ? `${results[7].value.data[0].employmentrankname}`
+              : '-'
+          );
+        }
+        if (results[8].status === 'fulfilled') {
+          $('.academic-position').text(
+            results[8].value.data[0]
+              ? `${results[8].value.data[0].functional.position.detail_name}`
+              : '-'
+          );
+        }
+        if (results[9].status === 'fulfilled') {
+          $('.employee-delegation').text(
+            results[9].value.data[0]
+              ? `${results[9].value.data[0].positiontypeabbreviation} - ${results[9].value.data[0].positionname}`
+              : '-'
+          );
+        }
       }).finally(() => {
         hideLoading();
       });
@@ -165,23 +194,442 @@
       $('.fullname').text([p.fronttitle, p.name, p.backtitle].filter(Boolean).join(' '));
       $('.employee-number').text(p.identify_number ?? '-');
       $('.employee-position').text(p.positionname ?? '-');
-      $('.employee-delegation').text(
-        p.position_delegation_history
-          ? `${p.position_delegation_history.position_type.abbreviation} - ${p.position_delegation_history.position.detail_name}`
-          : '-'
-      );
       $('.employee-status-name').text(p.employee_status ?? '-');
       $('.employment-period').text(p.lamakerja ?? '-');
       $('.employee-age').text(p.age ? p.age + ` {{ lang('Years') }}` : '-');
-      $('.employee-education').text(
-        p.education_history
-          ? `${p.education_history.school.name} - ${p.education_history.education_program.program_name.toUpperCase()}`
-          : '-'
-      );
-
-      $('.cv-link').attr('href', '/employee-data/cv-employee/' + p.identity_card_number);
-      $('.edit-link').attr('href', '/data-pegawai/edit/' + p.identity_card_number);
+      if (p.employment_type_id === '2') {
+        $('#nav-academic-position').addClass('disabled').attr('disabled', true);
+      } else {
+        $('#nav-academic-position').removeClass('disabled').removeAttr('disabled');
+      }
     }
+
+    function renderEmploymentStatusHistories(classificationData) {
+      dt_classificationDetails = initDataTable('#classificationDetails', classificationData || []);
+    }
+
+    function renderFunctionalPositionHistories(functionalData) {
+      dt_functionalPositions = initDataTable('#functionalPositions', functionalData || []);
+    }
+
+    function renderAcademicPositionHistories(academicData) {
+      dt_academicPositions = initDataTable('#academicPositions', academicData || []);
+    }
+
+    function renderInpassingPromotionHistories(inpassingData) {
+      dt_inpassingPromotions = initDataTable('#inpassingPromotions', inpassingData || []);
+    }
+
+    function initDataTable(selector, data) {
+      const defaultOrderMap = {
+        '#classificationDetails': [[5, 'asc']],
+        '#inpassingPromotions': [[4, 'asc']],
+        '#academicPositions': [[4, 'asc']],
+        '#functionalPositions': [[3, 'asc']],
+      };
+
+      const columnMap = {
+        '#classificationDetails': [
+          { data: 'employmentstatusname',
+            title: '{{ lang("Employee Classification Details") }}'
+          },
+          { data: 'employmentcategoryname',
+            title: '{{ lang("Employee Status") }}'
+          },
+          {
+            data: null,
+            title: '{{ lang("Work Start Date") }}',
+            render: function (data, type, row) {
+              if (!row.startdate) return '-';
+
+              const date = new Date(row.startdate);
+              const day = String(date.getDate()).padStart(2, '0');
+              const month = monthsID[date.getMonth()];
+              const year = date.getFullYear();
+
+              return `${day} ${month} ${year}`;
+            }
+          },
+          {
+            data: 'duration',
+            title: '{{ lang("Duration") }}'
+          },
+          {
+            data: null,
+            title: '{{ lang("Approval Status") }}',
+            render: function (data, type, row) {
+              if (row.approvalstatus === null) {
+                return '<span class="badge bg-secondary">-</span>';
+              } else if (row.approvalstatus == '1') {
+                return '<span class="badge bg-success">Approved</span>';
+              } else {
+                return '<span class="badge bg-danger">Decline</span>';
+              }
+            }
+          },
+          {
+            data: 'activestatus',
+            title: '{{ lang("Active Status") }}',
+            render: function (data, type, row) {
+              if (data === null) {
+                return '<span class="badge bg-secondary">-</span>';
+              } else if (data == '1') {
+                return '<span class="badge bg-success">Active</span>';
+              } else {
+                return '<span class="badge bg-danger">Not Active</span>';
+              }
+            }
+          },
+          {
+            data: null,
+            title: '{{ lang("Action") }}',
+            render: function (data, type, row) {
+              const classificationJSON = encodeURIComponent(JSON.stringify(row));
+              return `
+                <button type="button" class="btn btn-classification-detail"
+                        data-classification="${classificationJSON}">
+                  <i class="text-info fa-solid fa-info-circle"></i>
+                </button>
+              `;
+            }
+          }
+        ],
+        '#functionalPositions': [
+          { data: 'functional.name', title : '{{ lang("Functional Position") }}' },
+          {
+            data: null,
+            title: '{{ lang("Work Start Date") }}',
+            render: function (data, type, row) {
+              if (!row.startdate) return '-';
+
+              const date = new Date(row.startdate);
+              const day = String(date.getDate()).padStart(2, '0');
+              const month = monthsID[date.getMonth()];
+              const year = date.getFullYear();
+
+              return `${day} ${month} ${year}`;
+            }
+          },
+          {
+            data: null,
+            title: '{{ lang("Approval Status") }}',
+            render: function (data, type, row) {
+              if (row.approvalstatus === null) {
+                return '<span class="badge bg-secondary">-</span>';
+              } else if (row.approvalstatus == '1') {
+                return '<span class="badge bg-success">Approved</span>';
+              } else {
+                return '<span class="badge bg-danger">Decline</span>';
+              }
+            }
+          },
+          {
+            data: 'activestatus',
+            title: '{{ lang("Active Status") }}',
+            render: function (data, type, row) {
+              if (data === null) {
+                return '<span class="badge bg-secondary">-</span>';
+              } else if (data == '1') {
+                return '<span class="badge bg-success">Active</span>';
+              } else {
+                return '<span class="badge bg-danger">Not Active</span>';
+              }
+            }
+          },
+          {
+            data: null,
+            title: '{{ lang("Action") }}',
+            render: function (data, type, row) {
+              const inpassingJSON = encodeURIComponent(JSON.stringify(row));
+              return `
+                <button type="button" class="btn btn-inpassing-detail"
+                        data-inpassing="${inpassingJSON}">
+                  <i class="text-info fa-solid fa-info-circle"></i>
+                </button>
+              `;
+            }
+          }
+        ],
+        '#academicPositions': [
+          { data: 'employmentfunctionname', title: '{{ lang("Academic Position") }}'},
+          {
+            data: null,
+            title: '{{ lang("Work Start Date") }}',
+            render: function (data, type, row) {
+              if (!row.startdate) return '-';
+
+              const date = new Date(row.startdate);
+              const day = String(date.getDate()).padStart(2, '0');
+              const month = monthsID[date.getMonth()];
+              const year = date.getFullYear();
+
+              return `${day} ${month} ${year}`;
+            }
+          },
+          { data: 'duration', title: '{{ lang("Duration")}}'},
+          {
+            data: null,
+            title: '{{ lang("Approval Status") }}',
+            render: function (data, type, row) {
+              if (row.approvalstatus === null) {
+                return '<span class="badge bg-secondary">-</span>';
+              } else if (row.approvalstatus == '1') {
+                return '<span class="badge bg-success">Approved</span>';
+              } else {
+                return '<span class="badge bg-danger">Decline</span>';
+              }
+            }
+          },
+          {
+            data: 'activestatus',
+            title: '{{ lang("Active Status") }}',
+            render: function (data, type, row) {
+              if (data === null) {
+                return '<span class="badge bg-secondary">-</span>';
+              } else if (data == '1') {
+                return '<span class="badge bg-success">Active</span>';
+              } else {
+                return '<span class="badge bg-danger">Not Active</span>';
+              }
+            }
+          },
+          {
+            data: null,
+            title: '{{ lang("Action") }}',
+            render: function (data, type, row) {
+              const academicJSON = encodeURIComponent(JSON.stringify(row));
+              return `
+                <button type="button" class="btn btn-academic-detail"
+                        data-academic="${academicJSON}">
+                  <i class="text-info fa-solid fa-info-circle"></i>
+                </button>
+              `;
+            }
+          }
+        ],
+        '#inpassingPromotions': [
+          { data: 'employmentrankname', title: '{{ lang("Rank") }}'},
+          {
+            data: null,
+            title: '{{ lang("Work Start Date") }}',
+            render: function (data, type, row) {
+              if (!row.startdate) return '-';
+
+              const date = new Date(row.startdate);
+              const day = String(date.getDate()).padStart(2, '0');
+              const month = monthsID[date.getMonth()];
+              const year = date.getFullYear();
+
+              return `${day} ${month} ${year}`;
+            }
+          },
+          { data: 'duration', title: '{{ lang("Duration")}}'},
+          {
+            data: null,
+            title: '{{ lang("Approval Status") }}',
+            render: function (data, type, row) {
+              if (row.approvalstatus === null) {
+                return '<span class="badge bg-secondary">-</span>';
+              } else if (row.approvalstatus == '1') {
+                return '<span class="badge bg-success">Approved</span>';
+              } else {
+                return '<span class="badge bg-danger">Decline</span>';
+              }
+            }
+          },
+          {
+            data: 'activestatus',
+            title: '{{ lang("Active Status") }}',
+            render: function (data, type, row) {
+              if (data === null) {
+                return '<span class="badge bg-secondary">-</span>';
+              } else if (data == '1') {
+                return '<span class="badge bg-success">Active</span>';
+              } else {
+                return '<span class="badge bg-danger">Not Active</span>';
+              }
+            }
+          },
+          {
+            data: null,
+            title: '{{ lang("Action") }}',
+            render: function (data, type, row) {
+              const inpassingJSON = encodeURIComponent(JSON.stringify(row));
+              return `
+                <button type="button" class="btn btn-inpassing-detail"
+                        data-inpassing="${inpassingJSON}">
+                  <i class="text-info fa-solid fa-info-circle"></i>
+                </button>
+              `;
+            }
+          }
+        ],
+      };
+
+      const order = defaultOrderMap[selector] || [[0, 'asc']];
+      const columns = columnMap[selector] || [];
+
+      let table;
+      if (!$.fn.DataTable.isDataTable(selector)) {
+        table = $(selector).DataTable({
+          autoWidth: true,
+          data: data,
+          columns: columns,
+          order: order,
+          dom: '<<"head-label text-center"><"dt-action-buttons text-end pt-3 pt-md-0">><"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6 d-flex justify-content-center justify-content-md-end"f>>t<"row"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
+          displayLength: 10,
+          lengthMenu: [10, 25, 50, 75, 100],
+          responsive: {
+            details: {
+              display: $.fn.dataTable.Responsive.display.modal({
+                header: function (row) {
+                  const data = row.data();
+                  return 'Details of ' + (data['fullname'] ?? '');
+                }
+              }),
+              type: 'column',
+              renderer: function (api, rowIdx, columns) {
+                const data = $.map(columns, function (col) {
+                  return col.title !== ''
+                    ? `<tr data-dt-row="${col.rowIndex}" data-dt-column="${col.columnIndex}">
+                        <td>${col.title}:</td>
+                        <td>${col.data}</td>
+                      </tr>`
+                    : '';
+                }).join('');
+                return data ? $('<table class="table"/><tbody />').append(data) : false;
+              }
+            }
+          }
+        });
+      } else {
+        table = $(selector).DataTable();
+        table.clear();
+        if (Array.isArray(data) && data.length) {
+            table.rows.add(data);
+        }
+        table.draw();
+      }
+      return table;
+    }
+
+    //  edit classification detail
+    $(document).on('click', '.btn-classification-detail', function(){
+      showLoading();
+      const encoded = $(this).attr('data-classification');
+      try {
+        const classificationData = JSON.parse(decodeURIComponent(encoded));
+        const statusStartDate = toDateInputFormat(classificationData.startdate);
+        const statusEndDate = toDateInputFormat(classificationData.enddate);
+        $('#employeeName').val(classificationData.fullname);
+        $('#employeeClassification').append(new Option(classificationData.employmentstatusname, classificationData.employmentstatusid, true, true)).trigger('change');
+        $('#employeeStatus').append(new Option(classificationData.employmentcategoryname, classificationData.employmentcategoryid, true, true)).trigger('change');
+        $('#employeeIdentifyNumber').val(classificationData.employeeidentifynumber).attr('readonly', true);
+        $('#employeeIdentityNumber').val(classificationData.employeeidentitynumber);
+        $('#workStartDate').val(classificationData.startdate);
+        $('#employeeCivilServantNIP').val(classificationData.civilservantnumber);
+        $('#instidentitynumber').val(classificationData.instidentitynumber);
+        $('#statusApproval').val(classificationData.approvalstatus);
+        $('#statusActive').val(classificationData.activestatus);
+        $('#startDateStatus').val(statusStartDate);
+        $('#endDateStatus').val(statusEndDate);
+        if (classificationData.approvalby && classificationData.approvaldate) {
+          $('.approval-information').removeClass('d-none');
+          $('#statusApprovalBy').html(classificationData.approvalby);
+          const dateStr = classificationData.approvaldate;
+          const dateObj = new Date(dateStr);
+          const day = dateObj.getDate();
+          const month = monthsID[dateObj.getMonth()];
+          const year = dateObj.getFullYear();
+          const formattedDate = `${day} ${month} ${year}`;
+          $('#statusApproveDate').html(formattedDate);
+          $('#statusNotes').html(classificationData.approvalcomment ?? '-');
+        }
+        $.get("{{ config('api.ema') }}" + '/f0ea47a99c8f6b9d420bbfa284ba5c2d/0/' + classificationData.employmentstatushistoryid, function(res) {
+          hideLoading();
+          if (res.data.length > 0) {
+            const statusDoc = res.data[0];
+            console.log(statusDoc.docurl);
+            $('#evidence-classification').removeClass('d-none');
+            $('.evidence-classification-file').attr('href', statusDoc.docurl);
+            $('#employeeStatusModal').modal('show');
+          } else {
+            $('#evidence-classification').addClass('d-none');
+            $('.evidence-classification-file').attr('href', '#');
+            $('#employeeStatusModal').modal('show');
+          }
+        });
+      } catch (err) {
+        console.error('Gagal parse data-classification', err, encoded);
+      }
+    });
+
+    //  edit inpassing detail
+    $(document).on('click', '.btn-inpassing-detail', function(){
+      showLoading();
+      const encoded = $(this).attr('data-inpassing');
+      try {
+        const inpassingData = JSON.parse(decodeURIComponent(encoded));
+        const inpassingStartDate = toDateInputFormat(inpassingData.startdate);
+        const inpassingEndDate = toDateInputFormat(inpassingData.enddate);
+        $.ajax({
+          url: "{{ config('api.ema') }}" + '/06142ac7337f51ef376672a4ffc45338/0/' + inpassingData.employmentrankid,
+          type: 'GET',
+          dataType: 'json',
+          success: function(response) {
+            hideLoading();
+            const rank = response.data[0];
+            $('#employeeRank').append(new Option(rank.rankname + ' (' + rank.rankgroup + ')', rank.rankid, true, true)).trigger('change');
+            $('#employeeRankModal').modal('show');
+          },
+          error: function(err) {
+            hideLoading();
+            console.log(err);
+            $('#employeeRankModal').modal('show');
+          }
+        })
+        $('#employeeNameRank').val(inpassingData.fullname);
+        $('#employeeIdentityNumberRank').val(inpassingData.employeeidentifynumber);
+        $('#inpassingRank').val(inpassingData.employmentrankname);
+        $('#startDateRank').val(inpassingStartDate);
+        $('#endDateRank').val(inpassingEndDate);
+        $('#statusApprovalRank').val(inpassingData.approvalstatus);
+        $('#statusActiveRank').val(inpassingData.activestatus);
+        hideLoading();
+      } catch (err) {
+        console.error('Gagal parse data-inpassing', err, encoded);
+      }
+    });
+
+    // edit academic position detail
+    $(document).on('click', '.btn-academic-detail', function(){
+      const encoded = $(this).attr('data-academic');
+      try {
+        const academicData = JSON.parse(decodeURIComponent(encoded));
+        const academicStartDate = toDateInputFormat(academicData.startdate);
+        const academicEndDate = toDateInputFormat(academicData.enddate);
+        const academicApproveDate = academicData.approvaldate ? toDateInputFormat(academicData.approvaldate) : '';
+        $('#employeeNameAcademic').val(academicData.fullname);
+        $('#employeeIdentityNumberAcademic').val(academicData.employeeidentifynumber);
+        $('#employeeAcademicPosition').append(new Option(academicData.employmentfunctionname, academicData.employmentfunctionid, true, true)).trigger('change');
+        $('#startDateAcademicPosition').val(academicStartDate);
+        $('#endDateAcademicPosition').val(academicEndDate);
+        $('.approval-academic-area').removeClass('d-none');
+        $('.approval-academic-information').removeClass('d-none');
+        $('#statusApprovalAcademic').val(academicData.approvalstatus);
+        $('#statusActiveAcademic').val(academicData.activestatus);
+        if (academicData.activestatus === '0' || academicData.approvalstatus === '0') {
+          $('#statusActiveAcademic').prop('disabled', true);
+          $('#statusApprovalAcademic').prop('disabled', true);
+        }
+        $('#statusApproveDateAcademic').text(academicApproveDate);
+        $('#statusApprovalByAcademic').text(academicData.approvalby);
+        $('#statusNotesAcademic').text(academicData.approvalcomment);
+        $('#employeeAcademicModal').modal('show');
+      } catch (err) {
+        console.error('Gagal parse data-academic', err, encoded);
+      }
+    });
 
     initEmployeePage();
 
@@ -249,11 +697,11 @@
         <li class="nav-item">
           <button type="button" class="nav-link active" role="tab" data-bs-toggle="tab" data-bs-target="#employee-classification-details">{{ lang('Employee Classification Details') }}</button>
         </li>
-        <li class="nav-item d-none">
+        <li class="nav-item">
           <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#functional-position">{{ lang('Functional Position') }}</button>
         </li>
         <li class="nav-item">
-          <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#academic-position">{{ lang('Academic Position') }}</button>
+          <button type="button" class="nav-link disabled" role="tab" data-bs-toggle="tab" data-bs-target="#academic-position" id="nav-academic-position">{{ lang('Academic Position') }}</button>
         </li>
         <li class="nav-item">
           <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#inpassing-promotion">{{ lang('Inpassing and Promotion') }}</button>
@@ -297,393 +745,245 @@
   </div>
 </div>
 
-{{-- classifications modal --}}
-{{-- <div class="modal fade" id="classificationModal" data-bs-backdrop="static">
-  <div class="modal-dialog modal-xl">
+<!-- CLASSIFICATION MODALS -->
+<div class="modal fade" id="employeeStatusModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-scrollable">
     <div class="modal-content">
       <div class="modal-header">
-        <h5>{{ lang('Employee Classification') }}</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <h5 class="modal-title step-title">{{ lang('Employee Classification Details') }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
       </div>
-        <div class="modal-body">
-          <div class="row">
-            <div class="col-md-6">
-              <div class="mb-2">
-                <label class="form-label">{{ lang('Name') }}</label>
-                <input class="form-control" type="text" id="classificationName" readonly>
+      <div class="modal-body">
+        <div class="card">
+          <div class="card-body">
+            <div class="mb-3">
+              <label class="form-label">{{ lang('Name') }}</label>
+              <input type="text" class="form-control" id="employeeName" readonly>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">{{ lang('Employee Classification Details') }} <span class="text-danger">*</span></label>
+              <select id="employeeClassification" class="form-select" disabled></select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">{{ lang('Employee Status') }} <span class="text-danger">*</span></label>
+              <select id="employeeStatus" class="form-select" disabled></select>
+            </div>
+            <div class="d-flex row mb-3">
+              <div class="col-md-4">
+                <label class="form-label">{{ lang('NRP') }}<span class="text-danger">*</span></label>
+                <input type="text" class="form-control" id="employeeIdentifyNumber" readonly/>
               </div>
-              <div class="mb-2">
-                <label class="form-label">{{ lang('Status').' '.lang('Employee') }}</label>
-                <select class="form-select" id="employeeClassificationStatus" disabled></select>
+              <div class="col-md-4">
+                <label class="form-label civil-servant-nip">{{ lang('Civil Servant NIP') }}</label>
+                <input type="text" class="form-control" id="employeeCivilServantNIP" readonly/>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">{{ lang('NITK') }}</label>
+                <input type="text" class="form-control" id="employeeNITK" readonly/>
               </div>
             </div>
-            <div class="col-md-6">
-              <div class="mb-2">
-                <label class="form-label">{{ lang('Employee').' '.lang('Classification').' '.lang('Detail') }}</label>
-                <select class="form-select" id="employeeClassificationDetails" disabled></select>
+            <div class="d-flex row mb-3">
+              <div class="col-md-6 mb-3">
+                <label class="form-label">{{ lang('Work Start Date') }}<span class="text-danger">*</span></label>
+                <input type="date" class="form-control" id="startDateStatus" readonly/>
               </div>
-              <div class="mb-2">
-                <label class="form-label"></label>{{ lang('Work Start Date') }}</label>
-                <input class="form-control" type="date" id="classificationStartDate" readonly>
+              <div class="col-md-6 mb-3">
+                <label class="form-label">{{ lang('Work End Date') }}</label>
+                <input type="date" class="form-control" id="endDateStatus" readonly/>
               </div>
-            </div>
-          </div>
-          <div class="row">
-            <div class="col-lg-4 col-md-6">
-              <div class="mb-2">
-                <label class="form-label">{{ lang('NRP') }}</label>
-                <input class="form-control" type="number" id="classificationNrp" readonly>
-              </div>
-            </div>
-            <div class="col-lg-4 col-md-6">
-              <div class="mb-2">
-                <label class="form-label servant-nip">NIP PNS</label>
-                <input class="form-control" type="number" id="classificationServantNip" readonly>
-              </div>
-            </div>
-            <div class="col-lg-4 col-md-6">
-              <div class="mb-2">
-                <label class="form-label">{{ lang('NIDN/NIDK/NITK') }}</label>
-                <input class="form-control" type="number" id="classificationNidnK" disabled>
-              </div>
-            </div>
-          </div>
-          <div class="row d-none" id="approval-input">
-            <div class="col-md-6">
-              <div class="mb-2">
+              <div class="col-md-6 mb-3">
                 <label class="form-label">{{ lang('Approval Status') }}</label>
-                <select class="form-select" id="classificationApprovalStatus" disabled>
+                <select class="form-select" name="" id="statusApproval" disabled>
                   <option value="">{{ lang('Select') }}</option>
-                  <option value="1">{{ lang('Approve') }}</option>
+                  <option value="1">{{ lang('Approved') }}</option>
                   <option value="0">{{ lang('Reject') }}</option>
                 </select>
               </div>
-            </div>
-            <div class="col-md-6">
-              <div class="mb-2">
+              <div class="col-md-6 mb-3">
                 <label class="form-label">{{ lang('Active Status') }}</label>
-                <select class="form-select" id="classificationActiveStatus" disabled>
+                <select class="form-select" name="activestatus" id="statusActive" disabled>
                   <option value="">{{ lang('Select') }}</option>
                   <option value="1">{{ lang('Active') }}</option>
                   <option value="0">{{ lang('Not Active') }}</option>
                 </select>
               </div>
             </div>
-          </div>
-          <div class="text-center mt-2">
-            <a class="btn d-none" id="classificationDocument" href="" data-fancybox><i class="text-danger fa-2x fa-solid fa-file-pdf"></i></a>
-          </div>
-          <div class="d-none" id="approval-info">
-            <h5>{{ lang('Approval Info') }}</h5>
-            <div class="row">
+            <div class="py-3 text-center d-none" id="evidence-classification">
+              <a class="evidence-classification-file" data-fancybox><i class="text-danger fa-solid fa-file-pdf fa-2xl"></i></a>
+            </div>
+            <div class="border-bottom border-2 mb-2">
+              <h5 class="mb-1">{{ lang('Approval Information') }}</h5>
+            </div>
+            <div class="d-flex row">
               <div class="col-md-6">
-                <div class="mb-2">
-                  <label class="form-label">{{ lang('Date') }}</label>
-                  <p id="approveDate"></p>
-                </div>
-                <div class="mb-2">
-                  <label class="form-label">{{ lang('Notes') }}</label>
-                  <p id="approveNotes"></p>
-                </div>
+                <label class="form-label">{{ lang('Approved Date') }}</label>
+                <p id="statusApproveDate"></p>
               </div>
               <div class="col-md-6">
-                <div class="mb-2">
-                  <label class="form-label">{{ lang('Approved').'/'.lang('Rejected'.' '.lang('by')) }}</label>
-                  <p id="approveStatus"></p>
-                </div>
+                <label class="form-label">{{ lang('Approval/Rejected By') }}</label>
+                <p id="statusApprovalBy"></p>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">{{ lang('Notes') }}</label>
+                <p id="statusNotes"></p>
               </div>
             </div>
           </div>
         </div>
-    </div>
-  </div>
-</div> --}}
-
-{{-- functional modal --}}
-{{-- <div class="modal fade" id="classificationModal" data-bs-backdrop="static">
-  <div class="modal-dialog modal-xl">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 id="title-classification"></h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
-        <div class="modal-body">
-          <div class="row">
-            <div class="col-md-6">
-              <div class="mb-2">
-                <label class="form-label">{{ lang('Name') }}</label>
-                <input class="form-control" type="text" id="classificationName" readonly>
-                <input type="hidden" id="employeeIdentity">
-              </div>
-              <div class="mb-2">
-                <label class="form-label">{{ lang('Status').' '.lang('Employee') }}</label>
-                <select class="form-select" name="employmentcategoryid" id="employeeClassificationStatus"></select>
-              </div>
-            </div>
-            <div class="col-md-6">
-              <div class="mb-2">
-                <label class="form-label">{{ lang('Employee').' '.lang('Classification').' '.lang('Detail') }}</label>
-                <select class="form-select" name="employmentstatusid" id="employeeClassificationDetails"></select>
-              </div>
-              <div class="mb-2">
-                <label class="form-label"></label>{{ lang('Work Start Date') }}</label>
-                <input class="form-control" type="date" id="classificationStartDate" name="start_date">
-              </div>
-            </div>
-          </div>
-          <div class="row">
-            <div class="col-lg-4 col-md-6">
-              <div class="mb-2">
-                <label class="form-label">{{ lang('NRP') }}</label>
-                <input class="form-control" type="number" name="employeeidentifynumber" id="classificationNrp" readonly pattern="\d*" maxlength="14">
-                <small class="feedback-nrp"></small>
-              </div>
-            </div>
-            <div class="col-lg-4 col-md-6">
-              <div class="mb-2">
-                <label class="form-label servant-nip">NIP PNS</label>
-                <input class="form-control" type="number" id="classificationServantNip" name="civilservantnumber">
-              </div>
-            </div>
-            <div class="col-lg-4 col-md-6">
-              <div class="mb-2">
-                <label class="form-label">{{ lang('NIDN/NIDK/NITK') }}</label>
-                <input class="form-control" type="number" name="instidentitynumber" id="classificationNidnK">
-              </div>
-            </div>
-          </div>
-          <div class="row d-none" id="approval-input">
-            <div class="col-md-6">
-              <div class="mb-2">
-                <label class="form-label">{{ lang('Approval Status') }}</label>
-                <select class="form-select" name="approvalstatus" id="classificationApprovalStatus">
-                  <option value="">{{ lang('Select') }}</option>
-                  <option value="1">{{ lang('Approve') }}</option>
-                  <option value="0">{{ lang('Reject') }}</option>
-                </select>
-              </div>
-            </div>
-            <div class="col-md-6">
-              <div class="mb-2">
-                <label class="form-label">{{ lang('Active Status') }}</label>
-                <select class="form-select" name="active_status" id="classificationActiveStatus">
-                  <option value="">{{ lang('Select') }}</option>
-                  <option value="1">{{ lang('Active') }}</option>
-                  <option value="0">{{ lang('Not Active') }}</option>
-                </select>
-              </div>
-            </div>
-          </div>
-          <div class="text-center mt-2">
-            <a class="btn d-none" id="classificationDocument" href="" data-fancybox><i class="text-danger fa-2x fa-solid fa-file-pdf"></i></a>
-          </div>
-          <div class="mb-3 text-end">
-            <button class="btn btn-sm btn-primary" id="btnCollapseClassification" type="button" data-bs-toggle="collapse" data-bs-target="#collapseClassification" aria-expanded="false" aria-controls="collapseClassification">
-              {{ lang('Upload File Area') }}
-            </button>
-          </div>
-          <div class="collapse" id="collapseClassification">
-            <div class="p-3 mb-3 border">
-              <input type="hidden" name="docid" id="classificationDocumentId">
-              <div class="row" id="evidanceForm">
-                <div class="col-md-6">
-                  <div class="mb-2">
-                    <label class="form-label">{{ lang('Evidence').' '.lang('Title') }}</label>
-                    <input class="form-control" type="text" name="name" id="classificationEvidanceTitle" placeholder="{{ lang('Evidence TITLE') }}" oninput="this.value = this.value.toUpperCase()">
-                  </div>
-                  <div class="mb-2">
-                    <label class="form-label">{{ lang('Evidence').' '.lang('Number') }}</label>
-                    <input class="form-control" type="text" name="number" id="classificationEvidanceNumber" placeholder="{{ lang('Evidence NUMBER') }}" oninput="this.value = this.value.toUpperCase()">
-                  </div>
-                  <div class="mb-2">
-                    <label class="form-label">{{ lang('Evidence').' '.lang('Type') }}</label>
-                    <select class="form-select" name="docsubtypemappingid" id="classificationEvidanceType"></select>
-                  </div>
-                </div>
-                <div class="col-md-6">
-                  <div class="mb-2">
-                    <label class="form-label">{{ lang('Evidence').' '.lang('Date') }}</label>
-                    <input class="form-control" type="date" name="start_date" id="classificationEvidanceDate">
-                  </div>
-                  <div class="mb-2">
-                    <label class="form-label">{{ lang('Evidence') }}</label>
-                    <input class="form-control" type="file" name="url" id="classificationEvidanceFile">
-                  </div>
-                  <div class="mb-2">
-                    <label class="form-label">{{ lang('Evidence').' '.lang('Description') }}</label>
-                    <textarea class="form-control" name="desc" id="classificationEvidanceDesc"></textarea>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="d-none" id="approval-info">
-            <h5>{{ lang('Approval Info') }}</h5>
-            <div class="row">
-              <div class="col-md-6">
-                <div class="mb-2">
-                  <label class="form-label">{{ lang('Date') }}</label>
-                  <p id="approveDate"></p>
-                </div>
-                <div class="mb-2">
-                  <label class="form-label">{{ lang('Notes') }}</label>
-                  <p id="approveNotes"></p>
-                </div>
-              </div>
-              <div class="col-md-6">
-                <div class="mb-2">
-                  <label class="form-label">{{ lang('Approved').'/'.lang('Rejected'.' '.lang('by')) }}</label>
-                  <p id="approveStatus"></p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
     </div>
   </div>
-</div> --}}
+</div>
 
-
-{{-- inpassing atau rank --}}
-{{-- <div class="modal fade" id="inpassingModal" data-bs-backdrop="static">
+<!-- RANK MODALS -->
+<div class="modal fade" id="employeeRankModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false" aria-hidden="true">
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 id="title-inpassing"></h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <h5 class="modal-title step-title">{{ lang('Employee Rank Details') }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
       </div>
-      <form id="formInpassingEmployee" method="post">
-        @csrf
-        <input type="hidden" name="employmentrankfunctionhistoryid" id="employmentRankFunctionHistoryId">
-        <input type="hidden" id="endpointInpassingHistory">
-        <input type="hidden" id="endpointDocumentInpassingHistory">
-        <input type="hidden" id="endpointEmployeeInpassingDocument">
-        <input type="hidden" id="methodInpassingHistory">
-        <div class="modal-body">
-          <div class="row">
-            <div class="col-md-6">
-              <div class="mb-2">
+      <div class="modal-body">
+        <div class="card">
+          <div class="card-body">
+            <div class="d-flex row mb-3">
+              <div class="col-md-6">
                 <label class="form-label">{{ lang('Name') }}</label>
-                <input class="form-control" type="text" id="inpassingName" readonly>
+                <input type="text" class="form-control" id="employeeNameRank" readonly>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">{{ lang('NRP') }} <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" id="employeeIdentityNumberRank" readonly/>
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">{{ lang('Rank') }} <span class="text-danger">*</span></label>
+              <select id="employeeRank" class="form-select" disabled></select>
+            </div>
+            <div class="d-flex row mb-3">
+              <div class="col-md-6">
+                <label class="form-label">{{ lang('Work Start Date') }}<span class="text-danger">*</span></label>
+                <input type="date" class="form-control" id="startDateRank" readonly/>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">{{ lang('Work End Date') }}</label>
+                <input type="date" class="form-control" id="endDateRank" readonly/>
               </div>
             </div>
             <div class="col-md-6">
-              <div class="mb-2">
-                <label class="form-label">{{ lang('NRP') }}</label>
-                <input class="form-control" type="text" name="employeeidentifynumber" id="inpassingNrp" readonly>
-                <input type="hidden" name="employeeidentitynumber" id="inpassingIdentity">
-              </div>
+              <label class="form-label">{{ lang('Approval Status') }}</label>
+              <select class="form-select" id="statusApprovalRank" disabled>
+                <option value="">{{ lang('Select') }}</option>
+                <option value="1">{{ lang('Approved') }}</option>
+                <option value="0">{{ lang('Reject') }}</option>
+              </select>
             </div>
-          </div>
-          <div class="mb-2">
-            <label class="form-label">{{ lang('Rank') }}</label>
-            <select class="form-select" name="employmentrankid" id="inpassingRank"></select>
-          </div>
-          <div class="text-center mt-2">
-            <a class="btn d-none" id="inpassingDocument" href="" data-fancybox><i class="text-danger fa-2x fa-solid fa-file-pdf"></i></a>
-          </div>
-          <div class="mb-2 d-flex justify-content-between">
-            <label class="form-label">{{ lang('Evidence Upload') }}</label>
-            <a class="btn" href="" id="inpassingDocument" data-fancybox></a>
-            <button class="btn btn-success btn-sm" id="btnCollapseInpassing" type="button" data-bs-toggle="collapse" data-bs-target="#collapseInpassing" aria-expanded="false" aria-controls="collapseInpassing">add file</button>
-          </div>
-          <div class="collapse" id="collapseInpassing">
-            <div class="p-3 mb-3 border">
-              <input type="hidden" name="docid" id="inpassingDocumentId">
-              <div class="row" id="evidanceForm">
-                <div class="col-md-6">
-                  <div class="mb-2">
-                    <label class="form-label">{{ lang('Evidence').' '.lang('Title') }}</label>
-                    <input class="form-control" type="text" name="name" id="inpassingEvidanceTitle" placeholder="{{ lang('Evidence TITLE') }}" oninput="this.value = this.value.toUpperCase()">
-                  </div>
-                  <div class="mb-2">
-                    <label class="form-label">{{ lang('Evidence').' '.lang('Number') }}</label>
-                    <input class="form-control" type="text" name="number" id="inpassingEvidanceNumber" placeholder="{{ lang('Evidence NUMBER') }}" oninput="this.value = this.value.toUpperCase()">
-                  </div>
-                  <div class="mb-2">
-                    <label class="form-label">{{ lang('Evidence').' '.lang('Type') }}</label>
-                    <select class="form-select" name="docsubtypemappingid" id="inpassingEvidanceType"></select>
-                  </div>
-                </div>
-                <div class="col-md-6">
-                  <div class="mb-2">
-                    <label class="form-label">{{ lang('Evidence').' '.lang('Date') }}</label>
-                    <input class="form-control" type="date" name="start_date" id="inpassingEvidanceDate">
-                  </div>
-                  <div class="mb-2">
-                    <label class="form-label">{{ lang('Evidence') }}</label>
-                    <input class="form-control" type="file" name="url" id="inpassingEvidanceFile">
-                  </div>
-                  <div class="mb-2">
-                    <label class="form-label">{{ lang('Evidence').' '.lang('Description') }}</label>
-                    <textarea class="form-control" name="desc" id="inpassingEvidanceDesc"></textarea>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="row">
-            <div class="mb-2 col-md-6">
-              <label class="form-label">{{ lang('Start Date') }}</label>
-              <input class="form-control" type="date" name="startdate" id="inpassingStartDate">
-            </div>
-            <div class="mb-2 col-md-6">
-              <label class="form-label">{{ lang('End Date') }}</label>
-              <input class="form-control" type="date" name="enddate" id="inpassingEndDate" readonly>
-            </div>
-          </div>
-          <div class="row d-none" id="approval-inpassing-input">
             <div class="col-md-6">
-              <div class="mb-2">
+              <label class="form-label">{{ lang('Active Status') }}</label>
+              <select class="form-select" id="statusActiveRank" disabled>
+                <option value="">{{ lang('Select') }}</option>
+                <option value="1">{{ lang('Active') }}</option>
+                <option value="0">{{ lang('Not Active') }}</option>
+              </select>
+            </div>
+            <div class="border-bottom border-2 mb-2">
+              <h5 class="mb-1">{{ lang('Approval Information') }}</h5>
+            </div>
+            <div class="d-flex row">
+              <div class="col-md-6">
+                <label class="form-label">{{ lang('Approved Date') }}</label>
+                <p id="statusApproveDate"></p>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">{{ lang('Approval/Rejected By') }}</label>
+                <p id="statusApprovalBy"></p>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">{{ lang('Notes') }}</label>
+                <p id="statusNotes"></p>
+              </div>
+            </div>
+          </div>
+          <div class="card-footer text-center">
+            <button type="submit" class="btn btn-success btn-sm">{{ lang('Save') }}</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="employeeAcademicModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title step-title">{{ lang('Academic Position Details') }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="card">
+          <div class="card-body">
+            <div class="d-flex row">
+              <div class="col-md-6 mb-3">
+                <label class="form-label">{{ lang('Name') }}</label>
+                <input type="text" class="form-control" id="employeeNameAcademic" readonly>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label">{{ lang('NRP') }} <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" name="employeeidentitynumber" id="employeeIdentityNumberAcademic" readonly/>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label">{{ lang('Lecturer Academic Position') }} <span class="text-danger">*</span></label>
+                <select class="form-select" id="employeeAcademicPosition" disabled></select>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label">{{ lang('Work Start Date') }}<span class="text-danger">*</span></label>
+                <input type="date" class="form-control" id="startDateAcademicPosition" readonly/>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label">{{ lang('Work End Date') }}</label>
+                <input type="date" class="form-control" id="endDateAcademicPosition" readonly/>
+              </div>
+              <div class="col-md-6 mb-3">
                 <label class="form-label">{{ lang('Approval Status') }}</label>
-                <select class="form-select" name="approvalstatus" id="inpassingApprovalStatus">
+                <select class="form-select" id="statusApprovalAcademic" disabled>
                   <option value="">{{ lang('Select') }}</option>
-                  <option value="1">{{ lang('Approve') }}</option>
+                  <option value="1">{{ lang('Approved') }}</option>
                   <option value="0">{{ lang('Reject') }}</option>
                 </select>
               </div>
-            </div>
-            <div class="col-md-6">
-              <div class="mb-2">
+              <div class="col-md-6 mb-3">
                 <label class="form-label">{{ lang('Active Status') }}</label>
-                <select class="form-select" name="active_status" id="inpassingActiveStatus">
+                <select class="form-select" id="statusActiveAcademic" disabled>
                   <option value="">{{ lang('Select') }}</option>
                   <option value="1">{{ lang('Active') }}</option>
                   <option value="0">{{ lang('Not Active') }}</option>
                 </select>
               </div>
             </div>
-          </div>
-          <div class="d-none" id="approval-inpassing-info">
-            <h5>{{ lang('Approval Info') }}</h5>
-            <div class="row">
-              <div class="col-md-6">
-                <div class="mb-2">
-                  <label class="form-label">{{ lang('Date') }}</label>
-                  <p id="approveInpassingDate"></p>
-                </div>
-                <div class="mb-2">
-                  <label class="form-label">{{ lang('Notes') }}</label>
-                  <p id="approveInpassingNotes"></p>
-                </div>
+            <div class="approval-academic-information d-none">
+              <div class="border-bottom border-2 mb-2">
+                <h5 class="mb-1">{{ lang('Approval Information') }}</h5>
               </div>
               <div class="col-md-6">
-                <div class="mb-2">
-                  <label class="form-label">{{ lang('Approved').'/'.lang('Rejected'.' '.lang('by')) }}</label>
-                  <p id="approveInpassingStatus"></p>
-                </div>
+                <label class="form-label">{{ lang('Approved Date') }}</label>
+                <p id="statusApproveDateAcademic"></p>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">{{ lang('Approval/Rejected By') }}</label>
+                <p id="statusApprovalByAcademic"></p>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">{{ lang('Notes') }}</label>
+                <p id="statusNotesAcademic"></p>
               </div>
             </div>
           </div>
-          <div class="text-center">
-            <button class="btn btn-sm btn-label-secondary" type="button" data-bs-dismiss="modal" aria-label="Close">{{ lang('Close') }}</button>
-            <button class="btn btn-sm" id="btn-submit-inpassing" type="submit"></button>
-          </div>
         </div>
-      </form>
+      </div>
     </div>
   </div>
-</div> --}}
+</div>
 
 
 @endsection

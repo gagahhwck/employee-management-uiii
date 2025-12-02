@@ -40,6 +40,9 @@
 <script src="{{ asset('assets/vendor/libs/pdfmake/pdfmake.js')}}"></script>
 <script src="{{ asset('assets/vendor/libs/datatables-buttons/buttons.html5.js')}}"></script>
 <script src="{{ asset('assets/vendor/libs/datatables-buttons/buttons.print.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/bootstrap-daterangepicker/bootstrap-daterangepicker.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/datatables-fixedcolumns/datatables.fixedcolumns.js')}}"></script>
 
 @yield('vendor-script')
 <!-- END: Page Vendor JS-->
