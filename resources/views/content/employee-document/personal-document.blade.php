@@ -253,6 +253,28 @@
     });
 
     $('#add-document').click(function(){
+      $('#formDocumentPersonal')[0].reset();
+      $('#categoryDocument').val(null).trigger('change');
+      $('#typeDocument').val(null).trigger('change');
+      $('#familyMember').val(null).trigger('change');
+      $('#educationHistory').val(null).trigger('change');
+      $('#supportingCategory').val(null).trigger('change');
+      $('#selectFamilyMember').hide();
+      $('#selectEducationHistory').hide();
+      $('#selectSupportingCategory').hide();
+      $('#additionalDataSection').hide();
+      $('#selectDocumentCategory').addClass('col-md-12').removeClass('col-md-6');
+      $('#selectDocumentType').addClass('col-md-12').removeClass('col-md-6');
+      $('#nameDocument').val('');
+      $('#descriptionDocument').val('');
+      $('#numberDocument').val('');
+      $('#documentDate').val('');
+      $('#urlDocument').val('');
+      $('#urlDocument').val(null);
+      $('#activityName').val('');
+      $('#activityDetail').val('');
+      $('#activityStartDate').val('');
+      $('#activityEndDate').val('');
       $('#documentModal').modal('show');
     });
 
@@ -574,11 +596,11 @@
             </div>
             <div class="mb-3">
               <label class="form-label">{{ lang('Document Number') }} <span class="text-danger">*</span></label>
-              <input type="text" class="form-control" name="letternumber" id="numberDocument">
+              <input type="text" class="form-control" name="letternumber" id="numberDocument" oninput="this.value = this.value.toUpperCase()">
             </div>
             <div class="mb-3">
               <label class="form-label">{{ lang('Document Name') }} <span class="text-danger">*</span></label>
-              <input type="text" class="form-control" name="detailname" id="nameDocument">
+              <input type="text" class="form-control" name="detailname" id="nameDocument" oninput="this.value = this.value.toUpperCase()">
             </div>
             <div class="mb-3">
               <label class="form-label">{{ lang('Document Date') }} <span class="text-danger">*</span></label>
@@ -586,17 +608,17 @@
             </div>
             <div class="mb-3">
               <label class="form-label">{{ lang('Description') }}</label>
-              <textarea class="form-control" name="description" id="descriptionDocument" rows="5"></textarea>
+              <textarea class="form-control" name="description" id="descriptionDocument" rows="5" oninput="this.value = this.value.toUpperCase()"></textarea>
             </div>
             <div class="border border-3 border-dark rounded-3 p-3 mb-3" id="additionalDataSection" style="display: none;">
               <h5>{{ lang('Additional Data') }}</h5>
               <div class="mb-3">
                 <label class="form-label">{{ lang('Activity Name') }} <span class="text-danger">*</span></label>
-                <input type="text" class="form-control" name="programname" id="activityName">
+                <input type="text" class="form-control" name="programname" id="activityName" oninput="this.value = this.value.toUpperCase()">
               </div>
               <div class="mb-3">
                 <label class="form-label">{{ lang('Activity Detail') }}</label>
-                <textarea class="form-control" name="programdescription" id="activityDetail" rows="5"></textarea>
+                <textarea class="form-control" name="programdescription" id="activityDetail" rows="5" oninput="this.value = this.value.toUpperCase()"></textarea>
               </div>
               <div class="row">
                 <div class="mb-3 col-md-6">
