@@ -4,396 +4,480 @@
 @section('vendor-style')
 <link rel="stylesheet" href="{{ asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.css') }}">
 <link rel="stylesheet" href="{{asset('assets/vendor/libs/select2/select2.css')}}" />
-<link rel="stylesheet" href="{{asset('assets/vendor/libs/tagify/tagify.css') }}"/>
 @endsection
 
 @section('vendor-script')
 <script src="{{asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.js') }}"></script>
 <script src="{{asset('assets/vendor/libs/select2/select2.js')}}"></script>
-<script src="{{asset('assets/vendor/libs/tagify/tagify.js') }}"></script>
 @endsection
 
 @section('page-style')
-<style>
-  .profile-pic {
-    width: 150px; /* adjust as needed */
-    height: 150px; /* adjust as needed */
-    border-radius: 50%;
-    object-fit: cover;
-    object-position: top;
-  }
-
-  .radius-10 {
-    border-radius: 10px;
-  }
-
-  .thick-hr {
-    border: none;
-    border-top: 2px solid black;
-    margin-bottom: 15px;
-  }
-</style>
 @endsection
 
 @section('page-script')
-  <script>
-    $('document').ready(function(){
-      table_datatable('#table-documents', 0 , 'desc', 20);
+<script>
+  let identifyNumber = "{{ $identify_number }}";
+  let identityNumber = "{{ $identity_number }}";
 
-      $('#categoryDocument').select2(data_select2({
+  console.log('ini KTP: ', identifyNumber);
+  console.log('ini NRP: ', identityNumber);
+
+  let dt_document;
+
+  function showLoading() {
+    $('#loadingOverlay').fadeIn(200);
+  }
+
+  function hideLoading() {
+    $('#loadingOverlay').fadeOut(200);
+  }
+
+  $(document).ready(function(){
+
+    let filters = {
+      documentCategoryId: null,
+      documentTypeId: null,
+      documentTypeSupportingId: null,
+      documentApprovalStatus: null,
+      workLocationId: null,
+    };
+
+    function hasActiveFilter() {
+      return Object.values(filters).some(v => v);
+    }
+
+    $('#toggleFilterBtn').on('click', function () {
+      const area = $('#filterDocumentArea');
+      const icon = $('#filterIcon');
+
+      if (hasActiveFilter()) {
+        area.removeClass('d-none');
+        icon.removeClass('fa-angle-down').addClass('fa-angle-up');
+        return;
+      }
+
+      area.toggleClass('d-none');
+
+      if (area.hasClass('d-none')) {
+        icon.removeClass('fa-angle-up').addClass('fa-angle-down'); // area tertutup
+      } else {
+        icon.removeClass('fa-angle-down').addClass('fa-angle-up'); // area terbuka
+      }
+    });
+
+    $('#documentCategory').change(function(){
+      filters.documentCategoryId = $(this).val();
+    });
+
+    $('#documentType').change(function(){
+      filters.documentTypeId = $(this).val();
+    });
+
+    $('#documentTypeSupporting').change(function(){
+      filters.documentTypeSupportingId = $(this).val();
+    });
+
+    $('#documentApprovalStatus').change(function(){
+      filters.documentApprovalStatus = $(this).val();
+    });
+
+    $('#workLocation').change(function(){
+      filters.workLocationId = $(this).val();
+    });
+
+    $('#documentCategory, #documentType, #documentTypeSupporting, #documentApprovalStatus, #workLocation').on('change', function(){
+      loadPersonalDocument();
+    });
+
+    $('#categoryDocument').select2(data_select2({
       placeholder: 'Select',
-      dropdownParent: $('#DocumentModal'),
+      dropdownParent: $('#documentModal'),
       url: "{{ config('api.ema') }}" + '/1e1d846660e051003dc76dd5385e19cf',
       callback: (response) => response.Data.filter(item => item.id >= 1 && item.id <= 5).map(function(item) {
+        return {
+        id: item.id,
+        text: item.name,
+        }
+      })
+    }));
+
+    $('#categoryDocument').change(function(){
+      $('#typeDocument').select2(data_select2({
+        placeholder: 'Select',
+        dropdownParent: $('#documentModal'),
+        url: "{{ config('api.ema') }}" + '/6e0a2791ef2515a50a5e2d76c2ad84c6/0/' + $(this).val(),
+        callback: (response) => response.Data.map(function(item) {
           return {
-          id: item.id,
-          text: item.name,
+              id: item.type_id,
+              text: item.type_name,
           }
         })
       }));
-
-      $('#categoryDocument').change(function(){
-        $('#typeDocument').select2(data_select2({
-          placeholder: 'Select',
-          dropdownParent: $('#DocumentModal'),
-          url: "{{ config('api.ema') }}" + '/6e0a2791ef2515a50a5e2d76c2ad84c6/0/' + $(this).val(),
-          callback: (response) => response.Data.map(function(item) {
-            return {
-                id: item.type_id,
-                text: item.description,
-            }
-          })
-        }));
-        if ($(this).val() == 1) { // pribadi
-          $('#family').addClass('d-none');
-          $('#education').addClass('d-none');
-          $('#supporting').addClass('d-none');
-          $('#general').removeClass('col-md-6');
-          $('#general').addClass('col-md-12');
-          $('#education-form').addClass('d-none');
-          $('#typeDocument').html('');
-          $('#familyMember').html('');
-          $('#educationHistory').html('');
-          $('#supportingCategory').html('');
-        } else if ($(this).val() == 2){ // keluarga
-          $('#family').removeClass('d-none');
-          $('#education').addClass('d-none');
-          $('#supporting').addClass('d-none');
-          $('#general').removeClass('col-md-12');
-          $('#general').addClass('col-md-6');
-          $('#education-form').addClass('d-none');
-          $('#familyMember').select2(data_select2({
-            placeholder: 'Select',
-            dropdownParent: $('#DocumentModal'),
-            url: "{{ config('api.ema') }}" + '/9a01bca1e20f48f736f8238943518334/' + $('#employeeIdentityNumber').val() + '/0/1/0',
-            callback: (response) => response.Data.map(function(item) {
-              return {
+      if ($(this).val() == 1) { // pribadi
+        $('#selectFamilyMember').hide();
+        $('#selectDocumentCategory').addClass('col-md-12').removeClass('col-md-6');
+        $('#familyMember').val(null).trigger('change');
+        $('#selectEducationHistory').hide();
+        $('#educationHistory').val(null).trigger('change');
+        $('#typeDocument').val(null).trigger('change');
+        $('#selectSupportingCategory').hide();
+        $('#supportingCategory').val(null).trigger('change');
+        $('#additionalDataSection').hide();
+        $('#documentFormType').val('pribadi');
+      } else if ($(this).val() == 2){ // keluarga
+        $('#typeDocument').val(null).trigger('change');
+        $.ajax({
+          url: "{{ config('api.ema') }}" + '/9a01bca1e20f48f736f8238943518334/' + identityNumber + '/0/1',
+          type: 'GET',
+          success: function(families){
+            if (families.length === 0) {
+              const urlEmployeeData = '{{ route("employee-data.personal", ["identify_number" => $identify_number]) }}?form-id=5';
+              Swal.fire({
+                icon: 'warning',
+                title: 'No Family Data',
+                html: `
+                  <p>{{ lang('Data not found. Family members can be added in the Employee Data menu') }}.</p>
+                  <a href="` + urlEmployeeData + `" class="btn btn-maritime mt-3">
+                    {{ lang('Employee Personal Data') }}
+                  </a>
+                `,
+                showConfirmButton: false,
+              });
+              $('#documentModal').modal('hide');
+            } else {
+              $('#familyMember').select2(data_select2({
+                placeholder: 'Select',
+                dropdownParent: $('#documentModal'),
+                url: "{{ config('api.ema') }}" + '/9a01bca1e20f48f736f8238943518334/' + identityNumber + '/0/1',
+                callback: (response) => response.Data.map(function(item) {
+                  return {
                   id: item.employee_family_id,
                   text: item.fullname_family,
-              }
-            })
-          }));
-          $('#typeDocument').html('');
-          $('#educationHistory').html('');
-          $('#supportingCategory').html('');
-          $('#familyMember').html('');
-        } else if ($(this).val() == 4){ // pendidikan
-          $('#family').addClass('d-none');
-          $('#education').removeClass('d-none');
-          $('#supporting').addClass('d-none');
-          $('#general').removeClass('col-md-12');
-          $('#general').addClass('col-md-6');
-          $('#education-form').addClass('d-none');
-          $('#educationHistory').select2(data_select2({
-            placeholder: 'Select',
-            dropdownParent: $('#DocumentModal'),
-            url: "{{ config('api.ema') }}" + '/2e029f22248e8141d6cdb669198d51be/' + $('#employeeIdentityNumber').val(),
-            callback: (response) => response.Data.map(function(item) {
-              return {
-                  id: item.education_history_id,
-                  text: item.education_categories + ' - ' + item.school_name,
-              }
-            })
-          }));
-        } else if ($(this).val() == 5){ // penunjang
-          $('#family').addClass('d-none');
-          $('#education').addClass('d-none');
-          $('#supporting').removeClass('d-none');
-          $('#general').addClass('col-md-12');
-          $('#general').removeClass('col-md-6');
-          $('#education-form').removeClass('d-none');
-          $('#typeDocument').change(function(){
-            $('#supportingCategory').select2(data_select2({
-              placeholder: 'Select',
-              dropdownParent: $('#DocumentModal'),
-              url: "{{ config('api.ema') }}" + '/adbaa6e121327260f52f22abc9c385d7/' + $(this).val(),
-              callback: (response) => response.Data.map(function(item) {
-                return {
-                    id: item.document_type_id,
-                    text: item.description,
-                }
-              })
-            }));
-          });
-          $('#typeDocument').html('');
-          $('#educationHistory').html('');
-          $('#familyMember').html('');
-          $('#supportingCategory').html('');
-        }
-      });
-
-      $('#add-document').click(function(){
-        $('#employeeIdentityNumber').val($(this).data('employee_identity_number'));
-        $('#titleDocument').html(`{{lang('Add').' '.lang('Document')}}`);
-        $('#DocumentModal').modal('show');
-        $('#categoryDocument').html('');
-        $('#familyMember').html('');
-        $('#educationHistory').html('');
-        $('#typeDocument').html('');
-        $('#supportingCategory').html('');
-        $('#numberDocument').val('');
-        $('#nameDocument').val('');
-        $('#dateDocument').val('');
-        $('#descDocument').val('');
-        $('#urlDocument').val('');
-      });
-
-      $('.detail-document').click(function(){
-        loading();
-        if ($(this).data('permission') == 1) {
-          $('#approval-scope').removeClass('d-none');
-          $('#approval-info').addClass('d-none');
-          $('#btnSubmit').removeClass('d-none');
-        } else {
-          $('#approval-scope').addClass('d-none');
-          $('#approval-info').removeClass('d-none');
-          $('#btnSubmit').addClass('d-none');
-        }
-        $.ajax({
-          url: "{{ config('api.ema') }}" + '/20764598aa9148dd2e81dff88ab7e247/' + $(this).data('identity') + '/' + $(this).data('doc_category_id') + '/' + $(this).data('doc_type_id'),
-          type: 'GET',
-            success: function(res){
-            Swal.close();
-            documentData = res.Data[0];
-            let EmployeeName = '';
-            $('#documentId').val(documentData.document_id);
-            $('#employeeIdentifyNumber').val(documentData.identify_number);
-            $('#employeeClassificationDetails').val(documentData.employment_status_name);
-            $('#employeeFullname').val(documentData.fullname);
-            $('#documentCategory').val(documentData.category_name);
-            $('#documentType').val(documentData.type_name);
-            $('#documentNumber').val(documentData.letter_number);
-            $('#documentDate').val(new Date(documentData.document_date).toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' }));
-            $('#documentName').val(documentData.detail_name);
-            $('#documentDesc').val(documentData.description);
-            $('#viewDocument').attr('href', documentData.url);
-            $('#approvalDocumentStatus').val(documentData.approval_final_status == null ? 'null' : documentData.approval_final_status);
-            $('#approvalDocumentComment').val(documentData.approval_final_comment);
-            $('#documentStatusInfo').html(documentData.approval_final_status == null ? '<span class="badge bg-primary">New Submission</span>' : (documentData.approval_final_status == 1 ? '<span class="badge bg-success">Approved</span>' : '<span class="badge bg-danger">Rejected</span>'));
-            $('#documentDateInfo').val(new Date(documentData.approval_final_date).toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' }));
-            $('#documentNotesInfo').html(documentData.approval_final_comment);
-            $('#detailDocumentModal').modal('show');
+                  }
+                })
+              }));
+              $('#selectFamilyMember').show().addClass('col-md-6');
+              $('#selectDocumentCategory').addClass('col-md-6').removeClass('col-md-12');
+              $('#selectEducationHistory').hide();
+              $('#educationHistory').val(null).trigger('change');
+              $('#selectSupportingCategory').hide();
+              $('#supportingCategory').val(null).trigger('change');
+              $('#additionalDataSection').hide();
+              $('#documentFormType').val('keluarga');
+            }
           },
           error: function(err){
-            Swal.close();
             Swal.fire({
               icon: 'error',
               title: 'Oops...',
               text: 'contact IT for support',
             });
           }
-        });
-      });
-
-      $('#form-document').submit(function(e){
-        e.preventDefault();
-        const form = $(this);
-        const Document = new FormData();
-        Document.append('detailname', $('#nameDocument').val()); // required create
-        Document.append('identitynumber', $('#employeeIdentityNumber').val()); // required create
-        Document.append('documentcategoryid', $('#categoryDocument').val()); // required create
-        Document.append('documenttypeid', $('#typeDocument').val()); // required create
-        if ($('#urlDocument')[0].files.length > 0) {
-          Document.append('url', $('#urlDocument')[0].files[0]);
-        }
-        Document.append('letternumber', $('#numberDocument').val() ?? '');
-        Document.append('documentdate', $('#dateDocument').val() ?? '');
-        Document.append('description', $('#descDocument').val() ?? '');
-        if ($('#permission').val() == 1) {
-          Document.append('approvalfinalstatus', 1);
-          Document.append('approvalfinalcomment', 'APPROVED');
-          Document.append('approvalfinalby', $('#approvedBy').val());
-          Document.append('approvalfinaldate', new Date().toISOString());
-        }
-        loading();
-        let document_id;
-        $('#DocumentModal').modal('hide');
+        })
+      } else if ($(this).val() == 4){ // pendidikan
+        $('#typeDocument').val(null).trigger('change');
         $.ajax({
-          url: "{{ config('api.ema') }}" + '/852691340a60f4cf23c00d3b8a2ea007',
-          type: 'POST',
-          data: Document,
-          processData: false,
-          contentType: false,
-          success: function(response){
-            document_id = response.id;
-            //Tambah mappingan data dokumen personal
-            if ($('#categoryDocument').val() == 1) {
-              $.ajax({
-                url: "{{ config('api.ema') }}" + '/bcd2f602ab8d9caa0bb79dea794f62f2',
-                type: 'POST',
-                async: false,
-                data: {
-                  employeeidentitynumber: $('#employeeIdentityNumber').val(),
-                  documentid: document_id,
-                },
-                success: function(){
-                  toastr.success('Personal Document Mapping Success');
-                },
-                error: function(err){
-                  toastr.error('Personal Document Mapping Failed');
-                }
+          url: "{{ config('api.ema') }}" + '/2e029f22248e8141d6cdb669198d51be/' + identityNumber + '/0/0/0/1',
+          type: 'GET',
+          success: function(educations){
+            if (educations.length === 0) {
+              const urlEmployeeData = '{{ route("employee-data.personal", ["identify_number" => $identify_number]) }}?form-id=4';
+              Swal.fire({
+                icon: 'warning',
+                title: 'No Education Data',
+                html: `
+                  <p>{{ lang('Data not found. Education history can be added in the Employee Data menu') }}.</p>
+                  <a href="` + urlEmployeeData + `" class="btn btn-maritime mt-3">
+                    {{ lang('Employee Personal Data') }}
+                  </a>
+                `,
+                showConfirmButton: false,
               });
+              $('#documentModal').modal('hide');
+            } else {
+              $('#educationHistory').select2(data_select2({
+                placeholder: 'Select',
+                dropdownParent: $('#documentModal'),
+                url: "{{ config('api.ema') }}" + '/2e029f22248e8141d6cdb669198d51be/' + identityNumber + '/0/0/0/1',
+                callback: (response) => response.Data.map(function(item) {
+                  return {
+                  id: item.education_history_id,
+                  text: item.education_categories + ' - ' + item.school_name,
+                  }
+                })
+              }));
+              $('#selectEducationHistory').show().addClass('col-md-6');
+              $('#selectDocumentCategory').addClass('col-md-6').removeClass('col-md-12');
+              $('#selectFamilyMember').hide();
+              $('#familyMember').val(null).trigger('change');
+              $('#selectSupportingCategory').hide();
+              $('#supportingCategory').val(null).trigger('change');
+              $('#selectDocumentType').addClass('col-md-12').removeClass('col-md-6');
+              $('#additionalDataSection').hide();
+              $('#documentFormType').val('pendidikan');
             }
-            if ($('#categoryDocument').val() == 2) {
-              $.ajax({
-                url: "{{ config('api.ema') }}" + '/9b771f92c1d4e3c6a51bf31bd6d500d2',
-                type: 'POST',
-                async: false,
-                data: {
-                  familyid: $('#familyMember').val(),
-                  documentid: document_id,
-                },
-                success: function(){
-                  toastr.success('Family Document Mapping Success');
-                },
-                error: function(err){
-                  toastr.error('Family Document Mapping Failed');
-                }
-              });
-            }
-            if ($('#categoryDocument').val() == 4) {
-              $.ajax({
-                url: "{{ config('api.ema') }}" + '/26618ee2388a4805474c40963ded90d7',
-                type: 'POST',
-                async: false,
-                data: {
-                  educationid: $('#educationHistory').val(),
-                  documentid: document_id,
-                },
-                success: function(){
-                  toastr.success('Education Document Mapping Success');
-                },
-                error: function(err){
-                  toastr.error('Education Document Mapping Failed');
-                }
-              });
-            }
-            if ($('#categoryDocument').val() == 5) {
-              $.ajax({
-                url: "{{ config('api.ema') }}" + '/cd6ee587a37bbe21342eebbb4a4e7325',
-                type: 'POST',
-                async: false,
-                data: {
-                  employeeidentitynumber: $('#employeeIdentityNumber').val(),
-                  documentid: document_id,
-                  supportingtypeid: $('#supportingCategory').val(),
-                  programname: $('#supportingProgramName').val(),
-                  programdescription: $('#supportingProgramDesc').val(),
-                  startdate: $('#supportingStartDate').val(),
-                  enddate: $('#supportingEndDate').val(),
-                },
-                success: function(){
-                  toastr.success('Supporting Document Mapping Success');
-                },
-                error: function(err){
-                  toastr.error('Supporting Document Mapping Failed');
-                }
-              });
-            }
-            Swal.close();
-            Swal.fire({
-              position: "center",
-              icon: "success",
-              title: response.message,
-              showConfirmButton: false,
-              timer: 1500
-            });
-            location.reload();
           },
-          error: function(res){
-            $('#DocumentModal').modal('show');
-            Swal.close();
-            $.each((JSON.parse(res.responseText).data), function(i, e) {
-              toastr.error(e);
-              if (!$(form).find("[name='" + i + "']").hasClass('is-invalid')) {
-                $(form).find("[name='" + i + "']").addClass('is-invalid');
-                $(form).find("[name='" + i + "']").siblings('.invalid-feedback').html(e);
-                if ($(form).find("[name='" + i + "']").is(':radio')) {
-                    $(form).find("[name='" + i + "']").parent().parent()
-                        .siblings(
-                            '.invalid-feedback').html(e);
-                }
-                if ($(form).find("[name='" + i + "']").is(':checkbox')) {
-                    $(form).find("[name='" + i + "']").parent().parent()
-                        .siblings(
-                            '.invalid-feedback').html(e);
-                }
-                if (focus) {
-                    $(form).find("[name='" + i + "']").focus();
-                    focus = false;
-                }
+          error: function(err){
+            Swal.fire({
+              icon: 'error',
+              title: 'Oops...',
+              text: 'contact IT for support',
+            });
+          }
+        })
+      } else if ($(this).val() == 5){ // penunjang
+        $('#typeDocument').val(null).trigger('change');
+        $('#typeDocument').change(function(){
+          $('#supportingCategory').select2(data_select2({
+            placeholder: 'Select',
+            dropdownParent: $('#documentModal'),
+            url: "{{ config('api.ema') }}" + '/adbaa6e121327260f52f22abc9c385d7/' + $(this).val() + '/0/1',
+            callback: (response) => response.Data.map(function(item) {
+              return {
+                  id: item.id,
+                  text: item.name,
               }
-            });
-          }
+            })
+          }));
         });
+        $('#selectDocumentCategory').addClass('col-md-12').removeClass('col-md-6');
+        $('#selectDocumentType').addClass('col-md-6').removeClass('col-md-12');
+        $('#selectSupportingCategory').show().addClass('col-md-6').removeClass('col-md-12');
+        $('#selectEducationHistory').hide();
+        $('#educationHistory').val(null).trigger('change');
+        $('#selectFamilyMember').hide();
+        $('#familyMember').val(null).trigger('change');
+        $('#additionalDataSection').show();
+        $('#documentFormType').val('penunjang');
+      }
+    });
+
+    $('#add-document').click(function(){
+      $('#documentModal').modal('show');
+    });
+
+    function buildSecondRequest(type, documentId) {
+      switch (type) {
+        case "pribadi":
+          return {
+            url: "{{ config('api.ema') }}" + '/bcd2f602ab8d9caa0bb79dea794f62f2',
+            payload: {
+              employeeidentitynumber: employeeIdentityNumber.val(),
+              documentid: documentId
+            }
+          };
+        case "keluarga":
+          return {
+            url: "{{ config('api.ema') }}" + '/9b771f92c1d4e3c6a51bf31bd6d500d2',
+            payload: {
+              documentid: documentId,
+              family_id: familyMember.val()
+            }
+          };
+        case "pendidikan":
+          return {
+            url: "{{ config('api.ema') }}" + '/26618ee2388a4805474c40963ded90d7',
+            payload: {
+              educationid: educationHistory.val(),
+              documentid: documentId
+            }
+          };
+        case "penunjang":
+          return {
+            url: "{{ config('api.ema') }}" + '/cd6ee587a37bbe21342eebbb4a4e7325',
+            payload: {
+              employeeidentitynumber: employeeIdentityNumber.val(),
+              documentid: documentId,
+              supportingtypeid: supportingCategory.val(),
+              programname: activityName.val(),
+              programdescription: activityDetail.val(),
+              startdate: activityStartDate.val(),
+              enddate: activityEndDate.val()
+            }
+        };
+        default:
+          throw new Error("Unknown document type: " + type);
+      }
+}
+
+
+    $('#formDocumentPersonal').submit(function(e){
+      e.preventDefault();
+      const documentFormType = $('#documentFormType').val();
+
+      Swal.fire({
+        title: 'Saving...',
+        text: 'Please wait',
+        allowOutsideClick: false,
+        didOpen: () => Swal.showLoading()
       });
 
-      $('#approval-document').submit(function(e){
-        e.preventDefault();
-        const form = $(this);
-        const approvalDocument = new FormData();
-        approvalDocument.append('id', $('#documentId').val());
-        approvalDocument.append('approvalby', $('#documentApproval').val());
-        approvalDocument.append('approvalstatus', $('#approvalDocumentStatus').val());
-        approvalDocument.append('approvalcomment', $('#approvalDocumentComment').val());
-        approvalDocument.append('approvaldate', new Date().toISOString());
-        approvalDocument.append('_method', 'PUT');
-        loading();
-        $('#detailDocumentModal').modal('hide');
-        $.ajax({
-          url: "{{ config('api.ema') }}" + '/301bb908670825c97abed4baa0051bfb',
-          type: 'POST',
-          data: approvalDocument,
+      try {
+        // CreateDocumentEmployeePersonal
+        const mainUrl = "{{ config('api.ema') }}" + '/852691340a60f4cf23c00d3b8a2ea007';
+        const mainForm = new FormData();
+        mainForm.append('documentcategoryid', $('#categoryDocument').val());
+        mainForm.append('identitynumber', $('#employeeIdentityNumber').val());
+        mainForm.append('documenttypeid', $('#typeDocument').val());
+        mainForm.append('detailname', $('#nameDocument').val());
+        mainForm.append('description', $('#descriptionDocument').val());
+        mainForm.append('letternumber', $('#numberDocument').val());
+        mainForm.append('documentdate', $('#documentDate').val());
+        if ($('#urlDocument')[0].files.length > 0) {
+          mainForm.append('url', $('#urlDocument')[0].files[0]);
+        }
+
+        const mainResponse = await $.ajax({
+          method: "POST",
+          url: mainUrl,
           processData: false,
           contentType: false,
-          success: function(res){
-            Swal.close();
-            Swal.fire({
-              position: "center",
-              icon: "success",
-              title: res.message,
-              showConfirmButton: false,
-              timer: 1500
-            });
-            location.reload();
-          },
-          error: function(res){
-            Swal.close();
-            Swal.fire({
-              position: "center",
-              icon: "error",
-              title: res.message,
-              showConfirmButton: false,
-              timer: 1500
-            });
-            $('#detailDocumentModal').modal('show');
-          }
+          data: mainForm
         });
-      });
-    });
-  </script>
-@endsection
 
+        const documentId = mainResponse.id;
+
+        // Second Request based on documentFormType
+        const { url: secondUrl, payload: secondPayload } = buildSecondRequest(documentFormType, documentId);
+        await $.ajax({
+          method: "POST",
+          url: secondUrl,
+          data: secondPayload
+        });
+
+        Swal.fire({
+          icon: 'success',
+          title: 'Success',
+          text: 'Document saved successfully.'
+        });
+
+        $('#documentModal').modal('hide');
+        loadPersonalDocument();
+      } catch (error) {
+        Swal.fire({
+          icon: 'error',
+          title: 'Oops...',
+          text: 'An error occurred while saving the document. Please contact IT for support.'
+        });
+      }
+    });
+
+    function loadPersonalDocument(){
+      showLoading();
+      $.ajax({
+        url: "{{ config('api.ema') }}" + '/20764598aa9148dd2e81dff88ab7e247/' + identityNumber + '/'
+        + (filters.documentCategoryId || 0) + '/'
+        + (filters.documentTypeId || 0) + '/'
+        + (filters.documentTypeSupportingId || 0) + '/'
+        + (filters.documentApprovalStatus || null) + '/'
+        + (filters.workLocationId || 0),
+        type: 'GET',
+        success: function(res){
+          hideLoading();
+          const data = res.Data;
+          if (!dt_document) {
+            dt_document = $('#documentPersonalTable').DataTable({
+              data: data,
+              columns: [
+                { title: "{{ lang('Document Category') }}", data: 'category_name' },
+                { title: "{{ lang('Type') }}", data: 'type_name' },
+                { title: "{{ lang('Document Name') }}", data: null,
+                  render: function(data, type, row){
+                    return row.detail_name || '-';
+                  }
+                },
+                {
+                  title: "{{ lang('Document Date') }}",
+                  data: 'document_date',
+                  render: function(data) {
+                    return data ? new Date(data).toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' }) : '';
+                  }
+                },
+                {
+                  title: "{{ lang('Input Date') }}",
+                  data: 'created_at',
+                  className: 'px-2',
+                  render: function(data, type, row, meta){
+                    const date = new Date(data);
+                    const day = String(date.getDate()).padStart(2, '0');
+                    const month = String(date.getMonth() + 1).padStart(2, '0');
+                    const year = date.getFullYear();
+                    return day + '/' + month + '/' + year;
+                  }
+                },
+                {
+                  title: "{{ lang('Approval Date') }}",
+                  data: 'approval_final_date',
+                  className: 'px-2',
+                  render: function(data, type, row, meta){
+                    if (!data) return '-';
+                    const date = new Date(data);
+                    const day = String(date.getDate()).padStart(2, '0');
+                    const month = String(date.getMonth() + 1).padStart(2, '0');
+                    const year = date.getFullYear();
+                    return day + '/' + month + '/' + year;
+                  }
+                },
+                {
+                  title: "{{ lang('Approval Status') }}",
+                  data: 'approval_final_status',
+                  className: 'text-center p-1',
+                  render: function(data, type, row){
+                    if (type === 'display') {
+                      // hanya untuk tampilan
+                      if (data === null) {
+                        return '<span class="badge bg-secondary"><i class="fas fa-hourglass-half"></i></span>';
+                      } else if (data == 1) {
+                        return '<span class="badge bg-success"><i class="fas fa-check"></i></span>';
+                      } else if (data == 0) {
+                        return '<span class="badge bg-danger"><i class="fas fa-times"></i></span>';
+                      }
+                    }
+                    return data;
+                  }
+                },
+                {
+                  title: "{{ lang('Action') }}",
+                  data: null,
+                  render: function(data, type, row) {
+                    return `
+                    <div class="d-flex justify-content-center">
+                      <a class="btn" href="${row.url}" data-fancybox><i class="text-secondary fa-solid fa-file"></i></a>
+                      <button class="btn px-0 detail-document" data-bs-toggle="tooltip"
+                        title="{{ lang('Detail') }}">
+                          <i class="text-info fas fa-info-circle"></i>
+                      </button>
+                    </div>
+                    `;
+                  }
+                }
+              ],
+              responsive: true,
+              order: [[0, 'desc']],
+            });
+          } else {
+            dt_document.clear();
+            dt_document.rows.add(data);
+            dt_document.draw();
+          }
+
+        },
+        error: function(err){
+          hideLoading();
+          Swal.fire({
+            icon: 'error',
+            title: 'Oops...',
+            text: 'contact IT for support',
+          });
+        }
+      });
+    }
+
+    loadPersonalDocument();
+
+  });
+</script>
+@endsection
 
 @section('content')
 <nav aria-label="breadcrumb">
@@ -408,121 +492,253 @@
   </ol>
 </nav>
 <div class="card">
-  <div class="card-header d-flex justify-content-between align-items-baseline">
-    <div>
-      <h5>{{ lang('Manage Personal Documents') }}</h5>
+  <div class="card-header">
+    <h5 class="card-title">{{ lang('Manage Personal Documents') }}</h5>
+  </div>
+  <div class="card-body">
+    <div class="d-flex justify-content-between align-items-baseline">
+      <button class="btn btn-secondary" id="toggleFilterBtn">{{ lang('Filter') }} <i id="filterIcon" class="ms-1 fa-solid fa-angle-down"></i></button>
+      <button class="btn btn-maritime" id="add-document">{{ lang('Add Document') }}</button>
     </div>
-    <div>
-      <form>
-        <div class="input-group">
-          <button class="btn btn-sm btn-primary" data-employee_identity_number="{{ $identify_number }}" data-permission="{{ hasPermission('old-admin-sdm') ? 1 : 0 }}" id="add-document" type="button">
-            <i class="fas fa-plus"></i>
-            {{ lang('Add') }}
-          </button>
-          <button class="btn btn-sm btn-secondary" id="filterBtn" type="button">{{ lang('Filter') }}</button>
+    <div class="d-none bg-light p-3 rounded mt-3" id="filterDocumentArea">
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <label class="form-label">{{ lang('Document Category') }}</label>
+          <select class="form-select" id="documentCategory"></select>
+        </div>
+        <div class="col-md-6 mb-3">
+          <label class="form-label">{{ lang('Document Type') }}</label>
+          <select class="form-select" id="documentType"></select>
+        </div>
+        <div class="col-md-6 mb-3">
+          <label class="form-label">{{ lang('Type Supporting') }}</label>
+          <select class="form-select" id="documentTypeSupporting"></select>
+        </div>
+        <div class="col-md-6 mb-3">
+          <label class="form-label">{{ lang('Approval Status') }}</label>
+          <select class="form-select" id="documentApprovalStatus">
+            <option value="">{{ lang('Select') }}</option>
+            <option value="1">{{ lang('Accepted') }}</option>
+            <option value="0">{{ lang('Rejected') }}</option>
+          </select>
+        </div>
+        <div class="col-md-6 mb-3">
+          <label class="form-label">{{ lang('Units') }}</label>
+          <select class="form-select" id="workLocation"></select>
+        </div>
+      </div>
+    </div>
+    <div class="card-datatable text-nowrap">
+      <table class="table table-bordered" id="documentPersonalTable">
+        <thead class="table-maritime"></thead>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="documentModal" data-bs-backdrop="static" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5>{{ lang('Add Document') }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form id="formDocumentPersonal">
+        @csrf
+        <input type="text" hidden id="documentFormType">
+        <input type="text" hidden name="identifynumber" id="employeeIdentifyNumber" value="{{ $identify_number }}">
+        <input type="text" name="identitynumber" id="employeeIdentityNumber" value="{{ $identity_number }}">
+        <div class="modal-body">
+          <div class="row">
+            <div class="mb-3 col-md-12" id="selectDocumentCategory">
+              <label class="form-label">{{ lang('Document Category') }} <span class="text-danger">*</span></label>
+              <select class="form-select" name="documentcategoryid" id="categoryDocument"></select>
+            </div>
+            <div class="mb-3" id="selectFamilyMember" style="display: none;">
+              <label class="form-label">{{ lang('Family Member') }} <span class="text-danger">*</span></label>
+              <select class="form-select" name="familyid" id="familyMember"></select>
+            </div>
+            <div class="mb-3" id="selectEducationHistory" style="display: none;">
+              <label class="form-label">{{ lang('Education History') }} <span class="text-danger">*</span></label>
+              <select class="form-select" name="educationid" id="educationHistory"></select>
+            </div>
+            <div class="mb-3" id="selectDocumentType">
+              <label class="form-label">{{ lang('Document Type') }} <span class="text-danger">*</span></label>
+              <select class="form-select" name="documenttypeid" id="typeDocument"></select>
+            </div>
+            <div class="mb-3" id="selectSupportingCategory" style="display: none;">
+              <label class="form-label">{{ lang('Supporting Category') }} <span class="text-danger">*</span></label>
+              <select class="form-select" name="supportingtypeid" id="supportingCategory"></select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">{{ lang('Document Number') }} <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" name="letternumber" id="numberDocument">
+            </div>
+            <div class="mb-3">
+              <label class="form-label">{{ lang('Document Name') }} <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" name="detailname" id="nameDocument">
+            </div>
+            <div class="mb-3">
+              <label class="form-label">{{ lang('Document Date') }} <span class="text-danger">*</span></label>
+              <input type="date" class="form-control" name="documentdate" id="documentDate">
+            </div>
+            <div class="mb-3">
+              <label class="form-label">{{ lang('Description') }}</label>
+              <textarea class="form-control" name="description" id="descriptionDocument" rows="5"></textarea>
+            </div>
+            <div class="border border-3 border-dark rounded-3 p-3 mb-3" id="additionalDataSection" style="display: none;">
+              <h5>{{ lang('Additional Data') }}</h5>
+              <div class="mb-3">
+                <label class="form-label">{{ lang('Activity Name') }} <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" name="programname" id="activityName">
+              </div>
+              <div class="mb-3">
+                <label class="form-label">{{ lang('Activity Detail') }}</label>
+                <textarea class="form-control" name="programdescription" id="activityDetail" rows="5"></textarea>
+              </div>
+              <div class="row">
+                <div class="mb-3 col-md-6">
+                  <label class="form-label">{{ lang('Start Date') }} <span class="text-danger">*</span></label>
+                  <input type="date" class="form-control" name="startdate" id="activityStartDate">
+                </div>
+                <div class="mb-3 col-md-6">
+                  <label class="form-label">{{ lang('End Date') }} <span class="text-danger">*</span></label>
+                  <input type="date" class="form-control" name="enddate" id="activityEndDate">
+                </div>
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">{{ lang('Upload') }} <span class="text-danger">*</span></label>
+              <input type="file" class="form-control" name="url" id="urlDocument">
+            </div>
+            <div class="mb-3">
+              <small><i>{{ lang('Document formats are') }} jpg, jpeg, png, pdf, docx, doc {{ lang('and the maximum size per document is ') }} 2MB</i></small>
+            </div>
+          </div>
+          </div>
+        <div class="modal-footer">
+          <button class="btn btn-maritime" type="submit">{{ lang('Submit') }}</button>
         </div>
       </form>
     </div>
   </div>
-  <div class="card-body">
-    <div class="mb-2 bg-secondary text-white {{ request('doccategoryid') || request('doctypeid') || request('docsupportid') || request('approvalstatus') || request('worklocationid') ? '' : 'd-none' }} rounded" id="filterDocument">
-      <form>
-        <div class="row px-2">
-          <div class="col-md-4">
-            <div class="mb-2">
-              <label class="form-label">{{ lang('Document').' '.lang('Category') }}</label>
-              <select class="form-select" name="doccategoryid" id="documentCategoryList">
-                @if (request('docCategory'))
-                  <option value="{{ request('doccategoryid') }}" selected>{{ request('docCategory') }}</option>
-                @endif
-                </select>
-              <input type="hidden" name="docCategory" id="docCategory" value="{{ request('docCategory') }}">
+</div>
+
+<div class="modal fade" id="detailDocumentModal" data-bs-backdrop="static" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5>{{ lang('Document Details') }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form id="formApprovalDocument">
+        @csrf
+        <input type="hidden" name="id" id="docId">
+        <div class="modal-body">
+          <div class="row">
+            <div class="col-md-6">
+              <div class="mb-1">
+                <label class="form-label fw-bold">{{ lang('Employee Registration Number') }} (NRP)</label>
+                <p class="text-nowrap" id="employeeIdentifyNumberText"></p>
+              </div>
+              <div class="mb-1">
+                <label class="form-label fw-bold">{{ lang('Employee Classifications Details') }}</label>
+                <p class="text-nowrap" id="employeeClassificationDetailsText"></p>
+              </div>
+              <div class="mb-1">
+                <label class="form-label fw-bold">{{ lang('Document Category') }}</label>
+                <p class="text-nowrap" id="docCategoryText"></p>
+              </div>
+              <div class="col-md-6">
+                <div class="mb-1">
+                  <label class="form-label fw-bold">{{ lang('Document Number') }}</label>
+                  <p class="text-nowrap" id="docNumberText"></p>
+                </div>
+                <div class="mb-1">
+                  <label class="form-label fw-bold">{{ lang('Document Date') }}</label>
+                  <p class="text-nowrap" id="docDateText"></p>
+                </div>
+                <div class="mb-1 document-view-section">
+
+                </div>
+              </div>
             </div>
-            <div class="mb-2">
-              <label class="form-label">{{ lang('Approval').' '.lang('Status') }}</label>
-              <select class="form-select" name="approvalstatus" id="documentApprovalStatus">
-                <option value="">{{ lang('Select') }}</option>
+            <div class="col-md-6">
+              <div class="mb-1">
+                <label class="form-label fw-bold">{{ lang('Full Name') }}</label>
+                <p class="text-nowrap" id="employeeFullnameText"></p>
+              </div>
+              <div class="mb-1">
+                <label class="form-label fw-bold">{{ lang('Work Location') }}</label>
+                <p class="text-nowrap" id="employeeWorkLocationText"></p>
+              </div>
+              <div class="mb-1">
+                <label class="form-label fw-bold">{{ lang('Document Type') }}</label>
+                <p class="text-nowrap" id="docTypeText"></p>
+              </div>
+              <div class="mb-1">
+                <label class="form-label fw-bold">{{ lang('Document Name') }}</label>
+                <p class="text-wrap" id="docNameText"></p>
+              </div>
+              <div class="mb-1">
+                <label class="form-label fw-bold">{{ lang('Description') }}</label>
+                <p class="text-nowrap" id="docDescText"></p>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="mb-1">
+              <label class="form-label">{{ lang('Approval Status') }}</label>
+              <select class="form-select" name="approvalstatus" id="approvalDocumentStatus">
+                <option value="null">{{ lang('Choose') }}</option>
                 <option value="1">{{ lang('Accepted') }}</option>
                 <option value="0">{{ lang('Rejected') }}</option>
               </select>
             </div>
-          </div>
-          <div class="col-md-4">
-            <div class="mb-2">
-              <label class="form-label">{{ lang('Document').' '.lang('Type') }}</label>
-              <select class="form-select" name="doctypeid" id="documentTypeList">
-                @if (request('docType'))
-                  <option value="{{ request('doctypeid') }}" selected>{{ request('docType') }}</option>
-                @endif
-              </select>
-              <input type="hidden" name="docType" id="docType" value="{{ request('docType') }}">
-            </div>
-            <div class="mb-2">
-              <label class="form-label">{{ lang('Units') }}</label>
-              <select class="form-select" name="worklocationid" id="unitList"></select>
+            <div class="mb-1">
+              <label class="form-label">{{ lang('Notes') }}</label>
+              <textarea class="form-control" name="approvalcomment" id="approvalDocumentComment" oninput="this.value = this.value.toUpperCase()"></textarea>
             </div>
           </div>
-          <div class="col-md-4">
-            <div class="mb-2">
-              <label class="form-label">{{ lang('Type').' '.lang('Supporting') }}</label>
-              <select class="form-select" name="docsupportid" id="documentTypeSupportingList"></select>
+          <div id="documentApprovalInfoSection" class="mt-4 d-none">
+            <div class="row">
+              <div class="col-md-6">
+                <div class="mb-1">
+                  <label class="form-label fw-bold">{{ lang('Status') }}</label>
+                  <br>
+                  <span id="documentStatusInfo"></span>
+                </div>
+                <div class="mb-1">
+                  <label class="form-label fw-bold">{{ lang('Approved').'/'.lang('Rejected').' '.lang('by') }}</label>
+                  <input type="text" readonly="" class="form-control-plaintext pt-0" id="documentApprovalInfo">
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="mb-1">
+                  <label class="form-label fw-bold">{{ lang('Date') }}</label>
+                  <input type="text" readonly="" class="form-control-plaintext pt-0" id="documentDateInfo">
+                </div>
+                <div class="mb-1">
+                  <label class="form-label fw-bold">{{ lang('Notes') }}</label>
+                  <textarea class="form-control-plaintext pt-0" id="documentNotesInfo"></textarea>
+                </div>
+              </div>
             </div>
           </div>
         </div>
-        <div class="text-end p-2">
-          <button class="btn btn-sm btn-success" type="submit">{{ lang('Apply') }}</button>
-          <a href="{{ route('employee-document.index') }}" class="btn btn-sm btn-danger">{{ lang('Reset') }}</a>
+        <div class="modal-footer">
+          <button class="btn btn-primary" type="submit">{{ lang('Submit') }}</button>
         </div>
       </form>
     </div>
-    <table class="table table-bordered" id="table-documents">
-      <thead class="table-dark">
-        <tr>
-          <th>{{ lang('Type') }}</th>
-          <th>{{ lang('Nrp') }}</th>
-          <th>{{ lang('Employee Name') }}</th>
-          <th>{{ lang('Document Date') }}</th>
-          <th>{{ lang('Input Date') }}</th>
-          <th>{{ lang('Approval Date') }}</th>
-          <th>{{ lang('Approval Status') }}</th>
-          <th>{{ lang('Action') }}</th>
-        </tr>
-      </thead>
-      <tbody>
-        @forelse ($response as $item)
-        <tr>
-          <td>{{ $item->type_name }}</td>
-          <td>{{ $item->identify_number }}</td>
-          <td>{{ $item->fullname }}</td>
-          <td>{{ $item->document_date ? date('d-F-Y', strtotime($item->document_date)) : '' }}</td>
-          <td>{{ $item->created_at ? date('d-F-Y', strtotime($item->created_at)) : '' }}</td>
-          <td>{{ $item->approval_final_date ? date('d-F-Y', strtotime($item->approval_final_date)) : '' }}</td>
-          <td class="text-center">{!! $item->approval_final_status == null ? '<span class="badge bg-secondary"><i class="fa-solid fa-minus"></i></span>' : ($item->approval_final_status == 1 ? '<span class="badge bg-success"><i class="fa-solid fa-check"></i></span>' : '<span class="badge bg-danger"><i class="fa-solid fa-x"></i></span>') !!}</td>
-          <td>
-            <a class="btn view-document px-2" href="{{ $item->url }}" data-fancybox><i class="text-secondary fa-solid fa-file"></i></a>
-            <button class="btn detail-document px-0"
-            data-identity="{{ $item->employee_identity_number }}"
-            data-doc_category_id="{{ $item->document_category_id }}"
-            data-doc_type_id="{{ $item->document_type_id }}"
-            data-permission="{{ hasPermission('old-admin-sdm') ? 1 : 0 }}"
-            data-bs-toggle="tooltip"
-            title="{{ lang('Detail') }}">
-              <i class="text-info fas fa-info-circle"></i>
-            </button>
-          </td>
-        </tr>
-        @empty
-        <tr>
-          <td colspan="8" class="text-center">{{ lang('No Data Available') }}</td>
-        </tr>
-        @endforelse
-      </tbody>
-    </table>
+  </div>
+</div>
+@endsection
+<div id="loadingOverlay"
+     style="display:none; position:fixed; top:0; left:0; width:100%; height:100%;
+            background:rgba(255,255,255,0.8); z-index:9999; text-align:center;">
+  <div style="position:relative; top:40%;">
+    <img src="{{ asset('logo/Loading-UIII.gif') }}" alt="{{ lang('Loading UIII') }}" width="200">
   </div>
 </div>
 
-@include('content.employee-document.modals.detail-document-modal')
-
-@include('content.employee-document.modals.document-modal')
-
-@endsection
