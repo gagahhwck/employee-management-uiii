@@ -547,7 +547,7 @@
         @csrf
         <input type="text" hidden id="documentFormType">
         <input type="text" hidden name="identifynumber" id="employeeIdentifyNumber" value="{{ $identify_number }}">
-        <input type="text" name="identitynumber" id="employeeIdentityNumber" value="{{ $identity_number }}">
+        <input type="text" hidden name="identitynumber" id="employeeIdentityNumber" value="{{ $identity_number }}">
         <div class="modal-body">
           <div class="row">
             <div class="mb-3 col-md-12" id="selectDocumentCategory">
