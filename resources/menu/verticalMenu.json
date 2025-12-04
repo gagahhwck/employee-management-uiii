@@ -329,11 +329,6 @@
           "slug": "discharge.history",
           "permission": "ema.admin-discharge-data",
           "url": "/riwayat-pemberhentian"
-        },
-        {
-          "name": "Personal Discharge",
-          "slug": "discharge.personal",
-          "url": "/pemberhentian-pribadi"
         }
       ]
     }

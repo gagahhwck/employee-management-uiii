@@ -156,7 +156,7 @@ Route::group(['middleware' => ['web', 'auth']], function () {
 
   Route::get('/manage-dokumen-pribadi', [PersonalEmployeeDocumentController::class, 'index'])->name('employee-document.manage-dokumen-pribadi.index');
 
-  Route::get('/pemberhentian-pribadi', [DischargeManagementController::class, 'personal_discharge'])->name('discharge.personal');
+  // Route::get('/pemberhentian-pribadi', [DischargeManagementController::class, 'personal_discharge'])->name('discharge.personal');
   Route::get('/kelola-pemberhentian', [DischargeManagementController::class, 'index'])->name('discharge.manage')->middleware('permission:ema.employee-discharge');
   Route::get('/riwayat-pemberhentian', [DischargeManagementController::class, 'history'])->name('discharge.history')->middleware('permission:ema.admin-discharge-data');
 });
