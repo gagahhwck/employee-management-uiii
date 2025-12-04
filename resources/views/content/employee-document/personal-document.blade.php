@@ -116,6 +116,7 @@
       if ($(this).val() == 1) { // pribadi
         $('#selectFamilyMember').hide();
         $('#selectDocumentCategory').addClass('col-md-12').removeClass('col-md-6');
+        $('#selectDocumentType').addClass('col-md-12').removeClass('col-md-6');
         $('#familyMember').val(null).trigger('change');
         $('#selectEducationHistory').hide();
         $('#educationHistory').val(null).trigger('change');
