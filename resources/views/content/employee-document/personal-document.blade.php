@@ -300,7 +300,6 @@
       }
     }
 
-
     $('#formDocumentPersonal').on('submit', async function (e) {
       e.preventDefault();
       const documentFormType = $('#documentFormType').val();
