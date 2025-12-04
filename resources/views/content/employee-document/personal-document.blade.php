@@ -39,7 +39,6 @@
       documentTypeId: null,
       documentTypeSupportingId: null,
       documentApprovalStatus: null,
-      workLocationId: null,
     };
 
     function hasActiveFilter() {
@@ -81,12 +80,48 @@
       filters.documentApprovalStatus = $(this).val();
     });
 
-    $('#workLocation').change(function(){
-      filters.workLocationId = $(this).val();
+    $('#documentCategory, #documentType, #documentTypeSupporting, #documentApprovalStatus').on('change', function(){
+      loadPersonalDocument();
     });
 
-    $('#documentCategory, #documentType, #documentTypeSupporting, #documentApprovalStatus, #workLocation').on('change', function(){
-      loadPersonalDocument();
+    $('#documentCategory').select2(data_select2({
+      placeholder: 'Select',
+      url: "{{ config('api.ema') }}" + '/1e1d846660e051003dc76dd5385e19cf',
+      callback: (response) => response.Data.filter(item => item.id >= 1 && item.id <= 5).map(function(item) {
+        return {
+        id: item.id,
+        text: item.name,
+        }
+      })
+    }));
+
+    $('#documentCategory').change(function(){
+      $('#documentType').val(null).trigger('change');
+      $('#documentTypeSupporting').val(null).trigger('change');
+      $('#documentType').select2(data_select2({
+        placeholder: 'Select',
+        url: "{{ config('api.ema') }}" + '/6e0a2791ef2515a50a5e2d76c2ad84c6/0/' + $(this).val(),
+        callback: (response) => response.Data.map(function(item) {
+          return {
+              id: item.type_id,
+              text: item.type_name,
+          }
+        })
+      }));
+    });
+
+    $('#documentType').change(function(){
+      $('#documentTypeSupporting').val(null).trigger('change');
+      $('#documentTypeSupporting').select2(data_select2({
+        placeholder: 'Select',
+        url: "{{ config('api.ema') }}" + '/adbaa6e121327260f52f22abc9c385d7/' + $(this).val() + '/0/1',
+        callback: (response) => response.Data.map(function(item) {
+          return {
+              id: item.id,
+              text: item.name,
+          }
+        })
+      }));
     });
 
     $('#categoryDocument').select2(data_select2({
@@ -101,6 +136,7 @@
       })
     }));
 
+
     $('#categoryDocument').change(function(){
       $('#typeDocument').select2(data_select2({
         placeholder: 'Select',
@@ -113,6 +149,7 @@
           }
         })
       }));
+      $('#selectDocumentType').addClass('col-md-12').removeClass('col-md-6');
       if ($(this).val() == 1) { // pribadi
         $('#selectFamilyMember').hide();
         $('#selectDocumentCategory').addClass('col-md-12').removeClass('col-md-6');
@@ -359,9 +396,6 @@
 
         const documentId = mainResponse.id;
 
-        console.log('Created Document ID:', documentId);
-
-
         // Second Request based on documentFormType
         const { url: secondUrl, payload: secondPayload } = buildSecondRequest(documentFormType, documentId);
         await $.ajax({
@@ -394,8 +428,7 @@
         + (filters.documentCategoryId || 0) + '/'
         + (filters.documentTypeId || 0) + '/'
         + (filters.documentTypeSupportingId || 0) + '/'
-        + (filters.documentApprovalStatus || null) + '/'
-        + (filters.workLocationId || 0),
+        + (filters.documentApprovalStatus || null),
         type: 'GET',
         success: function(res){
           hideLoading();
@@ -465,10 +498,11 @@
                   title: "{{ lang('Action') }}",
                   data: null,
                   render: function(data, type, row) {
+                    const documentJSON = encodeURIComponent(JSON.stringify(row));
                     return `
                     <div class="d-flex justify-content-center">
                       <a class="btn" href="${row.url}" data-fancybox><i class="text-secondary fa-solid fa-file"></i></a>
-                      <button class="btn px-0 detail-document" data-bs-toggle="tooltip"
+                      <button class="btn px-0 detail-document" data-document='${documentJSON}' data-bs-toggle="tooltip"
                         title="{{ lang('Detail') }}">
                           <i class="text-info fas fa-info-circle"></i>
                       </button>
@@ -497,6 +531,45 @@
         }
       });
     }
+
+    $(document).on('click', '.detail-document', function(){
+      const encoded = $(this).data('document');
+      const documentData = JSON.parse(decodeURIComponent(encoded));
+      console.log(documentData);
+      $('#employeeIdentifyNumberText').text(documentData.identify_number || '-');
+      $('#employeeClassificationDetailsText').text(documentData.employment_status_name || '-');
+      $('#employeeFullnameText').text(documentData.fullname || '-');
+      $('#employeeWorkLocationText').text(documentData.work_location_name || '-');
+      $('#docCategoryText').text(documentData.category_name || '-');
+      $('#docTypeText').text(documentData.type_name || '-');
+      $('#docNameText').text(documentData.detail_name || '-');
+      $('#docNumberText').text(documentData.letter_number || '-');
+      $('#docDateText').text(documentData.document_date ? new Date(documentData.document_date).toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' }) : '-');
+      $('#docDescText').text(documentData.description || '-');
+      if (documentData.url) {
+        const viewContent = `
+            <label class="form-label fw-bold">{{ lang('Document View') }}</label><br>
+            <a href="${documentData.url}" data-fancybox class="btn btn-maritime">
+                <i class="fa-solid fa-eye me-2"></i>{{ lang('View Document') }}
+            </a>
+        `;
+
+        $('.document-view-section').html(viewContent);
+      } else {
+        $('.document-view-section').html('');
+      }
+      if (documentData.approval_final_status === null) {
+        $('#documentStatusInfo').html('<span class="badge bg-secondary">{{ lang("Proposed") }}</span>');
+      } else if (documentData.approval_final_status == 1) {
+        $('#documentStatusInfo').html('<span class="badge bg-success">{{ lang("Approved") }}</span>');
+      } else if (documentData.approval_final_status == 0) {
+        $('#documentStatusInfo').html('<span class="badge bg-danger">{{ lang("Rejected") }}</span>');
+      }
+      $('#documentApprovalInfo').val(documentData.approval_final_by || '-');
+      $('#documentDateInfo').val(documentData.approval_final_date ? new Date(documentData.approval_final_date).toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' }) : '-');
+      $('#documentNotesInfo').val(documentData.approval_final_comment || '-');
+      $('#detailDocumentModal').modal('show');
+    });
 
     loadPersonalDocument();
 
@@ -527,29 +600,25 @@
     </div>
     <div class="d-none bg-light p-3 rounded mt-3" id="filterDocumentArea">
       <div class="row">
-        <div class="col-md-6 mb-3">
+        <div class="col-md-4 mb-3">
           <label class="form-label">{{ lang('Document Category') }}</label>
           <select class="form-select" id="documentCategory"></select>
         </div>
-        <div class="col-md-6 mb-3">
+        <div class="col-md-4 mb-3">
           <label class="form-label">{{ lang('Document Type') }}</label>
           <select class="form-select" id="documentType"></select>
         </div>
-        <div class="col-md-6 mb-3">
+        <div class="col-md-4 mb-3">
           <label class="form-label">{{ lang('Type Supporting') }}</label>
           <select class="form-select" id="documentTypeSupporting"></select>
         </div>
-        <div class="col-md-6 mb-3">
+        <div class="col-md-4 mb-3">
           <label class="form-label">{{ lang('Approval Status') }}</label>
           <select class="form-select" id="documentApprovalStatus">
             <option value="">{{ lang('Select') }}</option>
             <option value="1">{{ lang('Accepted') }}</option>
             <option value="0">{{ lang('Rejected') }}</option>
           </select>
-        </div>
-        <div class="col-md-6 mb-3">
-          <label class="form-label">{{ lang('Units') }}</label>
-          <select class="form-select" id="workLocation"></select>
         </div>
       </div>
     </div>
@@ -656,105 +725,82 @@
         <h5>{{ lang('Document Details') }}</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
-      <form id="formApprovalDocument">
-        @csrf
-        <input type="hidden" name="id" id="docId">
-        <div class="modal-body">
-          <div class="row">
+      <div class="modal-body">
+        <div class="row">
+          <div class="col-md-6">
+            <div class="mb-1">
+              <label class="form-label fw-bold">{{ lang('Employee Registration Number') }} (NRP)</label>
+              <p class="text-nowrap" id="employeeIdentifyNumberText"></p>
+            </div>
+            <div class="mb-1">
+              <label class="form-label fw-bold">{{ lang('Employee Classifications Details') }}</label>
+              <p class="text-nowrap" id="employeeClassificationDetailsText"></p>
+            </div>
+            <div class="mb-1">
+              <label class="form-label fw-bold">{{ lang('Document Category') }}</label>
+              <p class="text-nowrap" id="docCategoryText"></p>
+            </div>
             <div class="col-md-6">
               <div class="mb-1">
-                <label class="form-label fw-bold">{{ lang('Employee Registration Number') }} (NRP)</label>
-                <p class="text-nowrap" id="employeeIdentifyNumberText"></p>
+                <label class="form-label fw-bold">{{ lang('Document Number') }}</label>
+                <p class="text-nowrap" id="docNumberText"></p>
               </div>
               <div class="mb-1">
-                <label class="form-label fw-bold">{{ lang('Employee Classifications Details') }}</label>
-                <p class="text-nowrap" id="employeeClassificationDetailsText"></p>
+                <label class="form-label fw-bold">{{ lang('Document Date') }}</label>
+                <p class="text-nowrap" id="docDateText"></p>
               </div>
-              <div class="mb-1">
-                <label class="form-label fw-bold">{{ lang('Document Category') }}</label>
-                <p class="text-nowrap" id="docCategoryText"></p>
-              </div>
-              <div class="col-md-6">
-                <div class="mb-1">
-                  <label class="form-label fw-bold">{{ lang('Document Number') }}</label>
-                  <p class="text-nowrap" id="docNumberText"></p>
-                </div>
-                <div class="mb-1">
-                  <label class="form-label fw-bold">{{ lang('Document Date') }}</label>
-                  <p class="text-nowrap" id="docDateText"></p>
-                </div>
-                <div class="mb-1 document-view-section">
+              <div class="mb-1 document-view-section">
 
-                </div>
-              </div>
-            </div>
-            <div class="col-md-6">
-              <div class="mb-1">
-                <label class="form-label fw-bold">{{ lang('Full Name') }}</label>
-                <p class="text-nowrap" id="employeeFullnameText"></p>
-              </div>
-              <div class="mb-1">
-                <label class="form-label fw-bold">{{ lang('Work Location') }}</label>
-                <p class="text-nowrap" id="employeeWorkLocationText"></p>
-              </div>
-              <div class="mb-1">
-                <label class="form-label fw-bold">{{ lang('Document Type') }}</label>
-                <p class="text-nowrap" id="docTypeText"></p>
-              </div>
-              <div class="mb-1">
-                <label class="form-label fw-bold">{{ lang('Document Name') }}</label>
-                <p class="text-wrap" id="docNameText"></p>
-              </div>
-              <div class="mb-1">
-                <label class="form-label fw-bold">{{ lang('Description') }}</label>
-                <p class="text-nowrap" id="docDescText"></p>
               </div>
             </div>
           </div>
-          <div>
+          <div class="col-md-6">
             <div class="mb-1">
-              <label class="form-label">{{ lang('Approval Status') }}</label>
-              <select class="form-select" name="approvalstatus" id="approvalDocumentStatus">
-                <option value="null">{{ lang('Choose') }}</option>
-                <option value="1">{{ lang('Accepted') }}</option>
-                <option value="0">{{ lang('Rejected') }}</option>
-              </select>
+              <label class="form-label fw-bold">{{ lang('Full Name') }}</label>
+              <p class="text-nowrap" id="employeeFullnameText"></p>
             </div>
             <div class="mb-1">
-              <label class="form-label">{{ lang('Notes') }}</label>
-              <textarea class="form-control" name="approvalcomment" id="approvalDocumentComment" oninput="this.value = this.value.toUpperCase()"></textarea>
+              <label class="form-label fw-bold">{{ lang('Work Location') }}</label>
+              <p class="text-nowrap" id="employeeWorkLocationText"></p>
             </div>
-          </div>
-          <div id="documentApprovalInfoSection" class="mt-4 d-none">
-            <div class="row">
-              <div class="col-md-6">
-                <div class="mb-1">
-                  <label class="form-label fw-bold">{{ lang('Status') }}</label>
-                  <br>
-                  <span id="documentStatusInfo"></span>
-                </div>
-                <div class="mb-1">
-                  <label class="form-label fw-bold">{{ lang('Approved').'/'.lang('Rejected').' '.lang('by') }}</label>
-                  <input type="text" readonly="" class="form-control-plaintext pt-0" id="documentApprovalInfo">
-                </div>
-              </div>
-              <div class="col-md-6">
-                <div class="mb-1">
-                  <label class="form-label fw-bold">{{ lang('Date') }}</label>
-                  <input type="text" readonly="" class="form-control-plaintext pt-0" id="documentDateInfo">
-                </div>
-                <div class="mb-1">
-                  <label class="form-label fw-bold">{{ lang('Notes') }}</label>
-                  <textarea class="form-control-plaintext pt-0" id="documentNotesInfo"></textarea>
-                </div>
-              </div>
+            <div class="mb-1">
+              <label class="form-label fw-bold">{{ lang('Document Type') }}</label>
+              <p class="text-nowrap" id="docTypeText"></p>
+            </div>
+            <div class="mb-1">
+              <label class="form-label fw-bold">{{ lang('Document Name') }}</label>
+              <p class="text-wrap" id="docNameText"></p>
+            </div>
+            <div class="mb-1">
+              <label class="form-label fw-bold">{{ lang('Description') }}</label>
+              <p class="text-nowrap" id="docDescText"></p>
             </div>
           </div>
         </div>
-        <div class="modal-footer">
-          <button class="btn btn-primary" type="submit">{{ lang('Submit') }}</button>
+        <div class="row border-top border-2 mt-3 pt-3">
+          <div class="col-md-6">
+            <div class="mb-1">
+              <label class="form-label fw-bold">{{ lang('Status') }}</label>
+              <br>
+              <span id="documentStatusInfo"></span>
+            </div>
+            <div class="mb-1">
+              <label class="form-label fw-bold">{{ lang('Approved').'/'.lang('Rejected').' '.lang('by') }}</label>
+              <input type="text" readonly="" class="form-control-plaintext pt-0" id="documentApprovalInfo">
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="mb-1">
+              <label class="form-label fw-bold">{{ lang('Date') }}</label>
+              <input type="text" readonly="" class="form-control-plaintext pt-0" id="documentDateInfo">
+            </div>
+            <div class="mb-1">
+              <label class="form-label fw-bold">{{ lang('Notes') }}</label>
+              <textarea class="form-control-plaintext pt-0" id="documentNotesInfo"></textarea>
+            </div>
+          </div>
         </div>
-      </form>
+      </div>
     </div>
   </div>
 </div>

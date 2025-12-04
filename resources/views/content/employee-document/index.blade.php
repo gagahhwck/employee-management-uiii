@@ -354,8 +354,8 @@
           type: 'POST',
           data: {
             id: id,
-            approval_final_status: 1,
-            approval_final_comment: 'APPROVED BY {{ session("user")->name }}'
+            approvalstatus: 1,
+            approvalcomment: 'APPROVED BY {{ session("user")->name }}'
           },
           success: updateProgress,
           error: updateProgress
@@ -539,24 +539,6 @@
             <label for="workLocation" class="form-label">{{ lang('Units') }}</label>
             <select id="workLocation" name="work_location" class="form-select"></select>
           </div>
-          {{-- <div class="row g-3">
-            <div class="col-md-6 col-12 mb-4">
-              <label for="dateRangePicker" class="form-label">{{ lang('Input Date Range') }}</label>
-              <div class="input-group input-daterange bs-datepicker-daterange">
-                <input type="text" id="startInputDate" placeholder="MM/DD/YYYY" class="form-control" />
-                <span class="input-group-text">to</span>
-                <input type="text" id="endInputDate" placeholder="MM/DD/YYYY" class="form-control" />
-              </div>
-            </div>
-            <div class="col-md-6 col-12 mb-4">
-              <label for="dateRangePicker" class="form-label">{{ lang('Approval Date Range') }}</label>
-              <div class="input-group input-daterange bs-datepicker-daterange">
-                <input type="text" id="startApprovalDate" placeholder="MM/DD/YYYY" class="form-control" />
-                <span class="input-group-text">to</span>
-                <input type="text" id="endApprovalDate" placeholder="MM/DD/YYYY" class="form-control" />
-              </div>
-            </div>
-          </div> --}}
           <div class="col-12 text-end">
             <button type="button" id="applyFilter" class="btn btn-maritime">{{ lang('Apply Filter') }}</button>
             <button type="button" id="resetFilter" class="btn btn-secondary">{{ lang('Reset Filter') }}</button>
