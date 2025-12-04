@@ -260,7 +260,7 @@
       switch (type) {
         case "pribadi":
           return {
-            url: "{{ config('api.ema') }}" + '/bcd2f602ab8d9caa0bb79dea794f62f2',
+            url: "{{ config('api.ema') }}" + '/bcd2f602ab8d9caa0bb79dea794f62f2', // CreateEmployeePersonalDoc
             payload: {
               employeeidentitynumber: employeeIdentityNumber.val(),
               documentid: documentId
@@ -268,7 +268,7 @@
           };
         case "keluarga":
           return {
-            url: "{{ config('api.ema') }}" + '/9b771f92c1d4e3c6a51bf31bd6d500d2',
+            url: "{{ config('api.ema') }}" + '/9b771f92c1d4e3c6a51bf31bd6d500d2', // CreateFamilyDoc
             payload: {
               documentid: documentId,
               family_id: familyMember.val()
@@ -276,7 +276,7 @@
           };
         case "pendidikan":
           return {
-            url: "{{ config('api.ema') }}" + '/26618ee2388a4805474c40963ded90d7',
+            url: "{{ config('api.ema') }}" + '/26618ee2388a4805474c40963ded90d7', // CreateEducationDoc
             payload: {
               educationid: educationHistory.val(),
               documentid: documentId
@@ -284,7 +284,7 @@
           };
         case "penunjang":
         return {
-          url: "{{ config('api.ema') }}" + '/cd6ee587a37bbe21342eebbb4a4e7325',
+          url: "{{ config('api.ema') }}" + '/cd6ee587a37bbe21342eebbb4a4e7325', // CreateEmployeeSupportingDoc
           payload: {
             employeeidentitynumber: employeeIdentityNumber.val(),
             documentid: documentId,
@@ -336,6 +336,9 @@
 
         const documentId = mainResponse.id;
 
+        console.log('Created Document ID:', documentId);
+
+
         // Second Request based on documentFormType
         const { url: secondUrl, payload: secondPayload } = buildSecondRequest(documentFormType, documentId);
         await $.ajax({
@@ -356,7 +359,7 @@
         Swal.fire({
           icon: 'error',
           title: 'Oops...',
-          text: 'An error occurred while saving the document. Please contact IT for support.'
+          text: error.responseJSON?.message || 'An error occurred while saving the document.'
         });
       }
     });
