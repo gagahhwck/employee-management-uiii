@@ -298,10 +298,10 @@
         default:
           throw new Error("Unknown document type: " + type);
       }
-}
+    }
 
 
-    $('#formDocumentPersonal').submit(function(e){
+    $('#formDocumentPersonal').on('submit', async function (e) {
       e.preventDefault();
       const documentFormType = $('#documentFormType').val();
 
