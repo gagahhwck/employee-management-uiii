@@ -283,17 +283,17 @@
             }
           };
         case "penunjang":
-          return {
-            url: "{{ config('api.ema') }}" + '/cd6ee587a37bbe21342eebbb4a4e7325',
-            payload: {
-              employeeidentitynumber: employeeIdentityNumber.val(),
-              documentid: documentId,
-              supportingtypeid: supportingCategory.val(),
-              programname: activityName.val(),
-              programdescription: activityDetail.val(),
-              startdate: activityStartDate.val(),
-              enddate: activityEndDate.val()
-            }
+        return {
+          url: "{{ config('api.ema') }}" + '/cd6ee587a37bbe21342eebbb4a4e7325',
+          payload: {
+            employeeidentitynumber: employeeIdentityNumber.val(),
+            documentid: documentId,
+            supportingtypeid: supportingCategory.val(),
+            programname: activityName.val(),
+            programdescription: activityDetail.val(),
+            startdate: activityStartDate.val(),
+            enddate: activityEndDate.val()
+          }
         };
         default:
           throw new Error("Unknown document type: " + type);
