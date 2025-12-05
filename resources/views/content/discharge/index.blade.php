@@ -283,14 +283,14 @@
             employeedischargetypeid: $('#dischargeType').val(),
         };
         // UpdateEmployeeDischarge
-        const resDischarge = await $.post('{{ config("api.ema") }}/' + '9077a5bda76b1292f4322b3b1b7416ad', discargeForm);
+        const resDischarge = await $.post('{{ config("api.ema") }}' + '/9077a5bda76b1292f4322b3b1b7416ad', discargeForm);
 
         const NonActiveForm = {
           employeeidentitynumber: $('#dischargeNrp').val(),
           activestatus: 0,
         };
         // UpdateEmployeeNonActive
-        const resNonActive = await $.post('{{ config("api.ema") }}/' + '3cfa1fdcc3d7ca67612e4b7e82fdf4cc', NonActiveForm);
+        const resNonActive = await $.post('{{ config("api.ema") }}' + '/3cfa1fdcc3d7ca67612e4b7e82fdf4cc', NonActiveForm);
 
         const evidenceForm = new FormData();
         {
@@ -302,7 +302,7 @@
         }
         // CreateHumanresourceDocumentEmployeeDischarge
         const resEvidence = await $.ajax({
-          url: '{{ config("api.ema") }}/' + 'c06eff225ba6a8cd24a20cdbda0dfcf7',
+          url: '{{ config("api.ema") }}' + '/c06eff225ba6a8cd24a20cdbda0dfcf7',
           type: 'POST',
           data: evidenceForm,
           processData: false,
@@ -315,7 +315,7 @@
             docid: docId,
         };
         // CreateEmployeeDischargeDocument
-        const resMappingDoc = await $.post('c6d586c75217dcbd913f6f20482e2b74', mappingDoc);
+        const resMappingDoc = await $.post('{{ config("api.ema") }}' + '/c6d586c75217dcbd913f6f20482e2b74', mappingDoc);
 
         Swal.fire({
             icon: 'success',
