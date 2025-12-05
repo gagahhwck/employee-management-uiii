@@ -17,10 +17,10 @@ class Authenticate
    */
   public function handle(Request $request, Closure $next)
   {
-    $response = json_decode(Http::withOptions(['verify' => false])->withHeaders(['key' => config('setting.api_key')])->withToken(session('token'))->get(config('api.gw') . '/profile')->getBody());
+    $response = json_decode(Http::withOptions(['verify' => false])->withHeaders(['key' => config('setting.api_key')])->withToken(session('token'))->get(config('api.gw') . '/profile', ['log_name' => config('app.name')])->getBody());
     if (!$response->success) {
-        session()->flush();
-        return redirect('login');
+      session()->flush();
+      return redirect('login');
     }
 
     session(['user' => $response->data]);
