@@ -287,7 +287,7 @@
 
         const NonActiveForm = {
           employeeidentitynumber: $('#dischargeNrp').val(),
-          status: 0,
+          activestatus: 0,
         };
         // UpdateEmployeeNonActive
         const resNonActive = await $.post('{{ config("api.ema") }}/' + '3cfa1fdcc3d7ca67612e4b7e82fdf4cc', NonActiveForm);
