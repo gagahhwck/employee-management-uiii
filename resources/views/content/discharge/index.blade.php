@@ -95,6 +95,7 @@
     }));
 
     $('#dischargeType').on('change', function() {
+      $('#dischargeTypeName').val($('#dischargeType option:selected').text());
       if ($(this).val() === '1') {
         $('#retirementDateContainer').show();
       } else {
@@ -277,31 +278,33 @@
     $('#employeeDischargeForm').on('submit', async function(e) {
       e.preventDefault();
       showLoading();
+
+      let emailFailed = false;
+
       try {
+        // 1. Discharge
         const discargeForm = {
             employeeidentitynumber: $('#employeeIdentityNumber').val(),
             workenddate: $('#dischargeWorkEndDate').val(),
             employeedischargetypeid: $('#dischargeType').val(),
         };
-        // UpdateEmployeeDischarge
         const resDischarge = await $.post('{{ config("api.ema") }}' + '/9077a5bda76b1292f4322b3b1b7416ad', discargeForm);
 
+        // 2. Non Active
         const NonActiveForm = {
           employeeidentitynumber: $('#employeeIdentityNumber').val(),
           activestatus: 0,
         };
-        // UpdateEmployeeNonActive
         const resNonActive = await $.post('{{ config("api.ema") }}' + '/3cfa1fdcc3d7ca67612e4b7e82fdf4cc', NonActiveForm);
 
+        // 3. Upload Evidence
         const evidenceForm = new FormData();
-        {
-          evidenceForm.append("docsubtypemappingid", $('#docSubtypeMappingId').val());
-          evidenceForm.append("employeeidentitynumber", $('#employeeIdentityNumber').val());
-          evidenceForm.append("name", $('#dischargeEvidenceTitle').val());
-          evidenceForm.append("url", $('#dischargeEvidence')[0].files[0]);
-          evidenceForm.append("letternumber", $('#dischargeEvidenceNumber').val());
-        }
-        // CreateHumanresourceDocumentEmployeeDischarge
+        evidenceForm.append("docsubtypemappingid", $('#docSubtypeMappingId').val());
+        evidenceForm.append("employeeidentitynumber", $('#employeeIdentityNumber').val());
+        evidenceForm.append("name", $('#dischargeEvidenceTitle').val());
+        evidenceForm.append("url", $('#dischargeEvidence')[0].files[0]);
+        evidenceForm.append("letternumber", $('#dischargeEvidenceNumber').val());
+
         const resEvidence = await $.ajax({
           url: '{{ config("api.ema") }}' + '/c06eff225ba6a8cd24a20cdbda0dfcf7',
           type: 'POST',
@@ -310,19 +313,43 @@
           contentType: false,
         });
 
+        // 4. Mapping Doc
         const docId = resEvidence.docid;
         const mappingDoc = {
             employeeidentitynumber: $('#employeeIdentityNumber').val(),
             docid: docId,
         };
-        // CreateEmployeeDischargeDocument
         const resMappingDoc = await $.post('{{ config("api.ema") }}' + '/c6d586c75217dcbd913f6f20482e2b74', mappingDoc);
 
+        // 5. Email Notification (try/catch terpisah)
+        try {
+          const resEmailForm = {
+            fullname: $('#dischargeFullname').val(),
+            employeeidentifynumber: $('#dischargeNrp').val(),
+            employeeidentitynumber: $('#employeeIdentityNumber').val(),
+            workenddate: $('#dischargeWorkEndDate').val(),
+            employeedischargetypename: $('#dischargeTypeName').val(),
+          };
+
+          const resEmail = await $.post('{{ config("api.ema") }}' + '/75e6c6826337a3e0792d34adb489b362', resEmailForm);
+        } catch (emailError) {
+          emailFailed = true; // tandai bahwa email gagal dikirim
+          console.error("Email notification failed:", emailError);
+        }
+
+        hideLoading();
+        $('#employeeDischargeModal').modal('hide');
+
+        // SHOW SUCCESS + INFO EMAIL
         Swal.fire({
             icon: 'success',
-            title: 'Success!',
-            text: resDischarge.message || 'Employee discharged successfully.',
+            title: emailFailed ? '{{ lang("Success, but email failed!") }}' : '{{ lang("Success!") }}',
+            html: emailFailed
+              ? '{{ lang("Employee discharged successfully, but failed to send email notification.") }}'
+              : '{{ lang("Employee discharged successfully.") }}'
         });
+
+        loadData();
 
       } catch (error) {
         hideLoading();
@@ -333,6 +360,7 @@
         });
       }
     });
+
   });
 </script>
 @endsection
@@ -448,6 +476,7 @@
             <div class="mb-2">
               <label class="form-label">{{ lang('Discharge Category') }} <span class="text-danger">*</span></label>
               <select class="form-select" name="employeedischargetypeid" id="dischargeType"></select>
+              <input type="text" id="dischargeTypeName" hidden>
             </div>
             <div class="row">
               <div class="col-md-6" id="retirementDateContainer" style="display: none;">
