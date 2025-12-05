@@ -309,7 +309,7 @@
           contentType: false,
         });
 
-        const docId = resEvidence.id;
+        const docId = resEvidence.docid;
         const mappingDoc = {
             employeeidentitynumber: $('#dischargeNrp').val(),
             docid: docId,
