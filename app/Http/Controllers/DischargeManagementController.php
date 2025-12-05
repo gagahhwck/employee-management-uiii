@@ -17,13 +17,6 @@ class DischargeManagementController extends Controller
       return view('content.discharge.index', compact('response', 'classification', 'discharge', 'classification_details', 'functional_positions', 'positions'));
     }
 
-    public function personal_discharge()
-    {
-      $employeeidentitynumber = session('user')->mapping_employee_user->employee_identity_number;
-      $response = json_decode(http_request('get', config('api.ema') . '/f4b3f1053a39eea1e4b15730df9f56c0/'.$employeeidentitynumber, request()->all()));
-      return view('content.discharge.personal', compact('response', 'employeeidentitynumber'));
-    }
-
     public function history()
     {
       $classification = json_decode(http_request('get', config('api.ema') . '/8d8a35533d087bfce2ff5c2a77f0a7f4', request()->all()));

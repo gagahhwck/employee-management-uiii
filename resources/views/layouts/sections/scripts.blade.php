@@ -751,6 +751,11 @@
       });
     }
 
+    function parseDMY(dateString) {
+      const [day, month, year] = dateString.split('-');
+      return new Date(`${year}-${month}-${day}`);
+    }
+
     function submit_passphrase(form, formData, redirect) {
         Swal.fire({
             icon: 'warning',
