@@ -324,6 +324,7 @@
         });
 
       } catch (error) {
+        hideLoading();
         Swal.fire({
             icon: 'error',
             title: 'Failed',
