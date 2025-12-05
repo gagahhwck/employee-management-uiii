@@ -673,7 +673,7 @@
                 <div class="col-md-6 mb-3">
                   <div class="card shadow-sm border-0 h-100">
                     <div class="card-header bg-success">
-                      <h6 class="mb-0 fw-bold text-white">New Employees This Month (${now.toLocaleString('default', { month: 'long' })} ${currentYear})</h6>
+                      <h6 class="mb-0 fw-bold text-white">{{ lang('New Employees This Month') }} (${now.toLocaleString('default', { month: 'long' })} ${currentYear})</h6>
                     </div>
                     <div class="card-body">
                       ${newList}
@@ -683,7 +683,7 @@
                 <div class="col-md-6 mb-3">
                   <div class="card shadow-sm border-0 h-100">
                     <div class="card-header bg-info">
-                      <h6 class="mb-0 fw-bold text-white">Longest Tenured Employee</h6>
+                      <h6 class="mb-0 fw-bold text-white">{{ lang('Longest Tenured Employees') }}</h6>
                     </div>
                     <div class="card-body">
                       ${oldestInfo}
@@ -693,7 +693,7 @@
                 <div class="col-12 mb-3">
                   <div class="card shadow-sm border-0 h-100">
                     <div class="card-header bg-warning">
-                      <h6 class="mb-0 fw-bold text-white">Top 5 Most Punctual Employees Today</h6>
+                      <h6 class="mb-0 fw-bold text-white">{{ lang('Top 5 Most Punctual Employees Today') }}</h6>
                     </div>
                     <div class="card-body">
                       ${topAttendanceHtml}
