@@ -249,6 +249,7 @@
       console.log(dischargeData);
       $('#dischargeFullname').val(dischargeData.fullname);
       $('#dischargeNrp').val(dischargeData.employeeidentifynumber);
+      $('#employeeIdentityNumber').val(dischargeData.employeeidentitynumber);
       $('#dischargePosition').val(dischargeData.positionname);
       $('#dischargeFunctionalPosition').val(dischargeData.employmentfunctionname);
       $('#dischargeStartDate').val(workStartDate);
@@ -278,7 +279,7 @@
       showLoading();
       try {
         const discargeForm = {
-            employeeidentitynumber: $('#dischargeNrp').val(),
+            employeeidentitynumber: $('#employeeIdentityNumber').val(),
             workenddate: $('#dischargeWorkEndDate').val(),
             employeedischargetypeid: $('#dischargeType').val(),
         };
@@ -286,7 +287,7 @@
         const resDischarge = await $.post('{{ config("api.ema") }}' + '/9077a5bda76b1292f4322b3b1b7416ad', discargeForm);
 
         const NonActiveForm = {
-          employeeidentitynumber: $('#dischargeNrp').val(),
+          employeeidentitynumber: $('#employeeIdentityNumber').val(),
           activestatus: 0,
         };
         // UpdateEmployeeNonActive
@@ -295,7 +296,7 @@
         const evidenceForm = new FormData();
         {
           evidenceForm.append("docsubtypemappingid", $('#docSubtypeMappingId').val());
-          evidenceForm.append("employeeidentitynumber", $('#dischargeNrp').val());
+          evidenceForm.append("employeeidentitynumber", $('#employeeIdentityNumber').val());
           evidenceForm.append("name", $('#dischargeEvidenceTitle').val());
           evidenceForm.append("url", $('#dischargeEvidence')[0].files[0]);
           evidenceForm.append("letternumber", $('#dischargeEvidenceNumber').val());
@@ -311,7 +312,7 @@
 
         const docId = resEvidence.docid;
         const mappingDoc = {
-            employeeidentitynumber: $('#dischargeNrp').val(),
+            employeeidentitynumber: $('#employeeIdentityNumber').val(),
             docid: docId,
         };
         // CreateEmployeeDischargeDocument
@@ -415,7 +416,8 @@
               <div class="col-md-6">
                 <div class="mb-2">
                   <label class="form-label">{{ lang('NRP') }}</label>
-                  <input type="text" class="form-control" id="dischargeNrp" name="employeeidentitynumber" readonly>
+                  <input type="text" class="form-control" id="dischargeNrp" readonly>
+                  <input type="text" name="employeeidentitynumber" id="employeeIdentityNumber" hidden>
                 </div>
                 <div class="mb-2">
                   <label class="form-label">{{ lang('Functional Position') }}</label>
