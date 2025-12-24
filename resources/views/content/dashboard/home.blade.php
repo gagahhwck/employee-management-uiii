@@ -504,23 +504,27 @@
 
       const summaryBody = $("#uiii-summary .card-body");
       summaryBody.html("");
-
+      const today = new Date();
+      const todayDate = today.toISOString().slice(0, 7);
       const employeeUrl = "{{ config('api.ema') }}" + '/77a5b48a29591d1639eb4d02ed7fc07b';
       const statusUrl   = "{{ config('api.ema') }}" + '/d07209edfe3cc7eff70dee0985469658';
       const positionUrl = "{{ config('api.ema') }}" + '/54a1ed72613fe023c6d66921ee66844f/0/0/0/1';
       const attendeeUrl = "{{ config('api.sipres') }}" + '/presents?include=user.mapping_employee_user.employment_status_history,present_status&get_all=true';
+      const performanceUrl = "{{ config('api.lkh') }}" + '/report-performance?date='+ todayDate +'&include=create_by.mapping_employee_user.employee.position_history.position,create_by.mapping_employee_user.employee.employment_status_history.employment_status&get_all=true';
 
       Promise.all([
         $.getJSON(employeeUrl),
         $.getJSON(statusUrl),
         $.getJSON(positionUrl),
-        $.getJSON(attendeeUrl)
+        $.getJSON(attendeeUrl),
+        $.getJSON(performanceUrl)
       ])
-      .then(([employees, statusHistory, positionHistory, attendeeData]) => {
+      .then(([employees, statusHistory, positionHistory, attendeeData, performanceData]) => {
         const employeeData = employees.Data || [];
         const statusData = statusHistory.data || [];
         const positionData = positionHistory.data || [];
         const attendeeList = attendeeData.data || [];
+        const performanceRecords = performanceData.data || [];
 
         // --- hitung summary
         const totalEmployee = employeeData.length;
@@ -528,6 +532,35 @@
         const totalLecturer  = employeeData.filter(e => e.employment_type_id == "1" && e.active_status === "1").length;
         const activeCount    = employeeData.filter(e => e.active_status === "1").length;
         const resignCount    = employeeData.filter(e => e.active_status === "0").length;
+
+        // --- hitung top 5 pegawai berdasarkan jumlah laporan
+        const topFivePerformance = (() => {
+          const countingPerformance = {};
+
+          performanceRecords.forEach(item => {
+            const perforamanceId = item.id;
+            const employeeName = item?.create_by?.mapping_employee_user?.employee?.fullname || item.created_by || 'Unknown';
+            const employeeNRP  = item?.create_by?.mapping_employee_user?.employee?.employment_status_history?.employee_identify_number || 'No NRP';
+            const employeePosition = item?.create_by?.mapping_employee_user?.employee?.position_history?.position?.detail_name || 'No Position';
+
+            if (!countingPerformance[employeeName]) {
+              countingPerformance[employeeName] = {
+                id: perforamanceId,
+                nrp: employeeNRP,
+                name: employeeName,
+                position: employeePosition,
+                total: 0,
+              };
+            }
+            countingPerformance[employeeName].total += 1;
+          });
+
+          const resultPerformance = Object.values(countingPerformance)
+          .sort((a, b) => b.total - a.total)
+          .slice(0, 5);
+
+          return resultPerformance;
+        })();
 
         // --- pegawai paling rajin (berdasarkan kehadiran)
         const earlyComers = attendeeList
@@ -702,6 +735,25 @@
                 </div>
               </div>
             </div>
+            <div class="col-md-12">
+              <div class="card mt-4">
+                <h6 class="card-header">{{ lang('Top 5 Diligent have filled E-Performance this month') }}</h6>
+                <div class="card-datatable text-wrap">
+                  <table class="table table-bordered" id="performanceTable">
+                    <thead class="table-maritime">
+                      <tr>
+                        <th>No</th>
+                        <th>{{ lang('NRP') }}</th>
+                        <th>{{ lang('Employee') }}</th>
+                        <th>{{ lang('Position') }}</th>
+                        <th>{{ lang('Total Reports') }}</th>
+                        <th>{{ lang('Action') }}</th>
+                      </tr>
+                    </thead>
+                  </table>
+                </div>
+              </div>
+            </div>
           </div>
         `);
 
@@ -772,6 +824,45 @@
           }
         });
 
+        $('#performanceTable').DataTable({
+          data: topFivePerformance,
+          destroy: true,
+          columns: [
+            { data: null }, // No
+            { data: 'nrp' },
+            { data: 'name' },
+            { data: 'position' },
+            { data: 'total' },
+            { data: 'id'}
+          ],
+          columnDefs: [
+            {
+              targets: 0,
+              render: function (data, type, full, meta) {
+                return meta.row + 1;
+              }
+            },
+            {
+              targets: 5,
+              render: function (data, type, full) {
+                const url = "{{ config('app.url') }}" + '/performance/' + data;
+                return `<button class="btn detail-activities" data-id="${data}"><i class="text-info fa-solid fa-info-circle"></i></button>`;
+              }
+            }
+          ],
+          order: [[4, 'desc']],
+          paging: false,
+          searching: false,
+          info: false,
+          autoWidth: false,
+          responsive: true
+        });
+
+        $('.detail-activities').on('click', function () {
+          const performanceId = $(this).data('id');
+          console.log('Clicked performance ID:', performanceId);
+
+        });
 
 
         hideLoading();
@@ -899,11 +990,11 @@
             <table class="datatables-attendance table table-bordered">
               <thead class="table-maritime">
                 <tr>
-                    <th>{{ lang('Employee') }}</th>
-                    <th>{{ lang('Status') }}</th>
-                    <th>{{ lang('Check In') }}</th>
-                    <th>{{ lang('Check Out') }}</th>
-                    <th>{{ lang('Working Hours') }}</th>
+                  <th>{{ lang('Employee') }}</th>
+                  <th>{{ lang('Status') }}</th>
+                  <th>{{ lang('Check In') }}</th>
+                  <th>{{ lang('Check Out') }}</th>
+                  <th>{{ lang('Working Hours') }}</th>
                 </tr>
               </thead>
             </table>
@@ -974,6 +1065,20 @@
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="detailActivity" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">{{ lang('Activity Details') }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div id="activity-details-content"></div>
       </div>
     </div>
   </div>

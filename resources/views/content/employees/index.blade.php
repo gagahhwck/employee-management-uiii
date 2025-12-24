@@ -64,8 +64,7 @@
       $('#loadingOverlay').fadeOut(200);
     }
 
-
-    let dt_basic; // simpan instance datatable
+    let dt_basic;
 
     // 🔹 function load data dari API
     function loadEmployees() {

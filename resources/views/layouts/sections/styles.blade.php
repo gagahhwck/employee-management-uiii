@@ -210,6 +210,15 @@
       border-color: #0a4c72;
       color: #d6d6d6;
     }
+
+    .bg-maritime {
+      background-color: #003B5C !important;
+      color: #fff !important;
+    }
+
+    .text-maritime {
+      color: #003B5C !important;
+    }
 </style>
 <!-- Vendor Styles -->
 @yield('vendor-style')
