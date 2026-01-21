@@ -122,23 +122,11 @@
                   </div>
                 </div>
               </td>
-              @php
-                $total_overall = 0;
-                $total = 0;
-              @endphp
               @foreach ($user->presents as $present)
                 <td class="p-2 align-middle text-center">
                   {{ $present->count }}
-                  @php
-                    if (!in_array($present->status, ['L', 'LM'])) {
-                      $total_overall += $present->count;
-                    }
-                    $total += $present->count;
-                  @endphp
                 </td>
               @endforeach
-              <td class="p-2 align-middle text-end">{{ $total_overall }}</td>
-              <td class="p-2 align-middle text-end">{{ $total }}</td>
             </tr>
           @endforeach
         </tbody>
