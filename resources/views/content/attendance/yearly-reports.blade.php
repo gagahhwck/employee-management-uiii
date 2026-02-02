@@ -106,6 +106,7 @@
               <th class="align-middle text-center text-wrap">{{ lang('Total') }} {{ lang($present_status->name) }}</th>
             @endforeach
             <th class="align-middle text-center text-wrap">{{ lang('Total Overall') }}</th>
+            <th class="align-middle text-center text-wrap">{{ lang('Total') }}</th>
           </tr>
         </thead>
         <tbody>
@@ -121,20 +122,11 @@
                   </div>
                 </div>
               </td>
-              @php
-                $total = 0;
-              @endphp
               @foreach ($user->presents as $present)
                 <td class="p-2 align-middle text-center">
                   {{ $present->count }}
-                  @php
-                    if (!in_array($present->status, ['L', 'LM'])) {
-                      $total += $present->count;
-                    }
-                  @endphp
                 </td>
               @endforeach
-              <td class="p-2 align-middle text-end">{{ $total }}</td>
             </tr>
           @endforeach
         </tbody>

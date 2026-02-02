@@ -9,6 +9,7 @@
             <th style="font-weight: bold; text-align: center; background-color: lightgray; border: 1px solid black;">{{ lang('Total') }} {{ lang($present_status->name) }}</th>
           @endforeach
           <th style="font-weight: bold; text-align: center; background-color: lightgray; border: 1px solid black;">{{ lang('Total Overall') }}</th>
+          <th style="font-weight: bold; text-align: center; background-color: lightgray; border: 1px solid black;">{{ lang('Total') }}</th>
       </tr>
   </thead>
   <tbody>
@@ -18,20 +19,11 @@
               <td style="border: 1px solid black;">{{ $user->nrp }}</td>
               <td style="border: 1px solid black;">{{ $user->name }}</td>
               <td style="border: 1px solid black;">{{ ucwords(strtolower($user->position)) }}</td>
-              @php
-                $total = 0;
-              @endphp
               @foreach ($user->presents as $present)
                 <td style="border: 1px solid black;">
                   {{ $present->count }}
-                  @php
-                    if (!in_array($present->status, ['L', 'LM'])) {
-                      $total += $present->count;
-                    }
-                  @endphp
                 </td>
               @endforeach
-              <td style="border: 1px solid black;">{{ $total }}</td>
           </tr>
       @endforeach
   </tbody>
