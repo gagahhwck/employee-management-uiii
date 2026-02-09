@@ -57,8 +57,9 @@ class ManagementPayrollController extends Controller
 
   public function salary_increase()
   {
-    $response = json_decode(http_request('get', config('api.payroll') . '/setting-gaji', array_merge(['include' => 'user,pendapatan,update_by,create_by,approve_by'],request()->all())));
-    return view('content.payroll.increase-salary', compact('response'));
+    $response = json_decode(http_request('get', config('api.payroll') . '/setting-gaji', array_merge(['include' => 'user.mapping_employee_user.employee.position_history.position,pendapatan,update_by,create_by,approve_by'],request()->all())));
+    // dd($response);
+    return view('content.payroll.increase-salary');
   }
 
   public function manage_component()

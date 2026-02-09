@@ -22,6 +22,86 @@
   $('document').ready(function(){
     ajax_remove('.remove', response => location.reload());
 
+    let table = $('#componentDataTable').DataTable({
+      processing: true,
+      serverSide: true,
+      searching: true,
+      ordering: false,
+      ajax: function(data, callback){
+        let page = Math.floor(data.start / data.length) + 1;
+        let keywords = data.search.value;
+        $.ajax({
+          url: "{{ config('api.payroll') }}" + '/setting-gaji',
+          data: {
+            page: page,
+            per_page: data.length,
+            include: 'user.mapping_employee_user.employee.position_history.position,pendapatan,update_by,create_by,approve_by',
+            ...(keywords ? { q: keywords } : {})
+          },
+          type: 'GET',
+          dataType: 'json',
+          success: function(res){
+            console.log(res);
+            callback({
+              draw: data.draw,
+              recordsTotal: res.total,
+              recordsFiltered: res.total,
+              data: res.data
+            });
+          }
+        })
+      },
+      columns: [
+        {data: null, title:'No', render: function(data, type, row, meta){
+          return meta.row + meta.settings._iDisplayStart + 1;
+        }},
+        {data:null, title:"{{ lang('Employee') }}", render: function(data, type, row){
+          const employeeName = row.user ? row.user.mapping_employee_user ? row.user.mapping_employee_user.employee ? row.user.mapping_employee_user.employee.fullname : '-' : '-' : '-';
+          const employeePosition = row.user ? row.user.mapping_employee_user ? row.user.mapping_employee_user.employee ? row.user.mapping_employee_user.employee.position_history ? row.user.mapping_employee_user.employee.position_history.position ? row.user.mapping_employee_user.employee.position_history.position.detail_name : '-' : '-' : '-' : '-' : '-';
+          return `${employeeName} <br><small class="text-muted">${employeePosition}</small>`;
+        }},
+        {data:null, title:"{{ lang('Income Nominal') }}", render: function(data, type, row){
+          return row.pendapatan ? rupiah(row.pendapatan.nominal) : '-';
+        }},
+        {data:null, title:"{{ lang('SK Data') }}", render: function(data, type, row){
+          return row.sk_gaji ? `<a href="${minio_url(row.sk_gaji)}" data-fancybox><i class="fa-solid fa-file-contract"></i></a>` : '-';
+        }},
+        {data:null, title:"{{ lang('SK Date') }}", render: function(data, type, row){
+          return row.tanggal_berlaku_sk_gaji ? toDateInputFormat(row.tanggal_berlaku_sk_gaji) : '-';
+        }},
+        {data:null, title:"{{ lang('Create By') }}", render: function(data, type, row){
+          return row.create_by ? row.create_by.username : '-';
+        }},
+        {data:null, title:"{{ lang('Update By') }}", render: function(data, type, row){
+          return row.update_by ? row.update_by.username : '-';
+        }},
+        {data:null, title:"{{ lang('Approve By') }}", render: function(data, type, row){
+          return row.approve_by ? row.approve_by.username : '-';
+        }},
+        {data:null, title:"{{ lang('Created At') }}", render: function(data, type, row){
+          return row.created_at ? toDateInputFormat(row.created_at) : '-';
+        }},
+        {data:null, title:"{{ lang('Updated At') }}", render: function(data, type, row){
+          return row.updated_at ? toDateInputFormat(row.updated_at) : '-';
+        }},
+        {data:null, title:"{{ lang('Action') }}", orderable: false, searchable: false, render: function(data, type, row){
+          let buttons = '';
+            buttons += `<button class="btn px-1 edit-data"
+              data-bs-toggle="tooltip"
+              data-id="${row.id}"
+              data-employee="${row.user ? row.user.mapping_employee_user ? row.user.mapping_employee_user.employee ? row.user.mapping_employee_user.employee.fullname : '' : '' : ''}"
+              data-user_id="${row.user_id}"
+              data-document="${row.sk_gaji ? minio_url(row.sk_gaji) : ''}"
+              data-expired="${row.tanggal_berlaku_sk_gaji}"
+              title="{{ lang('Edit Data') }}">
+                <i class="text-warning fa-solid fa-pen-to-square"></i>
+              </button>`;
+            buttons += `<button class="btn px-1 remove" data-url="{{ config('api.payroll') }}/setting-gaji/${row.id}" data-bs-toggle="tooltip" title="{{ lang('Delete Data') }}"><i class="text-danger fa-solid fa-trash"></i></button>`;
+          return buttons;
+        }}
+      ]
+    })
+
     $('.add-data').click(function(){
       $('#dataModal').modal('show');
       $('#title-data').text(`{{ lang('Add Data') }}`);
@@ -36,7 +116,7 @@
       $('.btn-data').addClass('btn-success');
     });
 
-    $('.edit-data').click(function(){
+    $(document).on('click', '.edit-data', function(){
       $('#dataModal').modal('show');
       $('#title-data').text(`{{ lang('Edit Data') }}`);
       $('#settingGajiId').val($(this).data('id'));
@@ -52,6 +132,41 @@
       $('.btn-data').html(`{{ lang('Update') }}`);
       $('.btn-data').removeClass('btn-success');
       $('.btn-data').addClass('btn-warning');
+    });
+
+    $(document).on('click', '.remove', function(){
+      let url = $(this).data('url');
+      Swal.fire({
+        title: "{{ lang('Are you sure?') }}",
+        text: "{{ lang('You wont be able to revert this!') }}",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: "{{ lang('Yes, delete it!') }}",
+        cancelButtonText: "{{ lang('Cancel') }}"
+      }).then((result) => {
+        if (result.isConfirmed) {
+          loading();
+          $.ajax({
+            url: url,
+            type: 'DELETE',
+            success: function(response){
+              Swal.close();
+              Swal.fire({
+                position: "center",
+                icon: "success",
+                title: response.message,
+                showConfirmButton: false,
+                timer: 1500,
+              });
+              table.ajax.reload();
+            },
+            error: function(res){
+              Swal.close();
+              toastr.error(JSON.parse(res.responseText).message);
+            }
+          })
+        }
+      });
     });
 
     $('#employeeId').select2(data_select2({
@@ -94,7 +209,7 @@
             timer: 1500,
           });
           $('#dataModal').modal('hide');
-          location.reload();
+          table.ajax.reload();
         },
         error: function(res){
           Swal.close();
@@ -162,66 +277,10 @@
       @endpermission
     </div>
   </div>
-  <div class="card-datatable">
-    <div class="table-responsive">
-      <table class="table table-sm table-hover table-striped" id="table-component">
-        <thead class="table-dark">
-          <tr>
-            <th>{{ lang('No') }}</th>
-            <th>{{ lang('Employee') }}</th>
-            <th>{{ lang('Income Nominal') }}</th>
-            <th>{{ lang('SK Data') }}</th>
-            <th>{{ lang('SK Date') }}</th>
-            <th>{{ lang('Create By') }}</th>
-            <th>{{ lang('Update By') }}</th>
-            <th>{{ lang('Approve By') }}</th>
-            <th>{{ lang('Created At') }}</th>
-            <th>{{ lang('Updated At') }}</th>
-            <th>{{ lang('Action') }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          @forelse ($response->data as $item)
-          <tr>
-            <td class="text-center">{{ no($response,$loop) }}</td>
-            <td class="align-middle">{{ $item->user->name }}</td>
-            <td>@rupiah($item->pendapatan->nominal)</td>
-            <td>{!! $item->sk_gaji ? '<a href="'.minio_url($item->sk_gaji).'" data-fancybox><i class="fa-solid fa-file-contract"></i></a>' : '-' !!}</td>
-            <td>{{ $item->tanggal_berlaku_sk_gaji ? tgl(date('Y-m-d', strtotime($item->tanggal_berlaku_sk_gaji))) : '-' }}</td>
-            <td>{{ $item->create_by->nick_name ?? '-' }}</td>
-            <td>{{ $item->update_by->nick_name ?? '-' }}</td>
-            <td>{{ $item->approve_by->nick_name ?? '-' }}</td>
-            <td>{{ $item->created_at ? tgl(date('Y-m-d', strtotime($item->created_at))) : '-' }}</td>
-            <td>{{ $item->updated_at ? tgl(date('Y-m-d', strtotime($item->updated_at))) : '-' }}</td>
-            <td>
-              @permission('payroll.setting-gaji.store')
-                <button class="btn px-1 edit-data"
-                data-bs-toggle="tooltip"
-                data-id="{{ $item->id }}"
-                data-employee="{{ $item->user->name }}"
-                data-user_id="{{ $item->user_id }}"
-                data-document="{{ minio_url($item->sk_gaji) }}"
-                data-expired="{{ $item->tanggal_berlaku_sk_gaji }}"
-                title="{{ lang('Edit Data') }}">
-                  <i class="text-warning fa-solid fa-pen-to-square"></i>
-                </button>
-              @endpermission
-              @permission('payroll.setting-gaji.destroy')
-                <button class="btn px-1 remove" data-url="{{ api_url('payroll', '/setting-gaji/' . $item->id) }}" data-bs-toggle="tooltip" title="{{ lang('Delete Data') }}"><i class="text-danger fa-solid fa-trash"></i></button>
-              @endpermission
-            </td>
-          </tr>
-          @empty
-          <tr>
-            <td colspan="11" class="text-center">{{ lang('Data Not Found') }}</td>
-          </tr>
-          @endforelse
-        </tbody>
-      </table>
-    </div>
-  </div>
-  <div class="card-footer">
-      @include('_partials.pagination', ['paginator' => $response])
+  <div class="card-datatable table-responsive pt-0">
+    <table class="table table-bordered" id="componentDataTable">
+      <thead class="table-maritime"></thead>
+    </table>
   </div>
 </div>
 

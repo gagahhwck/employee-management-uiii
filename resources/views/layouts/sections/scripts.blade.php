@@ -756,6 +756,15 @@
       return new Date(`${year}-${month}-${day}`);
     }
 
+    function rupiah(number) {
+        if (!number || isNaN(number)) return 'Rp 0';
+        return new Intl.NumberFormat('id-ID', {
+            style: 'currency',
+            currency: 'IDR',
+            minimumFractionDigits: 0
+        }).format(number);
+    }
+
     function submit_passphrase(form, formData, redirect) {
         Swal.fire({
             icon: 'warning',
