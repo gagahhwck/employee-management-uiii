@@ -121,6 +121,7 @@
                   <th class="align-middle text-center text-wrap">{{ lang('Total Leave') }}</th>
                   <th class="align-middle text-center text-wrap">{{ lang('Total Full Board') }}</th>
                   <th class="align-middle text-center text-wrap">{{ lang('Total Full Day') }}</th>
+                  <th class="align-middle text-center text-wrap">{{ lang('Total Meeting in Office') }}</th>
                   <th class="align-middle text-center text-wrap">{{ lang('Total Permission') }}</th>
                   <th class="align-middle text-center text-wrap">{{ lang('Total Sick Leave') }}</th>
                   <th class="align-middle text-center text-wrap">{{ lang('Total Overtime') }}</th>
@@ -143,6 +144,7 @@
                       $total_cuti = 0;
                       $total_fullboard = 0;
                       $total_fullday = 0;
+                      $total_meeting_in_office = 0;
                       $total_izin = 0;
                       $total_sakit = 0;
                       $total_lembur = 0;
@@ -193,6 +195,9 @@
                                       if ($present->present_status_id == 5) {
                                           $total_fullday += 1;
                                       }
+                                      if ($present->present_status_id == 15) {
+                                          $total_meeting_in_office += 1;
+                                      }
                                       if ($present->present_status_id == 6) {
                                           $total_izin += 1;
                                       }
@@ -233,6 +238,7 @@
                       <td class="p-2 align-middle text-end">{{ $total_cuti }}</td>
                       <td class="p-2 align-middle text-end">{{ $total_fullboard }}</td>
                       <td class="p-2 align-middle text-end">{{ $total_fullday }}</td>
+                      <td class="p-2 align-middle text-end">{{ $total_meeting_in_office }}</td>
                       <td class="p-2 align-middle text-end">{{ $total_izin }}</td>
                       <td class="p-2 align-middle text-end">{{ $total_sakit }}</td>
                       <td class="p-2 align-middle text-end">{{ $total_lembur }}</td>

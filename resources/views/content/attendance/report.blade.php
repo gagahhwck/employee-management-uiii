@@ -15,6 +15,7 @@
           <th style="font-weight: bold; text-align: center; background-color: lightgray; border: 1px solid black;">{{ lang('Total Leave') }}</th>
           <th style="font-weight: bold; text-align: center; background-color: lightgray; border: 1px solid black;">{{ lang('Total Full Board') }}</th>
           <th style="font-weight: bold; text-align: center; background-color: lightgray; border: 1px solid black;">{{ lang('Total Full Day') }}</th>
+          <th style="font-weight: bold; text-align: center; background-color: lightgray; border: 1px solid black;">{{ lang('Total Meeting in Office') }}</th>
           <th style="font-weight: bold; text-align: center; background-color: lightgray; border: 1px solid black;">{{ lang('Total Permission') }}</th>
           <th style="font-weight: bold; text-align: center; background-color: lightgray; border: 1px solid black;">{{ lang('Total Sick Leave') }}</th>
           <th style="font-weight: bold; text-align: center; background-color: lightgray; border: 1px solid black;">{{ lang('Total Overtime') }}</th>
@@ -37,6 +38,7 @@
               $total_cuti = 0;
               $total_fullboard = 0;
               $total_fullday = 0;
+              $total_meeting_in_office = 0;
               $total_izin = 0;
               $total_sakit = 0;
               $total_lembur = 0;
@@ -81,6 +83,9 @@
                               if ($present->present_status_id == 5) {
                                   $total_fullday += 1;
                               }
+                              if ($present->present_status_id == 15) {
+                                  $total_meeting_in_office += 1;
+                              }
                               if ($present->present_status_id == 6) {
                                   $total_izin += 1;
                               }
@@ -120,6 +125,7 @@
               <td style="border: 1px solid black;">{{ $total_cuti }}</td>
               <td style="border: 1px solid black;">{{ $total_fullboard }}</td>
               <td style="border: 1px solid black;">{{ $total_fullday }}</td>
+              <td style="border: 1px solid black;">{{ $total_meeting_in_office }}</td>
               <td style="border: 1px solid black;">{{ $total_izin }}</td>
               <td style="border: 1px solid black;">{{ $total_sakit }}</td>
               <td style="border: 1px solid black;">{{ $total_lembur }}</td>
