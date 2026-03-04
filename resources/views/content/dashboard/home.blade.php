@@ -931,11 +931,11 @@
       <button type="button" class="btn btn-tab btn-dark-primary {{ request('tab') == 'summary' || request('tab') == '' ? 'active' : '' }}" data-tab="summary" role="tab" data-bs-toggle="tab" data-bs-target="#uiii-summary" aria-controls="uiii-summary" aria-selected="false" {{ !hasRole('EMA Admin') ? 'disabled' : '' }}>{{ lang('Summary') }}</button>
     </li>
     <li class="nav-item m-1">
+      <button type="button" class="btn btn-tab btn-dark-primary {{ request('tab') == 'attendance' ? 'active' : '' }}" data-tab="attendance" role="tab" data-bs-toggle="tab" data-bs-target="#attendance" aria-controls="attendance" aria-selected="false" {{ !hasRole('EMA Admin') ? 'disabled' : '' }}>{{ lang('Attendance') }}</button>
+    </li>
+    <li class="nav-item m-1">
       <button type="button" class="btn btn-tab btn-dark-primary {{ request('tab') == 'calendar' ? 'active' : '' }}" data-tab="calendar" role="tab" data-bs-toggle="tab" data-bs-target="#uiii-calendar" aria-controls="uiii-calendar" aria-selected="false">UIII {{ lang('Calendar') }}</button>
     </li>
-      <li class="nav-item m-1">
-        <button type="button" class="btn btn-tab btn-dark-primary {{ request('tab') == 'attendance' ? 'active' : '' }}" data-tab="attendance" role="tab" data-bs-toggle="tab" data-bs-target="#attendance" aria-controls="attendance" aria-selected="false" {{ !hasRole('EMA Admin') ? 'disabled' : '' }}>{{ lang('Attendance') }}</button>
-      </li>
     <li class="nav-item m-1">
       <button type="button" class="btn btn-tab btn-dark-primary {{ request('tab') == 'employees' ? 'active' : '' }}" data-tab="employees" role="tab" data-bs-toggle="tab" data-bs-target="#employees" aria-controls="employees" aria-selected="false">{{ lang('Employees') }}</button>
     </li>

@@ -170,7 +170,7 @@
     $('#positionOnStructure').select2(data_select2({
       placeholder: 'Select Position On Structure',
       dropdownParent: $('#modal-position'),
-      url: "{{ config('api.ema') }}" + '/64d4f7003b9cc79b015f2abad3be857d', // GetWorklocation
+      url: "{{ config('api.ema') }}" + '/64d4f7003b9cc79b015f2abad3be857d/' + sotkData.orgverid, // GetWorklocation
       callback: (response) => response.data.map(function(item) {
           return {
               id: item.worklocationid,
@@ -1074,6 +1074,7 @@
         type: 'POST',
         data: formData,
         success: function (res) {
+          console.log('success', res);
           let positionId = res.positionid || formData.positionid;
           savedPositionId = positionId;
           $('#positionId').val(positionId);
@@ -1088,8 +1089,8 @@
 
           toastr.success(res.message);
         },
-        error: function () {
-          toastr.error('Error saving position');
+        error: function (res) {
+          toastr.error(res.responseJSON?.message || 'Terjadi kesalahan saat simpan posisi');
         }
       });
     });
