@@ -249,8 +249,17 @@ if (!function_exists('api_url')) {
 if (!function_exists('minio_url')) {
   function minio_url($value)
   {
-    $encodedString = implode('/', array_map('rawurlencode', explode('/', $value)));
-    return config('filesystems.disks.s3.endpoint') . '/' . config('filesystems.disks.s3.bucket') .'/'. $encodedString;
+    if (empty($value)) {
+      return '';
+    }
+
+    if (preg_match('/^https?:\/\//i', $value)) {
+      return $value;
+    }
+
+    $normalized = ltrim($value, '/');
+    $encodedString = implode('/', array_map(fn($segment) => rawurlencode(rawurldecode($segment)), explode('/', $normalized)));
+    return rtrim(config('filesystems.disks.s3.endpoint'), '/') . '/' . trim(config('filesystems.disks.s3.bucket'), '/') . '/' . $encodedString;
   }
 }
 if (!function_exists('http_request')) {

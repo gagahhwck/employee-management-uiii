@@ -36,8 +36,8 @@
                 $color = $colors[crc32($initial)%count($colors)];
             @endphp
             <div class="position-relative d-inline-block" style="width:80px;height:80px;">
-            <img src="{{ session('user')->avatar ? minio_url(session('user')->avatar) : '' }}" alt="Profile Picture" class="profile-img" style="width: 80px; height: 80px; object-fit: cover; object-position: top; @if(!session('user')->avatar) display:none; @endif" onerror="this.style.display='none';this.parentNode.querySelector('.avatar-fallback').style.display='flex';">
-                <span class="avatar-fallback position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center rounded-circle" style="display:none;background:{{ $color }};color:#fff;font-weight:bold;font-size:1.5em;user-select:none;">{{ mb_strtoupper(mb_substr($initial,0,2)) }}</span>
+            <img src="{{ session('user')->mapping_employee_user ? minio_url(session('user')->mapping_employee_user->employee->photo_url) : '' }}" alt="Profile Picture" class="profile-img" style="width: 80px; height: 80px; object-fit: cover; object-position: top; @if(!session('user')->mapping_employee_user->employee->photo_url) display:none; @endif" onerror="this.style.display='none';this.parentNode.querySelector('.avatar-fallback').style.display='flex';">
+                <span class="avatar-fallback position-absolute top-0 start-0 w-100 h-100 align-items-center justify-content-center rounded-circle" style="display:none;background:{{ $color }};color:#fff;font-weight:bold;font-size:1.5em;user-select:none;">{{ mb_strtoupper(mb_substr($initial,0,2)) }}</span>
             </div>
       <p class="mb-0">{{ session('user')->mapping_employee_user->employment_status_history->employee_identify_number ?? 'Nrp Not Available' }}</p>
       <p>{{ session('user')->mapping_employee_user ? session('user')->mapping_employee_user->employee->fullname : 'No Name' }}</p>

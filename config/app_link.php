@@ -12,4 +12,5 @@ return [
     'uais'          => env('UAIS_URL', 'https://dev-uais.uiii.ac.id'),
     'portal'        => env('PORTAL_URL', 'https://uiii.ac.id'),
     'sso'           => env('SSO_URL', 'https://sso.ac.id'),
+    'inbox'         => env('INBOX_URL', 'https://ods.uiii.ac.id/inbox/my'),
 ];

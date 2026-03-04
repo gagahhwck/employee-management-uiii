@@ -93,18 +93,18 @@
                                 $colors = ['#0d3559','#1e88e5','#43a047','#fbc02d','#e53935','#8e24aa','#00897b','#6d4c41'];
                                 $color = $colors[crc32($initial)%count($colors)];
                             @endphp
-                            <img src="{{ session('user')->avatar ? minio_url(session('user')->avatar) : '' }}" class="rounded-circle avatar-img" style="object-fit: cover; object-position: top; @if(!session('user')->avatar) display:none; @endif" onerror="this.style.display='none';this.parentNode.querySelector('.avatar-fallback').style.display='flex';">
-                            <span class="avatar-fallback position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center rounded-circle" style="display:none;background:{{ $color }};color:#fff;font-weight:bold;font-size:1.1em;user-select:none;">{{ mb_strtoupper(mb_substr($initial,0,2)) }}</span>
+                            <img src="{{ session('user')->mapping_employee_user ? minio_url(session('user')->mapping_employee_user->employee->photo_url) : '' }}" class="rounded-circle avatar-img" style="object-fit: cover; object-position: top; @if(!session('user')->avatar) display:none; @endif" onerror="this.style.display='none';this.parentNode.querySelector('.avatar-fallback').style.display='flex';">
+                            <span class="avatar-fallback position-absolute top-0 start-0 w-100 h-100 align-items-center justify-content-center rounded-circle" style="display:none;background:{{ $color }};color:#fff;font-weight:bold;font-size:1.1em;user-select:none;">{{ mb_strtoupper(mb_substr($initial,0,2)) }}</span>
                         </div>
                     </a>
                     <ul class="dropdown-menu dropdown-menu-end">
                         <li>
-                            <a class="dropdown-item"  href="javascript:void(0);">
+                            <a class="dropdown-item" href="javascript:void(0);">
                                 <div class="d-flex">
                                     <div class="flex-shrink-0 me-3">
                                         <div class="avatar avatar-online position-relative">
-                                            <img src="{{ session('user')->avatar ? minio_url(session('user')->avatar) : '' }}" class="rounded-circle avatar-img" style="@if(!session('user')->avatar) display:none; @endif" onerror="this.style.display='none';this.parentNode.querySelector('.avatar-fallback').style.display='flex';">
-                                            <span class="avatar-fallback position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center rounded-circle" style="display:none;background:{{ $color }};color:#fff;font-weight:bold;font-size:1.1em;user-select:none;">{{ mb_strtoupper(mb_substr($initial,0,2)) }}</span>
+                                            <img src="{{ session('user')->mapping_employee_user ? minio_url(session('user')->mapping_employee_user->employee->photo_url) : '' }}" class="rounded-circle avatar-img" style="@if(!session('user')->mapping_employee_user) display:none; @endif" onerror="this.style.display='none';this.parentNode.querySelector('.avatar-fallback').style.display='flex';">
+                                            <span class="avatar-fallback position-absolute top-0 start-0 w-100 h-100 align-items-center justify-content-center rounded-circle" style="display:none;background:{{ $color }};color:#fff;font-weight:bold;font-size:1.1em;user-select:none;">{{ mb_strtoupper(mb_substr($initial,0,2)) }}</span>
                                         </div>
                                     </div>
                                     <div class="flex-grow-1">
@@ -123,9 +123,15 @@
                         </li>
                         @if (session('token'))
                             <li>
-                                <a class="dropdown-item" href="{{ config('app_link.sso') }}">
+                                <a class="dropdown-item" href="{{ config('app_link.sso') }}" target="_blank">
                                     <i class='bx bx-user me-2'></i>
                                     <span class="align-middle">{{ lang('SSO') }}</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="{{ config('app_link.inbox') }}" target="_blank">
+                                    <i class='bx bxs-inbox me-2'></i>
+                                    <span class="align-middle">{{ lang('My Inbox') }}</span>
                                 </a>
                             </li>
                             <li>
