@@ -530,7 +530,7 @@
         const totalEmployee = employeeData.length;
         const totalStaff     = employeeData.filter(e => e.employment_type_id == "2" && e.active_status === "1").length;
         const totalLecturer  = employeeData.filter(e => e.employment_type_id == "1" && e.active_status === "1").length;
-        const activeCount    = employeeData.filter(e => e.active_status === "1").length;
+        const activeCount    = totalStaff + totalLecturer;
         const resignCount    = employeeData.filter(e => e.active_status === "0").length;
 
         // --- hitung top 5 pegawai berdasarkan jumlah laporan
@@ -928,13 +928,13 @@
 <div class="nav-align-top">
   <ul class="nav nav-pills mb-3" role="tablist">
     <li class="nav-item m-1">
-      <button type="button" class="btn btn-tab btn-dark-primary {{ request('tab') == 'summary' || request('tab') == '' ? 'active' : '' }}" data-tab="summary" role="tab" data-bs-toggle="tab" data-bs-target="#uiii-summary" aria-controls="uiii-summary" aria-selected="false">{{ lang('Summary') }}</button>
+      <button type="button" class="btn btn-tab btn-dark-primary {{ request('tab') == 'summary' || request('tab') == '' ? 'active' : '' }}" data-tab="summary" role="tab" data-bs-toggle="tab" data-bs-target="#uiii-summary" aria-controls="uiii-summary" aria-selected="false" {{ !hasRole('EMA Admin') ? 'disabled' : '' }}>{{ lang('Summary') }}</button>
     </li>
     <li class="nav-item m-1">
       <button type="button" class="btn btn-tab btn-dark-primary {{ request('tab') == 'calendar' ? 'active' : '' }}" data-tab="calendar" role="tab" data-bs-toggle="tab" data-bs-target="#uiii-calendar" aria-controls="uiii-calendar" aria-selected="false">UIII {{ lang('Calendar') }}</button>
     </li>
       <li class="nav-item m-1">
-        <button type="button" class="btn btn-tab btn-dark-primary {{ request('tab') == 'attendance' ? 'active' : '' }}" data-tab="attendance" role="tab" data-bs-toggle="tab" data-bs-target="#attendance" aria-controls="attendance" aria-selected="false">{{ lang('Attendance') }}</button>
+        <button type="button" class="btn btn-tab btn-dark-primary {{ request('tab') == 'attendance' ? 'active' : '' }}" data-tab="attendance" role="tab" data-bs-toggle="tab" data-bs-target="#attendance" aria-controls="attendance" aria-selected="false" {{ !hasRole('EMA Admin') ? 'disabled' : '' }}>{{ lang('Attendance') }}</button>
       </li>
     <li class="nav-item m-1">
       <button type="button" class="btn btn-tab btn-dark-primary {{ request('tab') == 'employees' ? 'active' : '' }}" data-tab="employees" role="tab" data-bs-toggle="tab" data-bs-target="#employees" aria-controls="employees" aria-selected="false">{{ lang('Employees') }}</button>

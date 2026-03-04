@@ -65,14 +65,14 @@
     </div>
     <div class="line"></div>
     <div class="step" data-target="#structure-data-validation">
-      <button type="button" class="step-trigger" disabled>
+      <button type="button" class="step-trigger">
         <span class="bs-stepper-circle">2</span>
         <span class="bs-stepper-label">{{ lang('Structure Data') }}</span>
       </button>
     </div>
     <div class="line"></div>
     <div class="step" data-target="#position-data-validation">
-      <button type="button" class="step-trigger" disabled>
+      <button type="button" class="step-trigger">
         <span class="bs-stepper-circle">3</span>
         <span class="bs-stepper-label">{{ lang('Position Data') }}</span>
       </button>
