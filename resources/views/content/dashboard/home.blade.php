@@ -210,6 +210,12 @@
               data: employees,
               columns: [
                 {
+                  data: 'positionid',
+                  visible: false,
+                  orderable: true,
+                  searchable: false
+                },
+                {
                   data: 'identify_number',
                   render: function (data) {
                     return data ? data : 'No NRP';
@@ -223,7 +229,7 @@
               columnDefs: [
                 {
                   // Avatar + name + position
-                  targets: 1,
+                  targets: 2,
                   responsivePriority: 4,
                   render: function (data, type, full) {
                     var $user_img = full['photo_url'],
@@ -254,7 +260,7 @@
                   }
                 },
                 {
-                  targets: 4,
+                  targets: 5,
                   render: function (data, type) {
                     if (type === 'display') {
                       var $status = {
@@ -269,7 +275,7 @@
                   }
                 }
               ],
-              order: [[1, 'asc']],
+              order: [[0, 'desc']],
               dom: '<<"head-label text-center"><"dt-action-buttons text-end pt-3 pt-md-0">><"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6 d-flex justify-content-center justify-content-md-end"f>>t<"row"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
               displayLength: 10,
               lengthMenu: [10, 25, 50, 75, 100],
@@ -1020,6 +1026,7 @@
           <table class="datatables-employees table table-bordered">
             <thead class="table-maritime">
               <tr>
+                <th class="display:none"></th>
                 <th>{{ lang('NRP') }}</th>
                 <th>{{ lang('Employee') }}</th>
                 <th>{{ lang('Periode of Employment') }}</th>

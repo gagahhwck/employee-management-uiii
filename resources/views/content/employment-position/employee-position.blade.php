@@ -64,7 +64,8 @@
               autoWidth: true,
               data: positions,
               columns: [
-                { title: 'No' , data: null, render: (data, type, row, meta) => meta.row + 1 },
+                { data: 'positionid', visible: false, orderable: true, searchable: false},
+                { title: 'No', data: null, orderable: false, searchable: false, defaultContent: '' },
                 { title: `{{ lang('NRP')}}`, data: 'identifynumber'},
                 { title: `{{ lang('Employee Name')}}`, data: 'fullname'},
                 { title: `{{ lang('Position')}}`, data: 'positionname'},
@@ -83,6 +84,14 @@
                   }
                 }
               ],
+              order: [[0, 'asc']],
+              drawCallback: function() {
+                var api = this.api();
+                var start = api.page.info().start;
+                api.column(1, { order: 'applied', page: 'current' }).nodes().each(function(cell, i) {
+                  $(cell).html(start + i + 1);
+                });
+              },
               dom: '<<"head-label text-center"><"dt-action-buttons text-end pt-3 pt-md-0">><"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6 d-flex justify-content-center justify-content-md-end"f>>t<"row"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
               displayLength: 10,
               lengthMenu: [10, 25, 50, 75, 100],

@@ -121,7 +121,7 @@
       ]
     },
     {
-      "name": "Tax & Payslip",
+      "name": "Tax",
       "icon": "menu-icon tf-icons fas fa-money-check",
       "slug": "tax",
       "permission": [

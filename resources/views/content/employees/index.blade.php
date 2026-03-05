@@ -81,13 +81,20 @@
         success: function(response) {
           hideLoading();
           const employees = response.Data;
-
+          console.log(employees);
+          
           if (!dt_basic) {
             // inisialisasi DataTable pertama kali
             dt_basic = $('.datatables-basic').DataTable({
               autoWidth: true,
               data: employees,
               columns: [
+                {
+                  data: 'positionid',
+                  visible: false,
+                  orderable: true,
+                  searchable: false
+                },
                 {
                   data: 'identify_number',
                   render: function (data) {
@@ -103,7 +110,7 @@
               columnDefs: [
                 {
                   // Avatar + name + position
-                  targets: 1,
+                  targets: 2,
                   responsivePriority: 4,
                   render: function (data, type, full) {
                     var $user_img = full['photo_url'],
@@ -134,7 +141,7 @@
                   }
                 },
                 {
-                  targets: 4,
+                  targets: 5,
                   render: function (data, type) {
                     if (type === 'display') {
                       var $status = {
@@ -150,7 +157,7 @@
                 },
                 {
                   // Actions
-                  targets: 5,
+                  targets: 6,
                   orderable: false,
                   searchable: false,
                   render: function (data, type, full) {
@@ -173,7 +180,7 @@
                   }
                 }
               ],
-              order: [[3, 'desc']],
+              order: [[0, 'desc']],
               dom: '<<"head-label text-center"><"dt-action-buttons text-end pt-3 pt-md-0">><"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6 d-flex justify-content-center justify-content-md-end"f>>t<"row"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
               displayLength: 10,
               lengthMenu: [10, 25, 50, 75, 100],
@@ -329,6 +336,7 @@
     <table class="datatables-basic table table-bordered">
       <thead class="table-maritime">
         <tr>
+          <th style="display:none"></th>
           <th>NRP</th>
           <th>{{ lang('Employee') }}</th>
           <th>{{ lang('Periode of Employment') }}</th>

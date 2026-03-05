@@ -30,7 +30,7 @@
       showLoading();
       selectedUsrId = $(this).val();
 
-      $.get("{{ config('api.ema') }}" + '/1353810d1a39470bf97548c0999801d0/' + selectedUsrId, function (response) { // GetEmploymentStatusHistory
+      $.get("{{ config('api.ema') }}" + '/1353810d1a39470bf97548c0999801d0/0/' + selectedUsrId, function (response) { // GetEmploymentStatusHistory
         if (response.data.length === 0) {
           // Handle no data case
           hideLoading();
@@ -94,7 +94,7 @@
 
     $('#homebasePositionCategory').select2(data_select2({
       placeholder: 'Select',
-      url: "{{ config('api.ema') }}" + '/d707940521a9c64579d7c70d7bf5089b', // GetPositionCategory
+      url: "{{ config('api.ema') }}" + '/d707940521a9c64579d7c70d7bf5089b/0/1', // GetPositionCategory
       callback: (response) => response.data.map(function (item) {
         return {
           id: item.id,
@@ -105,7 +105,7 @@
 
     $('#structuralPositionCategory').select2(data_select2({
       placeholder: 'Select',
-      url: "{{ config('api.ema') }}" + '/d707940521a9c64579d7c70d7bf5089b', // GetPositionCategory
+      url: "{{ config('api.ema') }}" + '/d707940521a9c64579d7c70d7bf5089b/0/1', // GetPositionCategory
       callback: (response) => response.data.map(function (item) {
         return {
           id: item.id,
