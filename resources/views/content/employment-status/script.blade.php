@@ -330,7 +330,7 @@
         // Employment Function History
         if (results[4].status === 'fulfilled') {
           $('.academic-position').text(
-            results[4].value.data ? results[4].value.data[0].employmentfunctionname : '-'
+            results[4].value.data && results[4].value.data.length > 0 ? results[4].value.data[0].employmentfunctionname : '-'
           );
         } else {
           console.warn('Employment Function History gagal diambil:', results[4].reason);
@@ -338,7 +338,7 @@
 
         // Employment Rank Function History
         if (results[5].status === 'fulfilled') {
-          $('.inpassing').text(results[5].value.data ? results[5].value.data[0].employmentrankname : '-');
+          $('.inpassing').text(results[5].value.data && results[5].value.data.length > 0 ? results[5].value.data[0].employmentrankname : '-');
         } else {
           console.warn('Employment Rank Function History gagal diambil:', results[5].reason);
         }
