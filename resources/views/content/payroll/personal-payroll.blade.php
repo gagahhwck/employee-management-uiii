@@ -177,8 +177,8 @@
               searchable: false,
               className: 'text-center',
               render: (data) => {
-                const endpoint = window.app?.aws_endpoint || '';
-                const bucket   = window.app?.aws_bucket || '';
+                const endpoint = "{{ env('AWS_ENDPOINT') }}";
+                const bucket   = "{{ env('AWS_BUCKET') }}";
                 const fileUrl  = data.url_pdf_signed ? `${endpoint}/${bucket}/${data.url_pdf_signed}` : `${endpoint}/${bucket}/${data.url_pdf}`;
                 return `
                   <a href="${fileUrl}" data-fancybox class="btn" title="{{ lang('View Slip') }}">
