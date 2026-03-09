@@ -153,11 +153,6 @@
           data: data,
           columns: [
             {
-              data: null,
-              render: (data, type, row, meta) => meta.row + 1,
-              className: 'text-center'
-            },
-            {
               data: 'created_at',
               render: (data) => {
                 if (!data) return '-';
