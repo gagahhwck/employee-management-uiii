@@ -228,28 +228,28 @@
                 }
                 let classUnik = `input-gaji-${slug(ket)}-${row.id}`;
                 let disabled = (row.status == 0 || row.status == 3) ? '' : 'disabled';
+                let val = nominal ? Math.floor(parseFloat(nominal)) : 0;
+                return `<div style="display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:100px;">
+                  <input
+                    type="text"
+                    class="form-control form-control-sm edit-gaji text-end"
+                    value="${val}"
+                    autocomplete="off"
+                    data-id="${gaji ? gaji.id : ''}"
+                    data-penggajian_id="${row.id}"
+                    data-name="${ket}"
+                    data-tipe_gaji_id="${tipe}"
+                    data-persentase="${gaji ? gaji.persentase_gaji || 0 : 0}"
+                    oninput="this.value=this.value.replace(/[^\\d]/g,'');"
+                    ${disabled}
+                  >
+                </div>`;
 
-                if (tipe == '1') {
-                  // Value input tetap angka asli (tanpa format)
-                  let val = nominal ? Math.floor(parseFloat(nominal)) : 0;
-                  return `<div style="display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:100px;">
-                    <input
-                      type="text"
-                      class="form-control form-control-sm edit-gaji text-end"
-                      value="${val}"
-                      autocomplete="off"
-                      data-id="${gaji ? gaji.id : ''}"
-                      data-penggajian_id="${row.id}"
-                      data-name="${ket}"
-                      data-tipe_gaji_id="${tipe}"
-                      data-persentase="${gaji ? gaji.persentase_gaji || 0 : 0}"
-                      oninput="this.value=this.value.replace(/[^\\d]/g,'');"
-                      ${disabled}
-                    >
-                  </div>`;
-                } else {
-                  return `<span style="min-width:100px;display:inline-block;">${formatRupiah(nominal)}</span>`;
-                }
+                // if (tipe == '1') {
+                //   // Value input tetap angka asli (tanpa format)
+                // } else {
+                //   return `<span style="min-width:100px;display:inline-block;">${formatRupiah(nominal)}</span>`;
+                // }
               }
             });
           });
