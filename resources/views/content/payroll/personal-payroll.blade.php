@@ -238,7 +238,7 @@
 
     function fetchPayrolls()
     {
-      let url = "{{ config('api.payroll') }}" + '/penggajian?include=periode_penggajian&filters[user_id]='+ employeeUser +'&filters[status]=6'; // GetPayrolls
+      let url = "{{ config('api.payroll') }}" + '/penggajian?include=periode_penggajian&filters[user_id]='+ employeeUser +'&filters[status]=8&get_all=true'; // GetPayrolls
       return $.getJSON(url);
     }
 
