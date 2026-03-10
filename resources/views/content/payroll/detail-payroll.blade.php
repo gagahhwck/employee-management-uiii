@@ -411,6 +411,7 @@
           });
 
           $(document).off('click', '.delete-payroll').on('click', '.delete-payroll', function() {
+            let id = $(this).data('id');
             Swal.fire({
               title: 'Are you sure?',
               text: "This action cannot be undone!",
@@ -421,7 +422,6 @@
               confirmButtonText: 'Yes, delete it!'
             }).then((result) => {
               if (result.isConfirmed) {
-                let id = $(this).data('id');
                 showLoading();
                 $.ajax({
                   url: "{{ config('api.payroll') }}" + '/penggajian/' + id,
@@ -429,7 +429,7 @@
                   success: function(res) {
                     hideLoading();
                     toastr.success(res.message);
-                    loadPayrolls(); // reload datatable
+                    loadPayrolls();
                   },
                   error: function() {
                     hideLoading();
