@@ -411,15 +411,31 @@
           });
 
           $(document).off('click', '.delete-payroll').on('click', '.delete-payroll', function() {
-            $.ajax({
-              url: "{{ config('api.payroll') }}" + 'penggajian/' + $(this).data('id'),
-              type: 'DELETE',
-              success: function(res) {
-                toastr.success(res.message);
-                loadPayrolls();
-              },
-              error: function(response) {
-                toastr.error(JSON.parse(response.responseText).message || 'Gagal hapus payroll');
+            Swal.fire({
+              title: 'Are you sure?',
+              text: "This action cannot be undone!",
+              icon: 'warning',
+              showCancelButton: true,
+              confirmButtonColor: '#d33',
+              cancelButtonColor: '#3085d6',
+              confirmButtonText: 'Yes, delete it!'
+            }).then((result) => {
+              if (result.isConfirmed) {
+                let id = $(this).data('id');
+                showLoading();
+                $.ajax({
+                  url: "{{ config('api.payroll') }}" + '/penggajian/' + id,
+                  type: 'DELETE',
+                  success: function(res) {
+                    hideLoading();
+                    toastr.success(res.message);
+                    loadPayrolls(); // reload datatable
+                  },
+                  error: function() {
+                    hideLoading();
+                    toastr.error('Gagal delete payroll');
+                  }
+                });
               }
             })
           });
