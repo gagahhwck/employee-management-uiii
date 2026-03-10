@@ -308,6 +308,7 @@
                 </button>
                 <button
                   class="btn text-danger delete-payroll px-2"
+                  data-id="${row.id}"
                   data-bs-toggle="tooltip"
                   title="View Details"
                   ${disabled}>
