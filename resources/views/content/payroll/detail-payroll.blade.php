@@ -411,7 +411,17 @@
           });
 
           $(document).off('click', '.delete-payroll').on('click', '.delete-payroll', function() {
-            console.log('delete payroll clicked');
+            $.ajax({
+              url: "{{ config('api.payroll') }}" + 'penggajian/' + $(this).data('id'),
+              type: 'DELETE',
+              success: function(res) {
+                toastr.success(res.message);
+                loadPayrolls();
+              },
+              error: function(response) {
+                toastr.error(JSON.parse(response.responseText).message || 'Gagal hapus payroll');
+              }
+            })
           });
 
 
