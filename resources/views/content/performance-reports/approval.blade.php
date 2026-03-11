@@ -35,7 +35,9 @@
                 $("#embed-pdf").attr('src', '');
             });
             ajax_remove('.remove', response => location.reload());
-
+            $("#select-all").on('change', function() {
+                $(".select-item").prop('checked', $(this).prop('checked'));
+            });
             $(".form-approve").on('submit',function(event) {
                 event.preventDefault();
                 form = $(this);
@@ -124,9 +126,9 @@
                         <button class="btn btn-outline-secondary" type="submit">
                             <i class="fas fa-search"></i>
                         </button>
-                        <a class="btn btn-primary" href="{{ route('performance-reports.create') }}">
-                            <i class="fas fa-plus"></i>
-                        </a>
+                        <button class="btn btn-success" id="approve-selected" type="button">
+                            <i class="fas fa-check"></i>
+                        </button>
                     </div>
                 </div>
             </form>
@@ -137,6 +139,9 @@
             <table class="table table-striped table-hover table-sm">
                 <thead class="bg-dark">
                     <tr>
+                        <th class="text-white">
+                          <input type="checkbox" id="select-all">
+                        </th>
                         <th class="text-white">{{ lang('Employee') }}</th>
                         <th><a href="#" class="th-link" data-sort="date">{{ lang('Date') }}</a></th>
                         <th class="text-white text-center">{{ lang('Activity') }}</th>
@@ -149,6 +154,7 @@
                 <tbody>
                     @forelse ($response->data as $item)
                         <tr>
+                            <td><input type="checkbox" class="select-item" value="{{ $item->id }}"></td>
                             <td>
                                 <div class="d-flex align-items-center">
                                     <a class="me-2" href="{{ $item->create_by->avatar ? minio_url($item->create_by->avatar) : '/storage/noavatar.png' }}" data-fancybox>
