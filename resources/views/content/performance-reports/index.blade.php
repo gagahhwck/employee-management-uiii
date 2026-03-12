@@ -288,6 +288,12 @@
 
             $(document).on('click', '.edit-performance', function() {
                 const reportId = $(this).data('id');
+                // Reset state sebelum load data baru
+                currentPerformanceId = null;
+                inlineRowCounter = 0;
+                $('#activityTableBody').empty();
+                $('#activityLists').addClass('d-none');
+                $('#performanceReportDate').val('').prop('readonly', false);
                 $.ajax({
                     url: `{{ config('api.lkh') }}` + '/performance-reports/' + reportId,
                     type: 'GET',
@@ -457,7 +463,9 @@
                             $row.find('.file-size-cell').attr('data-file-size', savedFileSize).text((parseInt(savedFileSize)/1024).toFixed(2) + ' KB');
                         }
                         updateTotalFileSize();
-                        $btn.remove();
+                        // Ganti save button dengan edit button supaya edit berikutnya kirim id (UPDATE)
+                        $btn.replaceWith(`<button type="button" class="btn btn-sm btn-primary btn-edit-inline me-1" data-rowid="${rowId}" data-activity-id="${savedId}" title="Edit"><i class="fas fa-edit"></i></button>`);
+                        $row.find('.btn-delete-inline').attr('data-activity-id', savedId);
                         toastr.success('{{ lang('Activity') }} saved successfully');
                     } else {
                         toastr.error(data.message || 'Failed to save activity');
