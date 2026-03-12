@@ -105,8 +105,15 @@
               <button class="btn btn-success">
                 <i class="fa fa-check"></i> Approve Payroll Period
               </button>
+              <button class="btn btn-secondary" id="downloadExcelBtn">
+                <i class="fa-solid fa-file-excel"></i> Download Excel
+              </button>
               </div>
             `);
+
+            $(document).off('click', '#downloadExcelBtn').on('click', '#downloadExcelBtn', function() {
+              window.open('/export-excel-penggajian/' + selectedPeriode, '_blank');
+            });
 
             // Handler tombol approve periode
             $(document).off('click', '#approvePeriodeBtn button').on('click', '#approvePeriodeBtn button', function() {

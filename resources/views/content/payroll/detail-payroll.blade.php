@@ -103,23 +103,27 @@
             $('#approvePeriodeBtn').prop('disabled', true);
           }
 
-            if (allVerify) {
-              console.log('All verified');
-              // munculkan tombol download excel
-              if ($('#downloadExcelBtn').length === 0) {
-                $('.periode-buttons').append(`
-                <button id="downloadExcelBtn" class="btn btn-sm btn-success">
-                  <i class="fa-solid fa-file-excel"></i>
-                </button>
-                `);
-              }
-              // handler klik tombol download excel
-              $(document).off('click', '#downloadExcelBtn').on('click', '#downloadExcelBtn', function() {
-                window.open('/export-excel-penggajian/' + periodeId, '_blank');
-              });
-            } else {
-              $('#downloadExcelBtn').remove();
-            }
+          // if (allVerify) {
+          //   console.log('All verified');
+          //   // munculkan tombol download excel
+          //   if ($('#downloadExcelBtn').length === 0) {
+          //     $('.periode-buttons').append(`
+          //     <button id="downloadExcelBtn" class="btn btn-sm btn-success">
+          //       <i class="fa-solid fa-file-excel"></i>
+          //     </button>
+          //     `);
+          //   }
+          //   // handler klik tombol download excel
+          //   $(document).off('click', '#downloadExcelBtn').on('click', '#downloadExcelBtn', function() {
+          //     window.open('/export-excel-penggajian/' + periodeId, '_blank');
+          //   });
+          // } else {
+          //   $('#downloadExcelBtn').remove();
+          // }
+
+          $('#downloadExcelBtn').click(function() {
+            window.open('/export-excel-penggajian/' + periodeId, '_blank');
+          });
 
           let columns = [];
           columns.push({
@@ -802,6 +806,7 @@
     <div class="periode-buttons">
       <button class="btn btn-outline-primary btn-sm add-periode-employees" data-bs-toggle="modal" data-bs-target="#periodeEmployeeModal"><i class="fa-solid fa-user-plus"></i></button>
       <button class="btn btn-sm btn-secondary add-employee" data-id_periode="{{ $periode_penggajian->id }}" data-bs-toggle="tooltip" title="Untuk Non Pegawai UIII"><i class="fa-solid fa-users-slash"></i></button>
+      <button id="downloadExcelBtn" class="btn btn-sm btn-success"><i class="fa-solid fa-file-excel"></i></button>
     </div>
   </div>
   <div class="card-body">

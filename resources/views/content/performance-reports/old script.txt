@@ -1,0 +1,69 @@
+<script>
+        $(document).ready(function() {
+            $('#pdfModal').on('show.bs.modal', function(event) {
+                var button = $(event.relatedTarget)
+                var url = button.data('url')
+                var modal = $(this)
+                modal.find('#embed-pdf').attr('src', url)
+            });
+            $("#pdfModal").on('hidden.bs.modal', function() {
+                $("#embed-pdf").attr('src', '');
+            });
+            ajax_remove('.remove', response => location.reload());
+
+            $(".form-approve").on('submit',function(event) {
+                event.preventDefault();
+                form = $(this);
+                Swal.fire({
+                    title: 'Are you sure want to approve this?',
+                    html: `
+                        <div class="mb-3">
+                            <label for="reason">Passphrase</label>
+                            <input type="password" autocomplete="off" class="form-control" id="passphrase" placeholder="Enter Passphrase">
+                        </div>
+                        <div class="mb-3">
+                            <label for="reason">Reason</label>
+                            <textarea class="form-control" id="reason" placeholder="Enter Reason"></textarea>
+                        </div>
+                    `,
+                    showCancelButton: true,
+                    confirmButtonText: 'Approve',
+                    showLoaderOnConfirm: true,
+                    preConfirm: (passphrase) => {
+                        return fetch($(form).attr('action'), {
+                            method: 'PUT',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                Authorization: 'Bearer ' + authorization,
+                                'key': apiKey,
+                            },
+                            body: JSON.stringify({
+                                passphrase: $("#passphrase").val(),
+                                notes: $("#reason").html(),
+                            })
+                        }).then(response => response.json()).then(response => {
+                            if (!response.success) {
+                                throw new Error(response.message)
+                            }
+                            return response;
+                        }).catch(error => {
+                            Swal.showValidationMessage(
+                                `${error.message}`
+                            )
+                        })
+                    },
+                    allowOutsideClick: () => !Swal.isLoading()
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        Swal.fire({
+                            icon: result.value.success ? 'success' : 'error',
+                            title: result.value.success ? 'Success' : 'Failed',
+                            text: result.value.message
+                        })
+                        location.reload();
+                    }
+                });
+            });
+        });
+        sort_table();
+    </script>

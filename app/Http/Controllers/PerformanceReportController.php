@@ -15,8 +15,8 @@ class PerformanceReportController extends Controller
    */
   public function index(Request $request)
   {
-    $response = json_decode(http_request('get', config('api.lkh') . '/performance-reports', array_merge($request->all(), ['include' => 'create_by.mapping_employee_user.employee.employment_status_history,create_by.mapping_employee_user.employee.position_history.position,activities', 'attributes' => 'status_display'])));
-    return view('content.performance-reports.index', compact('response'));
+    // $response = json_decode(http_request('get', config('api.lkh') . '/performance-reports', array_merge($request->all(), ['include' => 'create_by.mapping_employee_user.employee.employment_status_history,create_by.mapping_employee_user.employee.position_history.position,activities', 'attributes' => 'status_display'])));
+    return view('content.performance-reports.index');
   }
 
   /**
