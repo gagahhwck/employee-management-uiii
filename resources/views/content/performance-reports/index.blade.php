@@ -557,31 +557,15 @@
                 });
             });
 
-            // button submit performance report wajib ada activity at least 1
-            $('#performanceModal .btn-submit').on('click', function() {
-                if ($('#activityTableBody tr').length === 0) {
+            let submittingReportId = null;
+
+            $('.btn-submit').on('click', function() {
+                if ($('#activityTableBody tr[data-saved="true"]').length === 0) {
                     toastr.error('Please add at least one activity before submitting');
                     return;
                 }
-                $(this).addClass('submit-performance').removeClass('btn-submit').attr('data-id', currentPerformanceId);
-                $.ajax({
-                    url: `{{ config('api.lkh') }}` + '/performance-reports/' + currentPerformanceId + '/submit',
-                    type: 'POST',
-                    headers: {
-                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-                    },
-                    success: function(response) {
-                        if (response.success === true) {
-                            toastr.success(response.message);
-                            $('#performanceModal').modal('hide');
-                        } else {
-                            toastr.error(response.message || 'Failed to submit performance report');
-                        }
-                    },
-                    error: function(res) {
-                        toastr.error(res.responseJSON?.message ?? 'Failed to submit performance report');
-                    }
-                });
+                submittingReportId = currentPerformanceId;
+                $('#performanceModal').modal('hide');
             });
 
             // Reset modal state when closed
@@ -593,6 +577,92 @@
                 $('#performanceReportDate').val('').prop('readonly', false);
                 $('.btn-submit').addClass('d-none');
                 dt_performance_reports.ajax.reload();
+
+                if (submittingReportId) {
+                    const reportId = submittingReportId;
+                    submittingReportId = null;
+                    Swal.fire({
+                        icon: 'question',
+                        title: '{{ lang('Submit Performance Report') }}',
+                        html: `
+                            <div class="text-start mb-3">
+                                <label class="form-label fw-semibold">{{ lang('Passphrase') }} <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <input type="password" autocomplete="off" class="form-control" id="passphrase" placeholder="{{ lang('Enter Passphrase') }}">
+                                    <button type="button" class="btn btn-outline-secondary" id="btn-passphrase-eye" tabindex="-1">
+                                        <i class="fas fa-eye" id="passphrase-eye-icon"></i>
+                                    </button>
+                                </div>
+                                <div id="passphrase-error" class="text-danger small mt-1" style="display:none;">{{ lang('Passphrase is required') }}</div>
+                            </div>
+                            <div class="text-start">
+                                <label class="form-label fw-semibold">{{ lang('Notes') }}</label>
+                                <textarea class="form-control" id="notes" rows="3" placeholder="{{ lang('Optional notes...') }}"></textarea>
+                            </div>
+                        `,
+                        showCancelButton: true,
+                        confirmButtonText: '<i class="fas fa-paper-plane me-1"></i> {{ lang('Submit') }}',
+                        cancelButtonText: '{{ lang('Cancel') }}',
+                        confirmButtonColor: '#71dd37',
+                        focusConfirm: false,
+                        preConfirm: function() {
+                            let passphrase = $('#passphrase').val().trim();
+                            if (!passphrase) {
+                                $('#passphrase-error').show();
+                                $('#passphrase').addClass('is-invalid').focus();
+                                return false;
+                            }
+                            return { passphrase: passphrase, notes: $('#notes').val().trim() || null };
+                        },
+                        didOpen: function() {
+                            $('#passphrase').on('input', function() {
+                                if ($(this).val().trim()) {
+                                    $(this).removeClass('is-invalid');
+                                    $('#passphrase-error').hide();
+                                }
+                            });
+                            $('#btn-passphrase-eye').on('click', function() {
+                                let $input = $('#passphrase');
+                                let $icon  = $('#passphrase-eye-icon');
+                                if ($input.attr('type') === 'password') {
+                                    $input.attr('type', 'text');
+                                    $icon.removeClass('fa-eye').addClass('fa-eye-slash');
+                                } else {
+                                    $input.attr('type', 'password');
+                                    $icon.removeClass('fa-eye-slash').addClass('fa-eye');
+                                }
+                            });
+                        }
+                    }).then(function(result) {
+                        if (result.isConfirmed) {
+                            showLoading();
+                            const formData = new FormData();
+                            formData.append('passphrase', result.value.passphrase);
+                            if (result.value.notes) formData.append('notes', result.value.notes);
+                            fetch(`{{ config('api.lkh') }}` + '/performance-reports/' + reportId + '/submit', {
+                                method: 'POST',
+                                headers: {
+                                    'Authorization': 'Bearer ' + authorization,
+                                    'key': apiKey,
+                                },
+                                body: formData
+                            })
+                            .then(r => r.json())
+                            .then(function(response) {
+                                hideLoading();
+                                if (response.success) {
+                                    Swal.fire({ icon: 'success', title: '{{ lang('Submitted') }}!', text: response.message, timer: 2000, showConfirmButton: false });
+                                } else {
+                                    Swal.fire({ icon: 'error', title: '{{ lang('Failed') }}', text: response.message ?? '{{ lang('Something went wrong') }}' });
+                                }
+                            })
+                            .catch(function() {
+                                hideLoading();
+                                Swal.fire({ icon: 'error', title: '{{ lang('Failed') }}', text: '{{ lang('Something went wrong') }}' });
+                            });
+                        }
+                    });
+                }
             });
         })
     </script>
