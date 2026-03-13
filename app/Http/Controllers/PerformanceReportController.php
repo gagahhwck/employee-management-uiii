@@ -26,8 +26,8 @@ class PerformanceReportController extends Controller
    */
   public function approval(Request $request)
   {
-    $response = json_decode(http_request('get', config('api.lkh') . '/performance-reports/approval', array_merge($request->all(), ['include' => 'create_by.mapping_employee_user.employee.employment_status_history,create_by.mapping_employee_user.employee.position_history.position,activities', 'attributes' => 'status_display'])));
-    return view('content.performance-reports.approval', compact('response'));
+    // $response = json_decode(http_request('get', config('api.lkh') . '/performance-reports/approval', array_merge($request->all(), ['include' => 'create_by.mapping_employee_user.employee.employment_status_history,create_by.mapping_employee_user.employee.position_history.position,activities', 'attributes' => 'status_display'])));
+    return view('content.performance-reports.approval');
   }
 
   /**

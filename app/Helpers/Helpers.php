@@ -174,6 +174,52 @@ if (!function_exists('updatePageConfig')) {
   }
 }
 
+// function month name
+if (!function_exists('monthSelect')) {
+  function monthSelect($month = null)
+  {
+      $bulan = [
+          null => 'Select Month',
+          '1' => 'Januari',
+          '2' => 'Februari',
+          '3' => 'Maret',
+          '4' => 'April',
+          '5' => 'Mei',
+          '6' => 'Juni',
+          '7' => 'Juli',
+          '8' => 'Agustus',
+          '9' => 'September',
+          '10' => 'Oktober',
+          '11' => 'November',
+          '12' => 'Desember'
+      ];
+
+      if ($month === 'list') {
+          return $bulan;
+      }
+
+      return $bulan[$month] ?? null;
+  }
+}
+
+// function year from 2020 to current year
+if (!function_exists('yearSelect')) {
+  function yearSelect($year = null)
+  {
+      $currentYear = date('Y');
+      $years = [null => 'Select Year'];
+      for ($i = 2020; $i <= $currentYear; $i++) {
+          $years[$i] = $i;
+      }
+
+      if ($year === 'list') {
+          return $years;
+      }
+
+      return $years[$year] ?? null;
+  }
+}
+
 if (!function_exists('tgl')) {
   function tgl($tanggal)
   {
