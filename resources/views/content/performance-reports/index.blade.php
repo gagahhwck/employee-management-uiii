@@ -163,9 +163,9 @@
                         orderable: false,
                         searchable: false,
                         render: function(data, type, row) {
-                            return `${row.status != "0" ? '<a class="mb-1 btn pe-1" title="Display PDF" data-bs-toggle="tooltip" data-fancybox="pdf" href="' + minioUrl +'/'+ row.file_pdf + '"><i class="text-info fas fa-file-pdf"></i></a>' : ''}` +
+                            return `${row.status != "0" ? '<a class="mb-1 btn pe-1" title="Display PDF" data-bs-toggle="tooltip" data-fancybox="pdf" href="' + row.file_pdf + '"><i class="text-info fas fa-file-pdf"></i></a>' : ''}` +
                             `<button class="mb-1 btn edit-performance" title="Edit" data-bs-toggle="tooltip" data-id="${row.id}"><i class="text-primary fas fa-edit"></i></button>` +
-                            `${row.status == "0" ? '<a href="#" class="mb-1 btn remove" title="Delete" data-bs-toggle="tooltip" data-url=' + '{{ config('api.lkh') }}/performance-reports/${row.id}' + '><i class="text-danger fas fa-trash"></i></a>' : ''}`;
+                            `${row.status == "0" ? '<a href="#" class="mb-1 btn remove" title="Delete" data-bs-toggle="tooltip" data-url=' + '{{ config('api.lkh') }}/performance-reports/' + row.id + '><i class="text-danger fas fa-trash"></i></a>' : ''}`;
                         }
                     }
                 ],
@@ -315,7 +315,7 @@
                                             <td><input type="text" class="form-control form-control-sm activity-input" value="${activity.activity}" readonly></td>
                                             <td><input type="text" class="form-control form-control-sm volume-input" value="${activity.volume ?? ''}" readonly></td>
                                             <td>
-                                                ${activity.attachment ? `<a href="{{ minio_url('') }}${activity.attachment}" target="_blank" class="btn btn-sm btn-outline-secondary">View</a>` : '<span class="text-muted">No file</span>'}
+                                                ${activity.attachment_url ? `<a href="${activity.attachment_url}" class="btn btn-sm btn-outline-secondary" data-fancybox>View</a>` : '<span class="text-muted">No file</span>'}
                                             </td>
                                             <td class="text-center align-middle file-size-cell" data-file-size="${activity.file_size ?? 0}">
                                                 ${activity.file_size ? (parseInt(activity.file_size)/1024).toFixed(2) + ' KB' : '-'}
