@@ -462,12 +462,19 @@
                 .then(r => r.json())
                 .then(data => {
                     if (data.success || data.id || (data.data && data.data.id)) {
-                        const savedId = (data.data && data.data.id) ? data.data.id : data.id;
-                        const savedFileSize = (data.data && data.data.file_size) ? data.data.file_size : (data.file_size ?? 0);
+                        const savedId          = (data.data && data.data.id) ? data.data.id : data.id;
+                        const savedFileSize    = (data.data && data.data.file_size) ? data.data.file_size : (data.file_size ?? 0);
+                        const savedAttachment  = (data.data && data.data.attachment_url) ? data.data.attachment_url : (data.attachment_url ?? null);
                         $row.attr('data-saved', 'true').attr('data-activity-id', savedId);
                         $row.find('.btn-delete-inline').attr('data-activity-id', savedId);
                         $row.find('.activity-input, .volume-input, .description-input').prop('readonly', true);
-                        $row.find('.attachment-input').prop('disabled', true);
+                        // Ganti kolom attachment: tampilkan link View jika ada, atau teks kosong
+                        if (savedAttachment) {
+                            $row.find('td:nth-child(4)').html(`<a href="${savedAttachment}" class="btn btn-sm btn-outline-secondary" data-fancybox>View</a>`);
+                            $('[data-fancybox]').fancybox();
+                        } else {
+                            $row.find('td:nth-child(4)').html('<span class="text-muted">No file</span>');
+                        }
                         if (savedFileSize) {
                             $row.find('.file-size-cell').attr('data-file-size', savedFileSize).text((parseInt(savedFileSize)/1024).toFixed(2) + ' KB');
                         }
