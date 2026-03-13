@@ -332,6 +332,7 @@
                             updateTotalFileSize();
                             $('#performanceModal .modal-title').text('Edit Performance Report');
                             $('#performanceModal').modal('show');
+                            updateSubmitButton();
                         }
                     }
                 });
@@ -393,6 +394,15 @@
                     total += parseInt($(this).find('.file-size-cell').attr('data-file-size') ?? 0) || 0;
                 });
                 $('#totalFileSize').text((total / 1024).toFixed(2) + ' KB');
+            }
+
+            function updateSubmitButton() {
+                let hasSaved = $('#activityTableBody tr[data-saved="true"]').length > 0;
+                if (hasSaved && currentPerformanceId) {
+                    $('.btn-submit').removeClass('d-none');
+                } else {
+                    $('.btn-submit').addClass('d-none');
+                }
             }
 
             $(document).on('change', '.attachment-input', function() {
@@ -466,6 +476,7 @@
                         $btn.replaceWith(`<button type="button" class="btn btn-sm btn-primary btn-edit-inline me-1" data-rowid="${rowId}" data-activity-id="${savedId}" title="Edit"><i class="fas fa-edit"></i></button>`);
                         $row.find('.btn-delete-inline').attr('data-activity-id', savedId);
                         toastr.success('{{ lang('Activity') }} saved successfully');
+                        updateSubmitButton();
                     } else {
                         toastr.error(data.message || 'Failed to save activity');
                         $btn.prop('disabled', false).html('<i class="fas fa-save"></i>');
@@ -527,6 +538,7 @@
                         renumberInlineRows();
                         updateTotalFileSize();
                         toastr.success('Activity deleted successfully');
+                        updateSubmitButton();
                     } else {
                         toastr.error(data.message || 'Failed to delete activity');
                         $btn.prop('disabled', false).html('<i class="fas fa-trash"></i>');
@@ -538,6 +550,33 @@
                 });
             });
 
+            // button submit performance report wajib ada activity at least 1
+            $('#performanceModal .btn-submit').on('click', function() {
+                if ($('#activityTableBody tr').length === 0) {
+                    toastr.error('Please add at least one activity before submitting');
+                    return;
+                }
+                $(this).addClass('submit-performance').removeClass('btn-submit').attr('data-id', currentPerformanceId);
+                $.ajax({
+                    url: `{{ config('api.lkh') }}` + '/performance-reports/' + currentPerformanceId + '/submit',
+                    type: 'POST',
+                    headers: {
+                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                    },
+                    success: function(response) {
+                        if (response.success === true) {
+                            toastr.success(response.message);
+                            $('#performanceModal').modal('hide');
+                        } else {
+                            toastr.error(response.message || 'Failed to submit performance report');
+                        }
+                    },
+                    error: function(res) {
+                        toastr.error(res.responseJSON?.message ?? 'Failed to submit performance report');
+                    }
+                });
+            });
+
             // Reset modal state when closed
             $('#performanceModal').on('hidden.bs.modal', function() {
                 currentPerformanceId = null;
@@ -545,6 +584,7 @@
                 $('#activityTableBody').empty();
                 $('#activityLists').addClass('d-none');
                 $('#performanceReportDate').val('').prop('readonly', false);
+                $('.btn-submit').addClass('d-none');
                 dt_performance_reports.ajax.reload();
             });
         })
@@ -651,6 +691,7 @@
                 </table>
             </div>
             <div class="modal-footer">
+                <button type="button" class="btn btn-success btn-submit d-none">{{ lang('Submit') }}</button>
                 <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">{{ lang('Close') }}</button>
             </div>
         </div>
