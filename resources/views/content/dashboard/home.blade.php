@@ -512,25 +512,27 @@
       summaryBody.html("");
       const today = new Date();
       const todayDate = today.toISOString().slice(0, 7);
+      const month = today.getMonth() + 1;
+      const year = today.getFullYear();
       const employeeUrl = "{{ config('api.ema') }}" + '/77a5b48a29591d1639eb4d02ed7fc07b';
       const statusUrl   = "{{ config('api.ema') }}" + '/d07209edfe3cc7eff70dee0985469658';
       const positionUrl = "{{ config('api.ema') }}" + '/54a1ed72613fe023c6d66921ee66844f/0/0/0/1';
       const attendeeUrl = "{{ config('api.sipres') }}" + '/presents?include=user.mapping_employee_user.employment_status_history,present_status&get_all=true';
-      // const performanceUrl = "{{ config('api.lkh') }}" + '/report-performance?date='+ todayDate +'&include=create_by.mapping_employee_user.employee.position_history.position,create_by.mapping_employee_user.employee.employment_status_history.employment_status&get_all=true';
+      const performanceUrl = "{{ config('api.lkh') }}" + '/report-performance?month=' + month + '&year=' + year + '&include=create_by.mapping_employee_user.employee.position_history.position,create_by.mapping_employee_user.employee.employment_status_history.employment_status&get_all=true&sort=total_activities&order=desc';
 
       Promise.all([
         $.getJSON(employeeUrl),
         $.getJSON(statusUrl),
         $.getJSON(positionUrl),
         $.getJSON(attendeeUrl),
-        // $.getJSON(performanceUrl)
+        $.getJSON(performanceUrl)
       ])
       .then(([employees, statusHistory, positionHistory, attendeeData, performanceData]) => {
         const employeeData = employees.Data || [];
         const statusData = statusHistory.data || [];
         const positionData = positionHistory.data || [];
         const attendeeList = attendeeData.data || [];
-        // const performanceRecords = performanceData.data || [];
+        const performanceRecords = performanceData.data || [];
 
         // --- hitung summary
         const totalEmployee = employeeData.length;
@@ -540,33 +542,34 @@
         const resignCount    = employeeData.filter(e => e.active_status === "0").length;
 
         // --- hitung top 5 pegawai berdasarkan jumlah laporan
-        // const topFivePerformance = (() => {
-        //   const countingPerformance = {};
+        const topFivePerformance = (() => {
+          const countingPerformance = {};
 
-        //   performanceRecords.forEach(item => {
-        //     const perforamanceId = item.id;
-        //     const employeeName = item?.create_by?.mapping_employee_user?.employee?.fullname || item.created_by || 'Unknown';
-        //     const employeeNRP  = item?.create_by?.mapping_employee_user?.employee?.employment_status_history?.employee_identify_number || 'No NRP';
-        //     const employeePosition = item?.create_by?.mapping_employee_user?.employee?.position_history?.position?.detail_name || 'No Position';
+          performanceRecords.forEach(item => {
+            const perforamanceId = item.id;
+            const employeeName = item?.create_by?.mapping_employee_user?.employee?.fullname || item.created_by || 'Unknown';
+            const employeeNRP  = item?.create_by?.mapping_employee_user?.employee?.employment_status_history?.employee_identify_number || 'No NRP';
+            const employeePosition = item?.create_by?.mapping_employee_user?.employee?.position_history?.position?.detail_name || 'No Position';
+            const totalActivities = parseInt(item.total_activities) || 0;
 
-        //     if (!countingPerformance[employeeName]) {
-        //       countingPerformance[employeeName] = {
-        //         id: perforamanceId,
-        //         nrp: employeeNRP,
-        //         name: employeeName,
-        //         position: employeePosition,
-        //         total: 0,
-        //       };
-        //     }
-        //     countingPerformance[employeeName].total += 1;
-        //   });
+            if (!countingPerformance[employeeName]) {
+              countingPerformance[employeeName] = {
+                id: perforamanceId,
+                nrp: employeeNRP,
+                name: employeeName,
+                position: employeePosition,
+                total: totalActivities,
+              };
+            }
+            countingPerformance[employeeName].total += totalActivities;
+          });
 
-        //   const resultPerformance = Object.values(countingPerformance)
-        //   .sort((a, b) => b.total - a.total)
-        //   .slice(0, 5);
+          const resultPerformance = Object.values(countingPerformance)
+          .sort((a, b) => b.total - a.total)
+          .slice(0, 5);
 
-        //   return resultPerformance;
-        // })();
+          return resultPerformance;
+        })();
 
         // --- pegawai paling rajin (berdasarkan kehadiran)
         const earlyComers = attendeeList
@@ -606,6 +609,24 @@
             .join('');
         } else {
           topAttendanceHtml = '<p class="text-muted mb-0">No early attendance found.</p>';
+        }
+
+        let topActiveHtml = '';
+        if (topFivePerformance.length > 0) {
+          topActiveHtml = topFivePerformance
+            .slice(0, 5)
+            .map((item, index) => `
+              <div class="d-flex justify-content-between align-items-center border-bottom py-1">
+                <div>
+                  <p class="fw-bold mb-0">${index + 1}. ${item.name}</p>
+                  <small class="text-muted">${item.total} activities</small>
+                </div>
+                <span class="badge bg-primary">#${index + 1}</span>
+              </div>
+            `)
+            .join('');
+        } else {
+          topActiveHtml = '<p class="text-muted mb-0">No active employees found.</p>';
         }
 
         // --- pegawai lama kerja
@@ -736,6 +757,16 @@
                     </div>
                     <div class="card-body">
                       ${topAttendanceHtml}
+                    </div>
+                  </div>
+                </div>
+                <div class="col-12 mb-3">
+                  <div class="card shadow-sm border-0 h-100">
+                    <div class="card-header bg-primary">
+                      <h6 class="mb-0 fw-bold text-white">{{ lang('Top 5 Most Active Employees This Month') }}</h6>
+                    </div>
+                    <div class="card-body">
+                      ${topActiveHtml}
                     </div>
                   </div>
                 </div>

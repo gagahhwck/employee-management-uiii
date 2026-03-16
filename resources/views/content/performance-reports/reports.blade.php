@@ -116,13 +116,13 @@
                 </div>
               </td>
               <td>{{ hari(date('N', strtotime($item->date))) }}, {{ tgl($item->date) }}</td>
-              <td><button class="btn daily-activities {{ count($item->activities) == 0 ? 'disabled' : '' }}" data-id="{{ $item->id }}">{{ count($item->activities).' '.lang('activity') }}</button></td>
+              <td><button class="btn daily-activities {{ $item->total_activities == 0 ? 'disabled' : '' }}" data-id="{{ $item->id }}">{{ $item->total_activities.' '.lang('activity') }}</button></td>
               <td>{{ $item->notes ?? '-' }}</td>
               <td>{!! $item->status_display !!}</td>
             </tr>
             @empty
             <tr>
-              <td class='text-center' colspan="6">{{ lang('No Activites') }}</td>
+              <td class='text-center' colspan="6">{{ lang('No Activities') }}</td>
             </tr>
             @endforelse
           </tbody>
