@@ -7,6 +7,18 @@
 
 @section('vendor-style')
 <link rel="stylesheet" href="{{asset('assets/vendor/libs/select2/select2.css')}}" />
+<style>
+  .input-group .select2-container {
+    flex: 1 1 auto;
+    width: 1% !important;
+    min-width: 0;
+  }
+  .input-group .select2-container .select2-selection {
+    border-top-right-radius: 0 !important;
+    border-bottom-right-radius: 0 !important;
+    border-right: 0 !important;
+  }
+</style>
 <script src="{{ url('/assets/vendor/libs/leaflet') }}/libs/leaflet-src.js"></script>
 <link rel="stylesheet" href="{{ url('/assets/vendor/libs/leaflet') }}/libs/leaflet.css"/>
 
@@ -57,6 +69,14 @@
 @section('page-script')
 <script>
   $(document).ready(function(){
+    function showLoading() {
+      $('#loadingOverlay').fadeIn(200);
+    }
+
+    function hideLoading() {
+      $('#loadingOverlay').fadeOut(200);
+    }
+
     $('#employee').select2(data_select2({
       placeholder: 'Select',
       url: "{{ config('api.gw') }}" + '/users?status=1',
@@ -152,6 +172,23 @@
             $("#coordinates").val('');
         });
 
+        $('#select-all-employees').on('click', function() {
+          showLoading();
+          $.ajax({
+            url: "{{ config('api.gw') }}" + '/users?status=1&employee=true&get_all=true',
+            method: 'get',
+            success: function(response) {
+              hideLoading();
+              $('#employee').empty();
+              response.data.forEach(function(user) {
+                $('#employee').append(new Option(user.name, user.username, true, true));
+              });
+              console.log(response.data);
+              $('#employee').trigger('change');
+            }
+          });
+        });
+
         ajax_submit('#form-config', (response) => window.location.href = baseUrl + '/pengaturan');
     });
 </script>
@@ -189,11 +226,12 @@
       <div class="row">
         <div class="mb-2 col-sm-12">
             <label for="employee">{{ lang('Employee') }} <span class="text-danger">*</span></label>
-            <select class="form-select" name="user_id" id="employee"></select>
+            <select class="form-select" name="user_id[]" id="employee" multiple></select>
+            <button class="btn btn-success" type="button" id="select-all-employees">{{ lang('All Employees') }}</button>
         </div>
         <div class="mb-2 col-sm-6">
           <label for="day">{{ lang('Day') }} <span class="text-danger">*</span></label>
-          <select class="form-select" name="day" id="day"></select>
+          <select class="form-select" name="day[]" id="day" multiple></select>
         </div>
         <div class="mb-2 col-sm-6">
           <label for="food-money">{{ lang('Daily Allowance') }} <span class="text-danger">*</span></label>
@@ -244,5 +282,14 @@
       <a class="btn btn-secondary" href="{{ route('attendance.configuration') }}">{{ lang('Back') }}</a>
     </div>
   </form>
+</div>
+
+<!-- Loading overlay -->
+<div id="loadingOverlay"
+     style="display:none; position:fixed; top:0; left:0; width:100%; height:100%;
+            background:rgba(255,255,255,0.8); z-index:9999; text-align:center;">
+  <div style="position:relative; top:40%;">
+    <img src="{{ asset('logo/Loading-UIII.gif') }}" alt="{{ lang('Loading UIII') }}" width="200">
+  </div>
 </div>
 @endsection
