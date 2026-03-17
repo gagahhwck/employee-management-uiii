@@ -302,14 +302,13 @@
                             currentPerformanceId = report.id;
                             $('#performanceReportDate').val(report.date).prop('readonly', true);
                             $('#activityLists').removeClass('d-none');
-                            console.log(response);
-                            
+
                             if (Array.isArray(report.activities)) {
                                 inlineRowCounter = 0;
                                 report.activities.forEach(activity => {
                                     inlineRowCounter++;
                                     const rowId = 'inlineRow' + inlineRowCounter;
-                                    $('#activityTableBody').append(`
+                                    $('#activityTableBody').prepend(`
                                         <tr id="${rowId}" data-saved="true" data-activity-id="${activity.id}">
                                             <td class="text-center align-middle inline-row-num">${inlineRowCounter}</td>
                                             <td><input type="text" class="form-control form-control-sm activity-input" value="${activity.activity}" readonly></td>
@@ -366,7 +365,7 @@
             $('#btnAddInlineActivityRow').on('click', function() {
                 inlineRowCounter++;
                 const rowId = 'inlineRow' + inlineRowCounter;
-                $('#activityTableBody').append(`
+                $('#activityTableBody').prepend(`
                     <tr id="${rowId}" data-saved="false" data-activity-id="">
                         <td class="text-center align-middle inline-row-num">${$('#activityTableBody tr').length + 1}</td>
                         <td><input type="text" class="form-control form-control-sm activity-input" placeholder="{{ lang('Activity') }}" required></td>
