@@ -736,35 +736,35 @@
                     <input type="date" class="form-control" id="performanceReportDate" name="date">
                     <div class="invalid-feedback"></div>
                 </div>
-            </div>
-            <div class="table-responsive d-none" id="activityLists">
-                <table class="table table-sm table-bordered mb-0">
-                    <thead class="table-light">
-                        <tr>
-                            <th style="width:50px">#</th>
-                            <th>{{ lang('Activity') }}</th>
-                            <th style="width:160px">{{ lang('Volume') }}</th>
-                            <th style="width:200px">{{ lang('Attachment') }}</th>
-                            <th style="width:100px" class="text-center">File Size</th>
-                            <th>{{ lang('Description') }}</th>
-                            <th class="text-center" style="width:120px">
-                                <button type="button" class="btn btn-sm btn-primary" id="btnAddInlineActivityRow">
-                                    <i class="fas fa-plus"></i> {{ lang('Add') }}
-                                </button>
-                            </th>
-                        </tr>
-                    </thead>
-                    <tbody id="activityTableBody">
-                        {{-- rows appended via JS --}}
-                    </tbody>
-                    <tfoot>
-                        <tr class="table-light">
-                            <td colspan="4" class="text-end fw-semibold">Total File Size:</td>
-                            <td class="text-center fw-semibold" id="totalFileSize">0 KB</td>
-                            <td colspan="2"></td>
-                        </tr>
-                    </tfoot>
-                </table>
+                <div class="table-responsive d-none" id="activityLists">
+                    <table class="table table-sm table-bordered mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th style="width:50px">#</th>
+                                <th>{{ lang('Activity') }}</th>
+                                <th style="width:160px">{{ lang('Volume') }}</th>
+                                <th style="width:200px">{{ lang('Attachment') }}</th>
+                                <th style="width:100px" class="text-center">File Size</th>
+                                <th>{{ lang('Description') }}</th>
+                                <th class="text-center" style="width:120px">
+                                    <button type="button" class="btn btn-sm btn-primary" id="btnAddInlineActivityRow">
+                                        <i class="fas fa-plus"></i> {{ lang('Add') }}
+                                    </button>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody id="activityTableBody">
+                            {{-- rows appended via JS --}}
+                        </tbody>
+                        <tfoot>
+                            <tr class="table-light">
+                                <td colspan="4" class="text-end fw-semibold">Total File Size:</td>
+                                <td class="text-center fw-semibold" id="totalFileSize">0 KB</td>
+                                <td colspan="2"></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-success btn-submit d-none">{{ lang('Submit') }}</button>
