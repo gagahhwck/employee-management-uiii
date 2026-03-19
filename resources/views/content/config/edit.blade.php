@@ -170,8 +170,9 @@
     </div>
   </div>
   <form id="form-config" action="{{ api_url('sipres', 'setting-present') }}" method="post">
-  <div class="card-body table-responsive">
+    <div class="card-body table-responsive">
       @csrf
+      <input type="hidden" name="id" value="{{ $setting->id }}">
       <div class="row">
         <div class="mb-2 col-sm-12">
             <label for="employee">{{ lang('Employee') }} <span class="text-danger">*</span></label>
