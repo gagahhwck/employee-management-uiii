@@ -517,7 +517,7 @@
       const employeeUrl = "{{ config('api.ema') }}" + '/77a5b48a29591d1639eb4d02ed7fc07b';
       const statusUrl   = "{{ config('api.ema') }}" + '/d07209edfe3cc7eff70dee0985469658';
       const positionUrl = "{{ config('api.ema') }}" + '/54a1ed72613fe023c6d66921ee66844f/0/0/0/1';
-      const attendeeUrl = "{{ config('api.sipres') }}" + '/presents?include=user.mapping_employee_user.empoloyee.employment_status_history,mapping_employee_user.employee.position_history.position,present_status&get_all=true';
+      const attendeeUrl = "{{ config('api.sipres') }}" + '/presents?include=user.mapping_employee_user.employee.employment_status_history,mapping_employee_user.employee.position_history.position,present_status&get_all=true';
       const performanceUrl = "{{ config('api.lkh') }}" + '/report-performance?month=' + month + '&year=' + year + '&include=create_by.mapping_employee_user.employee.position_history.position,create_by.mapping_employee_user.employee.employment_status_history.employment_status&get_all=true&sort=total_activities&order=desc';
 
       Promise.all([
