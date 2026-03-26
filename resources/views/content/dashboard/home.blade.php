@@ -318,7 +318,7 @@
       if (attendanceLoaded) return;
       showLoading();
       $.ajax({
-        url: "{{ config('api.sipres') }}" + '/presents?include=user.mapping_employee_user.employee,user.mapping_employee_user.employment_status_history,present_status&get_all=true',
+        url: "{{ config('api.sipres') }}" + '/presents?include=user.mapping_employee_user.employee,user.mapping_employee_user.employee.employment_status_history,present_status&get_all=true',
         type: 'GET',
         dataType: 'json',
         success: function(response) {
@@ -517,7 +517,7 @@
       const employeeUrl = "{{ config('api.ema') }}" + '/77a5b48a29591d1639eb4d02ed7fc07b';
       const statusUrl   = "{{ config('api.ema') }}" + '/d07209edfe3cc7eff70dee0985469658';
       const positionUrl = "{{ config('api.ema') }}" + '/54a1ed72613fe023c6d66921ee66844f/0/0/0/1';
-      const attendeeUrl = "{{ config('api.sipres') }}" + '/presents?include=user.mapping_employee_user.employment_status_history,present_status&get_all=true';
+      const attendeeUrl = "{{ config('api.sipres') }}" + '/presents?include=user.mapping_employee_user.employee.employment_status_history,user.mapping_employee_user.employee.position_history.position,present_status&get_all=true';
       const performanceUrl = "{{ config('api.lkh') }}" + '/report-performance?month=' + month + '&year=' + year + '&include=create_by.mapping_employee_user.employee.position_history.position,create_by.mapping_employee_user.employee.employment_status_history.employment_status&get_all=true&sort=total_activities&order=desc';
 
       Promise.all([
@@ -580,6 +580,7 @@
             return {
               user_id: p.user?.username || p.user_id,
               name: p.user?.name || p.user_id,
+              position: p.user?.mapping_employee_user?.employee?.position_history?.position?.detail_name || 'No Position',
               check_in: cleanCheckIn,
               date: p.date,
               checkInTime
@@ -600,7 +601,7 @@
             .map((p, i) => `
               <div class="d-flex justify-content-between align-items-center border-bottom py-1">
                 <div>
-                  <p class="fw-bold mb-0">${i + 1}. ${p.name}</p>
+                  <p class="fw-bold mb-0">${i + 1}. ${p.name} - ${p.position}</p>
                   <small class="text-muted">${p.check_in} (${p.date})</small>
                 </div>
                 <span class="badge bg-success">#${i + 1}</span>
@@ -618,7 +619,7 @@
             .map((item, index) => `
               <div class="d-flex justify-content-between align-items-center border-bottom py-1">
                 <div>
-                  <p class="fw-bold mb-0">${index + 1}. ${item.name}</p>
+                  <p class="fw-bold mb-0">${index + 1}. ${item.name} - ${item.position}</p>
                   <small class="text-muted">${item.total} activities</small>
                 </div>
                 <span class="badge bg-primary">#${index + 1}</span>
