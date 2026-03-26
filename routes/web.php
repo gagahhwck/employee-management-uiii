@@ -56,7 +56,7 @@ Route::group(['middleware' => ['web', 'auth']], function () {
   Route::get('/performance-reports/archive', [PerformanceReportController::class, 'archive'])->name('performance-reports.archive');
   Route::get('/performance-reports/{id}/pdf', [PerformanceReportController::class, 'pdf'])->name('performance-reports.pdf');
   Route::get('/monthly-report', [PerformanceReportController::class, 'reports'])->name('performance-reports.report')->middleware('permission:ema.admin-performance-report');
-  Route::resource('performance-reports', PerformanceReportController::class);
+  Route::resource('performance-reports', PerformanceReportController::class)->except(['create', 'edit']);
 
   Route::delete('/activites/{id}/attachment', [ActivityController::class, 'destroy_attachment'])->name('activities.destroy_attachment');
   Route::resource('activities', ActivityController::class);

@@ -582,7 +582,7 @@
                     submittingReportId = null;
                     Swal.fire({
                         icon: 'question',
-                        title: '{{ lang('Submit Performance Report') }}',
+                        title: `{{ lang('Submit Performance Report') }}`,
                         html: `
                             <div class="text-start mb-3">
                                 <label class="form-label fw-semibold">{{ lang('Passphrase') }} <span class="text-danger">*</span></label>
@@ -654,6 +654,7 @@
                                 } else {
                                     Swal.fire({ icon: 'error', title: '{{ lang('Failed') }}', text: response.message ?? '{{ lang('Something went wrong') }}' });
                                 }
+                                dt_performance_reports.ajax.reload();
                             })
                             .catch(function() {
                                 hideLoading();
