@@ -78,7 +78,7 @@
         $('#previousStructure').select2(data_select2({
           placeholder: 'Select Previous Structure',
           dropdownParent: $('#modal-structure'),
-          url: "{{ config('api.ema') }}" + '/23ae2d0c8be40bf0fad561a554101644/' + sotkData.orgverid, // GetOrganizationalStructureVersionWorklocationPrev
+          url: "{{ config('api.ema') }}" + '/23ae2d0c8be40bf0fad561a554101644/' + sotkData.orgverprevid, // GetOrganizationalStructureVersionWorklocationPrev
           callback: (response) => response.data.map(function(item) {
             return {
                   id: item.worklocationid,
@@ -154,7 +154,7 @@
         $('#positionPrevious').select2(data_select2({
       placeholder: 'Select Position Previous',
       dropdownParent: $('#modal-position'),
-      url: "{{ config('api.ema') }}" + '/3dc0984f96abc8947f046c225c87e47e/' + sotkData.orgverid,
+      url: "{{ config('api.ema') }}" + '/3dc0984f96abc8947f046c225c87e47e/' + sotkData.orgverprevid,
       callback: (response) => response.data.map(function(item) {
         return {
           id: item.positionid,
@@ -464,12 +464,13 @@
       $('#modal-jobdesc').modal('show');
     });
 
-    // edit struktur
+    // edit strukture
     $(document).on('click', '.btn-edit-structure', function() {
       let worklocationJson = $(this).data('worklocation-json');
       let worklocationItem = JSON.parse(decodeURIComponent(worklocationJson));
       let modal = $('#modal-structure');
-      console.log(worklocationItem);
+      let titleModal = worklocationItem.worklocationid ? 'Edit Structure' : 'Add Structure';
+      modal.find('.modal-title').text(titleModal);
       if (worklocationItem.categoryid) {
         $.ajax({
           url: "{{ config('api.ema') }}" + '/26b10f3993d0149eef8027533a0a8050/' + worklocationItem.categoryid + '/1',
@@ -547,7 +548,7 @@
       let positionJson = $(this).data('position-json');
       let positionItem = JSON.parse(decodeURIComponent(positionJson));
       let modal = $('#modal-position');
-      console.log(positionItem);
+      let titleModal = positionItem.positionid ? 'Edit Position' : 'Add Position';
       if (positionItem.category){
         $.ajax({
           url: "{{ config('api.ema') }}" + '/d707940521a9c64579d7c70d7bf5089b/' + positionItem.category + '/1',
@@ -568,15 +569,18 @@
         } else {
           modal.find('#positionBoss').val(positionItem.positionparentid).trigger('change');
         }
+      } else {
+        modal.find('#hasBoss').val('0').trigger('change');
       }
       if (positionItem.positionprevid) {
         modal.find('#hasPreviousPosition').val('1').trigger('change');
         if (modal.find('#positionPrevious option[value="' + positionItem.positionprevid + '"]').length === 0) {
-          let option = new Option(positionItem.prevname, positionItem.positionprevid, true, true);
+          let option = new Option(positionItem.positionprevname, positionItem.positionprevid, true, true);
           modal.find('#positionPrevious').append(option);
-        } else {
-          modal.find('#positionPrevious').val(positionItem.positionprevid).trigger('change');
         }
+        modal.find('#positionPrevious').val(positionItem.positionprevid).trigger('change');
+      } else {
+        modal.find('#hasPreviousPosition').val('0').trigger('change');
       }
       if (positionItem.worklocationid) {
         if (modal.find('#positionOnStructure option[value="' + positionItem.worklocationid + '"]').length === 0) {
@@ -599,7 +603,7 @@
 
       // set mode
       modal.find('form').attr('data-mode', 'edit').attr('data-id', positionItem.positionid);
-      modal.find('.modal-title').text('Edit Structure');
+      modal.find('.modal-title').text(titleModal);
       modal.modal('show');
     });
 
@@ -818,8 +822,25 @@
                 cancelButtonText: "{{ lang('Cancel') }}"
               }).then((result) => {
                 if (result.isConfirmed) {
-                  console.log('jalan konfirm');
-                  activateSOTK(structureOrg);
+                  // activateSOTK(structureOrg);
+                  $.ajax({
+                    url: "{{ config('api.ema') }}" + '/9985cb1a26fb3c8de4742fe2aa99ea05', //  SwitchOrganizationalStructureVersion,
+                    type: 'POST',
+                    data: {
+                      oldorgverid: structureOrg.orgverprevid,
+                      neworgverid: structureOrg.orgverid,
+                      startdate: moment().format('YYYY-MM-DD'),
+                    },
+                    success: function (response) {
+                      hideLoading();
+                      Swal.fire({
+                        title: "Success!",
+                        text: response.message || 'SOTK data successfully activated.',
+                        icon: "success"
+                      });
+                      location.href = baseUrl + '/struktur-organisasi';
+                    },
+                  })
                 } else {
                   toastr.info('SOTK Data is safe.');
                   location.href = baseUrl + '/struktur-organisasi';

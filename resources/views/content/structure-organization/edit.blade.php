@@ -362,7 +362,7 @@
                     </div>
                     <div class="mb-3">
                       <label class="form-label">{{ lang('Previous Position') }}</label>
-                      <select id="positionPrevious" name="positionprevid" class="form-select"></select>
+                      <select id="positionPrevious" name="positionPrevious" class="form-select"></select>
                     </div>
                     <div class="mb-3">
                       <label class="form-label">{{ lang('Is Position is leadership in Structure') }}</label>
