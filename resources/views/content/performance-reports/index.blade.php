@@ -164,7 +164,7 @@
                         searchable: false,
                         render: function(data, type, row) {
                             return `${row.status != "0" ? '<a class="mb-1 btn pe-1" title="Display PDF" data-bs-toggle="tooltip" data-fancybox="pdf" href="' + row.file_pdf + '"><i class="text-info fas fa-file-pdf"></i></a>' : ''}` +
-                            `<button class="mb-1 btn edit-performance" title="Edit" data-bs-toggle="tooltip" data-id="${row.id}"><i class="text-primary fas fa-edit"></i></button>` +
+                            `${row.status == '1' ? '<button class="mb-1 btn edit-performance" title="Edit" data-bs-toggle="tooltip" data-id="' + row.id + '"><i class="text-primary fas fa-edit"></i></button>' : ''}` +
                             `${row.status == "0" ? '<a href="#" class="mb-1 btn remove" title="Delete" data-bs-toggle="tooltip" data-url=' + '{{ config('api.lkh') }}/performance-reports/' + row.id + '><i class="text-danger fas fa-trash"></i></a>' : ''}`;
                         }
                     }
