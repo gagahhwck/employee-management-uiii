@@ -93,7 +93,7 @@
                                 $colors = ['#0d3559','#1e88e5','#43a047','#fbc02d','#e53935','#8e24aa','#00897b','#6d4c41'];
                                 $color = $colors[crc32($initial)%count($colors)];
                             @endphp
-                            <img src="{{ session('user')->mapping_employee_user ? minio_url(session('user')->mapping_employee_user->employee->photo_url) : '' }}" class="rounded-circle avatar-img" style="object-fit: cover; object-position: top; @if(!session('user')->avatar) display:none; @endif" onerror="this.style.display='none';this.parentNode.querySelector('.avatar-fallback').style.display='flex';">
+                            <img src="{{ session('user')->mapping_employee_user ? minio_url(session('user')->mapping_employee_user->employee->photo_url) : '' }}" class="rounded-circle avatar-img" style="@if(!session('user')->mapping_employee_user) display:none; @endif" onerror="this.style.display='none';this.parentNode.querySelector('.avatar-fallback').style.display='flex';">
                             <span class="avatar-fallback position-absolute top-0 start-0 w-100 h-100 align-items-center justify-content-center rounded-circle" style="display:none;background:{{ $color }};color:#fff;font-weight:bold;font-size:1.1em;user-select:none;">{{ mb_strtoupper(mb_substr($initial,0,2)) }}</span>
                         </div>
                     </a>
