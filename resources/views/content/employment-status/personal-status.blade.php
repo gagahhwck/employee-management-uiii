@@ -633,6 +633,10 @@
 
     initEmployeePage();
 
+    // modal inpassing submission
+    $('#submission-inpassing').on('click', function() {
+      $('#employeeSubmissionRankModal').modal('show');
+    });
   });
 </script>
 @endsection
@@ -733,6 +737,10 @@
           </div>
         </div>
         <div class="tab-pane fade" id="inpassing-promotion" role="tabpanel">
+          <div class="d-flex justify-content-between align-items-center">
+            <h5>{{ lang('Inpassing and Promotion') }}</h5>
+            <button class="btn btn-primary" type="button" id="submission-inpassing">{{ lang('Submission Inpassing') }}</button>
+          </div>
           <div class="card-datatable table-responsive pt-0">
             <table class="table table-bordered" id="inpassingPromotions">
               <thead class="table-maritime">
@@ -909,6 +917,37 @@
           </div>
         </div>
       </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="employeeSubmissionRankModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title step-title">{{ lang('Submission Rank & Promotion') }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form id="submissionRankForm" method="post">
+        @csrf
+        <div class="modal-body">
+          <div class="bg-warning rounded mb-3">
+            <p class="mb-0 p-2 text-white">{{ lang('Note: make sure you are eligible for promotion.') }}</p>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">{{ lang('Rank') }} <span class="text-danger">*</span></label>
+            <select id="employeeInpassing" class="form-select"></select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">{{ lang('Work Start Date') }}<span class="text-danger">*</span></label>
+            <input type="date" class="form-control" id="submissionStartDate"/>
+          </div>
+          <div class="text-end">
+            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">{{ lang('Cancel') }}</button>
+            <button type="submit" class="btn btn-success btn-sm">{{ lang('Save') }}</button>
+          </div>
+        </div>
+      </form>
     </div>
   </div>
 </div>

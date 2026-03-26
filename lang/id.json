@@ -366,5 +366,10 @@
     "Total Generate" : "Total Menghasilkan",
     "Create Payroll" : "Buat Penggajian",
     "Duplicate" : "Duplikat",
-    "My Inbox" : "Kotak Masuk"
+    "My Inbox" : "Kotak Masuk",
+    "View Details" : "Lihat Detail",
+    "No Notifications" : "Tidak Ada Notifikasi",
+    "No employees eligible for promotion next month" : "Tidak ada pegawai yang memenuhi syarat untuk promosi bulan depan",
+    "Due date of promotion": "Tanggal jatuh tempo promosi",
+    "Employees Eligible to Promoted next Month": "Pegawai yang Memenuhi Syarat untuk Promosi bulan depan"
 }

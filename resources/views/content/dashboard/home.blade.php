@@ -519,20 +519,23 @@
       const positionUrl = "{{ config('api.ema') }}" + '/54a1ed72613fe023c6d66921ee66844f/0/0/0/1';
       const attendeeUrl = "{{ config('api.sipres') }}" + '/presents?include=user.mapping_employee_user.employee.employment_status_history,user.mapping_employee_user.employee.position_history.position,present_status&get_all=true';
       const performanceUrl = "{{ config('api.lkh') }}" + '/report-performance?month=' + month + '&year=' + year + '&include=create_by.mapping_employee_user.employee.position_history.position,create_by.mapping_employee_user.employee.employment_status_history.employment_status&get_all=true&sort=total_activities&order=desc';
+      const eligiblePromotionUrl = "{{ config('api.ema') }}" + '/af242c955b79a62d78df57ea84168e42/0/0/1';
 
       Promise.all([
         $.getJSON(employeeUrl),
         $.getJSON(statusUrl),
         $.getJSON(positionUrl),
         $.getJSON(attendeeUrl),
-        $.getJSON(performanceUrl)
+        $.getJSON(performanceUrl),
+        $.getJSON(eligiblePromotionUrl)
       ])
-      .then(([employees, statusHistory, positionHistory, attendeeData, performanceData]) => {
+      .then(([employees, statusHistory, positionHistory, attendeeData, performanceData, eligiblePromotionData]) => {
         const employeeData = employees.Data || [];
         const statusData = statusHistory.data || [];
         const positionData = positionHistory.data || [];
         const attendeeList = attendeeData.data || [];
         const performanceRecords = performanceData.data || [];
+        const eligiblePromotionList = eligiblePromotionData.data || [];
 
         // --- hitung summary
         const totalEmployee = employeeData.length;
@@ -682,6 +685,42 @@
           positionSummary[pos.worklocationname] = count;
         });
 
+        // -- pegawai eligible promosi bulan depan
+        let eligiblePromotionHtml = '';
+        
+        // Filter: naik jabatan tiap 2 tahun, tampilkan 1 bulan sebelum naik pangkat
+        const nextMonth = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+        const nextMonthEnd = new Date(now.getFullYear(), now.getMonth() + 2, 0);
+
+        const filteredPromotion = eligiblePromotionList.filter(e => {
+          if (!e.startdate) return false;
+          const start = new Date(e.startdate);
+          if (isNaN(start)) return false;
+
+          // Cek apakah ada kelipatan 2 tahun dari startdate yang jatuh di bulan depan
+          let checkDate = new Date(start);
+          while (checkDate <= nextMonthEnd) {
+            checkDate.setFullYear(checkDate.getFullYear() + 2);
+            if (checkDate >= nextMonth && checkDate <= nextMonthEnd) {
+              return true;
+            }
+          }
+          return false;
+        });
+
+        if (filteredPromotion.length > 0) {
+          eligiblePromotionHtml = '<ol class="list-group list-group-numbered mb-0">' + filteredPromotion.map(e => `
+            <li class="list-group-item border-0 px-0 py-2">
+              <span class="fw-semibold">${e.fullname} - <a href="`+ baseUrl + '/status-pegawai/kelola-status/detail-status-pegawai/' + e.employeeidentitynumber + `" target="_blank">{{ lang('View Details') }}</a></span>
+              <div>
+                <small class="text-muted">{{ lang('Due date of promotion') }} ${new Date(e.startdate).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</small>
+              </div>
+            </li>
+          `).join('') + '</ol>';
+        } else {
+          eligiblePromotionHtml = `<p class="text-muted mb-0">{{ lang('No employees eligible for promotion next month') }}</p>`;
+        }
+        
         // --- render HTML summary lebih dulu (agar canvas-nya ada)
         summaryBody.html(`
           <div class="row mb-4">
@@ -720,12 +759,24 @@
           </div>
           <div class="row mt-4">
             <div class="col-md-6">
-              <div class="card shadow-sm border-0">
+              <div class="card shadow-sm border-0 mb-3">
                 <div class="card-header">
                   <h6 class="mb-0 fw-bold">{{ lang('Employee Distribution by Position') }}</h6>
                 </div>
                 <div class="card-body">
                   <canvas id="unitPieChart" style="max-height: 500px; width: 100%;"></canvas>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-12 mb-3">
+                  <div class="card shadow-sm border-0 h-100">
+                    <div class="card-header bg-info">
+                      <h6 class="mb-0 fw-bold text-white">{{ lang('Employees Eligible to Promoted next Month') }}</h6>
+                    </div>
+                    <div class="card-body">
+                      ${eligiblePromotionHtml}
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
