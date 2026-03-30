@@ -194,6 +194,7 @@
         {
           "name": "Historical Data Approval",
           "slug": "employment-status.approval-history",
+          "permission": "ema.admin-employee-status-approval",
           "url": "/status-pegawai/persetujuan-riwayat"
         },
         {

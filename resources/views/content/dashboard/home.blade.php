@@ -723,6 +723,9 @@
                      - <a href="${baseUrl}/status-pegawai/kelola-status/detail-status-pegawai/${e.employeeidentitynumber}" target="_blank">
                       {{ lang('View Details') }}
                     </a>
+                    @else
+                     - <a href="${baseUrl}/status-pegawai/data-status-pegawai" target="_blank">
+                      {{ lang('View Profile') }}
                     @endif
                   </span>
                   <div>
