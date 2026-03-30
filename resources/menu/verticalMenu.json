@@ -124,11 +124,7 @@
       "name": "Tax",
       "icon": "menu-icon tf-icons fas fa-money-check",
       "slug": "tax",
-      "permission": [
-        "ema.admin-tax-configuration",
-        "ema.admin-tax-approval",
-        "ema.admin-tax-blast-slip"
-      ],
+      "permission": "ema.admin-tax-configuration",
       "submenu": [
         {
           "name": "Taxes",
