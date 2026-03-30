@@ -719,9 +719,11 @@
               return `
                 <li class="list-group-item border-0 px-0 py-2">
                   <span class="fw-semibold">${e.fullname} - 
-                    <a href="${baseUrl}/status-pegawai/kelola-status/detail-status-pegawai/${e.employeeidentitynumber}" target="_blank">
+                    {{ hasRole('EMA Admin') }}
+                     <a href="${baseUrl}/status-pegawai/kelola-status/detail-status-pegawai/${e.employeeidentitynumber}" target="_blank">
                       {{ lang('View Details') }}
                     </a>
+                    {{ endhasrole }}
                   </span>
                   <div>
                     <small class="text-muted">
