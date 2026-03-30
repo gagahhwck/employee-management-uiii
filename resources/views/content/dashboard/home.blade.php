@@ -718,12 +718,12 @@
               promotionDate.setFullYear(start.getFullYear() + 2);
               return `
                 <li class="list-group-item border-0 px-0 py-2">
-                  <span class="fw-semibold">${e.fullname} - 
-                    {{ hasRole('EMA Admin') }}
-                     <a href="${baseUrl}/status-pegawai/kelola-status/detail-status-pegawai/${e.employeeidentitynumber}" target="_blank">
+                  <span class="fw-semibold">${e.fullname}
+                    @if(hasRole('EMA Admin'))
+                     - <a href="${baseUrl}/status-pegawai/kelola-status/detail-status-pegawai/${e.employeeidentitynumber}" target="_blank">
                       {{ lang('View Details') }}
                     </a>
-                    {{ endhasrole }}
+                    @endif
                   </span>
                   <div>
                     <small class="text-muted">
