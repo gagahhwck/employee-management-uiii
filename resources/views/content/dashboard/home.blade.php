@@ -687,36 +687,56 @@
 
         // -- pegawai eligible promosi bulan depan
         let eligiblePromotionHtml = '';
-        
-        // Filter: naik jabatan tiap 2 tahun, tampilkan 1 bulan sebelum naik pangkat
+
+        // Filter: naik jabatan tiap 2 tahun, tampilkan 1 bulan sebelum naik pangkat    
         const nextMonth = new Date(now.getFullYear(), now.getMonth() + 1, 1);
         const nextMonthEnd = new Date(now.getFullYear(), now.getMonth() + 2, 0);
 
         const filteredPromotion = eligiblePromotionList.filter(e => {
-          if (!e.startdate) return false;
-          const start = new Date(e.startdate);
-          if (isNaN(start)) return false;
+          if (!e.startdate || e.startdate.trim() === '') return false;
 
-          // Cek apakah ada kelipatan 2 tahun dari startdate yang jatuh di bulan depan
-          let checkDate = new Date(start);
-          while (checkDate <= nextMonthEnd) {
-            checkDate.setFullYear(checkDate.getFullYear() + 2);
-            if (checkDate >= nextMonth && checkDate <= nextMonthEnd) {
-              return true;
-            }
-          }
-          return false;
+          const startDateOnly = e.startdate.split(' ')[0]; // "2022-06-27"
+          const start = new Date(startDateOnly + 'T00:00:00');
+          
+          if (isNaN(start.getTime())) return false;
+
+          // 2 taun setelah start date
+          const promotionDate = new Date(start);
+          promotionDate.setFullYear(start.getFullYear() + 2);
+          
+          const isOverdue = promotionDate < now && e.rankpromotion === 'Belum Eligible';
+          
+          console.log(`${e.fullname} overdue?`, isOverdue, 'rankpromotion:', e.rankpromotion);
+          return isOverdue;
         });
 
         if (filteredPromotion.length > 0) {
-          eligiblePromotionHtml = '<ol class="list-group list-group-numbered mb-0">' + filteredPromotion.map(e => `
-            <li class="list-group-item border-0 px-0 py-2">
-              <span class="fw-semibold">${e.fullname} - <a href="`+ baseUrl + '/status-pegawai/kelola-status/detail-status-pegawai/' + e.employeeidentitynumber + `" target="_blank">{{ lang('View Details') }}</a></span>
-              <div>
-                <small class="text-muted">{{ lang('Due date of promotion') }} ${new Date(e.startdate).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</small>
-              </div>
-            </li>
-          `).join('') + '</ol>';
+          eligiblePromotionHtml = '<ol class="list-group list-group-numbered mb-0">' + 
+            filteredPromotion.map(e => {
+              const start = new Date(e.startdate.replace(' ', 'T') + 'Z');
+              const promotionDate = new Date(start);
+              promotionDate.setFullYear(start.getFullYear() + 2);
+              return `
+                <li class="list-group-item border-0 px-0 py-2">
+                  <span class="fw-semibold">${e.fullname} - 
+                    <a href="${baseUrl}/status-pegawai/kelola-status/detail-status-pegawai/${e.employeeidentitynumber}" target="_blank">
+                      {{ lang('View Details') }}
+                    </a>
+                  </span>
+                  <div>
+                    <small class="text-muted">
+                      {{ lang('Due date of promotion') }} 
+                      ${promotionDate.toLocaleDateString('id-ID', { 
+                        day: 'numeric', 
+                        month: 'long', 
+                        year: 'numeric' 
+                      })}
+                    </small>
+                  </div>
+                </li>
+              `;
+            }).join('') + 
+          '</ol>';
         } else {
           eligiblePromotionHtml = `<p class="text-muted mb-0">{{ lang('No employees eligible for promotion next month') }}</p>`;
         }
@@ -773,7 +793,7 @@
                     <div class="card-header bg-info">
                       <h6 class="mb-0 fw-bold text-white">{{ lang('Employees Eligible to Promoted next Month') }}</h6>
                     </div>
-                    <div class="card-body">
+                    <div class="card-body" style="max-height: 300px; overflow-y: auto;">
                       ${eligiblePromotionHtml}
                     </div>
                   </div>

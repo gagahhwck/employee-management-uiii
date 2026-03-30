@@ -95,6 +95,8 @@
       const encoded = $(this).attr('data-classification');
       try {
         const classificationData = JSON.parse(decodeURIComponent(encoded));
+        console.log(classificationData);
+        
         const statusStartDate = toDateInputFormat(classificationData.startdate);
         const statusEndDate = toDateInputFormat(classificationData.enddate);
         $('#employmentStatusHistoryId').val(classificationData.employmentstatushistoryid);
@@ -164,6 +166,8 @@
         const inpassingData = JSON.parse(decodeURIComponent(encoded));
         const inpassingStartDate = toDateInputFormat(inpassingData.startdate);
         const inpassingEndDate = toDateInputFormat(inpassingData.enddate);
+        console.log(inpassingData);
+        
         $.ajax({
           url: "{{ config('api.ema') }}" + '/06142ac7337f51ef376672a4ffc45338/0/' + inpassingData.employmentrankid,
           type: 'GET',
@@ -183,6 +187,7 @@
         $('#employmentRankFunctionHistoryId').val(inpassingData.employmentrankfunctionhistoryid);
         $('#employeeNameRank').val(inpassingData.fullname);
         $('#employeeIdentityNumberRank').val(inpassingData.employeeidentifynumber);
+        $('#employeeIdentityNumberRankHidden').val(inpassingData.employeeidentitynumber);
         $('#inpassingRank').val(inpassingData.employmentrankname);
         $('#startDateRank').val(inpassingStartDate);
         $('#endDateRank').val(inpassingEndDate);
@@ -688,6 +693,8 @@
           success: function(res){
             hideLoading();
             EmployeeData = res.Data[0];
+            console.log(EmployeeData);
+            
             if (selector === '#classificationDetails') {
               $('#employeeName').val(EmployeeData.name);
               $('#employeeIdentifyNumber').val(EmployeeData.identify_number);
@@ -730,10 +737,19 @@
               $('#formModeAcademic').val('add');
               $('#employeeAcademicModal').modal('show');
             } else if (selector === '#functionalPositions') {
-              console.log('Add Functional Position button clicked');
+              $('#employeeNameFunctional').val(EmployeeData.name);
+              $('#employeeIdentityNumberFunctional').val(EmployeeData.employee_identity_number);
+              $('#employeeFunctionalPosition').val('').trigger('change');
+              $('#startDateFunctionalPosition').val('');
+              $('#endDateFunctionalPosition').val('');
+              $('#statusApprovalFunctional').val('');
+              $('#statusActiveFunctional').val('');
+              $('#formModeFunctional').val('add');
+              $('#employeeFunctionalModal').modal('show');
             } else if (selector === '#inpassingPromotions') {
               $('#employeeNameRank').val(EmployeeData.name);
-              $('#employeeIdentityNumberRank').val(EmployeeData.employee_identity_number);
+              $('#employeeIdentityNumberRank').val(EmployeeData.identify_number);
+              $('#employeeIdentityNumberRankHidden').val(EmployeeData.identifynumber);
               $('#employeeRank').val('').trigger('change');
               $('#startDateRank').val('');
               $('#endDateRank').val('');
@@ -790,7 +806,7 @@
         callback: (response) => response.data.map(function (item) {
           return {
             id: item.rankid,
-            text: item.rankname + ' (' + item.rankgroup + ')'
+            text: item.rankgroup + ' (' + item.rankname + ')'
           };
         })
       }));
@@ -913,20 +929,6 @@
     async function storeEmploymentStatus() {
       try {
         const empNumber = $('#employeeIdentityNumber').val();
-
-        // 1️⃣ Cek status aktif sebelumnya
-        const check = await $.get("{{ config('api.ema') }}" +  `/d07209edfe3cc7eff70dee0985469658/${empNumber}/0/1`); //GetEmploymentStatusHistory
-        if (check.data && check.data.length > 0) {
-          const currentActive = check.data[0];
-
-          // 2️⃣ Nonaktifkan status aktif sebelumnya
-          await $.post("{{ config('api.ema') }}" + '/54cf91b5670fd7c3e85332beff4bbcbc', { // UpdateEmploymentStatusHistoryNonActive
-            employmentstatushistoryid: currentActive.employmentstatushistoryid,
-            activestatus: 0,
-            enddate: new Date().toISOString().split('T')[0]
-          });
-        }
-
         // 3️⃣ Simpan data status kepegawaian baru
         const formData = new FormData(document.getElementById('formEmployeeStatus'));
         const resStatus = await $.ajax({
@@ -947,7 +949,7 @@
             approvalstatus: statusApproval,
             activestatus: activestatus,
             approvaldate: new Date().toISOString().split('T')[0],
-            approvalcomment: statusApproval == '1' ? 'APPROVED' : 'DECLINED',
+            approvalcomment: statusApproval == null ? '' : (statusApproval == '1' ? 'APPROVED' : 'DECLINED'),
           });
         }
 
@@ -1047,6 +1049,7 @@
             processData: false,
             contentType: false
           });
+          // Dokumen sudah terhubung, tidak perlu create link lagi
         } else {
           // Buat dokumen baru (wajib ada file)
           if (!newFile) {
@@ -1062,13 +1065,13 @@
             processData: false,
             contentType: false
           });
-        }
 
-        // Hubungkan dokumen ke status kepegawaian
-        await $.post("{{ config('api.ema') }}" + '/5c99d26b5320d28a5893593d34b244ee', { // CreateEmploymentStatusDocument
-          employmentstatushistoryid: empHistoryId,
-          docid: docRes.docid
-        });
+          // Hubungkan dokumen ke status kepegawaian (hanya untuk dokumen baru)
+          await $.post("{{ config('api.ema') }}" + '/5c99d26b5320d28a5893593d34b244ee', { // CreateEmploymentStatusDocument
+            employmentstatushistoryid: empHistoryId,
+            docid: docRes.docid
+          });
+        }
 
         // 5️⃣ Tutup modal & reload data
         hideLoading();
@@ -1086,18 +1089,6 @@
     async function storeEmploymentRank() {
       try {
         const empNRP = $('#employeeIdentityNumberRank').val();
-        // 1️⃣ Cek status aktif sebelumnya
-        const checkRank = await $.get("{{ config('api.ema') }}" +  '/1267c0a33266014b441ba9121a65a86d/' + empNRP); //GetEmploymentRankFunctionHistory
-        if (checkRank.data && checkRank.data.length > 0) {
-          const currentRankActive = checkRank.data[0];
-
-          // 2️⃣ Nonaktifkan status aktif sebelumnya
-          await $.post("{{ config('api.ema') }}" + '/8065cf193681a74f05a60847f1b9d195', { // UpdateEmploymentRankFunctionHistoryNonActive
-            employmentrankfunctionhistoryid: currentRankActive.employmentrankfunctionhistoryid,
-            activestatus: 0,
-            enddate: new Date().toISOString().split('T')[0]
-          });
-        }
 
         // 3️⃣ Simpan data status kepegawaian baru
         const formData = new FormData(document.getElementById('formEmployeeRank'));
@@ -1119,7 +1110,7 @@
             approvalstatus: statusApprovalRank,
             activestatus: activestatusRank,
             approvaldate: new Date().toISOString().split('T')[0],
-            approvalcomment: statusApprovalRank == '1' ? 'APPROVED' : 'DECLINED',
+            approvalcomment: statusApprovalRank == null ? '' : (statusApprovalRank == '1' ? 'APPROVED' : 'DECLINED'),
           });
         }
 
@@ -1163,19 +1154,6 @@
 
     async function storeEmploymentAcademic() {
       try {
-        // 1️⃣ Cek status aktif sebelumnya
-        const check = await $.get("{{ config('api.ema') }}" +  `/97e741e5c02ee4098ed4cf5c5cabbd01/`+ employeeIdentity + `/0/1`); //GetEmploymentFunctionHistory
-          if (check.data && check.data.length > 0) {
-            const currentActiveFunction = check.data[0];
-
-            // 2️⃣ Nonaktifkan status aktif sebelumnya
-            await $.post("{{ config('api.ema') }}" + '/a4244dfbf43b04a5558f50d561a6792d', { // UpdateEmploymentStatusHistoryNonActive
-              employmentfunctionhistoryid: currentActiveFunction.employmentfunctionhistoryid,
-              activestatus: 0,
-              enddate: new Date().toISOString().split('T')[0]
-            });
-          }
-
         // 3️⃣ Simpan data status kepegawaian baru
         const formData = new FormData(document.getElementById('formEmployeeAcademic'));
         const resAcademic = await $.ajax({
@@ -1184,15 +1162,6 @@
           data: formData,
           processData: false,
           contentType: false
-        });
-
-        // 4️⃣ Update approval dan active status jika ada perubahan
-        await $.post("{{ config('api.ema') }}" + '/aa33ab4b1cf41ccf5a366b33026e8536', {  // UpdateEmploymentRankFunctionHistoryApproval
-          employmentrankfunctionhistoryid: resAcademic.employmentfunctionhistoryid,
-          approvalstatus: 1,
-          activestatus: 1,
-          approvaldate: new Date().toISOString().split('T')[0],
-          approvalcomment: 'APPROVED',
         });
 
         hideLoading();
@@ -1228,7 +1197,7 @@
           approvalstatus: statusApprovalAcademicPosition,
           activestatus: activestatusAcademicPosition,
           approvaldate: new Date().toISOString().split('T')[0],
-          approvalcomment: statusApprovalAcademicPosition == '1' ? 'APPROVED' : 'DECLINED',
+          approvalcomment: statusApprovalAcademicPosition == null ? '' : (statusApprovalAcademicPosition == '1' ? 'APPROVED' : 'DECLINED'),
         });
 
         hideLoading();

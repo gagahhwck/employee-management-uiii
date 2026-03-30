@@ -302,7 +302,8 @@
                 </div>
                 <div class="col-md-6">
                   <label class="form-label">{{ lang('NRP') }} <span class="text-danger">*</span></label>
-                  <input type="text" class="form-control" name="employeeidentitynumber" id="employeeIdentityNumberRank" readonly/>
+                  <input type="text" class="form-control" id="employeeIdentityNumberRank" readonly/>
+                  <input type="hidden" name="employeeidentitynumber" id="employeeIdentityNumberRankHidden">
                 </div>
               </div>
               <div class="mb-3">
