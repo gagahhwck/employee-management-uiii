@@ -81,8 +81,6 @@
         success: function(response) {
           hideLoading();
           const employees = response.Data;
-          console.log(employees);
-          
           if (!dt_basic) {
             // inisialisasi DataTable pertama kali
             dt_basic = $('.datatables-basic').DataTable({
@@ -158,6 +156,7 @@
                 {
                   // Actions
                   targets: 6,
+                  width: '80px',
                   orderable: false,
                   searchable: false,
                   render: function (data, type, full) {

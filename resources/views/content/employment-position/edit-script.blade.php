@@ -60,7 +60,8 @@
     showLoading();
     // ============== FETCH EMPLOYEE DATA ===============
     fetchOrgVerId().then(id => {
-      $.get("{{ config('api.ema') }}" + '/1353810d1a39470bf97548c0999801d0/' + userid, function(response){ // GetEmployeeActive
+      console.log('Employee Data:', userid);
+      $.get("{{ config('api.ema') }}" + '/1353810d1a39470bf97548c0999801d0/0/' + userid, function(response){ // GetEmployeeActive
         const employee = response.data[0];
         $('.btn-disabled[data-type="homebase"]').attr('data-positionhistoryid', employee.positionhistoryid || '');
         $('#employee').val(employee.fullname);

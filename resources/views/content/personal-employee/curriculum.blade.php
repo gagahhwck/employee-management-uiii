@@ -32,8 +32,9 @@
 
 @section('page-script')
 <script>
-  document.getElementById('print-cv').addEventListener('click', function() {
-    alert('Print Under Development');
+  $(document).ready(function() {
+    console.log('hallo world');
+    
   });
 </script>
 @endsection
@@ -61,7 +62,7 @@
     <div>
       <div class="input-group">
         <a href="{{ route('employee-data.personal') }}" class="btn btn-info" data-bs-toggle="tooltip" title="{{ lang('Detail') }}"><i class="fa-solid fa-circle-info"></i></a>
-        <a href="{{ route('data-pribadi-pegawai.edit', $personal->identity_card_number) }}" class="btn btn-warning" data-bs-toggle="tooltip" title="{{ lang('Edit') }}"><i class="fa-solid fa-gear"></i></a>
+        <a href="{{ route('data-pribadi-pegawai.edit', $personal->employee_identity_number) }}" class="btn btn-warning" data-bs-toggle="tooltip" title="{{ lang('Edit') }}"><i class="fa-solid fa-gear"></i></a>
         <button class="btn btn-secondary" id="print-cv" data-bs-toggle="tooltip" title="{{ lang('Print') }}"><i class="fa-solid fa-print"></i></button>
       </div>
     </div>
@@ -73,19 +74,18 @@
           <div class="mb-3">
             <img src="{{ $personal->photo_url }}" alt="photo profile" style="max-width: 100%; height: auto;">
           </div>
-          {{-- About Me --}}
           <div class="text-white">
             <h5 class="text-center border-bottom border-2 border-white text-white p-1" style="text-transform:uppercase">{{ lang('About Me') }}</h5>
             <div>
               <p style="text-align: justify;"></p>
             </div>
             <div>
-              {!! $personal->gender->gender == 'MALE' ? '<i class="me-2 fa-solid fa-mars"></i>' : '<i class="me-2 fa-solid fa-venus"></i>' !!}
-              <span>{{ $personal->gender->gender }}</span>
+              {!! $personal->gender == 'MALE' ? '<i class="me-2 fa-solid fa-mars"></i>' : '<i class="me-2 fa-solid fa-venus"></i>' !!}
+              <span>{{ $personal->gender }}</span>
             </div>
             <div>
               <i class="me-2 fa-solid fa-location-dot"></i>
-              <span>{{ $personal->birth_place.', '.date('d F Y', strtotime($personal->birth_date)) }}</span>
+              <span>{{ $personal->birthplace.', '.date('d F Y', strtotime($personal->birthdate)) }}</span>
             </div>
             <div>
               <i class="me-2 fa-solid fa-cake-candles"></i>
@@ -93,20 +93,26 @@
             </div>
             <div class="mb-3">
               <i class="me-2 fa-solid fa-map-location-dot"></i>
-              <span>{{ $personal->address->address.' '.$personal->address->city_region->detail_name.' '.$personal->address->postal_code }}</span>
+              <span>{{ $address->address.' '.$address->city_region_name.' '.$address->postal_code }}</span>
             </div>
             <div class="mb-3">
               <p class="mb-0">{{ lang('Nationality') }} :</p>
               <div class="d-flex">
-                <span class="badge bg-white text-dark">{{ $personal->mapping_nationality[0]->nationality->nationality }}</span>
+                @forelse ($nationalities->Data as $nationality)
+                  <span class="badge bg-white text-dark">{{ $nationality->nationality_name }}</span>
+                @empty
+                  <span class="badge bg-white text-dark">-</span>
+                @endforelse
               </div>
             </div>
             <div class="mb-3">
               <p class="mb-0">{{ lang('Ethnic') }} :</p>
               <div class="d-flex">
-                @foreach ($ethnics as $ethnic)
-                <span class="badge bg-white text-dark">{{ $ethnic->ethnic_name }}</span>
-                @endforeach
+                @forelse ($ethnics->Data as $ethnic)
+                  <span class="badge bg-white text-dark">{{ $ethnic->ethnic_name }}</span>
+                @empty
+                  <span class="badge bg-white text-dark">-</span>
+                @endforelse
               </div>
             </div>
           </div>
