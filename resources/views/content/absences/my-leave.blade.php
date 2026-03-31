@@ -132,10 +132,8 @@
                         <button class="btn btn-outline-secondary" type="submit">
                             <i class="fas fa-search"></i>
                         </button>
-                        @permission('ema.personal-leave-create')
                         <a href="{{ route('attendance.create') }}" class="btn btn-primary" data-bs-toggle="tooltip"
                             title="Add New Absent" style="z-index: 0;"><i class="fas fa-plus"></i></a>
-                        @endpermission
                     </div>
                 </form>
             </div>

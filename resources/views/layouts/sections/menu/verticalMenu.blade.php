@@ -29,7 +29,7 @@
 
     <div class="menu-inner-shadow"></div>
 
-    <div class="container-fluid profile-container text-center mt-3 pb-1">
+    <div class="container-fluid profile-container text-center mt-3 pb-4">
             @php
                 $fullname = session('user')->mapping_employee_user->employee->fullname ?? '-';
                 $initial = $fullname && $fullname !== '-' ? collect(explode(' ', $fullname))->map(fn($w) => mb_substr($w,0,1))->join('') : '?';
