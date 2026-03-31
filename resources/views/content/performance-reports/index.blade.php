@@ -211,6 +211,7 @@
 
             $('#add-performance').click(function(){
                 $('#performanceModal .modal-title').text('Add Performance Report');
+                $('.action-buttons').removeClass('d-none'); // tampilkan tombol edit/hapus di mode tambah
                 $('#performanceModal').modal('show');
             });
 
@@ -294,6 +295,7 @@
                 $('#activityTableBody').empty();
                 $('#activityLists').addClass('d-none');
                 $('#performanceReportDate').val('').prop('readonly', false);
+                $('.action-buttons').removeClass('d-none'); // tampilkan tombol edit/hapus di mode edit
                 $.ajax({
                     url: `{{ config('api.lkh') }}` + '/performance-reports/' + reportId,
                     type: 'GET',
