@@ -67,12 +67,13 @@
       $('#loadingOverlay').fadeOut(200);
     }
 
+    const isAdmin = {{ hasRole('EMA Admin') ? 'true' : 'false' }};
     const urlParams = new URLSearchParams(window.location.search);
     const initialTab = urlParams.get('tab');
 
     if (initialTab === 'employees') {
         loadEmployees();
-    } else if (initialTab === 'calendar' || initialTab === null) {
+    } else if (initialTab === 'calendar' || (initialTab === null && !isAdmin)) {
         loadCalendar();
     }
 
@@ -93,8 +94,8 @@
         }
     });
 
-    const currentTab = new URL(window.location.href).searchParams.get('tab') || 'summary';
-    if (currentTab === 'summary') {
+    const currentTab = new URL(window.location.href).searchParams.get('tab') || (isAdmin ? 'summary' : 'calendar');
+    if (currentTab === 'summary' && isAdmin) {
         loadSummary();
     }
 
@@ -1039,20 +1040,20 @@
 <div class="nav-align-top">
   <ul class="nav nav-pills mb-3" role="tablist">
     <li class="nav-item m-1">
-      <button type="button" class="btn btn-tab btn-dark-primary {{ request('tab') == 'summary' || request('tab') == '' ? 'active' : '' }}" data-tab="summary" role="tab" data-bs-toggle="tab" data-bs-target="#uiii-summary" aria-controls="uiii-summary" aria-selected="false" {{ !hasRole('EMA Admin') ? 'disabled' : '' }}>{{ lang('Summary') }}</button>
+      <button type="button" class="btn btn-tab btn-dark-primary {{ hasRole('EMA Admin') && (request('tab') == 'summary' || request('tab') == '') ? 'active' : '' }}" data-tab="summary" role="tab" data-bs-toggle="tab" data-bs-target="#uiii-summary" aria-controls="uiii-summary" aria-selected="false" {{ !hasRole('EMA Admin') ? 'disabled' : '' }}>{{ lang('Summary') }}</button>
     </li>
     <li class="nav-item m-1">
       <button type="button" class="btn btn-tab btn-dark-primary {{ request('tab') == 'attendance' ? 'active' : '' }}" data-tab="attendance" role="tab" data-bs-toggle="tab" data-bs-target="#attendance" aria-controls="attendance" aria-selected="false" {{ !hasRole('EMA Admin') ? 'disabled' : '' }}>{{ lang('Attendance') }}</button>
     </li>
     <li class="nav-item m-1">
-      <button type="button" class="btn btn-tab btn-dark-primary {{ request('tab') == 'calendar' ? 'active' : '' }}" data-tab="calendar" role="tab" data-bs-toggle="tab" data-bs-target="#uiii-calendar" aria-controls="uiii-calendar" aria-selected="false">UIII {{ lang('Calendar') }}</button>
+      <button type="button" class="btn btn-tab btn-dark-primary {{ request('tab') == 'calendar' || (!hasRole('EMA Admin') && request('tab') == '') ? 'active' : '' }}" data-tab="calendar" role="tab" data-bs-toggle="tab" data-bs-target="#uiii-calendar" aria-controls="uiii-calendar" aria-selected="false">UIII {{ lang('Calendar') }}</button>
     </li>
     <li class="nav-item m-1">
       <button type="button" class="btn btn-tab btn-dark-primary {{ request('tab') == 'employees' ? 'active' : '' }}" data-tab="employees" role="tab" data-bs-toggle="tab" data-bs-target="#employees" aria-controls="employees" aria-selected="false">{{ lang('Employees') }}</button>
     </li>
   </ul>
   <div class="tab-content p-0 rounded shadow-none" style="border-radius: 10px !important;">
-    <div class="tab-pane fade {{ request('tab') == 'summary' || request('tab') == '' ? 'show active' : '' }}" id="uiii-summary" role="tabpanel">
+    <div class="tab-pane fade {{ hasRole('EMA Admin') && (request('tab') == 'summary' || request('tab') == '') ? 'show active' : '' }}" id="uiii-summary" role="tabpanel">
       <div class="card">
         <div class="card-header">
           <h5 class="card-title">{{ lang('Summary') }}</h5>
@@ -1061,7 +1062,7 @@
         </div>
       </div>
     </div>
-    <div class="tab-pane fade {{ request('tab') == 'calendar' ? 'show active' : '' }}" id="uiii-calendar" role="tabpanel">
+    <div class="tab-pane fade {{ request('tab') == 'calendar' || (!hasRole('EMA Admin') && request('tab') == '') ? 'show active' : '' }}" id="uiii-calendar" role="tabpanel">
       <div class="card">
         <div class="card-header">
           <h5 class="card-title">UIII {{ lang('Calendar') }}</h5>
