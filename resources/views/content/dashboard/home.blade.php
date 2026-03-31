@@ -804,24 +804,14 @@
               </div>
             </div>
             <div class="col-md-6">
-              <div class="row mt-4">
-                <div class="col-md-6 mb-3">
+              <div class="row">
+                <div class="col-md-12 mb-3">
                   <div class="card shadow-sm border-0 h-100">
                     <div class="card-header bg-success">
                       <h6 class="mb-0 fw-bold text-white">{{ lang('New Employees This Month') }} (${now.toLocaleString('default', { month: 'long' })} ${currentYear})</h6>
                     </div>
                     <div class="card-body">
                       ${newList}
-                    </div>
-                  </div>
-                </div>
-                <div class="col-md-6 mb-3">
-                  <div class="card shadow-sm border-0 h-100">
-                    <div class="card-header bg-info">
-                      <h6 class="mb-0 fw-bold text-white">{{ lang('Longest Tenured Employees') }}</h6>
-                    </div>
-                    <div class="card-body">
-                      ${oldestInfo}
                     </div>
                   </div>
                 </div>
@@ -916,47 +906,6 @@
             }
           }
         });
-
-        // $('#performanceTable').DataTable({
-        //   data: topFivePerformance,
-        //   destroy: true,
-        //   columns: [
-        //     { data: null }, // No
-        //     { data: 'nrp' },
-        //     { data: 'name' },
-        //     { data: 'position' },
-        //     { data: 'total' },
-        //     { data: 'id'}
-        //   ],
-        //   columnDefs: [
-        //     {
-        //       targets: 0,
-        //       render: function (data, type, full, meta) {
-        //         return meta.row + 1;
-        //       }
-        //     },
-        //     {
-        //       targets: 5,
-        //       render: function (data, type, full) {
-        //         const url = "{{ config('app.url') }}" + '/performance/' + data;
-        //         return `<button class="btn detail-activities" data-id="${data}"><i class="text-info fa-solid fa-info-circle"></i></button>`;
-        //       }
-        //     }
-        //   ],
-        //   order: [[4, 'desc']],
-        //   paging: false,
-        //   searching: false,
-        //   info: false,
-        //   autoWidth: false,
-        //   responsive: true
-        // });
-
-        $('.detail-activities').on('click', function () {
-          const performanceId = $(this).data('id');
-          console.log('Clicked performance ID:', performanceId);
-
-        });
-
 
         hideLoading();
         summaryLoaded = true;
@@ -1056,7 +1005,7 @@
     <div class="tab-pane fade {{ hasRole('EMA Admin') && (request('tab') == 'summary' || request('tab') == '') ? 'show active' : '' }}" id="uiii-summary" role="tabpanel">
       <div class="card">
         <div class="card-header">
-          <h5 class="card-title">{{ lang('Summary') }}</h5>
+          <h5 class="card-title mb-0">{{ lang('Summary') }}</h5>
         </div>
         <div class="card-body">
         </div>
