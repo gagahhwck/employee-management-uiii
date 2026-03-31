@@ -26,7 +26,7 @@
         <!-- ! Not required for layout-without-menu -->
         @if (!isset($navbarHideToggle))
             <div
-                class="layout-menu-toggle navbar-nav align-items-xl-center me-3 me-xl-0{{ isset($menuHorizontal) ? ' d-xl-none ' : '' }} {{ isset($contentNavbar) ? ' d-xl-none ' : '' }}">
+                class="layout-menu-toggle navbar-nav align-items-xl-center me-3 me-xl-0{{ isset($menuHorizontal) ? ' d-xl-none ' : '' }}">
                 <a class="nav-item nav-link px-0 me-xl-4 text-white" href="javascript:void(0)">
                     <i class="bx bx-menu bx-sm"></i>
                 </a>

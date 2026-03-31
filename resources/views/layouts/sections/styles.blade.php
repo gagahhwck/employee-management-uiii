@@ -219,6 +219,77 @@
     .text-maritime {
       color: #003B5C !important;
     }
+
+    /* Sidebar collapse/expand transitions */
+    .layout-menu {
+      transition: width 0.3s ease, transform 0.3s ease;
+    }
+
+    .profile-container {
+      transition: all 0.3s ease;
+      overflow: hidden;
+    }
+
+    .profile-avatar-wrapper {
+      transition: width 0.3s ease, height 0.3s ease;
+    }
+
+    .profile-text {
+      transition: opacity 0.2s ease, max-height 0.3s ease;
+      overflow: hidden;
+    }
+
+    /* Collapsed state: hide profile text, shrink avatar */
+    .layout-menu-collapsed:not(.layout-menu-hover):not(.layout-menu-expanded) .profile-container {
+      padding: 0 !important;
+      margin-top: 0.5rem !important;
+    }
+
+    .layout-menu-collapsed:not(.layout-menu-hover):not(.layout-menu-expanded) .profile-avatar-wrapper {
+      width: 32px !important;
+      height: 32px !important;
+    }
+
+    .layout-menu-collapsed:not(.layout-menu-hover):not(.layout-menu-expanded) .profile-avatar-wrapper .profile-img {
+      width: 32px !important;
+      height: 32px !important;
+    }
+
+    .layout-menu-collapsed:not(.layout-menu-hover):not(.layout-menu-expanded) .profile-avatar-wrapper .avatar-fallback {
+      font-size: 0.75em !important;
+    }
+
+    .layout-menu-collapsed:not(.layout-menu-hover):not(.layout-menu-expanded) .profile-text {
+      opacity: 0;
+      max-height: 0;
+      margin: 0 !important;
+      padding: 0 !important;
+      font-size: 0;
+    }
+
+    /* Toggle icon visibility on dark bg */
+    .layout-menu-toggle {
+      color: #fff !important;
+    }
+
+    .layout-menu-toggle .menu-toggle-icon {
+      color: #fff !important;
+    }
+
+    /* Logo switch on collapse */
+    .logo-full {
+      display: inline-block !important;
+    }
+    .logo-mini {
+      display: none !important;
+    }
+
+    .layout-menu-collapsed:not(.layout-menu-hover):not(.layout-menu-expanded) .logo-full {
+      display: none !important;
+    }
+    .layout-menu-collapsed:not(.layout-menu-hover):not(.layout-menu-expanded) .logo-mini {
+      display: inline-block !important;
+    }
 </style>
 <!-- Vendor Styles -->
 @yield('vendor-style')

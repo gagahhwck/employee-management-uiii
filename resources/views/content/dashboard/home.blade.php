@@ -688,7 +688,7 @@
         // -- pegawai eligible promosi bulan depan
         let eligiblePromotionHtml = '';
 
-        // Filter: naik jabatan tiap 2 tahun, tampilkan 1 bulan sebelum naik pangkat    
+        // Filter: naik jabatan tiap 4 tahun, tampilkan 1 bulan sebelum naik pangkat    
         const nextMonth = new Date(now.getFullYear(), now.getMonth() + 1, 1);
         const nextMonthEnd = new Date(now.getFullYear(), now.getMonth() + 2, 0);
 
@@ -700,9 +700,9 @@
           
           if (isNaN(start.getTime())) return false;
 
-          // 2 taun setelah start date
+          // 4 tahun setelah start date
           const promotionDate = new Date(start);
-          promotionDate.setFullYear(start.getFullYear() + 2);
+          promotionDate.setFullYear(start.getFullYear() + 4);
           
           const isOverdue = promotionDate < now && e.rankpromotion === 'Belum Eligible';
           
@@ -715,7 +715,7 @@
             filteredPromotion.map(e => {
               const start = new Date(e.startdate.replace(' ', 'T') + 'Z');
               const promotionDate = new Date(start);
-              promotionDate.setFullYear(start.getFullYear() + 2);
+              promotionDate.setFullYear(start.getFullYear() + 4);
               return `
                 <li class="list-group-item border-0 px-0 py-2">
                   <span class="fw-semibold">${e.fullname}

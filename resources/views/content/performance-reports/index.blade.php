@@ -163,8 +163,9 @@
                         orderable: false,
                         searchable: false,
                         render: function(data, type, row) {
-                            return `${row.status != "0" ? '<a class="mb-1 btn pe-1" title="Display PDF" data-bs-toggle="tooltip" data-fancybox="pdf" href="' + row.file_pdf + '"><i class="text-info fas fa-file-pdf"></i></a>' : ''}` +
-                            `${row.status != "0" ? '<button class="mb-1 btn edit-performance" title="Edit" data-bs-toggle="tooltip" data-id="' + row.id + '"><i class="text-primary fas fa-edit"></i></button>' : ''}` +
+                            return `${row.status == "2" ? '<a class="mb-1 btn pe-1" title="Display PDF" data-bs-toggle="tooltip" data-fancybox="pdf" href="' + row.file_pdf + '"><i class="text-info fas fa-file-pdf"></i></a>' : ''}` +
+                            `<button class="mb-1 btn show-performance" title="Show" data-bs-toggle="tooltip" data-id="` + row.id + `"><i class="text-info fas fa-eye"></i></button>` +
+                            `${row.status == "0" ? '<button class="mb-1 btn edit-performance" title="Edit" data-bs-toggle="tooltip" data-id="' + row.id + '"><i class="text-primary fas fa-edit"></i></button>' : ''}` +
                             `${row.status == "0" ? '<a href="#" class="mb-1 btn remove" title="Delete" data-bs-toggle="tooltip" data-url=' + '{{ config('api.lkh') }}/performance-reports/' + row.id + '><i class="text-danger fas fa-trash"></i></a>' : ''}`;
                         }
                     }
@@ -332,6 +333,53 @@
                             $('#performanceModal .modal-title').text('Edit Performance Report');
                             $('#performanceModal').modal('show');
                             updateSubmitButton();
+                        }
+                    }
+                });
+            });
+
+            $(document).on('click', '.show-performance', function() {
+                const reportId = $(this).data('id');
+                // Reset state sebelum load data baru
+                currentPerformanceId = null;
+                inlineRowCounter = 0;
+                $('#activityTableBody').empty();
+                $('#activityLists').addClass('d-none');
+                $('#performanceReportDate').val('').prop('readonly', false);
+                $('.action-buttons').addClass('d-none'); // sembunyikan tombol edit/hapus di mode show
+                $.ajax({
+                    url: `{{ config('api.lkh') }}` + '/performance-reports/' + reportId,
+                    type: 'GET',
+                    success: function(response) {
+                        if (response.success === true) {
+                            const report = response.data;
+                            currentPerformanceId = report.id;
+                            $('#performanceReportDate').val(report.date).prop('readonly', true);
+                            $('#activityLists').removeClass('d-none');
+
+                            if (Array.isArray(report.activities)) {
+                                inlineRowCounter = 0;
+                                report.activities.forEach(activity => {
+                                    inlineRowCounter++;
+                                    const rowId = 'inlineRow' + inlineRowCounter;
+                                    $('#activityTableBody').prepend(`
+                                        <tr id="${rowId}" data-saved="true" data-activity-id="${activity.id}">
+                                            <td class="text-center align-middle inline-row-num">${inlineRowCounter}</td>
+                                            <td><input type="text" class="form-control form-control-sm activity-input" value="${activity.activity}" readonly></td>
+                                            <td><input type="text" class="form-control form-control-sm volume-input" value="${activity.volume ?? ''}" readonly></td>
+                                            <td>
+                                                ${activity.attachment_url ? `<a href="${activity.attachment_url}" class="btn btn-sm btn-outline-secondary" data-fancybox>View</a>` : '<span class="text-muted">No file</span>'}
+                                            </td>
+                                            <td class="text-center align-middle file-size-cell" data-file-size="${activity.file_size ?? 0}">
+                                                ${activity.file_size ? (parseInt(activity.file_size)/1024).toFixed(2) + ' KB' : '-'}
+                                            </td>
+                                            <td><textarea class="form-control form-control-sm description-input" rows="2" readonly>${activity.description ?? ''}</textarea></td>
+                                        </tr>
+                                    `);
+                                });
+                            }
+                            $('#performanceModal .modal-title').text('Show Performance Report');
+                            $('#performanceModal').modal('show');
                         }
                     }
                 });
@@ -747,7 +795,7 @@
                                 <th style="width:200px">{{ lang('Attachment') }}</th>
                                 <th style="width:100px" class="text-center">File Size</th>
                                 <th>{{ lang('Description') }}</th>
-                                <th class="text-center" style="width:120px">
+                                <th class="text-center action-buttons" style="width:120px">
                                     <button type="button" class="btn btn-sm btn-primary" id="btnAddInlineActivityRow">
                                         <i class="fas fa-plus"></i> {{ lang('Add') }}
                                     </button>
