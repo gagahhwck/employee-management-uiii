@@ -24,6 +24,8 @@
     // RENDER FUNCTIONS
     // ==========================
     function renderEmployee(p) {
+      console.log(p);
+      
       let $output;
       if (p.photo_url) {
         $output = `<img src="${p.photo_url}" alt="Avatar" class="profile-pic">`;
@@ -53,7 +55,27 @@
           : '-'
       );
       $('.employee-status-name').text(p.employee_status ?? '-');
-      $('.employment-period').text(p.lamakerja ?? '-');
+      if (p.work_start_date) {
+        const start = new Date(p.work_start_date);
+        const now = new Date();
+        let years = now.getFullYear() - start.getFullYear();
+        let months = now.getMonth() - start.getMonth();
+        let days = now.getDate() - start.getDate();
+        if (days < 0) {
+          months--;
+          days += new Date(now.getFullYear(), now.getMonth(), 0).getDate();
+        }
+        if (months < 0) {
+          years--;
+          months += 12;
+        }
+        const period = '{{ session("locale") }}' === 'id'
+          ? `${years} TAHUN ${months} BULAN ${days} HARI`
+          : `${years} YEAR ${months} MONTH ${days} DAY`;
+        $('.employment-period').text('{{ lang("PERIOD OF EMPLOYMENT") }} ' + period);
+      } else {
+        $('.employment-period').text('-');
+      }
       $('.employee-age').text(p.age ? p.age + ` {{ lang('Years') }}` : '-');
       $('.employee-education').text(
         p.education_history

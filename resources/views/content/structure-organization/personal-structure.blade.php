@@ -405,7 +405,7 @@
     }
   }
 
-
+  // info pegawai
   function renderEmployee(e){
     let $output;
     if (e.photo_url) {
@@ -429,12 +429,33 @@
     $('.employee-number').text(e.identify_number ?? '-');
     $('.employee-position').text(e.positionname ?? '-');
     $('.employee-delegation').text(
-        e.position_delegation_history
-          ? `${e.position_delegation_history.position_type.abbreviation} - ${e.position_delegation_history.position.detail_name}`
-          : '-'
-      );
-      $('.employee-status-name').text(e.employee_status ?? '-');
-      $('.employment-period').text(e.lamakerja ?? '-');
+      e.position_delegation_history
+        ? `${e.position_delegation_history.position_type.abbreviation} - ${e.position_delegation_history.position.detail_name}`
+        : '-'
+    );
+    $('#work-location-structure-link').attr('href', '{{ route("organizational-structure.employee-chart") }}');
+    $('.employee-status-name').text(e.employee_status ?? '-');
+    if (e.work_start_date) {
+        const start = new Date(e.work_start_date);
+        const now = new Date();
+        let years = now.getFullYear() - start.getFullYear();
+        let months = now.getMonth() - start.getMonth();
+        let days = now.getDate() - start.getDate();
+        if (days < 0) {
+          months--;
+          days += new Date(now.getFullYear(), now.getMonth(), 0).getDate();
+        }
+        if (months < 0) {
+          years--;
+          months += 12;
+        }
+        const period = '{{ session("locale") }}' === 'id'
+          ? `${years} TAHUN ${months} BULAN ${days} HARI`
+          : `${years} YEAR ${months} MONTH ${days} DAY`;
+        $('.employment-period').text('{{ lang("PERIOD OF EMPLOYMENT") }} ' + period);
+      } else {
+        $('.employment-period').text('-');
+      }
   }
 
   function renderPositionHistory(p){
@@ -603,7 +624,7 @@
         <h5>{{ lang('Chart Organization Structure') }}</h5>
       </div>
       <div class="card-body">
-        <a class="btn btn-sm btn-primary mt-3" href="#">{{ lang('View Chart') }}</a>
+        <a class="btn btn-sm btn-primary mt-3" id="work-location-structure-link" href="">{{ lang('View Chart') }}</a>
       </div>
     </div>
     <div>

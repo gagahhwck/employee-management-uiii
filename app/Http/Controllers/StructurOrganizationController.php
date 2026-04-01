@@ -150,4 +150,11 @@ class StructurOrganizationController extends Controller
       // $sotk = json_decode(http_request('get', config('api.ema') . '/positions/structure-organization', request()->all()))->data;
       return view('content.structure-organization.detail-structure');
     }
+
+    public function worklocation_structure()
+    {
+      $work_location_id = session('user')->mapping_employee_user->employee->position_history->position->work_location_id;
+      $work_location_id = $work_location_id ?? null;
+      return view('content.structure-organization.work-location-structure', compact('work_location_id'));
+    }
 }

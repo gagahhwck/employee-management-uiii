@@ -170,9 +170,15 @@
                           '<i class="bx bx-dots-vertical-rounded"></i>' +
                         '</a>' +
                         '<ul class="dropdown-menu dropdown-menu-end m-0">' +
-                          '<li><a href="' + detail + '" class="dropdown-item">Details</a></li>' +
-                          '<li><a href="' + cv + '" class="dropdown-item">CV</a></li>' +
+                          '@if(hasPermission("ema.admin-employee-show"))'+
+                          '<li><a href="' + detail + '" class="dropdown-item">Details</a></li>' + 
+                          '@endif' +
+                          '@if (hasPermission("ema.admin-employee-cv"))' +
+                          '<li><a href="' + cv + '" class="dropdown-item">CV</a></li>' +                            
+                          '@endif' +
+                          '@if (hasPermission("ema.admin-employee-edit"))'+                            
                           '<li><a href="' + url + '" class="dropdown-item">Edit</a></li>' +
+                          '@endif' +
                         '</ul>' +
                       '</div>'
                     );
