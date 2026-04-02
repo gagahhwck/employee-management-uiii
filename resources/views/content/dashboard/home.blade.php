@@ -516,7 +516,6 @@
       const month = today.getMonth() + 1;
       const year = today.getFullYear();
       const employeeUrl = "{{ config('api.ema') }}" + '/77a5b48a29591d1639eb4d02ed7fc07b';
-      const statusUrl   = "{{ config('api.ema') }}" + '/d07209edfe3cc7eff70dee0985469658';
       const positionUrl = "{{ config('api.ema') }}" + '/54a1ed72613fe023c6d66921ee66844f/0/0/0/1';
       const attendeeUrl = "{{ config('api.sipres') }}" + '/presents?include=user.mapping_employee_user.employee.employment_status_history,user.mapping_employee_user.employee.position_history.position,present_status&get_all=true';
       const performanceUrl = "{{ config('api.lkh') }}" + '/report-performance?month=' + month + '&year=' + year + '&include=create_by.mapping_employee_user.employee.position_history.position,create_by.mapping_employee_user.employee.employment_status_history.employment_status&get_all=true&sort=total_activities&order=desc';
@@ -524,15 +523,13 @@
 
       Promise.all([
         $.getJSON(employeeUrl),
-        $.getJSON(statusUrl),
         $.getJSON(positionUrl),
         $.getJSON(attendeeUrl),
         $.getJSON(performanceUrl),
         $.getJSON(eligiblePromotionUrl)
       ])
-      .then(([employees, statusHistory, positionHistory, attendeeData, performanceData, eligiblePromotionData]) => {
+      .then(([employees, positionHistory, attendeeData, performanceData, eligiblePromotionData]) => {
         const employeeData = employees.Data || [];
-        const statusData = statusHistory.data || [];
         const positionData = positionHistory.data || [];
         const attendeeList = attendeeData.data || [];
         const performanceRecords = performanceData.data || [];
@@ -576,9 +573,7 @@
         })();
 
         // --- pegawai paling rajin (berdasarkan kehadiran)
-        const earlyComers = attendeeList
-          .filter(p => p.check_in)
-          .map(p => {
+        const earlyComers = attendeeList.filter(p => p.check_in).map(p => {
             const cleanCheckIn = p.check_in.split('.')[0];
             const checkInTime = new Date(`${p.date}T${cleanCheckIn}`);
             return {
@@ -616,6 +611,40 @@
           topAttendanceHtml = '<p class="text-muted mb-0">No early attendance found.</p>';
         }
 
+        // --- pegawai yang telat (present_status_id == 11)
+        const lateComers = attendeeList
+          .filter(p => p.check_in && (String(p.present_status_id) === '11' || String(p.present_status?.id) === '11'))
+          .map(p => {
+            const cleanCheckIn = p.check_in.split('.')[0];
+            const checkInTime = new Date(`${p.date}T${cleanCheckIn}`);
+            return {
+              name: p.user?.name || p.user_id || 'Unknown',
+              position: p.user?.mapping_employee_user?.employee?.position_history?.position?.detail_name || 'No Position',
+              check_in: cleanCheckIn,
+              date: p.date,
+              checkInTime
+            };
+          })
+          .sort((a, b) => b.checkInTime - a.checkInTime) // paling telat di atas
+          .slice(0, 5);
+
+        let topLateHtml = '';
+        if (lateComers.length > 0) {
+          topLateHtml = lateComers
+            .map((p, i) => `
+              <div class="d-flex justify-content-between align-items-center border-bottom py-1">
+                <div>
+                  <p class="fw-bold mb-0 text-danger">${i + 1}. ${p.name} - ${p.position}</p>
+                  <small class="text-muted">${p.check_in} (${p.date})</small>
+                </div>
+                <span class="badge bg-danger">#${i + 1}</span>
+              </div>
+            `)
+            .join('');
+        } else {
+          topLateHtml = '<p class="text-muted mb-0">No late employees today.</p>';
+        }
+
         let topActiveHtml = '';
         if (topFivePerformance.length > 0) {
           topActiveHtml = topFivePerformance
@@ -634,7 +663,6 @@
           topActiveHtml = '<p class="text-muted mb-0">No active employees found.</p>';
         }
 
-        // --- pegawai lama kerja
         const now = new Date();
         const currentMonth = now.getMonth();
         const currentYear = now.getFullYear();
@@ -686,67 +714,82 @@
           positionSummary[pos.worklocationname] = count;
         });
 
-        // -- pegawai eligible promosi bulan depan
+        // -- pegawai eligible promosi: utamakan yang butuh aksi
         let eligiblePromotionHtml = '';
+        const DAY_IN_MS = 1000 * 60 * 60 * 24;
+        const NEAR_DUE_DAYS = 30;
 
-        // Filter: naik jabatan tiap 4 tahun, tampilkan 1 bulan sebelum naik pangkat    
-        const nextMonth = new Date(now.getFullYear(), now.getMonth() + 1, 1);
-        const nextMonthEnd = new Date(now.getFullYear(), now.getMonth() + 2, 0);
+        const filteredPromotion = eligiblePromotionList
+          .filter(e => e.rankpromotion === 'Belum Eligible' && e.startdate && e.startdate.trim() !== '')
+          .map(e => {
+            const startDateOnly = e.startdate.split(' ')[0];
+            const start = new Date(startDateOnly + 'T00:00:00');
+            if (isNaN(start.getTime())) return null;
 
-        const filteredPromotion = eligiblePromotionList.filter(e => {
-          if (!e.startdate || e.startdate.trim() === '') return false;
+            const promotionDate = new Date(start);
+            promotionDate.setFullYear(start.getFullYear() + 4);
 
-          const startDateOnly = e.startdate.split(' ')[0]; // "2022-06-27"
-          const start = new Date(startDateOnly + 'T00:00:00');
-          
-          if (isNaN(start.getTime())) return false;
+            const dueInDays = Math.ceil((promotionDate.getTime() - now.getTime()) / DAY_IN_MS);
+            const isOverdue = dueInDays < 0;
+            const isNearDue = !isOverdue && dueInDays <= NEAR_DUE_DAYS;
 
-          // 4 tahun setelah start date
-          const promotionDate = new Date(start);
-          promotionDate.setFullYear(start.getFullYear() + 4);
-          
-          const isOverdue = promotionDate < now && e.rankpromotion === 'Belum Eligible';
-          
-          console.log(`${e.fullname} overdue?`, isOverdue, 'rankpromotion:', e.rankpromotion);
-          return isOverdue;
-        });
+            return {
+              ...e,
+              promotionDate,
+              dueInDays,
+              isOverdue,
+              isNearDue
+            };
+          })
+          .filter(e => e !== null && (e.isOverdue || e.isNearDue))
+          .sort((a, b) => {
+            if (a.isOverdue !== b.isOverdue) return a.isOverdue ? -1 : 1;
+            return a.dueInDays - b.dueInDays;
+          });
 
         if (filteredPromotion.length > 0) {
-          eligiblePromotionHtml = '<ol class="list-group list-group-numbered mb-0">' + 
+          eligiblePromotionHtml = '<ol class="list-group list-group-numbered mb-0 pt-2">' +
             filteredPromotion.map(e => {
-              const start = new Date(e.startdate.replace(' ', 'T') + 'Z');
-              const promotionDate = new Date(start);
-              promotionDate.setFullYear(start.getFullYear() + 4);
+              const itemClass = e.isOverdue
+                ? 'list-group-item border border-danger bg-danger-subtle px-2 py-2 mb-2 rounded'
+                : 'list-group-item border-0 px-0 py-2';
+              const nameClass = e.isOverdue || e.isNearDue ? 'fw-bold text-danger' : 'fw-semibold';
+              const marker = e.isOverdue ? '!! ' : (e.isNearDue ? '★ ' : '');
+              const urgencyLabel = e.isOverdue
+                ? `<div><small class="fw-bold text-danger">{{ lang('OVERDUE - Immediate action required') }}</small></div>`
+                : `<div><small class="fw-bold text-warning">{{ lang('Due soon') }} (${e.dueInDays} {{ lang('days left') }})</small></div>`;
+
               return `
-                <li class="list-group-item border-0 px-0 py-2">
-                  <span class="fw-semibold">${e.fullname}
+                <li class="${itemClass}">
+                  <span class="${nameClass}">${marker}${e.fullname}
                     @if(hasRole('EMA Admin'))
                      - <a href="${baseUrl}/status-pegawai/kelola-status/detail-status-pegawai/${e.employeeidentitynumber}" target="_blank">
                       {{ lang('View Details') }}
                     </a>
                     @endif
                   </span>
+                  ${urgencyLabel}
                   <div>
-                    <small class="text-muted">
-                      {{ lang('Due date of promotion') }} 
-                      ${promotionDate.toLocaleDateString('id-ID', { 
-                        day: 'numeric', 
-                        month: 'long', 
-                        year: 'numeric' 
+                    <small class="${e.isOverdue || e.isNearDue ? 'fw-bold text-dark' : 'text-muted'}">
+                      {{ lang('Due date of promotion') }}
+                      ${e.promotionDate.toLocaleDateString('id-ID', {
+                        day: 'numeric',
+                        month: 'long',
+                        year: 'numeric'
                       })}
                     </small>
                   </div>
                 </li>
               `;
-            }).join('') + 
+            }).join('') +
           '</ol>';
         } else {
-          eligiblePromotionHtml = `<p class="text-muted mb-0">{{ lang('No employees eligible for promotion next month') }}</p>`;
+          eligiblePromotionHtml = `<p class="text-muted mb-0">{{ lang('No urgent promotion actions right now') }}</p>`;
         }
         
         // --- render HTML summary lebih dulu (agar canvas-nya ada)
         summaryBody.html(`
-          <div class="row mb-4">
+          <div class="row">
             <div class="col-md-3 col-sm-6 mb-3">
               <div class="card shadow-sm border-0">
                 <div class="card-body text-center">
@@ -780,26 +823,22 @@
               </div>
             </div>
           </div>
-          <div class="row mt-4">
-            <div class="col-md-6">
+          <div class="row">
+            <div class="col-6 mb-3">
+              <div class="card shadow-sm border-0 mb-3">
+                <div class="card-header bg-warning">
+                  <h6 class="mb-0 fw-bold text-white">{{ lang('Employees Eligible to Promoted') }}</h6>
+                </div>
+                <div class="card-body" style="max-height: 300px; overflow-y: auto;">
+                  ${eligiblePromotionHtml}
+                </div>
+              </div>
               <div class="card shadow-sm border-0 mb-3">
                 <div class="card-header">
                   <h6 class="mb-0 fw-bold">{{ lang('Employee Distribution by Position') }}</h6>
                 </div>
                 <div class="card-body">
                   <canvas id="unitPieChart" style="max-height: 500px; width: 100%;"></canvas>
-                </div>
-              </div>
-              <div class="row">
-                <div class="col-12 mb-3">
-                  <div class="card shadow-sm border-0 h-100">
-                    <div class="card-header bg-info">
-                      <h6 class="mb-0 fw-bold text-white">{{ lang('Employees Eligible to Promoted next Month') }}</h6>
-                    </div>
-                    <div class="card-body" style="max-height: 300px; overflow-y: auto;">
-                      ${eligiblePromotionHtml}
-                    </div>
-                  </div>
                 </div>
               </div>
             </div>
@@ -822,6 +861,16 @@
                     </div>
                     <div class="card-body">
                       ${topAttendanceHtml}
+                    </div>
+                  </div>
+                </div>
+                <div class="col-12 mb-3">
+                  <div class="card shadow-sm border-0 h-100">
+                    <div class="card-header bg-danger">
+                      <h6 class="mb-0 fw-bold text-white">{{ lang('Top 5 Most Late Employees Today') }}</h6>
+                    </div>
+                    <div class="card-body">
+                      ${topLateHtml}
                     </div>
                   </div>
                 </div>
@@ -989,7 +1038,7 @@
 <div class="nav-align-top">
   <ul class="nav nav-pills mb-3" role="tablist">
     <li class="nav-item m-1">
-      <button type="button" class="btn btn-tab btn-dark-primary {{ hasRole('EMA Admin') && (request('tab') == 'summary' || request('tab') == '') ? 'active' : '' }}" data-tab="summary" role="tab" data-bs-toggle="tab" data-bs-target="#uiii-summary" aria-controls="uiii-summary" aria-selected="false" {{ !hasRole('EMA Admin') ? 'disabled' : '' }}>{{ lang('Summary') }}</button>
+      <button type="button" class="btn btn-tab btn-dark-primary {{ hasRole('EMA Admin') && (request('tab') == 'summary' || request('tab') == '') ? 'active' : '' }}" data-tab="summary" role="tab" data-bs-toggle="tab" data-bs-target="#uiii-summary" aria-controls="uiii-summary" aria-selected="false" {{ !hasRole('EMA Admin') ? 'disabled' : '' }}>{{ lang('Executive Summary') }}</button>
     </li>
     <li class="nav-item m-1">
       <button type="button" class="btn btn-tab btn-dark-primary {{ request('tab') == 'attendance' ? 'active' : '' }}" data-tab="attendance" role="tab" data-bs-toggle="tab" data-bs-target="#attendance" aria-controls="attendance" aria-selected="false" {{ !hasRole('EMA Admin') ? 'disabled' : '' }}>{{ lang('Attendance') }}</button>
@@ -1005,7 +1054,7 @@
     <div class="tab-pane fade {{ hasRole('EMA Admin') && (request('tab') == 'summary' || request('tab') == '') ? 'show active' : '' }}" id="uiii-summary" role="tabpanel">
       <div class="card">
         <div class="card-header">
-          <h5 class="card-title mb-0">{{ lang('Summary') }}</h5>
+          <h5 class="card-title mb-0">{{ lang('Executive Summary') }}</h5>
         </div>
         <div class="card-body">
         </div>

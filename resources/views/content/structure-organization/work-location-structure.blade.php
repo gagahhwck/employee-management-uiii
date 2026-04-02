@@ -109,10 +109,10 @@
         hideLoading();
         let sotkInfo = response.titles[0];
         let datasource  = response.data[0];
-        console.log(datasource);
+        console.log(sotkInfo);
         
         $('#info-sotk-active').html(`
-          <p class="mb-0 text-white">{{ lang('Current Structure Organization Active is') }} ${sotkInfo.description}</p>
+          <p class="mb-0 text-white">{{ lang('Current Structure Organization Active is') }} ${sotkInfo.name} - ${sotkInfo.description}</p>
         `);
         
         $('#chart-container').orgchart({
