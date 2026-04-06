@@ -19,7 +19,7 @@
 
 @section('page-script')
 <script>
-   function showLoading() {
+  function showLoading() {
       $('#loadingOverlay').fadeIn(200);
   }
 
