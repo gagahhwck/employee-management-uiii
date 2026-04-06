@@ -832,7 +832,7 @@
               ${isAdmin ? `
               <div class="card shadow-sm border-0 mb-3">
                 <div class="card-header bg-warning">
-                  <h6 class="mb-0 fw-bold text-white">{{ lang('Employees Eligible to Promoted') }}</h6>
+                  <h6 class="mb-0 fw-bold text-white">{{ lang('Employees Eligible for Promotion Rank') }}</h6>
                 </div>
                 <div class="card-body" style="max-height: 300px; overflow-y: auto;">
                   ${eligiblePromotionHtml}
