@@ -192,9 +192,9 @@
             return data ?? '-';
           }
         },
-        { data: 'status_display',
+        { data: 'status',
           render: function(data, type, row){
-            return data ?? '-';
+            return row.status_display;
           }
         },
       ],
