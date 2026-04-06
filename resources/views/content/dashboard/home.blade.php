@@ -73,8 +73,12 @@
 
     if (initialTab === 'employees') {
         loadEmployees();
-    } else if (initialTab === 'calendar' || (initialTab === null && !isAdmin)) {
+    } else if (initialTab === 'calendar') {
         loadCalendar();
+    } else if (initialTab === 'attendance') {
+        loadAttendance();
+    } else {
+        loadSummary();
     }
 
     $(".btn-tab").on("click", function() {
@@ -88,16 +92,11 @@
         } else if (tab === 'calendar') {
             loadCalendar();
         } else if (tab === 'attendance') {
-            loadAttendance(); // implementasi fungsi loadAttendance jika diperlukan
+            loadAttendance();
         } else if (tab === 'summary') {
-            loadSummary(); // implementasi fungsi loadSummary jika diperlukan
+            loadSummary();
         }
     });
-
-    const currentTab = new URL(window.location.href).searchParams.get('tab') || (isAdmin ? 'summary' : 'calendar');
-    if (currentTab === 'summary' && isAdmin) {
-        loadSummary();
-    }
 
     function showLoading() {
       $('#loadingOverlay').fadeIn(200);
@@ -118,7 +117,7 @@
           },
           defaultDate: "{{ date('Y-m-d') }}",
           editable: false,
-          eventLimit: false, // allow "more" link when too many events
+          eventLimit: false,
           loading: function(isLoading, view) {
             if (isLoading) {
                 showLoading();
@@ -535,6 +534,9 @@
         const performanceRecords = performanceData.data || [];
         const eligiblePromotionList = eligiblePromotionData.data || [];
 
+        console.log(performanceRecords);
+        
+
         // --- hitung summary
         const totalEmployee = employeeData.length;
         const totalStaff     = employeeData.filter(e => e.employment_type_id == "2" && e.active_status === "1").length;
@@ -572,7 +574,7 @@
           return resultPerformance;
         })();
 
-        // --- pegawai paling rajin (berdasarkan kehadiran)
+        // kehadiran pegawai paling awal untuk 5 besar (hanya yang check_in valid dan sebelum jam 08:00:00)
         const earlyComers = attendeeList.filter(p => p.check_in).map(p => {
             const cleanCheckIn = p.check_in.split('.')[0];
             const checkInTime = new Date(`${p.date}T${cleanCheckIn}`);
@@ -592,7 +594,7 @@
           .sort((a, b) => a.checkInTime - b.checkInTime)
           .slice(0, 5);
 
-        // Buat HTML untuk 5 besar
+        // kehadiran pegawai paling awal untuk 5 besar
         let topAttendanceHtml = '';
 
         if (earlyComers.length > 0) {
@@ -611,7 +613,7 @@
           topAttendanceHtml = '<p class="text-muted mb-0">No early attendance found.</p>';
         }
 
-        // --- pegawai yang telat (present_status_id == 11)
+        // kehadiran pegawai paling telat untuk 5 besar
         const lateComers = attendeeList
           .filter(p => p.check_in && (String(p.present_status_id) === '11' || String(p.present_status?.id) === '11'))
           .map(p => {
@@ -789,6 +791,7 @@
         
         // --- render HTML summary lebih dulu (agar canvas-nya ada)
         summaryBody.html(`
+          ${isAdmin ? `
           <div class="row">
             <div class="col-md-3 col-sm-6 mb-3">
               <div class="card shadow-sm border-0">
@@ -823,8 +826,10 @@
               </div>
             </div>
           </div>
+          ` : ''}
           <div class="row">
-            <div class="col-6 mb-3">
+            <div class="${isAdmin ? 'col-6' : 'col-md-4'} mb-3">
+              ${isAdmin ? `
               <div class="card shadow-sm border-0 mb-3">
                 <div class="card-header bg-warning">
                   <h6 class="mb-0 fw-bold text-white">{{ lang('Employees Eligible to Promoted') }}</h6>
@@ -833,6 +838,7 @@
                   ${eligiblePromotionHtml}
                 </div>
               </div>
+              ` : ''}
               <div class="card shadow-sm border-0 mb-3">
                 <div class="card-header">
                   <h6 class="mb-0 fw-bold">{{ lang('Employee Distribution by Position') }}</h6>
@@ -842,7 +848,7 @@
                 </div>
               </div>
             </div>
-            <div class="col-md-6">
+            <div class="${isAdmin ? 'col-md-6' : 'col-md-8'}">
               <div class="row">
                 <div class="col-md-12 mb-3">
                   <div class="card shadow-sm border-0 h-100">
@@ -1038,29 +1044,29 @@
 <div class="nav-align-top">
   <ul class="nav nav-pills mb-3" role="tablist">
     <li class="nav-item m-1">
-      <button type="button" class="btn btn-tab btn-dark-primary {{ hasRole('EMA Admin') && (request('tab') == 'summary' || request('tab') == '') ? 'active' : '' }}" data-tab="summary" role="tab" data-bs-toggle="tab" data-bs-target="#uiii-summary" aria-controls="uiii-summary" aria-selected="false" {{ !hasRole('EMA Admin') ? 'disabled' : '' }}>{{ lang('Executive Summary') }}</button>
+      <button type="button" class="btn btn-tab btn-dark-primary {{ request('tab') == 'summary' || request('tab') == '' ? 'active' : '' }}" data-tab="summary" role="tab" data-bs-toggle="tab" data-bs-target="#uiii-summary" aria-controls="uiii-summary" aria-selected="false">{{ lang('Summary') }}</button>
     </li>
     <li class="nav-item m-1">
-      <button type="button" class="btn btn-tab btn-dark-primary {{ request('tab') == 'attendance' ? 'active' : '' }}" data-tab="attendance" role="tab" data-bs-toggle="tab" data-bs-target="#attendance" aria-controls="attendance" aria-selected="false" {{ !hasRole('EMA Admin') ? 'disabled' : '' }}>{{ lang('Attendance') }}</button>
+      <button type="button" class="btn btn-tab btn-dark-primary {{ request('tab') == 'attendance' ? 'active' : '' }}" data-tab="attendance" role="tab" data-bs-toggle="tab" data-bs-target="#attendance" aria-controls="attendance" aria-selected="false">{{ lang('Attendance') }}</button>
     </li>
     <li class="nav-item m-1">
-      <button type="button" class="btn btn-tab btn-dark-primary {{ request('tab') == 'calendar' || (!hasRole('EMA Admin') && request('tab') == '') ? 'active' : '' }}" data-tab="calendar" role="tab" data-bs-toggle="tab" data-bs-target="#uiii-calendar" aria-controls="uiii-calendar" aria-selected="false">UIII {{ lang('Calendar') }}</button>
+      <button type="button" class="btn btn-tab btn-dark-primary {{ request('tab') == 'calendar' ? 'active' : '' }}" data-tab="calendar" role="tab" data-bs-toggle="tab" data-bs-target="#uiii-calendar" aria-controls="uiii-calendar" aria-selected="false">UIII {{ lang('Calendar') }}</button>
     </li>
     <li class="nav-item m-1">
       <button type="button" class="btn btn-tab btn-dark-primary {{ request('tab') == 'employees' ? 'active' : '' }}" data-tab="employees" role="tab" data-bs-toggle="tab" data-bs-target="#employees" aria-controls="employees" aria-selected="false">{{ lang('Employees') }}</button>
     </li>
   </ul>
   <div class="tab-content p-0 rounded shadow-none" style="border-radius: 10px !important;">
-    <div class="tab-pane fade {{ hasRole('EMA Admin') && (request('tab') == 'summary' || request('tab') == '') ? 'show active' : '' }}" id="uiii-summary" role="tabpanel">
+    <div class="tab-pane fade {{ request('tab') == 'summary' || request('tab') == '' ? 'show active' : '' }}" id="uiii-summary" role="tabpanel">
       <div class="card">
         <div class="card-header">
-          <h5 class="card-title mb-0">{{ lang('Executive Summary') }}</h5>
+          <h5 class="card-title mb-0">{{ lang('Summary') }}</h5>
         </div>
         <div class="card-body">
         </div>
       </div>
     </div>
-    <div class="tab-pane fade {{ request('tab') == 'calendar' || (!hasRole('EMA Admin') && request('tab') == '') ? 'show active' : '' }}" id="uiii-calendar" role="tabpanel">
+    <div class="tab-pane fade {{ request('tab') == 'calendar' ? 'show active' : '' }}" id="uiii-calendar" role="tabpanel">
       <div class="card">
         <div class="card-header">
           <h5 class="card-title">UIII {{ lang('Calendar') }}</h5>
