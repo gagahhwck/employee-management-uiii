@@ -129,7 +129,7 @@
             unit: $('#unit').val() || '',
             page: Math.floor(data.start / data.length) + 1,
             per_page: data.length,
-            sort:'total_activities' || sortCol,
+            sort:'date' || sortCol,
             order: sortDir
           },
           success: function(response){
