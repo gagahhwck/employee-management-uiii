@@ -192,6 +192,11 @@
             return data ?? '-';
           }
         },
+        { data: 'file_pdf',
+          render: function(data, type, row){
+            return `${data.status == 2 ? `<a href="${data.url}" data-fancybox class="btn"><i class="fas text-danger fa-file-pdf"></i></a>` : '-'}`;
+          }
+        },
         { data: 'status',
           render: function(data, type, row){
             return row.status_display;
@@ -238,6 +243,7 @@
               <th>{{ lang('Date') }}</th>
               <th>{{ lang('Volume') }}</th>
               <th>{{ lang('Note') }}</th>
+              <th>{{ lang('PDF') }}</th>
               <th>{{ lang('Status') }}</th>
             </tr>
           </thead>
