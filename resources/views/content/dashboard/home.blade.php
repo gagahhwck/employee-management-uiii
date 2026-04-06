@@ -584,7 +584,6 @@
                   <p class="fw-bold mb-0">${i + 1}. ${p.name} - ${p.position}</p>
                   <small class="text-muted">${p.check_in} (${p.date})</small>
                 </div>
-                <span class="badge bg-success">#${i + 1}</span>
               </div>
             `)
             .join('');
