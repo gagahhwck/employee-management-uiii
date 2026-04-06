@@ -34,7 +34,7 @@
       "name": "Lecturer Data",
       "icon": "menu-icon tf-icons fas fa-user-graduate",
       "slug": "lecturer-data",
-      "permission": "ema.admin-lecturer",
+      "permission": "maintanance.lecturer-data",
       "url": "/data-dosen"
     },
     {
