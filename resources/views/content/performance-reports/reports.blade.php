@@ -114,8 +114,8 @@
       serverSide: true,
       ajax: function(data, callback, settings) {
         showLoading();
-        let columnNames = ['created_by', 'date','total_activities', 'status'];
-        let sortCol = data.order && data.order.length ? columnNames[data.order[0].column] : 'created_at';
+        let columnNames = [null, 'created_by', 'date', 'total_activities', 'notes', 'status'];
+        let sortCol = data.order && data.order.length ? columnNames[data.order[0].column] : null;
         let sortDir = data.order && data.order.length ? data.order[0].dir : 'desc';
         $.ajax({
           url: "{{ config('api.lkh') }}" + '/report-performance',
@@ -129,7 +129,7 @@
             unit: $('#unit').val() || '',
             page: Math.floor(data.start / data.length) + 1,
             per_page: data.length,
-            sort:'date' || sortCol,
+            sort: sortCol ? sortCol : 'date',
             order: sortDir
           },
           success: function(response){
