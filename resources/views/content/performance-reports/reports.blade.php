@@ -73,7 +73,7 @@
                   <td>${item.activity ?? '-'}</td>
                   <td>${item.volume ?? '-'}</td>
                   <td class="text-break" style="word-break: break-word;">${item.description ?? '-'}</td>
-                  <td>${item.attachment ? '<a href="'+storage_url(item.attachment)+'" data-fancybox>File</a>' : '-'}</td>
+                  <td>${item.file_pdf ? '<a href="'+item.file_pdf+'" data-fancybox>File</a>' : '-'}</td>
                 </tr>
               `);
             });
