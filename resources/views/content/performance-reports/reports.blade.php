@@ -114,7 +114,7 @@
       serverSide: true,
       ajax: function(data, callback, settings) {
         showLoading();
-        let columnNames = ['created_by', 'date', 'status'];
+        let columnNames = ['created_by', 'date','total_activities', 'status'];
         let sortCol = data.order && data.order.length ? columnNames[data.order[0].column] : 'created_at';
         let sortDir = data.order && data.order.length ? data.order[0].dir : 'desc';
         $.ajax({
