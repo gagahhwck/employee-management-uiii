@@ -97,7 +97,8 @@ class PerformanceReportController extends Controller
 
   public function reports()
   {
-    $response = json_decode(http_request('get', config('api.lkh') . '/report-performance', array_merge(['include' => 'create_by.mapping_employee_user.employee.employment_status_history,create_by.mapping_employee_user.employee.position_history.position' ,'attributes' => 'status_display'], request()->all())));
-    return view('content.performance-reports.reports', compact('response'));
+    $activeSotk = json_decode(http_request('get', config('api.ema') . '/4c76e10c981326a6fa92231afd15d068/0/1'))->data;
+    $activeSotk = $activeSotk ? $activeSotk[0] : null;
+    return view('content.performance-reports.reports', compact('activeSotk'));
   }
 }
