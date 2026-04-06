@@ -517,7 +517,7 @@
       const employeeUrl = "{{ config('api.ema') }}" + '/77a5b48a29591d1639eb4d02ed7fc07b';
       const positionUrl = "{{ config('api.ema') }}" + '/54a1ed72613fe023c6d66921ee66844f/0/0/0/1';
       const attendeeUrl = "{{ config('api.sipres') }}" + '/presents?include=user.mapping_employee_user.employee.employment_status_history,user.mapping_employee_user.employee.position_history.position,present_status&get_all=true';
-      const performanceUrl = "{{ config('api.lkh') }}" + '/report-performance?month=' + month + '&year=' + year + '&include=create_by.mapping_employee_user.employee.position_history.position,create_by.mapping_employee_user.employee.employment_status_history.employment_status&get_all=true&sort=total_activities&order=desc';
+      const performanceUrl = "{{ config('api.lkh') }}" + '/performance-reports/top-five';
       const eligiblePromotionUrl = "{{ config('api.ema') }}" + '/af242c955b79a62d78df57ea84168e42/0/0/1';
 
       Promise.all([
@@ -544,35 +544,14 @@
         const activeCount    = totalStaff + totalLecturer;
         const resignCount    = employeeData.filter(e => e.active_status === "0").length;
 
-        // --- hitung top 5 pegawai berdasarkan jumlah laporan
-        const topFivePerformance = (() => {
-          const countingPerformance = {};
-
-          performanceRecords.forEach(item => {
-            const perforamanceId = item.id;
-            const employeeName = item?.create_by?.mapping_employee_user?.employee?.fullname || item.created_by || 'Unknown';
-            const employeeNRP  = item?.create_by?.mapping_employee_user?.employee?.employment_status_history?.employee_identify_number || 'No NRP';
-            const employeePosition = item?.create_by?.mapping_employee_user?.employee?.position_history?.position?.detail_name || 'No Position';
-            const totalActivities = parseInt(item.total_activities) || 0;
-
-            if (!countingPerformance[employeeName]) {
-              countingPerformance[employeeName] = {
-                id: perforamanceId,
-                nrp: employeeNRP,
-                name: employeeName,
-                position: employeePosition,
-                total: totalActivities,
-              };
-            }
-            countingPerformance[employeeName].total += totalActivities;
-          });
-
-          const resultPerformance = Object.values(countingPerformance)
-          .sort((a, b) => b.total - a.total)
-          .slice(0, 5);
-
-          return resultPerformance;
-        })();
+        // --- top 5 pegawai berdasarkan jumlah laporan (sudah diproses dari backend)
+        const topFivePerformance = performanceRecords.map(item => ({
+          id: item.id,
+          nrp: item?.create_by?.mapping_employee_user?.employee_identity_number || 'No NRP',
+          name: item?.create_by?.mapping_employee_user?.employee?.fullname || item.created_by || 'Unknown',
+          position: item?.create_by?.mapping_employee_user?.employee?.position_history?.position?.detail_name || 'No Position',
+          total: parseInt(item.total_activities) || 0,
+        }));
 
         // kehadiran pegawai paling awal untuk 5 besar (hanya yang check_in valid dan sebelum jam 08:00:00)
         const earlyComers = attendeeList.filter(p => p.check_in).map(p => {
@@ -639,7 +618,6 @@
                   <p class="fw-bold mb-0 text-danger">${i + 1}. ${p.name} - ${p.position}</p>
                   <small class="text-muted">${p.check_in} (${p.date})</small>
                 </div>
-                <span class="badge bg-danger">#${i + 1}</span>
               </div>
             `)
             .join('');
@@ -649,15 +627,12 @@
 
         let topActiveHtml = '';
         if (topFivePerformance.length > 0) {
-          topActiveHtml = topFivePerformance
-            .slice(0, 5)
-            .map((item, index) => `
+          topActiveHtml = topFivePerformance.map((item, index) => `
               <div class="d-flex justify-content-between align-items-center border-bottom py-1">
                 <div>
                   <p class="fw-bold mb-0">${index + 1}. ${item.name} - ${item.position}</p>
                   <small class="text-muted">${item.total} activities</small>
                 </div>
-                <span class="badge bg-primary">#${index + 1}</span>
               </div>
             `)
             .join('');
