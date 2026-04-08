@@ -371,5 +371,18 @@
     "No Notifications" : "Tidak Ada Notifikasi",
     "No employees eligible for promotion next month" : "Tidak ada pegawai yang memenuhi syarat untuk promosi bulan depan",
     "Due date of promotion": "Tanggal jatuh tempo promosi",
-    "Employees Eligible for Promotion Rank": "Pegawai yang Memenuhi Syarat untuk Promosi Pangkat"
+    "Employees Eligible for Promotion Rank": "Pegawai yang Memenuhi Syarat untuk Promosi Pangkat",
+    "The unique code assigned to the position for ODS purposes": "Kode unik yang diberikan untuk posisi untuk keperluan ODS",
+    "Position Code": "Kode Jabatan",
+    "Position Name": "Nama Jabatan",
+    "Parent Position": "Atasan Jabatan",
+    "Work End Date": "Tanggal Berakhir Bekerja",
+    "Employee Position Edit": "Ubah Jabatan Pegawai",
+    "Position Data": "Data Jabatan",
+    "Delegation Type": "Tipe Penugasan",
+    "Chart Organization Structure": "Bagan Struktur Organisasi",
+    "Tax": "Pajak",
+    "Taxes": "Pajak",
+    "Tax Approval": "Persetujuan Pajak",
+    "Blast Slip": "Kirim Slip"
 }
