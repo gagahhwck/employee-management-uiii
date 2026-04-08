@@ -564,6 +564,8 @@
       return day + ' ' + bulan[m - 1] + ' ' + y;
     }
     $('#employeeStartDate').val(fmt(HomebaseData.positionstartdate));
+    $('#employeeStartDateRaw').val(HomebaseData.positionstartdate ? (HomebaseData.positionstartdate + '').split(' ')[0] : '');
+    $('#employeeEndDateRaw').val(HomebaseData.positionenddate ? (HomebaseData.positionenddate + '').split(' ')[0] : '');
     $.get("{{ config('api.ema') }}" + '/adeed74755a2e3adb6589e6c96e656d2/0/' + HomebaseData.positionid, function(res){
       hideLoading();
       $('.position-documents').empty();
@@ -662,8 +664,8 @@
       let positionMainStatus = $('#positionMainStatus').val();
       let positionActiveStatus = $('#positionActiveStatus').val();
       let positionCode = $('#employeeCodePosition').val();
-      let positionStartDate = $('#employeeStartDate').val();
-      let positionEndDate = $('#employeeEndDate').val();
+      let positionStartDate = $('#employeeStartDateRaw').val();
+      let positionEndDate = $('#employeeEndDateRaw').val();
       $.ajax({
         url : "{{ config('api.ema') }}" + '/be5e2d9120d0ba8790107771f2deccff',
         method: 'POST',
@@ -692,10 +694,16 @@
               showConfirmButton: false
             });
           } else {
+            let errorDetails = '';
+            if (response.data && typeof response.data === 'object') {
+              errorDetails = Object.entries(response.data)
+                .map(([field, msgs]) => `<b>${field}:</b> ${Array.isArray(msgs) ? msgs.join(', ') : msgs}`)
+                .join('<br>');
+            }
             Swal.fire({
               icon: 'error',
               title: '{{ lang("Error") }}',
-              text: response.message || '{{ lang("Failed to update position data") }}'
+              html: (response.message || '{{ lang("Failed to update position data") }}') + (errorDetails ? '<br><br>' + errorDetails : '')
             });
           }
         },
@@ -853,6 +861,8 @@
               <input type="hidden" name="category" id="positionCategory">
               <input type="hidden" name="positionmainstatus" id="positionMainStatus">
               <input type="hidden" name="positionactivestatus" id="positionActiveStatus">
+              <input type="hidden" id="employeeStartDateRaw">
+              <input type="hidden" id="employeeEndDateRaw">
               <div class="card-body">
                 <div class="row">
                   <div class="col-md-6 mb-3">
