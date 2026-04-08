@@ -135,6 +135,7 @@
       '#positionHistory': [
         { data: null, title: 'No', orderable: true, render: (d, t, r, m) => m.row + 1 },
         { data: 'positionname', title: '{{ lang("Position") }}', render: d => d || '-' },
+        { data: 'positionparentname', title: '{{ lang("Parent Position") }}', render: d => d || '-' },
         { data: 'worklocationname', title: '{{ lang("Work Location") }}', render: d => d || '-' },
         {
           data: null,
@@ -165,7 +166,9 @@
           orderable: false,
           render: (d, t, r) => {
             const json = JSON.stringify(r).replace(/'/g, '&#39;');
-            return `<button type="button" class="btn btn-homebase-position" data-json='${json}'><i class="text-info fa-solid fa-circle-info"></i></button>`;
+            const historyActiveStatus = r.positionhistoryactivestatus;
+            const editBtn = historyActiveStatus == 1 ? `<button type="button" class="btn btn-edit-homebase-position" data-json='${json}'><i class="text-warning fa-solid fa-pen-to-square"></i></button>` : '';
+            return `<button type="button" class="btn btn-homebase-position" data-json='${json}'><i class="text-info fa-solid fa-circle-info"></i></button>${editBtn}`;
           }
         }
       ],
@@ -492,6 +495,7 @@
     $('#employeePosition').val(HomebaseData.positionname ?? '-');
     $('#employeeParentPosition').val(HomebaseData.positionparentname ?? '-');
     $('#employeeWorkLocation').val(HomebaseData.worklocationname ?? '-');
+    $('#employeeCodePosition').val(HomebaseData.positioncode ?? '').attr('readonly', true);
     function fmt(d) {
       if (!d) return '-';
       let s = (d + '').split(' ')[0];
@@ -520,6 +524,7 @@
             </div>
           `);
         });
+        $('#btn-update-position-data').addClass('d-none');
         $('#detailPositionModal').modal('show');
       } else {
         $('.position-documents').empty();
@@ -528,6 +533,66 @@
           <span>{{ lang('No Document Uploaded') }}</span><br>
           <a href="https://wa.me/6287771257208?text=saya%20mau%20menanyakan%20SK%20jabatan%20saya%20sebagai%20${HomebaseData.positionname}" target="_blank" rel="noopener noreferrer">{{ lang('Contact HR for more Detail') }}</a>
         `);
+        $('#btn-update-position-data').addClass('d-none');
+        $('#detailPositionModal').modal('show');
+      }
+    });
+  });
+
+  $(document).on('click', '.btn-edit-homebase-position', function(){
+    showLoading();
+    let HomebaseData = $(this).data('json');
+    $('#detailPositionModalLabel').text('{{ lang("Employee Position Edit") }}');
+    $('#homebasePositionId').val(HomebaseData.positionid);
+    $('#workLocationId').val(HomebaseData.worklocationid);
+    $('#employeeIdentifyNumber').val(HomebaseData.employeeidentifynumber ?? '-');
+    $('#employeeName').val(HomebaseData.fullname ?? '-');
+    $('#parentPositionId').val(HomebaseData.positionparentid);
+    $('#employeePosition').val(HomebaseData.positionname ?? '-');
+    $('#employeeParentPosition').val(HomebaseData.positionparentname ?? '-');
+    $('#employeeWorkLocation').val(HomebaseData.worklocationname ?? '-');
+    $('#employeeCodePosition').val(HomebaseData.positioncode ?? '').attr('readonly', false);
+    $('#positionCategory').val(HomebaseData.category);
+    $('#positionMainStatus').val(HomebaseData.mainpositionstatus);
+    $('#positionActiveStatus').val(HomebaseData.positionactivestatus);
+    function fmt(d) {
+      if (!d) return '-';
+      let s = (d + '').split(' ')[0];
+      let parts = s.split('-');
+      if (parts.length < 3) return '-';
+      let y = parts[0], m = parseInt(parts[1], 10), day = parseInt(parts[2], 10);
+      return day + ' ' + bulan[m - 1] + ' ' + y;
+    }
+    $('#employeeStartDate').val(fmt(HomebaseData.positionstartdate));
+    $.get("{{ config('api.ema') }}" + '/adeed74755a2e3adb6589e6c96e656d2/0/' + HomebaseData.positionid, function(res){
+      hideLoading();
+      $('.position-documents').empty();
+      if (res.data && res.data.length > 0) {
+        let homebaseDocs = res.data;
+        homebaseDocs.forEach(homebaseDoc => {
+          $('#homebaseDocId').val(homebaseDoc.docid || '');
+          $('#homebaseDocuments').append(`
+            <div class="card me-2 mb-2 position-relative" style="width: 12rem;">
+              <div class="card-body">
+                <h6 class="card-title mb-2">
+                  <a href="${homebaseDoc.docurl}" class="text-decoration-none text-primary" data-fancybox>
+                    ${homebaseDoc.docsubtypename || 'Evidence Document'}
+                  </a>
+                </h6>
+              </div>
+            </div>
+          `);
+        });
+        $('#btn-update-position-data').removeClass('d-none');
+        $('#detailPositionModal').modal('show');
+      } else {
+        $('.position-documents').empty();
+        $('.position-documents').addClass('text-center');
+        $('.position-documents').append(`
+          <span>{{ lang('No Document Uploaded') }}</span><br>
+          <a href="https://wa.me/6287771257208?text=saya%20mau%20menanyakan%20SK%20jabatan%20saya%20sebagai%20${HomebaseData.positionname}" target="_blank" rel="noopener noreferrer">{{ lang('Contact HR for more Detail') }}</a>
+        `);
+        $('#btn-update-position-data').addClass('d-none');
         $('#detailPositionModal').modal('show');
       }
     });
@@ -584,6 +649,66 @@
 
   $(document).ready(function() {
     initEmployeePage();
+
+
+    $('#formUpdatePositionData').submit(function(e){
+      e.preventDefault();
+      showLoading();
+      let positionId = $('#homebasePositionId').val();
+      let workLocationId = $('#workLocationId').val();
+      let positionName = $('#employeePosition').val();
+      let positionParentId = $('#parentPositionId').val();
+      let positionCategory = $('#positionCategory').val();
+      let positionMainStatus = $('#positionMainStatus').val();
+      let positionActiveStatus = $('#positionActiveStatus').val();
+      let positionCode = $('#employeeCodePosition').val();
+      let positionStartDate = $('#employeeStartDate').val();
+      let positionEndDate = $('#employeeEndDate').val();
+      $.ajax({
+        url : "{{ config('api.ema') }}" + '/be5e2d9120d0ba8790107771f2deccff',
+        method: 'POST',
+        data: {
+          positionid: positionId,
+          worklocationid: workLocationId,
+          name: positionName,
+          parentid: positionParentId,
+          category: positionCategory,
+          positionmainstatus: positionMainStatus,
+          positionactivestatus: positionActiveStatus,
+          code: positionCode,
+          startdate: positionStartDate,
+          enddate: positionEndDate
+        },
+        success: function(response){
+          hideLoading();
+          if(response.status === 'Success') {
+            $('#detailPositionModal').modal('hide');
+            initEmployeePage();
+            Swal.fire({
+              icon: 'success',
+              title: '{{ lang("Success") }}',
+              text: response.message,
+              timer: 2000,
+              showConfirmButton: false
+            });
+          } else {
+            Swal.fire({
+              icon: 'error',
+              title: '{{ lang("Error") }}',
+              text: response.message || '{{ lang("Failed to update position data") }}'
+            });
+          }
+        },
+        error: function(response){
+          hideLoading();
+          Swal.fire({
+            icon: 'error',
+            title: '{{ lang("Error") }}',
+            text: response.responseJSON?.message || '{{ lang("Failed to update position data") }}'
+          });
+        }
+      })
+    });
   });
 </script>
 @endsection
@@ -721,33 +846,48 @@
             </div>
           </div>
           <div class="card mb-3">
-            <div class="card-header border-bottom pb-0 mb-3">
+            <div class="card-header border-bottom pb-0">
               <h5>{{ lang('Position Data') }}</h5>
             </div>
-            <div class="card-body">
-              <div class="row">
-                <div class="col-md-6">
-                  <div class="mb-3">
+            <form id="formUpdatePositionData">
+              <input type="hidden" name="category" id="positionCategory">
+              <input type="hidden" name="positionmainstatus" id="positionMainStatus">
+              <input type="hidden" name="positionactivestatus" id="positionActiveStatus">
+              <div class="card-body">
+                <div class="row">
+                  <div class="col-md-6 mb-3">
                     <label class="form-label">{{ lang('Position') }}</label>
-                    <input class="form-control" type="text" id="employeePosition" disabled>
+                    <input class="form-control" type="text" id="employeePosition" name="name" readonly>
+                    <input type="hidden" id="homebasePositionId" name="positionid">
                   </div>
-                  <div class="mb-3">
-                    <label class="form-label">{{ lang('Parent Structure') }}</label>
-                    <input class="form-control" type="text" id="employeeParentPosition" disabled>
+                  <div class="col-md-6 mb-3">
+                    <label class="form-label">{{ lang('Work Location') }}</label>
+                    <input class="form-control" type="text" id="employeeWorkLocation" readonly>
+                    <input type="hidden" id="workLocationId" name="worklocationid">
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <label class="form-label">{{ lang('Parent Position') }}</label>
+                    <input class="form-control" type="text" id="employeeParentPosition" readonly>
+                    <input type="hidden" id="parentPositionId" name="parentid">
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <label class="form-label">{{ lang('Position Code') }}</label>
+                    <input class="form-control" type="text" id="employeeCodePosition" name="code" readonly>
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <label class="form-label">{{ lang('Work Start Date') }}</label>
+                    <input class="form-control" type="text" id="employeeStartDate" name="startdate" readonly>
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <label class="form-label">{{ lang('Work End Date') }}</label>
+                    <input class="form-control" type="text" id="employeeEndDate" name="enddate" readonly>
                   </div>
                 </div>
-                <div class="col-md-6">
-                  <div class="mb-3">
-                    <label class="form-label">{{ lang('Work Location') }}</label>
-                    <input class="form-control" type="text" id="employeeWorkLocation" disabled>
-                  </div>
-                  <div class="mb-3">
-                    <label class="form-label">{{ lang('Work Start Date') }}</label>
-                    <input class="form-control" type="text" id="employeeStartDate" disabled>
-                  </div>
+                <div class="text-end">
+                  <button class="btn btn-sm btn-warning d-none" id="btn-update-position-data">{{ lang('Update') }}</button>
                 </div>
               </div>
-            </div>
+            </form>
           </div>
           <div class="card">
             <div class="card-header border-bottom pb-0 mb-3">

@@ -534,9 +534,6 @@
         const performanceRecords = performanceData.data || [];
         const eligiblePromotionList = eligiblePromotionData.data || [];
 
-        console.log(performanceRecords);
-        
-
         // --- hitung summary
         const totalEmployee = employeeData.length;
         const totalStaff     = employeeData.filter(e => e.employment_type_id == "2" && e.active_status === "1").length;
