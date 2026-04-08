@@ -861,6 +861,10 @@
                     <input type="hidden" id="homebasePositionId" name="positionid">
                   </div>
                   <div class="col-md-6 mb-3">
+                    <label class="form-label">{{ lang('Position Code') }} <i class="fas fa-info-circle" data-bs-toggle="tooltip" title="{{ lang('The unique code assigned to the position for ODS purposes') }}"></i></label>
+                    <input class="form-control" type="text" id="employeeCodePosition" name="code" readonly>
+                  </div>
+                  <div class="col-md-6 mb-3">
                     <label class="form-label">{{ lang('Work Location') }}</label>
                     <input class="form-control" type="text" id="employeeWorkLocation" readonly>
                     <input type="hidden" id="workLocationId" name="worklocationid">
@@ -869,10 +873,6 @@
                     <label class="form-label">{{ lang('Parent Position') }}</label>
                     <input class="form-control" type="text" id="employeeParentPosition" readonly>
                     <input type="hidden" id="parentPositionId" name="parentid">
-                  </div>
-                  <div class="col-md-6 mb-3">
-                    <label class="form-label">{{ lang('Position Code') }}</label>
-                    <input class="form-control" type="text" id="employeeCodePosition" name="code" readonly>
                   </div>
                   <div class="col-md-6 mb-3">
                     <label class="form-label">{{ lang('Work Start Date') }}</label>
