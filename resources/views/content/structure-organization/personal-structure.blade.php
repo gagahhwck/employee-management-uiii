@@ -592,7 +592,7 @@
           <span>{{ lang('No Document Uploaded') }}</span><br>
           <a href="https://wa.me/6287771257208?text=saya%20mau%20menanyakan%20SK%20jabatan%20saya%20sebagai%20${HomebaseData.positionname}" target="_blank" rel="noopener noreferrer">{{ lang('Contact HR for more Detail') }}</a>
         `);
-        $('#btn-update-position-data').addClass('d-none');
+        $('#btn-update-position-data').removeClass('d-none');
         $('#detailPositionModal').modal('show');
       }
     });
