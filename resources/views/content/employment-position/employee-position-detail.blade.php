@@ -408,6 +408,11 @@
 
   function renderEmployee(e){
     let $output;
+    if (!e) {
+      console.warn('Employee data is undefined');
+      toastr.warning('Employee data is unavailable, please check all data in employee data');
+      return;
+    }
     if (e.photo_url) {
       $output = `<img src="${e.photo_url}" alt="Avatar" class="profile-pic">`;
     } else {
