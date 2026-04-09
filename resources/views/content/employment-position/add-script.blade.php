@@ -77,7 +77,7 @@
               $('.structural-position').addClass('d-none');
             }
 
-            $('#employeePositionHistory').attr('href', baseUrl + '/struktur-organisasi/kelola-posisi/sotk-pegawai/' + emp.identify_number);
+            $('#employeePositionHistory').attr('href', baseUrl + '/struktur-organisasi/kelola-posisi/sotk-pegawai/' + emp.employee_identity_number);
             $('#employeePositionHistory').removeClass('disabled');
             $('#employee-classification').val(emp.employee_status);
             $('#employee-position').val(emp.positionname);
