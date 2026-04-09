@@ -194,7 +194,7 @@
         },
         { data: 'file_pdf',
           render: function(data, type, row){
-            return `${data.status == 2 ? `<a href="${data.url}" data-fancybox class="btn"><i class="fas text-danger fa-file-pdf"></i></a>` : '-'}`;
+            return `${row.status == 2 ? `<a href="${data.url}" data-fancybox class="btn"><i class="fas text-danger fa-file-pdf"></i></a>` : '-'}`;
           }
         },
         { data: 'status',
