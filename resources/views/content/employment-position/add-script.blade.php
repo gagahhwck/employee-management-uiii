@@ -164,6 +164,19 @@
           }
       })
     }));
+    
+    // EVIDANCE STRUCTURAL TYPE
+    $('#structuralEvidanceType').select2(data_select2({
+      placeholder: 'Select',
+      dropdownParent: '#structuralEvidenceModal',
+      url: "{{ config('api.ema') }}" + '/9ceb82c25327fa265a4212fa4d07711e/2/0/4',
+      callback: (response) => response.data.map(function(item) {
+          return {
+              id: item.docsubtypemappingid,
+              text: item.docsubtypename,
+          }
+      })
+    }));
 
     $('#functionalType').select2(data_select2({
       placeholder: 'Select',

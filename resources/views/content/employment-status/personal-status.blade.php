@@ -44,7 +44,7 @@
           <a href="javascript:void(0);">{{ lang('Employee Status') }}</a>
       </li>
       <li class="breadcrumb-item">
-        <a href="{{ route('employment-status.manage-status') }}">{{ lang('Manage Employee Status') }}</a>
+        <a href="javascript:void(0);">{{ lang('Manage Employee Status') }}</a>
     </li>
       <li class="breadcrumb-item active">{{ lang('Detail Employee Status') }}</li>
   </ol>

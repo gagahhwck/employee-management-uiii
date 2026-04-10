@@ -384,5 +384,10 @@
     "Tax": "Pajak",
     "Taxes": "Pajak",
     "Tax Approval": "Persetujuan Pajak",
-    "Blast Slip": "Kirim Slip"
+    "Blast Slip": "Kirim Slip",
+    "No Position": "Tidak Ada Jabatan",
+    "No Structural Position": "Tidak Ada Jabatan Struktural",
+    "No Delegation Position": "Tidak Ada Jabatan Penugasan",
+    "Structural Position": "Jabatan Struktural",
+    "Delegation Position": "Jabatan Penugasan"
 }
