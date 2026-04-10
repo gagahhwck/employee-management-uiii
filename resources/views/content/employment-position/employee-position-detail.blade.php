@@ -55,7 +55,7 @@
   }
 
   function fetchEmpStructHistory() {
-    let url = "{{ config('api.ema') }}" + '/54a1ed72613fe023c6d66921ee66844f/2/' + employeeIdentity; // GetEmployeePositionHistory type 2
+    let url = "{{ config('api.ema') }}" + '/6e781bd7d06b69fc53882b577b57c8bb/' + employeeIdentity +'/1'; // GetStructuralPositionHistory mainpositionstatus 1
     return $.getJSON(url);
   }
 
@@ -176,15 +176,15 @@
         { data: 'worklocationname', title: '{{ lang("Work Location") }}', render: d => d || '-' },
         {
           data: null,
-          title: '{{ lang("Work Start Date") }}',
+          title: '{{ lang("Work Date") }}',
           render: (d, t, r) => {
             const fmt = d => {
               if (!d) return '';
               const [y, m, day] = (d + '').split('-');
               return `${parseInt(day)} ${bulan[parseInt(m) - 1]} ${y}`;
             };
-            let start = fmt(r.positionstartdate);
-            let end = fmt(r.positionenddate);
+            let start = fmt(r.startdate);
+            let end = fmt(r.enddate);
             return start && end ? `${start} - ${end}` : start || '';
           }
         },
@@ -439,7 +439,32 @@
           : '-'
       );
       $('.employee-status-name').text(e.employee_status ?? '-');
-      $('.employment-period').text(e.lamakerja ?? '-');
+      const locale = "{{ session('locale') }}";
+      const workStartDate = e.work_start_date;
+      if (workStartDate) {
+        const startDate = new Date(workStartDate);
+        const today = new Date();
+        let years = today.getFullYear() - startDate.getFullYear();
+        let months = today.getMonth() - startDate.getMonth();
+        let days = today.getDate() - startDate.getDate();
+        
+        if (days < 0) {
+          months--;
+          days += new Date(today.getFullYear(), today.getMonth(), 0).getDate();
+        }
+        if (months < 0) {
+          years--;
+          months += 12;
+        }
+        
+        const periodText = locale === 'id' 
+          ? `${years} TAHUN ${months} BULAN ${days} HARI`
+          : `${years} YEAR ${months} MONTH ${days} DAY`;
+        
+        $('.employment-period').text("{{ lang('PERIOD OF EMPLOYMENT') }} " + periodText);
+      } else {
+        $('.employment-period').text('-');
+      }
   }
 
   function renderPositionHistory(p){
@@ -582,7 +607,7 @@
       <a href="javascript:void(0);">{{ lang('Organizational Structure') }}</a>
     </li>
     <li class="breadcrumb-item">
-      <a href="javascript:void(0);">{{ lang('Manage Employee Positions') }}</a>
+      <a href="{{ route('organizational-structure.struktur-organisasi') }}">{{ lang('Manage Employee Positions') }}</a>
     </li>
     <li class="breadcrumb-item active">{{ lang('Employee Position Data') }}</li>
   </ol>
@@ -604,6 +629,7 @@
           </div>
         </div>
         <p class="employment-period"></p>
+        <p class="functional-period"></p>
       </div>
     </div>
     <div class="card">
