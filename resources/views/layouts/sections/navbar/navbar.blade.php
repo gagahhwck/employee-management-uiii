@@ -43,13 +43,13 @@
                     </a>
                     <ul class="dropdown-menu dropdown-menu-end">
                         <li>
-                            <a class="dropdown-item" href="{{ url('lang/en') }}" data-language="en">
+                            <a class="dropdown-item lang-switch" href="javascript:void(0);" data-language="en">
                                 <img height="30px" class="fs-3 me-1" src="{{ asset('image/flag/en.png') }}" alt="">
                                 <span class="align-middle">English</span>
                             </a>
                         </li>
                         <li>
-                            <a class="dropdown-item" href="{{ url('lang/id') }}" data-language="id">
+                            <a class="dropdown-item lang-switch" href="javascript:void(0);" data-language="id">
                                 <img height="30px" class="fs-3 me-1" src="{{ asset('image/flag/id.png') }}" alt="">
                                 <span class="align-middle">Indonesian</span>
                             </a>
@@ -162,3 +162,17 @@
     </div>
 </nav>
 <!-- / Navbar -->
+<script>
+document.addEventListener('click', function (e) {
+    var el = e.target.closest('.lang-switch');
+    if (!el) return;
+    e.preventDefault();
+    var locale = el.dataset.language;
+    var baseUrl = (document.querySelector('meta[name="base-url"]') || {}).content || '';
+    fetch(baseUrl + '/lang/' + locale, {
+        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+    }).then(function () {
+        location.reload();
+    });
+});
+</script>

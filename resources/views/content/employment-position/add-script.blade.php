@@ -58,11 +58,9 @@
             hideLoading();
             const emp = res.Data[0];
             console.log(emp);
-
-
             $('.position-delegation').removeClass('d-none');
             $('.expanded-card-trigger').removeClass('d-none');
-            if (emp.positionname) {
+            if (emp.positionid) {
               $('.structure-option-1').removeClass('d-none');
               $('.structure-option-2').addClass('d-none');
             } else {
@@ -72,6 +70,8 @@
             if (emp.stucturalpositionid) {
               $('#employee-list').removeClass('col-md-12');
               $('.structural-position').removeClass('d-none');
+              $('.structure-option-2').addClass('d-none');
+              $('.structure-option-1').removeClass('d-none');
             } else {
               $('#employee-list').addClass('col-md-12');
               $('.structural-position').addClass('d-none');
@@ -305,10 +305,16 @@
             title: response.message,
           });
         }).fail(function (res) {
+          let errorMessage = "{{ lang('Error uploading file') }}";
+          if (res.responseJSON && res.responseJSON.data) {
+            const errors = Object.values(res.responseJSON.data).flat();
+            errorMessage = errors.map(err => err).join(', ');
+          }
+          toastr.error(errorMessage, "{{ lang('Error!') }}");
           Swal.fire({
             icon: 'error',
-            title: "{{ lang('Error!') }}",
-            text: "{{ lang('The file must be a file of type: pdf, docx, doc.') }}",
+            title: res.responseJSON?.status || "{{ lang('Error!') }}",
+            text: res.responseJSON?.message || "{{ lang('Error!') }}",
           });
         });
       });

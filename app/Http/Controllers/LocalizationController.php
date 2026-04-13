@@ -14,6 +14,10 @@ class LocalizationController extends Controller
           App::setLocale($locale);
       }
 
+      if (request()->ajax()) {
+          return response()->json(['success' => true, 'locale' => $locale]);
+      }
+
       return redirect()->back();
   }
 }
