@@ -54,7 +54,7 @@
         <p class="fs-3 fw-bold mb-0">{{ ucwords($personal->fullname) }}</p>
         <p class="mb-0">{{ $personal->employment_status_history?->employee_identify_number ?? '-' }}</p>
         <p class="mb-0">{{ $personal->position_history?->position?->detail_name ?? lang('No Position') }}</p>
-        <p class="mb-0 fw-bold">{{ $personal->position_structural_history ? $personal->position_structural_history?->position?->detail_name ?? lang('No Structural Position') : lang('No Structural Position') }}</p>
+        <p class="mb-0 fw-bold">{{ $personal->position_structural_history ? '*'.$personal->position_structural_history?->position?->detail_name ?? lang('No Structural Position') : lang('No Structural Position') }}</p>
         <p class="mb-0">{{ $personal->position_delegation_history ? ($personal->position_delegation_history?->position_type?->abbreviation .' - '. $personal->position_delegation_history?->position?->detail_name) ?? lang('No Delegation Position') : lang('No Delegation Position') }}</p>
         <div class="row mb-2">
           <div class="col">
