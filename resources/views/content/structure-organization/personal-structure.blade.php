@@ -56,7 +56,7 @@
   }
 
   function fetchEmpStructHistory() {
-    let url = "{{ config('api.ema') }}" + '/6e781bd7d06b69fc53882b577b57c8bb/' + employeeIdentity '/1'; // GetStructuralPositionHistory
+    let url = "{{ config('api.ema') }}" + '/6e781bd7d06b69fc53882b577b57c8bb/' + employeeIdentity + '/1'; // GetStructuralPositionHistory
     return $.getJSON(url);
   }
 
