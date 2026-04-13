@@ -28,7 +28,8 @@
 
 @section('page-script')
 <script>
-  const employeeIdentity = '{{ $employeeindentitynumber }}';
+  // const employeeIdentity = '{{ $employeeindentitynumber }}';
+  const employeeIdentity = '19710418170005';
   let dt_homebase;
   let dt_structural;
   let dt_functional_academic;
@@ -55,7 +56,7 @@
   }
 
   function fetchEmpStructHistory() {
-    let url = "{{ config('api.ema') }}" + '/54a1ed72613fe023c6d66921ee66844f/2/' + employeeIdentity; // GetEmployeePositionHistory type 2
+    let url = "{{ config('api.ema') }}" + '/6e781bd7d06b69fc53882b577b57c8bb/' + employeeIdentity '/1'; // GetStructuralPositionHistory
     return $.getJSON(url);
   }
 
