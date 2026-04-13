@@ -48,12 +48,11 @@
 
       $('.fullname').text([p.fronttitle, p.name, p.backtitle].filter(Boolean).join(' '));
       $('.employee-number').text(p.identify_number ?? '-');
-      $('.employee-position').text(p.positionname ?? '-');
-      $('.employee-delegation').text(
-        p.position_delegation_history
-          ? `${p.position_delegation_history.position_type.abbreviation} - ${p.position_delegation_history.position.detail_name}`
-          : '-'
-      );
+      $('.employee-position').text(p.positionname ?? `{{ lang('No Position') }}`);
+      if (p.stucturalpositionid) {$('.employee-structural-position').text(`*${p.stucturalpositionname || '-'}`).addClass('fw-bold');
+      } else {
+        $('.employee-structural-position').text(`{{ lang('No Structural Position') }}`).removeClass('fw-bold');
+      }
       $('.employee-status-name').text(p.employee_status ?? '-');
       if (p.work_start_date) {
         const start = new Date(p.work_start_date);
@@ -109,6 +108,15 @@
 
     function renderEmploymentRankFunctionHistories(rank) {
       dt_inpassing = initDataTable('#inpassingPromotions', rank || []);
+    }
+
+    function renderDelegationHistory(delegation) {
+      if (delegation && delegation.length > 0) {
+        $('.employee-delegation').text((active.positiontypeabbreviation ?? '') + ' - ' + (active.positionname ?? ''));
+      } else {
+        $('.employee-delegation').text('{{ lang("No Delegation Position") }}');
+      }
+      
     }
 
     //  edit classification detail
@@ -273,6 +281,11 @@
       return $.getJSON(url);
     }
 
+    function fetchEmpDelegationHistory() {
+      let url = "{{ config('api.ema') }}" + '/2200e114e171737b3588a912a77db23d/0/' + employeeIdentity + '/1'; // GetPositionDelegationHistory
+      return $.getJSON(url);
+    }
+
     function fetchEmploymentStatusHistory()
     {
       let url = "{{ config('api.ema') }}" + '/d07209edfe3cc7eff70dee0985469658/' + employeeIdentity + '/0/1'; // GetEmploymentStatusHistory
@@ -331,6 +344,7 @@
         fetchEmploymentRankFunctionHistories(), // 7
         fetchEmploymentFunctionHistories(), // 8
         fetchEmploymentFunctionalHistories(), // 9
+        fetchEmpDelegationHistory(), // 10
       ])
       .then(results => {
         // Lecturer
@@ -396,6 +410,13 @@
           renderEmploymentRankFunctionHistories(results[7].value.data);
         } else {
           console.warn('Employment Rank Function Histories gagal diambil:', results[7].reason);
+        }
+
+        // Employment Delegation History
+        if (results[10].status === 'fulfilled') {
+          renderDelegationHistory(results[10].value.data);
+        } else {
+          console.warn('Employment Delegation History gagal diambil:', results[10].reason);
         }
       })
       .finally(() => {

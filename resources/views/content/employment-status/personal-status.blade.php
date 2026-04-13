@@ -59,6 +59,7 @@
         <p class="fs-3 fw-bold mb-0 fullname"></p>
         <p class="mb-0 employee-number"></p>
         <p class="mb-0 employee-position"></p>
+        <p class="mb-0 employee-structural-position"></p>
         <p class="mb-0 employee-delegation"></p>
         <div class="row mb-2">
           <div class="col">
