@@ -799,7 +799,7 @@
           </div>
           ` : ''}
           <div class="row">
-            <div class="${isAdmin ? 'col-6' : 'col-md-4'} mb-3">
+            <div class="col-6 mb-3">
               ${isAdmin ? `
               <div class="card shadow-sm border-0 mb-3">
                 <div class="card-header bg-warning">
@@ -819,7 +819,7 @@
                 </div>
               </div>
             </div>
-            <div class="${isAdmin ? 'col-md-6' : 'col-md-8'}">
+            <div class="col-6">
               <div class="row">
                 <div class="col-md-12 mb-3">
                   <div class="card shadow-sm border-0 h-100">
