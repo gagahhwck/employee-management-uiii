@@ -383,8 +383,8 @@
                 <div class="mb-3">
                   <label class="form-label">{{ lang('Evidence') }} <span class="text-danger">*</span></label>
                   <div class="input-group">
-                    <input class="form-control" type="file" name="url" id="structuralEvidanceFile" accept=".pdf,.docx,.doc>
-                    <a class="btn btn-primary d-none" href="" id="homebaseEvidence" data-fancybox><i class="fa-solid fa-file"></i></a>
+                    <input class="form-control" type="file" name="url" id="structuralEvidanceFile" accept=".pdf,.docx,.doc">
+                    <a class="btn btn-primary d-none" href="" id="structuralEvidence" data-fancybox><i class="fa-solid fa-file"></i></a>
                   </div>
                 </div>
                 <div class="mb-3">
