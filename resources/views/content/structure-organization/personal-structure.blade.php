@@ -28,8 +28,8 @@
 
 @section('page-script')
 <script>
-  const employeeIdentity = '{{ $employeeindentitynumber }}';
-  // const employeeIdentity = '19710418170005';
+  // const employeeIdentity = '{{ $employeeindentitynumber }}';
+  const employeeIdentity = '19710418170005';
   let dt_homebase;
   let dt_structural;
   let dt_functional_academic;
@@ -187,8 +187,8 @@
               const [y, m, day] = (d + '').split('-');
               return `${parseInt(day)} ${bulan[parseInt(m) - 1]} ${y}`;
             };
-            let start = fmt(r.positionstartdate);
-            let end = fmt(r.positionenddate);
+            let start = fmt(r.startdate);
+            let end = fmt(r.enddate);
             return start && end ? `${start} - ${end}` : start || '';
           }
         },
@@ -207,7 +207,9 @@
           orderable: false,
           render: (d, t, r) => {
             const json = JSON.stringify(r).replace(/'/g, '&#39;');
-            return `<button type="button" class="btn btn-structural-position" data-structural-json='${json}'><i class="text-info fa-solid fa-circle-info"></i></button>`;
+            const structuralHistoryActiveStatus = r.positionhistoryactivestatus;
+            const editBtn = structuralHistoryActiveStatus == 1 ? `<button type="button" class="btn btn-edit-structural-position" data-structural-json='${json}'><i class="text-warning fa-solid fa-pen-to-square"></i></button>` : '';
+            return `<button type="button" class="btn btn-structural-position" data-structural-json='${json}'><i class="text-info fa-solid fa-circle-info"></i></button>${editBtn}`;
           }
         }
       ],
@@ -360,7 +362,9 @@
           orderable: false,
           render: (d, t, r) => {
             const json = JSON.stringify(r).replace(/'/g, '&#39;');
-            return `<button type="button" class="btn btn-delegation-detail" data-delegation_json='${json}'><i class="text-info fa-solid fa-circle-info"></i></button>`;
+            const delegationActiveStatus = r.activestatus;
+            const editBtn = delegationActiveStatus == 1 ? `<button type="button" class="btn btn-edit-delegation-position" data-delegation-json='${json}'><i class="text-warning fa-solid fa-pen-to-square"></i></button>` : '';
+            return `<button type="button" class="btn btn-delegation-position" data-delegation-json='${json}'><i class="text-info fa-solid fa-circle-info"></i></button>${editBtn}`;
           }
         }
       ]
@@ -436,12 +440,11 @@
     $('.profile-pic').parent().html($output);
     $('.fullname').text([e.fronttitle, e.name, e.backtitle].filter(Boolean).join(' '));
     $('.employee-number').text(e.identify_number ?? '-');
-    $('.employee-position').text(e.positionname ?? '-');
-    $('.employee-delegation').text(
-      e.position_delegation_history
-        ? `${e.position_delegation_history.position_type.abbreviation} - ${e.position_delegation_history.position.detail_name}`
-        : '-'
-    );
+    $('.employee-position').text(e.positionname ?? `{{ lang('No Position') }}`);
+    if (e.stucturalpositionid) {$('.employee-structural-position').text(`*${e.stucturalpositionname || '-'}`).addClass('fw-bold');
+    } else {
+      $('.employee-structural-position').text(`{{ lang('No Structural Position') }}`).removeClass('fw-bold');
+    }
     $('#work-location-structure-link').attr('href', '{{ route("organizational-structure.employee-chart") }}');
     $('.employee-status-name').text(e.employee_status ?? '-');
     if (e.work_start_date) {
@@ -468,28 +471,29 @@
   }
 
   function renderPositionHistory(p){
-    console.log('Position History:', p);
     let dt_homebase = initDataTable('#positionHistory', p);
   }
 
   function renderStructuralHistory(s){
-    console.log('Structural History:', s);
     let dt_structural = initDataTable('#structuralHistory', s);
   }
 
   function renderAcademicFunctionalHistory(fa){
-    console.log('Academic Functional History:', fa);
     let dt_functional_academic = initDataTable('#functionalAcademicHistory', fa);
   }
 
   function renderFunctionalHistory(f){
-    console.log('Functional History:', f);
     let dt_functional_position = initDataTable('#functionalPositionHistory', f);
   }
 
   function renderDelegationHistory(d){
-    console.log('Delegation History:', d);
     let dt_delegation = initDataTable('#delegationPositionHistory', d);
+    const active = d.find(item => item.activestatus == 1);
+    if (active) {
+      $('.employee-delegation').text((active.positiontypeabbreviation ?? '') + ' - ' + (active.positionname ?? ''));
+    } else {
+      $('.employee-delegation').text('{{ lang("No Delegation Position") }}');
+    }
   }
 
   $(document).on('click', '.btn-homebase-position', function(){
@@ -511,7 +515,7 @@
       return day + ' ' + bulan[m - 1] + ' ' + y;
     }
     $('#employeeStartDate').val(fmt(HomebaseData.positionstartdate));
-    $.get("{{ config('api.ema') }}" + '/adeed74755a2e3adb6589e6c96e656d2/0/' + HomebaseData.positionid, function(res){
+    $.get("{{ config('api.ema') }}" + '/adeed74755a2e3adb6589e6c96e656d2/0/' + HomebaseData.positionid, function(res){ // GetPositionHistoryDocument
       hideLoading();
       $('.position-documents').empty();
       if (res.data && res.data.length > 0) {
@@ -572,7 +576,7 @@
     $('#employeeStartDate').val(fmt(HomebaseData.positionstartdate));
     $('#employeeStartDateRaw').val(HomebaseData.positionstartdate ? (HomebaseData.positionstartdate + '').split(' ')[0] : '');
     $('#employeeEndDateRaw').val(HomebaseData.positionenddate ? (HomebaseData.positionenddate + '').split(' ')[0] : '');
-    $.get("{{ config('api.ema') }}" + '/adeed74755a2e3adb6589e6c96e656d2/0/' + HomebaseData.positionid, function(res){
+    $.get("{{ config('api.ema') }}" + '/adeed74755a2e3adb6589e6c96e656d2/0/' + HomebaseData.positionid, function(res){ // GetPositionHistoryDocument
       hideLoading();
       $('.position-documents').empty();
       if (res.data && res.data.length > 0) {
@@ -615,6 +619,7 @@
     $('#employeePosition').val(structuralData.positionname ?? '-');
     $('#employeeParentPosition').val(structuralData.positionparentname ?? '-');
     $('#employeeWorkLocation').val(structuralData.worklocationname ?? '-');
+    $('#employeeCodePosition').val(structuralData.code ?? '').attr('readonly', true);
     function fmt(d) {
       if (!d) return '-';
       let s = (d + '').split(' ')[0];
@@ -623,8 +628,8 @@
       let y = parts[0], m = parseInt(parts[1], 10), day = parseInt(parts[2], 10);
       return day + ' ' + bulan[m - 1] + ' ' + y;
     }
-    $('#employeeStartDate').val(fmt(structuralData.positionstartdate));
-    $.get("{{ config('api.ema') }}" + '/adeed74755a2e3adb6589e6c96e656d2/0/' + structuralData.positionid, function(res){
+    $('#employeeStartDate').val(fmt(structuralData.startdate));
+    $.get("{{ config('api.ema') }}" + '/adeed74755a2e3adb6589e6c96e656d2/0/' + structuralData.positionid, function(res){ // GetPositionHistoryDocument
       hideLoading();
       $('.position-documents').empty();
       if (res.data && res.data.length > 0) {
@@ -655,10 +660,182 @@
     });
   });
 
+  $(document).on('click', '.btn-edit-structural-position', function(){
+    showLoading();
+    let structuralData = $(this).data('structural-json');
+    $('#detailPositionModalLabel').text('{{ lang("Employee Structural Edit") }}');
+    $('#homebasePositionId').val(structuralData.positionid);
+    $('#workLocationId').val(structuralData.worklocationid);
+    $('#employeeIdentifyNumber').val(structuralData.employeeidentifynumber ?? '-');
+    $('#employeeName').val(structuralData.fullname ?? '-');
+    $('#parentPositionId').val(structuralData.positionparentid);
+    $('#employeePosition').val(structuralData.positionname ?? '-');
+    $('#employeeParentPosition').val(structuralData.positionparentname ?? '-');
+    $('#employeeWorkLocation').val(structuralData.worklocationname ?? '-');
+    $('#employeeCodePosition').val(structuralData.code ?? '').attr('readonly', false);
+    $('#positionCategory').val(structuralData.category);
+    $('#positionMainStatus').val(structuralData.mainpositionstatus);
+    $('#positionActiveStatus').val(structuralData.positionactivestatus);
+    function fmt(d) {
+      if (!d) return '-';
+      let s = (d + '').split(' ')[0];
+      let parts = s.split('-');
+      if (parts.length < 3) return '-';
+      let y = parts[0], m = parseInt(parts[1], 10), day = parseInt(parts[2], 10);
+      return day + ' ' + bulan[m - 1] + ' ' + y;
+    }
+    $('#employeeStartDate').val(fmt(structuralData.startdate));
+    $('#employeeStartDateRaw').val(structuralData.startdate ? (structuralData.startdate + '').split(' ')[0] : '');
+    $('#employeeEndDateRaw').val(structuralData.enddate ? (structuralData.enddate + '').split(' ')[0] : '');
+    $.get("{{ config('api.ema') }}" + '/adeed74755a2e3adb6589e6c96e656d2/0/' + structuralData.positionid, function(res){ // GetPositionHistoryDocument
+      hideLoading();
+      $('.position-documents').empty();
+      if (res.data && res.data.length > 0) {
+        let structuralDocs = res.data;
+        structuralDocs.forEach(structuralDoc => {
+          $('#homebaseDocId').val(structuralDoc.docid || '');
+          $('#homebaseDocuments').append(`
+            <div class="card me-2 mb-2 position-relative" style="width: 12rem;">
+              <div class="card-body">
+                <h6 class="card-title mb-2">
+                  <a href="${structuralDoc.docurl}" class="text-decoration-none text-primary" data-fancybox>
+                    ${structuralDoc.docsubtypename || 'Evidence Document'}
+                  </a>
+                </h6>
+              </div>
+            </div>
+          `);
+        });
+        $('#btn-update-position-data').removeClass('d-none');
+        $('#detailPositionModal').modal('show');
+      } else {
+        $('.position-documents').empty();
+        $('.position-documents').addClass('text-center');
+        $('.position-documents').append(`
+          <span>{{ lang('No Document Uploaded') }}</span><br>
+          <a href="https://wa.me/6287771257208?text=saya%20mau%20menanyakan%20SK%20jabatan%20saya%20sebagai%20${structuralData.positionname}" target="_blank" rel="noopener noreferrer">{{ lang('Contact HR for more Detail') }}</a>
+        `);
+        $('#btn-update-position-data').removeClass('d-none');
+        $('#detailPositionModal').modal('show');
+      }
+    });
+  });
+
+  $(document).on('click', '.btn-delegation-position', function(){
+    showLoading();
+    let delegationData = $(this).data('delegation-json');
+    console.log(delegationData);
+    $('#detailPositionModalLabel').text('{{ lang("Delegation Position Detail") }}');
+    $('#employeeIdentifyNumber').val(delegationData.employeeidentifynumber ?? '-');
+    $('#employeeName').val(delegationData.fullname ?? '-');
+    $('#employeePosition').val(delegationData.positionname ?? '-');
+    $('#employeeParentPosition').val(delegationData.positionparentname ?? '-');
+    $('#employeeWorkLocation').val(delegationData.worklocationname ?? '-');
+    $('#employeeCodePosition').val(delegationData.code ?? '').attr('readonly', true);
+    $('#btn-update-position-data').addClass('d-none');
+    function fmt(d) {
+      if (!d) return '-';
+      let s = (d + '').split(' ')[0];
+      let parts = s.split('-');
+      if (parts.length < 3) return '-';
+      let y = parts[0], m = parseInt(parts[1], 10), day = parseInt(parts[2], 10);
+      return day + ' ' + bulan[m - 1] + ' ' + y;
+    }
+    $('#employeeStartDate').val(fmt(delegationData.startdate));
+    $.get("{{ config('api.ema') }}" + '/0cff7074847d7349d584a59d83be55f2/0/' + delegationData.positionid, function(res){ // GetPositionHistoryDocument
+      hideLoading();
+      $('.position-documents').empty();
+      if (res.data && res.data.length > 0) {
+        let structuralDocs = res.data;
+        structuralDocs.forEach(structuralDoc => {
+          $('.position-documents').append(`
+            <div class="card me-2 mb-2 position-relative" style="width: 12rem;">
+              <div class="card-body">
+                <h6 class="card-title mb-2">
+                  <a href="${structuralDoc.docurl}" class="text-decoration-none text-primary" data-fancybox>
+                    ${structuralDoc.docsubtypename || 'Evidence Document'}
+                  </a>
+                </h6>
+              </div>
+            </div>
+          `);
+        });
+        $('#detailPositionModal').modal('show');
+      } else {
+        $('.position-documents').empty();
+        $('.position-documents').addClass('text-center');
+        $('.position-documents').append(`
+          <span>{{ lang('No Document Uploaded') }}</span><br>
+          <a href="https://wa.me/6287771257208?text=saya%20mau%20menanyakan%20SK%20jabatan%20Delegation%20saya%20sebagai%20${delegationData.positionname}" target="_blank" rel="noopener noreferrer">{{ lang('Contact HR for more Detail') }}</a>
+        `);
+        $('#detailPositionModal').modal('show');
+      }
+    });
+  });
+
+  $(document).on('click', '.btn-edit-delegation-position', function(){
+    showLoading();
+    let delegationData = $(this).data('delegation-json');
+    $('#detailPositionModalLabel').text('{{ lang("Employee Delegation Edit") }}');
+    $('#homebasePositionId').val(delegationData.positionid);
+    $('#workLocationId').val(delegationData.worklocationid);
+    $('#employeeIdentifyNumber').val(delegationData.employeeidentifynumber ?? '-');
+    $('#employeeName').val(delegationData.fullname ?? '-');
+    $('#parentPositionId').val(delegationData.positionparentid ?? '');
+    $('#employeePosition').val(delegationData.positionname ?? '-');
+    $('#employeeParentPosition').val(delegationData.positionparentname ?? '-');
+    $('#employeeWorkLocation').val(delegationData.worklocationname ?? '-');
+    $('#employeeCodePosition').val(delegationData.code ?? '').attr('readonly', false);
+    $('#positionCategory').val(delegationData.positioncategoryid);
+    $('#positionMainStatus').val(delegationData.mainpositionstatus);
+    $('#positionActiveStatus').val(delegationData.activestatus);
+    function fmt(d) {
+      if (!d) return '-';
+      let s = (d + '').split(' ')[0];
+      let parts = s.split('-');
+      if (parts.length < 3) return '-';
+      let y = parts[0], m = parseInt(parts[1], 10), day = parseInt(parts[2], 10);
+      return day + ' ' + bulan[m - 1] + ' ' + y;
+    }
+    $('#employeeStartDate').val(fmt(delegationData.startdate));
+    $('#employeeStartDateRaw').val(delegationData.startdate ? (delegationData.startdate + '').split(' ')[0] : '');
+    $('#employeeEndDateRaw').val(delegationData.enddate ? (delegationData.enddate + '').split(' ')[0] : '');
+    $.get("{{ config('api.ema') }}" + '/0cff7074847d7349d584a59d83be55f2/0/' + delegationData.positionid, function(res){ // GetPositionDelegationDocument
+      hideLoading();
+      $('.position-documents').empty();
+      if (res.data && res.data.length > 0) {
+        let delegationDocs = res.data;
+        delegationDocs.forEach(delegationDoc => {
+          $('#homebaseDocId').val(delegationDoc.docid || '');
+          $('#homebaseDocuments').append(`
+            <div class="card me-2 mb-2 position-relative" style="width: 12rem;">
+              <div class="card-body">
+                <h6 class="card-title mb-2">
+                  <a href="${delegationDoc.docurl}" class="text-decoration-none text-primary" data-fancybox>
+                    ${delegationDoc.docsubtypename || 'Evidence Document'}
+                  </a>
+                </h6>
+              </div>
+            </div>
+          `);
+        });
+        $('#btn-update-position-data').removeClass('d-none');
+        $('#detailPositionModal').modal('show');
+      } else {
+        $('.position-documents').empty();
+        $('.position-documents').addClass('text-center');
+        $('.position-documents').append(`
+          <span>{{ lang('No Document Uploaded') }}</span><br>
+          <a href="https://wa.me/6287771257208?text=saya%20mau%20menanyakan%20SK%20jabatan%20saya%20sebagai%20${delegationData.positionname}" target="_blank" rel="noopener noreferrer">{{ lang('Contact HR for more Detail') }}</a>
+        `);
+        $('#btn-update-position-data').removeClass('d-none');
+        $('#detailPositionModal').modal('show');
+      }
+    });
+  });
+
   $(document).ready(function() {
     initEmployeePage();
-
-
     $('#formUpdatePositionData').submit(function(e){
       e.preventDefault();
       showLoading();
@@ -749,6 +926,7 @@
         <p class="fs-3 fw-bold mb-0 fullname"></p>
         <p class="mb-0 employee-number"></p>
         <p class="mb-0 employee-position"></p>
+        <p class="mb-0 employee-structural-position"></p>
         <p class="mb-0 employee-delegation"></p>
         <div class="row mb-2">
           <div class="col">
