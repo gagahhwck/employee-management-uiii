@@ -968,8 +968,8 @@
           const sid = String(h.employmentstatusid);
           if (statusGroupMap[sid]) {
             const name = h.fullname || (h.employeeid ? 'ID: ' + h.employeeid : 'Unknown');
-            const position = h.positionname || '-';
-            statusGroupMap[sid].employees.push({ name, position });
+            const category = h.employmentcategoryname || '-';
+            statusGroupMap[sid].employees.push({ name, category });
           }
         });
 
@@ -1019,7 +1019,7 @@
                 const group = statusFiltered[idx];
 
                 let list = group.employees.map(e =>
-                  `• <b>${e.name}</b>${e.position !== '-' ? ' — ' + e.position : ''}`
+                  `• <b>${e.name}</b>${e.category !== '-' ? ' — ' + e.category : ''}`
                 ).join('\n');
 
                 if (!list) list = 'No employees found.';
