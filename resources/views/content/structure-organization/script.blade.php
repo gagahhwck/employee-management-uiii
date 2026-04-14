@@ -534,7 +534,6 @@
       modal.find('#letterNumber').val(worklocationItem.docletternumber);
       modal.find('#displayOrder').val(worklocationItem.subtier);
       modal.find('#statusStructure').val(worklocationItem.activestatus);
-
       // set mode
       modal.find('form').attr('data-mode', 'edit');
       modal.find('form').attr('data-id', worklocationItem.worklocationid);
@@ -600,7 +599,7 @@
       modal.find('#positionActiveStatus').val(positionItem.positionactivestatus);
       modal.find('#jobdescPositionName').val(positionItem.name);
       modal.find('#positionId').val(positionItem.positionid);
-
+      modal.find('#positionCode').val(positionItem.code);
       // set mode
       modal.find('form').attr('data-mode', 'edit').attr('data-id', positionItem.positionid);
       modal.find('.modal-title').text(titleModal);
@@ -1077,6 +1076,7 @@
         positionprevid: $('#positionPrevious').val() || null,
         name: $('#positionName').val(),
         category: $('#positionCategory').val(),
+        code: $('#positionCode').val(),
         positionmainstatus: $('#positionMainStatus').val(),
         positionactivestatus: $('#positionActiveStatus').val() || 0,
         tier: $('#positionLevel').val(),

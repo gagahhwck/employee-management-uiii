@@ -306,6 +306,7 @@
         <!-- STEP 1 -->
         <form id="form-position-step1">
           <input type="hidden" name="positionid" id="positionId" />
+          <input type="hidden" name="code" id="positionCode" />
           <div class="card mb-3">
             <div class="card-body">
               <div class="step-content step-1-position">
