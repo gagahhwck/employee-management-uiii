@@ -28,8 +28,8 @@
 
 @section('page-script')
 <script>
-  const employeeIdentity = '{{ $employeeindentitynumber }}';
-  // const employeeIdentity = '19950616220126';
+  // const employeeIdentity = '{{ $employeeindentitynumber }}';
+  const employeeIdentity = '19930515160010';
   console.log(employeeIdentity);
   
   let dt_homebase;
@@ -668,7 +668,7 @@
 
   $(document).on('click', '.btn-edit-structural-position', function(){
     showLoading();
-    let structuralData = $(this).data('json');
+    let structuralData = $(this).data('structural-json');
     $('#detailPositionModalLabel').text('{{ lang("Employee Structural Edit") }}');
     $('#homebasePositionId').val(structuralData.positionid);
     $('#workLocationId').val(structuralData.worklocationid);
