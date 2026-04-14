@@ -306,7 +306,6 @@
         <!-- STEP 1 -->
         <form id="form-position-step1">
           <input type="hidden" name="positionid" id="positionId" />
-          <input type="hidden" name="code" id="positionCode" />
           <div class="card mb-3">
             <div class="card-body">
               <div class="step-content step-1-position">
@@ -314,9 +313,15 @@
                   <label class="form-label">{{ lang('Position Category') }}</label>
                   <select name="category" id="positionCategory" class="form-select"></select>
                 </div>
-                <div class="mb-3">
-                  <label class="form-label">{{ lang('Position Name') }}</label>
-                  <input type="text" class="form-control" name="name" id="positionName" oninput="this.value = this.value.toUpperCase()" placeholder="{{ lang('') }}"/>
+                <div class="row">
+                  <div class="col-md-10 mb-3">
+                    <label class="form-label">{{ lang('Position Name') }}</label>
+                    <input type="text" class="form-control" name="name" id="positionName" oninput="this.value = this.value.toUpperCase()" placeholder="{{ lang('Position Name') }}"/>
+                  </div>
+                  <div class="col-md-2 mb-3">
+                    <label class="form-label">{{ lang('Position Code') }} <i class="px-1 text-info fas fa-info-circle" data-bs-toggle="tooltip" title="{{ lang('The unique code assigned to the position for ODS purposes') }}"></i></label>
+                    <input type="text" class="form-control" name="code" id="positionCode">
+                  </div>
                 </div>
                 <div class="mb-3">
                   <label class="form-label">{{ lang('Position Description') }}</label>
