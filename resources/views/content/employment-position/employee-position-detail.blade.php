@@ -135,6 +135,7 @@
       '#positionHistory': [
         { data: null, title: 'No', orderable: true, render: (d, t, r, m) => m.row + 1 },
         { data: 'positionname', title: '{{ lang("Position") }}', render: d => d || '-' },
+        { data: 'positiontypeabbreviation', title: '{{ lang("Position Type") }}', render: d => d || `{{ lang('Definitive') }}` },
         { data: 'positioncode', title: '{{ lang("Position Code") }}', render: d => d || '-' },
         { data: 'worklocationname', title: '{{ lang("Work Location") }}', render: d => d || '-' },
         {
