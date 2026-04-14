@@ -135,6 +135,7 @@
       '#positionHistory': [
         { data: null, title: 'No', orderable: true, render: (d, t, r, m) => m.row + 1 },
         { data: 'positionname', title: '{{ lang("Position") }}', render: d => d || '-' },
+        { data: 'positioncode', title: '{{ lang("Position Code") }}', render: d => d || '-' },
         { data: 'worklocationname', title: '{{ lang("Work Location") }}', render: d => d || '-' },
         {
           data: null,
@@ -173,6 +174,7 @@
       '#structuralHistory': [
         { data: null, title: 'No', orderable: true, render: (d, t, r, m) => m.row + 1 },
         { data: 'positionname', title: '{{ lang("Position") }}', render: d => d || '-' },
+        { data: 'code', title: '{{ lang("Position Code") }}', render: d => d || '-' },
         { data: 'worklocationname', title: '{{ lang("Work Location") }}', render: d => d || '-' },
         {
           data: null,
@@ -324,6 +326,7 @@
         { data: null, title: 'No', orderable: true, render: (d, t, r, m) => m.row + 1 },
         { data: 'positiontypename', title: '{{ lang("Delegation Type") }}', render: d => d || '-' },
         { data: 'positionname', title: '{{ lang("Position") }}', render: d => d || '-' },
+        { data: 'code', title: '{{ lang("Position Code") }}', render: d => d || '-' },
         { data: 'worklocationname', title: '{{ lang("Work Location") }}', render: d => d || '-' },
         {
           data: null,
