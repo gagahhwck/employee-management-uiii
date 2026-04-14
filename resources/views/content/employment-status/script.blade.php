@@ -24,7 +24,7 @@
     // RENDER FUNCTIONS
     // ==========================
     function renderEmployee(p) {
-      console.log(p);
+      console.log('employee', p);
       
       let $output;
       if (p.photo_url) {
@@ -95,6 +95,7 @@
     }
 
     function renderEmploymentStatusHistories(classification) {
+      console.log('status history', classification);
       dt_classification = initDataTable('#classificationDetails', classification || []);
     }
 
