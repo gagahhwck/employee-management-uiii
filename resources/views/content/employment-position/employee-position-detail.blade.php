@@ -436,7 +436,7 @@
     $('.profile-pic').parent().html($output);
     $('.fullname').text([e.fronttitle, e.name, e.backtitle].filter(Boolean).join(' '));
     $('.employee-number').text(e.identify_number ?? '-');
-    $('.employee-position').text(e.positionname ?? '-');
+    $('.employee-position').text(e.positionname ?? `{{ lang('No Position') }}`);
     if (e.stucturalpositionid) {$('.employee-structural-position').text(`*${e.stucturalpositionname || '-'}`).addClass('fw-bold');
     } else {
       $('.employee-structural-position').text(`{{ lang('No Structural Position') }}`).removeClass('fw-bold');
