@@ -516,6 +516,8 @@
       const year = today.getFullYear();
       const employeeUrl = "{{ config('api.ema') }}" + '/77a5b48a29591d1639eb4d02ed7fc07b';
       const positionUrl = "{{ config('api.ema') }}" + '/54a1ed72613fe023c6d66921ee66844f/0/0/0/1';
+      const statusUrl = "{{ config('api.ema') }}" + '/b26a98ce2dcf27a19d94ffc201d1b328/0/0/1';
+      const statusHistoryUrl = "{{ config('api.ema') }}" + '/d07209edfe3cc7eff70dee0985469658/0/0/1';
       const attendeeUrl = "{{ config('api.sipres') }}" + '/presents?include=user.mapping_employee_user.employee.employment_status_history,user.mapping_employee_user.employee.position_history.position,present_status&get_all=true';
       const performanceUrl = "{{ config('api.lkh') }}" + '/performance-reports/top-five';
       const eligiblePromotionUrl = "{{ config('api.ema') }}" + '/af242c955b79a62d78df57ea84168e42/0/0/1';
@@ -523,16 +525,23 @@
       Promise.all([
         $.getJSON(employeeUrl),
         $.getJSON(positionUrl),
+        $.getJSON(statusUrl),
+        $.getJSON(statusHistoryUrl),
         $.getJSON(attendeeUrl),
         $.getJSON(performanceUrl),
         $.getJSON(eligiblePromotionUrl)
       ])
-      .then(([employees, positionHistory, attendeeData, performanceData, eligiblePromotionData]) => {
+      .then(([employees, positionHistory, statusData, statusHistoryData, attendeeData, performanceData, eligiblePromotionData]) => {
         const employeeData = employees.Data || [];
         const positionData = positionHistory.data || [];
         const attendeeList = attendeeData.data || [];
         const performanceRecords = performanceData.data || [];
         const eligiblePromotionList = eligiblePromotionData.data || [];
+
+        console.log('ini status yang active', statusData);
+        console.log('ini status history yang active', statusHistoryData);
+        
+        
 
         // --- hitung summary
         const totalEmployee = employeeData.length;
@@ -818,6 +827,14 @@
                   <canvas id="unitPieChart" style="max-height: 500px; width: 100%;"></canvas>
                 </div>
               </div>
+              <div class="card shadow-sm border-0 mb-3">
+                <div class="card-header">
+                  <h6 class="mb-0 fw-bold">{{ lang('Employee Status Distribution') }}</h6>
+                </div>
+                <div class="card-body">
+                  <canvas id="statusPieChart" style="max-height: 500px; width: 100%;"></canvas>
+                </div>
+              </div>
             </div>
             <div class="col-6">
               <div class="row">
@@ -924,6 +941,91 @@
 
                 Swal.fire({
                   title: clickedLabel,
+                  html: `<pre style="text-align:left;white-space:pre-wrap;">${list}</pre>`,
+                  icon: 'info',
+                  confirmButtonText: 'Close'
+                });
+              }
+            }
+          }
+        });
+
+        // --- Status Pie Chart
+        const statusTypes = statusData?.data || [];
+        const statusHistoryList = statusHistoryData?.data || [];
+
+        // Build a map: employmentstatusid -> { label, employees[] }
+        const statusGroupMap = {};
+        statusTypes.forEach(s => {
+          statusGroupMap[s.id] = {
+            label: s.desc,
+            employees: []
+          };
+        });
+
+        // Populate employees per status from statusHistoryData
+        statusHistoryList.forEach(h => {
+          const sid = String(h.employmentstatusid);
+          if (statusGroupMap[sid]) {
+            const name = h.fullname || (h.employeeid ? 'ID: ' + h.employeeid : 'Unknown');
+            const position = h.positionname || '-';
+            statusGroupMap[sid].employees.push({ name, position });
+          }
+        });
+
+        const statusFiltered = Object.entries(statusGroupMap)
+          .map(([id, group]) => ({ id, label: group.label, count: group.employees.length, employees: group.employees }))
+          .filter(g => g.count > 0);
+
+        const statusLabels = statusFiltered.map(g => `${g.label} (${g.count})`);
+        const statusCounts = statusFiltered.map(g => g.count);
+        const statusColors = statusFiltered.map(() => {
+          const h = Math.floor(Math.random() * 360);
+          const s = Math.floor(Math.random() * 30) + 70;
+          const l = Math.floor(Math.random() * 20) + 40;
+          return `hsl(${h}, ${s}%, ${l}%)`;
+        });
+
+        new Chart(document.getElementById('statusPieChart'), {
+          type: 'pie',
+          data: {
+            labels: statusLabels,
+            datasets: [{
+              data: statusCounts,
+              backgroundColor: statusColors,
+              borderColor: '#fff',
+              borderWidth: 2
+            }]
+          },
+          options: {
+            responsive: true,
+            aspectRatio: 1.2,
+            plugins: {
+              legend: {
+                display: false,
+              },
+              tooltip: {
+                callbacks: {
+                  label: function (context) {
+                    return `${context.label}: ${context.formattedValue}`;
+                  }
+                }
+              }
+            },
+            layout: { padding: 20 },
+            onClick: function (evt, elements) {
+              if (elements.length > 0) {
+                const idx = elements[0].index;
+                const group = statusFiltered[idx];
+
+                let list = group.employees.map(e =>
+                  `• <b>${e.name}</b>${e.position !== '-' ? ' — ' + e.position : ''}`
+                ).join('\n');
+
+                if (!list) list = 'No employees found.';
+
+                Swal.fire({
+                  title: `${group.label} (${group.count})`,
                   html: `<pre style="text-align:left;white-space:pre-wrap;">${list}</pre>`,
                   icon: 'info',
                   confirmButtonText: 'Close'
