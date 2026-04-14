@@ -28,8 +28,8 @@
 
 @section('page-script')
 <script>
-  // const employeeIdentity = '{{ $employeeindentitynumber }}';
-  const employeeIdentity = '19950616220126';
+  const employeeIdentity = '{{ $employeeindentitynumber }}';
+  // const employeeIdentity = '19950616220126';
   console.log(employeeIdentity);
   
   let dt_homebase;
