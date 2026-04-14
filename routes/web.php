@@ -1,32 +1,33 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\AuthController;
-use App\Http\Controllers\HolidayController;
 use App\Http\Controllers\AbsencesController;
 use App\Http\Controllers\ActivityController;
-use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\AttendanceController;
-use App\Http\Controllers\ResetDeviceController;
-use App\Http\Controllers\LocalizationController;
-use App\Http\Controllers\RequestEmailController;
-use App\Http\Controllers\EmploymentTaxController;
 use App\Http\Controllers\AttendanceConfigController;
+use App\Http\Controllers\AttendanceController;
+use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ComponentHistoryController;
-use App\Http\Controllers\EmploymentStatusController;
-use App\Http\Controllers\PersonalEmployeeController;
-use App\Http\Controllers\ManagementPayrollController;
-use App\Http\Controllers\PerformanceReportController;
-use App\Http\Controllers\EmploymentPositionController;
-use App\Http\Controllers\ManagementEmployeeController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DischargeManagementController;
 use App\Http\Controllers\EmployeeDataApprovalController;
-use App\Http\Controllers\StructurOrganizationController;
+use App\Http\Controllers\EmploymentPositionController;
+use App\Http\Controllers\EmploymentStatusController;
+use App\Http\Controllers\EmploymentTaxController;
+use App\Http\Controllers\EperformanceController;
+use App\Http\Controllers\HolidayController;
+use App\Http\Controllers\LocalizationController;
 use App\Http\Controllers\ManageEmployeeDocumentController;
 use App\Http\Controllers\ManagementDocumentTypeController;
+use App\Http\Controllers\ManagementEmployeeController;
 use App\Http\Controllers\ManagementLecturerController;
+use App\Http\Controllers\ManagementPayrollController;
+use App\Http\Controllers\PerformanceReportController;
+use App\Http\Controllers\PersonalEmployeeController;
 use App\Http\Controllers\PersonalEmployeeDocumentController;
+use App\Http\Controllers\RequestEmailController;
+use App\Http\Controllers\ResetDeviceController;
 use App\Http\Controllers\SAMLController;
+use App\Http\Controllers\StructurOrganizationController;
+use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
@@ -160,4 +161,6 @@ Route::group(['middleware' => ['web', 'auth']], function () {
   // Route::get('/pemberhentian-pribadi', [DischargeManagementController::class, 'personal_discharge'])->name('discharge.personal');
   Route::get('/kelola-pemberhentian', [DischargeManagementController::class, 'index'])->name('discharge.manage')->middleware('permission:ema.employee-discharge');
   Route::get('/riwayat-pemberhentian', [DischargeManagementController::class, 'history'])->name('discharge.history')->middleware('permission:ema.admin-discharge-data');
+
+  Route::get('/performance-reports/e-performance/individual', [EperformanceController::class, 'individual'])->name('performance-reports.e-performance.individual');
 });

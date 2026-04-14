@@ -7,10 +7,15 @@
       "url": "/"
     },
     {
-      "name": "Daily Performance",
+      "name": "Performance Reports",
       "icon": "menu-icon tf-icons fas fa-dashboard",
       "slug": "performance-reports",
       "submenu": [
+        {
+          "name": "E-Performance",
+          "slug": "performance-reports.e-performance",
+          "url": "/performance-reports/e-performance/individual"
+        },
         {
           "name": "Personal Daily Performance",
           "slug": "performance-reports.index",
