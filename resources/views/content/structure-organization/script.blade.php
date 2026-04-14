@@ -451,6 +451,7 @@
       modal.find('form')[0].reset();
       modal.find('form').attr('data-mode', 'add').removeAttr('data-id');
       modal.find('.modal-title').text('Add Position');
+      modal.find('#positionCode').val('').attr('readonly', true);
       $('#modal-position').modal('show');
     });
 
@@ -599,7 +600,7 @@
       modal.find('#positionActiveStatus').val(positionItem.positionactivestatus);
       modal.find('#jobdescPositionName').val(positionItem.name);
       modal.find('#positionId').val(positionItem.positionid);
-      modal.find('#positionCode').val(positionItem.code);
+      modal.find('#positionCode').val(positionItem.code).attr('readonly', false);
       // set mode
       modal.find('form').attr('data-mode', 'edit').attr('data-id', positionItem.positionid);
       modal.find('.modal-title').text(titleModal);
