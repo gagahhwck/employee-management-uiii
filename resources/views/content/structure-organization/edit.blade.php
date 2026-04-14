@@ -205,7 +205,7 @@
                   </div>
                   <div class="mb-3">
                     <label class="form-label">{{ lang('Tier') }}</label>
-                    <input type="text" class="form-control" name="tier" id="structureTier" value="1" readonly>
+                    <input type="text" class="form-control" name="tier" id="structureTier">
                   </div>
                   <div class="mb-3">
                     <label class="form-label">{{ lang('Levels lowered') }}</label>

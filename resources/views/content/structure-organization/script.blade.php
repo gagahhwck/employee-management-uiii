@@ -64,9 +64,17 @@
               return {
                   id: item.worklocationid,
                   text: item.name,
+                  tier: item.tier,
+                  subtier: item.subtier
               }
             })
         }));
+
+        $('#parentStructure').on('select2:select', function(e) {
+          let selectedData = e.params.data;
+          $('#structureTier').val(parseInt(selectedData.tier));
+          $('#displayOrder').val(parseInt(selectedData.subtier));
+        });
       } else {
         $('#parentStructure').prop('disabled', true).val(null).trigger('change');
       }
@@ -424,7 +432,12 @@
       });
 
       dt.on('xhr.dt', function (e, settings, json, xhr) {
-        console.log("🔍 DataTables XHR Data untuk", selector, json);
+        if (json && json.data) {
+          // Cek apakah data kosong atau tidak
+          if (json.data.length === 0) {
+            $(modalId).find('.dataTables_empty').text('No data available');
+          }
+        }
       });
 
       $(modalId).on('hide.bs.modal', function(e) {
@@ -471,6 +484,7 @@
       let worklocationItem = JSON.parse(decodeURIComponent(worklocationJson));
       let modal = $('#modal-structure');
       let titleModal = worklocationItem.worklocationid ? 'Edit Structure' : 'Add Structure';
+      console.log(worklocationItem);
       modal.find('.modal-title').text(titleModal);
       if (worklocationItem.categoryid) {
         $.ajax({
@@ -490,6 +504,7 @@
           let option = new Option(worklocationItem.parentname, worklocationItem.parentid, true, true);
           modal.find('#parentStructure').append(option);
         }
+        modal.find('#structureTier').val(worklocationItem.tier);
         modal.find('#parentStructure').val(worklocationItem.parentid).trigger('change');
       } else {
         modal.find('#hasParentStructure').val('0').trigger('change');
@@ -533,6 +548,7 @@
       modal.find('#startDate').val(worklocationItem.startdate);
       modal.find('#letterTitle').val(worklocationItem.docname);
       modal.find('#letterNumber').val(worklocationItem.docletternumber);
+      modal.find('#structureTier').val(worklocationItem.tier);
       modal.find('#displayOrder').val(worklocationItem.subtier);
       modal.find('#statusStructure').val(worklocationItem.activestatus);
       // set mode
