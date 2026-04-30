@@ -116,7 +116,7 @@
       $('.profile-pic').parent().html($output);
 
       $('.fullname').text([p.fronttitle, p.name, p.backtitle].filter(Boolean).join(' '));
-      $('.employee-number').text(p.employee_identity_number ?? '-');
+      $('.employee-number').text(p.identify_number ?? '-');
       $('.employee-position').text(p.positionname ?? '-');
       $('.employee-delegation').text(
         p.position_delegation_history
@@ -140,11 +140,11 @@
     }
 
     function renderStatusEmployee(s) {
-      $('.employee-status').text(s.employmentcategoryname ?? '-');
+      $('.employee-status').text(s?.employmentcategoryname ?? '-');
     }
 
     function renderRankEmployee(r) {
-      $('.employee-inpassing').text(r.employmentrankname ?? '-');
+      $('.employee-inpassing').text(r?.employmentrankname ?? '-');
     }
 
     function renderPayrollsTable(data) {

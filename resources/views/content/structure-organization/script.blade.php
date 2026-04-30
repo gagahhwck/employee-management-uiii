@@ -64,9 +64,17 @@
               return {
                   id: item.worklocationid,
                   text: item.name,
+                  tier: item.tier,
+                  subtier: item.subtier
               }
             })
         }));
+
+        $('#parentStructure').on('select2:select', function(e) {
+          let selectedData = e.params.data;
+          $('#structureTier').val(parseInt(selectedData.tier));
+          $('#displayOrder').val(parseInt(selectedData.subtier));
+        });
       } else {
         $('#parentStructure').prop('disabled', true).val(null).trigger('change');
       }
@@ -424,7 +432,12 @@
       });
 
       dt.on('xhr.dt', function (e, settings, json, xhr) {
-        console.log("🔍 DataTables XHR Data untuk", selector, json);
+        if (json && json.data) {
+          // Cek apakah data kosong atau tidak
+          if (json.data.length === 0) {
+            $(modalId).find('.dataTables_empty').text('No data available');
+          }
+        }
       });
 
       $(modalId).on('hide.bs.modal', function(e) {
@@ -451,6 +464,7 @@
       modal.find('form')[0].reset();
       modal.find('form').attr('data-mode', 'add').removeAttr('data-id');
       modal.find('.modal-title').text('Add Position');
+      modal.find('#positionCode').val('').attr('readonly', true);
       $('#modal-position').modal('show');
     });
 
@@ -489,6 +503,7 @@
           let option = new Option(worklocationItem.parentname, worklocationItem.parentid, true, true);
           modal.find('#parentStructure').append(option);
         }
+        modal.find('#structureTier').val(worklocationItem.tier);
         modal.find('#parentStructure').val(worklocationItem.parentid).trigger('change');
       } else {
         modal.find('#hasParentStructure').val('0').trigger('change');
@@ -528,13 +543,14 @@
         `);
       }
       modal.find('#structureName').val(worklocationItem.name);
+      modal.find('#structureCode').val(worklocationItem.code);
       modal.find('#structureDescription').val(worklocationItem.desc);
       modal.find('#startDate').val(worklocationItem.startdate);
       modal.find('#letterTitle').val(worklocationItem.docname);
       modal.find('#letterNumber').val(worklocationItem.docletternumber);
+      modal.find('#structureTier').val(worklocationItem.tier);
       modal.find('#displayOrder').val(worklocationItem.subtier);
       modal.find('#statusStructure').val(worklocationItem.activestatus);
-
       // set mode
       modal.find('form').attr('data-mode', 'edit');
       modal.find('form').attr('data-id', worklocationItem.worklocationid);
@@ -600,7 +616,7 @@
       modal.find('#positionActiveStatus').val(positionItem.positionactivestatus);
       modal.find('#jobdescPositionName').val(positionItem.name);
       modal.find('#positionId').val(positionItem.positionid);
-
+      modal.find('#positionCode').val(positionItem.code).attr('readonly', false);
       // set mode
       modal.find('form').attr('data-mode', 'edit').attr('data-id', positionItem.positionid);
       modal.find('.modal-title').text(titleModal);
@@ -1077,6 +1093,7 @@
         positionprevid: $('#positionPrevious').val() || null,
         name: $('#positionName').val(),
         category: $('#positionCategory').val(),
+        code: $('#positionCode').val(),
         positionmainstatus: $('#positionMainStatus').val(),
         positionactivestatus: $('#positionActiveStatus').val() || 0,
         tier: $('#positionLevel').val(),

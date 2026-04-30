@@ -177,9 +177,15 @@
                 <label class="form-label">{{ lang('Structure Category') }}</label>
                 <select class="form-select" name="categoryid" id="workLocationCategory"></select>
               </div>
-              <div class="mb-3">
-                <label class="form-label">{{ lang('Structure Name') }}</label>
-                <input type="text" class="form-control" name="name" id="structureName" oninput="this.value = this.value.toUpperCase()"/>
+              <div class="row">
+                <div class="col-md-10 mb-3">
+                  <label class="form-label">{{ lang('Structure Name') }}</label>
+                  <input type="text" class="form-control" name="name" id="structureName" oninput="this.value = this.value.toUpperCase()"/>
+                </div>
+                <div class="col-md-2 mb-3">
+                  <label class="form-label">{{ lang('Structure Code') }}</label>
+                  <input type="text" class="form-control" name="code" id="structureCode"/>
+                </div>
               </div>
               <div class="mb-3">
                 <label class="form-label">{{ lang('Structure Description') }}</label>
@@ -205,7 +211,7 @@
                   </div>
                   <div class="mb-3">
                     <label class="form-label">{{ lang('Tier') }}</label>
-                    <input type="text" class="form-control" name="tier" id="structureTier" value="1" readonly>
+                    <input type="text" class="form-control" name="tier" id="structureTier">
                   </div>
                   <div class="mb-3">
                     <label class="form-label">{{ lang('Levels lowered') }}</label>
@@ -313,9 +319,15 @@
                   <label class="form-label">{{ lang('Position Category') }}</label>
                   <select name="category" id="positionCategory" class="form-select"></select>
                 </div>
-                <div class="mb-3">
-                  <label class="form-label">{{ lang('Position Name') }}</label>
-                  <input type="text" class="form-control" name="name" id="positionName" oninput="this.value = this.value.toUpperCase()" placeholder="{{ lang('') }}"/>
+                <div class="row">
+                  <div class="col-md-10 mb-3">
+                    <label class="form-label">{{ lang('Position Name') }}</label>
+                    <input type="text" class="form-control" name="name" id="positionName" oninput="this.value = this.value.toUpperCase()" placeholder="{{ lang('Position Name') }}"/>
+                  </div>
+                  <div class="col-md-2 mb-3">
+                    <label class="form-label">{{ lang('Position Code') }} <i class="px-1 text-info fas fa-info-circle" data-bs-toggle="tooltip" title="{{ lang('The unique code assigned to the position for ODS purposes') }}"></i></label>
+                    <input type="text" class="form-control" name="code" id="positionCode">
+                  </div>
                 </div>
                 <div class="mb-3">
                   <label class="form-label">{{ lang('Position Description') }}</label>

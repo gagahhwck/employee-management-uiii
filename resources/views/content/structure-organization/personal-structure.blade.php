@@ -29,6 +29,9 @@
 @section('page-script')
 <script>
   const employeeIdentity = '{{ $employeeindentitynumber }}';
+  // const employeeIdentity = '19930515160010';
+  console.log(employeeIdentity);
+  
   let dt_homebase;
   let dt_structural;
   let dt_functional_academic;
@@ -135,6 +138,8 @@
       '#positionHistory': [
         { data: null, title: 'No', orderable: true, render: (d, t, r, m) => m.row + 1 },
         { data: 'positionname', title: '{{ lang("Position") }}', render: d => d || '-' },
+        { data: 'positiontypeabbreviation', title: '{{ lang("Position Type") }}', render: d => d || `{{ lang('Definitive') }}` },
+        { data: 'positioncode', title: '{{ lang("Position Code") }}', render: d => d || '-' },
         { data: 'positionparentname', title: '{{ lang("Parent Position") }}', render: d => d || '-' },
         { data: 'worklocationname', title: '{{ lang("Work Location") }}', render: d => d || '-' },
         {
@@ -551,6 +556,8 @@
   $(document).on('click', '.btn-edit-homebase-position', function(){
     showLoading();
     let HomebaseData = $(this).data('json');
+    console.log(HomebaseData);
+    
     $('#detailPositionModalLabel').text('{{ lang("Employee Position Edit") }}');
     $('#homebasePositionId').val(HomebaseData.positionid);
     $('#workLocationId').val(HomebaseData.worklocationid);
@@ -562,7 +569,7 @@
     $('#employeeWorkLocation').val(HomebaseData.worklocationname ?? '-');
     $('#employeeCodePosition').val(HomebaseData.positioncode ?? '').attr('readonly', false);
     $('#positionCategory').val(HomebaseData.category);
-    $('#positionMainStatus').val(HomebaseData.mainpositionstatus);
+    $('#positionMainStatus').val(HomebaseData.mainpositionstatus == null ? '0' : HomebaseData.mainpositionstatus);
     $('#positionActiveStatus').val(HomebaseData.positionactivestatus);
     function fmt(d) {
       if (!d) return '-';
@@ -671,9 +678,70 @@
     $('#employeePosition').val(structuralData.positionname ?? '-');
     $('#employeeParentPosition').val(structuralData.positionparentname ?? '-');
     $('#employeeWorkLocation').val(structuralData.worklocationname ?? '-');
+    $('#employeeCodePosition').val(structuralData.positioncode ?? '').attr('readonly', false);
+    $('#positionCategory').val(structuralData.category);
+    $('#positionMainStatus').val(structuralData.mainpositionstatus == null ? '0' : structuralData.mainpositionstatus);
+    $('#positionActiveStatus').val(structuralData.positionactivestatus);
+    function fmt(d) {
+      if (!d) return '-';
+      let s = (d + '').split(' ')[0];
+      let parts = s.split('-');
+      if (parts.length < 3) return '-';
+      let y = parts[0], m = parseInt(parts[1], 10), day = parseInt(parts[2], 10);
+      return day + ' ' + bulan[m - 1] + ' ' + y;
+    }
+    $('#employeeStartDate').val(fmt(structuralData.positionstartdate));
+    $('#employeeStartDateRaw').val(structuralData.positionstartdate ? (structuralData.positionstartdate + '').split(' ')[0] : '');
+    $('#employeeEndDateRaw').val(structuralData.positionenddate ? (structuralData.positionenddate + '').split(' ')[0] : '');
+    $.get("{{ config('api.ema') }}" + '/adeed74755a2e3adb6589e6c96e656d2/0/' + structuralData.positionid, function(res){
+      hideLoading();
+      $('.position-documents').empty();
+      if (res.data && res.data.length > 0) {
+        let homebaseDocs = res.data;
+        homebaseDocs.forEach(homebaseDoc => {
+          $('#homebaseDocId').val(homebaseDoc.docid || '');
+          $('#homebaseDocuments').append(`
+            <div class="card me-2 mb-2 position-relative" style="width: 12rem;">
+              <div class="card-body">
+                <h6 class="card-title mb-2">
+                  <a href="${homebaseDoc.docurl}" class="text-decoration-none text-primary" data-fancybox>
+                    ${homebaseDoc.docsubtypename || 'Evidence Document'}
+                  </a>
+                </h6>
+              </div>
+            </div>
+          `);
+        });
+        $('#btn-update-position-data').removeClass('d-none');
+        $('#detailPositionModal').modal('show');
+      } else {
+        $('.position-documents').empty();
+        $('.position-documents').addClass('text-center');
+        $('.position-documents').append(`
+          <span>{{ lang('No Document Uploaded') }}</span><br>
+          <a href="https://wa.me/6287771257208?text=saya%20mau%20menanyakan%20SK%20jabatan%20saya%20sebagai%20${structuralData.positionname}" target="_blank" rel="noopener noreferrer">{{ lang('Contact HR for more Detail') }}</a>
+        `);
+        $('#btn-update-position-data').removeClass('d-none');
+        $('#detailPositionModal').modal('show');
+      }
+    });
+  });
+
+  $(document).on('click', '.btn-edit-structural-position', function(){
+    showLoading();
+    let structuralData = $(this).data('structural-json');
+    $('#detailPositionModalLabel').text('{{ lang("Employee Structural Edit") }}');
+    $('#homebasePositionId').val(structuralData.positionid);
+    $('#workLocationId').val(structuralData.worklocationid);
+    $('#employeeIdentifyNumber').val(structuralData.employeeidentifynumber ?? '-');
+    $('#employeeName').val(structuralData.fullname ?? '-');
+    $('#parentPositionId').val(structuralData.positionparentid);
+    $('#employeePosition').val(structuralData.positionname ?? '-');
+    $('#employeeParentPosition').val(structuralData.positionparentname ?? '-');
+    $('#employeeWorkLocation').val(structuralData.worklocationname ?? '-');
     $('#employeeCodePosition').val(structuralData.code ?? '').attr('readonly', false);
     $('#positionCategory').val(structuralData.category);
-    $('#positionMainStatus').val(structuralData.mainpositionstatus);
+    $('#positionMainStatus').val(structuralData.mainpositionstatus == null ? '0' : structuralData.mainpositionstatus);
     $('#positionActiveStatus').val(structuralData.positionactivestatus);
     function fmt(d) {
       if (!d) return '-';
@@ -786,7 +854,7 @@
     $('#employeeWorkLocation').val(delegationData.worklocationname ?? '-');
     $('#employeeCodePosition').val(delegationData.code ?? '').attr('readonly', false);
     $('#positionCategory').val(delegationData.positioncategoryid);
-    $('#positionMainStatus').val(delegationData.mainpositionstatus);
+    $('#positionMainStatus').val(delegationData.mainpositionstatus == null ? '0' : delegationData.mainpositionstatus);
     $('#positionActiveStatus').val(delegationData.activestatus);
     function fmt(d) {
       if (!d) return '-';

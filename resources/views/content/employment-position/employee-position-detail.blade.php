@@ -13,8 +13,8 @@
 @section('page-style')
 <style>
   .profile-pic {
-    width: 150px; /* adjust as needed */
-    height: 150px; /* adjust as needed */
+    width: 170px; /* adjust as needed */
+    height: 170px; /* adjust as needed */
     border-radius: 50%;
     object-fit: cover;
     object-position: top;
@@ -135,6 +135,8 @@
       '#positionHistory': [
         { data: null, title: 'No', orderable: true, render: (d, t, r, m) => m.row + 1 },
         { data: 'positionname', title: '{{ lang("Position") }}', render: d => d || '-' },
+        { data: 'positiontypeabbreviation', title: '{{ lang("Position Type") }}', render: d => d || `{{ lang('Definitive') }}` },
+        { data: 'positioncode', title: '{{ lang("Position Code") }}', render: d => d || '-' },
         { data: 'worklocationname', title: '{{ lang("Work Location") }}', render: d => d || '-' },
         {
           data: null,
@@ -173,6 +175,7 @@
       '#structuralHistory': [
         { data: null, title: 'No', orderable: true, render: (d, t, r, m) => m.row + 1 },
         { data: 'positionname', title: '{{ lang("Position") }}', render: d => d || '-' },
+        { data: 'code', title: '{{ lang("Position Code") }}', render: d => d || '-' },
         { data: 'worklocationname', title: '{{ lang("Work Location") }}', render: d => d || '-' },
         {
           data: null,
@@ -324,6 +327,7 @@
         { data: null, title: 'No', orderable: true, render: (d, t, r, m) => m.row + 1 },
         { data: 'positiontypename', title: '{{ lang("Delegation Type") }}', render: d => d || '-' },
         { data: 'positionname', title: '{{ lang("Position") }}', render: d => d || '-' },
+        { data: 'code', title: '{{ lang("Position Code") }}', render: d => d || '-' },
         { data: 'worklocationname', title: '{{ lang("Work Location") }}', render: d => d || '-' },
         {
           data: null,
@@ -432,39 +436,38 @@
     $('.profile-pic').parent().html($output);
     $('.fullname').text([e.fronttitle, e.name, e.backtitle].filter(Boolean).join(' '));
     $('.employee-number').text(e.identify_number ?? '-');
-    $('.employee-position').text(e.positionname ?? '-');
-    $('.employee-delegation').text(
-        e.position_delegation_history
-          ? `${e.position_delegation_history.position_type.abbreviation} - ${e.position_delegation_history.position.detail_name}`
-          : '-'
-      );
-      $('.employee-status-name').text(e.employee_status ?? '-');
-      const locale = "{{ session('locale') }}";
-      const workStartDate = e.work_start_date;
-      if (workStartDate) {
-        const startDate = new Date(workStartDate);
-        const today = new Date();
-        let years = today.getFullYear() - startDate.getFullYear();
-        let months = today.getMonth() - startDate.getMonth();
-        let days = today.getDate() - startDate.getDate();
-        
-        if (days < 0) {
-          months--;
-          days += new Date(today.getFullYear(), today.getMonth(), 0).getDate();
-        }
-        if (months < 0) {
-          years--;
-          months += 12;
-        }
-        
-        const periodText = locale === 'id' 
-          ? `${years} TAHUN ${months} BULAN ${days} HARI`
-          : `${years} YEAR ${months} MONTH ${days} DAY`;
-        
-        $('.employment-period').text("{{ lang('PERIOD OF EMPLOYMENT') }} " + periodText);
-      } else {
-        $('.employment-period').text('-');
+    $('.employee-position').text(e.positionname ?? `{{ lang('No Position') }}`);
+    if (e.stucturalpositionid) {$('.employee-structural-position').text(`*${e.stucturalpositionname || '-'}`).addClass('fw-bold');
+    } else {
+      $('.employee-structural-position').text(`{{ lang('No Structural Position') }}`).removeClass('fw-bold');
+    }
+    $('.employee-status-name').text(e.employee_status ?? '-');
+    const locale = "{{ session('locale') }}";
+    const workStartDate = e.work_start_date;
+    if (workStartDate) {
+      const startDate = new Date(workStartDate);
+      const today = new Date();
+      let years = today.getFullYear() - startDate.getFullYear();
+      let months = today.getMonth() - startDate.getMonth();
+      let days = today.getDate() - startDate.getDate();
+      
+      if (days < 0) {
+        months--;
+        days += new Date(today.getFullYear(), today.getMonth(), 0).getDate();
       }
+      if (months < 0) {
+        years--;
+        months += 12;
+      }
+      
+      const periodText = locale === 'id' 
+        ? `${years} TAHUN ${months} BULAN ${days} HARI`
+        : `${years} YEAR ${months} MONTH ${days} DAY`;
+      
+      $('.employment-period').text("{{ lang('PERIOD OF EMPLOYMENT') }} " + periodText);
+    } else {
+      $('.employment-period').text('-');
+    }
   }
 
   function renderPositionHistory(p){
@@ -489,6 +492,12 @@
 
   function renderDelegationHistory(d){
     console.log('Delegation History:', d);
+    const active = d.find(item => item.activestatus == 1);
+    if (active) {
+      $('.employee-delegation').text((active.positiontypeabbreviation ?? '') + ' - ' + (active.positionname ?? ''));
+    } else {
+      $('.employee-delegation').text('{{ lang("No Delegation Position") }}');
+    }
     let dt_delegation = initDataTable('#delegationPositionHistory', d);
   }
 
@@ -622,6 +631,7 @@
         <p class="fs-3 fw-bold mb-0 fullname"></p>
         <p class="mb-0 employee-number"></p>
         <p class="mb-0 employee-position"></p>
+        <p class="mb-0 employee-structural-position"></p>
         <p class="mb-0 employee-delegation"></p>
         <div class="row mb-2">
           <div class="col">
@@ -630,14 +640,6 @@
         </div>
         <p class="employment-period"></p>
         <p class="functional-period"></p>
-      </div>
-    </div>
-    <div class="card">
-      <div class="card-header border-bottom pb-0">
-        <h5>{{ lang('Chart Organization Structure') }}</h5>
-      </div>
-      <div class="card-body">
-        <a class="btn btn-sm btn-primary mt-3" href="#">{{ lang('View Chart') }}</a>
       </div>
     </div>
     <div>
