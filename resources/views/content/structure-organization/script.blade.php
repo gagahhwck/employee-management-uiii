@@ -484,7 +484,6 @@
       let worklocationItem = JSON.parse(decodeURIComponent(worklocationJson));
       let modal = $('#modal-structure');
       let titleModal = worklocationItem.worklocationid ? 'Edit Structure' : 'Add Structure';
-      console.log(worklocationItem);
       modal.find('.modal-title').text(titleModal);
       if (worklocationItem.categoryid) {
         $.ajax({
@@ -544,6 +543,7 @@
         `);
       }
       modal.find('#structureName').val(worklocationItem.name);
+      modal.find('#structureCode').val(worklocationItem.code);
       modal.find('#structureDescription').val(worklocationItem.desc);
       modal.find('#startDate').val(worklocationItem.startdate);
       modal.find('#letterTitle').val(worklocationItem.docname);

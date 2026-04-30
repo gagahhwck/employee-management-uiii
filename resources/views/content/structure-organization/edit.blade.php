@@ -177,9 +177,15 @@
                 <label class="form-label">{{ lang('Structure Category') }}</label>
                 <select class="form-select" name="categoryid" id="workLocationCategory"></select>
               </div>
-              <div class="mb-3">
-                <label class="form-label">{{ lang('Structure Name') }}</label>
-                <input type="text" class="form-control" name="name" id="structureName" oninput="this.value = this.value.toUpperCase()"/>
+              <div class="row">
+                <div class="col-md-10 mb-3">
+                  <label class="form-label">{{ lang('Structure Name') }}</label>
+                  <input type="text" class="form-control" name="name" id="structureName" oninput="this.value = this.value.toUpperCase()"/>
+                </div>
+                <div class="col-md-2 mb-3">
+                  <label class="form-label">{{ lang('Structure Code') }}</label>
+                  <input type="text" class="form-control" name="code" id="structureCode"/>
+                </div>
               </div>
               <div class="mb-3">
                 <label class="form-label">{{ lang('Structure Description') }}</label>
