@@ -1,6 +1,6 @@
 @extends('layouts.layoutMaster')
 
-@section('title', lang('Manage Employees SSO'))
+@section('title', lang('Employee Performance Plan'))
 
 @section('vendor-style')
 <link rel="stylesheet" href="{{ asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.css') }}">
@@ -17,8 +17,8 @@
 @section('page-style')
 <style>
   .profile-pic {
-    width: 180px; /* adjust as needed */
-    height: 180px; /* adjust as needed */
+    width: 120px; /* adjust as needed */
+    height: 120px; /* adjust as needed */
     border-radius: 50%;
     object-fit: cover;
     object-position: top;
@@ -27,10 +27,23 @@
   .radius-10 {
     border-radius: 10px;
   }
+
+  .custom-gap {
+    gap: 10rem;
+    border-bottom: 1px solid #e3e3e3;
+    margin-bottom: 10px;
+  }
 </style>
 @endsection
 
 @section('page-script')
+<script>
+  $(document).ready(function(){
+    $('#addPerformancePlan').on('click', function() {
+      $('#EperformancePlanModal').modal('show');
+    });
+  })
+</script>
 @endsection
 
 @section('content')
@@ -43,49 +56,101 @@
       <a href="javascript:void(0)">{{ lang('Performance Reports') }}</a>
     </li>
     <li class="breadcrumb-item active">
-      <a href="{{ route('performance-reports.e-performance.individual') }}">{{ lang('E-Performance') }}</a>
+      <a href="{{ route('performance-reports.e-performance.individual') }}">{{ lang('Employee Performance Plan') }}</a>
     </li>
   </ol>
 </nav>
-<div class="card mb-3">
+@include('content.e-performance.profile')
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h5 class="mb-0">{{ lang('Employee Performance Plan') }}</h5>
+  <div class="d-flex align-items-center gap-3">
+    <div>
+      <label class="form-label">{{ lang('Periode') }}</label>
+      <select class="form-select">
+        <option>{{ lang('All') }}</option>
+      </select>
+    </div>
+    <div>
+      <label class="form-label">{{ lang('Status') }}</label>
+      <select class="form-select">
+        <option>{{ lang('All') }}</option>
+      </select>
+    </div>
+    <button class="btn btn-primary d-flex align-items-center gap-2 mt-3" type="button" id="addPerformancePlan">
+      <i class="fas fa-plus"></i>
+      {{ lang('Add Performance Period') }}
+    </button>
+  </div>
+</div>
+<div class="card">
   <div class="card-body">
-    <div class="row">
-      <div class="col-md-2 text-center">
-        <img src="{{ $personal->photo_url ? $personal->photo_url : asset(Storage::url('noavatar.png'))}}" alt="{{ $personal->photo_url ? minio_url($personal->photo_url) : asset(Storage::url('noavatar.png')) }}" class="img-fluid profile-pic">
+    <div class="d-flex custom-gap">
+      <div>
+        <label class="form-label">{{ lang('Periode') }}</label>
+        <p class="text-primary">1 January 2025 - 30 June 2025</p>
       </div>
-      <div class="col-md-6">
-        <p class="fs-3 fw-bold mb-0">{{ ucwords($personal->fullname) }}</p>
-        <p class="mb-0">{{ $personal->employment_status_history?->employee_identify_number ?? '-' }}</p>
-        <p class="mb-0">{{ $personal->position_history?->position?->detail_name ?? lang('No Position') }}</p>
-        <p class="mb-0 fw-bold">{{ $personal->position_structural_history ? '*'.$personal->position_structural_history?->position?->detail_name ?? lang('No Structural Position') : lang('No Structural Position') }}</p>
-        <p class="mb-0">{{ $personal->position_delegation_history ? ($personal->position_delegation_history?->position_type?->abbreviation .' - '. $personal->position_delegation_history?->position?->detail_name) ?? lang('No Delegation Position') : lang('No Delegation Position') }}</p>
-        <div class="row mb-2">
-          <div class="col">
-            <div class="d-inline-block">
-              {{ $personal->employment_status_history?->employment_status?->detail_name ?? '-' }}
-              <a href="{{ route('employment-status.employee-status') }}" target="_blank">{{ lang('Show History') }}</a>
-            </div>
-          </div>
-        </div>
-        <p>
-          @php
-            $work_start_date = Carbon\Carbon::parse($personal->work_start_date)->diff(Carbon\Carbon::now());
-            echo lang('PERIOD OF EMPLOYMENT').' '. (session('locale') == 'id' ? $work_start_date->y . ' TAHUN ' . $work_start_date->m . ' BULAN ' . $work_start_date->d . ' HARI' : $work_start_date->y . ' YEAR ' . $work_start_date->m . ' MONTH ' . $work_start_date->d . ' DAY')
-          @endphp
-        </p>
+      <div>
+        <label class="form-label">{{ lang('Approach') }}</label>
+        <p class="text-primary">{{ lang('Quantitative') }}</p>
+      </div>
+      <div>
+        <label class="form-label">{{ lang('Status') }}</label>
+        <p class="text-warning">{{ lang('Pending') }}</p>
+      </div>
+    </div>
+    <div class="d-flex">
+      <div>
+        <a href="{{ route('performance-reports.e-performance.detail-plan') }}" class="btn btn-sm btn-primary me-md-3"><i class="fas fa-info-circle me-2"></i>{{ lang('Detail') }}</a>
+        <a href="{{ route('performance-reports.e-performance.matrix-role-result') }}" class="btn btn-sm btn-primary me-md-3"><i class="fas fa-chart-bar me-2"></i>{{ lang('Role Result Matrix') }}</a>
+        <button class="btn btn-sm btn-primary me-md-3"><i class="fas fa-users me-2"></i>{{ lang('Team Plans') }}</button>
+        <a href="{{ route('performance-reports.e-performance.assessments') }}" class="btn btn-sm btn-primary me-md-3"><i class="fas fa-star me-2"></i>{{ lang('Assessments') }}</a>
+      </div>
+      <div class="ms-auto">
+        <button class="btn btn-sm btn-warning me-md-3"><i class="fas fa-pen-to-square me-2"></i>{{ lang('Edit') }}</button>
+        <button class="btn btn-sm btn-danger"><i class="fas fa-trash me-2"></i>{{ lang('Delete') }}</button>
       </div>
     </div>
   </div>
 </div>
-<div class="card">
-  <div class="card-header justify-content-between align-items-lg-center">
-    <div>
-      <h5>{{ lang('E-Performance') }}</h5>
-    </div>
-    <div></div>
-  </div>
-  <div class="card-body">
 
+<div class="modal fade" id="EperformancePlanModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+  <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+    <div class="modal-content">
+      <form id="formPerformancePlan" method="post">
+        @csrf
+        <div class="modal-header">
+          <h5 class="modal-title">{{ lang('Add Employee Performance Plan') }}</h5>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label">{{ lang('Periode Plan') }} <span class="text-danger">*</span></label>
+            <div class="d-flex gap-2">
+              <div class="w-100">
+                <small>{{ lang('Start Date') }}</small>
+                <input type="text" class="form-control">
+              </div>
+              <div class="w-100">
+                <small>{{ lang('End Date') }}</small>
+                <input type="text" class="form-control">
+              </div>
+            </div>
+            <div class="invalid-feedback"></div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">{{ lang('Approach') }} <span class="text-danger">*</span></label>
+            <select class="form-select">
+              <option value="">{{ lang('Select Approach') }}</option>
+              <option value="1">{{ lang('Quantitative') }}</option>
+              <option value="2">{{ lang('Qualitative') }}</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">{{ lang('Close') }}</button>
+          <button type="submit" class="btn-maritime">{{ lang('Submit') }}</button>
+        </div>
+      </form>
+    </div>
   </div>
 </div>
 @endsection

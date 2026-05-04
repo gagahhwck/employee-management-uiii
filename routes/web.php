@@ -163,4 +163,7 @@ Route::group(['middleware' => ['web', 'auth']], function () {
   Route::get('/riwayat-pemberhentian', [DischargeManagementController::class, 'history'])->name('discharge.history')->middleware('permission:ema.admin-discharge-data');
 
   Route::get('/performance-reports/e-performance/individual', [EperformanceController::class, 'individual'])->name('performance-reports.e-performance.individual');
+  Route::get('/performance-reports/e-performance/detail-plan', [EperformanceController::class, 'detail_plan'])->name('performance-reports.e-performance.detail-plan');
+  Route::get('/performance-reports/e-performance/matrix-role-result', [EperformanceController::class, 'matrix_role_result'])->name('performance-reports.e-performance.matrix-role-result');
+  Route::get('/performance-reports/e-performance/assessments', [EperformanceController::class, 'assessments'])->name('performance-reports.e-performance.assessments');
 });
