@@ -193,7 +193,6 @@
                           </td>
                         </tr>
                         <tr><th>{{ lang('Total Salary') }}</th><td>${totalRupiah}</td></tr>
-                        <tr><th>{{ lang('Unsigned PDF') }}</th><td>${urlPdf}</td></tr>
                       </table>
                       </div>
                   </div>
