@@ -56,7 +56,7 @@
       <a href="javascript:void(0)">{{ lang('Performance Reports') }}</a>
     </li>
     <li class="breadcrumb-item active">
-      <a href="{{ route('performance-reports.e-performance.individual') }}">{{ lang('Employee Performance Plan') }}</a>
+      <a href="{{ route('performance-reports.e-performance.individual') }}">{{ lang('E-Performance') }}</a>
     </li>
   </ol>
 </nav>
