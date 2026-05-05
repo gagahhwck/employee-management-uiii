@@ -156,7 +156,6 @@
                 const bucket   = "{{ env('AWS_BUCKET') }}";
                 const fileUrl  = data.url_pdf_signed ? `${endpoint}/${bucket}/${data.url_pdf_signed}` : `${endpoint}/${bucket}/${data.url_pdf}`;
                 const urlPdf = fileUrl ? `<a href="${fileUrl}" data-fancybox data-caption="PDF" target="_blank">PDF</a>` : '-';
-                : '-';
 
               // Modal trigger
               let modalId = `payroll-info-${row.id}`;
