@@ -13,7 +13,7 @@
       "submenu": [
         {
           "name": "E-Performance",
-          "slug": "performance-reports.e-performance",
+          "slug": "performance-reports.e-performance.individual",
           "permission": "development",
           "url": "/performance-reports/e-performance/individual"
         },
