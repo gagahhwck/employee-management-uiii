@@ -152,10 +152,10 @@
               });
               let totalRupiah = 'Rp ' + total.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
                 // Compose PDF URL from env
-                let awsEndpoint = '{{ env('AWS_ENDPOINT') }}';
-                let awsBucket = '{{ env('AWS_BUCKET') }}';
-                let urlPdf = row.url_pdf
-                ? `<a href="${awsEndpoint}/${awsBucket}/${row.url_pdf}" data-fancybox data-caption="PDF" target="_blank">PDF</a>`
+                const endpoint = "{{ env('AWS_ENDPOINT') }}";
+                const bucket   = "{{ env('AWS_BUCKET') }}";
+                const fileUrl  = data.url_pdf_signed ? `${endpoint}/${bucket}/${data.url_pdf_signed}` : `${endpoint}/${bucket}/${data.url_pdf}`;
+                const urlPdf = fileUrl ? `<a href="${fileUrl}" data-fancybox data-caption="PDF" target="_blank">PDF</a>` : '-';
                 : '-';
 
               // Modal trigger
@@ -185,6 +185,7 @@
                         <tr><th>{{ lang('Verified By') }}</th><td>${verifiedBy}</td></tr>
                         <tr><th>{{ lang('Updated By') }}</th><td>${updatedBy}</td></tr>
                         <tr><th>{{ lang('Signed By') }}</th><td>${signedBy}</td></tr>
+                        <tr><th>{{ lang('Slip') }}</th><td>${urlPdf}</td></tr>
                         <tr>
                           <th>{{ lang('Status') }}</th>
                           <td>
