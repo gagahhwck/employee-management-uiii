@@ -212,20 +212,20 @@
             <div class="row">
               <div class="col-6">
                 <p class="mb-1">{{ lang('Nama') }}</p>
-                <p class="text-primary">{{ $supervisor->mapping_employee_user?->employee?->fullname ?? '-' }}</p>
+                <p class="text-primary">{{ data_get($supervisor, 'mapping_employee_user.employee.fullname', '-') }}</p>
 
                 <p class="mb-1">{{ lang('NPM') }}</p>
-                <p class="text-primary">{{ $supervisor->employment_status_history?->employee_identify_number ?? '-' }}</p>
+                <p class="text-primary">{{ data_get($supervisor, 'employment_status_history.employee_identify_number', '-') }}</p>
 
                 <p class="mb-1">{{ lang('Rank') }}</p>
-                <p class="text-primary">{{ $supervisor->employment_rank_function_history?->employment_rank?->group ?? '-' }}</p>
+                <p class="text-primary">{{ data_get($supervisor, 'employment_rank_function_history.employment_rank.group', '-') }}</p>
               </div>
               <div class="col-6">
                 <p class="mb-1">{{ lang('Work Location') }}</p>
-                <p class="text-primary">{{ $supervisor->employment_status_history->employment_status->employment_type_id == "1" ? $supervisor->position_history?->position?->work_location?->detail_name ?? '-' : $supervisor->position_structural_history?->position?->work_location?->detail_name ?? '-' }}</p>
+                <p class="text-primary">{{ data_get($supervisor, 'employment_status_history.employment_status.employment_type_id') == "1" ? data_get($supervisor, 'position_history.position.work_location.detail_name', '-') : data_get($supervisor, 'position_structural_history.position.work_location.detail_name', '-') }}</p>
                 
                 <p class="mb-1">{{ lang('Position') }}</p>
-                <p class="text-primary">{{ $supervisor->employment_status_history->employment_status->employment_type_id == "1" ? $supervisor->position_history?->position?->detail_name ?? '-' : $supervisor->position_structural_history?->position?->detail_name ?? '-' }}</p>
+                <p class="text-primary">{{ data_get($supervisor, 'employment_status_history.employment_status.employment_type_id') == "1" ? data_get($supervisor, 'position_history.position.detail_name', '-') : data_get($supervisor, 'position_structural_history.position.detail_name', '-') }}</p>
               </div>
             </div>
           </div>

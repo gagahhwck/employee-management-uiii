@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Exports\PayrollExport;
 use Maatwebsite\Excel\Facades\Excel;
 
@@ -40,6 +39,11 @@ class ManagementPayrollController extends Controller
   {
     $response = json_decode(http_request('get', config('api.payroll') . '/periode-penggajian', array_merge(['include' => 'penggajian.gaji,log_generate.failed_log_generates.employee'], request()->all())));
     return view('content.payroll.reports', compact('response'));
+  }
+
+  public function report_detail($id)
+  {
+    return $this->detail_payroll($id);
   }
 
   public function personal_payroll()
