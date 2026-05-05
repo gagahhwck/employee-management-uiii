@@ -14,6 +14,7 @@
         {
           "name": "E-Performance",
           "slug": "performance-reports.e-performance",
+          "permission": "development",
           "url": "/performance-reports/e-performance/individual"
         },
         {
