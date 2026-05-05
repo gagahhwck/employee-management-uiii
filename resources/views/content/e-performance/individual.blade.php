@@ -6,12 +6,14 @@
 <link rel="stylesheet" href="{{ asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.css') }}">
 <link rel="stylesheet" href="{{ asset('assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
 <link rel="stylesheet" href="{{asset('assets/vendor/libs/select2/select2.css')}}" />
+<link rel="stylesheet" href="{{asset('assets/vendor/libs/bootstrap-daterangepicker/bootstrap-daterangepicker.css')}}" />
 @endsection
 
 @section('vendor-script')
 <script src="{{ asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.js') }}"></script>
 <script src="{{ asset('assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
 <script src="{{asset('assets/vendor/libs/select2/select2.js')}}"></script>
+<script src="{{asset('assets/vendor/libs/bootstrap-daterangepicker/bootstrap-daterangepicker.js')}}"></script>
 @endsection
 
 @section('page-style')
@@ -41,6 +43,11 @@
   $(document).ready(function(){
     $('#addPerformancePlan').on('click', function() {
       $('#EperformancePlanModal').modal('show');
+    });
+
+    $('#bs-datepicker-daterange').daterangepicker({
+      todayHighlight: true,
+      
     });
   })
 </script>
@@ -119,20 +126,15 @@
       <form id="formPerformancePlan" method="post">
         @csrf
         <div class="modal-header">
-          <h5 class="modal-title">{{ lang('Add Employee Performance Plan') }}</h5>
+          <h5 class="modal-title">{{ lang('Add Periode') }}</h5>
         </div>
         <div class="modal-body">
           <div class="mb-3">
             <label class="form-label">{{ lang('Periode Plan') }} <span class="text-danger">*</span></label>
-            <div class="d-flex gap-2">
-              <div class="w-100">
-                <small>{{ lang('Start Date') }}</small>
-                <input type="text" class="form-control">
-              </div>
-              <div class="w-100">
-                <small>{{ lang('End Date') }}</small>
-                <input type="text" class="form-control">
-              </div>
+            <div class="input-group input-daterange" id="bs-datepicker-daterange">
+              <input type="text" id="dateRangePicker" placeholder="MM/DD/YYYY" class="form-control" />
+              <span class="input-group-text">to</span>
+              <input type="text" placeholder="MM/DD/YYYY" class="form-control" />
             </div>
             <div class="invalid-feedback"></div>
           </div>

@@ -103,8 +103,9 @@
           <th>{{ lang('Boss') }}</th>
           <th>{{ lang('Period') }}</th>
           <th>{{ lang('Work Result') }}</th>
+          <th>{{ lang('Work Behavior') }}</th>
           <th>{{ lang('SKP Score') }}</th>
-          <th>{{ lang('organizational achievements') }}</th>
+          <th>{{ lang('Organizational Achievements') }}</th>
           <th>{{ lang('Actions') }}</th>
         </tr>
       </thead>
@@ -114,6 +115,7 @@
           <td>Triwulan I</td>
           <td>Juniper</td>
           <td>Work Result Example</td>
+          <td>Work Behavior Example</td>
           <td>85</td>
           <td>Organizational Achievements Example</td>
           <td class="text-center">

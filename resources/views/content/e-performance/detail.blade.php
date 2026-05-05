@@ -169,7 +169,7 @@
     </div>
     <div class="d-flex custom-gap">
       <div class="mb-3">
-        <button class="btn btn-sm btn-primary me-md-3" id="addRhk"><i class="fas fa-plus me-2"></i>{{ lang('Add RHK') }}</button>
+        <button class="btn btn-sm btn-primary me-md-3" id="addRhk"><i class="fas fa-plus me-2"></i>{{ lang('Add WOP') }}</button>
         <a href="{{ route('performance-reports.e-performance.matrix-role-result') }}" class="btn btn-sm btn-primary me-md-3"><i class="fas fa-info-circle me-2"></i>{{ lang('Show Matrix') }}</a>
       </div>
       <div class="ms-auto">
@@ -212,20 +212,20 @@
             <div class="row">
               <div class="col-6">
                 <p class="mb-1">{{ lang('Nama') }}</p>
-                <p class="text-primary">{{ data_get($supervisor, 'mapping_employee_user.employee.fullname', '-') }}</p>
+                <p class="text-primary">{{ $supervisor->mapping_employee_user?->employee?->fullname ?? '-' }}</p>
 
                 <p class="mb-1">{{ lang('NPM') }}</p>
-                <p class="text-primary">{{ data_get($supervisor, 'employment_status_history.employee_identify_number', '-') }}</p>
+                <p class="text-primary">{{ $supervisor->employment_status_history?->employee_identify_number ?? '-' }}</p>
 
                 <p class="mb-1">{{ lang('Rank') }}</p>
-                <p class="text-primary">{{ data_get($supervisor, 'employment_rank_function_history.employment_rank.group', '-') }}</p>
+                <p class="text-primary">{{ $supervisor->employment_rank_function_history?->employment_rank?->group ?? '-' }}</p>
               </div>
               <div class="col-6">
                 <p class="mb-1">{{ lang('Work Location') }}</p>
-                <p class="text-primary">{{ data_get($supervisor, 'employment_status_history.employment_status.employment_type_id') == "1" ? data_get($supervisor, 'position_history.position.work_location.detail_name', '-') : data_get($supervisor, 'position_structural_history.position.work_location.detail_name', '-') }}</p>
+                <p class="text-primary">{{ $supervisor->employment_status_history->employment_status->employment_type_id == "1" ? $supervisor->position_history?->position?->work_location?->detail_name ?? '-' : $supervisor->position_structural_history?->position?->work_location?->detail_name ?? '-' }}</p>
                 
                 <p class="mb-1">{{ lang('Position') }}</p>
-                <p class="text-primary">{{ data_get($supervisor, 'employment_status_history.employment_status.employment_type_id') == "1" ? data_get($supervisor, 'position_history.position.detail_name', '-') : data_get($supervisor, 'position_structural_history.position.detail_name', '-') }}</p>
+                <p class="text-primary">{{ $supervisor->employment_status_history->employment_status->employment_type_id == "1" ? $supervisor->position_history?->position?->detail_name ?? '-' : $supervisor->position_structural_history?->position?->detail_name ?? '-' }}</p>
               </div>
             </div>
           </div>
@@ -283,7 +283,7 @@
       </thead>
     </table>
     <div class="d-flex align-items-center mb-3">
-      <h5 class="mb-0 me-3 flex-shrink-0">{{ lang('Attachment') }}</h5>
+      <h5 class="mb-0 me-3 flex-shrink-0">{{ lang('Attachments') }}</h5>
       <button class="btn btn-sm btn-warning"><i class="fas fa-pen-to-square me-1"></i> {{ lang('Edit') }}</button>
     </div>
     <table class="table table-bordered mb-3">
@@ -331,7 +331,7 @@
             <div class="invalid-feedback"></div>
           </div>
           <div class="mb-3">
-            <label class="form-label">{{ lang('Institution') }} <span class="text-danger">*</span></label>
+            <label class="form-label">{{ lang('Assign By') }} <span class="text-danger">*</span></label>
             <select class="form-select" name="" id=""></select>
             <div class="invalid-feedback"></div>
           </div>
