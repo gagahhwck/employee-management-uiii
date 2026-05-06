@@ -109,7 +109,9 @@
       <div>
         <a href="{{ route('performance-reports.e-performance.detail-plan') }}" class="btn btn-sm btn-primary me-md-3"><i class="fas fa-info-circle me-2"></i>{{ lang('Detail') }}</a>
         <a href="{{ route('performance-reports.e-performance.matrix-role-result') }}" class="btn btn-sm btn-primary me-md-3"><i class="fas fa-chart-bar me-2"></i>{{ lang('Role Result Matrix') }}</a>
-        <button class="btn btn-sm btn-primary me-md-3"><i class="fas fa-users me-2"></i>{{ lang('Team Plans') }}</button>
+        @if (!empty($personal->position_history->position->position_children) || !empty($personal->position_structural_history->position_children))
+          <a href="{{ route('performance-reports.e-performance.team-plan') }}" class="btn btn-sm btn-primary me-md-3"><i class="fas fa-users me-2"></i>{{ lang('Team Plans') }}</a>
+        @endif
         <a href="{{ route('performance-reports.e-performance.assessments') }}" class="btn btn-sm btn-primary me-md-3"><i class="fas fa-star me-2"></i>{{ lang('Assessments') }}</a>
       </div>
       <div class="ms-auto">

@@ -166,4 +166,5 @@ Route::group(['middleware' => ['web', 'auth']], function () {
   Route::get('/performance-reports/e-performance/detail-plan', [EperformanceController::class, 'detail_plan'])->name('performance-reports.e-performance.detail-plan');
   Route::get('/performance-reports/e-performance/matrix-role-result', [EperformanceController::class, 'matrix_role_result'])->name('performance-reports.e-performance.matrix-role-result');
   Route::get('/performance-reports/e-performance/assessments', [EperformanceController::class, 'assessments'])->name('performance-reports.e-performance.assessments');
+  Route::get('/performance-reports/e-performance/team-plan', [EperformanceController::class, 'team_plan'])->name('performance-reports.e-performance.team-plan');
 });
