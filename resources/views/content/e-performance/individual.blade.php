@@ -41,13 +41,74 @@
 @section('page-script')
 <script>
   $(document).ready(function(){
+    function getQuarterEndDate(date) {
+      const month = date.getMonth();
+      const year = date.getFullYear();
+
+      // Q1: Jan-Mar, Q2: Apr-Jun, Q3: Jul-Sep, Q4: Oct-Dec$
+      if (month <= 2) {
+        return new Date(year, 2, 31);
+      }
+      if (month <= 5) {
+        return new Date(year, 5, 30);
+      }
+      if (month <= 8) {
+        return new Date(year, 8, 30);
+      }
+      return new Date(year, 11, 31);
+    }
+
+    function getQuarterLabel(date) {
+      const month = date.getMonth();
+      if (month <= 2) return 'Q1 (Januari - Maret)';
+      if (month <= 5) return 'Q2 (April - Juni)';
+      if (month <= 8) return 'Q3 (Juli - September)';
+      return 'Q4 (Oktober - Desember)';
+    }
+
+    $('#bs-datepicker-daterange').datepicker({
+      todayHighlight: true,
+    });
+
     $('#addPerformancePlan').on('click', function() {
+      $('.modal-title').text("{{ lang('Add Periode') }}");
       $('#EperformancePlanModal').modal('show');
     });
 
-    $('#bs-datepicker-daterange').daterangepicker({
-      todayHighlight: true,
-      
+    $('.edit-performance-plan').click(function(){
+      $('.modal-title').text(`{{ lang('Edit Periode') }}`);
+      $('#EperformancePlanModal').modal('show');
+    });
+
+    $('#formPerformancePlan').on('submit', function(e) {
+      e.preventDefault();
+      $('#EperformancePlanModal').modal('hide');
+      Swal.fire({
+        title: `{{ lang('Success') }}`,
+        text: `{{ lang('Performance plan Successfully updated') }}`,
+        icon: 'success',
+       });
+    });
+
+    $('.delete-performance-plan').on('click', function() {
+      Swal.fire({
+        title: `{{ lang('Delete Performance Plan?') }}`,
+        text: `{{ lang('Performance Plan permanently deleted. Are you sure?') }}`,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: "#d33",
+        cancelButtonColor: "#3085d6",
+        confirmButtonText: `{{ lang('Delete') }}`,
+        cancelButtonText: `{{ lang('Cancel') }}`
+      }).then((result) => {
+        if (result.isConfirmed) {
+          Swal.fire({
+            title: `{{ lang('Deleted!') }}`,
+            text: `{{ lang('The performance plan has been deleted.') }}`,
+            icon: 'success',
+          });
+        }
+      });
     });
   })
 </script>
@@ -115,10 +176,28 @@
         <a href="{{ route('performance-reports.e-performance.assessments') }}" class="btn btn-sm btn-primary me-md-3"><i class="fas fa-star me-2"></i>{{ lang('Assessments') }}</a>
       </div>
       <div class="ms-auto">
-        <button class="btn btn-sm btn-warning me-md-3"><i class="fas fa-pen-to-square me-2"></i>{{ lang('Edit') }}</button>
-        <button class="btn btn-sm btn-danger"><i class="fas fa-trash me-2"></i>{{ lang('Delete') }}</button>
+        <button class="btn btn-sm btn-warning me-md-3 edit-performance-plan"><i class="fas fa-pen-to-square me-2"></i>{{ lang('Edit') }}</button>
+        <button class="btn btn-sm btn-danger delete-performance-plan" type="button"><i class="fas fa-trash me-2"></i>{{ lang('Delete') }}</button>
       </div>
     </div>
+  </div>
+</div>
+<div class="d-flex justify-content-between align-items-center gap-3 mt-4">
+  <div>
+    <span class="me-3">{{ lang('Page') }} 1 of 10</span>
+  </div>
+  <div class="d-flex gap-2">
+    <button class="btn btn-sm btn-secondary"><i class="fas fa-angle-left"></i></button>
+    <nav aria-label="Page navigation">
+      <ul class="pagination mb-0">
+        <li class="page-item active"><a class="page-link btn-primary" href="#">1</a></li>
+        <li class="page-item"><a class="page-link" href="#">2</a></li>
+        <li class="page-item"><a class="page-link" href="#">3</a></li>
+        <li class="page-item"><a class="page-link" href="#">...</a></li>
+        <li class="page-item"><a class="page-link" href="#">10</a></li>
+      </ul>
+    </nav>
+    <button class="btn btn-sm btn-secondary"><i class="fas fa-angle-right"></i></button>
   </div>
 </div>
 

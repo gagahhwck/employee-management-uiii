@@ -26,6 +26,7 @@ use App\Http\Controllers\PersonalEmployeeDocumentController;
 use App\Http\Controllers\RequestEmailController;
 use App\Http\Controllers\ResetDeviceController;
 use App\Http\Controllers\SAMLController;
+use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\StructurOrganizationController;
 use Illuminate\Support\Facades\Route;
 
@@ -167,4 +168,7 @@ Route::group(['middleware' => ['web', 'auth']], function () {
   Route::get('/performance-reports/e-performance/matrix-role-result', [EperformanceController::class, 'matrix_role_result'])->name('performance-reports.e-performance.matrix-role-result');
   Route::get('/performance-reports/e-performance/assessments', [EperformanceController::class, 'assessments'])->name('performance-reports.e-performance.assessments');
   Route::get('/performance-reports/e-performance/team-plan', [EperformanceController::class, 'team_plan'])->name('performance-reports.e-performance.team-plan');
+
+  Route::get('/pengaturan/kelola-users', [SettingsController::class, 'users'])->name('settings.users');
+  Route::get('/pengaturan/kelola-users/data', [SettingsController::class, 'getUsers'])->name('settings.users.get');
 });
