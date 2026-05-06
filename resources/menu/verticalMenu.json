@@ -339,16 +339,18 @@
       "name": "Settings",
       "icon": "menu-icon tf-icons fas fa-cog",
       "slug": "settings",
-      "permission": "development",
+      "permission": "old-admin-sdm",
       "submenu": [
         {
           "name": "WOP Types",
           "slug": "settings.wop-types",
+          "permission": "old-admin-sdm",
           "url": "/pengaturan/kelola-wop-types"
         },
         {
           "name": "Users",
           "slug": "settings.users",
+          "permission": "old-admin-sdm",
           "url": "/pengaturan/kelola-users"
         }
       ]
