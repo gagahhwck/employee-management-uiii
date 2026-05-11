@@ -36,20 +36,70 @@
 
 @section('page-script')
 <script>
-  $(document).ready(function () {
-    const pusher = new Pusher('cGF5cm9sbC11aWlpLWtleQ==', {
-      wsHost: 'soketi.uiii.ac.id',
-      cluster: 'mt1',
-      forceTLS: true,
-      encrypted: true,
-      disableStats: true,
-      enabledTransports: ['ws', 'wss'],
-    });
+  let signSlipChannel = null;
+  let signSlipChannelMode = null;
+  let signSlipEventListener = null;
 
-    const channel = pusher.subscribe('sign-slip-channel');
+  $(document).ready(function () {
     let dt_basic;
     let dt_fixedColumns;
     let selectedPeriode = null;
+
+    if (
+      window.Echo &&
+      window.Echo.connector &&
+      window.Echo.connector.pusher &&
+      typeof window.Echo.connector.pusher.subscribe === 'function'
+    ) {
+      signSlipChannel = window.Echo.connector.pusher.subscribe('sign-slip-channel');
+      signSlipChannelMode = 'pusher';
+    } else if (window.Echo && typeof window.Echo.channel === 'function') {
+      signSlipChannel = window.Echo.channel('sign-slip-channel');
+      signSlipChannelMode = 'echo';
+    }
+
+    function detachSignSlipListener() {
+      if (!signSlipChannel || !signSlipEventListener) return;
+
+      if (signSlipChannelMode === 'pusher' && typeof signSlipChannel.unbind === 'function') {
+        signSlipChannel.unbind('sign-slip-event', signSlipEventListener);
+      }
+
+      if (signSlipChannelMode === 'echo' && typeof signSlipChannel.stopListening === 'function') {
+        signSlipChannel.stopListening('.sign-slip-event');
+      }
+
+      signSlipEventListener = null;
+    }
+
+    function updateSignedRow(data) {
+      if (!dt_basic || !data || !data.id) return;
+
+      let rowIndex = dt_basic.rows().eq(0).filter(function (idx) {
+        return dt_basic.row(idx).data().id == data.id;
+      });
+
+      if (rowIndex.length > 0) {
+        let rowData = dt_basic.row(rowIndex[0]).data();
+        rowData.url_pdf_signed = data.url_pdf_signed;
+        rowData.status = data.status;
+        rowData.status_display = data.status_display;
+        dt_basic.row(rowIndex[0]).data(rowData).invalidate().draw(false);
+      }
+    }
+
+    if (signSlipChannel) {
+      detachSignSlipListener();
+      signSlipEventListener = function (data) {
+        updateSignedRow(data);
+      };
+
+      if (signSlipChannelMode === 'pusher' && typeof signSlipChannel.bind === 'function') {
+        signSlipChannel.bind('sign-slip-event', signSlipEventListener);
+      } else if (signSlipChannelMode === 'echo' && typeof signSlipChannel.listen === 'function') {
+        signSlipChannel.listen('.sign-slip-event', signSlipEventListener);
+      }
+    }
 
     function showLoading() {
       $('#loadingOverlay').fadeIn(200);
@@ -352,27 +402,6 @@
               }
             }
           });
-
-          // ✅ Handler realtime ➝ update kolom Signed PDF & Status
-          channel.bind('sign-slip-event', function (data) {
-            updateSignedRow(data);
-          });
-
-          function updateSignedRow(data) {
-            if (!dt_basic) return;
-
-            let rowIndex = dt_basic.rows().eq(0).filter(function (idx) {
-              return dt_basic.row(idx).data().id == data.id;
-            });
-
-            if (rowIndex.length > 0) {
-              let rowData = dt_basic.row(rowIndex[0]).data();
-              rowData.url_pdf_signed = data.url_pdf_signed;
-              rowData.status = data.status;
-              rowData.status_display = data.status_display;
-              dt_basic.row(rowIndex[0]).data(rowData).invalidate().draw(false);
-            }
-          }
 
           // 🔹 attach FixedColumns hanya sekali
           dt_fixedColumns = new $.fn.dataTable.FixedColumns(dt_basic, {
