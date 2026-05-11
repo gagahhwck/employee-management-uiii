@@ -47,7 +47,7 @@
 
     $('#selectPeriode').select2(data_select2({
       placeholder: 'Select',
-      url: "{{ config('api.payroll') }}" + '/periode-penggajian?include=penggajian&payroll&order=desc&sort=id',
+      url: "{{ config('api.payroll') }}" + '/periode-penggajian?include=penggajian&payroll',
       callback: (response) => response.data.map(function(item) {
         return {
             id: item.id,
