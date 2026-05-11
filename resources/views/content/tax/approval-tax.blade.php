@@ -344,8 +344,10 @@
                     showCancelButton: true,
                     confirmButtonText: 'Approve',
                     showLoaderOnConfirm: true,
-                    didOpen: () => {
+                    didOpen: (modal) => {
                       passphrase_hide_unhide("#btn-passphrase-eye");
+                      modal.addEventListener('keydown', function(e) { e.stopPropagation(); });
+                      document.getElementById('passphrase').focus();
                     },
                     preConfirm: () => {
                       const formData = new FormData();
