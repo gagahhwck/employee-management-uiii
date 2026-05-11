@@ -10,7 +10,6 @@
 @section('vendor-script')
 <script src="{{asset('assets/vendor/libs/jquery-fancybox/jquery.fancybox.js') }}"></script>
 <script src="{{asset('assets/vendor/libs/select2/select2.js')}}"></script>
-<script src="https://js.pusher.com/8.2.0/pusher.min.js"></script>
 @endsection
 
 @section('page-style')
@@ -19,30 +18,26 @@
 @section('page-script')
 <script>
 $(document).ready(function(){
-  const pusher = new Pusher('cGF5cm9sbC11aWlpLWtleQ==', {
-    wsHost: 'soketi.uiii.ac.id',
-    cluster: 'mt1',
-    forceTLS: true,
-    encrypted: true,
-    disableStats: true,
-    enabledTransports: ['ws', 'wss'],
-  });
+  let payrollChannel = null;
+  let currentLogId = null;
 
-  const channel = pusher.subscribe('gaji-channel');
-
+  function setProgress(percent) {
+    let safe = Math.max(0, Math.min(100, Number(percent) || 0));
+    $("#progress").css("width", safe + "%").attr("aria-valuenow", safe);
+  }
 
   $('#schedulePayroll').blur(function() {
-    var trimmedSchedule = $(this).val().replace(/-/g, '').slice(0, 6);
+    let trimmedSchedule = $(this).val().replace(/-/g, '').slice(0, 6);
     $('#periodePayroll').val(trimmedSchedule);
   });
 
   $('#employeeLists').select2(data_select2({
     placeholder: 'Select',
-    url: "{{ config('api.ema') }}" + '/employees?active_status=1',
+    url: "{{ config('api.payroll') }}" + '/setting-gaji?include=user.mapping_employee_user.employee.employment_status_history&sort=user_id&order=asc',
     callback: (response) => response.data.map(function(item) {
         return {
-            id: item.identity_card_number,
-            text: item.fullname,
+            id: item.user.mapping_employee_user.employee.identity_card_number,
+            text: item.user.mapping_employee_user.employee.fullname,
         }
     })
   }));
@@ -58,19 +53,20 @@ $(document).ready(function(){
         },
     });
     $.ajax({
-      url: "{{ config('api.ema') }}" + '/employees?active_status=1&get_all=true',
+      url: "{{ config('api.payroll') }}" + '/setting-gaji?include=user.mapping_employee_user.employee.employment_status_history&sort=user_id&order=asc&get_all=true',
       method: 'GET',
       success: function(response) {
         Swal.close();
         response.data.forEach(element => {
           if (element != null) {
-            $('#employeeLists').append(`<option value="${element.identity_card_number}" selected>${element.fullname}</option>`);
+            $('#employeeLists').append(`<option value="${element.user.mapping_employee_user.employee.identity_card_number}" selected>${element.user.mapping_employee_user.employee.fullname}</option>`);
           }
         });
         Swal.fire({
           position: "center",
           icon: "success",
           title: "Getting all employees data success",
+          text: "Total employees: " + response.data.length,
           showConfirmButton: false,
           timer: 1500
         });
@@ -106,7 +102,7 @@ $(document).ready(function(){
       formDataPeriode.append('is_regular', 1);
       formDataPeriode.append('status', 0);
       formDataPeriode.append('_method', 'POST');
-      loading();
+      $('#loadingModal').modal('show');
       $.ajax({
         url: "{{ config('api.payroll') }}" + '/generate-payroll',
         type: 'POST',
@@ -114,24 +110,69 @@ $(document).ready(function(){
         contentType: false,
         processData: false,
         success: function(response){
-          Swal.close();
-          $('#loadingModal').modal('show');
-          channel.bind('gaji-event', function(data) {
-            if (response.log_generate.id == data.id) {
-              $('#progress').css('width', ((data.jumlah / data.total) * 100) + '%');
-              if (data.status == 2) {
-                $('#loadingModal').modal('hide');
-                Swal.fire({
-                  position: "center",
-                  icon: "success",
-                  title: "Generate payroll success",
-                  showConfirmButton: false,
-                  timer: 1500
-                });
-                setTimeout(() => {
-                  window.location.href = baseUrl +  "/pengaturan-penggajian";
-                }, 1500);
-              }
+          let logId = response.log_generate.id ?? null;
+          if (!logId) {
+            $('#loadingModal').modal('hide');
+            Swal.fire({
+              position: "center",
+              icon: "error",
+              title: "Generate payroll failed",
+              showConfirmButton: false,
+              timer: 1500
+            });
+            return;
+          }
+
+          const pusherClient =
+            (window.pusher && typeof window.pusher.subscribe === 'function' && window.pusher) ||
+            (window.Echo && window.Echo.connector && window.Echo.connector.pusher && typeof window.Echo.connector.pusher.subscribe === 'function' && window.Echo.connector.pusher);
+
+          if (!pusherClient) {
+            $('#loadingModal').modal('hide');
+            Swal.fire({
+              position: "center",
+              icon: "error",
+              title: "Realtime channel is not ready",
+              text: "Please refresh the page and try again.",
+              showConfirmButton: true
+            });
+            return;
+          }
+
+          if (payrollChannel) {
+            payrollChannel.unbind_all();
+            pusherClient.unsubscribe("gaji-channel");
+            payrollChannel = null;
+          }
+
+          currentLogId = Number(logId);
+          payrollChannel = pusherClient.subscribe("gaji-channel");
+
+          payrollChannel.bind("gaji-event", function (payload) {
+            if (!payload) return;
+            if (Number(payload.id) !== currentLogId) return;
+
+            let percent = Number(payload.progress_percent || 0);
+            let empCount = typeof payload.employee_count !== 'undefined' ? Number(payload.employee_count) : undefined;
+            setProgress(percent, empCount);
+
+            if (Number(payload.status) === 2 || percent >= 100) {
+              setProgress(100, empCount);
+              $('#loadingModal').modal('hide');
+              Swal.fire({
+                position: "center",
+                icon: "success",
+                title: "Generate payroll selesai",
+                showConfirmButton: true,
+                timer: 1800,
+              }).then(() => {
+                 window.location.href = baseUrl +  "/pengaturan-penggajian";
+              });
+
+              payrollChannel.unbind_all();
+              pusherClient.unsubscribe("gaji-channel");
+              payrollChannel = null;
+              currentLogId = null;
             }
           });
         },
@@ -208,7 +249,6 @@ $(document).ready(function(){
         <select class="form-control" name="identity_card_number[]" id="employeeLists" multiple></select>
       </div>
       <button class="btn btn-sm btn-primary" id="allEmployees" type="button">{{ lang('All Employees') }}</button>
-      {{-- <button class="btn btn-sm btn-primary" id="btnUnit" type="button">{{ lang('Select').' '.lang('Units') }}</button> --}}
       <div class="text-center">
         <button class="btn btn-sm btn-primary" type="submit">{{ lang('Save') }}</button>
         <a class="btn btn-sm btn-label-secondary" href="{{ route('payroll.setup-payroll') }}">{{ lang('Back') }}</a>

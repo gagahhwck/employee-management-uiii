@@ -43,6 +43,8 @@
 <script src="{{asset('assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js')}}"></script>
 <script src="{{asset('assets/vendor/libs/bootstrap-daterangepicker/bootstrap-daterangepicker.js')}}"></script>
 <script src="{{asset('assets/vendor/libs/datatables-fixedcolumns/datatables.fixedcolumns.js')}}"></script>
+<script src="https://js.pusher.com/8.2.0/pusher.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/laravel-echo/dist/echo.iife.js"></script>
 
 @yield('vendor-script')
 <!-- END: Page Vendor JS-->
@@ -62,6 +64,34 @@
       'july': 7, 'august': 8, 'september': 9, 'october': 10, 'november': 11, 'december': 12,
       'apr': 4
     };
+
+    window.Pusher = Pusher;
+
+    const EchoConstructor =
+        (window.Echo && window.Echo.default) ||
+        window.Echo ||
+        (window.LaravelEcho && window.LaravelEcho.default);
+
+    if (!EchoConstructor) {
+        console.error('Laravel Echo constructor not found on window object.');
+    } else {
+        window.Echo = new EchoConstructor({
+            broadcaster: 'pusher',
+            key: '03b17ce4030093b74add3260bf576209155db51f18ee48375e313f36c2ee',
+            cluster: 'mt1',
+            wsHost: 'soketi.uiii.ac.id',
+            wsPort: 443,
+            wssPort: 443,
+            forceTLS: true,
+            encrypted: true,
+            disableStats: true,
+            enabledTransports: ['ws', 'wss'],
+        });
+
+        window.Echo.connector.pusher.connection.bind('connected', () => {
+            console.log('SOCKET CONNECTED');
+        });
+    }
 
     $.ajaxSetup({
         headers: {

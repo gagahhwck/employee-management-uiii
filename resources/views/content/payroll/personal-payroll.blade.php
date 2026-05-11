@@ -73,7 +73,7 @@
     $('#selectPeriod').select2(data_select2({
       placeholder: 'Select',
       dropdownParent: $('#requestPayrollModal'),
-      url: "{{ config('api.payroll') }}" + '/periode-penggajian?filters[status]=7&order=desc&sort=created_at',
+      url: "{{ config('api.payroll') }}" + '/periode-penggajian?filters[status]=7&order=desc&sort=created_at', // datatable not yet
       callback: (response) => response.data.map(function(item) {
         return {
             id: item.id,

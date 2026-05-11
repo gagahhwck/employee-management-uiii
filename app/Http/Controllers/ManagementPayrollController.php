@@ -9,13 +9,14 @@ class ManagementPayrollController extends Controller
 {
   public function setup_payroll()
   {
-    $response = json_decode(http_request('get', config('api.payroll') . '/periode-penggajian', array_merge(['include' => 'penggajian,log_generate.failed_log_generates.employee', 'sort' => 'id', 'order' => 'desc'], request()->all())));
-    return view('content.payroll.setup-payroll', compact('response'));
+    return view('content.payroll.setup-payroll');
   }
 
   public function create_payroll()
   {
-    return view('content.payroll.create-payroll');
+    $sotk_id = json_decode(http_request('get', config('api.ema') . '/15b553b456879fdb3c38ebafe4d33d76'))->titles[0];
+    $sotk_id = $sotk_id->id;
+    return view('content.payroll.create-payroll', compact('sotk_id'));
   }
 
   public function detail_payroll($id)
@@ -37,7 +38,7 @@ class ManagementPayrollController extends Controller
 
   public function reports()
   {
-    $response = json_decode(http_request('get', config('api.payroll') . '/periode-penggajian', array_merge(['include' => 'penggajian.gaji,log_generate.failed_log_generates.employee'], request()->all())));
+    $response = json_decode(http_request('get', config('api.payroll') . '/periode-penggajian', array_merge(['include' => 'penggajian.gaji,log_generate.failed_log_generates.employee'], request()->all()))); // datatable not yet
     return view('content.payroll.reports', compact('response'));
   }
 

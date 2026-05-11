@@ -39,142 +39,215 @@ $(document).ready(function(){
       $('#loadingOverlay').fadeOut(200);
     }
 
-    let dt_basic; // simpan instance datatable
+    function getLatestLogGenerate(logGenerate) {
+      if (!Array.isArray(logGenerate) || logGenerate.length === 0) return null;
+      return logGenerate[0] || null;
+    }
 
-    // 🔹 function load data dari API
-    function loadPayrolls() {
-      showLoading();
-      $.ajax({
-        url: "{{ config('api.payroll') }}" + '/periode-penggajian?include=penggajian,log_generate.failed_log_generates.employee&sort=id&order=desc&get_all=true',
+    function decodeHtml(value) {
+      if (!value) return '';
+      return $('<textarea/>').html(value).text();
+    }
+
+    function getRealtimeClient() {
+      if (window.pusher && typeof window.pusher.subscribe === 'function') {
+        return window.pusher;
+      }
+
+      if (
+        window.Echo &&
+        window.Echo.connector &&
+        window.Echo.connector.pusher &&
+        typeof window.Echo.connector.pusher.subscribe === 'function'
+      ) {
+        return window.Echo.connector.pusher;
+      }
+
+      return null;
+    }
+
+    const tablePayroll = $('#tablePayroll').DataTable({
+      processing: false,
+      serverSide: true,
+      ajax: {
+        url: "{{ config('api.payroll') }}" + '/periode-penggajian',
         type: 'GET',
-        dataType: 'json',
-        success: function(response) {
-          const payrolls = response.data;
-          console.log('Payrolls:', payrolls);
-          hideLoading();
+        data: function(d) {
+          d.include = 'penggajian,log_generate.failed_log_generates.employee';
+          d.sort = 'id';
+          return d;
+        },
+        dataSrc: function(json) {
+          return json.data.map(function(item) {
+            console.log(item);
+            
+            const latestLog = getLatestLogGenerate(item.log_generate);
+            const statusNumber = Number(item.status || 0);
+            const isRunning = statusNumber === 1;
+            const latestLogId = isRunning && latestLog ? Number(latestLog.id) : null;
+            const totalGenerate = isRunning ? (latestLog && typeof latestLog.total !== 'undefined' ? Number(latestLog.total) : Number(item.total_generate || 0)) : Number(item.total_generate || 0);
+            const failedGenerate = isRunning ? (latestLog && Array.isArray(latestLog.failed_log_generates) ? latestLog.failed_log_generates.length : Number(item.failed_generate || 0)) : Number(item.failed_generate || 0);
+            const successGenerate = isRunning ? (latestLog && typeof latestLog.jumlah !== 'undefined' ? Number(latestLog.jumlah) : Number(item.success_generate || 0)) : Number(item.success_generate || 0);
 
-          if (!dt_basic) {
-            // inisialisasi DataTable pertama kali
-            dt_basic = $('#tablePayroll').DataTable({
-              autoWidth: true,
-              data: payrolls,
-              columns: [
-                {
-                  data: 'id',
-                  render: function (data, type, row) {
-                      let disabled = row.status != 0 ? 'disabled' : '';
-                      return `<input type="checkbox" class="row-check" value="${data}" data-status="${row.status}" ${disabled}>`;
-                  },
-                  orderable: false,
-                  searchable: false
-                },
-                { data: 'periode'},
-                {
-                  data: 'penggajian',
-                  render: function(data, type, row) {
-                  return Array.isArray(data) ? data.length : 0;
-                  }
-                },
-                {
-                  data: 'log_generate',
-                  render: function(data, type, row) {
-                  if (Array.isArray(data) && data.length > 0 && Array.isArray(data[0].failed_log_generates)) {
-                    return data[0].failed_log_generates.length;
-                  }
-                  return 0;
-                  }
-                },
-                {
-                  data: 'log_generate',
-                  render: function(data, type, row) {
-                  if (Array.isArray(data) && data.length > 0 && typeof data[0].total !== 'undefined') {
-                    return data[0].total;
-                  }
-                  return '-';
-                  }
-                },
-                { data: 'keterangan' },
-                {
-                  data: 'jadwal_pembayaran',
-                  render: function(data, type) {
-                    if (!data) return '';
-                    if (type === 'display' || type === 'filter') {
-                      const bulan = [
-                        '', 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
-                        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
-                      ];
-                      const parts = data.split('-');
-                      if (parts.length === 3) {
-                        return `${parseInt(parts[2], 10)} ${bulan[parseInt(parts[1], 10)]} ${parts[0]}`;
-                      }
-                    }
-                    return data;
-                  }
-                },
-                { data: 'status_display' },
-                { data: null } // untuk actions
-              ],
-              columnDefs: [
-                {
-                  // Actions
-                  targets: 8,
-                  orderable: false,
-                  searchable: false,
-                  render: function (data, type, full) {
-                    let periodeId = full.id;
-
-                    return (
-                      '<div class="d-inline-block">' +
-                        '<a href="javascript:;" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown">' +
-                          '<i class="bx bx-dots-vertical-rounded"></i>' +
-                        '</a>' +
-                        '<ul class="dropdown-menu dropdown-menu-end m-0">' +
-                          '<li><button class="btn dropdown-item duplicate-periode" data-prev_id="' + periodeId + '"><i class="text-black fa-solid fa-clone"></i> Duplicate</button></li>' +
-                          '<li><a href="'+ baseUrl + '/penggajian/detail-payroll/'+ periodeId +'" class="dropdown-item"><i class="text-info fa-solid fa-circle-info"></i> Detail</a></li>' +
-                          '<li><button class="btn dropdown-item remove-periode" data-id="' + periodeId + '"><i class="text-danger fa-solid fa-trash"></i> Delete</button></li>' +
-                        '</ul>' +
-                      '</div>'
-                    );
-                  }
-                }
-              ],
-              order: [[0, 'desc']],
-              dom: '<<"head-label text-center"><"dt-action-buttons text-end pt-3 pt-md-0">><"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6 d-flex justify-content-center justify-content-md-end"f>>t<"row"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
-              displayLength: 10,
-              lengthMenu: [10, 25, 50, 75, 100],
-              responsive: {
-                details: {
-                  display: $.fn.dataTable.Responsive.display.modal({
-                    header: function (row) {
-                      var data = row.data();
-                      return 'Details of ' + data['fullname'];
-                    }
-                  }),
-                  type: 'column',
-                  renderer: function (api, rowIdx, columns) {
-                    var data = $.map(columns, function (col) {
-                      return col.title !== '' ?
-                        '<tr data-dt-row="' + col.rowIndex + '" data-dt-column="' + col.columnIndex + '">' +
-                          '<td>' + col.title + ':</td>' +
-                          '<td>' + col.data + '</td>' +
-                        '</tr>' : '';
-                    }).join('');
-                    return data ? $('<table class="table"/><tbody />').append(data) : false;
-                  }
-                }
-              }
-            });
-          } else {
-            // reload data kalau datatable sudah ada
-            dt_basic.clear().rows.add(payrolls).draw();
+            return {
+              id: item.id,
+              periode: item.periode,
+              penggajian: item.penggajian,
+              log_generate: item.log_generate,
+              latest_log_id: latestLogId,
+              success_generate: successGenerate,
+              failed_generate: failedGenerate,
+              total_generate: totalGenerate,
+              keterangan: item.keterangan,
+              jadwal_pembayaran: item.jadwal_pembayaran,
+              created_at: new Date(item.created_at).toLocaleString(),
+              status: statusNumber,
+              status_display: item.status_display,
+            }
+          });
+        },
+        error: function() {
+          alert("Failed to load data!");
+        }
+      },
+      columns: [
+        {
+          data: 'id',
+          render: function (data, type, row) {
+              let disabled = row.status != 0 ? 'disabled' : '';
+              return `<input type="checkbox" class="row-check" value="${data}" data-status="${row.status}" ${disabled}>`;
+          },
+          orderable: false,
+          searchable: false
+        },
+        { data: 'periode'},
+        {
+          data: 'success_generate',
+          render: function(data, type, row) {
+            return '<span class="log-success">' + (Number(data || 0)) + '</span>';
           }
         },
-        error: function(xhr, status, error) {
-          hideLoading();
-          console.error('Error fetching payrolls:', error);
+        {
+          data: 'failed_generate',
+          render: function(data, type, row) {
+            return '<span class="log-failed">' + (Number(data || 0)) + '</span>';
+          }
+        },
+        {
+          data: 'total_generate',
+          render: function(data, type, row) {
+            return '<span class="log-total">' + (Number(data || 0)) + '</span>';
+          }
+        },
+        { data: 'keterangan' },
+        {
+          data: 'jadwal_pembayaran',
+          render: function(data, type) {
+            if (!data) return '';
+            if (type === 'display' || type === 'filter') {
+              const bulan = [
+                '', 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+                'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+              ];
+              const parts = data.split('-');
+              if (parts.length === 3) {
+                const year = parts[0];
+                const month = parseInt(parts[1], 10);
+                const day = parts[2];
+                return `${day} ${bulan[month]} ${year}`;
+              }
+            }
+            return data;
+          }
+        },
+        {
+          data: 'status_display',
+          render: function(data) {
+            if (!data) return '-';
+            return '<span class="log-status">' + decodeHtml(data) + '</span>';
+          }
+        },
+        { data: null } // untuk actions
+      ],
+        createdRow: function(row, data) {
+          if (Number(data.status) === 1 && data.latest_log_id) {
+            $(row).attr('data-log-id', data.latest_log_id);
+          } else {
+            $(row).removeAttr('data-log-id');
+          }
+        },
+        columnDefs: [
+          {
+            // Actions
+            targets: 8,
+            orderable: false,
+            searchable: false,
+            render: function (data, type, full) {
+              let periodeId = full.id;
+
+              return (
+                '<div class="d-inline-block">' +
+                  '<a href="javascript:;" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown">' +
+                    '<i class="bx bx-dots-vertical-rounded"></i>' +
+                  '</a>' +
+                  '<ul class="dropdown-menu dropdown-menu-end m-0">' +
+                    '<li><button class="btn dropdown-item duplicate-periode" data-prev_id="' + periodeId + '"><i class="text-black fa-solid fa-clone"></i> Duplicate</button></li>' +
+                    '<li><a href="'+ baseUrl + '/penggajian/detail-payroll/'+ periodeId +'" class="dropdown-item"><i class="text-info fa-solid fa-circle-info"></i> Detail</a></li>' +
+                    '<li><button class="btn dropdown-item remove-periode" data-id="' + periodeId + '"><i class="text-danger fa-solid fa-trash"></i> Delete</button></li>' +
+                  '</ul>' +
+                '</div>'
+              );
+            }
+          }
+        ],
+        order: [[6, 'desc']],
+        dom: '<<"head-label text-center"><"dt-action-buttons text-end pt-3 pt-md-0">><"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6 d-flex justify-content-center justify-content-md-end"f>>t<"row"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
+        displayLength: 10,
+        lengthMenu: [10, 25, 50, 75, 100],
+      });
+
+    (function () {
+      const pusherClient = getRealtimeClient();
+      if (!pusherClient) return;
+
+      const channel = pusherClient.subscribe("gaji-channel");
+
+      channel.bind("gaji-event", function (payload) {
+        if (!payload) return;
+
+        const logId = Number(payload.id || 0);
+        const jumlah = Number(payload.jumlah || 0);
+        const total = Number(payload.total || 0);
+        const percent = Number(payload.progress_percent || 0);
+        const status = Number(payload.status || 0);
+        const failed = Math.max(total - jumlah, 0);
+
+        if (!logId) return;
+
+        const $row = $('[data-log-id="' + logId + '"]');
+        if (!$row.length) return;
+
+        $row.find('.log-success').text(jumlah);
+        $row.find('.log-failed').text(failed);
+        $row.find('.log-total').text(total);
+
+        const $status = $row.find('.log-status');
+        if (status === 2 || percent >= 100) {
+          $status
+            .html('<span class="badge bg-label-success">Finish</span>')
+            .removeClass('text-warning')
+            .addClass('text-success');
+          $row.find('.log-success').text(total);
+          $row.find('.log-failed').text(0);
+        } else if (status === 1) {
+          $status
+            .html('<span class="badge bg-label-warning">Process...</span>')
+            .removeClass('text-success')
+            .addClass('text-warning');
         }
       });
-    }
+    })();
+    
 
     // select all
     $('#checkAll').on('click', function () {
@@ -258,8 +331,12 @@ $(document).ready(function(){
             dataType: 'json',
             success: function(response) {
               hideLoading();
-              dt_basic.clear().rows.add([]).draw();
-              loadPayrolls();
+              if (response.success) {
+                toastr.success(response.message || "Periode deleted successfully!");
+                $('#tablePayroll').DataTable().ajax.reload();
+              } else {
+                toastr.error(response.message || "Failed to delete periode.");
+              }
             },
             error: function(xhr, status, error) {
               hideLoading();
@@ -299,9 +376,7 @@ $(document).ready(function(){
                 // close modal
                 $("#duplicateModal").modal("hide");
                 hideLoading();
-
-                // reload datatable
-                loadPayrolls();
+                $('#tablePayroll').DataTable().ajax.reload();
 
                 toastr.success(res.message || "Duplicated successfully!");
               } else {
@@ -313,10 +388,7 @@ $(document).ready(function(){
           }
       });
     });
-
-    // pertama kali load
-    loadPayrolls();
-});
+  });
 </script>
 @endsection
 
