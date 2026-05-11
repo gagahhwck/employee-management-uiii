@@ -39,7 +39,6 @@
   let signSlipChannel = null;
   let signSlipChannelMode = null;
   let signSlipEventListener = null;
-
   let slipGajiChannel = null;
   let slipGajiChannelMode = null;
   let slipGajiEventListener = null;
