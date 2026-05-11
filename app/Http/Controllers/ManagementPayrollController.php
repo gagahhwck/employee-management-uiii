@@ -39,7 +39,7 @@ class ManagementPayrollController extends Controller
   public function reports()
   {
     $response = json_decode(http_request('get', config('api.payroll') . '/periode-penggajian', array_merge(['include' => 'penggajian.gaji,log_generate.failed_log_generates.employee'], request()->all()))); // datatable not yet
-    return view('content.payroll.reports', compact('response'));
+    return view('content.payroll.reports');
   }
 
   public function report_detail($id)

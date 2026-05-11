@@ -126,6 +126,11 @@
         "thousands": "."
     };
 
+    function decodeHtml(value) {
+      if (!value) return '';
+      return $('<textarea/>').html(value).text();
+    }
+
     function storage_url (url) {
       if (url.startsWith('/')) url = url.substring(1);
       url = encodeURIComponent(url);

@@ -183,7 +183,7 @@
               }
             }
           ],
-          order: [[1, 'desc']],
+          order: [[0, 'desc']],
           dom: '<<"head-label text-center"><"dt-action-buttons text-end pt-3 pt-md-0">><"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6 d-flex justify-content-center justify-content-md-end"f>>t<"row"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
           displayLength: 10,
           lengthMenu: [10, 25, 50, 75, 100],
@@ -318,11 +318,11 @@
         </div>
         <p class="employment-period"></p>
       </div>
-      <div class="col-md-4 text-end">
+      {{-- <div class="col-md-4 text-end">
         <button class="btn" type="button" id="requestSlipButton" data-bs-toggle="tooltip" title="{{ lang('Request Slip') }}">
           <i class="text-primary fas fa-receipt fa-xl"></i>
         </button>
-      </div>
+      </div> --}}
     </div>
     <hr>
     <div class="d-flex justify-content-between px-5 py">
@@ -356,7 +356,6 @@
             <table class="datatables-basic table table-bordered">
               <thead class="table-maritime">
                 <tr>
-                  <th>{{ lang('No') }}</th>
                   <th>{{ lang('Date').' '.lang('Payroll') }}</th>
                   <th>{{ lang('Description') }}</th>
                   <th>{{ lang('Action') }}</th>
@@ -369,7 +368,7 @@
   </div>
 </div>
 
-<div class="modal fade" id="requestPayrollModal" data-bs-backdrop="static" tabindex="-1" aria-hidden="true">
+{{-- <div class="modal fade" id="requestPayrollModal" data-bs-backdrop="static" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header flex-column align-items-start">
@@ -391,7 +390,7 @@
       </form>
     </div>
   </div>
-</div>
+</div> --}}
 
 <div id="loadingOverlay"
      style="display:none; position:fixed; top:0; left:0; width:100%; height:100%;

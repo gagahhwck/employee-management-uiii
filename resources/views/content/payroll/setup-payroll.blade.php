@@ -44,11 +44,6 @@ $(document).ready(function(){
       return logGenerate[0] || null;
     }
 
-    function decodeHtml(value) {
-      if (!value) return '';
-      return $('<textarea/>').html(value).text();
-    }
-
     function getRealtimeClient() {
       if (window.pusher && typeof window.pusher.subscribe === 'function') {
         return window.pusher;
@@ -66,6 +61,7 @@ $(document).ready(function(){
       return null;
     }
 
+    showLoading();
     const tablePayroll = $('#tablePayroll').DataTable({
       processing: false,
       serverSide: true,
@@ -75,12 +71,12 @@ $(document).ready(function(){
         data: function(d) {
           d.include = 'penggajian,log_generate.failed_log_generates.employee';
           d.sort = 'id';
+          d.q = (d.search && d.search.value) ? d.search.value : '';
           return d;
         },
         dataSrc: function(json) {
+          hideLoading();
           return json.data.map(function(item) {
-            console.log(item);
-            
             const latestLog = getLatestLogGenerate(item.log_generate);
             const statusNumber = Number(item.status || 0);
             const isRunning = statusNumber === 1;
@@ -107,6 +103,7 @@ $(document).ready(function(){
           });
         },
         error: function() {
+          hideLoading();
           alert("Failed to load data!");
         }
       },
@@ -122,21 +119,36 @@ $(document).ready(function(){
         },
         { data: 'periode'},
         {
-          data: 'success_generate',
+          data: 'penggajian',
+          searchable: false,
+          orderable: false,
           render: function(data, type, row) {
-            return '<span class="log-success">' + (Number(data || 0)) + '</span>';
+            const value = Array.isArray(data) ? data.length : 0;
+            return '<span class="log-success">' + value + '</span>';
           }
         },
         {
-          data: 'failed_generate',
+          data: 'log_generate',
+          searchable: false,
+          orderable: false,
           render: function(data, type, row) {
-            return '<span class="log-failed">' + (Number(data || 0)) + '</span>';
+            let value = 0;
+            if (Array.isArray(data) && data.length > 0 && Array.isArray(data[0].failed_log_generates)) {
+              value = data[0].failed_log_generates.length;
+            }
+            return '<span class="log-failed">' + value + '</span>';
           }
         },
         {
-          data: 'total_generate',
+          data: 'log_generate',
+          searchable: false,
+          orderable: false,
           render: function(data, type, row) {
-            return '<span class="log-total">' + (Number(data || 0)) + '</span>';
+            let value = '-';
+            if (Array.isArray(data) && data.length > 0 && typeof data[0].total !== 'undefined') {
+              value = data[0].total;
+            }
+            return '<span class="log-total">' + value + '</span>';
           }
         },
         { data: 'keterangan' },
@@ -162,6 +174,8 @@ $(document).ready(function(){
         },
         {
           data: 'status_display',
+          searchable: false,
+          orderable: false,
           render: function(data) {
             if (!data) return '-';
             return '<span class="log-status">' + decodeHtml(data) + '</span>';
@@ -227,9 +241,9 @@ $(document).ready(function(){
         const $row = $('[data-log-id="' + logId + '"]');
         if (!$row.length) return;
 
+        // Realtime only for running process columns.
         $row.find('.log-success').text(jumlah);
         $row.find('.log-failed').text(failed);
-        $row.find('.log-total').text(total);
 
         const $status = $row.find('.log-status');
         if (status === 2 || percent >= 100) {
@@ -237,8 +251,9 @@ $(document).ready(function(){
             .html('<span class="badge bg-label-success">Finish</span>')
             .removeClass('text-warning')
             .addClass('text-success');
-          $row.find('.log-success').text(total);
-          $row.find('.log-failed').text(0);
+
+          // Pull final values from original source mapping after process is complete.
+          tablePayroll.ajax.reload(null, false);
         } else if (status === 1) {
           $status
             .html('<span class="badge bg-label-warning">Process...</span>')

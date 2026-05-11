@@ -14,7 +14,105 @@
 @endsection
 
 @section('page-script')
+<script>
+  $(document).ready(function() {
+    function showLoading() {
+      $('#loadingOverlay').fadeIn(200);
+    }
 
+    function hideLoading() {
+      $('#loadingOverlay').fadeOut(200);
+    }
+
+    showLoading();
+    $('#reportPayrollTable').DataTable({
+      processing: false,
+      serverSide: true,
+      ajax: {
+        url: "{{ config('api.payroll') . '/periode-penggajian' }}",
+        type: 'GET',
+        data: function(d){
+          d.include = 'penggajian.gaji,log_generate.failed_log_generates.employee,create_by';
+          d.q = (d.search.value) ? d.search.value : null;
+          return d;
+        },
+        dataSrc: function(json) {
+          hideLoading();
+          return json.data.map(function(item){
+            let totalPayment = (Array.isArray(item.penggajian) ? item.penggajian : []).reduce(function(sum, payrollItem) {
+              const gajiList = Array.isArray(payrollItem.gaji) ? payrollItem.gaji : [];
+              const subtotal = gajiList.reduce(function(gSum, gajiItem) {
+                const nominal = Number(gajiItem && gajiItem.nominal ? gajiItem.nominal : 0);
+                return gSum + (Number.isNaN(nominal) ? 0 : nominal);
+              }, 0);
+              return sum + subtotal;
+            }, 0);
+            return {
+              no: '',
+              periode: `<a target="_blank" href="{{ url('payroll/report-detail') }}/${item.id}">${item.periode}</a>`,
+              description: item.keterangan,
+              payment_date: new Date(item.jadwal_pembayaran).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }),
+              total_employees: item.penggajian.length,
+              total_payment: `${totalPayment.toLocaleString('id-ID')}`,
+              status: item.status_display,
+              create_by: item.create_by ? item.create_by.mapping_employee_user.employee.fullname : 'Admin EMA',
+              created_at: item.created_at
+            };
+          });
+        }
+      },
+      columns: [
+        {
+          data: 'no',
+          orderable: false,
+          searchable: false,
+          render: function(data, type, row, meta) {
+            return meta.row + meta.settings._iDisplayStart + 1;
+          }
+        },
+        { data: 'periode' },
+        { data: 'description' },
+        { data: 'payment_date', 
+          orderable: false,
+          searchable: false,
+        },
+        { data: 'total_employees', 
+          searchable: false, 
+          orderable: false },
+        { data: 'total_payment',
+          orderable: false,
+          searchable: false,
+        },
+        {
+          data: 'status',
+          searchable: false,
+          orderable: false,
+          render: function(data) {
+            if (!data) return '-';
+            return '<span>' + decodeHtml(data) + '</span>';
+          }
+        },
+        {
+          data: 'create_by',
+          searchable: false,
+          orderable: false,
+          render: function(data) {
+            return data;
+          }
+        },
+        {
+          data: 'created_at',
+          visible: false,
+          searchable: false
+        }
+      ],
+      order: [[8, 'desc']],
+      pageLength: 10,
+      lengthMenu: [10, 25, 50, 100],
+      
+    });
+  });
+</script>
 @endsection
 
 @section('content')
@@ -30,62 +128,35 @@
   </ol>
 </nav>
 <div class="card">
-  <div class="card-header d-flex justify-content-between align-items-baseline">
-    <div>
-      <h5>{{ lang('Reports').' '.lang('Payroll') }}</h5>
-    </div>
-    <div>
-      <button class="btn btn-secondary" disabled>{{ lang('Import') }}</button>
-    </div>
+  <div class="card-header">
+    <h5 class="card-title">{{ lang('Reports').' '.lang('Payroll') }}</h5>
   </div>
   <div class="card-body">
     <div class="table-responsive">
-      <table class="table table-bordered table-striped">
-        <thead class="table-dark">
+      <table class="table table-bordered table-striped" id="reportPayrollTable">
+        <thead class="table-maritime">
           <tr>
             <th>No</th>
             <th>{{ lang('Periode') }}</th>
             <th>{{ lang('Description') }}</th>
             <th>{{ lang('Payment').' '.lang('Date') }}</th>
             <th>{{ lang('Total').' '.lang('Employees') }}</th>
-            <th>{{ lang('Total').' '.lang('Payment') }}</th>
+            <th>{{ lang('Total').' '.lang('Payment') . ' (Rp)' }}</th>
             <th>{{ lang('Status') }}</th>
+            <th>{{ lang('Created By') }}</th>
           </tr>
         </thead>
-        <tbody>
-          @forelse ($response->data as $item)
-          <tr>
-            <td>{{ no($response,$loop) }}</td>
-            <td><a href="{{ route('payroll.report-detail', $item->id) }}">{{ $item->periode }}</a></td>
-            <td>{!! $item->keterangan !!}</td>
-            <td>{{ date('d F Y', strtotime($item->jadwal_pembayaran)) }}</td>
-            <td>{{ count($item->penggajian) }}</td>
-            <td>
-              @php
-              $total = 0;
-              @endphp
-              @foreach ($item->penggajian as $penggajian)
-                @foreach ($penggajian->gaji as $gaji)
-                  @php
-                  $total += $gaji->nominal;
-                  @endphp
-                @endforeach
-              @endforeach
-              {{'Rp. '. number_format($total, 0, ',', '.') }}
-            </td>
-            <td>{!! $item->status_display !!}</td>
-          </tr>
-          @empty
-          <tr>
-            <td class="text-center" colspan="5">{{ lang('No Data Available') }}</td>
-          </tr>
-          @endforelse
-        </tbody>
       </table>
     </div>
-    <div class="card-footer">
-      @include('_partials.pagination', ['paginator' => $response])
-    </div>
+  </div>
+</div>
+
+<!-- Loading overlay -->
+<div id="loadingOverlay"
+     style="display:none; position:fixed; top:0; left:0; width:100%; height:100%;
+            background:rgba(255,255,255,0.8); z-index:9999; text-align:center;">
+  <div style="position:relative; top:40%;">
+    <img src="{{ asset('logo/Loading-UIII.gif') }}" alt="{{ lang('Loading UIII') }}" width="200">
   </div>
 </div>
 @endsection
