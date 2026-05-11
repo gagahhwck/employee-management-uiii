@@ -40,6 +40,10 @@
   let signSlipChannelMode = null;
   let signSlipEventListener = null;
 
+  let slipGajiChannel = null;
+  let slipGajiChannelMode = null;
+  let slipGajiEventListener = null;
+
   $(document).ready(function () {
     let dt_basic;
     let dt_fixedColumns;
@@ -53,9 +57,13 @@
     ) {
       signSlipChannel = window.Echo.connector.pusher.subscribe('sign-slip-channel');
       signSlipChannelMode = 'pusher';
+      slipGajiChannel = window.Echo.connector.pusher.subscribe('slip-gaji-channel');
+      slipGajiChannelMode = 'pusher';
     } else if (window.Echo && typeof window.Echo.channel === 'function') {
       signSlipChannel = window.Echo.channel('sign-slip-channel');
       signSlipChannelMode = 'echo';
+      slipGajiChannel = window.Echo.channel('slip-gaji-channel');
+      slipGajiChannelMode = 'echo';
     }
 
     function detachSignSlipListener() {
@@ -72,6 +80,20 @@
       signSlipEventListener = null;
     }
 
+    function detachSlipGajiListener() {
+      if (!slipGajiChannel || !slipGajiEventListener) return;
+
+      if (slipGajiChannelMode === 'pusher' && typeof slipGajiChannel.unbind === 'function') {
+        slipGajiChannel.unbind('slip-gaji-event', slipGajiEventListener);
+      }
+
+      if (slipGajiChannelMode === 'echo' && typeof slipGajiChannel.stopListening === 'function') {
+        slipGajiChannel.stopListening('.slip-gaji-event');
+      }
+
+      slipGajiEventListener = null;
+    }
+
     function updateSignedRow(data) {
       if (!dt_basic || !data || !data.id) return;
 
@@ -79,13 +101,25 @@
         return dt_basic.row(idx).data().id == data.id;
       });
 
-      if (rowIndex.length > 0) {
-        let rowData = dt_basic.row(rowIndex[0]).data();
-        rowData.url_pdf_signed = data.url_pdf_signed;
-        rowData.status = data.status;
-        rowData.status_display = data.status_display;
-        dt_basic.row(rowIndex[0]).data(rowData).invalidate().draw(false);
-      }
+      if (rowIndex.length === 0) return;
+
+      let idx = rowIndex[0];
+      let rowData = dt_basic.row(idx).data();
+
+      if (typeof data.url_pdf_signed !== 'undefined') rowData.url_pdf_signed = data.url_pdf_signed;
+      if (typeof data.status !== 'undefined') rowData.status = data.status;
+      if (typeof data.status_display !== 'undefined') rowData.status_display = data.status_display;
+
+      dt_basic.row(idx).data(rowData).draw(false);
+
+      // update sel SignedPDF langsung agar tidak bergantung re-render data:null
+      let awsEndpoint = '{{ env('AWS_ENDPOINT') }}';
+      let awsBucket = '{{ env('AWS_BUCKET') }}';
+      let signedPdfColIdx = dt_basic.column('SignedPDF:name').index();
+      let cellHtml = rowData.url_pdf_signed
+        ? `<a href="${awsEndpoint}/${awsBucket}/${rowData.url_pdf_signed}" data-fancybox data-caption="Signed PDF" target="_blank">PDF</a>`
+        : '-';
+      dt_basic.cell(idx, signedPdfColIdx).data(cellHtml).draw(false);
     }
 
     if (signSlipChannel) {
@@ -98,6 +132,19 @@
         signSlipChannel.bind('sign-slip-event', signSlipEventListener);
       } else if (signSlipChannelMode === 'echo' && typeof signSlipChannel.listen === 'function') {
         signSlipChannel.listen('.sign-slip-event', signSlipEventListener);
+      }
+    }
+
+    if (slipGajiChannel) {
+      detachSlipGajiListener();
+      slipGajiEventListener = function (data) {
+        updateSignedRow(data);
+      };
+
+      if (slipGajiChannelMode === 'pusher' && typeof slipGajiChannel.bind === 'function') {
+        slipGajiChannel.bind('slip-gaji-event', slipGajiEventListener);
+      } else if (slipGajiChannelMode === 'echo' && typeof slipGajiChannel.listen === 'function') {
+        slipGajiChannel.listen('.slip-gaji-event', slipGajiEventListener);
       }
     }
 

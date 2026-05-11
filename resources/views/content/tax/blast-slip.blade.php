@@ -80,13 +80,25 @@
         return dt_basic.row(idx).data().id == data.id;
       });
 
-      if (rowIndex.length > 0) {
-        let rowData = dt_basic.row(rowIndex[0]).data();
-        rowData.url_pdf_signed = data.url_pdf_signed;
-        rowData.status = data.status;
-        rowData.status_display = data.status_display;
-        dt_basic.row(rowIndex[0]).data(rowData).invalidate().draw(false);
-      }
+      if (rowIndex.length === 0) return;
+
+      let idx = rowIndex[0];
+      let rowData = dt_basic.row(idx).data();
+
+      if (typeof data.url_pdf_signed !== 'undefined') rowData.url_pdf_signed = data.url_pdf_signed;
+      if (typeof data.status !== 'undefined') rowData.status = data.status;
+      if (typeof data.status_display !== 'undefined') rowData.status_display = data.status_display;
+
+      dt_basic.row(idx).data(rowData).draw(false);
+
+      // update sel SignedPDF langsung agar tidak bergantung re-render data:null
+      let awsEndpoint = '{{ env('AWS_ENDPOINT') }}';
+      let awsBucket = '{{ env('AWS_BUCKET') }}';
+      let signedPdfColIdx = dt_basic.column('SignedPDF:name').index();
+      let cellHtml = rowData.url_pdf_signed
+        ? `<a href="${awsEndpoint}/${awsBucket}/${rowData.url_pdf_signed}" data-fancybox data-caption="Signed PDF" target="_blank">PDF</a>`
+        : '-';
+      dt_basic.cell(idx, signedPdfColIdx).data(cellHtml).draw(false);
     }
 
     if (slipGajiChannel) {
