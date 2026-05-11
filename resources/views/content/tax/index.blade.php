@@ -36,17 +36,16 @@
 
 @section('page-script')
 <script>
-  $(document).ready(function () {
-    const pusher = new Pusher('cGF5cm9sbC11aWlpLWtleQ==', {
-      wsHost: 'soketi.uiii.ac.id',
-      cluster: 'mt1',
-      forceTLS: true,
-      encrypted: true,
-      disableStats: true,
-      enabledTransports: ['ws', 'wss'],
-    });
+  let importGajiChannel = null;
+  let importGajiEventListener = null;
+  let importGajiTimeout = null;
+  let currentImportLogId = null;
 
-    const channel = pusher.subscribe('import-gaji-channel');
+  $(document).ready(function () {
+    if (window.Echo && typeof window.Echo.channel === 'function') {
+      importGajiChannel = window.Echo.channel('import-gaji-channel');
+    }
+
     let dt_basic;
     let dt_fixedColumns;
     let selectedPeriode = null;
@@ -98,12 +97,87 @@
 
     $('#importTaxForm').submit(function(e){
       e.preventDefault();
+
+      if (!window.Echo || !importGajiChannel) {
+        toastr.error('Real-time connection not available');
+        return;
+      }
+
       const form = $(this);
       const formData = new FormData();
       formData.append('periode_penggajian_id', $('#periodePenggajianId').val());
       if ($("#fileImport")[0].files.length > 0) {
         formData.append('file_import', ($("#fileImport")[0].files[0]));
       }
+
+      if (importGajiEventListener) {
+        importGajiChannel.stopListening('import-gaji-event', importGajiEventListener);
+      }
+
+      if (importGajiTimeout) {
+        clearTimeout(importGajiTimeout);
+      }
+
+      currentImportLogId = null;
+      importGajiEventListener = function(data) {
+        if (!data || !currentImportLogId) return;
+        if (Number(data.id) !== Number(currentImportLogId)) return;
+
+        let progress = 0;
+        if (typeof data.progress_percent !== 'undefined') {
+          progress = Number(data.progress_percent || 0);
+        } else if (Number(data.total) > 0) {
+          progress = (Number(data.jumlah || 0) / Number(data.total)) * 100;
+        }
+
+        progress = Math.max(0, Math.min(100, progress));
+        $('#progress').css('width', progress + '%').attr('aria-valuenow', progress);
+
+        if (Number(data.status) === 2) {
+          if (importGajiTimeout) {
+            clearTimeout(importGajiTimeout);
+            importGajiTimeout = null;
+          }
+
+          importGajiChannel.stopListening('import-gaji-event', importGajiEventListener);
+          importGajiEventListener = null;
+
+          $('#loadingModal').modal('hide');
+          Swal.fire({
+            position: "center",
+            icon: "success",
+            title: data.message || "{{ lang('Import tax data success') }}",
+            showConfirmButton: false,
+            timer: 1500
+          });
+          loadPayrolls();
+          $('#taxActionButtons').remove();
+          if ($('#button-here').find('#btnSubmitTax').length === 0) {
+            if ($('#taxActionButtonsFixed').length === 0) {
+              $('body').append(`
+                <div id="taxActionButtonsFixed" style="position:fixed;bottom:32px;right:32px;z-index:9999;">
+                  <button type="button" class="btn btn-primary" id="btnSubmitTax" data-id="${selectedPeriode}">
+                    <i class="fa fa-paper-plane"></i> {{ lang('Submit') }}
+                  </button>
+                </div>
+              `);
+            }
+          }
+
+          currentImportLogId = null;
+        }
+      };
+
+      importGajiChannel.listen('import-gaji-event', importGajiEventListener);
+      importGajiTimeout = setTimeout(() => {
+        toastr.error('Import process timeout');
+        if (importGajiEventListener) {
+          importGajiChannel.stopListening('import-gaji-event', importGajiEventListener);
+          importGajiEventListener = null;
+        }
+        currentImportLogId = null;
+      }, 600000);
+
       loading();
       $('#importModal').modal('hide');
       $.ajax({
@@ -114,38 +188,34 @@
         processData: false,
         success: function(res){
           Swal.close();
-          $('#loadingModal').modal('show');
-          channel.bind('import-gaji-event', function(data) {
-            if (res.log_import_gaji.id == data.id) {
-              $('#progress').css('width', ((data.jumlah / data.total) * 100) + '%');
-              if (data.status == 2) {
-                $('#loadingModal').modal('hide');
-                Swal.fire({
-                  position: "center",
-                  icon: "success",
-                  title: res.message || "{{ lang('Import tax data success') }}",
-                  showConfirmButton: false,
-                  timer: 1500
-                });
-                loadPayrolls();
-                $('#taxActionButtons').remove();
-                if ($('#button-here').find('#btnSubmitTax').length === 0) {
-                  // Create a fixed position button at bottom right
-                  if ($('#taxActionButtonsFixed').length === 0) {
-                    $('body').append(`
-                      <div id="taxActionButtonsFixed" style="position:fixed;bottom:32px;right:32px;z-index:9999;">
-                        <button type="button" class="btn btn-primary" id="btnSubmitTax" data-id="${selectedPeriode}">
-                          <i class="fa fa-paper-plane"></i> {{ lang('Submit') }}
-                        </button>
-                      </div>
-                    `);
-                  }
-                }
-              }
+          currentImportLogId = res.log_import_gaji && res.log_import_gaji.id ? res.log_import_gaji.id : null;
+
+          if (!currentImportLogId) {
+            if (importGajiTimeout) {
+              clearTimeout(importGajiTimeout);
+              importGajiTimeout = null;
             }
-          });
+            if (importGajiEventListener) {
+              importGajiChannel.stopListening('import-gaji-event', importGajiEventListener);
+              importGajiEventListener = null;
+            }
+            toastr.error('Log import not found from response');
+            return;
+          }
+
+          $('#progress').css('width', '0%').attr('aria-valuenow', 0);
+          $('#loadingModal').modal('show');
         },
         error: function(res){
+          if (importGajiTimeout) {
+            clearTimeout(importGajiTimeout);
+            importGajiTimeout = null;
+          }
+          if (importGajiEventListener) {
+            importGajiChannel.stopListening('import-gaji-event', importGajiEventListener);
+            importGajiEventListener = null;
+          }
+          currentImportLogId = null;
           Swal.close();
           $.each((JSON.parse(res.responseText).data), function(i, e) {
             toastr.error(e);
