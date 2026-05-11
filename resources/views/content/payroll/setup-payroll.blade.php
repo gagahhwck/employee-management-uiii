@@ -31,6 +31,10 @@
 @section('page-script')
 <script>
 $(document).ready(function(){
+    let payrollRealtimeChannel = null;
+    let payrollRealtimeChannelMode = null;
+    let payrollRealtimeListener = null;
+
     function showLoading() {
       $('#loadingOverlay').fadeIn(200);
     }
@@ -44,21 +48,34 @@ $(document).ready(function(){
       return logGenerate[0] || null;
     }
 
-    function getRealtimeClient() {
-      if (window.pusher && typeof window.pusher.subscribe === 'function') {
-        return window.pusher;
+    if (
+      window.Echo &&
+      window.Echo.connector &&
+      window.Echo.connector.pusher &&
+      typeof window.Echo.connector.pusher.subscribe === 'function'
+    ) {
+      payrollRealtimeChannel = window.Echo.connector.pusher.subscribe('gaji-channel');
+      payrollRealtimeChannelMode = 'pusher';
+    } else if (window.Echo && typeof window.Echo.channel === 'function') {
+      payrollRealtimeChannel = window.Echo.channel('gaji-channel');
+      payrollRealtimeChannelMode = 'echo';
+    } else if (window.pusher && typeof window.pusher.subscribe === 'function') {
+      payrollRealtimeChannel = window.pusher.subscribe('gaji-channel');
+      payrollRealtimeChannelMode = 'pusher';
+    }
+
+    function detachPayrollRealtimeListener() {
+      if (!payrollRealtimeChannel || !payrollRealtimeListener) return;
+
+      if (payrollRealtimeChannelMode === 'pusher' && typeof payrollRealtimeChannel.unbind === 'function') {
+        payrollRealtimeChannel.unbind('gaji-event', payrollRealtimeListener);
       }
 
-      if (
-        window.Echo &&
-        window.Echo.connector &&
-        window.Echo.connector.pusher &&
-        typeof window.Echo.connector.pusher.subscribe === 'function'
-      ) {
-        return window.Echo.connector.pusher;
+      if (payrollRealtimeChannelMode === 'echo' && typeof payrollRealtimeChannel.stopListening === 'function') {
+        payrollRealtimeChannel.stopListening('.gaji-event');
       }
 
-      return null;
+      payrollRealtimeListener = null;
     }
 
     showLoading();
@@ -221,12 +238,10 @@ $(document).ready(function(){
       });
 
     (function () {
-      const pusherClient = getRealtimeClient();
-      if (!pusherClient) return;
+      if (!payrollRealtimeChannel) return;
 
-      const channel = pusherClient.subscribe("gaji-channel");
-
-      channel.bind("gaji-event", function (payload) {
+      detachPayrollRealtimeListener();
+      payrollRealtimeListener = function (payload) {
         if (!payload) return;
 
         const logId = Number(payload.id || 0);
@@ -260,7 +275,13 @@ $(document).ready(function(){
             .removeClass('text-success')
             .addClass('text-warning');
         }
-      });
+      };
+
+      if (payrollRealtimeChannelMode === 'pusher' && typeof payrollRealtimeChannel.bind === 'function') {
+        payrollRealtimeChannel.bind('gaji-event', payrollRealtimeListener);
+      } else if (payrollRealtimeChannelMode === 'echo' && typeof payrollRealtimeChannel.listen === 'function') {
+        payrollRealtimeChannel.listen('.gaji-event', payrollRealtimeListener);
+      }
     })();
     
 

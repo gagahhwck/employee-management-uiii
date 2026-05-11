@@ -37,20 +37,70 @@
 
 @section('page-script')
 <script>
-  $(document).ready(function(){
-    const pusher = new Pusher('cGF5cm9sbC11aWlpLWtleQ==', {
-      wsHost: 'soketi.uiii.ac.id',
-      cluster: 'mt1',
-      forceTLS: true,
-      encrypted: true,
-      disableStats: true,
-      enabledTransports: ['ws', 'wss'],
-    });
+  let slipGajiChannel = null;
+  let slipGajiChannelMode = null;
+  let slipGajiEventListener = null;
 
-    const channel = pusher.subscribe('slip-gaji-channel');
+  $(document).ready(function(){
     let dt_basic;
     let dt_fixedColumns;
     let selectedPeriode = null;
+
+    if (
+      window.Echo &&
+      window.Echo.connector &&
+      window.Echo.connector.pusher &&
+      typeof window.Echo.connector.pusher.subscribe === 'function'
+    ) {
+      slipGajiChannel = window.Echo.connector.pusher.subscribe('slip-gaji-channel');
+      slipGajiChannelMode = 'pusher';
+    } else if (window.Echo && typeof window.Echo.channel === 'function') {
+      slipGajiChannel = window.Echo.channel('slip-gaji-channel');
+      slipGajiChannelMode = 'echo';
+    }
+
+    function detachSlipGajiListener() {
+      if (!slipGajiChannel || !slipGajiEventListener) return;
+
+      if (slipGajiChannelMode === 'pusher' && typeof slipGajiChannel.unbind === 'function') {
+        slipGajiChannel.unbind('slip-gaji-event', slipGajiEventListener);
+      }
+
+      if (slipGajiChannelMode === 'echo' && typeof slipGajiChannel.stopListening === 'function') {
+        slipGajiChannel.stopListening('.slip-gaji-event');
+      }
+
+      slipGajiEventListener = null;
+    }
+
+    function updateSignedRow(data) {
+      if (!dt_basic || !data || !data.id) return;
+
+      let rowIndex = dt_basic.rows().eq(0).filter(function (idx) {
+        return dt_basic.row(idx).data().id == data.id;
+      });
+
+      if (rowIndex.length > 0) {
+        let rowData = dt_basic.row(rowIndex[0]).data();
+        rowData.url_pdf_signed = data.url_pdf_signed;
+        rowData.status = data.status;
+        rowData.status_display = data.status_display;
+        dt_basic.row(rowIndex[0]).data(rowData).invalidate().draw(false);
+      }
+    }
+
+    if (slipGajiChannel) {
+      detachSlipGajiListener();
+      slipGajiEventListener = function (data) {
+        updateSignedRow(data);
+      };
+
+      if (slipGajiChannelMode === 'pusher' && typeof slipGajiChannel.bind === 'function') {
+        slipGajiChannel.bind('slip-gaji-event', slipGajiEventListener);
+      } else if (slipGajiChannelMode === 'echo' && typeof slipGajiChannel.listen === 'function') {
+        slipGajiChannel.listen('.slip-gaji-event', slipGajiEventListener);
+      }
+    }
 
     function showLoading() {
       $('#loadingOverlay').fadeIn(200);
@@ -62,7 +112,7 @@
 
     $('#selectPeriode').select2(data_select2({
       placeholder: 'Select',
-      url: "{{ config('api.payroll') }}" + '/periode-penggajian?order=desc&sort=created_at',
+      url: "{{ config('api.payroll') }}" + '/periode-penggajian?filters[status]=6',
       callback: (response) => response.data.map(function(item) {
         return {
             id: item.id,
@@ -365,25 +415,6 @@
             }
           });
 
-          channel.bind('slip-gaji-event', function (data) {
-            updateSignedRow(data);
-          });
-
-          function updateSignedRow(data) {
-            if (!dt_basic) return;
-
-            let rowIndex = dt_basic.rows().eq(0).filter(function (idx) {
-              return dt_basic.row(idx).data().id == data.id;
-            });
-
-            if (rowIndex.length > 0) {
-              let rowData = dt_basic.row(rowIndex[0]).data();
-              rowData.url_pdf_signed = data.url_pdf_signed;
-              rowData.status = data.status;
-              rowData.status_display = data.status_display;
-              dt_basic.row(rowIndex[0]).data(rowData).invalidate().draw(false);
-            }
-          }
         }
       });
     }

@@ -19,7 +19,39 @@
 <script>
 $(document).ready(function(){
   let payrollChannel = null;
+  let payrollChannelMode = null;
+  let payrollEventListener = null;
   let currentLogId = null;
+
+  if (
+    window.Echo &&
+    window.Echo.connector &&
+    window.Echo.connector.pusher &&
+    typeof window.Echo.connector.pusher.subscribe === 'function'
+  ) {
+    payrollChannel = window.Echo.connector.pusher.subscribe('gaji-channel');
+    payrollChannelMode = 'pusher';
+  } else if (window.Echo && typeof window.Echo.channel === 'function') {
+    payrollChannel = window.Echo.channel('gaji-channel');
+    payrollChannelMode = 'echo';
+  } else if (window.pusher && typeof window.pusher.subscribe === 'function') {
+    payrollChannel = window.pusher.subscribe('gaji-channel');
+    payrollChannelMode = 'pusher';
+  }
+
+  function detachPayrollListener() {
+    if (!payrollChannel || !payrollEventListener) return;
+
+    if (payrollChannelMode === 'pusher' && typeof payrollChannel.unbind === 'function') {
+      payrollChannel.unbind('gaji-event', payrollEventListener);
+    }
+
+    if (payrollChannelMode === 'echo' && typeof payrollChannel.stopListening === 'function') {
+      payrollChannel.stopListening('.gaji-event');
+    }
+
+    payrollEventListener = null;
+  }
 
   function setProgress(percent) {
     let safe = Math.max(0, Math.min(100, Number(percent) || 0));
@@ -123,11 +155,7 @@ $(document).ready(function(){
             return;
           }
 
-          const pusherClient =
-            (window.pusher && typeof window.pusher.subscribe === 'function' && window.pusher) ||
-            (window.Echo && window.Echo.connector && window.Echo.connector.pusher && typeof window.Echo.connector.pusher.subscribe === 'function' && window.Echo.connector.pusher);
-
-          if (!pusherClient) {
+          if (!payrollChannel) {
             $('#loadingModal').modal('hide');
             Swal.fire({
               position: "center",
@@ -139,16 +167,11 @@ $(document).ready(function(){
             return;
           }
 
-          if (payrollChannel) {
-            payrollChannel.unbind_all();
-            pusherClient.unsubscribe("gaji-channel");
-            payrollChannel = null;
-          }
+          detachPayrollListener();
 
           currentLogId = Number(logId);
-          payrollChannel = pusherClient.subscribe("gaji-channel");
 
-          payrollChannel.bind("gaji-event", function (payload) {
+          payrollEventListener = function (payload) {
             if (!payload) return;
             if (Number(payload.id) !== currentLogId) return;
 
@@ -180,14 +203,20 @@ $(document).ready(function(){
                  window.location.href = baseUrl +  "/pengaturan-penggajian";
               });
 
-              payrollChannel.unbind_all();
-              pusherClient.unsubscribe("gaji-channel");
-              payrollChannel = null;
+              detachPayrollListener();
               currentLogId = null;
             }
-          });
+          };
+
+          if (payrollChannelMode === 'pusher' && typeof payrollChannel.bind === 'function') {
+            payrollChannel.bind('gaji-event', payrollEventListener);
+          } else if (payrollChannelMode === 'echo' && typeof payrollChannel.listen === 'function') {
+            payrollChannel.listen('.gaji-event', payrollEventListener);
+          }
         },
         error: function(res){
+          detachPayrollListener();
+          currentLogId = null;
           Swal.close();
           $.each((JSON.parse(res.responseText).data), function(i, e) {
             toastr.error(e);
