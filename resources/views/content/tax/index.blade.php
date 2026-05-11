@@ -37,13 +37,37 @@
 @section('page-script')
 <script>
   let importGajiChannel = null;
+  let importGajiChannelMode = null;
   let importGajiEventListener = null;
   let importGajiTimeout = null;
   let currentImportLogId = null;
 
   $(document).ready(function () {
-    if (window.Echo && typeof window.Echo.channel === 'function') {
+    if (
+      window.Echo &&
+      window.Echo.connector &&
+      window.Echo.connector.pusher &&
+      typeof window.Echo.connector.pusher.subscribe === 'function'
+    ) {
+      importGajiChannel = window.Echo.connector.pusher.subscribe('import-gaji-channel');
+      importGajiChannelMode = 'pusher';
+    } else if (window.Echo && typeof window.Echo.channel === 'function') {
       importGajiChannel = window.Echo.channel('import-gaji-channel');
+      importGajiChannelMode = 'echo';
+    }
+
+    function detachImportGajiListener() {
+      if (!importGajiChannel || !importGajiEventListener) return;
+
+      if (importGajiChannelMode === 'pusher' && typeof importGajiChannel.unbind === 'function') {
+        importGajiChannel.unbind('import-gaji-event', importGajiEventListener);
+      }
+
+      if (importGajiChannelMode === 'echo' && typeof importGajiChannel.stopListening === 'function') {
+        importGajiChannel.stopListening('.import-gaji-event');
+      }
+
+      importGajiEventListener = null;
     }
 
     let dt_basic;
@@ -98,7 +122,7 @@
     $('#importTaxForm').submit(function(e){
       e.preventDefault();
 
-      if (!window.Echo || !importGajiChannel) {
+      if (!importGajiChannel) {
         toastr.error('Real-time connection not available');
         return;
       }
@@ -110,9 +134,7 @@
         formData.append('file_import', ($("#fileImport")[0].files[0]));
       }
 
-      if (importGajiEventListener) {
-        importGajiChannel.stopListening('import-gaji-event', importGajiEventListener);
-      }
+      detachImportGajiListener();
 
       if (importGajiTimeout) {
         clearTimeout(importGajiTimeout);
@@ -139,8 +161,7 @@
             importGajiTimeout = null;
           }
 
-          importGajiChannel.stopListening('import-gaji-event', importGajiEventListener);
-          importGajiEventListener = null;
+          detachImportGajiListener();
 
           $('#loadingModal').modal('hide');
           Swal.fire({
@@ -168,13 +189,16 @@
         }
       };
 
-      importGajiChannel.listen('import-gaji-event', importGajiEventListener);
+      if (importGajiChannelMode === 'pusher' && typeof importGajiChannel.bind === 'function') {
+        importGajiChannel.bind('import-gaji-event', importGajiEventListener);
+      } else if (importGajiChannelMode === 'echo' && typeof importGajiChannel.listen === 'function') {
+        // For Laravel broadcastAs("import-gaji-event"), Echo usually needs dot-prefixed name.
+        importGajiChannel.listen('.import-gaji-event', importGajiEventListener);
+      }
+
       importGajiTimeout = setTimeout(() => {
         toastr.error('Import process timeout');
-        if (importGajiEventListener) {
-          importGajiChannel.stopListening('import-gaji-event', importGajiEventListener);
-          importGajiEventListener = null;
-        }
+        detachImportGajiListener();
         currentImportLogId = null;
       }, 600000);
 
@@ -195,10 +219,7 @@
               clearTimeout(importGajiTimeout);
               importGajiTimeout = null;
             }
-            if (importGajiEventListener) {
-              importGajiChannel.stopListening('import-gaji-event', importGajiEventListener);
-              importGajiEventListener = null;
-            }
+            detachImportGajiListener();
             toastr.error('Log import not found from response');
             return;
           }
@@ -211,10 +232,7 @@
             clearTimeout(importGajiTimeout);
             importGajiTimeout = null;
           }
-          if (importGajiEventListener) {
-            importGajiChannel.stopListening('import-gaji-event', importGajiEventListener);
-            importGajiEventListener = null;
-          }
+          detachImportGajiListener();
           currentImportLogId = null;
           Swal.close();
           $.each((JSON.parse(res.responseText).data), function(i, e) {
