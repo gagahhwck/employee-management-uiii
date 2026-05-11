@@ -152,9 +152,20 @@ $(document).ready(function(){
             if (!payload) return;
             if (Number(payload.id) !== currentLogId) return;
 
+            const stage = payload.progress_stage || null;
             let percent = Number(payload.progress_percent || 0);
             let empCount = typeof payload.employee_count !== 'undefined' ? Number(payload.employee_count) : undefined;
             setProgress(percent, empCount);
+
+            if (stage === 'employee_failed') {
+              $('#loadingModal').modal('hide');
+              Swal.fire({
+                position: "center",
+                icon: "error",
+                title: "Generate payroll failed",
+                text: `Payroll generation failed for ${empCount} employee(s). Please check the log for details.`,
+              });
+            }
 
             if (Number(payload.status) === 2 || percent >= 100) {
               setProgress(100, empCount);
