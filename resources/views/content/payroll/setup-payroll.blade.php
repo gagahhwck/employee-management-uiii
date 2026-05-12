@@ -136,37 +136,19 @@ $(document).ready(function(){
         },
         { data: 'periode'},
         {
-          data: 'penggajian',
+          data: 'success_generate',
           searchable: false,
           orderable: false,
-          render: function(data, type, row) {
-            const value = Array.isArray(data) ? data.length : 0;
-            return '<span class="log-success">' + value + '</span>';
-          }
         },
         {
-          data: 'log_generate',
+          data: 'failed_generate',
           searchable: false,
           orderable: false,
-          render: function(data, type, row) {
-            let value = 0;
-            if (Array.isArray(data) && data.length > 0 && Array.isArray(data[0].failed_log_generates)) {
-              value = data[0].failed_log_generates.length;
-            }
-            return '<span class="log-failed">' + value + '</span>';
-          }
         },
         {
-          data: 'log_generate',
+          data: 'total_generate',
           searchable: false,
           orderable: false,
-          render: function(data, type, row) {
-            let value = '-';
-            if (Array.isArray(data) && data.length > 0 && typeof data[0].total !== 'undefined') {
-              value = data[0].total;
-            }
-            return '<span class="log-total">' + value + '</span>';
-          }
         },
         { data: 'keterangan' },
         {
