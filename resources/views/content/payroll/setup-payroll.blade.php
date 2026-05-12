@@ -170,13 +170,13 @@ $(document).ready(function(){
             return '<span class="log-total">' + total + '</span>';
           }
         },
-        { data: 'keterangan' },
         {
           data: 'total_employees',
           render: function(data) {
             return data || '0';
           }
         },
+        { data: 'keterangan' },
         {
           data: 'jadwal_pembayaran',
           render: function(data, type) {
