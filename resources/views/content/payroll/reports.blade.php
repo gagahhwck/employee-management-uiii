@@ -32,7 +32,7 @@
         url: "{{ config('api.payroll') . '/periode-penggajian' }}",
         type: 'GET',
         data: function(d){
-          d.include = 'penggajian.gaji,log_generate.failed_log_generates.employee,create_by';
+          d.include = 'penggajian.gaji,log_generate.failed_log_generates.employee,create_by.mapping_employee_user.employee';
           d.q = (d.search.value) ? d.search.value : null;
           return d;
         },
