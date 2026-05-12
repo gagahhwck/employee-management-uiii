@@ -104,6 +104,7 @@ $(document).ready(function(){
               periode: item.periode,
               penggajian: item.penggajian,
               log_generate: item.log_generate,
+              total_employees: Array.isArray(item.penggajian) ? item.penggajian.length : 0,
               latest_log_id: latestLogId,
               keterangan: item.keterangan,
               jadwal_pembayaran: item.jadwal_pembayaran,
@@ -171,6 +172,7 @@ $(document).ready(function(){
           }
         },
         { data: 'keterangan' },
+        { data: 'total_employees' },
         {
           data: 'jadwal_pembayaran',
           render: function(data, type) {
@@ -460,6 +462,7 @@ $(document).ready(function(){
           <th>{{ lang('Success').' '.lang('Generate') }}</th>
           <th>{{ lang('Failed').' '.lang('Generate') }}</th>
           <th>{{ lang('Total').' '.lang('Generate') }}</th>
+          <th>{{ lang('Total').' '.lang('Employees') }}</th>
           <th>{{ lang('Description') }}</th>
           <th>{{ lang('Created At') }}</th>
           <th>{{ lang('Status') }}</th>
