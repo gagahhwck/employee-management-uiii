@@ -172,7 +172,8 @@ $(document).ready(function(){
         },
         {
           data: 'total_employees',
-          orderable: true,
+          orderable: false,
+          searchable: false,
           render: function(data) {
             return data || '0';
           }
