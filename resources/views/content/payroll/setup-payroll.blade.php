@@ -98,9 +98,6 @@ $(document).ready(function(){
             const statusNumber = Number(item.status || 0);
             const isRunning = statusNumber === 1;
             const latestLogId = isRunning && latestLog ? Number(latestLog.id) : null;
-            const totalGenerate = isRunning ? (latestLog && typeof latestLog.total !== 'undefined' ? Number(latestLog.total) : Number(item.total_generate || 0)) : Number(item.total_generate || 0);
-            const failedGenerate = isRunning ? (latestLog && Array.isArray(latestLog.failed_log_generates) ? latestLog.failed_log_generates.length : Number(item.failed_generate || 0)) : Number(item.failed_generate || 0);
-            const successGenerate = isRunning ? (latestLog && typeof latestLog.jumlah !== 'undefined' ? Number(latestLog.jumlah) : Number(item.success_generate || 0)) : Number(item.success_generate || 0);
 
             return {
               id: item.id,
@@ -108,9 +105,6 @@ $(document).ready(function(){
               penggajian: item.penggajian,
               log_generate: item.log_generate,
               latest_log_id: latestLogId,
-              success_generate: item.log_generate.jumlah || 0,
-              failed_generate: item.log_generate.failed_log_generates ? item.log_generate.failed_log_generates.length : 0,
-              total_generate: item.log_generate.jumlah || 0,
               keterangan: item.keterangan,
               jadwal_pembayaran: item.jadwal_pembayaran,
               created_at: new Date(item.created_at).toLocaleString(),
@@ -136,19 +130,45 @@ $(document).ready(function(){
         },
         { data: 'periode'},
         {
-          data: 'success_generate',
+          data: 'log_generate',
           searchable: false,
           orderable: false,
+          render: function(data) {
+            if (!Array.isArray(data) || data.length === 0) {
+              return '<span class="log-success">0</span>';
+            }
+            const latestLog = getLatestLogGenerate(data);
+            const jumlah = Number(latestLog.jumlah || 0);
+            return '<span class="log-success">' + jumlah + '</span>';
+          } 
         },
         {
-          data: 'failed_generate',
+          data: 'log_generate',
           searchable: false,
           orderable: false,
+          render: function(data) {
+            if (!Array.isArray(data) || data.length === 0) {
+              return '<span class="log-failed">0</span>';
+            }
+            const latestLog = getLatestLogGenerate(data);
+            const failed = Array.isArray(latestLog.failed_log_generates) ? latestLog.failed_log_generates.length : 0;
+            return '<span class="log-failed">' + failed + '</span>';
+          }
         },
         {
-          data: 'total_generate',
+          data: 'log_generate',
           searchable: false,
           orderable: false,
+          render: function(data) {
+            if (!Array.isArray(data) || data.length === 0) {
+              return '<span class="log-total">0</span>';
+            }
+            const latestLog = getLatestLogGenerate(data);
+            const jumlah = Number(latestLog.jumlah || 0);
+            const failed = Array.isArray(latestLog.failed_log_generates) ? latestLog.failed_log_generates.length : 0;
+            const total = jumlah + failed;
+            return '<span class="log-total">' + total + '</span>';
+          }
         },
         { data: 'keterangan' },
         {
