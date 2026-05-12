@@ -129,7 +129,6 @@ $(document).ready(function(){
           orderable: false,
           searchable: false
         },
-        { data: 'periode'},
         {
           data: 'log_generate',
           searchable: false,
@@ -172,7 +171,12 @@ $(document).ready(function(){
           }
         },
         { data: 'keterangan' },
-        { data: 'total_employees' },
+        {
+          data: 'total_employees',
+          render: function(data) {
+            return data || '0';
+          }
+        },
         {
           data: 'jadwal_pembayaran',
           render: function(data, type) {
@@ -458,7 +462,6 @@ $(document).ready(function(){
       <thead class="table-maritime">
         <tr>
           <th>#</th>
-          <th>{{ lang('Periode') }}</th>
           <th>{{ lang('Success').' '.lang('Generate') }}</th>
           <th>{{ lang('Failed').' '.lang('Generate') }}</th>
           <th>{{ lang('Total').' '.lang('Generate') }}</th>
