@@ -38,7 +38,6 @@ class ManagementPayrollController extends Controller
 
   public function reports()
   {
-    $response = json_decode(http_request('get', config('api.payroll') . '/periode-penggajian', array_merge(['include' => 'penggajian.gaji,log_generate.failed_log_generates.employee'], request()->all()))); // datatable not yet
     return view('content.payroll.reports');
   }
 
@@ -62,8 +61,6 @@ class ManagementPayrollController extends Controller
 
   public function salary_increase()
   {
-    $response = json_decode(http_request('get', config('api.payroll') . '/setting-gaji', array_merge(['include' => 'user.mapping_employee_user.employee.position_history.position,pendapatan,update_by,create_by,approve_by'],request()->all())));
-    // dd($response);
     return view('content.payroll.increase-salary');
   }
 
