@@ -1,5 +1,58 @@
 @php
     $containerNav = $containerNav ?? 'container-fluid';
+
+    $searchMenuItems = [];
+    $permissionNames = session('user')->permission_names ?? [];
+
+    $appendSearchMenu = function ($menus, $parent = '') use (&$appendSearchMenu, &$searchMenuItems, $permissionNames) {
+        if (!is_iterable($menus)) {
+            return;
+        }
+
+        foreach ($menus as $menu) {
+            $hasPermission = isset($menu->permission)
+                ? (is_array($menu->permission)
+                    ? count(array_intersect($menu->permission, $permissionNames)) > 0
+                    : in_array($menu->permission, $permissionNames))
+                : true;
+
+            if (!$hasPermission) {
+                continue;
+            }
+
+            $name = isset($menu->name) ? lang($menu->name) : '';
+            $label = trim(($parent ? $parent . ' / ' : '') . $name);
+
+            if (isset($menu->url) && !empty($menu->url) && $menu->url !== 'javascript:void(0);') {
+                $url = preg_match('/^https?:\/\//i', $menu->url) ? $menu->url : url($menu->url);
+                $searchMenuItems[] = [
+                    'label' => $label,
+                    'name' => $name,
+                    'url' => $url,
+                ];
+            }
+
+            if (!empty($menu->submenu) && is_iterable($menu->submenu)) {
+                $appendSearchMenu($menu->submenu, $label);
+            }
+        }
+    };
+
+    $menuSource = session('menu');
+
+    if (is_object($menuSource) && isset($menuSource->menu)) {
+        $menuSource = $menuSource->menu;
+    }
+
+    if (empty($menuSource)) {
+        if (isset($menuData[0]->menu) && is_iterable($menuData[0]->menu)) {
+            $menuSource = $menuData[0]->menu;
+        } elseif (isset($menuData[1]->menu) && is_iterable($menuData[1]->menu)) {
+            $menuSource = $menuData[1]->menu;
+        }
+    }
+
+    $appendSearchMenu($menuSource ?? []);
 @endphp
 
 <!-- Navbar -->
@@ -32,10 +85,14 @@
                 </a>
             </div>
         @endif
-
+        <div class="position-relative me-2" style="width:500px;">
+            <input type="text" class="form-control" id="search-input" placeholder="{{ lang('Search') }}..." aria-label="Search..." autocomplete="off" />
+            <div id="search-result-box" class="list-group shadow" style="display:none; position:absolute; top:38px; left:0; width:100%; max-height:320px; overflow:auto; z-index:1100; background:#fff; border:1px solid #d9dee3; border-radius:.375rem;"></div>
+        </div>
         <div class="navbar-nav-right d-flex align-items-center" id="navbar-collapse">
 
             <ul class="navbar-nav flex-row align-items-center ms-auto">
+                <!-- Search always visible, see above -->
                 <!-- Language -->
                 <li class="nav-item dropdown me-2 me-xl-0">
                     <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown">
@@ -163,12 +220,118 @@
 </nav>
 <!-- / Navbar -->
 <script>
+let menuSearchItems = @json($searchMenuItems);
+
+function escapeHtml(text) {
+    return String(text || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+function highlightKeyword(text, keyword) {
+    let escapedText = escapeHtml(text);
+    if (!keyword) return escapedText;
+
+    let escapedKeyword = keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    let regex = new RegExp('(' + escapedKeyword + ')', 'ig');
+    return escapedText.replace(regex, '<mark class="px-0">$1</mark>');
+}
+
+function renderSearchResults(keyword) {
+    let resultBox = document.getElementById('search-result-box');
+    if (!resultBox) return;
+
+    if (!keyword) {
+        resultBox.style.display = 'none';
+        resultBox.innerHTML = '';
+        return;
+    }
+
+    let normalizedKeyword = keyword.toLowerCase();
+    let matches = menuSearchItems
+        .filter(function (item) {
+            let label = (item.label || '').toLowerCase();
+            let name = (item.name || '').toLowerCase();
+            let url = (item.url || '').toLowerCase();
+
+            return label.indexOf(normalizedKeyword) !== -1 ||
+                name.indexOf(normalizedKeyword) !== -1 ||
+                url.indexOf(normalizedKeyword) !== -1;
+        })
+        .sort(function (a, b) {
+            let aLabel = (a.label || '').toLowerCase();
+            let bLabel = (b.label || '').toLowerCase();
+            let aStarts = aLabel.indexOf(normalizedKeyword) === 0 ? 0 : 1;
+            let bStarts = bLabel.indexOf(normalizedKeyword) === 0 ? 0 : 1;
+
+            if (aStarts !== bStarts) {
+                return aStarts - bStarts;
+            }
+
+            return aLabel.length - bLabel.length;
+        })
+        .slice(0, 8);
+
+    if (!matches.length) {
+        resultBox.innerHTML = '<div class="list-group-item text-muted small" style="background:#fff;">No menu found</div>';
+        resultBox.style.display = 'block';
+        return;
+    }
+
+    let resultHtml = matches.map(function (item) {
+        let nameHtml = highlightKeyword(item.name || '', keyword);
+        let labelHtml = highlightKeyword(item.label || '', keyword);
+
+        return '<a href="' + item.url + '" class="list-group-item list-group-item-action" style="background:#fff;">' +
+            '<div class="fw-semibold small">' + nameHtml + '</div>' +
+            '<div class="text-muted" style="font-size:11px;">' + labelHtml + '</div>' +
+        '</a>';
+    }).join('');
+
+    resultBox.innerHTML = resultHtml;
+    resultBox.style.display = 'block';
+}
+
+
+document.addEventListener('DOMContentLoaded', function () {
+    let searchInput = document.getElementById('search-input');
+    if (!searchInput) return;
+
+    searchInput.addEventListener('input', function (e) {
+        renderSearchResults(e.target.value.trim());
+    });
+
+    searchInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+            searchInput.value = '';
+            renderSearchResults('');
+        }
+    });
+});
+
+
 document.addEventListener('click', function (e) {
-    var el = e.target.closest('.lang-switch');
+    let searchInput = document.getElementById('search-input');
+    let searchResultBox = document.getElementById('search-result-box');
+    if (!searchInput || !searchResultBox) return;
+
+    if (searchInput.contains(e.target) || searchResultBox.contains(e.target)) {
+        return;
+    }
+
+    searchResultBox.style.display = 'none';
+    searchResultBox.innerHTML = '';
+});
+
+document.addEventListener('click', function (e) {
+    let el = e.target.closest('.lang-switch');
     if (!el) return;
     e.preventDefault();
-    var locale = el.dataset.language;
-    var baseUrl = (document.querySelector('meta[name="base-url"]') || {}).content || '';
+    let locale = el.dataset.language;
+    let baseUrl = (document.querySelector('meta[name="base-url"]') || {}).content || '';
     fetch(baseUrl + '/lang/' + locale, {
         headers: { 'X-Requested-With': 'XMLHttpRequest' }
     }).then(function () {
