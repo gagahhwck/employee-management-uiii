@@ -162,14 +162,24 @@
   </div>
   <div class="card-body">
       <form autocomplete="off">
-          <div class="input-group">
-              <input type="search" name="q" id="q" class="form-control" value="{{ request('q') }}" placeholder="Search . . .">
-              <div class="input-group-append">
-                  <button class="btn btn-outline-primary" type="submit" style="z-index: 0;">
-                      <i class="fas fa-search"></i>
-                  </button>
-              </div>
-          </div>
+        <div>
+            <label class="form-label">{{ lang('Status') }}</label>
+            <select class="form-select" name="filters[status]" id="selectStatus">
+                <option value="">{{ lang('Select Status') }}</option>
+                <option value="0" {{ request('filters[status]') === '0' ? 'selected' : '' }}>{{ lang('Pending') }}</option>
+                <option value="1" {{ request('filters[status]') === '1' ? 'selected' : '' }}>{{ lang('Processed') }}</option>
+                <option value="2" {{ request('filters[status]') === '2' ? 'selected' : '' }}>{{ lang('Rejected') }}</option>
+                <option value="3" {{ request('filters[status]') === '3' ? 'selected' : '' }}>{{ lang('Canceled') }}</option>
+            </select>
+        </div>
+        <div class="input-group">
+            <input type="search" name="q" id="q" class="form-control" value="{{ request('q') }}" placeholder="Search . . .">
+            <div class="input-group-append">
+                <button class="btn btn-outline-primary" type="submit" style="z-index: 0;">
+                    <i class="fas fa-search"></i>
+                </button>
+            </div>
+        </div>
       </form>
       <div class="table-responsive mt-3">
           <table class="table">
