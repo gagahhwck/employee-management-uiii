@@ -102,13 +102,13 @@
                         <li>
                             <a class="dropdown-item lang-switch" href="javascript:void(0);" data-language="en">
                                 <img height="30px" class="fs-3 me-1" src="{{ asset('image/flag/en.png') }}" alt="">
-                                <span class="align-middle">English</span>
+                                <span class="align-middle">{{ lang('English') }}</span>
                             </a>
                         </li>
                         <li>
                             <a class="dropdown-item lang-switch" href="javascript:void(0);" data-language="id">
                                 <img height="30px" class="fs-3 me-1" src="{{ asset('image/flag/id.png') }}" alt="">
-                                <span class="align-middle">Indonesian</span>
+                                <span class="align-middle">{{ lang('Indonesian') }}</span>
                             </a>
                         </li>
                     </ul>
