@@ -81,8 +81,6 @@
                     $("#modal-status-body").html(html);
                 });
             });
-
-            data_sort();
         });
     </script>
 @endsection
