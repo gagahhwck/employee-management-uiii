@@ -86,7 +86,7 @@
             </div>
         @endif
         <div class="position-relative me-2" style="width:500px;">
-            <input type="text" class="form-control" id="search-input" placeholder="{{ lang('Search') }}..." aria-label="Search..." autocomplete="off" />
+            <input type="text" class="form-control" id="search-input" placeholder="{{ lang('Search Menu') }}..." aria-label="Search..." autocomplete="off" />
             <div id="search-result-box" class="list-group shadow" style="display:none; position:absolute; top:38px; left:0; width:100%; max-height:320px; overflow:auto; z-index:1100; background:#fff; border:1px solid #d9dee3; border-radius:.375rem;"></div>
         </div>
         <div class="navbar-nav-right d-flex align-items-center" id="navbar-collapse">
