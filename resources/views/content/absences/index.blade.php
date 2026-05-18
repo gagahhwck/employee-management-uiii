@@ -61,8 +61,9 @@
                     $("#modal-status").modal('show');
                     html  = '<ul class="mb-0">';
                     $.each(response.data.approvals, function (key, item) {
+                        positions = item.user.mapping_employee_user?.employee?.position_history?.position?.detail_name ?? item.user.mapping_employee_user?.employee?.structural_position_history?.position?.detail_name ?? item.user.mapping_employee_user?.employee?.delegation_position_history?.position?.detail_name ?? '-';
                         html += `<li class="mb-3">${item.user.name}<br>`;
-                        html += `<span class="badge bg-footer-theme mb-1">${item.user.mapping_employee_user?.employee?.position_history?.position.detail_name.replace(/\b[a-z]/g, (letter) => letter.toUpperCase())}</span><br>`;
+                        html += `<span class="badge bg-footer-theme mb-1">${positions.replace(/\b[a-z]/g, (letter) => letter.toUpperCase())}</span><br>`;
                         if (response.data.status != 4) {
                             if (item.status == 0) {
                                 html += '<span class="badge bg-info">Pending</span>';

@@ -73,6 +73,7 @@ Route::group(['middleware' => ['web', 'auth']], function () {
   Route::resource('data-dosen', ManagementLecturerController::class)->name('index', 'lecturer-data')->middleware('permission:ema.admin-lecturer');
 
   Route::resource('/data-pribadi-pegawai', PersonalEmployeeController::class)->name("index", "employee-data.personal");
+  Route::get('/profil-pegawai', [PersonalEmployeeController::class, 'profile'])->name("employee-data.profile");
   Route::get('/print-cv/{id}', [PersonalEmployeeController::class, 'print_cv'])->name('employee-data.print-cv');
 
   Route::get('/absensi', [AttendanceController::class, 'index'])->name('attendance.index');
