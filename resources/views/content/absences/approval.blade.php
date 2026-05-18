@@ -174,17 +174,15 @@
                 </select>
             </div>
             <div class="col-md-6">
-                <div class="input-group">
-                    <input type="search" name="q" id="q" class="form-control" value="{{ request('q') }}" placeholder="Search . . .">
-                    <div class="input-group-append">
-                        <button class="btn btn-outline-primary" type="submit" style="z-index: 0;">
-                            <i class="fas fa-search"></i>
-                        </button>
-                    </div>
-                </div>
+                <label class="form-label">{{ lang('Search') }}</label>
+                <input type="search" name="q" id="q" class="form-control" value="{{ request('q') }}" placeholder="Search . . .">
             </div>
         </div>
-        
+        <div class="text-end">
+            <button class="btn btn-outline-primary" type="submit" style="z-index: 0;">
+                {{ lang('Search') }} <i class="fas fa-search"></i>
+            </button>
+        </div>
       </form>
       <div class="table-responsive mt-3">
           <table class="table">
