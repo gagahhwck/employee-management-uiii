@@ -162,7 +162,7 @@
   </div>
   <div class="card-body">
       <form autocomplete="off">
-        <div class="row">
+        <div class="row mb-3">
             <div class="col-md-6">
                 <label class="form-label">{{ lang('Status') }}</label>
                 <select class="form-select" name="status" id="selectStatus">
