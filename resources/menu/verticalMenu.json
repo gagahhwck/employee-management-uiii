@@ -345,7 +345,37 @@
           "name": "WOP Types",
           "slug": "settings.wop-types",
           "permission": "old-admin-sdm",
-          "url": "/pengaturan/kelola-wop-types"
+          "url": "/pengaturan/kelola-jenis-rhk"
+        },
+        {
+          "name": "Aspect Types",
+          "slug": "settings.aspect-types",
+          "permission": "old-admin-sdm",
+          "url": "/pengaturan/kelola-jenis-aspek"
+        },
+        {
+          "name": "Target Types",
+          "slug": "settings.target-types",
+          "permission": "old-admin-sdm",
+          "url": "/pengaturan/kelola-jenis-target"
+        },
+        {
+          "name": "Work Behavior",
+          "slug": "settings.work-behavior",
+          "permission": "old-admin-sdm",
+          "url": "/pengaturan/kelola-perilaku-kerja"
+        },
+        {
+          "name": "Attachment Types",
+          "slug": "settings.attachment-types",
+          "permission": "old-admin-sdm",
+          "url": "/pengaturan/kelola-jenis-lampiran"
+        },
+        {
+          "name": "Cut Off Period",
+          "slug": "settings.cut-off-period",
+          "permission": "old-admin-sdm",
+          "url": "/pengaturan/kelola-cut-off-period"
         },
         {
           "name": "Users",

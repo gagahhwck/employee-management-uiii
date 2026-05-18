@@ -445,6 +445,20 @@
     "Sent Slip": "Kirim Slip",
     "English": "Inggris",
     "Indonesian": "Indonesia",
-    "Search Menu": "Cari Menu"
+    "Search Menu": "Cari Menu",
+    "WOP Types": "Jenis RHK",
+    "Settings": "Pengaturan",
+    "Users": "Pengguna",
+    "WOP Type": "Jenis RHK",
+    "No WOP Type Available": "Tidak Ada Jenis RHK Tersedia",
+    "Add WOP Type": "Tambah Jenis RHK",
+    "Edit WOP Type": "Ubah Jenis RHK",
+    "Are you sure you want to delete this WOP Type?": "Apakah Anda yakin ingin menghapus Jenis RHK ini?",
+    "WOP Type deleted successfully": "Jenis RHK berhasil dihapus",
+    "Failed to delete WOP Type": "Gagal menghapus Jenis RHK",
+    "WOP Type created successfully": "Jenis RHK berhasil dibuat",
+    "Failed to create WOP Type": "Gagal membuat Jenis RHK",
+    "WOP Type updated successfully": "Jenis RHK berhasil diperbarui",
+    "Failed to update WOP Type": "Gagal memperbarui Jenis RHK"
 
 }

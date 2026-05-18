@@ -172,4 +172,10 @@ Route::group(['middleware' => ['web', 'auth']], function () {
 
   Route::get('/pengaturan/kelola-users', [SettingsController::class, 'users'])->name('settings.users');
   Route::get('/pengaturan/kelola-users/data', [SettingsController::class, 'getUsers'])->name('settings.users.get');
+  Route::get('/pengaturan/kelola-jenis-rhk', [SettingsController::class, 'wop_types'])->name('settings.wop-types');
+  Route::get('/pengaturan/kelola-jenis-aspek', [SettingsController::class, 'aspect_types'])->name('settings.aspect-types');
+  Route::get('/pengaturan/kelola-jenis-target', [SettingsController::class, 'target_types'])->name('settings.target-types');
+  Route::get('/pengaturan/kelola-perilaku-kerja', [SettingsController::class, 'work_behavior'])->name('settings.work-behavior');
+  Route::get('/pengaturan/kelola-jenis-lampiran', [SettingsController::class, 'attachment_types'])->name('settings.attachment-types');
+  Route::get('/pengaturan/kelola-cut-off-period', [SettingsController::class, 'cut_off_period'])->name('settings.cut-off-period');
 });

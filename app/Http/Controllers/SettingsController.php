@@ -76,4 +76,34 @@ class SettingsController extends Controller
             'data' => [],
         ]);
     }
+
+    public function wop_types()
+    {
+        return view('content.settings.wop-types');
+    }
+
+    public function aspect_types()
+    {
+        return view('content.settings.aspect-types');
+    }
+
+    public function target_types()
+    {
+        return view('content.settings.target-types');
+    }
+
+    public function work_behavior()
+    {
+        return view('content.settings.work-behavior');
+    }
+
+    public function attachment_types()
+    {
+        return view('content.settings.attachment-types');
+    }
+
+    public function cut_off_period()
+    {
+        return view('content.settings.cut-off-period');
+    }
 }
