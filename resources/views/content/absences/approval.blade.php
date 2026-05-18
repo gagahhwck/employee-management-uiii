@@ -164,12 +164,12 @@
       <form autocomplete="off">
         <div>
             <label class="form-label">{{ lang('Status') }}</label>
-            <select class="form-select" name="filters[status]" id="selectStatus">
+            <select class="form-select" name="status" id="selectStatus">
                 <option value="">{{ lang('Select Status') }}</option>
-                <option value="0" {{ request('filters.status') == '0' ? 'selected' : '' }}>{{ lang('Pending') }}</option>
-                <option value="1" {{ request('filters.status') == '1' ? 'selected' : '' }}>{{ lang('Processed') }}</option>
-                <option value="2" {{ request('filters.status') == '2' ? 'selected' : '' }}>{{ lang('Rejected') }}</option>
-                <option value="3" {{ request('filters.status') == '3' ? 'selected' : '' }}>{{ lang('Canceled') }}</option>
+                <option value="0" {{ request('status') == '0' ? 'selected' : '' }}>{{ lang('Pending') }}</option>
+                <option value="1" {{ request('status') == '1' ? 'selected' : '' }}>{{ lang('Processed') }}</option>
+                <option value="2" {{ request('status') == '2' ? 'selected' : '' }}>{{ lang('Rejected') }}</option>
+                <option value="3" {{ request('status') == '3' ? 'selected' : '' }}>{{ lang('Canceled') }}</option>
             </select>
         </div>
         <div class="input-group">
