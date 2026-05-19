@@ -130,10 +130,10 @@
 </nav>
 @include('content.e-performance.profile')
 <div class="d-flex justify-content-between align-items-center mb-3">
-  <h5 class="mb-0">{{ lang('Employee Performance Plan') }}</h5>
+  <h5 class="mb-0">{{ lang('List of Employee Performance Targets') }}</h5>
   <div class="d-flex align-items-center gap-3">
     <div>
-      <label class="form-label">{{ lang('Periode') }}</label>
+      <label class="form-label">{{ lang('Period') }}</label>
       <select class="form-select">
         <option>{{ lang('All') }}</option>
       </select>
@@ -154,7 +154,7 @@
   <div class="card-body">
     <div class="d-flex custom-gap">
       <div>
-        <label class="form-label">{{ lang('Periode') }}</label>
+        <label class="form-label">{{ lang('Period') }}</label>
         <p class="text-primary">1 January 2025 - 30 June 2025</p>
       </div>
       <div>
@@ -168,12 +168,12 @@
     </div>
     <div class="d-flex">
       <div>
-        <a href="{{ route('performance-reports.e-performance.detail-plan') }}" class="btn btn-sm btn-primary me-md-3"><i class="fas fa-info-circle me-2"></i>{{ lang('Detail') }}</a>
-        <a href="{{ route('performance-reports.e-performance.matrix-role-result') }}" class="btn btn-sm btn-primary me-md-3"><i class="fas fa-chart-bar me-2"></i>{{ lang('Role Result Matrix') }}</a>
+        <a href="{{ route('performance-reports.e-performance.detail-plan') }}" class="btn btn-sm btn-primary me-md-3"><i class="fas fa-info-circle me-2"></i>{{ lang('Details') }}</a>
+        <a href="{{ route('performance-reports.e-performance.matrix-role-result') }}" class="btn btn-sm btn-primary me-md-3"><i class="fas fa-chart-bar me-2"></i>{{ lang('Role-Outcome Matrix') }}</a>
         @if (!empty($personal->position_history->position->position_children) || !empty($personal->position_structural_history->position_children))
-          <a href="{{ route('performance-reports.e-performance.team-plan') }}" class="btn btn-sm btn-primary me-md-3"><i class="fas fa-users me-2"></i>{{ lang('Team Plans') }}</a>
+          <a href="{{ route('performance-reports.e-performance.team-plan') }}" class="btn btn-sm btn-primary me-md-3"><i class="fas fa-users me-2"></i>{{ lang('Subordinate Performance Targets') }}</a>
         @endif
-        <a href="{{ route('performance-reports.e-performance.assessments') }}" class="btn btn-sm btn-primary me-md-3"><i class="fas fa-star me-2"></i>{{ lang('Assessments') }}</a>
+        <a href="{{ route('performance-reports.e-performance.assessments') }}" class="btn btn-sm btn-primary me-md-3"><i class="fas fa-star me-2"></i>{{ lang('Evaluation') }}</a>
       </div>
       <div class="ms-auto">
         <button class="btn btn-sm btn-warning me-md-3 edit-performance-plan"><i class="fas fa-pen-to-square me-2"></i>{{ lang('Edit') }}</button>
@@ -207,11 +207,11 @@
       <form id="formPerformancePlan" method="post">
         @csrf
         <div class="modal-header">
-          <h5 class="modal-title">{{ lang('Add Periode') }}</h5>
+          <h5 class="modal-title">{{ lang('Add Period') }}</h5>
         </div>
         <div class="modal-body">
           <div class="mb-3">
-            <label class="form-label">{{ lang('Periode Plan') }} <span class="text-danger">*</span></label>
+            <label class="form-label">{{ lang('Period Plan') }} <span class="text-danger">*</span></label>
             <div class="input-group input-daterange" id="bs-datepicker-daterange">
               <input type="text" id="dateRangePicker" placeholder="MM/DD/YYYY" class="form-control" />
               <span class="input-group-text">to</span>

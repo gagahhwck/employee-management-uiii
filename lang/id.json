@@ -369,6 +369,7 @@
     "Duplicate" : "Duplikat",
     "My Inbox" : "Kotak Masuk",
     "View Details" : "Lihat Detail",
+    "Details" : "Detail",
     "No Notifications" : "Tidak Ada Notifikasi",
     "No employees eligible for promotion next month" : "Tidak ada pegawai yang memenuhi syarat untuk promosi bulan depan",
     "Due date of promotion": "Tanggal jatuh tempo promosi",
@@ -399,8 +400,7 @@
     "Period": "Periode",
     "Approach": "Pendekatan",
     "Status": "Status",
-    "Role Result Matrix": "Matriks Hasil Peran",
-    "Team Plans": "Rencana Tim",
+    "Subordinate Performance Targets": "Target Kinerja Bawahan",
     "Assessments": "Penilaian",
     "Detail Employee Performance Plan": "Detail Rencana Kinerja Pegawai",
     "Add WOP": "Tambah RHK",
@@ -429,7 +429,7 @@
     "Team Work": "Tim Kerja",
     "Team Lead": "Ketua Tim",
     "Performance Assessments": "Penilaian Kinerja",
-    "Assessment": "Penilaian",
+    "Evaluation": "Evaluasi",
     "Employee Performance Target Assessment": "Penilaian Target Kinerja Pegawai",
     "Add Assessment Period": "Tambah Periode Penilaian",
     "Boss": "Atasan",
@@ -459,6 +459,7 @@
     "WOP Type created successfully": "Jenis RHK berhasil dibuat",
     "Failed to create WOP Type": "Gagal membuat Jenis RHK",
     "WOP Type updated successfully": "Jenis RHK berhasil diperbarui",
-    "Failed to update WOP Type": "Gagal memperbarui Jenis RHK"
+    "Failed to update WOP Type": "Gagal memperbarui Jenis RHK",
+    "List of Employee Performance Targets": "Daftar Target Kinerja Pegawai"
 
 }

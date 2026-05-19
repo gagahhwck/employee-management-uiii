@@ -565,6 +565,7 @@
       let positionItem = JSON.parse(decodeURIComponent(positionJson));
       let modal = $('#modal-position');
       let titleModal = positionItem.positionid ? 'Edit Position' : 'Add Position';
+      console.log(positionItem);
       if (positionItem.category){
         $.ajax({
           url: "{{ config('api.ema') }}" + '/d707940521a9c64579d7c70d7bf5089b/' + positionItem.category + '/1',
