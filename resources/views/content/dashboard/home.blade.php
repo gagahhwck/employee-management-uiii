@@ -519,7 +519,7 @@
       const positionUrl = "{{ config('api.ema') }}" + '/54a1ed72613fe023c6d66921ee66844f/0/0/0/1';
       const statusUrl = "{{ config('api.ema') }}" + '/b26a98ce2dcf27a19d94ffc201d1b328/0/0/1';
       const statusHistoryUrl = "{{ config('api.ema') }}" + '/d07209edfe3cc7eff70dee0985469658/0/0/1';
-      const attendeeUrl = "{{ config('api.sipres') }}" + '/presents?include=user.mapping_employee_user.employee.employment_status_history,user.mapping_employee_user.employee.position_history.position,present_status&month=' + lastMonth + '&get_all=true';
+      const attendeeUrl = "{{ config('api.sipres') }}" + '/presents?include=user.mapping_employee_user.employee.employment_status_history,user.mapping_employee_user.employee.position_history.position,present_status&get_all=true';
       const performanceUrl = "{{ config('api.lkh') }}" + '/performance-reports/top-five';
       const eligiblePromotionUrl = "{{ config('api.ema') }}" + '/af242c955b79a62d78df57ea84168e42/0/0/1';
 
@@ -852,7 +852,7 @@
                 <div class="col-12 mb-3">
                   <div class="card shadow-sm border-0 h-100">
                     <div class="card-header" style="background-color: #004c68;">
-                      <h6 class="mb-0 fw-bold text-white">{{ lang('Top 5 Most Punctual Employees Last Month') }}</h6>
+                      <h6 class="mb-0 fw-bold text-white">{{ lang('Top 5 Most Punctual Employees This Month') }}</h6>
                     </div>
                     <div class="card-body">
                       ${topAttendanceHtml}
@@ -862,7 +862,7 @@
                 <div class="col-12 mb-3">
                   <div class="card shadow-sm border-0 h-100">
                     <div class="card-header" style="background-color: #004c68;">
-                      <h6 class="mb-0 fw-bold text-white">{{ lang('Top 5 Most Late Employees Today') }}</h6>
+                      <h6 class="mb-0 fw-bold text-white">{{ lang('Top 5 Most Late Employees This Month') }}</h6>
                     </div>
                     <div class="card-body">
                       ${topLateHtml}
