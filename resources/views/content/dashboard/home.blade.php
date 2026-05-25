@@ -811,7 +811,7 @@
             <div class="col-6 mb-3">
               ${isAdmin ? `
               <div class="card shadow-sm border-0 mb-3">
-                <div class="card-header bg-warning">
+                <div class="card-header" style="background-color: #004c68;">
                   <h6 class="mb-0 fw-bold text-white">{{ lang('Employees Eligible for Promotion Rank') }}</h6>
                 </div>
                 <div class="card-body" style="max-height: 300px; overflow-y: auto;">
@@ -840,7 +840,7 @@
               <div class="row">
                 <div class="col-md-12 mb-3">
                   <div class="card shadow-sm border-0 h-100">
-                    <div class="card-header bg-success">
+                    <div class="card-header" style="background-color: #004c68;">
                       <h6 class="mb-0 fw-bold text-white">{{ lang('New Employees This Month') }} (${now.toLocaleString('default', { month: 'long' })} ${currentYear})</h6>
                     </div>
                     <div class="card-body">
@@ -850,8 +850,8 @@
                 </div>
                 <div class="col-12 mb-3">
                   <div class="card shadow-sm border-0 h-100">
-                    <div class="card-header bg-warning">
-                      <h6 class="mb-0 fw-bold text-white">{{ lang('Top 5 Most Punctual Employees Today') }}</h6>
+                    <div class="card-header" style="background-color: #004c68;">
+                      <h6 class="mb-0 fw-bold text-white">{{ lang('Top 5 Most Punctual Employees Last Month') }}</h6>
                     </div>
                     <div class="card-body">
                       ${topAttendanceHtml}
@@ -860,7 +860,7 @@
                 </div>
                 <div class="col-12 mb-3">
                   <div class="card shadow-sm border-0 h-100">
-                    <div class="card-header bg-danger">
+                    <div class="card-header" style="background-color: #004c68;">
                       <h6 class="mb-0 fw-bold text-white">{{ lang('Top 5 Most Late Employees Today') }}</h6>
                     </div>
                     <div class="card-body">
@@ -870,8 +870,8 @@
                 </div>
                 <div class="col-12 mb-3">
                   <div class="card shadow-sm border-0 h-100">
-                    <div class="card-header bg-primary">
-                      <h6 class="mb-0 fw-bold text-white">{{ lang('Top 5 Most Active Employees This Month') }}</h6>
+                    <div class="card-header" style="background-color: #004c68;">
+                      <h6 class="mb-0 fw-bold text-white">{{ lang('Top 5 Most Active Employees Last Month') }}</h6>
                     </div>
                     <div class="card-body">
                       ${topActiveHtml}
