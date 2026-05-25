@@ -512,14 +512,14 @@
       summaryBody.html("");
       const today = new Date();
       const todayDate = today.toISOString().slice(0, 7);
-      const lastMonthDate = new Date(today.getFullYear(), today.getMonth() - 1, 1).toISOString().slice(0, 7);
       const month = today.getMonth() + 1;
       const year = today.getFullYear();
+      const lastMonth = month === 1 ? 12 : month - 1;
       const employeeUrl = "{{ config('api.ema') }}" + '/77a5b48a29591d1639eb4d02ed7fc07b';
       const positionUrl = "{{ config('api.ema') }}" + '/54a1ed72613fe023c6d66921ee66844f/0/0/0/1';
       const statusUrl = "{{ config('api.ema') }}" + '/b26a98ce2dcf27a19d94ffc201d1b328/0/0/1';
       const statusHistoryUrl = "{{ config('api.ema') }}" + '/d07209edfe3cc7eff70dee0985469658/0/0/1';
-      const attendeeUrl = "{{ config('api.sipres') }}" + '/presents?include=user.mapping_employee_user.employee.employment_status_history,user.mapping_employee_user.employee.position_history.position,present_status&date=' + lastMonthDate + '&get_all=true';
+      const attendeeUrl = "{{ config('api.sipres') }}" + '/presents?include=user.mapping_employee_user.employee.employment_status_history,user.mapping_employee_user.employee.position_history.position,present_status&month=' + lastMonth + '&get_all=true';
       const performanceUrl = "{{ config('api.lkh') }}" + '/performance-reports/top-five';
       const eligiblePromotionUrl = "{{ config('api.ema') }}" + '/af242c955b79a62d78df57ea84168e42/0/0/1';
 
