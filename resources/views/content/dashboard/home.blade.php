@@ -852,7 +852,7 @@
                 <div class="col-12 mb-3">
                   <div class="card shadow-sm border-0 h-100">
                     <div class="card-header" style="background-color: #004c68;">
-                      <h6 class="mb-0 fw-bold text-white">{{ lang('Top 5 Most Punctual Employees This Month') }}</h6>
+                      <h6 class="mb-0 fw-bold text-white">{{ lang('Top 5 Most Punctual Employees Today') }}</h6>
                     </div>
                     <div class="card-body">
                       ${topAttendanceHtml}
@@ -862,7 +862,7 @@
                 <div class="col-12 mb-3">
                   <div class="card shadow-sm border-0 h-100">
                     <div class="card-header" style="background-color: #004c68;">
-                      <h6 class="mb-0 fw-bold text-white">{{ lang('Top 5 Most Late Employees This Month') }}</h6>
+                      <h6 class="mb-0 fw-bold text-white">{{ lang('Top 5 Most Late Employees Today') }}</h6>
                     </div>
                     <div class="card-body">
                       ${topLateHtml}
