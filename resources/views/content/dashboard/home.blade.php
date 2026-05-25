@@ -855,7 +855,7 @@
                       <h6 class="mb-0 fw-bold text-white">{{ lang('Top 5 Working Hours Employees Last Month') }}</h6>
                     </div>
                     <div class="card-body">
-                      ${topWorkingHoursHtml}
+                      {{ lang('Data not available yet') }}
                     </div>
                   </div>
                 </div>
