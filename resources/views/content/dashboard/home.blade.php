@@ -546,6 +546,8 @@
         const activeCount    = totalStaff + totalLecturer;
         const resignCount    = employeeData.filter(e => e.active_status === "0").length;
 
+        console.log('attendeeList:', attendeeList);
+
         // --- top 5 pegawai berdasarkan jumlah laporan (sudah diproses dari backend)
         const topFivePerformance = performanceRecords.map(item => ({
           id: item.id,
@@ -827,10 +829,10 @@
           } else {
             var lateHtml = '<p class="text-muted mb-0">No late employees found last month.</p>';
           }
-        // 5 employee working hours terbanyak last month
+        // 5 employee working hours terbanyak last month dari attendeeList ada colom total_work_time hitung dalam 1 bulan terakhir
         const workingHoursLastMonth = attendeeList
           .filter(p => {
-            if (!p.working_hours_frmtd) return false;
+            if (!p.check_in || !p.total_work_time) return false;
             const checkInDate = new Date(p.date);
             const monthMatch = checkInDate.getMonth() === lastMonth && checkInDate.getFullYear() === currentYear;
             return monthMatch;
@@ -838,30 +840,25 @@
           .map(p => ({
             name: p.user?.name || p.user_id || 'Unknown',
             position: p.user?.mapping_employee_user?.employee?.position_history?.position?.detail_name || 'No Position',
-            working_hours: p.working_hours_frmtd,
-            date: p.date
+            working_hours: p.total_work_time
           }))
-          .sort((a, b) => {
-            const [ah, am] = a.working_hours.split(':').map(Number);
-            const [bh, bm] = b.working_hours.split(':').map(Number);
-            return (bh * 60 + bm) - (ah * 60 + am);
-          })
+          .sort((a, b) => b.working_hours - a.working_hours)
           .slice(0, 5);
 
-          if (workingHoursLastMonth.length > 0) {
-            var workingHoursHtml = workingHoursLastMonth
-              .map((p, i) => `
-                <div class="d-flex justify-content-between align-items-center border-bottom py-1">
-                  <div>
-                    <p class="fw-bold mb-0">${i + 1}. ${p.name} - ${p.position}</p>
-                    <small class="text-muted">${p.check_in} (${p.date})</small>
-                  </div>
+        if (workingHoursLastMonth.length > 0) {
+          var workingHoursHtml = workingHoursLastMonth
+            .map((p, i) => `
+              <div class="d-flex justify-content-between align-items-center border-bottom py-1">
+                <div>
+                  <p class="fw-bold mb-0">${i + 1}. ${p.name} - ${p.position}</p>
+                  <small class="text-muted">Total Working Hours: ${p.working_hours} hours</small>
                 </div>
-              `)
-              .join('');
-          } else {
-            var onTimeHtml = '<p class="text-muted mb-0">No on-time employees found last month.</p>';
-          }
+              </div>
+            `)
+            .join('');
+        } else {
+          var workingHoursHtml = '<p class="text-muted mb-0">No working hours data found for last month.</p>';
+        }
         
         // --- render HTML summary lebih dulu (agar canvas-nya ada)
         summaryBody.html(`
