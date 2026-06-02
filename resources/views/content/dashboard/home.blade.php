@@ -778,9 +778,9 @@
         }
 
         // top 5 pegawai terlambat bulan lalu
-        let topLateHtml = '';
+        let topLateCountHtml = '';
         if (topLateData.length > 0) {
-          topLateHtml = topLateData
+          topLateCountHtml = topLateData
             .map((p, i) => `
               <div class="d-flex justify-content-between align-items-center border-bottom py-1">
                 <div>
@@ -791,7 +791,7 @@
             `)
             .join('');
         } else {
-          topLateHtml = '<p class="text-muted mb-0">No late attendance data for last month.</p>';
+          topLateCountHtml = '<p class="text-muted mb-0">No late attendance data for last month.</p>';
         }
 
         // top 5 pegawai dengan jam kerja terbanyak bulan lalu
@@ -926,7 +926,7 @@
                       <h6 class="mb-0 fw-bold text-white">{{ lang('Top 5 Employees Most Frequently Late Last Month') }}</h6>
                     </div>
                     <div class="card-body">
-                      ${topLateHtml}
+                      ${topLateCountHtml}
                     </div>
                   </div>
                 </div>
