@@ -767,22 +767,32 @@
           eligiblePromotionHtml = `<p class="text-muted mb-0">{{ lang('No urgent promotion actions right now') }}</p>`;
         }
 
-        // 5 employee on-time last month
-        const onTimeLastMonth = attendeeList
-          .filter(p => {
-            if (!p.check_in) return false;
+        // 5 employee on-time last month (agregasi per pengguna)
+        const onTimeLastMonth = (() => {
+          const map = {};
+
+          attendeeList.forEach(p => {
+            if (!p.check_in) return;
             const checkInDate = new Date(p.date);
-            const monthMatch = checkInDate.getMonth() === lastMonth && checkInDate.getFullYear() === currentYear;
-            const statusMatch = String(p.present_status_id) === '10' || String(p.present_status?.id) === '10';
-            return monthMatch && statusMatch;
-          })
-          .map(p => ({
-            name: p.user?.name || p.user_id || 'Unknown',
-            position: p.user?.mapping_employee_user?.employee?.position_history?.position?.detail_name || 'No Position',
-            check_in: p.check_in.split('.')[0],
-            date: p.date
-          }))
-          .slice(0, 5);
+            if (checkInDate.getMonth() !== lastMonth || checkInDate.getFullYear() !== currentYear) return;
+            if (String(p.present_status_id) !== '9') return;
+
+            const uid = p.user?.username || p.user_id || ('unknown-' + (p.user_id || Math.random()));
+
+            if (!map[uid]) {
+              map[uid] = {
+                name: p.user?.name || p.user_id || 'Unknown',
+                position: p.user?.mapping_employee_user?.employee?.position_history?.position?.detail_name || 'No Position',
+                count: 0
+              };
+            }
+            map[uid].count += 1;
+          });
+
+          return Object.values(map)
+            .sort((a, b) => b.count - a.count)
+            .slice(0, 5);
+        })();
 
         if (onTimeLastMonth.length > 0) {
           var onTimeHtml = onTimeLastMonth
@@ -790,7 +800,7 @@
               <div class="d-flex justify-content-between align-items-center border-bottom py-1">
                 <div>
                   <p class="fw-bold mb-0">${i + 1}. ${p.name} - ${p.position}</p>
-                  <small class="text-muted">${p.check_in} (${p.date})</small>
+                  <small class="text-muted">${p.count} on time</small>
                 </div>
               </div>
             `)
@@ -798,22 +808,32 @@
         } else {
           var onTimeHtml = '<p class="text-muted mb-0">No on-time employees found last month.</p>';
         }
-        // 5 employee most late last month
-        const lateLastMonth = attendeeList
-          .filter(p => {
-            if (!p.check_in) return false;
+        // 5 employee most late last month (agregasi per pengguna)
+        const lateLastMonth = (() => {
+          const map = {};
+
+          attendeeList.forEach(p => {
+            if (!p.check_in) return;
             const checkInDate = new Date(p.date);
-            const monthMatch = checkInDate.getMonth() === lastMonth && checkInDate.getFullYear() === currentYear;
-            const statusMatch = String(p.present_status_id) === '11' || String(p.present_status?.id) === '11';
-            return monthMatch && statusMatch;
-          })
-          .map(p => ({
-            name: p.user?.name || p.user_id || 'Unknown',
-            position: p.user?.mapping_employee_user?.employee?.position_history?.position?.detail_name || 'No Position',
-            check_in: p.check_in.split('.')[0],
-            date: p.date
-          }))
-          .slice(0, 5);
+            if (checkInDate.getMonth() !== lastMonth || checkInDate.getFullYear() !== currentYear) return;
+            if (String(p.present_status_id) !== '11' && String(p.present_status?.id) !== '11') return;
+
+            const uid = p.user?.username || p.user_id || ('unknown-' + (p.user_id || Math.random()));
+
+            if (!map[uid]) {
+              map[uid] = {
+                name: p.user?.name || p.user_id || 'Unknown',
+                position: p.user?.mapping_employee_user?.employee?.position_history?.position?.detail_name || 'No Position',
+                count: 0
+              };
+            }
+            map[uid].count += 1;
+          });
+
+          return Object.values(map)
+            .sort((a, b) => b.count - a.count)
+            .slice(0, 5);
+        })();
 
           if (lateLastMonth.length > 0) {
             var lateHtml = lateLastMonth
@@ -821,7 +841,7 @@
                 <div class="d-flex justify-content-between align-items-center border-bottom py-1">
                   <div>
                     <p class="fw-bold mb-0 text-danger">${i + 1}. ${p.name} - ${p.position}</p>
-                    <small class="text-muted">${p.check_in} (${p.date})</small>
+                    <small class="text-muted">${p.count} late</small>
                   </div>
                 </div>
               `)
