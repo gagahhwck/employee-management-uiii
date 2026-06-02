@@ -572,7 +572,7 @@
             const checkInTime = new Date(`${p.date}T${cleanCheckIn}`);
             return {
               user_id: p.user?.username || p.user_id,
-              name: p.user?.name || p.user_id,
+              name: p.user?.mapping_employee_user?.employee?.fullname || p.user?.name || p.user_id,
               position: p.user?.mapping_employee_user?.employee?.position_history?.position?.detail_name || 'No Position',
               check_in: cleanCheckIn,
               date: p.date,
@@ -611,7 +611,7 @@
             const cleanCheckIn = p.check_in.split('.')[0];
             const checkInTime = new Date(`${p.date}T${cleanCheckIn}`);
             return {
-              name: p.user?.name || p.user_id || 'Unknown',
+              name: p.user?.mapping_employee_user?.employee?.fullname || p.user?.name || p.user_id || 'Unknown',
               position: p.user?.mapping_employee_user?.employee?.position_history?.position?.detail_name || 'No Position',
               check_in: cleanCheckIn,
               date: p.date,
