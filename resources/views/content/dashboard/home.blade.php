@@ -512,9 +512,9 @@
       summaryBody.html("");
       const today = new Date();
       const todayDate = today.toISOString().slice(0, 7);
-      const month = today.getMonth() + 1;
+      const monthIndex = today.getMonth();
       const year = today.getFullYear();
-      const lastMonth = month === 1 ? 12 : month - 1;
+      const lastMonth = monthIndex === 0 ? 11 : monthIndex - 1;
       const employeeUrl = "{{ config('api.ema') }}" + '/77a5b48a29591d1639eb4d02ed7fc07b';
       const positionUrl = "{{ config('api.ema') }}" + '/54a1ed72613fe023c6d66921ee66844f/0/0/0/1';
       const statusUrl = "{{ config('api.ema') }}" + '/b26a98ce2dcf27a19d94ffc201d1b328/0/0/1';
@@ -775,9 +775,10 @@
             if (!p.check_in) return;
             const checkInDate = new Date(p.date);
             if (checkInDate.getMonth() !== lastMonth || checkInDate.getFullYear() !== currentYear) return;
-            if (String(p.present_status_id) !== '9') return;
+            const statusId = String(p.present_status_id || p.present_status?.id || '').trim();
+            if (statusId !== '9') return;
 
-            const uid = p.user?.username || p.user_id || ('unknown-' + (p.user_id || Math.random()));
+            const uid = p.user_id || p.user?.username || p.user?.id || ('unknown-' + (p.user_id || Math.random()));
 
             if (!map[uid]) {
               map[uid] = {
@@ -816,9 +817,10 @@
             if (!p.check_in) return;
             const checkInDate = new Date(p.date);
             if (checkInDate.getMonth() !== lastMonth || checkInDate.getFullYear() !== currentYear) return;
-            if (String(p.present_status_id) !== '11' && String(p.present_status?.id) !== '11') return;
+            const statusId = String(p.present_status_id || p.present_status?.id || '').trim();
+            if (statusId !== '11') return;
 
-            const uid = p.user?.username || p.user_id || ('unknown-' + (p.user_id || Math.random()));
+            const uid = p.user_id || p.user?.username || p.user?.id || ('unknown-' + (p.user_id || Math.random()));
 
             if (!map[uid]) {
               map[uid] = {
@@ -840,7 +842,7 @@
               .map((p, i) => `
                 <div class="d-flex justify-content-between align-items-center border-bottom py-1">
                   <div>
-                    <p class="fw-bold mb-0 text-danger">${i + 1}. ${p.name} - ${p.position}</p>
+                    <p class="fw-bold mb-0">${i + 1}. ${p.name} - ${p.position}</p>
                     <small class="text-muted">${p.count} late</small>
                   </div>
                 </div>
