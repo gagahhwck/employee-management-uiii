@@ -621,6 +621,22 @@
           .sort((a, b) => b.checkInTime - a.checkInTime) // paling telat di atas
           .slice(0, 5);
 
+        let topLateHtml = '';
+        if (lateComers.length > 0) {
+          topLateHtml = lateComers
+            .map((p, i) => `
+              <div class="d-flex justify-content-between align-items-center border-bottom py-1">
+                <div>
+                  <p class="fw-bold mb-0 text-danger">${i + 1}. ${p.name} - ${p.position}</p>
+                  <small class="text-muted">${p.check_in} (${p.date})</small>
+                </div>
+              </div>
+            `)
+            .join('');
+        } else {
+          topLateHtml = '<p class="text-muted mb-0">No late employees today.</p>';
+        }
+
         let topActiveHtml = '';
         if (topFivePerformance.length > 0) {
           topActiveHtml = topFivePerformance.map((item, index) => `
