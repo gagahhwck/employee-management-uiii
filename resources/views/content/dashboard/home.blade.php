@@ -538,12 +538,7 @@
         const attendeeList = attendeeData.data || [];
         const performanceRecords = performanceData.data || [];
         const eligiblePromotionList = eligiblePromotionData.data || [];
-
-        console.log('ini status yang active', statusData);
-        console.log('ini status history yang active', statusHistoryData);
-        
-        
-
+                
         // --- hitung summary
         const totalEmployee = employeeData.length;
         const totalStaff     = employeeData.filter(e => e.employment_type_id == "2" && e.active_status === "1").length;
@@ -769,6 +764,104 @@
         } else {
           eligiblePromotionHtml = `<p class="text-muted mb-0">{{ lang('No urgent promotion actions right now') }}</p>`;
         }
+
+        // 5 employee on-time last month
+        const onTimeLastMonth = attendeeList
+          .filter(p => {
+            if (!p.check_in) return false;
+            const checkInDate = new Date(p.date);
+            const monthMatch = checkInDate.getMonth() === lastMonth && checkInDate.getFullYear() === currentYear;
+            const statusMatch = String(p.present_status_id) === '10' || String(p.present_status?.id) === '10';
+            return monthMatch && statusMatch;
+          })
+          .map(p => ({
+            name: p.user?.name || p.user_id || 'Unknown',
+            position: p.user?.mapping_employee_user?.employee?.position_history?.position?.detail_name || 'No Position',
+            check_in: p.check_in.split('.')[0],
+            date: p.date
+          }))
+          .slice(0, 5);
+
+        if (onTimeLastMonth.length > 0) {
+          var onTimeHtml = onTimeLastMonth
+            .map((p, i) => `
+              <div class="d-flex justify-content-between align-items-center border-bottom py-1">
+                <div>
+                  <p class="fw-bold mb-0">${i + 1}. ${p.name} - ${p.position}</p>
+                  <small class="text-muted">${p.check_in} (${p.date})</small>
+                </div>
+              </div>
+            `)
+            .join('');
+        } else {
+          var onTimeHtml = '<p class="text-muted mb-0">No on-time employees found last month.</p>';
+        }
+        // 5 employee most late last month
+        const lateLastMonth = attendeeList
+          .filter(p => {
+            if (!p.check_in) return false;
+            const checkInDate = new Date(p.date);
+            const monthMatch = checkInDate.getMonth() === lastMonth && checkInDate.getFullYear() === currentYear;
+            const statusMatch = String(p.present_status_id) === '11' || String(p.present_status?.id) === '11';
+            return monthMatch && statusMatch;
+          })
+          .map(p => ({
+            name: p.user?.name || p.user_id || 'Unknown',
+            position: p.user?.mapping_employee_user?.employee?.position_history?.position?.detail_name || 'No Position',
+            check_in: p.check_in.split('.')[0],
+            date: p.date
+          }))
+          .slice(0, 5);
+
+          if (lateLastMonth.length > 0) {
+            var lateHtml = lateLastMonth
+              .map((p, i) => `
+                <div class="d-flex justify-content-between align-items-center border-bottom py-1">
+                  <div>
+                    <p class="fw-bold mb-0 text-danger">${i + 1}. ${p.name} - ${p.position}</p>
+                    <small class="text-muted">${p.check_in} (${p.date})</small>
+                  </div>
+                </div>
+              `)
+              .join('');
+          } else {
+            var lateHtml = '<p class="text-muted mb-0">No late employees found last month.</p>';
+          }
+        // 5 employee working hours terbanyak last month
+        const workingHoursLastMonth = attendeeList
+          .filter(p => {
+            if (!p.working_hours_frmtd) return false;
+            const checkInDate = new Date(p.date);
+            const monthMatch = checkInDate.getMonth() === lastMonth && checkInDate.getFullYear() === currentYear;
+            return monthMatch;
+          })
+          .map(p => ({
+            name: p.user?.name || p.user_id || 'Unknown',
+            position: p.user?.mapping_employee_user?.employee?.position_history?.position?.detail_name || 'No Position',
+            working_hours: p.working_hours_frmtd,
+            date: p.date
+          }))
+          .sort((a, b) => {
+            const [ah, am] = a.working_hours.split(':').map(Number);
+            const [bh, bm] = b.working_hours.split(':').map(Number);
+            return (bh * 60 + bm) - (ah * 60 + am);
+          })
+          .slice(0, 5);
+
+          if (workingHoursLastMonth.length > 0) {
+            var workingHoursHtml = workingHoursLastMonth
+              .map((p, i) => `
+                <div class="d-flex justify-content-between align-items-center border-bottom py-1">
+                  <div>
+                    <p class="fw-bold mb-0">${i + 1}. ${p.name} - ${p.position}</p>
+                    <small class="text-muted">${p.check_in} (${p.date})</small>
+                  </div>
+                </div>
+              `)
+              .join('');
+          } else {
+            var onTimeHtml = '<p class="text-muted mb-0">No on-time employees found last month.</p>';
+          }
         
         // --- render HTML summary lebih dulu (agar canvas-nya ada)
         summaryBody.html(`
@@ -849,16 +942,6 @@
                     </div>
                   </div>
                 </div>
-                <div class="col-md-12 mb-3">
-                  <div class="card shadow-sm border-0 h-100">
-                    <div class="card-header" style="background-color: #004c68;">
-                      <h6 class="mb-0 fw-bold text-white">{{ lang('Top 5 Working Hours Employees Last Month') }}</h6>
-                    </div>
-                    <div class="card-body">
-                      {{ lang('Data not available yet') }}
-                    </div>
-                  </div>
-                </div>
                 <div class="col-12 mb-3">
                   <div class="card shadow-sm border-0 h-100">
                     <div class="card-header" style="background-color: #004c68;">
@@ -876,6 +959,36 @@
                     </div>
                     <div class="card-body">
                       ${topLateHtml}
+                    </div>
+                  </div>
+                </div>
+                <div class="col-12 mb-3">
+                  <div class="card shadow-sm border-0 h-100">
+                    <div class="card-header" style="background-color: #004c68;">
+                      <h6 class="mb-0 fw-bold text-white">{{ lang('5 Employees Most On-Time Last Month') }}</h6>
+                    </div>
+                    <div class="card-body">
+                      ${onTimeHtml}
+                    </div>
+                  </div>
+                </div>
+                <div class="col-12 mb-3">
+                  <div class="card shadow-sm border-0 h-100">
+                    <div class="card-header" style="background-color: #004c68;">
+                      <h6 class="mb-0 fw-bold text-white">{{ lang('5 Employees Most Frequently Late Last Month') }}</h6>
+                    </div>
+                    <div class="card-body">
+                      ${lateHtml}
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-12 mb-3">
+                  <div class="card shadow-sm border-0 h-100">
+                    <div class="card-header" style="background-color: #004c68;">
+                      <h6 class="mb-0 fw-bold text-white">{{ lang('Top 5 Working Hours Employees Last Month') }}</h6>
+                    </div>
+                    <div class="card-body">
+                      ${workingHoursHtml}
                     </div>
                   </div>
                 </div>
