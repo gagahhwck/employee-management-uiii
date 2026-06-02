@@ -959,7 +959,7 @@
                 <div class="col-12 mb-3">
                   <div class="card shadow-sm border-0 h-100">
                     <div class="card-header" style="background-color: #004c68;">
-                      <h6 class="mb-0 fw-bold text-white">{{ lang('Top 5 Most Active Employees Last Month') }}</h6>
+                      <h6 class="mb-0 fw-bold text-white">{{ lang('Top 5 Daily Report Contributors Last Month') }}</h6>
                     </div>
                     <div class="card-body">
                       ${topActiveHtml}
