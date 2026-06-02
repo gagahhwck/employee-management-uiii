@@ -83,7 +83,7 @@
 
     $(".btn-tab").on("click", function() {
         tab = $(this).data('tab');
-        var url = new URL(window.location.href);
+        let url = new URL(window.location.href);
         url.searchParams.set('tab', tab);
         window.history.pushState({}, '', url);
 
@@ -132,7 +132,7 @@
                   dataType: 'json',
                   success: function(response) {
                       if (Array.isArray(response.data)) {
-                          var events = [];
+                          let events = [];
                           response.data.forEach(function(holiday) {
                               events.push({
                                   id: holiday.id + '-bg',
@@ -171,8 +171,8 @@
           },
           eventClick: function(calEvent, jsEvent, view) {
               $('#eventModalLabel').text(calEvent.title);
-              var eventDate = new Date(calEvent.start).toISOString().split('T')[0];
-              var content =
+              let eventDate = new Date(calEvent.start).toISOString().split('T')[0];
+              let content =
                   '<div class="form-group row">' +
                   '<div class="col-md-3"><label class="form-control-label">Title:</label></div>' +
                   '<div class="col-md-9"><label class="form-control-label">' + calEvent.title + '</label></div>' +
@@ -232,7 +232,7 @@
                   targets: 2,
                   responsivePriority: 4,
                   render: function (data, type, full) {
-                    var $user_img = full['photo_url'],
+                    let $user_img = full['photo_url'],
                         $name     = full['name'],
                         $post     = full['positionname'] || 'No Position Assigned';
 
@@ -240,9 +240,9 @@
                     if ($user_img) {
                       $output = '<img src="' + $user_img + '" alt="Avatar" class="rounded-circle">';
                     } else {
-                      var states = ['success','danger','warning','info','dark','primary','secondary'];
-                      var $state = states[Math.floor(Math.random() * states.length)];
-                      var initials = ($name.match(/\b\w/g) || []).join('').toUpperCase().slice(0,2);
+                      let states = ['success','danger','warning','info','dark','primary','secondary'];
+                      let $state = states[Math.floor(Math.random() * states.length)];
+                      let initials = ($name.match(/\b\w/g) || []).join('').toUpperCase().slice(0,2);
                       $output = '<span class="avatar-initial rounded-circle bg-label-' + $state + '">' + initials + '</span>';
                     }
 
@@ -263,7 +263,7 @@
                   targets: 5,
                   render: function (data, type) {
                     if (type === 'display') {
-                      var $status = {
+                      let $status = {
                         0: { title: '<i class="fa-solid fa-xmark"></i>', class: 'bg-danger' },
                         1: { title: '<i class="fa-solid fa-check"></i>', class: 'bg-success' }
                       };
@@ -283,13 +283,13 @@
                 details: {
                   display: $.fn.dataTable.Responsive.display.modal({
                     header: function (row) {
-                      var data = row.data();
+                      let data = row.data();
                       return 'Details of ' + data['fullname'];
                     }
                   }),
                   type: 'column',
                   renderer: function (api, rowIdx, columns) {
-                    var data = $.map(columns, function (col) {
+                    let data = $.map(columns, function (col) {
                       return col.title !== '' ?
                         '<tr data-dt-row="' + col.rowIndex + '" data-dt-column="' + col.columnIndex + '">' +
                           '<td>' + col.title + ':</td>' +
@@ -429,7 +429,7 @@
                   targets: 1,
                   responsivePriority: 4,
                   render: function (data, type, full) {
-                    var $user_img = full['photo_url'],
+                    let $user_img = full['photo_url'],
                       $name     = full['name'],
                       $post     = full['positionname'] || 'No Position Assigned';
 
@@ -439,9 +439,9 @@
                           + '<img src="' + $user_img + '" alt="Avatar" class="rounded-circle" style="cursor:pointer;">'
                           + '</a>';
                     } else {
-                      var states = ['success','danger','warning','info','dark','primary','secondary'];
-                      var $state = states[Math.floor(Math.random() * states.length)];
-                      var initials = ($name.match(/\b\w/g) || []).join('').toUpperCase().slice(0,2);
+                      let states = ['success','danger','warning','info','dark','primary','secondary'];
+                      let $state = states[Math.floor(Math.random() * states.length)];
+                      let initials = ($name.match(/\b\w/g) || []).join('').toUpperCase().slice(0,2);
                       $output = '<span class="avatar-initial rounded-circle bg-label-' + $state + '">' + initials + '</span>';
                     }
 
@@ -473,13 +473,13 @@
                 details: {
                   display: $.fn.dataTable.Responsive.display.modal({
                     header: function (row) {
-                      var data = row.data();
+                      let data = row.data();
                       return 'Details of ' + data['fullname'];
                     }
                   }),
                   type: 'column',
                   renderer: function (api, rowIdx, columns) {
-                    var data = $.map(columns, function (col) {
+                    let data = $.map(columns, function (col) {
                       return col.title !== '' ?
                         '<tr data-dt-row="' + col.rowIndex + '" data-dt-column="' + col.columnIndex + '">' +
                           '<td>' + col.title + ':</td>' +
@@ -766,143 +766,6 @@
         } else {
           eligiblePromotionHtml = `<p class="text-muted mb-0">{{ lang('No urgent promotion actions right now') }}</p>`;
         }
-
-        // 5 employee on-time last month (agregasi per pengguna)
-        const onTimeLastMonth = (() => {
-          const map = {};
-
-          attendeeList.forEach(p => {
-            if (!p.check_in) return;
-            const checkInDate = new Date(p.date);
-            if (checkInDate.getMonth() !== lastMonth || checkInDate.getFullYear() !== currentYear) return;
-            const statusId = String(p.present_status_id || p.present_status?.id || '').trim();
-            if (statusId !== '9') return;
-
-            const uid = p.user_id || p.user?.username || p.user?.id || ('unknown-' + (p.user_id || Math.random()));
-
-            if (!map[uid]) {
-              map[uid] = {
-                name: p.user?.name || p.user_id || 'Unknown',
-                position: p.user?.mapping_employee_user?.employee?.position_history?.position?.detail_name || 'No Position',
-                count: 0
-              };
-            }
-            map[uid].count += 1;
-          });
-
-          return Object.values(map)
-            .sort((a, b) => b.count - a.count)
-            .slice(0, 5);
-        })();
-
-        if (onTimeLastMonth.length > 0) {
-          var onTimeHtml = onTimeLastMonth
-            .map((p, i) => `
-              <div class="d-flex justify-content-between align-items-center border-bottom py-1">
-                <div>
-                  <p class="fw-bold mb-0">${i + 1}. ${p.name} - ${p.position}</p>
-                  <small class="text-muted">${p.count} on time</small>
-                </div>
-              </div>
-            `)
-            .join('');
-        } else {
-          var onTimeHtml = '<p class="text-muted mb-0">No on-time employees found last month.</p>';
-        }
-        // 5 employee most late last month (agregasi per pengguna)
-        const lateLastMonth = (() => {
-          const map = {};
-
-          attendeeList.forEach(p => {
-            if (!p.check_in) return;
-            const checkInDate = new Date(p.date);
-            if (checkInDate.getMonth() !== lastMonth || checkInDate.getFullYear() !== currentYear) return;
-            const statusId = String(p.present_status_id || p.present_status?.id || '').trim();
-            if (statusId !== '11') return;
-
-            const uid = p.user_id || p.user?.username || p.user?.id || ('unknown-' + (p.user_id || Math.random()));
-
-            if (!map[uid]) {
-              map[uid] = {
-                name: p.user?.name || p.user_id || 'Unknown',
-                position: p.user?.mapping_employee_user?.employee?.position_history?.position?.detail_name || 'No Position',
-                count: 0
-              };
-            }
-            map[uid].count += 1;
-          });
-
-          return Object.values(map)
-            .sort((a, b) => b.count - a.count)
-            .slice(0, 5);
-        })();
-
-          if (lateLastMonth.length > 0) {
-            var lateHtml = lateLastMonth
-              .map((p, i) => `
-                <div class="d-flex justify-content-between align-items-center border-bottom py-1">
-                  <div>
-                    <p class="fw-bold mb-0">${i + 1}. ${p.name} - ${p.position}</p>
-                    <small class="text-muted">${p.count} late</small>
-                  </div>
-                </div>
-              `)
-              .join('');
-          } else {
-            var lateHtml = '<p class="text-muted mb-0">No late employees found last month.</p>';
-          }
-        // 5 employee working hours terbanyak last month (agregasi per pengguna)
-        const workingHoursLastMonth = (() => {
-          const map = {};
-
-          attendeeList.forEach(p => {
-            if (!p.total_work_time) return;
-            const checkInDate = new Date(p.date);
-            if (checkInDate.getMonth() !== lastMonth || checkInDate.getFullYear() !== currentYear) return;
-
-            const uid = p.user?.username || p.user_id || ('unknown-' + (p.user_id || Math.random()));
-            const seconds = Number(p.total_work_time) || Number(p.working_hours) || 0;
-
-            if (!map[uid]) {
-              map[uid] = {
-                name: p.user?.name || p.user_id || 'Unknown',
-                position: p.user?.mapping_employee_user?.employee?.position_history?.position?.detail_name || 'No Position',
-                total_seconds: seconds
-              };
-            } else {
-              map[uid].total_seconds += seconds;
-            }
-          });
-
-          const arr = Object.values(map).map(item => {
-            const hours = Math.floor(item.total_seconds / 3600);
-            const minutes = Math.floor((item.total_seconds % 3600) / 60);
-            const formatted = `${hours} hours${minutes ? ' and ' + minutes + ' minutes' : ''}`;
-            return {
-              name: item.name,
-              position: item.position,
-              total_seconds: item.total_seconds,
-              total_hours_formatted: formatted
-            };
-          });
-
-          return arr.sort((a, b) => b.total_seconds - a.total_seconds).slice(0, 5);
-        })();
-
-        if (workingHoursLastMonth.length > 0) {
-          var workingHoursHtml = workingHoursLastMonth
-            .map((p, i) => `
-              <div class="d-flex justify-content-between align-items-center border-bottom py-1">
-                <div>
-                  <p class="fw-bold mb-0">${i + 1}. ${p.name} - ${p.position}</p>
-                  <small class="text-muted">Total Working Hours: ${p.total_hours_formatted}</small>
-                </div>
-              </div>
-            `)
-            .join('');
-        } else {
-          var workingHoursHtml = '<p class="text-muted mb-0">No working hours data found for last month.</p>';
-        }
         
         // --- render HTML summary lebih dulu (agar canvas-nya ada)
         summaryBody.html(`
@@ -1009,7 +872,7 @@
                       <h6 class="mb-0 fw-bold text-white">{{ lang('5 Employees Most On-Time Last Month') }}</h6>
                     </div>
                     <div class="card-body">
-                      ${onTimeHtml}
+                      <text class="text-muted mb-0">Data not available for last month punctuality.</text>
                     </div>
                   </div>
                 </div>
@@ -1019,7 +882,7 @@
                       <h6 class="mb-0 fw-bold text-white">{{ lang('5 Employees Most Frequently Late Last Month') }}</h6>
                     </div>
                     <div class="card-body">
-                      ${lateHtml}
+                      <text class="text-muted mb-0">Data not available for last month lateness.</text>
                     </div>
                   </div>
                 </div>
@@ -1029,7 +892,7 @@
                       <h6 class="mb-0 fw-bold text-white">{{ lang('Top 5 Working Hours Employees Last Month') }}</h6>
                     </div>
                     <div class="card-body">
-                      ${workingHoursHtml}
+                      <text class="text-muted mb-0">Data not available for last month working hours.</text>
                     </div>
                   </div>
                 </div>
