@@ -800,7 +800,7 @@
             .map((p, i) => `
               <div class="d-flex justify-content-between align-items-center border-bottom py-1">
                 <div>
-                  <p class="fw-bold mb-0 text-danger">${i + 1}. ${p.name} - ${p.position}</p>
+                  <p class="fw-bold mb-0">${i + 1}. ${p.name} - ${p.position}</p>
                   <small class="text-muted">${p.count} late attendances</small>
                 </div>
               </div>
