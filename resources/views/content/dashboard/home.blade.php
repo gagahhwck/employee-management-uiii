@@ -829,21 +829,43 @@
           } else {
             var lateHtml = '<p class="text-muted mb-0">No late employees found last month.</p>';
           }
-        // 5 employee working hours terbanyak last month dari attendeeList ada colom total_work_time hitung dalam 1 bulan terakhir
-        const workingHoursLastMonth = attendeeList
-          .filter(p => {
-            if (!p.check_in || !p.total_work_time) return false;
+        // 5 employee working hours terbanyak last month (agregasi per pengguna)
+        const workingHoursLastMonth = (() => {
+          const map = {};
+
+          attendeeList.forEach(p => {
+            if (!p.total_work_time) return;
             const checkInDate = new Date(p.date);
-            const monthMatch = checkInDate.getMonth() === lastMonth && checkInDate.getFullYear() === currentYear;
-            return monthMatch;
-          })
-          .map(p => ({
-            name: p.user?.name || p.user_id || 'Unknown',
-            position: p.user?.mapping_employee_user?.employee?.position_history?.position?.detail_name || 'No Position',
-            working_hours: p.total_work_time
-          }))
-          .sort((a, b) => b.working_hours - a.working_hours)
-          .slice(0, 5);
+            if (checkInDate.getMonth() !== lastMonth || checkInDate.getFullYear() !== currentYear) return;
+
+            const uid = p.user?.username || p.user_id || ('unknown-' + (p.user_id || Math.random()));
+            const seconds = Number(p.total_work_time) || Number(p.working_hours) || 0;
+
+            if (!map[uid]) {
+              map[uid] = {
+                name: p.user?.name || p.user_id || 'Unknown',
+                position: p.user?.mapping_employee_user?.employee?.position_history?.position?.detail_name || 'No Position',
+                total_seconds: seconds
+              };
+            } else {
+              map[uid].total_seconds += seconds;
+            }
+          });
+
+          const arr = Object.values(map).map(item => {
+            const hours = Math.floor(item.total_seconds / 3600);
+            const minutes = Math.floor((item.total_seconds % 3600) / 60);
+            const formatted = `${hours} hours${minutes ? ' and ' + minutes + ' minutes' : ''}`;
+            return {
+              name: item.name,
+              position: item.position,
+              total_seconds: item.total_seconds,
+              total_hours_formatted: formatted
+            };
+          });
+
+          return arr.sort((a, b) => b.total_seconds - a.total_seconds).slice(0, 5);
+        })();
 
         if (workingHoursLastMonth.length > 0) {
           var workingHoursHtml = workingHoursLastMonth
@@ -851,7 +873,7 @@
               <div class="d-flex justify-content-between align-items-center border-bottom py-1">
                 <div>
                   <p class="fw-bold mb-0">${i + 1}. ${p.name} - ${p.position}</p>
-                  <small class="text-muted">Total Working Hours: ${p.working_hours} hours</small>
+                  <small class="text-muted">Total Working Hours: ${p.total_hours_formatted}</small>
                 </div>
               </div>
             `)
