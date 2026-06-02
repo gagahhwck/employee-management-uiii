@@ -522,6 +522,9 @@
       const attendeeUrl = "{{ config('api.sipres') }}" + '/presents?include=user.mapping_employee_user.employee.employment_status_history,user.mapping_employee_user.employee.position_history.position,present_status&get_all=true';
       const performanceUrl = "{{ config('api.lkh') }}" + '/performance-reports/top-five';
       const eligiblePromotionUrl = "{{ config('api.ema') }}" + '/af242c955b79a62d78df57ea84168e42/0/0/1';
+      const topOntimeAttendanceUrl = "{{ config('api.sipres') }}" + `/top-ontime`;
+      const topLateAttendanceUrl = "{{ config('api.sipres') }}" + `/top-late`;
+      const workingHoursUrl = "{{ config('api.sipres') }}" + `/top-working-hours`;
 
       Promise.all([
         $.getJSON(employeeUrl),
@@ -530,15 +533,21 @@
         $.getJSON(statusHistoryUrl),
         $.getJSON(attendeeUrl),
         $.getJSON(performanceUrl),
-        $.getJSON(eligiblePromotionUrl)
+        $.getJSON(eligiblePromotionUrl),
+        $.getJSON(topOntimeAttendanceUrl),
+        $.getJSON(topLateAttendanceUrl),
+        $.getJSON(workingHoursUrl) 
       ])
-      .then(([employees, positionHistory, statusData, statusHistoryData, attendeeData, performanceData, eligiblePromotionData]) => {
+      .then(([employees, positionHistory, statusData, statusHistoryData, attendeeData, performanceData, eligiblePromotionData, topOnTime, topLate, workingHours]) => {
         const employeeData = employees.Data || [];
         const positionData = positionHistory.data || [];
         const attendeeList = attendeeData.data || [];
         const performanceRecords = performanceData.data || [];
         const eligiblePromotionList = eligiblePromotionData.data || [];
-                
+        const topOnTimeData = topOnTime.data || [];
+        const topLateData = topLate.data || [];
+        const workingHoursData = workingHours.data || [];
+
         // --- hitung summary
         const totalEmployee = employeeData.length;
         const totalStaff     = employeeData.filter(e => e.employment_type_id == "2" && e.active_status === "1").length;
@@ -611,22 +620,6 @@
           })
           .sort((a, b) => b.checkInTime - a.checkInTime) // paling telat di atas
           .slice(0, 5);
-
-        let topLateHtml = '';
-        if (lateComers.length > 0) {
-          topLateHtml = lateComers
-            .map((p, i) => `
-              <div class="d-flex justify-content-between align-items-center border-bottom py-1">
-                <div>
-                  <p class="fw-bold mb-0 text-danger">${i + 1}. ${p.name} - ${p.position}</p>
-                  <small class="text-muted">${p.check_in} (${p.date})</small>
-                </div>
-              </div>
-            `)
-            .join('');
-        } else {
-          topLateHtml = '<p class="text-muted mb-0">No late employees today.</p>';
-        }
 
         let topActiveHtml = '';
         if (topFivePerformance.length > 0) {
@@ -766,7 +759,58 @@
         } else {
           eligiblePromotionHtml = `<p class="text-muted mb-0">{{ lang('No urgent promotion actions right now') }}</p>`;
         }
-        
+
+        //  top 5 pegawai on time bulan lalu
+        let topOnTimeHtml = '';
+        if (topOnTimeData.length > 0) {
+          topOnTimeHtml = topOnTimeData
+            .map((p, i) => `
+              <div class="d-flex justify-content-between align-items-center border-bottom py-1">
+                <div>
+                  <p class="fw-bold mb-0">${i + 1}. ${p.name} - ${p.position}</p>
+                  <small class="text-muted">${p.count} on-time attendances</small>
+                </div>
+              </div>
+            `)
+            .join('');
+        } else {
+          topOnTimeHtml = '<p class="text-muted mb-0">No on-time attendance data for last month.</p>';
+        }
+
+        // top 5 pegawai terlambat bulan lalu
+        let topLateHtml = '';
+        if (topLateData.length > 0) {
+          topLateHtml = topLateData
+            .map((p, i) => `
+              <div class="d-flex justify-content-between align-items-center border-bottom py-1">
+                <div>
+                  <p class="fw-bold mb-0 text-danger">${i + 1}. ${p.name} - ${p.position}</p>
+                  <small class="text-muted">${p.count} late attendances</small>
+                </div>
+              </div>
+            `)
+            .join('');
+        } else {
+          topLateHtml = '<p class="text-muted mb-0">No late attendance data for last month.</p>';
+        }
+
+        // top 5 pegawai dengan jam kerja terbanyak bulan lalu
+        let topWorkingHoursHtml = '';
+        if (workingHoursData.length > 0) {
+          topWorkingHoursHtml = workingHoursData
+            .map((p, i) => `
+              <div class="d-flex justify-content-between align-items-center border-bottom py-1">
+                <div>
+                  <p class="fw-bold mb-0">${i + 1}. ${p.name} - ${p.position}</p>
+                  <small class="text-muted">${p.total_work_time_formatted}</small>
+                </div>
+              </div>
+            `)
+            .join('');
+        } else {
+          topWorkingHoursHtml = '<p class="text-muted mb-0">No working hours data for last month.</p>';
+        }
+
         // --- render HTML summary lebih dulu (agar canvas-nya ada)
         summaryBody.html(`
           ${isAdmin ? `
@@ -872,7 +916,7 @@
                       <h6 class="mb-0 fw-bold text-white">{{ lang('5 Employees Most On-Time Last Month') }}</h6>
                     </div>
                     <div class="card-body">
-                      <text class="text-muted mb-0">Data not available for last month punctuality.</text>
+                      ${topOnTimeHtml}
                     </div>
                   </div>
                 </div>
@@ -882,7 +926,7 @@
                       <h6 class="mb-0 fw-bold text-white">{{ lang('5 Employees Most Frequently Late Last Month') }}</h6>
                     </div>
                     <div class="card-body">
-                      <text class="text-muted mb-0">Data not available for last month lateness.</text>
+                      ${topLateHtml}
                     </div>
                   </div>
                 </div>
@@ -892,7 +936,7 @@
                       <h6 class="mb-0 fw-bold text-white">{{ lang('Top 5 Working Hours Employees Last Month') }}</h6>
                     </div>
                     <div class="card-body">
-                      <text class="text-muted mb-0">Data not available for last month working hours.</text>
+                      ${topWorkingHoursHtml}
                     </div>
                   </div>
                 </div>
