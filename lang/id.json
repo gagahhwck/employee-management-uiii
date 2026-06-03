@@ -312,6 +312,7 @@
     "This employee does not yet have professional data. Do you want to add your profession first to the employee status menu": "Pegawai ini belum memiliki data profesi. Apakah Anda ingin menambahkan profesi Anda terlebih dahulu ke menu status pegawai",
     "This employee does not yet have original position data, please add the original position data first before adding the structural position data.": "Pegawai ini belum memiliki data posisi asli, silakan tambahkan data posisi asli terlebih dahulu sebelum menambahkan data posisi struktural.",
     "Summary": "Ringkasan",
+    "Workforce Overview": "Gambaran Umum Kepegawaian",
     "Active Employees": "Pegawai Aktif",
     "Lecturers": "Dosen",
     "Staff": "Staf",
@@ -465,6 +466,20 @@
     "Failed to create WOP Type": "Gagal membuat Jenis RHK",
     "WOP Type updated successfully": "Jenis RHK berhasil diperbarui",
     "Failed to update WOP Type": "Gagal memperbarui Jenis RHK",
-    "List of Employee Performance Targets": "Daftar Target Kinerja Pegawai"
-
+    "List of Employee Performance Targets": "Daftar Target Kinerja Pegawai",
+    "Employees Eligible for Promotion (Action Needed)": "Pegawai yang Memenuhi Syarat untuk Promosi (Tindakan Diperlukan)",
+    "Employees Eligible for Increase Periodic Salary (Action Needed)": "Pegawai yang Memenuhi Syarat untuk Kenaikan Gaji Berkala (Tindakan Diperlukan)",
+    "Employees Most On-Time Last Month": "Pegawai paling Tepat Waktu Bulan Lalu",
+    "Employees Most Frequently Late Last Month": "Pegawai paling Sering Terlambat Bulan Lalu",
+    "On-Time Attendances": "Kehadiran Tepat Waktu",
+    "Late Attendances": "Kehadiran Terlambat",
+    "No on-time attendance data for last month.": "Tidak ada data kehadiran tepat waktu untuk bulan lalu.",
+    "No late attendance data for last month.": "Tidak ada data kehadiran terlambat untuk bulan lalu.",
+    "No working hours data for last month.": "Tidak ada data jam kerja untuk bulan lalu.",
+    "No late employees today.": "Tidak ada pegawai terlambat hari ini.",
+    "No active employees found.": "Tidak ada pegawai aktif ditemukan.",
+    "No new employees this month.": "Tidak ada pegawai baru bulan ini.",
+    "No early attendance found.": "Tidak ada kehadiran awal ditemukan.",
+    "Announcement": "Pengumuman",
+    "No announcements at the moment.": "Tidak ada pengumuman saat ini."
 }

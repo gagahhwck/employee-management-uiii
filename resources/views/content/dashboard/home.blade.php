@@ -32,6 +32,7 @@
     let dt_employees = null;
     let dt_attendance = null;
     let summaryLoaded = false;
+    let overviewLoaded = false;
     let employeesLoaded = false;
     let calendarLoaded = false;
     let attendanceLoaded = false;
@@ -77,6 +78,8 @@
         loadCalendar();
     } else if (initialTab === 'attendance') {
         loadAttendance();
+    } else if (initialTab === 'overview') {
+        loadOverview();
     } else {
         loadSummary();
     }
@@ -95,6 +98,8 @@
             loadAttendance();
         } else if (tab === 'summary') {
             loadSummary();
+        } else if (tab === 'overview') {
+            loadOverview();
         }
     });
 
@@ -516,46 +521,27 @@
       const year = today.getFullYear();
       const lastMonth = monthIndex === 0 ? 11 : monthIndex - 1;
       const employeeUrl = "{{ config('api.ema') }}" + '/77a5b48a29591d1639eb4d02ed7fc07b';
-      const positionUrl = "{{ config('api.ema') }}" + '/54a1ed72613fe023c6d66921ee66844f/0/0/0/1';
-      const statusUrl = "{{ config('api.ema') }}" + '/b26a98ce2dcf27a19d94ffc201d1b328/0/0/1';
-      const statusHistoryUrl = "{{ config('api.ema') }}" + '/d07209edfe3cc7eff70dee0985469658/0/0/1';
       const attendeeUrl = "{{ config('api.sipres') }}" + '/presents?include=user.mapping_employee_user.employee.employment_status_history,user.mapping_employee_user.employee.position_history.position,present_status&get_all=true';
       const performanceUrl = "{{ config('api.lkh') }}" + '/performance-reports/top-five';
-      const eligiblePromotionUrl = "{{ config('api.ema') }}" + '/af242c955b79a62d78df57ea84168e42/0/0/1';
       const topOntimeAttendanceUrl = "{{ config('api.sipres') }}" + `/top-ontime`;
       const topLateAttendanceUrl = "{{ config('api.sipres') }}" + `/top-late`;
       const workingHoursUrl = "{{ config('api.sipres') }}" + `/top-working-hours`;
 
       Promise.all([
         $.getJSON(employeeUrl),
-        $.getJSON(positionUrl),
-        $.getJSON(statusUrl),
-        $.getJSON(statusHistoryUrl),
         $.getJSON(attendeeUrl),
         $.getJSON(performanceUrl),
-        $.getJSON(eligiblePromotionUrl),
         $.getJSON(topOntimeAttendanceUrl),
         $.getJSON(topLateAttendanceUrl),
         $.getJSON(workingHoursUrl) 
       ])
-      .then(([employees, positionHistory, statusData, statusHistoryData, attendeeData, performanceData, eligiblePromotionData, topOnTime, topLate, workingHours]) => {
+      .then(([employees, attendeeData, performanceData, topOnTime, topLate, workingHours]) => {
         const employeeData = employees.Data || [];
-        const positionData = positionHistory.data || [];
         const attendeeList = attendeeData.data || [];
         const performanceRecords = performanceData.data || [];
-        const eligiblePromotionList = eligiblePromotionData.data || [];
         const topOnTimeData = topOnTime.data || [];
         const topLateData = topLate.data || [];
         const workingHoursData = workingHours.data || [];
-
-        // --- hitung summary
-        const totalEmployee = employeeData.length;
-        const totalStaff     = employeeData.filter(e => e.employment_type_id == "2" && e.active_status === "1").length;
-        const totalLecturer  = employeeData.filter(e => e.employment_type_id == "1" && e.active_status === "1").length;
-        const activeCount    = totalStaff + totalLecturer;
-        const resignCount    = employeeData.filter(e => e.active_status === "0").length;
-
-        console.log('attendeeList:', attendeeList);
 
         // --- top 5 pegawai berdasarkan jumlah laporan (sudah diproses dari backend)
         const topFivePerformance = performanceRecords.map(item => ({
@@ -601,7 +587,7 @@
             `)
             .join('');
         } else {
-          topAttendanceHtml = '<p class="text-muted mb-0">No early attendance found.</p>';
+          topAttendanceHtml = '<p class="text-muted mb-0">{{ lang("No early attendance found.") }}</p>';
         }
 
         // kehadiran pegawai paling telat untuk 5 besar
@@ -634,7 +620,7 @@
             `)
             .join('');
         } else {
-          topLateHtml = '<p class="text-muted mb-0">No late employees today.</p>';
+          topLateHtml = '<p class="text-muted mb-0">{{ lang("No late employees today.") }}</p>';
         }
 
         let topActiveHtml = '';
@@ -643,13 +629,13 @@
               <div class="d-flex justify-content-between align-items-center border-bottom py-1">
                 <div>
                   <p class="fw-bold mb-0">${index + 1}. ${item.name} - ${item.position}</p>
-                  <small class="text-muted">${item.total} activities</small>
+                  <small class="text-muted">${item.total} {{ lang('Activities') }}</small>
                 </div>
               </div>
             `)
             .join('');
         } else {
-          topActiveHtml = '<p class="text-muted mb-0">No active employees found.</p>';
+          topActiveHtml = '<p class="text-muted mb-0">{{ lang("No active employees found.") }}</p>';
         }
 
         const now = new Date();
@@ -674,27 +660,211 @@
           return start.getMonth() === currentMonth && start.getFullYear() === currentYear;
         });
 
-        // --- Pegawai paling lama kerja (valid)
-        const oldestEmployee = employeeData
-          .filter(e => isValidWorkDate(e.work_start_date))
-          .sort((a, b) => new Date(a.work_start_date) - new Date(b.work_start_date))[0];
-
         // --- Buat list pegawai baru bulan ini
         let newList = newThisMonth.length
           ? `<ul class="list-unstyled mb-0">${newThisMonth
               .map(e => `<li>• ${e.name} – ${e.positionname || 'No Position'}</li>`)
               .join('')}</ul>`
-          : '<p class="text-muted mb-0">No new employees this month.</p>';
+          : '<p class="text-muted mb-0">{{ lang("No new employees this month.") }}</p>';
 
-        // --- Info pegawai paling lama
-        let oldestInfo = oldestEmployee
-          ? `<p class="mb-0 fw-bold">${oldestEmployee.name}</p>
-              <small class="text-muted">
-                ${oldestEmployee.positionname || 'No Position'}<br>
-                Since: ${new Date(oldestEmployee.work_start_date).toLocaleDateString()}
-              </small>`
-          : '<p class="text-muted mb-0">No employee data found.</p>';
+        //  top 5 pegawai on time bulan lalu
+        let topOnTimeHtml = '';
+        if (topOnTimeData.length > 0) {
+          topOnTimeHtml = topOnTimeData
+            .map((p, i) => `
+              <div class="d-flex justify-content-between align-items-center border-bottom py-1">
+                <div>
+                  <p class="fw-bold mb-0">${i + 1}. ${p.name} - ${p.position}</p>
+                  <small class="text-muted">${p.count} {{ lang('On-Time Attendances') }}</small>
+                </div>
+              </div>
+            `)
+            .join('');
+        } else {
+          topOnTimeHtml = '<p class="text-muted mb-0">{{ lang("No on-time attendance data for last month.") }}</p>';
+        }
 
+        // top 5 pegawai terlambat bulan lalu
+        let topLateCountHtml = '';
+        if (topLateData.length > 0) {
+          topLateCountHtml = topLateData
+            .map((p, i) => `
+              <div class="d-flex justify-content-between align-items-center border-bottom py-1">
+                <div>
+                  <p class="fw-bold mb-0">${i + 1}. ${p.name} - ${p.position}</p>
+                  <small class="text-muted">${p.count} {{ lang('Late Attendances') }}</small>
+                </div>
+              </div>
+            `)
+            .join('');
+        } else {
+          topLateCountHtml = '<p class="text-muted mb-0">{{ lang("No late attendance data for last month.") }}</p>';
+        }
+
+        // top 5 pegawai dengan jam kerja terbanyak bulan lalu
+        let topWorkingHoursHtml = '';
+        if (workingHoursData.length > 0) {
+          topWorkingHoursHtml = workingHoursData
+            .map((p, i) => `
+              <div class="d-flex justify-content-between align-items-center border-bottom py-1">
+                <div>
+                  <p class="fw-bold mb-0">${i + 1}. ${p.name} - ${p.position}</p>
+                  <small class="text-muted">${p.total_work_time_formatted}</small>
+                </div>
+              </div>
+            `)
+            .join('');
+        } else {
+          topWorkingHoursHtml = '<p class="text-muted mb-0">{{ lang("No working hours data for last month.") }}</p>';
+        }
+
+        // --- render HTML summary lebih dulu (agar canvas-nya ada)
+        summaryBody.html(`
+          <div class="row">
+            <div class="col-md-12 mb-3">
+              <div class="card shadow-sm border-0 h-100">
+                <div class="card-header" style="background-color: #004c68;">
+                  <h6 class="mb-0 fw-bold text-white">{{ lang('Announcements') }}</h6>
+                </div>
+                <div class="card-body">
+                  <p class="text-muted">{{ lang('No announcements at the moment.') }}</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-12 mb-3">
+              <div class="card shadow-sm border-0 h-100">
+                <div class="card-header" style="background-color: #004c68;">
+                  <h6 class="mb-0 fw-bold text-white">{{ lang('New Employees This Month') }} (${now.toLocaleString('default', { month: 'long' })} ${currentYear})</h6>
+                </div>
+                <div class="card-body">
+                  ${newList}
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-6 mb-3">
+              <div class="card shadow-sm border-0 h-100">
+                <div class="card-header" style="background-color: #004c68;">
+                  <h6 class="mb-0 fw-bold text-white">{{ lang('Top 5 Most Punctual Employees Today') }}</h6>
+                </div>
+                <div class="card-body">
+                  ${topAttendanceHtml}
+                </div>
+              </div>
+            </div>
+            <div class="col-6 mb-3">
+              <div class="card shadow-sm border-0 h-100">
+                <div class="card-header" style="background-color: #004c68;">
+                  <h6 class="mb-0 fw-bold text-white">{{ lang('Top 5 Most Late Employees Today') }}</h6>
+                </div>
+                <div class="card-body">
+                  ${topLateHtml}
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <div class="card shadow-sm border-0 h-100">
+                <div class="card-header" style="background-color: #004c68;">
+                  <h6 class="mb-0 fw-bold text-white">{{ lang('Employees Most On-Time Last Month') }}</h6>
+                </div>
+                <div class="card-body">
+                  ${topOnTimeHtml}
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <div class="card shadow-sm border-0 h-100">
+                <div class="card-header" style="background-color: #004c68;">
+                  <h6 class="mb-0 fw-bold text-white">{{ lang('Employees Most Frequently Late Last Month') }}</h6>
+                </div>
+                <div class="card-body">
+                  ${topLateCountHtml}
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <div class="card shadow-sm border-0 h-100">
+                <div class="card-header" style="background-color: #004c68;">
+                  <h6 class="mb-0 fw-bold text-white">{{ lang('Top 5 Working Hours Employees Last Month') }}</h6>
+                </div>
+                <div class="card-body">
+                  ${topWorkingHoursHtml}
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <div class="card shadow-sm border-0 h-100">
+                <div class="card-header" style="background-color: #004c68;">
+                  <h6 class="mb-0 fw-bold text-white">{{ lang('Top 5 Daily Report Contributors Last Month') }}</h6>
+                </div>
+                <div class="card-body">
+                  ${topActiveHtml}
+                </div>
+              </div>
+            </div>
+          </div>
+        `);
+
+        hideLoading();
+        summaryLoaded = true;
+      })
+      .catch(err => {
+        hideLoading();
+        console.error(err);
+        summaryBody.html('<div class="alert alert-danger">Failed to load summary data.</div>');
+      });
+    }
+
+    function loadOverview() {
+      if (overviewLoaded) return;
+      showLoading();
+
+      const overviewBody = $('#overview .card-body');
+      overviewBody.html("");
+      const employeeUrl = "{{ config('api.ema') }}" + '/77a5b48a29591d1639eb4d02ed7fc07b';
+      const positionUrl = "{{ config('api.ema') }}" + '/54a1ed72613fe023c6d66921ee66844f/0/0/0/1';
+      const statusUrl = "{{ config('api.ema') }}" + '/b26a98ce2dcf27a19d94ffc201d1b328/0/0/1';
+      const statusHistoryUrl = "{{ config('api.ema') }}" + '/d07209edfe3cc7eff70dee0985469658/0/0/1';
+      const eligiblePromotionUrl = "{{ config('api.ema') }}" + '/af242c955b79a62d78df57ea84168e42/0/0/1';
+
+      Promise.all([
+        $.getJSON(employeeUrl),
+        $.getJSON(positionUrl),
+        $.getJSON(statusUrl),
+        $.getJSON(statusHistoryUrl),
+        $.getJSON(eligiblePromotionUrl)
+      ])
+      .then(([employees, positionHistory, statusData, statusHistoryData, eligiblePromotionData]) => {
+        const employeeData = employees.Data || [];
+        const positionData = positionHistory.data || [];
+        const eligiblePromotionList = eligiblePromotionData.data || [];
+
+        // employee status summary
+        const totalEmployee = employeeData.length;
+        const totalStaff     = employeeData.filter(e => e.employment_type_id == "2" && e.active_status === "1").length;
+        const totalLecturer  = employeeData.filter(e => e.employment_type_id == "1" && e.active_status === "1").length;
+        const activeCount    = totalStaff + totalLecturer;
+        const resignCount    = employeeData.filter(e => e.active_status === "0").length;
+
+        const now = new Date();
+        const currentMonth = now.getMonth();
+        const currentYear = now.getFullYear();
+
+        // Fungsi bantu: validasi tanggal kerja
+        function isValidWorkDate(dateStr) {
+          if (!dateStr) return false;
+          const d = new Date(dateStr);
+          if (isNaN(d)) return false;
+
+          // Buang tanggal default/null seperti 1970 atau 0000
+          const year = d.getFullYear();
+          return year > 1970;
+        }
 
         // --- ringkasan posisi / unit kerja
         const positionSummary = {};
@@ -737,100 +907,44 @@
           });
 
         if (filteredPromotion.length > 0) {
-          eligiblePromotionHtml = '<ol class="list-group list-group-numbered mb-0 pt-2">' +
-            filteredPromotion.map(e => {
-              const itemClass = e.isOverdue
-                ? 'list-group-item border border-danger bg-danger-subtle px-2 py-2 mb-2 rounded'
-                : 'list-group-item border-0 px-0 py-2';
-              const nameClass = e.isOverdue || e.isNearDue ? 'fw-bold text-danger' : 'fw-semibold';
-              const marker = e.isOverdue ? '!! ' : (e.isNearDue ? '★ ' : '');
-              const urgencyLabel = e.isOverdue
-                ? `<div><small class="fw-bold text-danger">{{ lang('OVERDUE - Immediate action required') }}</small></div>`
-                : `<div><small class="fw-bold text-warning">{{ lang('Due soon') }} (${e.dueInDays} {{ lang('days left') }})</small></div>`;
+            eligiblePromotionHtml = '<ol class="list-group list-group-numbered mb-0 pt-2">' +
+              filteredPromotion.map(e => {
+                const itemClass = e.isOverdue
+                  ? 'list-group-item border border-danger bg-danger-subtle px-2 py-2 mb-2 rounded'
+                  : 'list-group-item border-0 px-0 py-2';
+                const nameClass = e.isOverdue || e.isNearDue ? 'fw-bold text-danger' : 'fw-semibold';
+                const marker = e.isOverdue ? '!! ' : (e.isNearDue ? '★ ' : '');
+                const urgencyLabel = e.isOverdue
+                  ? `<div><small class="fw-bold text-danger">{{ lang('OVERDUE - Immediate action required') }}</small></div>`
+                  : `<div><small class="fw-bold text-warning">{{ lang('Due soon') }} (${e.dueInDays} {{ lang('days left') }})</small></div>`;
 
-              return `
-                <li class="${itemClass}">
-                  <span class="${nameClass}">${marker}${e.fullname}
-                    @if(hasRole('EMA Admin'))
-                     - <a href="${baseUrl}/status-pegawai/kelola-status/detail-status-pegawai/${e.employeeidentitynumber}" target="_blank">
-                      {{ lang('View Details') }}
-                    </a>
-                    @endif
-                  </span>
-                  ${urgencyLabel}
-                  <div>
-                    <small class="${e.isOverdue || e.isNearDue ? 'fw-bold text-dark' : 'text-muted'}">
-                      {{ lang('Due date of promotion') }}
-                      ${e.promotionDate.toLocaleDateString('id-ID', {
-                        day: 'numeric',
-                        month: 'long',
-                        year: 'numeric'
-                      })}
-                    </small>
-                  </div>
-                </li>
-              `;
-            }).join('') +
-          '</ol>';
+                return `
+                  <li class="${itemClass}">
+                    <span class="${nameClass}">${marker}${e.fullname}
+                        - <a href="${baseUrl}/status-pegawai/kelola-status/detail-status-pegawai/${e.employeeidentitynumber}" target="_blank">{{ lang('View Details') }}</a>
+                    </span>
+                    ${urgencyLabel}
+                    <div>
+                      <small class="${e.isOverdue || e.isNearDue ? 'fw-bold text-dark' : 'text-muted'}">
+                        {{ lang('Due date of promotion') }}
+                        ${e.promotionDate.toLocaleDateString('id-ID', {
+                          day: 'numeric',
+                          month: 'long',
+                          year: 'numeric'
+                        })}
+                      </small>
+                    </div>
+                  </li>
+                `;
+              }).join('') +
+            '</ol>';
         } else {
           eligiblePromotionHtml = `<p class="text-muted mb-0">{{ lang('No urgent promotion actions right now') }}</p>`;
         }
 
-        //  top 5 pegawai on time bulan lalu
-        let topOnTimeHtml = '';
-        if (topOnTimeData.length > 0) {
-          topOnTimeHtml = topOnTimeData
-            .map((p, i) => `
-              <div class="d-flex justify-content-between align-items-center border-bottom py-1">
-                <div>
-                  <p class="fw-bold mb-0">${i + 1}. ${p.name} - ${p.position}</p>
-                  <small class="text-muted">${p.count} on-time attendances</small>
-                </div>
-              </div>
-            `)
-            .join('');
-        } else {
-          topOnTimeHtml = '<p class="text-muted mb-0">No on-time attendance data for last month.</p>';
-        }
-
-        // top 5 pegawai terlambat bulan lalu
-        let topLateCountHtml = '';
-        if (topLateData.length > 0) {
-          topLateCountHtml = topLateData
-            .map((p, i) => `
-              <div class="d-flex justify-content-between align-items-center border-bottom py-1">
-                <div>
-                  <p class="fw-bold mb-0">${i + 1}. ${p.name} - ${p.position}</p>
-                  <small class="text-muted">${p.count} late attendances</small>
-                </div>
-              </div>
-            `)
-            .join('');
-        } else {
-          topLateCountHtml = '<p class="text-muted mb-0">No late attendance data for last month.</p>';
-        }
-
-        // top 5 pegawai dengan jam kerja terbanyak bulan lalu
-        let topWorkingHoursHtml = '';
-        if (workingHoursData.length > 0) {
-          topWorkingHoursHtml = workingHoursData
-            .map((p, i) => `
-              <div class="d-flex justify-content-between align-items-center border-bottom py-1">
-                <div>
-                  <p class="fw-bold mb-0">${i + 1}. ${p.name} - ${p.position}</p>
-                  <small class="text-muted">${p.total_work_time_formatted}</small>
-                </div>
-              </div>
-            `)
-            .join('');
-        } else {
-          topWorkingHoursHtml = '<p class="text-muted mb-0">No working hours data for last month.</p>';
-        }
-
-        // --- render HTML summary lebih dulu (agar canvas-nya ada)
-        summaryBody.html(`
-          ${isAdmin ? `
-          <div class="row">
+        // --- render HTML
+        overviewBody.html(`
+          <div class="row mb-3">
             <div class="col-md-3 col-sm-6 mb-3">
               <div class="card shadow-sm border-0">
                 <div class="card-body text-center">
@@ -864,19 +978,30 @@
               </div>
             </div>
           </div>
-          ` : ''}
           <div class="row">
             <div class="col-6 mb-3">
-              ${isAdmin ? `
-              <div class="card shadow-sm border-0 mb-3">
+              <div class="card shadow-sm border-0 h-100">
                 <div class="card-header" style="background-color: #004c68;">
-                  <h6 class="mb-0 fw-bold text-white">{{ lang('Employees Eligible for Promotion Rank') }}</h6>
+                  <h6 class="mb-0 fw-bold text-white">{{ lang('Employees Eligible for Promotion (Action Needed)') }}</h6>
                 </div>
-                <div class="card-body" style="max-height: 300px; overflow-y: auto;">
+                <div class="card-body" style="max-height: 400px; overflow-y: auto;">
                   ${eligiblePromotionHtml}
                 </div>
               </div>
-              ` : ''}
+            </div>
+            <div class="col-6 mb-3">
+              <div class="card shadow-sm border-0 h-100">
+                <div class="card-header" style="background-color: #004c68;">
+                  <h6 class="mb-0 fw-bold text-white">{{ lang('Employees Eligible for Increase Periodic Salary (Action Needed)') }}</h6>
+                </div>
+                <div class="card-body" style="max-height: 400px; overflow-y: auto;">
+                  
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-6 mb-3">
               <div class="card shadow-sm border-0 mb-3">
                 <div class="card-header">
                   <h6 class="mb-0 fw-bold">{{ lang('Employee Distribution by Position') }}</h6>
@@ -885,86 +1010,14 @@
                   <canvas id="unitPieChart" style="max-height: 500px; width: 100%;"></canvas>
                 </div>
               </div>
-              <div class="card shadow-sm border-0 mb-3">
+            </div>
+            <div class="col-6 mb-3">
+               <div class="card shadow-sm border-0 mb-3">
                 <div class="card-header">
                   <h6 class="mb-0 fw-bold">{{ lang('Employee Status Distribution') }}</h6>
                 </div>
                 <div class="card-body">
                   <canvas id="statusPieChart" style="max-height: 500px; width: 100%;"></canvas>
-                </div>
-              </div>
-            </div>
-            <div class="col-6">
-              <div class="row">
-                <div class="col-md-12 mb-3">
-                  <div class="card shadow-sm border-0 h-100">
-                    <div class="card-header" style="background-color: #004c68;">
-                      <h6 class="mb-0 fw-bold text-white">{{ lang('New Employees This Month') }} (${now.toLocaleString('default', { month: 'long' })} ${currentYear})</h6>
-                    </div>
-                    <div class="card-body">
-                      ${newList}
-                    </div>
-                  </div>
-                </div>
-                <div class="col-12 mb-3">
-                  <div class="card shadow-sm border-0 h-100">
-                    <div class="card-header" style="background-color: #004c68;">
-                      <h6 class="mb-0 fw-bold text-white">{{ lang('Top 5 Most Punctual Employees Today') }}</h6>
-                    </div>
-                    <div class="card-body">
-                      ${topAttendanceHtml}
-                    </div>
-                  </div>
-                </div>
-                <div class="col-12 mb-3">
-                  <div class="card shadow-sm border-0 h-100">
-                    <div class="card-header" style="background-color: #004c68;">
-                      <h6 class="mb-0 fw-bold text-white">{{ lang('Top 5 Most Late Employees Today') }}</h6>
-                    </div>
-                    <div class="card-body">
-                      ${topLateHtml}
-                    </div>
-                  </div>
-                </div>
-                <div class="col-12 mb-3">
-                  <div class="card shadow-sm border-0 h-100">
-                    <div class="card-header" style="background-color: #004c68;">
-                      <h6 class="mb-0 fw-bold text-white">{{ lang('Top 5 Employees Most On-Time Last Month') }}</h6>
-                    </div>
-                    <div class="card-body">
-                      ${topOnTimeHtml}
-                    </div>
-                  </div>
-                </div>
-                <div class="col-12 mb-3">
-                  <div class="card shadow-sm border-0 h-100">
-                    <div class="card-header" style="background-color: #004c68;">
-                      <h6 class="mb-0 fw-bold text-white">{{ lang('Top 5 Employees Most Frequently Late Last Month') }}</h6>
-                    </div>
-                    <div class="card-body">
-                      ${topLateCountHtml}
-                    </div>
-                  </div>
-                </div>
-                <div class="col-md-12 mb-3">
-                  <div class="card shadow-sm border-0 h-100">
-                    <div class="card-header" style="background-color: #004c68;">
-                      <h6 class="mb-0 fw-bold text-white">{{ lang('Top 5 Working Hours Employees Last Month') }}</h6>
-                    </div>
-                    <div class="card-body">
-                      ${topWorkingHoursHtml}
-                    </div>
-                  </div>
-                </div>
-                <div class="col-12 mb-3">
-                  <div class="card shadow-sm border-0 h-100">
-                    <div class="card-header" style="background-color: #004c68;">
-                      <h6 class="mb-0 fw-bold text-white">{{ lang('Top 5 Daily Report Contributors Last Month') }}</h6>
-                    </div>
-                    <div class="card-body">
-                      ${topActiveHtml}
-                    </div>
-                  </div>
                 </div>
               </div>
             </div>
@@ -1124,16 +1177,13 @@
         });
 
         hideLoading();
-        summaryLoaded = true;
-      })
-      .catch(err => {
+        overviewLoaded = true;
+      }).catch(err => {
         hideLoading();
-        console.error(err);
-        summaryBody.html('<div class="alert alert-danger">Failed to load summary data.</div>');
-      });
+        console.error('Error loading overview data:', err);
+        overviewBody.html('<p class="text-danger">Failed to load overview data</p>');
+      })
     }
-
-
 
     // tombol apply filter
     $('#applyFilter').on('click', function () {
@@ -1209,6 +1259,9 @@
     </li>
     @if (hasRole('EMA Admin'))
       <li class="nav-item m-1">
+        <button type="button" class="btn btn-tab btn-dark-primary {{ request('tab') == 'overview' ? 'active' : '' }}" data-tab="overview" role="tab" data-bs-toggle="tab" data-bs-target="#overview" aria-controls="overview" aria-selected="false">{{ lang('Workforce Overview') }}</button>
+      </li>
+      <li class="nav-item m-1">
         <button type="button" class="btn btn-tab btn-dark-primary {{ request('tab') == 'attendance' ? 'active' : '' }}" data-tab="attendance" role="tab" data-bs-toggle="tab" data-bs-target="#attendance" aria-controls="attendance" aria-selected="false">{{ lang('Attendance') }}</button>
       </li>
     @endif
@@ -1224,6 +1277,15 @@
       <div class="card">
         <div class="card-header">
           <h5 class="card-title mb-0">{{ lang('Summary') }}</h5>
+        </div>
+        <div class="card-body">
+        </div>
+      </div>
+    </div>
+    <div class="tab-pane fade {{ request('tab') == 'overview' ? 'show active' : '' }}" id="overview" role="tabpanel">
+      <div class="card">
+        <div class="card-header">
+          <h5 class="card-title mb-0">{{ lang('Workforce Overview') }}</h5>
         </div>
         <div class="card-body">
         </div>
