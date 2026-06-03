@@ -721,15 +721,6 @@
         // --- render HTML summary lebih dulu (agar canvas-nya ada)
         summaryBody.html(`
           <div class="row">
-            <div class="col-md-12 mb-3">
-              <div class="card shadow-sm border-0 h-100">
-                <div class="card-header" style="background-color: #004c68;">
-                  <h6 class="mb-0 fw-bold text-white">{{ lang('Announcements') }}</h6>
-                </div>
-                <div class="card-body">
-                  <p class="text-muted">{{ lang('No announcements at the moment.') }}</p>
-                </div>
-              </div>
             </div>
             <div class="col-md-12 mb-3">
               <div class="card shadow-sm border-0 h-100">
