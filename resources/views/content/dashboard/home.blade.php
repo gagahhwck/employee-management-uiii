@@ -761,7 +761,7 @@
                 <div class="card-header" style="background-color: #004c68;">
                   <h6 class="mb-0 fw-bold text-white">{{ lang('Employees Most On-Time Last Month') }}</h6>
                 </div>
-                <div class="card-body">
+                <div class="card-body" style="max-height: 400px; overflow-y: auto;">
                   ${topOnTimeHtml}
                 </div>
               </div>
@@ -771,7 +771,7 @@
                 <div class="card-header" style="background-color: #004c68;">
                   <h6 class="mb-0 fw-bold text-white">{{ lang('Employees Most Frequently Late Last Month') }}</h6>
                 </div>
-                <div class="card-body">
+                <div class="card-body" style="max-height: 400px; overflow-y: auto;">
                   ${topLateCountHtml}
                 </div>
               </div>
@@ -822,18 +822,24 @@
       const statusUrl = "{{ config('api.ema') }}" + '/b26a98ce2dcf27a19d94ffc201d1b328/0/0/1';
       const statusHistoryUrl = "{{ config('api.ema') }}" + '/d07209edfe3cc7eff70dee0985469658/0/0/1';
       const eligiblePromotionUrl = "{{ config('api.ema') }}" + '/af242c955b79a62d78df57ea84168e42/0/0/1';
+      const eligiblePeriodicSalaryUrl = "{{ config('api.payroll') }}" + '/setting-gaji-will-expired?include=user.mapping_employee_user.employee.position_history.position,pendapatan';
 
       Promise.all([
         $.getJSON(employeeUrl),
         $.getJSON(positionUrl),
         $.getJSON(statusUrl),
         $.getJSON(statusHistoryUrl),
-        $.getJSON(eligiblePromotionUrl)
+        $.getJSON(eligiblePromotionUrl),
+        $.getJSON(eligiblePeriodicSalaryUrl)
       ])
-      .then(([employees, positionHistory, statusData, statusHistoryData, eligiblePromotionData]) => {
+      .then(([employees, positionHistory, statusData, statusHistoryData, eligiblePromotionData, eligiblePeriodicSalaryData]) => {
         const employeeData = employees.Data || [];
         const positionData = positionHistory.data || [];
         const eligiblePromotionList = eligiblePromotionData.data || [];
+        const eligiblePeriodicSalaryList = eligiblePeriodicSalaryData.data || [];
+
+        console.log(eligiblePeriodicSalaryList);
+        
 
         // employee status summary
         const totalEmployee = employeeData.length;
@@ -900,14 +906,10 @@
         if (filteredPromotion.length > 0) {
             eligiblePromotionHtml = '<ol class="list-group list-group-numbered mb-0 pt-2">' +
               filteredPromotion.map(e => {
-                const itemClass = e.isOverdue
-                  ? 'list-group-item border border-danger bg-danger-subtle px-2 py-2 mb-2 rounded'
-                  : 'list-group-item border-0 px-0 py-2';
+                const itemClass = e.isOverdue ? 'list-group-item border border-danger bg-danger-subtle px-2 py-2 mb-2 rounded' : 'list-group-item border-0 px-0 py-2';
                 const nameClass = e.isOverdue || e.isNearDue ? 'fw-bold text-danger' : 'fw-semibold';
                 const marker = e.isOverdue ? '!! ' : (e.isNearDue ? '★ ' : '');
-                const urgencyLabel = e.isOverdue
-                  ? `<div><small class="fw-bold text-danger">{{ lang('OVERDUE - Immediate action required') }}</small></div>`
-                  : `<div><small class="fw-bold text-warning">{{ lang('Due soon') }} (${e.dueInDays} {{ lang('days left') }})</small></div>`;
+                const urgencyLabel = e.isOverdue ? `<div><small class="fw-bold text-danger">{{ lang('OVERDUE - Immediate action required') }}</small></div>` : `<div><small class="fw-bold text-warning">{{ lang('Due soon') }} (${e.dueInDays} {{ lang('days left') }})</small></div>`;
 
                 return `
                   <li class="${itemClass}">
@@ -931,6 +933,52 @@
             '</ol>';
         } else {
           eligiblePromotionHtml = `<p class="text-muted mb-0">{{ lang('No urgent promotion actions right now') }}</p>`;
+        }
+
+        // --- pegawai eligible kenaikan gaji periodik: utamakan yang butuh aksi
+        let eligiblePeriodicSalaryHtml = '';
+        if (eligiblePeriodicSalaryList.length > 0) {
+          eligiblePeriodicSalaryHtml = '<ol class="list-group list-group-numbered mb-0 pt-2">' +
+            eligiblePeriodicSalaryList.map(e => {
+              // jika tanggal_berlaku_sk_gaji sudah melebihi tempo hari ini, tandai sebagai urgent kuning, jika mendekati tempo (misal 30 hari lagi) tandai sebagai urgent merah
+              const today = new Date();
+              const effectiveDateOnly = e.tanggal_berlaku_sk_gaji ? e.tanggal_berlaku_sk_gaji.split(' ')[0] : null;
+              const effectiveDate = effectiveDateOnly ? new Date(effectiveDateOnly + 'T00:00:00') : null;
+              const isValidDate = effectiveDate && !isNaN(effectiveDate.getTime());
+              const timeDiff = isValidDate ? effectiveDate.getTime() - today.getTime() : null;
+              const isOverdue = timeDiff !== null && timeDiff < 0;
+              const isNearDue = timeDiff !== null && timeDiff >= 0 && timeDiff <= NEAR_DUE_DAYS * DAY_IN_MS;
+              const isUrgent = isOverdue || isNearDue;
+              const itemClass = isOverdue ? 'list-group-item border border-danger bg-danger-subtle px-2 py-2 mb-2 rounded' :
+                                isNearDue ? 'list-group-item border border-warning bg-warning-subtle px-2 py-2 mb-2 rounded' :
+                                'list-group-item border-0 px-0 py-2';
+
+              return `
+                <li class="${itemClass}">
+                    <span class="${isUrgent ? 'fw-bold' : 'fw-semibold'} ${isOverdue ? 'text-danger' : isNearDue ? 'text-warning' : ''}">
+                        ${isOverdue ? '!! ' : isNearDue ? '★ ' : ''}${e.user.mapping_employee_user?.employee?.fullname || 'Unknown Employee'}
+                        - ${isOverdue ? `<button type="button" id="edit-periodic" data-user_id="${e.user_id}" class="btn btn-sm btn-warning">{{ lang('Required Action') }}</button>` : ``}
+                    </span>
+                    ${isOverdue ? `<div><small class="fw-bold text-danger">{{ lang('OVERDUE - Immediate action required') }}</small></div>` :
+                      isNearDue ? `<div><small class="fw-bold text-warning">{{ lang('Due soon') }} (${Math.ceil(timeDiff / DAY_IN_MS)} {{ lang('days left') }})</small></div>` : ''}
+                    <div>
+                      <small class="${isOverdue || isNearDue ? 'fw-bold text-dark' : 'text-muted'}">
+                        {{ lang('Due date of periodic increase') }}
+                        ${isValidDate ? (
+                          // format day and month in Indonesian, but show year as effectiveDate year + 2
+                          (() => {
+                            const dm = effectiveDate.toLocaleDateString('id-ID', { day: 'numeric', month: 'long' });
+                            const yearPlusTwo = effectiveDate.getFullYear() + 2;
+                            return `${dm} ${yearPlusTwo}`;
+                          })()
+                        ) : '{{ lang("No valid effective date") }}'}
+                      </small>
+                    </div>
+                  </li>
+              `;
+            }).join('') + '</ol>';
+        } else {
+          eligiblePeriodicSalaryHtml = `<p class="text-muted mb-0">{{ lang('No urgent periodic salary increase actions right now') }}</p>`;
         }
 
         // --- render HTML
@@ -986,7 +1034,7 @@
                   <h6 class="mb-0 fw-bold text-white">{{ lang('Employees Eligible for Increase Periodic Salary (Action Needed)') }}</h6>
                 </div>
                 <div class="card-body" style="max-height: 400px; overflow-y: auto;">
-                  
+                  ${eligiblePeriodicSalaryHtml}
                 </div>
               </div>
             </div>
@@ -1024,6 +1072,28 @@
           const s = Math.floor(Math.random() * 30) + 70;
           const l = Math.floor(Math.random() * 20) + 40;
           return `hsl(${h}, ${s}%, ${l}%)`;
+        });
+
+        $(document).on('click', '#edit-periodic', function() {
+          const userId = $(this).data('user_id');
+          showLoading();
+          $.ajax({
+            url: "{{ config('api.payroll') }}" + `/setting-gaji/${userId}?include=user.mapping_employee_user.employee`,
+            method: 'GET',
+            success: function(response){
+              hideLoading();
+              const data = response.data[0];
+              $('#settingGajiId').val(data.id);
+              $('#employee_name').val(data.user.mapping_employee_user.employee.fullname);
+              $('#userId').val(data.user_id);
+              $('#expiredPeriodicModal').modal('show');
+              
+            },
+            error: function(response){
+              console.error(response);
+              toastr.error('Failed to fetch periodic salary details. Please try again later.');
+            }
+          })
         });
 
 
@@ -1231,6 +1301,72 @@
         }))
       }));
     });
+
+    $('#form-basic-salary').submit(function(e){
+      e.preventDefault();
+      const form = $(this);
+      const formData = new FormData();
+      formData.append('id', $('#settingGajiId').val());
+      formData.append('user_id', $('#userId').val());
+      formData.append('tanggal_berlaku_sk_gaji', $('#expiredDate').val());
+      if ($('#skGaji')[0].files.length > 0){
+        formData.append('sk_gaji', ($("#skGaji")[0].files[0]));
+      }
+      loading();
+      $.ajax({
+        url: "{{ config('api.payroll') }}" + '/setting-gaji',
+        type: 'POST',
+        data: formData,
+        contentType: false,
+        processData: false,
+        success: function(response){
+          Swal.close();
+          Swal.fire({
+            position: "center",
+            icon: "success",
+            title: response.message,
+            showConfirmButton: false,
+            timer: 1500,
+          });
+          $('#expiredPeriodicModal').modal('hide');
+          location.reload();
+        },
+        error: function(res){
+          Swal.close();
+          if (JSON.parse(res.responseText).message == 'data not configured') {
+            Swal.fire({
+              position: "center",
+              icon: "error",
+              title: "Some Data not configured properly",
+              text: "Please check period employee or inpassing data",
+              showConfirmButton: true,
+              confirmButtonText: "OK",
+            });
+          }
+          $.each((JSON.parse(res.responseText).errors), function(i, e) {
+            toastr.error(e);
+            if (!$(form).find("[name='" + i + "']").hasClass('is-invalid')) {
+              $(form).find("[name='" + i + "']").addClass('is-invalid');
+              $(form).find("[name='" + i + "']").siblings('.invalid-feedback').html(e);
+              if ($(form).find("[name='" + i + "']").is(':radio')) {
+                  $(form).find("[name='" + i + "']").parent().parent()
+                      .siblings(
+                          '.invalid-feedback').html(e);
+              }
+              if ($(form).find("[name='" + i + "']").is(':checkbox')) {
+                  $(form).find("[name='" + i + "']").parent().parent()
+                      .siblings(
+                          '.invalid-feedback').html(e);
+              }
+              if (focus) {
+                  $(form).find("[name='" + i + "']").focus();
+                  focus = false;
+              }
+            }
+          });
+        }
+      })
+    })
   });
 </script>
 @endsection
@@ -1384,16 +1520,40 @@
   </div>
 </div>
 
-<div class="modal fade" id="detailActivity" tabindex="-1" aria-hidden="true">
+<div class="modal fade" id="expiredPeriodicModal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered" role="document">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title">{{ lang('Activity Details') }}</h5>
+        <h5 class="modal-title">{{ lang('Update Salary Increment') }}</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
-      <div class="modal-body">
-        <div id="activity-details-content"></div>
-      </div>
+      <form id="form-basic-salary" method="POST" enctype="multipart/form-data">
+        @csrf
+        <div class="modal-body">
+          <input type="hidden" name="id" id="settingGajiId">
+          <div class="mb-2">
+            <label class="form-label"></label>{{ lang('Employees') }}</label>
+            <input type="text" class="form-control" id="employee_name" readonly>
+            <input type="hidden" name="user_id" id="userId">
+          </div>
+          <div class="mb-2">
+            <label class="form-label"></label>{{ lang('Document') }}</label>
+            <div class="input-group">
+              <input class="form-control" type="file" name="sk_gaji" id="skGaji" accept="application/pdf">
+              <button class="btn btn-sm btn-primary d-none" id="previewDocument" type="button" data-fancybox><i class="fa-solid fa-file-contract"></i></button>
+            </div>
+            <span class="invalid-feedback"></span>
+          </div>
+          <div class="mb-2">
+            <label class="form-label"></label>{{ lang('Expired Date') }} <span class="text-danger">*</span></label>
+            <input type="date" class="form-control" name="tanggal_berlaku_sk_gaji" id="expiredDate">
+            <span class="invalid-feedback"></span>
+          </div>
+        </div>
+        <div class="modal-footer text-end">
+          <button class="btn btn-sm btn-warning" type="submit">{{ lang('Update') }}</button>
+        </div>
+      </form>
     </div>
   </div>
 </div>
