@@ -543,6 +543,7 @@
         const topLateData = topLate.data || [];
         const workingHoursData = workingHours.data || [];
 
+
         // --- top 5 pegawai berdasarkan jumlah laporan (sudah diproses dari backend)
         const topFivePerformance = performanceRecords.map(item => ({
           id: item.id,
@@ -671,14 +672,22 @@
         let topOnTimeHtml = '';
         if (topOnTimeData.length > 0) {
           topOnTimeHtml = topOnTimeData
-            .map((p, i) => `
+            .map((p, i) => {
+              const initials = (p.name.match(/\b\w/g) || []).join('').toUpperCase().slice(0,2);
+              return `
               <div class="d-flex justify-content-between align-items-center border-bottom py-1">
-                <div>
-                  <p class="fw-bold mb-0">${i + 1}. ${p.name} - ${p.position}</p>
-                  <small class="text-muted">${p.count} {{ lang('On-Time Attendances') }}</small>
+                <div class="d-flex align-items-center">
+                  <div class="me-2">
+                    ${p.avatar ? `<img src="${storage_url(p.avatar)}" alt="${p.name}" class="rounded-circle" style="width:36px; height:36px; object-fit:cover;">` : `<span class="avatar-initial rounded-circle bg-label-primary" style="width:36px; height:36px; display:inline-flex; align-items:center; justify-content:center; font-size:.85rem;">${initials}</span>`}
+                  </div>
+                  <div>
+                    <p class="fw-bold mb-0">${p.name} - ${p.position}</p>
+                    <small class="text-muted">${p.count}/${p.working_days} {{ lang('Working Days') }} - ${p.percentage}%</small>
+                  </div>
                 </div>
               </div>
-            `)
+            `;
+            })
             .join('');
         } else {
           topOnTimeHtml = '<p class="text-muted mb-0">{{ lang("No on-time attendance data for last month.") }}</p>';
@@ -688,31 +697,49 @@
         let topLateCountHtml = '';
         if (topLateData.length > 0) {
           topLateCountHtml = topLateData
-            .map((p, i) => `
-              <div class="d-flex justify-content-between align-items-center border-bottom py-1">
+            .map((p, i) => {
+              const initials = (p.name.match(/\b\w/g) || []).join('').toUpperCase().slice(0,2);
+              return `
+              <div class="d-flex align-items-center border-bottom py-1">
+                <div class="me-2">
+                  ${p.avatar ? `<img src="${storage_url(p.avatar)}" alt="${p.name}" class="rounded-circle" style="width:36px; height:36px; object-fit:cover;">` : `<span class="avatar-initial rounded-circle bg-label-primary" style="width:36px; height:36px; display:inline-flex; align-items:center; justify-content:center; font-size:.85rem;">${initials}</span>`}
+                </div>
                 <div>
-                  <p class="fw-bold mb-0">${i + 1}. ${p.name} - ${p.position}</p>
-                  <small class="text-muted">${p.count} {{ lang('Late Attendances') }}</small>
+                  <p class="fw-bold mb-0">${p.name} - ${p.position}</p>
+                  <small class="text-muted">${p.count}/${p.working_days} {{ lang('Working Days') }} - ${p.percentage}%</small>
                 </div>
               </div>
-            `)
+            `;
+            })
             .join('');
         } else {
           topLateCountHtml = '<p class="text-muted mb-0">{{ lang("No late attendance data for last month.") }}</p>';
         }
 
+        console.log(topOnTime, topLateData);
+        
+
         // top 5 pegawai dengan jam kerja terbanyak bulan lalu
         let topWorkingHoursHtml = '';
         if (workingHoursData.length > 0) {
           topWorkingHoursHtml = workingHoursData
-            .map((p, i) => `
-              <div class="d-flex justify-content-between align-items-center border-bottom py-1">
+            .map((p, i) => {
+              const initials = (p.name.match(/\b\w/g) || []).join('').toUpperCase().slice(0,2);
+              return `
+              <div class="d-flex align-items-center border-bottom py-1">
+                <div class="me-2">
+                  <span>${i + 1}</span>
+                </div>
+                <div class="me-2">
+                    ${p.avatar ? `<img src="${storage_url(p.avatar)}" alt="${p.name}" class="rounded-circle" style="width:36px; height:36px; object-fit:cover;">` : `<span class="avatar-initial rounded-circle bg-label-primary" style="width:36px; height:36px; display:inline-flex; align-items:center; justify-content:center; font-size:.85rem;">${initials}</span>`}
+                </div>
                 <div>
-                  <p class="fw-bold mb-0">${i + 1}. ${p.name} - ${p.position}</p>
+                  <p class="fw-bold mb-0">${p.name} - ${p.position}</p>
                   <small class="text-muted">${p.total_work_time_formatted}</small>
                 </div>
               </div>
-            `)
+            `;
+            })
             .join('');
         } else {
           topWorkingHoursHtml = '<p class="text-muted mb-0">{{ lang("No working hours data for last month.") }}</p>';
@@ -759,7 +786,7 @@
             <div class="col-md-6 mb-3">
               <div class="card shadow-sm border-0 h-100">
                 <div class="card-header" style="background-color: #004c68;">
-                  <h6 class="mb-0 fw-bold text-white">{{ lang('Employees Most On-Time Last Month') }}</h6>
+                  <h6 class="mb-0 fw-bold text-white">{{ lang('Employees Most On-Time Last Month') }} (${topOnTime.working_days} {{ lang('Working Days') }})</h6>
                 </div>
                 <div class="card-body" style="max-height: 400px; overflow-y: auto;">
                   ${topOnTimeHtml}
@@ -769,7 +796,7 @@
             <div class="col-md-6 mb-3">
               <div class="card shadow-sm border-0 h-100">
                 <div class="card-header" style="background-color: #004c68;">
-                  <h6 class="mb-0 fw-bold text-white">{{ lang('Employees Most Frequently Late Last Month') }}</h6>
+                  <h6 class="mb-0 fw-bold text-white">{{ lang('Employees Most Frequently Late Last Month') }} (${topLate.working_days} {{ lang('Working Days') }})</h6>
                 </div>
                 <div class="card-body" style="max-height: 400px; overflow-y: auto;">
                   ${topLateCountHtml}
