@@ -865,8 +865,8 @@
         const eligiblePromotionList = eligiblePromotionData.data || [];
         const eligiblePeriodicSalaryList = eligiblePeriodicSalaryData.data || [];
 
+        console.log(eligiblePromotionList);
         console.log(eligiblePeriodicSalaryList);
-        
 
         // employee status summary
         const totalEmployee = employeeData.length;
@@ -1048,7 +1048,7 @@
             <div class="col-6 mb-3">
               <div class="card shadow-sm border-0 h-100">
                 <div class="card-header" style="background-color: #004c68;">
-                  <h6 class="mb-0 fw-bold text-white">{{ lang('Employees Eligible for Promotion (Action Needed)') }}</h6>
+                  <h6 class="mb-0 fw-bold text-white">{{ lang('Employees Eligible for Promotion') }}</h6>
                 </div>
                 <div class="card-body" style="max-height: 400px; overflow-y: auto;">
                   ${eligiblePromotionHtml}
@@ -1058,7 +1058,7 @@
             <div class="col-6 mb-3">
               <div class="card shadow-sm border-0 h-100">
                 <div class="card-header" style="background-color: #004c68;">
-                  <h6 class="mb-0 fw-bold text-white">{{ lang('Employees Eligible for Increase Periodic Salary (Action Needed)') }}</h6>
+                  <h6 class="mb-0 fw-bold text-white">{{ lang('Employees Eligible for Increase Periodic Salary') }}</h6>
                 </div>
                 <div class="card-body" style="max-height: 400px; overflow-y: auto;">
                   ${eligiblePeriodicSalaryHtml}

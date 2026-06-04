@@ -467,8 +467,8 @@
     "WOP Type updated successfully": "Jenis RHK berhasil diperbarui",
     "Failed to update WOP Type": "Gagal memperbarui Jenis RHK",
     "List of Employee Performance Targets": "Daftar Target Kinerja Pegawai",
-    "Employees Eligible for Promotion (Action Needed)": "Pegawai yang Memenuhi Syarat untuk Promosi (Tindakan Diperlukan)",
-    "Employees Eligible for Increase Periodic Salary (Action Needed)": "Pegawai yang Memenuhi Syarat untuk Kenaikan Gaji Berkala (Tindakan Diperlukan)",
+    "Employees Eligible for Promotion": "Pegawai yang Memenuhi Syarat untuk Promosi",
+    "Employees Eligible for Increase Periodic Salary": "Pegawai yang Memenuhi Syarat untuk Kenaikan Gaji Berkala",
     "Employees Most On-Time Last Month": "Pegawai paling Tepat Waktu Bulan Lalu",
     "Employees Most Frequently Late Last Month": "Pegawai paling Sering Terlambat Bulan Lalu",
     "No on-time attendance data for last month.": "Tidak ada data kehadiran tepat waktu untuk bulan lalu.",
@@ -482,5 +482,6 @@
     "No announcements at the moment.": "Tidak ada pengumuman saat ini.",
     "No urgent periodic salary increase actions right now.": "Tidak ada tindakan kenaikan gaji berkala yang mendesak saat ini.",
     "Update Salary Increment": "Perbarui Kenaikan Gaji Berkala",
-    "Working Days": "Hari Kerja"
+    "Working Days": "Hari Kerja",
+    "Action Needed": "Tindakan Diperlukan"
 }
