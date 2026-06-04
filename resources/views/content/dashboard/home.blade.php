@@ -682,7 +682,6 @@
                   </div>
                   <div>
                     <p class="fw-bold mb-0">${p.name}</p>
-                    <p class="text-muted mb-1">${p.position}</p>
                     <small class="text-muted">${p.count} {{ lang('Working Days') }}</small>
                   </div>
                 </div>
@@ -707,7 +706,6 @@
                 </div>
                 <div>
                   <p class="fw-bold mb-0">${p.name}</p>
-                  <p class="text-muted mb-1">${p.position}</p>
                   <small class="text-muted">${p.count} {{ lang('Working Days') }}</small>
                 </div>
               </div>
