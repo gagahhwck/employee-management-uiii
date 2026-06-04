@@ -682,7 +682,7 @@
                   </div>
                   <div>
                     <p class="fw-bold mb-0">${p.name} - ${p.position}</p>
-                    <small class="text-muted">${p.count}/${p.working_days} {{ lang('Working Days') }} - ${p.percentage}%</small>
+                    <small class="text-muted">${p.count}/${p.working_days} {{ lang('Working Days') }}</small>
                   </div>
                 </div>
               </div>
@@ -706,7 +706,7 @@
                 </div>
                 <div>
                   <p class="fw-bold mb-0">${p.name} - ${p.position}</p>
-                  <small class="text-muted">${p.count}/${p.working_days} {{ lang('Working Days') }} - ${p.percentage}%</small>
+                  <small class="text-muted">${p.count}/${p.working_days} {{ lang('Working Days') }}</small>
                 </div>
               </div>
             `;
@@ -786,7 +786,7 @@
             <div class="col-md-6 mb-3">
               <div class="card shadow-sm border-0 h-100">
                 <div class="card-header" style="background-color: #004c68;">
-                  <h6 class="mb-0 fw-bold text-white">{{ lang('Employees Most On-Time Last Month') }} (${topOnTime.working_days} {{ lang('Working Days') }})</h6>
+                  <h6 class="mb-0 fw-bold text-white">{{ lang('Employees Most On-Time Last Month') }}</h6>
                 </div>
                 <div class="card-body" style="max-height: 400px; overflow-y: auto;">
                   ${topOnTimeHtml}
@@ -796,7 +796,7 @@
             <div class="col-md-6 mb-3">
               <div class="card shadow-sm border-0 h-100">
                 <div class="card-header" style="background-color: #004c68;">
-                  <h6 class="mb-0 fw-bold text-white">{{ lang('Employees Most Frequently Late Last Month') }} (${topLate.working_days} {{ lang('Working Days') }})</h6>
+                  <h6 class="mb-0 fw-bold text-white">{{ lang('Employees Most Frequently Late Last Month') }}</h6>
                 </div>
                 <div class="card-body" style="max-height: 400px; overflow-y: auto;">
                   ${topLateCountHtml}
