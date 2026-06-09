@@ -681,7 +681,7 @@
                     ${p.avatar ? `<img src="${storage_url(p.avatar)}" alt="${p.name}" class="rounded-circle" style="width:36px; height:36px; object-fit:cover;">` : `<span class="avatar-initial rounded-circle bg-label-primary" style="width:36px; height:36px; display:inline-flex; align-items:center; justify-content:center; font-size:.85rem;">${initials}</span>`}
                   </div>
                   <div>
-                    <p class="fw-bold mb-0">${p.name}</p>
+                    <p class="fw-bold mb-0">${p.name} - ${p.position}</p>
                     <small class="text-muted">${p.count} {{ lang('Working Days') }}</small>
                   </div>
                 </div>
@@ -705,7 +705,7 @@
                   ${p.avatar ? `<img src="${storage_url(p.avatar)}" alt="${p.name}" class="rounded-circle" style="width:36px; height:36px; object-fit:cover;">` : `<span class="avatar-initial rounded-circle bg-label-primary" style="width:36px; height:36px; display:inline-flex; align-items:center; justify-content:center; font-size:.85rem;">${initials}</span>`}
                 </div>
                 <div>
-                  <p class="fw-bold mb-0">${p.name}</p>
+                  <p class="fw-bold mb-0">${p.name} - ${p.position}</p>
                   <small class="text-muted">${p.count} {{ lang('Working Days') }}</small>
                 </div>
               </div>
