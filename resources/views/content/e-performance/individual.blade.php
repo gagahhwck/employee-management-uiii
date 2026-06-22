@@ -41,6 +41,10 @@
 @section('page-script')
 <script>
   $(document).ready(function(){
+    const personalEmployee = @json($personal);
+    const supervisorEmployee = @json($supervisor);
+    console.log(personalEmployee);
+    
     function getQuarterEndDate(date) {
       const month = date.getMonth();
       const year = date.getFullYear();
@@ -71,6 +75,12 @@
     });
 
     $('#addPerformancePlan').on('click', function() {
+      $('.employeeNameInfo').text(personalEmployee.fullname);
+      $('.superVisorNameInfo').text(supervisorEmployee.fullname);
+      $('.employeeNrpInfo').text(personalEmployee.employment_status_history.employee_identify_number ?? `{{ lang('No NRP') }}`);
+      $('.employeePositionInfo').text(personalEmployee.position_structural_history?.position?.detail_name ?? personalEmployee.position_history?.position?.detail_name ?? `{{ lang('No Position') }}`);
+      $('.employeeWorkLocationInfo').text(personalEmployee.position_structural_history?.position?.work_location?.detail_name ?? personalEmployee.position_history?.position?.work_location?.detail_name ?? `{{ lang('No Work Location') }}`);
+      $('.employeeRankInfo').text(personalEmployee.employment_rank_function_history?.employment_rank?.group ?? `{{ lang('No Rank') }}`)
       $('.modal-title').text("{{ lang('Add Periode') }}");
       $('#EperformancePlanModal').modal('show');
     });
@@ -170,7 +180,7 @@
       <div>
         <a href="{{ route('performance-reports.e-performance.detail-plan') }}" class="btn btn-sm btn-primary me-md-3"><i class="fas fa-info-circle me-2"></i>{{ lang('Details') }}</a>
         <a href="{{ route('performance-reports.e-performance.matrix-role-result') }}" class="btn btn-sm btn-primary me-md-3"><i class="fas fa-chart-bar me-2"></i>{{ lang('Role-Outcome Matrix') }}</a>
-        @if (!empty($personal->position_history->position->position_children) || !empty($personal->position_structural_history->position_children))
+        @if (!empty($personal->position_history->position->position_children) || !empty($personal->position_structural_history->position->position_children))
           <a href="{{ route('performance-reports.e-performance.team-plan') }}" class="btn btn-sm btn-primary me-md-3"><i class="fas fa-users me-2"></i>{{ lang('Subordinate Performance Targets') }}</a>
         @endif
         <a href="{{ route('performance-reports.e-performance.assessments') }}" class="btn btn-sm btn-primary me-md-3"><i class="fas fa-star me-2"></i>{{ lang('Evaluation') }}</a>
@@ -211,6 +221,32 @@
         </div>
         <div class="modal-body">
           <div class="mb-3">
+            <div class="row">
+              <div class="col-md-6">
+                <label class="form-label">{{ lang('Employee Name') }}</label>
+                <p class="employeeNameInfo fs-6"></p>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">{{ lang('Supervisor Name') }}</label>
+                <p class="superVisorNameInfo fs-6"></p>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">NRP</label>
+                <p class="employeeNrpInfo fs-6"></p>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">{{ lang('Work Location') }}</label>
+                <p class="employeeWorkLocationInfo fs-6"></p>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">{{ lang('Rank') }}</label>
+                <p class="employeeRankInfo fs-6"></p>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">{{ lang('Position') }}</label>
+                <p class="employeePositionInfo fs-6"></p>
+              </div>
+            </div>
             <label class="form-label">{{ lang('Period Plan') }} <span class="text-danger">*</span></label>
             <div class="input-group input-daterange" id="bs-datepicker-daterange">
               <input type="text" id="dateRangePicker" placeholder="MM/DD/YYYY" class="form-control" />
