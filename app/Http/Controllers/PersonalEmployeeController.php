@@ -70,7 +70,7 @@ class PersonalEmployeeController extends Controller
     public function edit($id)
     {
       $data = json_decode(http_request('get', config('api.ema') . '/employees/'. $id, array_merge([
-        'include' => 'religion,gender,mapping_nationality.nationality,mapping_hobby.hobby,contacts.contact_type,addresses.address_type,addresses.city_region,education_histories.school,education_histories.education_categories,education_histories.education_program,id_card_doc.document,tax_card_doc.document,insurance_card_doc.document'
+        'include' => 'religion,gender,mapping_nationality.nationality,mapping_hobby.hobby,contacts.contact_type,addresses.address_type,addresses.city_region,education_histories.school,education_histories.education_categories,education_histories.education_program,id_card_doc.document,tax_card_doc.document,insurance_card_doc.document,employment_ins_card_doc.document'
       ])))->data;
       return view('content.personal-employee.edit', compact('data'));
     }
