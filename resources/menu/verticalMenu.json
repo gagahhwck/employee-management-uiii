@@ -147,7 +147,7 @@
         {
           "name": "Blast Slip",
           "slug": "tax.blast-slip",
-          "permission": "ema.admin-tax-blast-slip",
+          "permission": "ema.admin-blast-slip-tax",
           "url": "/kirim-slip-gaji"
         }
       ]
