@@ -72,6 +72,7 @@
 
     $('#bs-datepicker-daterange').datepicker({
       todayHighlight: true,
+      format: 'dd/mm/yyyy',
     });
 
     $('#addPerformancePlan').on('click', function() {
@@ -248,11 +249,35 @@
               </div>
             </div>
             <label class="form-label">{{ lang('Period Plan') }} <span class="text-danger">*</span></label>
-            <div class="input-group input-daterange" id="bs-datepicker-daterange">
-              <input type="text" id="dateRangePicker" placeholder="MM/DD/YYYY" class="form-control" />
+            {{-- <div class="input-group input-daterange" id="bs-datepicker-daterange">
+              <div class="d-flex justify-content-between">
+                <label class="form-label">{{ lang('Start Date') }}</label>
+                <label class="form-label">{{ lang('End Date') }}</label>
+              </div>
+              <input type="text" id="dateRangePicker" placeholder="DD/MM/YYYY" class="form-control" />
               <span class="input-group-text">to</span>
-              <input type="text" placeholder="MM/DD/YYYY" class="form-control" />
-            </div>
+              <input type="text" placeholder="DD/MM/YYYY" class="form-control" />
+            </div> --}}
+            <div class="input-group input-daterange row" id="bs-datepicker-daterange">
+              <div class="col-md-6">
+                  <label class="form-label">{{ lang('Start Date') }}</label>
+                  <div class="input-group">
+                      <span class="input-group-text">
+                          <i class="bx bx-calendar"></i>
+                      </span>
+                      <input type="text" id="dateRangePicker" placeholder="DD/MM/YYYY" class="form-control" />
+                  </div>
+              </div>
+              <div class="col-md-6">
+                  <label class="form-label">{{ lang('End Date') }}</label>
+                  <div class="input-group">
+                      <span class="input-group-text">
+                          <i class="bx bx-calendar"></i>
+                      </span>
+                      <input type="text" placeholder="DD/MM/YYYY" class="form-control" />
+                  </div>
+              </div>
+          </div>
             <div class="invalid-feedback"></div>
           </div>
           <div class="mb-3">
