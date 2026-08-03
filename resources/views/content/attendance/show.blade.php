@@ -103,7 +103,7 @@
                     @else
                     <td>
                         @php
-                            $presentDate = Carbon::parse($present->date)->startOfDay();
+                            $presentDate = \Carbon\Carbon::parse($present->date)->startOfDay();
                             $today = now()->startOfDay();
 
                             $canApply = $today->greaterThan($presentDate)
