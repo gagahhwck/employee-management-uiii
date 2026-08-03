@@ -90,21 +90,29 @@
               <tbody>
                 @forelse ($response->presents as $present)
                 <tr>
-                  <td>{{ date('d/m/Y', strtotime($present->date)) }}</td>
-                  <td>{{ $present->present_status->name }}</td>
-                  @if ($present->check_in)
-                      <td>{{ date('H:i:s', strtotime($present->check_in)) }}</td>
-                  @else
-                      <td>-</td>
-                  @endif
-                  @if($present->check_out)
-                      <td>{{ date('H:i:s', strtotime($present->check_out)) }}</td>
-                      <td>{{ $present->working_hours_frmtd }}</td>
-                  @else
-                      <td><a class="btn btn-maritime" href="{{ route('attendance.problem.create') . '?problemType=2&date=' . date('Y-m-d', strtotime($present->date)).'&reason=lupa%20checkout'}}" target="_blank">{{ lang('Checkout Request') }}</a></td>
-                      <td>-</td>
-                  @endif
-              </tr>
+                    <td>{{ date('d/m/Y', strtotime($present->date)) }}</td>
+                    <td>{{ $present->present_status->name }}</td>
+                    @if ($present->check_in)
+                        <td>{{ date('H:i:s', strtotime($present->check_in)) }}</td>
+                    @else
+                        <td>-</td>
+                    @endif
+                    @if($present->check_out)
+                        <td>{{ date('H:i:s', strtotime($present->check_out)) }}</td>
+                        <td>{{ $present->working_hours_frmtd }}</td>
+                    @else
+                    <td>
+                        @php
+                            $presentDate = \Carbon\Carbon::parse($present->date)->startOfDay();
+                            $today = now()->startOfDay();
+                        @endphp
+                        @if ($today->greaterThan($presentDate))
+                            <a class="btn btn-maritime" href="{{ route('attendance.problem.create') . '?problemType=2&date=' . date('Y-m-d', strtotime($present->date)).'&reason=lupa%20checkout'}}" target="_blank">{{ lang('Checkout Request') }}</a>
+                        @endif
+                    </td>
+                    @endif
+                    <td>-</td>
+                </tr>
                 @empty
                 <tr>
                     <td colspan="5" class="text-center">No data available</td>
