@@ -10,15 +10,84 @@
 @endsection
 
 @section('page-script')
-    <script>
+    {{-- <script>
         $('document').ready(function() {
+        });
+    </script> --}}
+    <script>
+        $(document).ready(function () {
+            const $problemType = $('#problemType');
+            const $missingType = $('#missing_type');
+
+            function resetTimeFields() {
+                $('#checkInContainer, #checkOutContainer, #missingTypeContainer')
+                    .addClass('d-none');
+
+                $('#check_in, #check_out, #missing_type')
+                    .prop('required', false)
+                    .prop('disabled', true);
+            }
+
+            function showCheckIn() {
+                $('#checkInContainer').removeClass('d-none');
+
+                $('#check_in')
+                    .prop('required', true)
+                    .prop('disabled', false);
+            }
+
+            function showCheckOut() {
+                $('#checkOutContainer').removeClass('d-none');
+
+                $('#check_out')
+                    .prop('required', true)
+                    .prop('disabled', false);
+            }
+
+            $problemType.on('change', function () {
+                const problem = $(this).val();
+
+                resetTimeFields();
+                $missingType.val('');
+
+                // Check In
+                if (problem === '1') {
+                    showCheckIn();
+                }
+
+                // Check Out
+                if (problem === '2') {
+                    showCheckOut();
+                }
+            });
+
+            $missingType.on('change', function () {
+                const missingType = $(this).val();
+
+                $('#checkInContainer, #checkOutContainer').addClass('d-none');
+
+                $('#check_in, #check_out')
+                    .prop('required', false)
+                    .prop('disabled', true);
+
+                if (missingType === 'checkin') {
+                    showCheckIn();
+                }
+
+                if (missingType === 'checkout') {
+                    showCheckOut();
+                }
+            });
+
+            resetTimeFields();
+
             passphrase_hide_unhide('#btn-passphrase-eye');
             $("#form-absents").on('submit', function(event) {
                 event.preventDefault();
                 const form = $(this);
                 const formData = new FormData();
-                formData.append('problem', 1);
-                formData.append('passphrase', $("#passphrase").val() ?? "");
+                formData.append('problem', $("#problemType").val());
+                formData.append('passphrase', $("#passphrase").val());
                 formData.append('notes', $("#notes").val() ?? "");
                 formData.append('date_start', $("#date_start").val() ?? "");
                 formData.append('check_in', $("#check_in").val() ?? "");
@@ -48,39 +117,60 @@
           <li class="breadcrumb-item active" aria-current="page">{{ lang('Create') }}</li>
       </ol>
     </nav>
-    <div class="mb-3 bg-warning rounded-3 p-3 text-white">
-      <h5 class="m-0">*{{ lang('Attention') }}!</h5>
-      <ul>
-        <li>{{ lang('Make sure you report this Attendance Problem when you want to check out, and attach proof of the error in the morning.') }}</li>
-        <li>{{ lang('This Attendance Problem report requires approval by leader') }}</li>
-      </ul>
-    </div>
     <div class="card">
         <div class="card-header">
             <h5 class="m-0 pt-1">{{ lang('Attendance Problem') . ' - ' . lang('Create') }}</h5>
         </div>
         <div class="card-body">
-            <form id="form-absents" action="{{ api_url('sipres', '/absents') }}" method="post">
+            <form id="form-absents" action="{{ api_url('sipres', '/absents') }}" method="post" enctype="multipart/form-data">
                 @csrf
-                <input type="hidden" name="problem" value="1">
                 <div class="mb-3">
-                    <label for="date_check_in">{{ lang('Date') }} - {{ lang('Check In') }}<span class="text-danger">*</span></label>
-                    <div class="input-group">
-                        <input type="date" name="date_start" id="date_start" class="form-control pr-3" value="{{ date('Y-m-d') }}">
-                        <span class="input-group-text rounded-0">-</span>
-                        <input type="time" name="check_in" id="check_in" class="form-control pr-3" value="{{ date('H:i') }}">
-                    </div>
+                    <label for="problemType">
+                        {{ lang('Problem Type') }}
+                        <span class="text-danger">*</span>
+                    </label>
+                    <select name="problem" id="problemType" class="form-control" required>
+                        <option value="">{{ lang('Select Problem Type') }}</option>
+                        <option value="1">{{ lang('Check In') }}</option>
+                        <option value="2">{{ lang('Check Out') }}</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label for="date_start">{{ lang('Date') }} <span class="text-danger">*</span></label>
+                    <input type="date" name="date_start" id="date_start" class="form-control" value="{{ date('Y-m-d') }}" required>
+                </div>
+                <div class="mb-3 d-none" id="checkInContainer">
+                    <label for="check_in">{{ lang('Check In') }}<span class="text-danger">*</span></label>
+                    <input type="time" name="check_in" id="check_in" class="form-control" value="{{ date('H:i') }}">
+                </div>
+                <div class="mb-3 d-none" id="checkOutContainer">
+                    <label for="check_out">{{ lang('Check Out') }} <span class="text-danger">*</span></label>
+                    <input type="time" name="check_out" id="check_out" class="form-control" value="{{ date('H:i') }}">
+                </div>
+                <div class="mb-3 d-none" id="missingTypeContainer">
+                    <label for="missing_type"> {{ lang('Missing Type') }} <span class="text-danger">*</span></label>
+                    <select name="missing_type" id="missing_type" class="form-control">
+                        <option value="">{{ lang('Select Missing Type') }}</option>
+                        <option value="checkin">{{ lang('Missing Check In') }}</option>
+                        <option value="checkout">{{ lang('Missing Check Out') }}</option>
+                    </select>
                 </div>
                 <div class="mb-3">
                     <label for="reason">{{ lang('Reason') }}</label>
                     <textarea name="reason" id="reason" class="form-control"></textarea>
                 </div>
                 <div class="mb-3">
-                    <label for="evidence">{{ lang('Evidence') }} <span class="text-danger">*</span></label>
-                    <input accept="image/png, image/gif, image/jpeg, image/jpg" type="file" name="evidence" id="evidence" class="form-control">
+                    <label for="evidence">
+                        {{ lang('Evidence') }}
+                        <span class="text-danger">*</span>
+                    </label>
+                    <input accept="image/png,image/gif,image/jpeg,image/jpg" type="file" name="evidence" id="evidence" class="form-control">
                 </div>
                 <div class="text-end">
-                    <a href="{{ route('attendance.problem') }}" class="btn btn-sm btn-secondary">{{ lang('Back') }}</a>
+                    <a href="{{ route('attendance.problem') }}"
+                    class="btn btn-sm btn-secondary">
+                        {{ lang('Back') }}
+                    </a>
                     <button type="submit" class="btn btn-primary btn-sm">
                         {{ lang('Submit') }}
                     </button>

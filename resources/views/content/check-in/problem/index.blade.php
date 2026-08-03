@@ -123,21 +123,17 @@
         </div>
         <div class="card-datatable">
             <div class="table-responsive">
-                <table class="table table-striped table-hover">
-                    <thead class="table-dark">
+                <table class="table table-striped table-hover table-bordered">
+                    <thead class="table-maritime">
                         <tr>
                             <th class="align-middle"><a href="#" class="th-link" data-sort="user_id">{{ lang('Employee') }}</a></th>
-                            <th class="align-middle text-center">{{ lang('Present Status') }}</th>
+                            <th class="align-middle px-2 text-center">{{ lang('Status') }}</th>
                             <th class="align-middle text-center">{{ lang('Date') }}</th>
-                            <th class="align-middle text-center">{{ lang('Check In') }}</th>
-                            <th class="align-middle text-center">{{ lang('Check Out') }}</th>
-                            <th class="align-middle">{{ lang('Reason') }}</th>
+                            <th class="align-middle px-1 text-center">{{ lang('Check In') }}</th>
+                            <th class="align-middle px-1 text-center">{{ lang('Check Out') }}</th>
                             <th class="align-middle text-center">{{ lang('Approval') }}</th>
+                            <th class="align-middle px-1 text-center">{{ lang('Document') }}</th>
                             <th class="align-middle text-center">{{ lang('Action') }}</th>
-                            <th class="align-middle text-center"><a href="#" class="th-link"
-                                    data-sort="created_at">{{ lang('Created At') }}</a></th>
-                            <th class="align-middle text-center"><a href="#" class="th-link"
-                                    data-sort="updated_at">{{ lang('Updated At') }}</a></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -155,36 +151,21 @@
                                             <div>
                                                 <span class="name mb-0 text-sm">{{ $item->user->name }}</span><br>
                                                 <span class="name mb-0 text-muted"
-                                                    style="font-size: 10pt">{{ $item->user->username }}</span>
+                                                    style="font-size: 10pt">{{ $item->user->mapping_employee_user->employee->employment_status_history->employee_identify_number ?? '' }}</span>
                                             </div>
                                         </div>
                                     @endif
                                 </td>
-                                <td class="align-middle text-center">{{ $item->present_status->name }}</td>
+                                <td class="align-middle px-2 text-center">{{ $item->present_status->name }}</td>
                                 <td class="align-middle text-center">{{ date('d/m/Y', strtotime($item->date_start)) }}</td>
-                                <td class="align-middle text-center" style="text-wrap: wrap">
+                                <td class="align-middle px-1 text-center" style="text-wrap: wrap">
                                     {{ date('H:i', strtotime($item->check_in)) }}</td>
-                                <td class="align-middle text-center" style="text-wrap: wrap">
+                                <td class="align-middle px-1 text-center" style="text-wrap: wrap">
                                     {{ $item->check_out ? date('H:i', strtotime($item->check_out)) : '' }}</td>
-                                <td class="align-middle" style="text-wrap: wrap">{{ $item->reason }}</td>
                                 <td class="align-middle text-center" style="text-wrap: wrap">
                                     <a href="#modal-status" class="status" data-url="{{ api_url('sipres', '/absents/' . $item->id) }}">{!! $item->status_display !!}</a>
                                 </td>
-                                <td class="align-middle text-center">
-                                    @if (($item->status == 0 || $item->status == 3) && $item->user_id == session('user')->username)
-                                        @permission('absent-edit')
-                                            <a href="{{ route('attendance.problem.edit', $item->id) }}" class="btn"
-                                                title="Edit" data-bs-toggle="tooltip">
-                                                <i class="fas fa-edit text-success"></i>
-                                            </a>
-                                        @endpermission
-                                        @permission('absent-delete')
-                                            <a href="#" data-url="{{ api_url('sipres', '/absents/' . $item->id) }}"
-                                                class="btn remove" title="Cancel" data-bs-toggle="tooltip">
-                                                <i class="fas fa-ban text-danger"></i>
-                                            </a>
-                                        @endpermission
-                                    @endif
+                                <td class="align-middle text-center px-0">
                                     @if ($item->file_pdf)
                                         <a href="#modal-view-pdf"
                                             data-url="https://e-office.uiii.ac.id/pdf-js?url_pdf={{ minio_url($item->file_pdf) }}"
@@ -209,7 +190,7 @@
                                         @endif
                                     @endif
                                 </td>
-                                <td class="align-middle text-center">
+                                {{-- <td class="align-middle text-center">
                                     {{ date('l', strtotime($item->created_at)) }} <br>
                                     {{ date('F j, Y', strtotime($item->created_at)) }} <br>
                                     {{ date('H:i:s', strtotime($item->created_at)) }}
@@ -218,6 +199,26 @@
                                     {{ date('l', strtotime($item->updated_at)) }} <br>
                                     {{ date('F j, Y', strtotime($item->updated_at)) }} <br>
                                     {{ date('H:i:s', strtotime($item->updated_at)) }}
+                                </td> --}}
+                                <td>
+                                    {{-- <button class="btn"
+                                    data-=""
+                                    
+                                    ><i class="text-info fas fa-info-circle"></i></button> --}}
+                                    @if (($item->status == 0 || $item->status == 3) && $item->user_id == session('user')->username)
+                                        @permission('absent-edit')
+                                            <a href="{{ route('attendance.problem.edit', $item->id) }}" class="btn"
+                                                title="Edit" data-bs-toggle="tooltip">
+                                                <i class="fas fa-edit text-success"></i>
+                                            </a>
+                                        @endpermission
+                                        @permission('absent-delete')
+                                            <a href="#" data-url="{{ api_url('sipres', '/absents/' . $item->id) }}"
+                                                class="btn remove" title="Cancel" data-bs-toggle="tooltip">
+                                                <i class="fas fa-ban text-danger"></i>
+                                            </a>
+                                        @endpermission
+                                    @endif
                                 </td>
                             </tr>
                         @empty

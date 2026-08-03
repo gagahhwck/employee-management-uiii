@@ -33,7 +33,7 @@ class AbsencesController extends Controller
 
   public function problem(Request $request)
   {
-    $response = json_decode(http_request('get', config('api.sipres') . '/absents/problem', array_merge(['include' => 'present_status,user', 'attributes' => 'status_display'], $request->all())));
+    $response = json_decode(http_request('get', config('api.sipres') . '/absents/problem', array_merge(['include' => 'present_status,user.mapping_employee_user.employee.employment_status_history', 'attributes' => 'status_display'], $request->all())));
     return view('content.check-in.problem.index', compact('response'));
   }
 
