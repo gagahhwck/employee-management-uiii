@@ -18,6 +18,7 @@
         $(document).ready(function () {
             const $problemType = $('#problemType');
             const $missingType = $('#missing_type');
+            const initialProblemType = "{{ request('problemType') }}";
 
             function resetTimeFields() {
                 $('#checkInContainer, #checkOutContainer, #missingTypeContainer')
@@ -81,6 +82,10 @@
 
             resetTimeFields();
 
+            if (initialProblemType === '2') {
+                $problemType.val('2').trigger('change');
+            }
+
             passphrase_hide_unhide('#btn-passphrase-eye');
             $("#form-absents").on('submit', function(event) {
                 event.preventDefault();
@@ -143,7 +148,7 @@
                     <label for="check_in">{{ lang('Check In') }}<span class="text-danger">*</span></label>
                     <input type="time" name="check_in" id="check_in" class="form-control" value="{{ date('H:i') }}">
                 </div>
-                <div class="mb-3 {{ request('problemType') == '2' ? '' : 'd-none' }}" id="checkOutContainer">
+                <div class="mb-3 d-none" id="checkOutContainer">
                     <label for="check_out">{{ lang('Check Out') }} <span class="text-danger">*</span></label>
                     <input type="time" name="check_out" id="check_out" class="form-control" value="{{ date('H:i') }}">
                 </div>
@@ -154,7 +159,6 @@
                 <div class="mb-3">
                     <label for="evidence">
                         {{ lang('Evidence') }}
-                        <span class="text-danger">*</span>
                     </label>
                     <input accept="image/png,image/gif,image/jpeg,image/jpg" type="file" name="evidence" id="evidence" class="form-control">
                 </div>
