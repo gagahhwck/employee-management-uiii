@@ -105,9 +105,17 @@
                         @php
                             $presentDate = Carbon::parse($present->date)->startOfDay();
                             $today = now()->startOfDay();
+
+                            $canApply = $today->greaterThan($presentDate)
+                                && in_array($present->present_status_id, [9, 11]);
                         @endphp
-                        @if ($today->greaterThan($presentDate))
-                            <a class="btn btn-maritime" href="{{ route('attendance.problem.create') . '?problemType=2&date=' . date('Y-m-d', strtotime($present->date)).'&reason=lupa%20checkout'}}" target="_blank">{{ lang('Checkout Request') }}</a>
+
+                        @if ($canApply)
+                            <a class="btn btn-maritime"
+                            href="{{ route('attendance.problem.create') . '?problemType=2&date=' . date('Y-m-d', strtotime($present->date)) . '&reason=lupa%20checkout' }}"
+                            target="_blank">
+                                {{ lang('Checkout Request') }}
+                            </a>
                         @endif
                     </td>
                     @endif
