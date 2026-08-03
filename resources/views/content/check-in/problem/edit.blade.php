@@ -72,8 +72,7 @@
   <div class="card-body">
     <form id="form-absents" action="{{ api_url('sipres', '/absents') }}" method="post">
         @csrf
-        <input type="hidden" name="problem" value="1">
-        <input type="hidden" name="id" value="{{ $absent->id }}">
+        
         <div class="mb-3">
             <label for="date_check_in">{{ lang('Date') }} - {{ lang('Check In') }}<span class="text-danger">*</span></label>
             <div class="input-group">
@@ -104,6 +103,58 @@
           <button type="submit" class="btn btn-sm btn-warning">
               {{ lang('Update') }}
           </button>
+        </div>
+    </form>
+    <form id="form-absents" action="{{ api_url('sipres', '/absents') }}" method="post" enctype="multipart/form-data">
+        @csrf
+        <input type="hidden" name="id" value="{{ $absent->id }}">
+        <div class="mb-3">
+            <label for="problemType">{{ lang('Problem Type') }}<span class="text-danger">*</span></label>
+            <select name="problem" id="problemType" class="form-control" required>
+                <option value="">{{ lang('Select Problem Type') }}</option>
+                <option value="1">{{ lang('Check In') }}</option>
+                <option value="2">{{ lang('Check Out') }}</option>
+            </select>
+        </div>
+        <div class="mb-3">
+            <label for="date_start">{{ lang('Date') }} <span class="text-danger">*</span></label>
+            <input type="date" name="date_start" id="date_start" class="form-control" value="{{ date('Y-m-d') }}" required>
+        </div>
+        <div class="mb-3 d-none" id="checkInContainer">
+            <label for="check_in">{{ lang('Check In') }}<span class="text-danger">*</span></label>
+            <input type="time" name="check_in" id="check_in" class="form-control" value="{{ date('H:i') }}">
+        </div>
+        <div class="mb-3 d-none" id="checkOutContainer">
+            <label for="check_out">{{ lang('Check Out') }} <span class="text-danger">*</span></label>
+            <input type="time" name="check_out" id="check_out" class="form-control" value="{{ date('H:i') }}">
+        </div>
+        <div class="mb-3 d-none" id="missingTypeContainer">
+            <label for="missing_type"> {{ lang('Missing Type') }} <span class="text-danger">*</span></label>
+            <select name="missing_type" id="missing_type" class="form-control">
+                <option value="">{{ lang('Select Missing Type') }}</option>
+                <option value="checkin">{{ lang('Missing Check In') }}</option>
+                <option value="checkout">{{ lang('Missing Check Out') }}</option>
+            </select>
+        </div>
+        <div class="mb-3">
+            <label for="reason">{{ lang('Reason') }}</label>
+            <textarea name="reason" id="reason" class="form-control"></textarea>
+        </div>
+        <div class="mb-3">
+            <label for="evidence">
+                {{ lang('Evidence') }}
+                <span class="text-danger">*</span>
+            </label>
+            <input accept="image/png,image/gif,image/jpeg,image/jpg" type="file" name="evidence" id="evidence" class="form-control">
+        </div>
+        <div class="text-end">
+            <a href="{{ route('attendance.problem') }}"
+            class="btn btn-sm btn-secondary">
+                {{ lang('Back') }}
+            </a>
+            <button type="submit" class="btn btn-primary btn-sm">
+                {{ lang('Submit') }}
+            </button>
         </div>
     </form>
 </div>

@@ -201,17 +201,13 @@
                                     {{ date('H:i:s', strtotime($item->updated_at)) }}
                                 </td> --}}
                                 <td>
-                                    {{-- <button class="btn"
-                                    data-=""
-                                    
-                                    ><i class="text-info fas fa-info-circle"></i></button> --}}
                                     @if (($item->status == 0 || $item->status == 3) && $item->user_id == session('user')->username)
-                                        @permission('absent-edit')
+                                        {{-- @permission('absent-edit')
                                             <a href="{{ route('attendance.problem.edit', $item->id) }}" class="btn"
                                                 title="Edit" data-bs-toggle="tooltip">
                                                 <i class="fas fa-edit text-success"></i>
                                             </a>
-                                        @endpermission
+                                        @endpermission --}}
                                         @permission('absent-delete')
                                             <a href="#" data-url="{{ api_url('sipres', '/absents/' . $item->id) }}"
                                                 class="btn remove" title="Cancel" data-bs-toggle="tooltip">
