@@ -114,12 +114,12 @@
           <li class="breadcrumb-item">
               <a href="{{ route('attendance.problem') }}">{{ lang('Attendance Problem') }}</a>
           </li>
-          <li class="breadcrumb-item active" aria-current="page">{{ lang('Create') }}</li>
+          <li class="breadcrumb-item active" aria-current="page">{{ (request('problemType') == '2' ? lang('Request Check Out') : lang('Create')) }}</li>
       </ol>
     </nav>
     <div class="card">
         <div class="card-header">
-            <h5 class="m-0 pt-1">{{ lang('Attendance Problem') . ' - ' . lang('Create') }}</h5>
+            <h5 class="m-0 pt-1">{{ lang('Attendance Problem') . ' - ' . ((request('problemType') == '2' ? lang('Request Check Out') : lang('Create'))) }}</h5>
         </div>
         <div class="card-body">
             <form id="form-absents" action="{{ api_url('sipres', '/absents') }}" method="post" enctype="multipart/form-data">
@@ -129,35 +129,27 @@
                         {{ lang('Problem Type') }}
                         <span class="text-danger">*</span>
                     </label>
-                    <select name="problem" id="problemType" class="form-control" required>
+                    <select name="problem" id="problemType" class="form-control" required {{ request('problemType') ? 'readonly' : '' }}>
                         <option value="">{{ lang('Select Problem Type') }}</option>
                         <option value="1">{{ lang('Check In') }}</option>
-                        <option value="2">{{ lang('Check Out') }}</option>
+                        <option value="2" {{ request('problemType') == '2' ? 'selected' : '' }}>{{ lang('Check Out') }}</option>
                     </select>
                 </div>
                 <div class="mb-3">
                     <label for="date_start">{{ lang('Date') }} <span class="text-danger">*</span></label>
-                    <input type="date" name="date_start" id="date_start" class="form-control" value="{{ date('Y-m-d') }}" required>
+                    <input type="date" name="date_start" id="date_start" class="form-control" value="{{ request('date') ?? date('Y-m-d') }}" required>
                 </div>
                 <div class="mb-3 d-none" id="checkInContainer">
                     <label for="check_in">{{ lang('Check In') }}<span class="text-danger">*</span></label>
                     <input type="time" name="check_in" id="check_in" class="form-control" value="{{ date('H:i') }}">
                 </div>
-                <div class="mb-3 d-none" id="checkOutContainer">
+                <div class="mb-3 {{ request('problemType') == '2' ? '' : 'd-none' }}" id="checkOutContainer">
                     <label for="check_out">{{ lang('Check Out') }} <span class="text-danger">*</span></label>
                     <input type="time" name="check_out" id="check_out" class="form-control" value="{{ date('H:i') }}">
                 </div>
-                <div class="mb-3 d-none" id="missingTypeContainer">
-                    <label for="missing_type"> {{ lang('Missing Type') }} <span class="text-danger">*</span></label>
-                    <select name="missing_type" id="missing_type" class="form-control">
-                        <option value="">{{ lang('Select Missing Type') }}</option>
-                        <option value="checkin">{{ lang('Missing Check In') }}</option>
-                        <option value="checkout">{{ lang('Missing Check Out') }}</option>
-                    </select>
-                </div>
                 <div class="mb-3">
                     <label for="reason">{{ lang('Reason') }}</label>
-                    <textarea name="reason" id="reason" class="form-control"></textarea>
+                    <textarea name="reason" id="reason" class="form-control" {{ request('reason') ? 'readonly' : '' }}>{{ request('reason') ?? '' }}</textarea>
                 </div>
                 <div class="mb-3">
                     <label for="evidence">

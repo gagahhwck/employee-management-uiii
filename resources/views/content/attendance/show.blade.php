@@ -101,7 +101,7 @@
                       <td>{{ date('H:i:s', strtotime($present->check_out)) }}</td>
                       <td>{{ $present->working_hours_frmtd }}</td>
                   @else
-                      <td>-</td>
+                      <td><a class="btn btn-maritime" href="{{ route('attendance.problem.create') . '?problemType=2&date=' . date('Y-m-d', strtotime($present->date)).'&reason=lupa%20checkout'}}" target="_blank">{{ lang('Checkout Request') }}</a></td>
                       <td>-</td>
                   @endif
               </tr>
