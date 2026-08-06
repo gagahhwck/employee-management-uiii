@@ -147,7 +147,6 @@ class StructurOrganizationController extends Controller
 
     public function detail_chart()
     {
-      // $sotk = json_decode(http_request('get', config('api.ema') . '/positions/structure-organization', request()->all()))->data;
       return view('content.structure-organization.detail-structure');
     }
 

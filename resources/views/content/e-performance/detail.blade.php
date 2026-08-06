@@ -91,8 +91,35 @@
 @section('page-script')
 <script>
   $(document).ready(function(){
-    $('#addRhk').on('click', function() {
+    $('#add-performance').on('click', function() {
+      const mode = $(this).data('mode');
+      $('.typeRhkModalTitle').text(mode === 'edit' ? `{{ lang('Edit') }}` : `{{ lang('Add') }}`);
+      $('#RhkForm').find('input, textarea, select').prop('disabled', false);
+      $('#RhkForm').find('button[type="submit"]').show();
+      $('#addIndicator').show();
+      $('.remove-indicator').show();
       $('#rhkModal').modal('show');
+    });
+
+    $('#submit-plan').on('click', function() {
+      Swal.fire({
+        title: `{{ lang('Are you sure?') }}`,
+        text: `{{ lang("You wont be able to revert this!") }}`,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: `{{ lang('Yes, submit it!') }}`,
+        cancelButtonText: `{{ lang('Cancel') }}`
+      }).then((result) => {
+        if (result.isConfirmed) {
+          Swal.fire({
+            icon: 'success',
+            title: `{{ lang('Submitted!') }}`,
+            text: `{{ lang('Employee Performance Targets has been submitted successfully. Please wait for verification from your supervisor') }}`,
+            timer: 2000,
+            showConfirmButton: false
+          });
+        }
+      });
     });
 
     const $indicatorContainer = $('#indicator-item');
@@ -128,27 +155,74 @@
       });
       $('#rhkModal').modal('hide');
     });
+
+    $('.detail-performance').on('click', function() {
+      $('.typeRhkModalTitle').text('');
+      $('#RhkForm').find('input, textarea, select').prop('disabled', true);
+      $('#RhkForm').find('button[type="submit"]').hide();
+      $('#addIndicator').hide();
+      $('.remove-indicator').hide();
+      $('#rhkModal').modal('show');
+    });
+
+    $('.edit-performance').on('click', function() {
+      const mode = $(this).data('mode');
+      $('.typeRhkModalTitle').text(mode === 'edit' ? `{{ lang('Edit') }}` : `{{ lang('Add') }}`);
+      $('#RhkForm').find('input, textarea, select').prop('disabled', false);
+      $('#RhkForm').find('button[type="submit"]').show();
+      $('#addIndicator').show();
+      $('.remove-indicator').show();
+      $('#rhkModal').modal('show');
+    });
+
+    $('.delete-performance').on('click', function() {
+      Swal.fire({
+        title: `{{ lang('Are you sure?') }}`,
+        text: `{{ lang("You wont be able to revert this!") }}`,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: `{{ lang('Yes, delete it!') }}`,
+        cancelButtonText: `{{ lang('Cancel') }}`
+      }).then((result) => {
+        if (result.isConfirmed) {
+          Swal.fire({
+            icon: 'success',
+            title: `{{ lang('Deleted!') }}`,
+            text: `{{ lang('Your file has been deleted.') }}`,
+            timer: 2000,
+            showConfirmButton: false
+          });
+        }
+      });
+    });
   })
 </script>
 @endsection
 
 @section('content')
-<nav aria-label="breadcrumb">
-  <ol class="breadcrumb breadcrumb-style1">
-    <li class="breadcrumb-item">
-      <a href="{{ route('home') }}">{{ lang('Home') }}</a>
-    </li>
-    <li class="breadcrumb-item">
-      <a href="javascript:void(0)">{{ lang('Performance Reports') }}</a>
-    </li>
-    <li class="breadcrumb-item">
-      <a href="{{ route('performance-reports.e-performance.individual') }}">{{ lang('Employee Performance Plan') }}</a>
-    </li>
-    <li class="breadcrumb-item active">
-      <a href="{{ route('performance-reports.e-performance.detail-plan') }}">{{ lang('Detail Employee Performance Plan') }}</a>
-    </li>
-  </ol>
-</nav>
+<div class="d-flex justify-content-between">
+  <div>
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb breadcrumb-style1">
+        <li class="breadcrumb-item">
+          <a href="{{ route('home') }}">{{ lang('Home') }}</a>
+        </li>
+        <li class="breadcrumb-item">
+          <a href="javascript:void(0)">{{ lang('Performance Reports') }}</a>
+        </li>
+        <li class="breadcrumb-item">
+          <a href="{{ route('performance-reports.e-performance.individual') }}">{{ lang('Employee Performance Plan') }}</a>
+        </li>
+        <li class="breadcrumb-item active">
+          <a href="{{ route('performance-reports.e-performance.detail-plan') }}">{{ lang('Detail Employee Performance Plan') }}</a>
+        </li>
+      </ol>
+    </nav>
+  </div>
+  <div>
+    <a href="{{ route('performance-reports.e-performance.individual') }}" class="btn btn-secondary btn-sm"><i class="fas fa-arrow-left"></i> {{ lang('Back') }}</a>
+  </div>
+</div>
 @include('content.e-performance.profile')
 <div class="card">
   <div class="card-body">
@@ -169,12 +243,12 @@
     </div>
     <div class="d-flex custom-gap">
       <div class="mb-3">
-        <button class="btn btn-sm btn-primary me-md-3" id="addRhk"><i class="fas fa-plus me-2"></i>{{ lang('Add WOP') }}</button>
-        <a href="{{ route('performance-reports.e-performance.matrix-role-result') }}" class="btn btn-sm btn-primary me-md-3"><i class="fas fa-info-circle me-2"></i>{{ lang('Show Matrix') }}</a>
+        <button class="btn btn-sm btn-primary me-md-3" id="add-performance" data-mode="add"><i class="fas fa-plus me-2"></i>{{ lang('Add Expected Work Outcomes') }}</button>
+        {{-- <a href="{{ route('performance-reports.e-performance.matrix-role-result') }}" class="btn btn-sm btn-primary me-md-3"><i class="fas fa-info-circle me-2"></i>{{ lang('Show Matrix') }}</a> --}}
       </div>
       <div class="ms-auto">
         <button class="btn btn-sm btn-secondary me-md-3"><i class="fas fa-print me-2"></i>{{ lang('Print') }}</button>
-        <button class="btn btn-sm btn-success"><i class="fas fa-paper-plane me-2"></i>{{ lang('Submit Plan') }}</button>
+        <button class="btn btn-sm btn-success" id="submit-plan"><i class="fas fa-paper-plane me-2"></i>{{ lang('Submit Plan') }}</button>
       </div>
     </div>
     <div class="row g-3 mb-3">
@@ -232,17 +306,17 @@
         </div>
       </div>
     </div>
-    <h5>{{ lang('Work Result') }}</h5>
+    <h5>{{ lang('Work Performance') }}</h5>
     <table class="table table-bordered mb-3">
       <thead class="text-center align-middle table-maritime">
         <tr>
-          <th>{{ lang('No') }}</th>
-          <th>{{ lang('Work Plan Results of Leadership that are intervened') }}</th>
-          <th>{{ lang('Work Plan') }}</th>
-          <th>{{ lang('Aspect') }}</th>
-          <th>{{ lang('Individual Performance Indicator') }}</th>
-          <th>{{ lang('Annual Target') }}</th>
-          <th>{{ lang('Actions') }}</th>
+          <th class="px-2">{{ lang('No') }}</th>
+          <th class="px-2">{{ lang('Work Plan Results of Leadership that are intervened') }}</th>
+          <th class="px-2">{{ lang('Work Plan') }}</th>
+          <th class="px-2">{{ lang('Aspect') }}</th>
+          <th class="px-2">{{ lang('Individual Performance Indicator') }}</th>
+          <th class="px-2">{{ lang('Annual Target') }}</th>
+          <th class="px-2">{{ lang('Actions') }}</th>
         </tr>
       </thead>
       <tbody>
@@ -250,13 +324,29 @@
           <td colspan="7">{{ lang('Primary') }}</td>
         </tr>
         <tr>
-          <td class="text-center" colspan="7">{{ lang('No Data Available') }}</td>
+          <td class="px-2">1</td>
+          <td class="px-2">RHK 1</td>
+          <td class="px-2">RHK</td>
+          <td class="px-2 text-center">Quantitative</td>
+          <td class="px-2">Jumlah laporan yang dibuat</td>
+          <td class="px-2 text-center">12 Bulan</td>
+          <td class="px-2 text-center">
+            <button class="btn px-1 detail-performance"><i class="text-info fas fa-info-circle"></i></button>
+            <button class="btn px-1 edit-performance" data-mode="edit"><i class="text-warning fas fa-pen-to-square"></i></button>
+            <button class="btn px-1 delete-performance"><i class="text-danger fas fa-trash"></i></button>
+          </td>
         </tr>
         <tr>
           <td colspan="7">{{ lang('Additional') }}</td>
         </tr>
         <tr>
-          <td class="text-center" colspan="7">{{ lang('No Data Available') }}</td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
         </tr>
       </tbody>
     </table>
@@ -284,7 +374,7 @@
     </table>
     <div class="d-flex align-items-center mb-3">
       <h5 class="mb-0 me-3 flex-shrink-0">{{ lang('Attachments') }}</h5>
-      <button class="btn btn-sm btn-warning"><i class="fas fa-pen-to-square me-1"></i> {{ lang('Edit') }}</button>
+      {{-- <button class="btn btn-sm btn-warning"><i class="fas fa-pen-to-square me-1"></i> {{ lang('Edit') }}</button> --}}
     </div>
     <table class="table table-bordered mb-3">
       <thead class="align-middle">
@@ -312,27 +402,27 @@
       <form id="RhkForm" method="post">
         @csrf
         <div class="modal-header">
-          <h5 class="modal-title">{{ lang('Add Result Work Plan') }}</h5>
+          <h5 class="modal-title"><span class="typeRhkModalTitle"></span> {{ lang('Expected Work Outcomes') }}</h5>
         </div>
         <div class="modal-body">
           <div class="mb-3">
-            <label class="form-label">{{ lang('Classification') }} <span class="text-danger">*</span></label>
+            <label class="form-label">{{ lang('Intervened Supervisor Work Outcome Plan') }} <span class="text-danger">*</span></label>
             <select class="form-select" name="" id=""></select>
             <div class="invalid-feedback"></div>
           </div>
           <div class="mb-3">
-            <label class="form-label">{{ lang('Institution') }} <span class="text-danger">*</span></label>
+            <label class="form-label">{{ lang('Type') }} <span class="text-danger">*</span></label>
             <select class="form-select" name="" id=""></select>
             <div class="invalid-feedback"></div>
           </div>
           <div class="mb-3">
-            <label class="form-label">{{ lang('Result Work Plan') }} <span class="text-danger">*</span></label>
-            <textarea class="form-control" name="" id="" rows="5"></textarea>
+            <label class="form-label">{{ lang('Expected Work Outcomes') }} <span class="text-danger">*</span></label>
+            <textarea class="form-control" name="" id="" rows="3"></textarea>
             <div class="invalid-feedback"></div>
           </div>
           <div class="mb-3">
-            <label class="form-label">{{ lang('Assign By') }} <span class="text-danger">*</span></label>
-            <select class="form-select" name="" id=""></select>
+            <label class="form-label">{{ lang('Assignment From') }} <span class="text-danger">*</span></label>
+            <input type="text" readonly class="form-control" name="" id="">
             <div class="invalid-feedback"></div>
           </div>
           <div>

@@ -24,25 +24,39 @@
 @endsection
 
 @section('page-script')
+<script>
+  $(document).ready(function(){
+    $('.detail-outcome').on('click', function() {
+      $('#outcomeModal').modal('show');
+    });
+  });
+</script>
 @endsection
 
 @section('content')
-<nav aria-label="breadcrumb">
-  <ol class="breadcrumb breadcrumb-style1">
-    <li class="breadcrumb-item">
-      <a href="{{ route('home') }}">{{ lang('Home') }}</a>
-    </li>
-    <li class="breadcrumb-item">
-      <a href="javascript:void(0)">{{ lang('Performance Reports') }}</a>
-    </li>
-    <li class="breadcrumb-item">
-      <a href="{{ route('performance-reports.e-performance.individual') }}">{{ lang('Employee Performance Plan') }}</a>
-    </li>
-    <li class="breadcrumb-item active">
-      <a href="{{ route('performance-reports.e-performance.matrix-role-result') }}">{{ lang('Role-Outcome Matrix') }}</a>
-    </li>
-  </ol>
-</nav>
+<div class="d-flex justify-content-between">
+  <div>
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb breadcrumb-style1">
+        <li class="breadcrumb-item">
+          <a href="{{ route('home') }}">{{ lang('Home') }}</a>
+        </li>
+        <li class="breadcrumb-item">
+          <a href="javascript:void(0)">{{ lang('Performance Reports') }}</a>
+        </li>
+        <li class="breadcrumb-item">
+          <a href="{{ route('performance-reports.e-performance.individual') }}">{{ lang('Employee Performance Plan') }}</a>
+        </li>
+        <li class="breadcrumb-item active">
+          <a href="{{ route('performance-reports.e-performance.matrix-role-result') }}">{{ lang('Role-Outcome Matrix') }}</a>
+        </li>
+      </ol>
+    </nav>
+  </div>
+  <div>
+    <a href="{{ route('performance-reports.e-performance.individual') }}" class="btn btn-secondary btn-sm"><i class="fas fa-arrow-left"></i> {{ lang('Back') }}</a>
+  </div>
+</div>
 <div class="card">
   <div class="card-body">
     <h5 class="text-center">{{ lang('Role-Outcome Matrix') }}</h5>
@@ -63,21 +77,27 @@
     <table class="table table-bordered mb-3">
       <thead class="text-center align-middle table-maritime">
         <tr>
-          <th>{{ lang('No') }}</th>
-          <th>{{ lang('Team Work') }}</th>
-          <th>{{ lang('Team Lead') }}</th>
-          <th>{{ lang('Actions') }}</th>
+          <th class="px-2">{{ lang('No') }}</th>
+          <th class="px-2">{{ lang('Work Team') }}</th>
+          <th class="px-2">{{ lang('Team Leader') }}</th>
+          <th class="px-2">{{ lang('Actions') }}</th>
         </tr>
       </thead>
       <tbody>
         <tr>
-          <td>1</td>
-          <td>Tim Kerja 1</td>
-          <td>Ketua Tim 1</td>
-          <td class="text-center" style="width: 130px;">
-            <button class="btn px-0"><i class="text-primary fas fa-info-circle"></i></button>
-            <button class="btn px-2"><i class="text-warning fas fa-edit"></i></button>
-            <button class="btn px-0"><i class="text-danger fas fa-trash"></i></button>
+          <td class="px-2 text-center" style="width: 20px;">1</td>
+          <td class="px-2">Annisa Aulia Rahma</td>
+          <td class="px-2">Yanuar Firdaus Arie Wibowo</td>
+          <td class="text-center px-2" style="width: 130px;">
+            <button class="btn px-0 detail-outcome"><i class="text-primary fas fa-info-circle"></i></button>
+          </td>
+        </tr>
+        <tr>
+          <td class="px-2 text-center" style="width: 20px;">2</td>
+          <td class="px-2">Nur Alief Gagah Wicaksono</td>
+          <td class="px-2">Yanuar Firdaus Arie Wibowo</td>
+          <td class="text-center px-2" style="width: 130px;">
+            <button class="btn px-0 detail-outcome"><i class="text-primary fas fa-info-circle"></i></button>
           </td>
         </tr>
       </tbody>
@@ -85,64 +105,21 @@
   </div>
 </div>
 
-<div class="modal fade" id="rhkModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+<div class="modal fade" id="outcomeModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
   <div class="modal-dialog modal-lg" role="document">
     <div class="modal-content">
-      <form id="RhkForm" method="post">
-        @csrf
-        <div class="modal-header">
-          <h5 class="modal-title">{{ lang('Add Result Work Plan') }}</h5>
-        </div>
-        <div class="modal-body">
-          <div class="mb-3">
-            <label class="form-label">{{ lang('Classification') }} <span class="text-danger">*</span></label>
-            <select class="form-select" name="" id=""></select>
-            <div class="invalid-feedback"></div>
-          </div>
-          <div class="mb-3">
-            <label class="form-label">{{ lang('Institution') }} <span class="text-danger">*</span></label>
-            <select class="form-select" name="" id=""></select>
-            <div class="invalid-feedback"></div>
-          </div>
-          <div class="mb-3">
-            <label class="form-label">{{ lang('Result Work Plan') }} <span class="text-danger">*</span></label>
-            <textarea class="form-control" name="" id="" rows="5"></textarea>
-            <div class="invalid-feedback"></div>
-          </div>
-          <div class="mb-3">
-            <label class="form-label">{{ lang('Institution') }} <span class="text-danger">*</span></label>
-            <select class="form-select" name="" id=""></select>
-            <div class="invalid-feedback"></div>
-          </div>
-          <div>
-            <button class="btn btn-sm btn-primary" id="addIndicator" type="button"><i class="fas fa-plus me-1"></i> {{ lang('Add Indicator') }}</button>
-          </div>
-          <div id="indicator-item">
-            <div class="indicator-item-row">
-              <div class="indicator-aspect">
-                <label class="form-label">{{ lang('Aspect') }} <span class="text-danger">*</span></label>
-                <select class="form-select" name="" id=""></select>
-              </div>
-              <div class="indicator-name">
-                <label class="form-label">{{ lang('Indicator') }} <span class="text-danger">*</span></label>
-                <input class="form-control" type="text">
-              </div>
-              <div class="indicator-target">
-                <label class="form-label">{{ lang('Target') }} <span class="text-danger">*</span></label>
-                <div class="indicator-target-group">
-                  <input class="form-control" type="text">
-                  <select class="form-select" name="" id=""></select>
-                </div>
-              </div>
-              <button class="btn btn-sm btn-danger remove-indicator" type="button"><i class="fas fa-trash"></i></button>
-            </div>
-          </div>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">{{ lang('Cancel') }}</button>
-          <button type="submit" class="btn btn-primary">{{ lang('Save') }}</button>
-        </div>
-      </form>
+      <div class="modal-body">
+        <table class="table table-bordered">
+          <tr>
+            <td>Lorem ipsum dolor sit amet consectetur adipisicing elit. Eligendi dolorem fugit expedita corrupti quasi, optio reprehenderit praesentium ipsa. Voluptatem praesentium consequuntur nemo, quisquam iste, debitis similique doloribus et dignissimos iusto rem nihil! Assumenda aperiam dolore commodi laboriosam non expedita ipsam, cumque obcaecati nostrum maxime modi vitae vero accusamus aspernatur reprehenderit?</td>
+            <td>Lorem ipsum dolor sit amet consectetur adipisicing elit. Eligendi dolorem fugit expedita corrupti quasi, optio reprehenderit praesentium ipsa. Voluptatem praesentium consequuntur nemo, quisquam iste, debitis similique doloribus et dignissimos iusto rem nihil! Assumenda aperiam dolore commodi laboriosam non expedita ipsam, cumque obcaecati nostrum maxime modi vitae vero accusamus aspernatur reprehenderit?</td>
+            <td>Lorem ipsum dolor sit amet consectetur adipisicing elit. Eligendi dolorem fugit expedita corrupti quasi, optio reprehenderit praesentium ipsa. Voluptatem praesentium consequuntur nemo, quisquam iste, debitis similique doloribus et dignissimos iusto rem nihil! Assumenda aperiam dolore commodi laboriosam non expedita ipsam, cumque obcaecati nostrum maxime modi vitae vero accusamus aspernatur reprehenderit?</td>
+          </tr>
+        </table>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">{{ lang('Cancel') }}</button>
+      </div>
     </div>
   </div>
 </div>

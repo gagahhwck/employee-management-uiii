@@ -83,9 +83,9 @@
     </div>
     <div class="d-flex align-items-center custom-gap">
       <div class="mb-3">
-        <button class="btn btn-sm btn-primary me-md-3" id="addRhk"><i class="fas fa-plus me-2"></i>{{ lang('Add Assessment Period') }}</button>
+        <button class="btn btn-sm btn-primary me-md-3" id="addPerformancePlan"><i class="fas fa-plus me-2"></i>{{ lang('Add Evaluation Period') }}</button>
       </div>
-      <div class="ms-auto">
+      <div class="ms-auto mb-2">
         <label class="form-label">{{ lang('Periode') }}</label>
         <select class="form-select" name="" id="">
           <option>{{ lang('All') }}</option>
@@ -99,26 +99,26 @@
     <table class="table table-bordered mb-3">
       <thead class="text-center align-middle table-maritime">
         <tr>
-          <th>{{ lang('No') }}</th>
-          <th>{{ lang('Boss') }}</th>
-          <th>{{ lang('Period') }}</th>
-          <th>{{ lang('Work Result') }}</th>
-          <th>{{ lang('Work Behavior') }}</th>
-          <th>{{ lang('SKP Score') }}</th>
-          <th>{{ lang('Organizational Achievements') }}</th>
-          <th>{{ lang('Actions') }}</th>
+          <th class="px-2" style="width: 20px;">{{ lang('No') }}</th>
+          <th class="px-2">{{ lang('Period') }}</th>
+          <th class="px-2">{{ lang('Supervisor') }}</th>
+          <th class="px-2">{{ lang('Work Performance') }}</th>
+          <th class="px-2">{{ lang('Work Behavior') }}</th>
+          <th class="px-2">{{ lang('SKP Score') }}</th>
+          <th class="px-2">{{ lang('Organizational Achievements') }}</th>
+          <th class="px-2">{{ lang('Actions') }}</th>
         </tr>
       </thead>
       <tbody>
         <tr>
-          <td>1</td>
-          <td>Triwulan I</td>
-          <td>Juniper</td>
-          <td>Work Result Example</td>
-          <td>Work Behavior Example</td>
-          <td>85</td>
-          <td>Organizational Achievements Example</td>
-          <td class="text-center">
+          <td class="px-2 text-center">1</td>
+          <td class="px-2">Quartal I</td>
+          <td class="px-2">Yanuar Firdaus Arie Wibowo</td>
+          <td class="px-2">Sesuai</td>
+          <td class="px-2">Sesuai</td>
+          <td class="px-2">Baik</td>
+          <td class="px-2">Baik</td>
+          <td class="text-center px-2" style="width: 130px;">
             <button class="btn px-1"><i class="text-info fas fa-info-circle"></i></button>
             <button class="btn px-1"><i class="text-dark fas fa-print"></i></button>
             <button class="btn px-1"><i class="text-warning fas fa-pen-to-square"></i></button>
