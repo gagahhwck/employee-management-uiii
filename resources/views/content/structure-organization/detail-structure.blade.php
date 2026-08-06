@@ -38,5 +38,5 @@
   </div>
 </div>
 
-<iframe src="{{ url('sotk') }}" frameborder="0" width="100%" style="height: calc(100vh - 180px); min-height: 400px;"></iframe>
+<iframe src="{{ url('sotk/index.html') }}" frameborder="0" width="100%" style="height: calc(100vh - 180px); min-height: 400px;"></iframe>
 @endsection
