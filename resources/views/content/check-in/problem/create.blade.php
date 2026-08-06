@@ -159,8 +159,9 @@
                 <div class="mb-3">
                     <label for="evidence">
                         {{ lang('Evidence') }}
+                        <span class="text-danger">*</span>
                     </label>
-                    <input accept="image/png,image/gif,image/jpeg,image/jpg" type="file" name="evidence" id="evidence" class="form-control">
+                    <input accept="image/png,image/gif,image/jpeg,image/jpg" type="file" name="evidence" id="evidence" class="form-control" required>
                 </div>
                 <div class="text-end">
                     <a href="{{ route('attendance.problem') }}"
