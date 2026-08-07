@@ -1,36 +1,51 @@
-<p align="center"><a href="https://uiii.ac.id/" target="_blank"><img src="logo-uiii.png" width="400"></a></p>
+# E-Kinerja UIII
 
-## About UIII Laravel
+Aplikasi web berbasis Laravel ini digunakan untuk mendukung pengelolaan sumber daya manusia, kehadiran, cuti, serta kinerja pegawai di lingkungan UIII. Project ini dirancang untuk membantu tim HR, atasan, dan pimpinan dalam mengelola proses operasional secara terintegrasi.
 
-UIII Laravel is basiclly from laravel v8 for a web application framework with expressive, elegant syntax And also we added adminLTE 3. We believe development must be an enjoyable and creative experience to be truly fulfilling. this framework takes the pain out of development by easing common tasks used in many dashboard application, such as:
+## Tentang Project
 
--   [Powerfull,extensible,Sass,JavaScript-plugins](https://getbootstrap.com/).
--   [Simple, fast routing engine](https://laravel.com/docs/routing).
--   [Powerful dependency injection container](https://laravel.com/docs/container).
--   Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
--   Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
--   Database agnostic [schema migrations](https://laravel.com/docs/migrations).
--   [Robust background job processing](https://laravel.com/docs/queues).
--   [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Project ini merupakan sistem manajemen internal yang mencakup beberapa modul utama, antara lain:
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- E-Kinerja
+- Daily Report
+- Pengelola Pegawai
+- Pengelola Jabatan dan Posisi
+- Absensi
+- Cuti
+- Resign
 
-## How-To Run
+## Modul Utama
 
--   Copy .env.example to .env
--   Run "php artisan key:generate" in your terminal
--   Run "php artisan migrate --seed" in your terminal
--   Done!!!
+- E-Kinerja: membantu pengelolaan kinerja pegawai serta pelaporan aktivitas kerja.
+- Daily Report: memfasilitasi pencatatan dan pemantauan laporan harian pegawai.
+- Pengelola Pegawai: mengelola data pegawai, status kerja, dan informasi personal.
+- Pengelola Jabatan dan Posisi: mengatur struktur organisasi, jabatan, serta posisi pegawai.
+- Absensi: mencatat dan memantau kehadiran pegawai.
+- Cuti: mengelola pengajuan, pemantauan, dan persetujuan cuti.
+- Resign: menangani proses pengunduran diri atau keluar pegawai.
+
+## Teknologi yang Digunakan
+
+- Laravel 8
+- Bootstrap dan AdminLTE
+- JavaScript dan jQuery
+- MySQL / database relasional
+- Integrasi API untuk modul kepegawaian dan absensi
+
+## Cara Menjalankan
+
+1. Salin file .env.example menjadi .env
+2. Jalankan composer install
+3. Jalankan php artisan key:generate
+4. Jalankan php artisan migrate --seed
+5. Jalankan php artisan serve
 
 ## Demo User
 
--   email : ict@uiii.ac.id
--   password : Admin2022!
+- Email: ict@uiii.ac.id
+- Password: Admin2022!
 
-### Reference role base
+## Lisensi
 
--   **[mauriciorodrigues-role-based](https://mauriciorodrigues-74512.medium.com/)**
+Aplikasi ini menggunakan lisensi MIT sesuai framework Laravel.
 
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
