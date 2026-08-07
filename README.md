@@ -1,4 +1,4 @@
-# E-Kinerja UIII
+# Employee Management UIII
 
 Aplikasi web berbasis Laravel ini digunakan untuk mendukung pengelolaan sumber daya manusia, kehadiran, cuti, serta kinerja pegawai di lingkungan UIII. Project ini dirancang untuk membantu tim HR, atasan, dan pimpinan dalam mengelola proses operasional secara terintegrasi.
 
@@ -32,18 +32,10 @@ Project ini merupakan sistem manajemen internal yang mencakup beberapa modul uta
 - MySQL / database relasional
 - Integrasi API untuk modul kepegawaian dan absensi
 
-## Cara Menjalankan
-
-1. Salin file .env.example menjadi .env
-2. Jalankan composer install
-3. Jalankan php artisan key:generate
-4. Jalankan php artisan migrate --seed
-5. Jalankan php artisan serve
-
 ## Demo User
 
-- Email: ict@uiii.ac.id
-- Password: Admin2022!
+- Kontak/akun demo: gagahwicaksono95@gmail.com
+- Sistem login menggunakan SAML dan Google ID
 
 ## Lisensi
 
